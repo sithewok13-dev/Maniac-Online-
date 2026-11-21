@@ -411,6 +411,41 @@ class StartupTests(unittest.TestCase):
                                "scummverse_sandbox_van_x=-\nscummverse_sandbox_van_y=1e\n")
         self.assert_synthetic_walk(self.run_game("scummverse:sandbox"))
 
+    def test_sandbox_damaged_fight_values(self):
+        # From 0309: its state with Monkey Island's sword fighting's values
+        # kept as a damaged file leaves them (common/scummverse_world_catalog.h,
+        # kWorldDuels: wins 281, fought 283, visits 289, met 270, lastType 359,
+        # trained bit 19): read back as its game counts them, none below 0,
+        # the meetings to 3, none at the most an int holds; the others as
+        # they were. Started there ("resume": no check kept to compare, so it
+        # stops once there), the state it saves on going on shows them so.
+        self.make_synthetic_place()
+        saves = self.root / "saves"
+        saves.mkdir()
+        kept = {281: -1000, 283: 0x7FFFFFFF, 289: -0x80000000, 270: 4, 359: 5, 0x8000 + 19: 1}
+        state = b"SVS9" + struct.pack("<hhiii", 0, 33, 2, 100 * 16, 120 * 16) + struct.pack("<IH", 0, 0)
+        state += struct.pack("<H", 0) * 8 + struct.pack("<H", len(kept))
+        state += b"".join(struct.pack("<hHi", 0, var, value) for var, value in kept.items()) + struct.pack("<H", 0)
+        (saves / "scummverse-sandbox.state").write_bytes(state)
+        self.config.write_text("[scummvm]\nscummverse_selftest=resume\nscummverse_screen=1280x720\n")
+        result = self.run_game(f"--savepath={saves}", "scummverse:sandbox")
+        self.assertIn('sandbox selftest: nothing kept by "keep"', result.stdout)
+        saved = (saves / "scummverse-sandbox.state").read_bytes()
+        self.assertEqual(saved[:8], state[:8], result.stdout)
+        at = 26 + 4 * struct.unpack_from("<H", saved, 24)[0]  # (past the wanderers)
+        for size in (7, None, 14, 8, 7, 8, 8, 7):
+            count, = struct.unpack_from("<H", saved, at)
+            at += 2
+            for _ in range(count):
+                at += size if size else 8 + saved[at + 7]
+        count, = struct.unpack_from("<H", saved, at)
+        read = {}
+        for i in range(count):
+            game, var, value = struct.unpack_from("<hHi", saved, at + 2 + 8 * i)
+            if game == 0:
+                read[var] = value
+        self.assertEqual(read, {283: 0x7FFFFFFE, 359: 5, 0x8000 + 19: 1})
+
     def assert_edition_rejected(self, filename, header):
         # Synthetic detector signatures only, never copyrighted game fixtures.
         data = self.root / "maniac"

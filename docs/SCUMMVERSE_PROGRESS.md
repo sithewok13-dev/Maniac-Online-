@@ -10206,3 +10206,73 @@ descumm, nothing copied).
   failure, no line, many untried, 0303's room 26 under a v37 marker): each
   caught; test_startup, test_world_setup and the full data suite. Not
   tested on an iPhone.
+
+## Patch 0309 — The new engine's state read back with a damaged file's sword fighting values as its game counts them
+
+From a review of how the new engine reads back its own state and settings
+when a phone stopped mid-write leaves them cut short or garbage.
+- Survey. loadState and every reader of what it keeps (the place and the one
+  played, the wanderers, the pictures, what is carried and carried away, the
+  stains, the views' turns, the marks, the timed events, the films seen,
+  what answers made touchable, the values kept, the later steps), and the
+  settings read at its start (the way back, those following, the lights, the
+  van, the tram, the tour). Driven through a scratch build of the null
+  backend (only sandbox.o rebuilt; also with ASan/UBSan) on test_startup's
+  made-up place, about 230 damaged states: the file cut at every third byte
+  of one with every section filled, counts of 65535 with nothing after them,
+  games, rooms, keys and things out of range or negative, places far off the
+  screen, a wrong number of wanderers, old tags, gzip cut short or garbage,
+  plain garbage, and damaged settings for each of those keys. Each started
+  and went on (or was refused and started afresh); none crashed, overran or
+  hung. Each section is already checked as it is read: its game, room and
+  value, the whole dropped where the file ends early.
+- What was wrong. One kind of value was kept as the file had it: a sword
+  fight's (worldDuelValue: Monkey Island's wins, losses, fights with the
+  master, map visits, meetings, last pirate met, and its bits). Every other
+  kept value is held to what its game can leave (0300's holder, 0301's rows,
+  0302's money). A damaged state's visits below 0 kept the map's pirates
+  away for good (for some two billion visits); its meetings past 3 never
+  again offered the third meeting's option (it is offered at exactly 3, and
+  counted only below it); its wins below 0 left the master's answer once
+  trained out of its rows (3 plus the wins, per choice of 8); one at the most
+  an int holds overflowed when counted on. The scratch build showed each
+  read back and saved again unchanged (wins -1000, visits -2^31, fights
+  2^31-1, meetings 4).
+- Now (engines/scummverse/sandbox.cpp, loadState): a fight's value below 0,
+  or its meetings past 3, let go (0, as never set); any other held at one
+  less than the most an int holds. Bits and the last pirate met are kept as
+  they were.
+- Tests: test_startup's new test_sandbox_damaged_fight_values writes a state
+  in the made-up place with those values, starts the sandbox there ("resume",
+  which stops once there: no check kept to compare) and reads the state it
+  saves: wins, visits and meetings let go, the fights at 2^31-2, the last
+  pirate met and the trained bit as they were. It fails without the fix
+  (all kept as written). All 36 test_startup tests pass with the scratch
+  build, plain and with ASan/UBSan. The sword fighting with such a state was
+  not played. Integrated in a fresh container without the game data: the
+  build, test_startup (36 of 36), the portable unit tests and
+  test_bootstrap passed; the data suite, exports and the verbs self-test
+  were not run (no game data). Not tested on an iPhone.
+
+## Note (2026-11-21) — fresh container, game data gone; lost drafts; damaged-file checks
+
+The cloud container was replaced while work was paused. Everything pushed
+(through 0308) was intact: bootstrap, the null build, test_startup and all
+portable unit tests passed in the fresh container. Lost with the old
+container (never pushed, in temporary folders): the user's supplied game
+data, and the drafts of Monkey Island after the trials (applied but not
+fully tested), a Sam & Max follow-up, Loom's boat (reviewed, with its review
+fix), The Dig's start things and wreck device, and three agents' partial
+work (Monkey Island's ship, Day of the Tentacle's dead ends, The Dig's Pen
+Ultimate). They must be redone once the data is supplied again; their
+numbers are free (0309 is now the fix below's).
+Without data, the readers of outside input were checked with sanitizer
+mutation loops (libFuzzer is not available here): WiFi frames and live
+sessions (about 90 million frames, and both roles of a session over
+loopback, under ASan/UBSan and TSan), the restore point (about 91 million),
+scenes and characters, with the stage's use of them (about 17,000 damaged
+and odd scenes): nothing found. Noticed, not fixed (not from a damaged
+file): a 1x1 screen takes the address of an empty row; a hand-built scene
+of 255 boxes cross-linked by their next-box table makes one walk take about
+0.8 s; a 4096-wide scene keeps a large scaled copy. The things and talks
+readers' check was still running at this note.
