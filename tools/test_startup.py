@@ -446,6 +446,29 @@ class StartupTests(unittest.TestCase):
                 read[var] = value
         self.assertEqual(read, {283: 0x7FFFFFFE, 359: 5, 0x8000 + 19: 1})
 
+    def test_cd_edition_without_tracks_does_not_wait(self):
+        # From 0315: a CD edition with no audio tracks in its folder showed
+        # the "rip its tracks" box as it started (Engine::
+        # warnMissingExtractedCDAudio), which nothing answers in an export:
+        # every export after it waited for good. A made-up Monkey Island CD
+        # folder (its index and data file built here, no game's bytes; an
+        # unknown MD5 is taken as its first candidate, the CD edition) is set
+        # up for export as the app finds it; it is let go in seconds with the
+        # missing tracks logged, not boxed.
+        def block(tag, body):
+            return tag + struct.pack(">I", 8 + len(body)) + body
+        listing = struct.pack("<H", 1) + bytes(5)
+        index = block(b"RNAM", b"\0") + block(b"MAXS", struct.pack("<9H", 800, 16, 2048, 200, 50, 1, 100, 50, 80))
+        index += b"".join(block(tag, listing) for tag in (b"DROO", b"DSCR", b"DSOU", b"DCOS", b"DCHR", b"DOBJ"))
+        data = self.root / "monkey"
+        data.mkdir()
+        (data / "MONKEY.000").write_bytes(bytes(b ^ 0x69 for b in index))
+        (data / "MONKEY.001").write_bytes(bytes(b ^ 0x69 for b in block(b"LECF", block(b"LOFF", b"\0"))))
+        result = subprocess.run([str(BINARY), f"--config={self.config}"], cwd=self.root, text=True, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
+        self.assertIn("target 'scummverse-export-monkey'", result.stdout)
+        self.assertIn("SCUMMVERSE: monkey's CD audio tracks are not in its folder; it plays without them", result.stdout)
+
     def assert_edition_rejected(self, filename, header):
         # Synthetic detector signatures only, never copyrighted game fixtures.
         data = self.root / "maniac"

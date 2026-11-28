@@ -10904,3 +10904,46 @@ against the original's scripts (read with descumm, nothing copied).
   test_startup, two full exports byte for byte the same (only the five
   patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
   Not tested on an iPhone.
+
+## Patch 0315 — a CD edition's missing audio tracks no longer stop an export, a self-test or the phone
+
+Found while setting up 0316 (Monkey Island after its trials) in the fresh container.
+- What was wrong. When a CD edition starts without its ripped audio tracks
+  (Monkey Island's DOS CD, MONKEY.000/.001 alone in its folder), the classic
+  engine's setupScumm shows the "rip its tracks" box
+  (Engine::warnMissingExtractedCDAudio) and waits for OK. Nobody can press
+  it in an export (tools/export_worlds.py, the app's export at launch), a
+  self-test or a probe, so the run waited for good, and so did every game
+  after it in the queue. Monkey Island comes first in kWorldGames, so a
+  full export of every game hung with an empty worlds folder: the
+  coordinator's export had used 4 s of CPU in 24 minutes. On a phone the box
+  can be dismissed, but there is nothing useful to do about it there.
+- Now (engines/scumm/scumm.cpp, scummverseUnanswered): the box is not shown
+  in an iPhone build, in a world export (scummverse_world_export), or in any
+  run with a scummverse_selftest* or scummverse_*probe* key in the
+  transient, active, session or application domain. The engine logs "<game>'s CD
+  audio tracks are not in its folder; it plays without them" and goes on as
+  it does after OK. On the desktop, outside those runs, the box is shown as
+  before. The sandbox engine has no such box: its only dialogs are its own
+  talk and choice lists, drawn in-game. Its start shows no modal.
+- Tests: test_startup's new test_cd_edition_without_tracks_does_not_wait.
+  It builds a made-up Monkey Island CD folder: a small index and data file,
+  XOR-coded as the CD edition's, no game's bytes. An unknown MD5 is taken as
+  the first candidate, the CD edition. The app sets it up for export as it
+  finds it. The run must end within 15 s and log the missing tracks. Without
+  the fix (the 0309 binary) it times out: caught. Its index then fails in
+  readIndexFile (the debugger, with no input, ends it). All 37 test_startup
+  tests pass with a scratch build. The real CD edition, with no track file,
+  exported through tools/export_worlds.py with the scratch binary, returns
+  in 7 s (where it is refused as not the supported edition). Before
+  the fix it hung. Not run: the data suite, the probes and self-tests with a
+  CD edition.
+- Noticed, not fixed (upstream ScummVM): error() inside
+  readIndexFile with the engine's sound not yet set up crashes in
+  Sound::pauseSounds when the debugger is entered (a made-up index of 0x69
+  bytes). Only a damaged game folder does this.
+- Not tested on an iPhone.
+- Integrated (0315 and 0316 stacked on 0314): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only
+  Monkey Island's things and new talks files changed),
+  tools/test_sandbox_engine.py and test_bootstrap. Not tested on an iPhone.
