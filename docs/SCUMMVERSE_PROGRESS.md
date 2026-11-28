@@ -12901,3 +12901,141 @@ through 0330.
 - Integrated (0330 to 0333 stacked on 0329): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0333 — the Last Crusade's Venice library and catacombs as a player plays them in the new engine: the metal post taken with its cordon, a slab broken open with it and the diary into the pit or the catacombs, the post back once out of the pit; the whip given by the piazza, the catacombs' plug hooked and pulled out with it (indy3 export version 33)
+
+A survey after 0305 of the college, Henry's house and Venice (its library,
+its catacombs) against the original's scripts (read with descumm, nothing
+copied), for the steps a player needs that the new engine could not play.
+- What the original does. Its start (global script 119) chooses at random
+  the reading room (179 to 183, the instances of room 18) where the metal
+  post (272) stands behind a red cordon (270; variable 120), the one under
+  whose floor the catacombs lie (121) and which of its nine slabs (253 to
+  261) is over them (122). The room's entry lets the post and the cordon be
+  touched there alone. The post picked up (local script 200): the cordon
+  taken off first, both carried. A slab used with the post (local 204):
+  without the diary (68) carried, the one played's line; with it the slab
+  broken open (201), the guard's alarm, and the one played drops into the
+  catacombs (room 50, at 668) under that one slab, else into the pit under
+  it (19, at 278), the post let go. The pit's hole overhead (global script
+  53): the guard's capture, back up into the reading room and out onto the
+  piazza (room 15), the post put back in its reading room; the third time,
+  the game's end (script 83). Out of the catacombs: room 53's lid (681)
+  opens the manhole (679, and the piazza's 179). The whip (202): Venice's
+  piazza's entry picks it up for Indy while it lies there (by its owner; no
+  value tells); its Use hands on to a thing of class 18 (the castle's brick,
+  room 13, 164; the catacombs' wooden plug, room 61, 749; the Grail, room
+  93), else the one played's line. The plug: the old pirate's hook (room 52,
+  676) used with it is screwed in (its class 6, the hook gone, the plug
+  named the hook's); the whip used with it then pulls it out and lets the
+  water out (751, global script 51; the plug untouchable).
+- New engine, before. The things export listed the places' things with
+  the one played still in room 73, where the start leaves Indy: an entry
+  that plays a cut-scene ends it with global script 23, whose camera
+  follows him there, so twelve places (Henry's house among them, and all
+  five reading rooms) were listed as drawn without their entry, and the
+  post and the cordon were untouchable everywhere: never touched, never
+  carried. Each slab was a door into the pit, which no door leaves; no way
+  led into the catacombs (the piazza's manhole opens only from below, and
+  room 53's lid lies inside them). The whip was never carried (a row of
+  kWorldStartThings is refused for a v3 game, its code not found there), so
+  none of its uses could be played; the hook screwed into the plug was
+  forgotten.
+- Now. kWorldEntriesWithPlayed (the Last Crusade alone): listing its things
+  the export puts the one played in the place before its entry runs, as a
+  door leaves them (the rest put back before each run); the export's start
+  (its seed) has the post in 182 and the catacombs under 180's slab 260.
+  The slabs are no doors (tools/world_maps.py's NOT_DOORS; the door map's 45
+  links taken out by hand, the analysis under build/foreign being gone: 340
+  doors to 295); each is a row of kWorldValueReaders of two, with the post
+  while the diary is carried (kWorldAlsoCarried, 0319's), reading no value;
+  its run going there is filed with its things file's "goes" (0297's), and
+  pairOwn plays a later game's answer of two by such a row that goes (the
+  one played there once its lines are said, as an answer of one thing's);
+  any other answer of two as before (Sam & Max's four of two that go, filed
+  by no row, still not). The pit is a place only an answer reaches
+  (kWorldAnswerPlaces; world_maps.py's ANSWER_PLACES keeps it): the new
+  engine's arrow leads back into the reading room, and leaving by it shows
+  the post lying in 182 again (its `back`, as the capture puts it back) so
+  that another slab can be tried. A row of kWorldStartThings whose `entry`
+  is kWorldEntryOwned is given by its place's entry by its owner: the export
+  arrives there from its game put back and checks it given (else told,
+  tools/export_worlds.py fails), carries it in its answers of two from that
+  room and names it; the new engine gives it on entering that place the
+  first time (0314's). The whip so, from the piazza. The plug's class 6
+  kept (kWorldKeptClasses' row of 749), read by five rows (the hook and the
+  whip used with it, its Look, Pick up and Pull).
+- Results: the Last Crusade's things file: 13450 answers (was 10185):
+  answers of one 6663 (was 5999: the slabs' as things, the post's and the
+  cordon's; four windows of the castle's rooms 153 and 154 and room 13's
+  163, as their entries leave them, not now; 13's 165 now), of two 6331
+  (was 3865; 32 things carried, was 29: the post, the cordon, the whip),
+  145 by a value kept (was 35: 90 of the slabs, 20 of the plug); its
+  scenes, characters and panel byte for byte as before; every other file of
+  every game (1012, the mansion's and Zak's included) byte for byte as the
+  base's own export; two exports identical. The new engine's "all" check:
+  528 things shown other than its scenes draw them (was 539: the twelve
+  places' things now as their entries leave them); doors 1875 tried (was
+  1920: the 45 slabs), 88 with no way on (was 133), 14 inside something
+  opened first (was 8); the tour's 770 stops as before (19 gone through
+  from as near as the walk boxes allow, was 20).
+- Not played (dead ends left, by number): the guard's capture itself (back
+  on the piazza, the third time the end; the cordon's line said again when
+  the post is taken again); the pit's own line on landing; the catacombs'
+  water level (variable 118, set by the plug pulled out and room 61 left),
+  which room 47's 638 reads (into 56 at 709 once down, else 55) and room
+  61's 758 (across to 91 only while up): doors here as before; the castle's
+  brick (room 13, 164) with the whip from its picture 1 (set in the castle
+  room 155's 338: its swing leaves in a cut-scene, not recorded); the
+  library's own clues (the stained-glass window's line with the diary
+  carried, 250; the Roman numerals); the bottle's water and the torch
+  (0305's); the castle guards' talks; the Grail (room 93, no place). The
+  right slab and the post's room are the export's start's (its seed); the
+  catalog's `backRoom` (182) is checked by the "verbs" check, not by the
+  export.
+- Tests: the "verbs" self-test's "the Last Crusade's things" 4 of 4 (was 2
+  of 2), 4 kept through saves and loads: the post taken with its cordon in
+  182; a slab no door; used with the post without the diary, its line, still
+  there; the diary taken at Indy's office, through a save and a load; 180's
+  slab 253 into the pit, the post let go, the arrow back into 180, the post
+  back in 182, taken again; 180's 260 into the catacombs, the post let go,
+  through a save and a load; the whip not carried before the piazza, given
+  by its entry once (not again on coming back); used with the plug as it
+  starts, their line; the hook taken and screwed in (kept, used up), through
+  a save and a load, looked at, the hook's line; the whip pulling it out
+  (untouchable, nothing said), through a save and a load. Its records of
+  two 6672 of 6769 (97 not tried; was 4099 of 4168, 69), of one 5867 of 6681
+  (was 5203 of 6017); every other verbs line as before but, as the random
+  draws before them go, The Curse's records of two (791 of 848, was 787),
+  Monkey Island's fights (23, 9 won; was 50, 31), the given-away count (176,
+  was 174) and the goes count (1 of 8, was 1 of 7).
+  tools/test_sandbox_engine.py's check gated on indy3-v33 (two cases more:
+  rooms 182, 180, 2, 19 and 50; rooms 15, 16, 52 and 61); passes on the
+  base's own output (2 of 2). The "all", "doors" and "tour" self-tests pass
+  (numbers above). test_panel (a new case: the slabs' 45 rows, no doors,
+  the pit an answer's place with its post back, the whip's row by its
+  owner, the plug's class and its five rows, kWorldEntriesWithPlayed its
+  game's alone, the version; three existing counts updated; ASan/UBSan),
+  test_world (the pit reached as an answer's place, no door in or out, no
+  slab a door) and test_stage (ASan/UBSan). 16 mutations caught: 6 of the
+  catalog's by test_panel (a slab row dropped, a slab row without the diary,
+  kWorldEntriesWithPlayed emptied, the whip's row from the start, the
+  plug's class another, the post not put back), 2 by test_world (the pit's
+  reach dropped, a slab a door again); 4 through the export and the "verbs"
+  check (the whip not checked given, kWorldEntriesWithPlayed emptied, the
+  whip's row from the start, a slab row dropped: a case not counted, caught
+  by the python gate; two of them also told by the export), 4 of the new
+  engine's and its door map through the "verbs" check (pairOwn's way off,
+  the post not put back by the way back, a slab a door again, the row's
+  `back` none); the python check run on the verbs output changed seven ways
+  (one failed, a case fewer, cases fewer in all, one kept fewer, one played
+  fewer, no line, the records of two not tried) caught each, and passes it
+  as it is. Built and checked on the tree through 0328 (the base copy);
+  engine-on-live.patch is the same change rebased by hand onto the live tree
+  with 0329 applied (two hunks of the catalog: the version's comment, and
+  kWorldStoryPlaces' line, which 0329 extends). Not run: the data suite,
+  test_startup, test_world_setup, the keep and resume self-tests. Not tested
+  on an iPhone.
+- Integrated (0330 to 0333 stacked on 0329): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

@@ -1297,6 +1297,18 @@ if __name__ == '__main__':
         ih = re.search(r"selftest the Last Crusade's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         indyCases = (1 if exported_since(worlds, 'indy3', 32) and all((worlds/f'indy3-{room}.svw').exists() for room in (7, 2)) else 0) + \
             (1 if exported_since(worlds, 'indy3', 32) and (worlds/'indy3-15.svw').exists() else 0)
+        # (From 0333, its export of 0333's (indy3-v33): the Venice library's
+        # metal post taken with its cordon (room 182), a slab no door, used
+        # with it without the diary refused, with it a wrong slab into the pit
+        # (19) and the arrow back, the one over the catacombs into them (50);
+        # the whip given by the piazza's entry once, the catacombs' wooden
+        # plug (room 61) hooked (52's hook) and pulled out with it; through
+        # saves and loads. Before, the post was never touched, every slab was
+        # a door into the pit, nothing led into the catacombs and the whip was
+        # never carried.)
+        venice = exported_since(worlds, 'indy3', 33)
+        indyCases += (1 if venice and all((worlds/f'indy3-{room}.svw').exists() for room in (182, 180, 2, 19, 50)) else 0) + \
+            (1 if venice and all((worlds/f'indy3-{room}.svw').exists() for room in (15, 16, 52, 61)) else 0)
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1304,8 +1316,9 @@ if __name__ == '__main__':
         itwo = re.search(r"selftest Indiana Jones and the Last Crusade two things: (\d+) of (\d+) records of two things as its own sentences answer \((\d+) not tried", output)
         if indyCases and (not itwo or 50 * int(itwo.group(3)) > int(itwo.group(2))):
             raise SystemExit('FAIL: the Last Crusade\'s records with its wine bottle not replayed\n' + output[-2000:])
+        veniceSaid = '; the library\'s post and slabs into the pit or the catacombs, the whip and the catacombs\' plug' if venice else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
-              f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at), {ih.group(3)} kept')
+              f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export
         # is 0306's (samnmax-v32): Max, whom its start gives Sam in room 1,
         # which no place exports, carried by his name once, the first time one

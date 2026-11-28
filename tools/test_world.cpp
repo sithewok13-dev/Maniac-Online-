@@ -414,6 +414,7 @@ static void testMaps() {
 			const int room = todo.back(); todo.pop_back();
 			for (int i = 0; i < map->linkCount; ++i) if (map->links[i].room == room) reach(map->links[i].target);
 			for (const WorldStoryPlace &p : kWorldStoryPlaces) if (p.game == g && p.from == room) reach(p.room);
+			for (const WorldAnswerPlace &p : kWorldAnswerPlaces) if (p.game == g && p.from == room) reach(p.room); // (from 0333)
 			for (int i = 0; i < kWorldGames[g].sceneCount; ++i) {
 				if (kWorldGames[g].scenes[i].room != room) continue;
 				if (i > 0) reach(kWorldGames[g].scenes[i - 1].room);
@@ -436,7 +437,21 @@ static void testMaps() {
 		}
 		doors += map->linkCount;
 	}
-	std::printf("PASS: door maps (%d rooms, %d doors, %d story areas; every room reachable)\n", rooms, doors, areas);
+	// (From 0333 a place only an answer takes the one played to: of its map,
+	// no door into it nor out of it, no story place, reached from a place of
+	// its map; the Last Crusade's pit, from its library's reading rooms, whose
+	// slabs are no doors.)
+	int answerPlaces = 0;
+	for (const WorldAnswerPlace &p : kWorldAnswerPlaces) {
+		const WorldMap *map = worldMap(p.game);
+		assert(map && worldRoomKind(p.game, p.room) == kWorldScene && worldRoomKind(p.game, p.from) >= 0 && !worldNoWayBackInto(p.game, p.room) && !worldNoWayBackInto(p.game, p.from));
+		for (int i = 0; i < map->linkCount; ++i) assert(map->links[i].target != p.room && map->links[i].room != p.room);
+		++answerPlaces;
+	}
+	assert(answerPlaces == 1);
+	for (int room = 179; room <= 183; ++room)
+		for (int slab = 253; slab <= 261; ++slab) assert(!worldLinkFrom(3, room, slab) && worldRoomKind(3, room) >= 0);
+	std::printf("PASS: door maps (%d rooms, %d doors, %d story areas, %d places only an answer reaches; every room reachable)\n", rooms, doors, areas, answerPlaces);
 	// (From 0300) No door out of a thing its game gives to by its own entry
 	// (tools/world_maps.py's GIVES_THROUGH: the troll, the cartographer); no
 	// way back into a story place or the place it is reached from; the rows

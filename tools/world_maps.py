@@ -77,6 +77,22 @@ TALKS = {('monkey', 61, 720)}
 # his local script 205, Meathook joins the crew and the one played is back on
 # his island, 48: the catalog's kWorldValueReaders and kWorldAwayAnswers).
 NOT_DOORS = {('monkey', 37, 486)}
+# From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
+# rooms' instances of room 18, 253 to 261; read with descumm, nothing
+# copied): each used with the metal post (272) while the diary (68) is
+# carried breaks it open (local scripts 204 and 201), into the catacombs (50)
+# under the one slab its start chose (variables 121 and 122), else into the
+# pit under it (19): an answer of two the new engine plays as such (its
+# things file's "goes", the catalog's kWorldValueReaders), not a door. Before,
+# each was a door into the pit, which no door leaves, and none into the
+# catacombs.
+NOT_DOORS |= {('indy3', room, obj) for room in range(179, 184) for obj in range(253, 262)}
+# From 0333 places only an answer takes the one played to, kept with no door
+# of their own (the new engine offers the way back it came by): the Last
+# Crusade's pit under the library's slabs (19; its hole overhead plays the
+# guard's capture, global script 53, back into the library and out onto the
+# piazza).
+ANSWER_PLACES = {('indy3', 19)}
 # From 0316 doors whose script takes the one played elsewhere by values kept
 # (catalog kWorldValueWays): the analysis's link from them to that place is
 # that way, played by the new engine from the catalog, not a door; their
@@ -325,6 +341,7 @@ def load(game):
     # Every scene or map joined to another by such travel, whichever
     # island or period it belongs to, plus everything reachable from the start.
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))
+    joined |= {room for g, room in ANSWER_PLACES if g == game}  # (from 0333)
     for l in travel:
         joined |= {int(l['room']), int(l['target'])}
     # (From 0297 a story place's own doors only: STORY_PLACES.)

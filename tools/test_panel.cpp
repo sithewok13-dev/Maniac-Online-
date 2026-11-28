@@ -2736,7 +2736,8 @@ int main() {
 			// place one of its game's places, its value a variable.)
 			bool place = false;
 			for (int i = 0; i < map->roomCount; ++i) place = place || map->rooms[i].room == s.room || map->rooms[i].resource == s.room;
-			assert(s.entry ? place && s.entry > 0 && !s.before0308 : !s.before0308 || !place);
+			// (From 0333 or one it gives by its owner, kWorldEntryOwned.)
+			assert(s.entry ? place && (s.entry > 0 || s.entry == kWorldEntryOwned) && !s.before0308 : !s.before0308 || !place);
 			assert(worldStartGivenValue(s.game, kWorldStartGiven) && worldStartGivenValue(s.game, kWorldStartGivenRows) && !worldStartGivenValue(s.game, kWorldStartGivenRows + 1));
 			assert(!worldKeptValue(s.game, kWorldStartGiven) && !worldHeldValue(s.game, kWorldStartGiven) && !worldKeptValue(s.game, kWorldStartGivenRows) && !worldHeldValue(s.game, kWorldStartGivenRows));
 		}
@@ -2793,7 +2794,7 @@ int main() {
 		const WorldStartThing *pass = snm >= 0 ? worldStartThing(snm, 151) : nullptr;
 		assert(pass && pass->room == 16 && pass->entry == 0x8000 + 32 && !pass->before0308 && worldStartBit(snm, 151) == 1 && !worldStartThing(snm + 1, 151));
 		for (const WorldStartThing &s : kWorldStartThings) entries += s.entry != 0;
-		assert(entries == 1 && !worldStartThing(snm, 35)->entry);
+		assert(entries == 2 && !worldStartThing(snm, 35)->entry); // (from 0333 the Last Crusade's whip too)
 		assert(worldKeeper(snm) == 14);
 		for (int g = 0; g < games; ++g) assert(g == snm || !worldKeeper(g));
 		const WorldOverlay *snmOverlay = worldOverlay(snm), *dig = nullptr;
@@ -3088,9 +3089,65 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 && carried && worldExportVersion("indy3") >= 32);
+		assert(rows == 10 + 45 + 5 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
+	// (From 0333) The Last Crusade's Venice: its places' things listed with
+	// the one played there (kWorldEntriesWithPlayed), its game's alone; each
+	// library slab (rooms 179 to 183, 253 to 261) a row of two with the metal
+	// post (272) while the diary (68) is carried (kWorldAlsoCarried), reading
+	// no value, and no door; the pit (19) a place only an answer reaches, no
+	// story place; the whip (202) given by the piazza's entry by its owner
+	// (kWorldEntryOwned), its game's only row, bit 0; the catacombs' wooden
+	// plug (room 61, 749) by its class 6 (kept as itself) read by the hook
+	// (676) and the whip used with it, its Look, Pick up and Pull; its
+	// export's version 33 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldEntryWithPlayed(indy3));
+		for (int g = 0; g < games; ++g) assert(g == indy3 || !worldEntryWithPlayed(g));
+		int slabs = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != indy3 || v.room < 179 || v.room > 183) continue;
+			const bool slab = v.object >= 253 && v.object <= 261 && v.kind == kWorldVerbUse && v.with == 272 && worldValueAlsoCarried(v) == 68 && !v.reads &&
+				!v.bare && !v.later && !v.powered && !v.kids && !v.marks && worldValueNeed(v) == kWorldAlsoCarried + 68;
+			slabs += slab; others += !slab;
+			assert(!worldLinkFrom(indy3, v.room, v.object));
+		}
+		assert(slabs == 45 && !others);
+		for (int room = 179; room <= 183; ++room)
+			for (int slab = 253; slab <= 261; ++slab) {
+				int n = 0;
+				for (const WorldValueReader &v : kWorldValueReaders) n += v.game == indy3 && v.room == room && v.object == slab && v.with == 272;
+				assert(n == 1);
+			}
+		int pits = 0;
+		for (const WorldAnswerPlace &p : kWorldAnswerPlaces) {
+			pits += p.game == indy3 && p.room == 19 && p.from >= 179 && p.from <= 183 && p.back == 272 && p.backRoom >= 179 && p.backRoom <= 183;
+			for (const WorldStoryPlace &q : kWorldStoryPlaces) assert(q.game != p.game || q.room != p.room);
+		}
+		assert(pits == 1 && !worldNoWayBackInto(indy3, 19) && !worldNoWayBackInto(indy3, 180));
+		const WorldStartThing *whip = worldStartThing(indy3, 202);
+		int rows = 0;
+		for (const WorldStartThing &st : kWorldStartThings) rows += st.game == indy3;
+		assert(whip && whip->room == 15 && whip->entry == kWorldEntryOwned && !whip->before0308 && rows == 1 && worldStartBit(indy3, 202) == 0 && worldStartRows(indy3) == 1);
+		assert(kWorldEntryOwned < 0 && worldStartGivenValue(indy3, kWorldStartGivenRows));
+		const int plug = kWorldClassValue + 19;
+		const WorldKeptClass *hooked = worldKeptClass(indy3, plug);
+		assert(hooked && hooked->object == 749 && hooked->cls == 6 && worldKeptClassNumber(*hooked) == 6 && !worldKeptClass(indy3 + 1, plug));
+		assert(worldKeptValue(indy3, plug) && worldKeptValueAs(indy3, plug, 1) == 1 && worldKeptValueAs(indy3, plug, 2) == -1);
+		int reads = 0, hookRow = 0, whipRow = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != indy3 || v.reads != plug) continue;
+			assert(v.room == 61 && v.object == 749 && !v.need && !v.bare && !v.later && !v.powered && !v.kids && !v.marks);
+			++reads; hookRow += v.kind == kWorldVerbUse && v.with == 676; whipRow += v.kind == kWorldVerbUse && v.with == 202;
+		}
+		assert(reads == 5 && hookRow == 1 && whipRow == 1 && worldExportVersion("indy3") >= 33);
+	}
+	std::puts("PASS: the Last Crusade's Venice in the catalog: its places' things listed with the one played there, the library's slabs used with the post and the diary, no doors, the pit an answer's place, the whip given by the piazza by its owner, the catacombs' plug by its hook");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -3451,6 +3508,7 @@ int main() {
 			assert(also >= 0 && (!also || (!worldValueNeedsPerson(v) && v.need != kWorldCarriedNeed && worldValueNeed(v) == v.need && !worldHome(v.game))));
 			if (v.game == dott && v.room == 13 && v.object == 86 && v.with == 184) assert(also == 187);
 			else if (v.game == dott && v.room == 7 && v.object == 25 && v.with == 105) assert(also == 106); // (from 0325 the rain)
+			else if (sameId(kWorldGames[v.game].gameid, "indy3") && v.room >= 179 && v.room <= 183 && v.with == 272) assert(also == 68); // (from 0333 the library's slabs)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
