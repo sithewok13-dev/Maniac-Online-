@@ -1,0 +1,489 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d1dfca50..57b67dcb 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -294,14 +294,17 @@ static const int kWorldExportVersion = 25;
+ // "dig-v36"; from 0322 Day of the Tentacle's again (Red Edison's
+ // battery: the paper, the oil, the vinegar and the quill pen given to him,
+ // a row of kWorldValueReaders reading two values, `also`; the battery
+-// shown and taken): "tentacle-v40".
++// shown and taken): "tentacle-v40"; from 0324 Sam & Max's again (one
++// thing carried used on another in its box, kWorldBoxUses: the ball
++// retriever with the magnet, the black light on the toy flashlight):
++// "samnmax-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 15 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 11 : // (from 0310; 10 from 0317, 11 from 0321)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+-		same(gameid, "samnmax") ? 9 : // (from 0306; 8 from 0314, 9 from 0318)
++		same(gameid, "samnmax") ? 10 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 3 : 0); // (from 0312)
+ }
+@@ -3638,6 +3641,39 @@ inline const WorldHeldThing *worldHeldThing(int game) {
+ 	for (const auto &h : kWorldHeldThings) if (h.game == game) return &h;
+ 	return nullptr;
+ }
++// From 0324 a game whose box plays one thing carried used on another: the
++// thing held (kWorldHeldThings) tapped on another in its box, as its box's
++// script answers it: the other's own verb `verb` (as its object script
++// runs it: the one held its first argument; the other in `target`, the one
++// held in kWorldHeldThings' `held`), else the game's script `generic` (its
++// usual answer: its arguments the verb, the other, the one held). Its
++// answers are filed as its answers of two are, under the other (where it is
++// carried from) with the one held its second, from kWorldInBox (no picture:
++// carried, in its box). Sam & Max's (read with descumm, nothing copied):
++// its box's script (60) runs the thing tapped's verb 3 with the one held
++// (variable 181) its first argument, variable 7 the one tapped, else global
++// script 63; the ball retriever (242) with the magnet (176), the cup (135)
++// or the hand (152), the black light (63) on the toy flashlight (221).
++struct WorldBoxUse { short game, verb, generic; int held, target; };
++static const WorldBoxUse kWorldBoxUses[] = {{6, 3, 63, 181, 7}};
++static const int kWorldInBox = 255;
++inline const WorldBoxUse *worldBoxUse(int game) {
++	for (const auto &b : kWorldBoxUses) if (b.game == game) return &b;
++	return nullptr;
++}
++// From 0324 a game whose scripts ask for a temporary save (and load it back
++// once what they show meanwhile is over), its things' export taking it as
++// saved and loaded back at once (nothing changes between), as its talks'
++// export does from 0318: Sam & Max's travel map (global script 24, a place
++// put on it by script 45; read with descumm, nothing copied), which the golf
++// card (room 20, 210) and the snow globe (26, 272) ask for as they are
++// picked up. Before, those answers were recorded as leaving the place.
++struct WorldTemporarySave { short game; };
++static const WorldTemporarySave kWorldTemporarySaves[] = {{6}};
++inline bool worldTemporarySave(int game) {
++	for (const auto &t : kWorldTemporarySaves) if (t.game == game) return true;
++	return false;
++}
+ // From 0317 a thing carried whose tap in its game's grid plays its own
+ // answer instead of holding it as the pointer (its grid's script answers it
+ // so: The Dig's, its global script 65, read with descumm, nothing copied):
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index dcf5c1c7..3d6f80fc 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -3878,8 +3878,15 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// (From 0314 its follower's answer to a call, as its follower script
+ 		// gives it while it runs (WorldOverlay's `asks`, `answers`): each
+ 		// frame of a run.)
++		const bool saves = worldTemporarySave(gameIndex); // (from 0324)
+ 		auto followed = [&]() {
+ 			if (with && overlay->asks && overlay->answers && readVar(overlay->asks) && !readVar(overlay->answers)) writeVar(overlay->answers, 1);
++			// (From 0324 a temporary save its scripts ask for, as saved and
++			// loaded back at once: kWorldTemporarySaves.)
++			if (saves && _saveLoadFlag) {
++				if (_saveLoadFlag == 1 && _saveTemporaryState && VAR_GAME_LOADED != 0xFF) VAR(VAR_GAME_LOADED) = GAME_PROPER_LOAD;
++				_saveLoadFlag = 0;
++			}
+ 		};
+ 		// (Each run's arrays let go after it, the variables naming them put
+ 		// back: else they run out; likewise the pointer and the player's hold
+@@ -4443,7 +4450,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			putOwner(obj, ego);
+ 			return true;
+ 		};
+-		struct HeldOn { int room, id, from, actor; };
++		struct HeldOn { int room, id, from, actor, box; }; // (from 0324 `box`: one carried, used on in its box, kWorldBoxUses)
+ 		Common::Array<HeldOn> heldOn;
+ 		for (uint k = 0; heldThing && k + 2 < ranThere.size(); k += 3) heldOn.push_back({ranThere[k], ranThere[k + 1], ranThere[k + 2], 0});
+ 		const uint heldOnBefore = heldOn.size();
+@@ -4470,16 +4477,26 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		putBack(); quiet();
+ 		// (One run: the thing held on that one; 0 not run, 1 answered, 2
+ 		// leaving the place.)
++		// (From 0324 one carried used on in its box: both carried, in the first
++		// place exported, as its box's script plays it there.)
++		const WorldBoxUse *boxUse = worldBoxUse(gameIndex);
++		const int boxRoom = boxUse && !found.empty() ? found[0].room : 0;
+ 		auto useHeld = [&](const HeldOn &t, int first, Effect &e) {
+ 			putBack();
+-			_rnd.setSeed(0x5C0BE + t.room);
+-			if (!arrive(t.room)) return 0;
+-			const int at = t.actor ? 0 : getObjectIndex(t.id);
+-			if (!t.actor && at <= 0) return 0;
+-			if (!carryIn(first)) { ++pairUncarried; return 0; }
++			const int place = t.box ? boxRoom : t.room;
++			_rnd.setSeed(0x5C0BE + place);
++			if (!place || !arrive(place)) return 0;
++			const int at = t.actor || t.box ? 0 : getObjectIndex(t.id);
++			if (!t.actor && !t.box && at <= 0) return 0;
++			if (!carryIn(first) || (t.box && !carryIn(t.id))) { ++pairUncarried; return 0; }
+ 			++pairRuns;
+ 			Actor *a = _actors[ego];
+-			if (t.actor) {
++			if (t.box) {
++				// (Where the place's floor is, as Max not there is put below.)
++				a->putActor(_roomWidth / 2, _roomHeight * 3 / 4, place);
++				a->adjustActorPos();
++				if (with && !_actors[with]->isInCurrentRoom()) { _actors[with]->putActor(a->getRealPos().x + 32, a->getRealPos().y, place); _actors[with]->adjustActorPos(); }
++			} else if (t.actor) {
+ 				// (Beside them; Max, not there, where the place's floor is.)
+ 				Actor *b = _actors[t.actor];
+ 				if (!b->isInCurrentRoom()) { b->putActor(_roomWidth / 2, _roomHeight * 3 / 4, t.room); b->adjustActorPos(); }
+@@ -4502,10 +4519,22 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			_scummverseStepBudget = 4000000;
+ 			const Common::Array<bool> was = untouchables(); // (see touches)
+ 			const int on = t.actor ? t.actor : t.id;
+-			if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
++			if (t.box) {
++				// (From 0324 as its box's script plays it: the one tapped's own
++				// verb, the one held its first argument; else its usual answer.)
++				int args[NUM_SCRIPT_LOCAL];
++				memset(args, 0, sizeof(args));
++				if (boxUse->target > 0 && boxUse->target < _numVariables) VAR(boxUse->target) = t.id;
++				if (getVerbEntrypoint(t.id, boxUse->verb)) { args[0] = first; runObjectScript(t.id, boxUse->verb, false, true, args); }
++				else { args[0] = boxUse->verb; args[1] = t.id; args[2] = first; runScript(boxUse->generic, false, false, args); }
++			} else if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
+ 			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; e.from = t.from; e.with = first;
+ 			round = false;
+-			for (int frame = 0; frame < 600 && _currentRoom == t.room && !shouldQuit(); ++frame) {
++			// (From 0324 played on through a cut-scene that shows another room a
++			// while, the one played still here, as its game plays it: Doug given
++			// the treat (room 23, global script 120, room 76 shown), the trailer
++			// key's.)
++			for (int frame = 0; frame < 600 && (_currentRoom == place || (vm.cutSceneStackPointer > 0 && a->_room == place)) && !shouldQuit(); ++frame) {
+ 				followed(); // (from 0314)
+ 				checkAndRunSentenceScript();
+ 				bool running = _sentenceNum > 0;
+@@ -4525,10 +4554,11 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			_scummverseStatesSet = nullptr;
+ 			const bool spent = _scummverseStepBudget == 0;
+ 			_scummverseStepBudget = -1;
+-			e.after = t.actor ? 0 : getState(t.id);
+-			e.taken = !t.actor && getOwner(t.id) != owned[t.id] && getOwner(t.id) == ego;
++			e.after = t.actor ? 0 : t.box ? kWorldInBox : getState(t.id);
++			e.taken = !t.actor && !t.box && getOwner(t.id) != owned[t.id] && getOwner(t.id) == ego;
+ 			e.secondGone = getOwner(first) != ego;
+-			const bool gone = spent || _currentRoom != t.room || a->_room != t.room;
++			e.firstGone = t.box && getOwner(t.id) != ego; // (from 0324: the one used on in its box used up)
++			const bool gone = spent || _currentRoom != place || a->_room != place;
+ 			// (From 0314 one that takes the one played to another place exported
+ 			// (the game's own room change, the same one played, nothing spent),
+ 			// as the other games' answers of two that leave (0292, 0294): what it
+@@ -4541,7 +4571,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			bool there = false;
+ 			for (const Room &r : found) there = there || r.room == _currentRoom;
+ 			const int arrivedIn = _currentRoom;
+-			const bool going = gone && !spent && arrivedIn != t.room && there && VAR(VAR_EGO) == ego;
++			const bool going = gone && !spent && !t.box && arrivedIn != t.room && there && VAR(VAR_EGO) == ego;
+ 			const uint most = 3 * (going ? 62 : 64);
+ 			Common::HashMap<int, bool> listed;
+ 			for (int other : set) {
+@@ -4568,7 +4598,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			}
+ 			// (What it makes touchable or untouchable, the one used on too; from
+ 			// 0314 leaving, of the place left only.)
+-			if (!gone || going) touches(e, t.room, t.actor ? 0 : t.id, was, set, owned);
++			if (!gone || going) touches(e, t.box ? place : t.room, t.actor || t.box ? 0 : t.id, was, set, owned);
+ 			if (going) {
+ 				Common::Array<int> left;
+ 				for (uint k = 0; k + 2 < e.others.size(); k += 3)
+@@ -4634,6 +4664,15 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		uint roundFrom = 0;
+ 		for (int round = 0; heldThing && round < 4 && roundFrom < carriedOnes.size() && !shouldQuit(); ++round) {
+ 			const uint roundTo = carriedOnes.size(), roundEffects = effects.size();
++			// (From 0324, a game whose box plays one thing used on another, each
++			// thing carried so far used on in its box, by number, as any one used
++			// on: kWorldBoxUses.)
++			for (uint ci = 0; boxUse && ci < roundTo; ++ci) {
++				const int on = carriedOnes[ci];
++				bool boxed = false;
++				for (const HeldOn &h : heldOn) boxed = boxed || (h.box && h.id == on);
++				if (!boxed && carryable.contains(on)) heldOn.push_back({carryable[on], on, kWorldInBox, 0, 1});
++			}
+ 			for (uint tn = 0; heldThing && tn < heldOn.size() && !shouldQuit(); ++tn) {
+ 				const uint t = scummverseRunAt(tn, heldOn.size(), reversed);
+ 				Common::Array<Effect> tries;
+@@ -4668,7 +4707,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				Common::String usual;
+ 				for (const Common::String &key : keys) if (!round && key != "left" && ++counted[key] > most) { most = counted[key]; usual = key; }
+ 				if (!round) usualOf[t] = usual; else usual = usualOf.contains(t) ? usualOf[t] : Common::String();
+-				bool usualKept = round > 0;
++				bool usualKept = round > 0 || heldOn[t].box; // (from 0324 one in its box: its own answers only)
+ 				for (uint i = 0; i < tries.size(); ++i) {
+ 					if (keys[i] == "left") continue;
+ 					if (keys[i] != usual) {
+@@ -4689,7 +4728,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					if (silentOwn(e)) continue;
+ 					effects.push_back(e); ++pairUsual;
+ 				}
+-				while (heldBefore + heldEffectOrder.size() < effects.size()) heldEffectOrder.push_back(round * heldOn.size() + t);
++				while (heldBefore + heldEffectOrder.size() < effects.size()) heldEffectOrder.push_back((uint32)round << 16 | t); // (from 0324 by round, then the one used on: their rows grow)
+ 			}
+ 			Common::Array<int> later;
+ 			for (uint k = roundEffects; k < effects.size(); ++k)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 951e47d4..b531cb07 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1836,7 +1836,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	case 3: useItem(on); if (PanelBridge::heldItem() >= 0) { _pointerX = screenX; _pointerY = screenY; } return;
+ 	case 4: PanelBridge::scroll(on); return;
+ 	// (From 0269 a thing held put back as the box opens, as Sam & Max's does.)
+-	case 5: if (PanelBridge::heldItem() >= 0) letGo(); PanelBridge::open(true); _dirty = true; return; // (a walk to a door or a thing goes on)
++	// (From 0324 a game whose box plays one thing on another, kWorldBoxUses:
++	// opened with it still held, its cells then used with it.)
++	case 5: if (PanelBridge::heldItem() >= 0 && !boxUses()) letGo(); PanelBridge::open(true); _dirty = true; return; // (a walk to a door or a thing goes on)
+ 	case 6: PanelBridge::open(false); _dirty = true; return;
+ 	// (Its own box icon: shut, and walking again, for a phone without two
+ 	// fingers' right click.)
+@@ -2468,10 +2470,13 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		// From 0304 a later game's in a picture past 1 too where a value
+ 		// reader answers it so (kWorldPastPictures: Monkey Island 2's box
+ 		// opened, the stick and the cheese laid in it).)
+-		const int from = t.thing >= 0 ? (later ? pictureNow(t.thing, id) : thingBit(t.thing, id)) : 0;
++		// (From 0324 two carried in a box that plays them, kWorldBoxUses: from
++		// kWorldInBox, as its export files them.)
++		const bool inBox = t.thing < 0 && t.withThing < 0 && worldBoxUse(game);
++		const int from = t.thing >= 0 ? (later ? pictureNow(t.thing, id) : thingBit(t.thing, id)) : inBox ? kWorldInBox : 0;
+ 		// (From 0321 so too one played from there, kWorldPairPictures: The
+ 		// Dig's surface of room 5 dug with the zero-G digger.)
+-		if (from < 0 || (from > 1 && !(later && (valuedNow(game, room, id, p.kind, from, with) || worldPairPicture(game, room, id, from))))) continue;
++		if (from < 0 || (from > 1 && !inBox && !(later && (valuedNow(game, room, id, p.kind, from, with) || worldPairPicture(game, room, id, from))))) continue;
+ 		// (From 0265 a later game's answer whole, as its one thing's are read
+ 		// (thingAnswer, its things file's "SVO9"): an other in a picture past
+ 		// 1 too, which the older reader leaves out (Monkey Island 2's room 22,
+@@ -2734,6 +2739,8 @@ bool SandboxEngine::pairPersonValued(const Pair &p) {
+ 	return true;
+ }
+ 
++bool SandboxEngine::boxUses() const { return _game >= 0 && worldBoxUse(_game) && heldThings(); }
++
+ bool SandboxEngine::heldThings() const {
+ 	return _game >= 0 && worldHeldThing(_game) && PanelBridge::loaded() && PanelBridge::over();
+ }
+@@ -3126,6 +3133,10 @@ void SandboxEngine::useItem(int item, int kind) {
+ 		return;
+ 	}
+ 	if (_holding.kind && (kind == _holding.kind || kind == kWorldVerbWalk)) { pairWith(item, -1); return; }
++	// (From 0324 one held tapped on another in a box that plays it,
++	// kWorldBoxUses: the two used together, as its box's script plays them,
++	// whatever the pointer.)
++	if (_holding.kind && _holding.item >= 0 && boxUses() && PanelBridge::isOpen()) { pairWith(item, -1); return; }
+ 	if (_holding.kind) letGo();
+ 	if (twoThings(kind, true)) { hold(kind, verb, item, -1); return; }
+ 	char name[80];
+@@ -11268,6 +11279,155 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 	return c;
+ }
+ 
++// From 0324 Sam & Max's things carried used on each other in its box as a
++// player plays them (kWorldBoxUses: its box's script, 60, the thing tapped's
++// verb 3 with the one held its first argument; read with descumm, nothing
++// copied): the thing held from the box through its own controls, the box
++// opened again from its button with it still held, the other's cell tapped:
++// the answer its export records for the two from kWorldInBox, its lines
++// said in turn, what it uses up gone. The magnet (176) on the ball
++// retriever (242): both kept; the black light (63) on the toy flashlight
++// (221): the black light used up, the flashlight kept, through a save and a
++// load; the two the other way: the black light (the one tapped) used up.
++// Before, opening the box let the thing held go, and no answer of two
++// carried things was recorded. And its export's other dead ends fallen out
++// from 0324 (below), as recorded.
++SandboxEngine::SamnmaxBox SandboxEngine::samnmaxBoxPlayed() {
++	SamnmaxBox c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "samnmax")) g = k;
++	if (g < 0 || !worldBoxUse(g) || !installed(g, 7)) return c;
++	loadThings(g);
++	// (An export of before 0324 records none.)
++	int after_, flags_, others_[4 * 64], count_, lines_ = 0;
++	if (!PanelBridge::thingAnswer(g, 24, 242, kWorldVerbUse, kWorldInBox, 176, after_, flags_, others_, count_, 64, lines_)) return c;
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		PanelBridge::open(false); PanelBridge::select(-1);
++	};
++	auto settle = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Sam & Max's box: %s: %s", what, how); }
++		return ok;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto slotTap = [&](int item) {
++		int x, y, w, h;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		for (int turn = 0; turn < 64 && item < PanelBridge::firstItem(); ++turn) PanelBridge::scroll(-1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		tap(x + w / 2, y + h / 2);
++		return true;
++	};
++	// (Held as a player holds it: its use pointer chosen in the box, then the
++	// box opened from its button and a tap on its cell.)
++	auto holdIt = [&](int item) {
++		int x, y, w, h, bx, by, bw, bh;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		int use = -1;
++		for (int v = 0; v < PanelBridge::verbCount(); ++v) if (PanelBridge::verbKind(v) == kWorldVerbUse) use = v;
++		if (use < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen() || !PanelBridge::verbRect(use, x, y, w, h)) return false;
++		tap(x + w / 2, y + h / 2);
++		if (PanelBridge::pointerVerb() != use) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen() || !slotTap(item)) return false;
++		return _holding.kind == kWorldVerbUse && _holding.item == item && PanelBridge::heldItem() == item && !PanelBridge::isOpen();
++	};
++	// (The one held used on the other in the box: opened again with it held,
++	// the other's cell tapped; the record's lines said in turn.)
++	auto useOnIn = [&](int held, int on, int onRoom, int onId, int heldId) {
++		int bx, by, bw, bh, after, flags, others[4 * 64], count, lines = 0;
++		if (!PanelBridge::thingAnswer(g, onRoom, onId, kWorldVerbUse, kWorldInBox, heldId, after, flags, others, count, 64, lines) || lines < 1) return false;
++		if (!holdIt(held) || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen() || _holding.item != held || PanelBridge::heldItem() != held) return false;
++		_speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		if (!slotTap(on)) return false;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, onRoom, onId, kWorldVerbUse, kWorldInBox, heldId, l, speaker, costume, color, text, sizeof(text)) && said == text;
++			c.said += ok;
++		}
++		settle();
++		PanelBridge::open(false);
++		return ok && !_holding.kind && PanelBridge::heldItem() < 0;
++	};
++	const int retriever = 242, magnet = 176, blackLight = 63, flashlight = 221;
++	{
++		what = "the magnet used on the ball retriever in the box";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 7, 0, problem) && carry(g, 24, retriever, "", 0) && carry(g, 0, magnet, "", 0), "the two not carried");
++		ok = ok && check(useOnIn(carriedAt(0, magnet), carriedAt(24, retriever), 24, retriever, magnet), "not used together in the box as recorded, its lines in turn");
++		ok = ok && check(carriedAt(0, magnet) >= 0 && carriedAt(24, retriever) >= 0, "the magnet or the retriever used up");
++		if (ok) ++c.played;
++	}
++	{
++		what = "the black light used on the toy flashlight in the box";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 7, 0, problem) && carry(g, 7, blackLight, "", 0) && carry(g, 22, flashlight, "", 0), "the two not carried");
++		ok = ok && check(useOnIn(carriedAt(7, blackLight), carriedAt(22, flashlight), 22, flashlight, blackLight), "not used together in the box as recorded, its lines in turn");
++		ok = ok && check(carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "the black light not used up, or the flashlight gone");
++		ok = ok && check(saved() && carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	{
++		what = "the toy flashlight used on the black light in the box";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 7, 0, problem) && carry(g, 7, blackLight, "", 0) && carry(g, 22, flashlight, "", 0), "the two not carried");
++		ok = ok && check(useOnIn(carriedAt(22, flashlight), carriedAt(7, blackLight), 7, blackLight, flashlight), "not used together in the box as recorded, its lines in turn");
++		ok = ok && check(carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "the black light (the one tapped) not used up, or the flashlight gone");
++		if (ok) ++c.played;
++	}
++	// (Its export's other dead ends from 0324, as recorded: the golf card
++	// (room 20, 210) taken by its use (its game's hand), (the travel map's temporary save as
++	// saved and loaded back at once); Doug (room 23, costume 102) given the
++	// treat (126): the trailer key (230) given, room 76 shown a while.)
++	{
++		what = "the golf card's pick up and Doug's treat, as recorded";
++		++c.cases;
++		int after, others[4 * 64], count, flags, lines = 0;
++		char said[2];
++		bool took = false;
++		bool ok = check(PanelBridge::thingEffect(g, 20, 210, kWorldVerbUse, 0, after, others, count, 64, said, sizeof(said), &took) && took, "the golf card not taken by its use (its pick up)");
++		bool key = false;
++		ok = ok && PanelBridge::thingAnswer(g, 23, kWorldPersonThing + 102, kWorldVerbGive, 0, 126, after, flags, others, count, 64, lines);
++		for (int k = 0; ok && k < count; ++k) key = key || (others[4 * k + 1] == 230 && others[4 * k + 3]);
++		ok = check(ok && key && lines > 1, "Doug given the treat: not the trailer key given");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0307 the "verbs" check's (see verbsTest): Fate of Atlantis's Tikal
+ // temple as a player plays it, as its things file has it (rooms 76 and 77:
+ // kWorldKeptClasses' negatives, kWorldCarriedNeed, kWorldLateCarried). A
+@@ -18279,6 +18439,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 			const TouchedKept touchedKept{_touched, _touched}; // (what each makes touchable, its own)
+ 			int room, id, kind, from, with = 0;
+ 			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || !with || (room && !installed(g, room)) || (!room && (!heldFirst || with != 0xFFFF))) continue;
++			// (From 0324 two carried used in a box that plays them, kWorldBoxUses:
++			// its own check's, samnmaxBoxPlayed.)
++			if (from == kWorldInBox && worldBoxUse(g)) continue;
+ 			++c.pairs;
+ 			c.started += with != 0xFFFF && worldStartThing(g, with); // (from 0306: Sam & Max's Max)
+ 			// (A thing held first's usual answer, filed under itself in no
+@@ -18429,9 +18592,15 @@ Common::Error SandboxEngine::verbsTest() {
+ 				}
+ 				ok = ok && (!PanelBridge::coin() || (_room == room && holdIt(at) && (person ? personPoint(n, px, py) : thingPoint(o, px, py)) && (press(px, py), hold(), !PanelBridge::coinOpen() && PanelBridge::heldItem() == at)));
+ 				_press = Press(); PanelBridge::shutCoin(); letGo();
+-				// (A coin game's box is its right click's: above.)
++				// (A coin game's box is its right click's: above. From 0324 a box
++				// that plays one thing on another, kWorldBoxUses: opened with it
++				// still held, shut by a right click, then let go by another.)
+ 				int bx, by_, bw, bh;
+-				ok = ok && (PanelBridge::coin() || (holdIt(at) && PanelBridge::buttonRect(bx, by_, bw, bh) && (tapRect(bx, by_, bw, bh), !_holding.kind && PanelBridge::heldItem() < 0 && PanelBridge::isOpen())));
++				const bool kept = boxUses();
++				ok = ok && (PanelBridge::coin() || (holdIt(at) && PanelBridge::buttonRect(bx, by_, bw, bh) && (tapRect(bx, by_, bw, bh),
++					kept ? _holding.kind && PanelBridge::heldItem() == at && PanelBridge::isOpen() && (rightClick(_width / 2, _height / 2), !PanelBridge::isOpen() && PanelBridge::heldItem() == at) &&
++					       (rightClick(_width / 2, _height / 2), !_holding.kind && PanelBridge::heldItem() < 0)
++					     : !_holding.kind && PanelBridge::heldItem() < 0 && PanelBridge::isOpen())));
+ 				PanelBridge::open(false);
+ 				ok = ok && holdIt(at) && enter(_game, _room, 0, problem) && !_holding.kind && PanelBridge::heldItem() < 0;
+ 				PanelBridge::select(-1);
+@@ -20525,6 +20694,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's conversations: %d of %d played as a player plays them (the Cone of Tragedy's operator talked to through its own controls, his menus drawn by their icons and tapped, the ride asked about, the magnet carried; Doug asked about the vortex; a freak by his own thing), %d choices tapped, %d icons drawn, %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.played, snmTalks.cases, snmTalks.choices, snmTalks.drawn, snmTalks.said, snmTalks.kept, snmTalks.failed);
+ 	failed += snmTalks.failed;
++	// (From 0324) Sam & Max's things carried used on each other in its box:
++	// see samnmaxBoxPlayed.
++	const SamnmaxBox snmBox = samnmaxBoxPlayed();
++	warning("SCUMMVERSE sandbox selftest Sam & Max's box: %d of %d played as a player plays them (one carried held, the box opened again with it, another tapped: the magnet on the ball retriever, the black light on the toy flashlight, either way; the golf card's pick up and Doug's treat as recorded), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmBox.played, snmBox.cases, snmBox.said, snmBox.kept, snmBox.failed);
++	failed += snmBox.failed;
+ 	// (From 0310) The Dig's start's three things carried, held from its grid,
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f97fd997..b3cec999 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -138,6 +138,7 @@ private:
+ 	// (pairOwn, pairPerson; where the thing held is the sentence's first, its
+ 	// own usual answer else: heldUsual).
+ 	bool heldThings() const;
++	bool boxUses() const; // (from 0324: kWorldBoxUses)
+ 	void holdThing(int item);
+ 	bool heldUsual(const Pair &p);
+ 	Common::String pairText(const Pair &p, int item, int thing) const;
+@@ -878,6 +879,10 @@ private:
+ 	// a player plays them: see samnmaxTalksPlayed.)
+ 	struct SamnmaxTalks { int cases = 0, played = 0, choices = 0, drawn = 0, said = 0, kept = 0, failed = 0; };
+ 	SamnmaxTalks samnmaxTalksPlayed();
++	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
++	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)
++	struct SamnmaxBox { int cases = 0, played = 0, said = 0, kept = 0, failed = 0; };
++	SamnmaxBox samnmaxBoxPlayed();
+ 	// (From 0310 the "verbs" check's: The Dig's things as a player plays
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen

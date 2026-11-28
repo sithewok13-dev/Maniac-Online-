@@ -1339,6 +1339,21 @@ if __name__ == '__main__':
         if talkCases:
             print(f'PASS: {stalk.group(1)} of Sam & Max\'s talks played as a player plays them (the Cone of Tragedy\'s operator, Doug, a freak: their menus drawn by their '
                   f'icons and tapped), {stalk.group(3)} choices tapped, {stalk.group(4)} icons drawn, {stalk.group(5)} lines said in turn, {stalk.group(6)} kept')
+        # (From 0324) Sam & Max's things carried used on each other in its box,
+        # as a player plays them, where its export is 0324's (samnmax-v35):
+        # one held from the box, the box opened again with it still held,
+        # another's cell tapped: the magnet on the ball retriever, the black
+        # light on the toy flashlight either way, the one each uses up gone,
+        # its lines in turn, through a save and a load; and as recorded the golf
+        # card picked up (its travel map's save) and Doug given the treat (the
+        # trailer key, room 76 shown). Before, opening the box let the thing
+        # held go, and none was recorded.
+        sbox = re.search(r"selftest Sam & Max's box: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        boxCases = 4 if exported_since(worlds, 'samnmax', 35) and (worlds/'samnmax-7.svw').exists() else 0
+        if not sbox or sbox.group(5) != '0' or sbox.group(1) != sbox.group(2) or int(sbox.group(2)) < boxCases or (boxCases and (int(sbox.group(3)) < 3 or sbox.group(4) == '0')):
+            raise SystemExit('FAIL: Sam & Max\'s things carried used on each other in its box (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if boxCases:
+            print(f'PASS: {sbox.group(1)} of Sam & Max\'s things carried used on each other in its box as a player plays them, {sbox.group(3)} lines said in turn, {sbox.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

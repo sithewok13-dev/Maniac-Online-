@@ -2802,6 +2802,22 @@ int main() {
 		assert(worldExportVersion("samnmax") >= 33 && worldExportVersion("tentacle") >= 37 && worldExportVersion("atlantis") >= 34);
 	}
 	std::puts("PASS: Sam & Max's free ride pass from the freak show's entry (room 16), its lost and found and Max's answer to a call in the catalog");
+	// (From 0324) Sam & Max's box playing one carried thing on another, and its
+	// travel map's temporary save, in the catalog: its rows only, none of
+	// another game's; the held thing's variable its held things' own.
+	{
+		using namespace WorldCatalog;
+		const int games = worldGameCount();
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		const WorldBoxUse *box = snm >= 0 ? worldBoxUse(snm) : nullptr;
+		assert(box && box->verb == 3 && box->generic == 63 && box->target == 7 && worldHeldThing(snm) && box->held == worldHeldThing(snm)->held);
+		assert(sizeof(kWorldBoxUses) / sizeof(kWorldBoxUses[0]) == 1 && sizeof(kWorldTemporarySaves) / sizeof(kWorldTemporarySaves[0]) == 1);
+		for (const WorldBoxUse &b : kWorldBoxUses) assert(b.game >= 0 && b.game < games && worldHeldThing(b.game) && b.verb > 0 && b.verb < 256 && b.generic > 0 && b.held > 0 && b.target > 0 && worldBoxUse(b.game) == &b);
+		for (int g = 0; g < games; ++g) assert(g == snm || (!worldBoxUse(g) && !worldTemporarySave(g)));
+		assert(worldTemporarySave(snm) && kWorldInBox > 1 && kWorldInBox < 256 && worldExportVersion("samnmax") >= 35);
+	}
+	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

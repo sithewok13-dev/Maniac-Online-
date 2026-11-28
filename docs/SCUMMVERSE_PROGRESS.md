@@ -12033,3 +12033,89 @@ at least: 0314's own binary writes it so).
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0324 — Sam & Max's things carried used on each other in its box in the new engine; the golf card through the travel map, the trailer key through room 76 (samnmax export version 35)
+
+From the coordinator's ask (0314's "not done": things carried used on each
+other, the ball retriever and the black light), against the original's
+scripts (read with descumm, nothing copied). Stacked on 0323.
+- What the original does. Its box's script (global 60), a thing held (its
+  pick up or use pointer on a cell: variable 181) tapped on another there,
+  runs the other's verb 3 with the one held its first argument (variable 7
+  the one tapped), else global script 63, its usual answer. The ball
+  retriever (242) takes the magnet (176), the cup (135) and the hand (152),
+  each setting a class of its (6, 7, 12: its picture in the box by them,
+  its verb 91); the black light (63) on the toy flashlight (221) sets the
+  flashlight's class 6 and uses the black light up (global script 32),
+  either way round. Picking up the golf card (room 20, 210) puts a place on
+  the travel map (global scripts 45 and 24: a temporary save, the map shown,
+  the save loaded back); Doug (room 23) given the treat (126) plays global
+  script 120, a cut-scene that shows room 76 a while and comes back, the
+  trailer key (230) given.
+- Before. The export recorded no answer of two carried things; the new
+  engine's box let the thing held go when opened again (0269), so none could
+  be played. The golf card's answers and Doug's treat were recorded as
+  leaving the place, so neither was given.
+- Catalog (common/scummverse_world_catalog.h): kWorldBoxUses (a game whose
+  box plays one thing on another: the other's verb, the usual answer's
+  script, the variables of the one held and the one tapped; Sam & Max's {3,
+  63, 181, 7}), kWorldInBox (255: the `from` such an answer is filed with,
+  under the one tapped where it is carried from, the one held its second);
+  kWorldTemporarySaves (a game whose scripts' temporary saves its things
+  export takes as saved and loaded back at once; Sam & Max's). Rows of Sam &
+  Max only: no other game's export changes. samnmax 34 -> 35.
+- Export (Sam & Max's part of scummverseExportThings): in each round of its
+  answers of two, every thing carried so far is also one used on in its box
+  (HeldOn's `box`): both carried, in its first exported place, the one held
+  in 181, its box's way played (the other's verb 3, else 63); its own
+  answers filed (not its usual one), what it uses up as its flags say (the
+  one tapped, `firstGone`; the one held). Each run's frames also take a
+  temporary save as saved and loaded back at once (kWorldTemporarySaves),
+  and an answer of two plays on through a cut-scene that shows another room,
+  the one played still in its place.
+- New engine (engines/scummverse/sandbox.cpp): in a game of kWorldBoxUses
+  the box opened from its button keeps the thing held (boxUses); a cell
+  tapped with one held uses the two together (pairWith, whatever the
+  pointer); pairOwn reads two carried from kWorldInBox. The verbs
+  self-test's replay of records of two leaves those records to the new
+  check; its let-go check's box step: opened with it still held, shut by a
+  right click, let go by another.
+- Results: Sam & Max's things file: answers of two 600 (was 570): 18 in its
+  box (the magnet, the cup, the hand on the retriever; the black light and
+  the flashlight either way; others' lines), the trailer key given by Doug,
+  that key on the trailer's lock (room 17, 172: into room 20), four more of
+  room 54's 515 given the pillow (its travel map), leaving or running on 0
+  (was 4); answers of one 1484 (was 1482: the golf card taken by Look and
+  Use). Its scenes, characters, talks file and panel, and the mansion's
+  files, byte for byte as 0323's; two exports identical; the reversed order
+  byte for byte the same (0323's check).
+- Not done. What the box's answers set is classes of things carried (the
+  retriever with the magnet, the flashlight with the black light), which no
+  value kept holds yet: their later uses (the retriever at Gator Golf, the
+  flashlight in room 22's local 202) and their pictures in the box by those
+  classes are not played; the usual answer in the box (global 63's line) is
+  not filed: the new engine's plain line. The snow globe (26's 272, made
+  touchable by its hatch, 270) still unrecorded; the toy flashlight is the
+  Wak-A-Rat's prize (room 18's minigame, not exported).
+- Tests: the verbs self-test: a new line "Sam & Max's box" (4 of 4: the
+  magnet held from the box, the box opened again with it, the retriever's
+  cell tapped, its line as recorded, both kept; the black light on the
+  flashlight, the black light used up, through a save and a load; the
+  flashlight on the black light, the black light used up; the golf card
+  taken by its use and Doug's treat giving the trailer key, as recorded);
+  every other line as 0323's but Sam & Max's replays (records of two 571 of
+  576, was 565 of 570; of one 1474 of 1484, the golf card's two away; its
+  revealed 10 of 10), with samnmax-v34's worlds "0 of 0" and every line as
+  before. tools/test_sandbox_engine.py's check, gated on samnmax-v35:
+  passes; caught on the engine before, on the output changed four ways.
+  tools/test_panel.cpp: the catalog's rows. test_talks, test_world,
+  test_stage (ASan/UBSan) pass. Mutations caught (5 of 5): no box rows, no
+  temporary save, no cut-scene shown elsewhere (the verbs line, the python
+  check); the box letting the held thing go, two carried not read from
+  kWorldInBox (the verbs line). Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.
