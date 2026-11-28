@@ -3804,6 +3804,7 @@ int main() {
 			if (v.game == dott && v.room == 13 && v.object == 86 && v.with == 184) assert(also == 187);
 			else if (v.game == dott && v.room == 7 && v.object == 25 && v.with == 105) assert(also == 106); // (from 0325 the rain)
 			else if (sameId(kWorldGames[v.game].gameid, "indy3") && v.room >= 179 && v.room <= 183 && v.with == 272) assert(also == 68); // (from 0333 the library's slabs)
+			else if (v.game == dott && v.room == 37 && v.object == 357) assert(also == 352); // (from 0341 the diamond ordered)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
@@ -4063,5 +4064,29 @@ int main() {
 		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 1);
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
+	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
+	// the contract's rows by 221 (room 7's 24 by Dr. Fred's word too), the
+	// telephone's by the contract mailed and the number known with the
+	// credit card carried, the mailbox's cut-scene coming back; all kept.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 45);
+		int mailbox = 0, phone = 0, ink = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			ink += v.room == 43 && v.object == 439 && v.kind == kWorldVerbUse && v.with == 347 && v.reads == 221 && !v.need;
+			mailbox += v.room == 7 && v.object == 24 && v.kind == kWorldVerbUse && v.with == 347 && v.reads == 221 && worldValueAlso(v) == 0x8000 + 37;
+			phone += v.room == 37 && v.object == 357 && v.kind == kWorldVerbPickUp && v.need == kWorldAlsoCarried + 352 && v.reads == 0x8000 + 38 && worldValueAlso(v) == 0x8000 + 39;
+		}
+		assert(ink == 1 && mailbox == 1 && phone == 1);
+		for (int var : {221, 0x8000 + 37, 0x8000 + 38, 0x8000 + 39, 0x8000 + 331}) assert(worldKeptValue(dott, var));
+		assert(worldKeptValueAs(dott, 221, 2) == 2 && worldComesBack(dott, 7) && worldComesBack(dott, 7)->var == 0x8000 + 38 && worldComesBack(dott, 7)->value == 1);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && (l.thing == 347 || l.thing == 352);
+		assert(late == 2);
+	}
+	std::puts("PASS: from 0341 Day of the Tentacle's contract and diamond in the catalog");
 	return 0;
 }

@@ -13882,3 +13882,78 @@ Stacked on 0339 (written on 0338). The original's scripts were read with descumm
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0341 — Day of the Tentacle's contract and diamond in the new engine: Dr. Fred's contract put in the colonial mailbox with his word, the diamond ordered by telephone (tentacle export version 45)
+
+From 0332's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0340 (written on stack3, 0330 to 0333).
+- What the original does. The Chron-o-Johns' three parts end in global
+  script 9: Hoagie's battery (50, bit 9), Bernard's diamond (216, bit 40),
+  Laverne's (593, bit 10); with all three, global 30. Bernard's diamond:
+  - Dr. Fred's contract (room 37, 347) used with room 43's 439 sets 221
+    at 1 (347's own script).
+  - With his word (bit 37: his talk, room 29's 222, local 202, with the
+    contract carried once he has been talked to, bit 198), the contract
+    put in room 7's 24 (in Hoagie's time) plays global 7: through Dr.
+    Fred's office (room 37) and back, 221 at 2, bit 38, the contract gone.
+  - The diamond's number known (bit 39: the television's advertisement,
+    global 48) and the credit card (352) carried, room 37's telephone (357,
+    global 49) with bit 38 orders it (bit 331), then global 8: its
+    delivery, Bernard taken to room 29, then global 9's 216 (bit 40).
+- Now (common/scummverse_world_catalog.h), rows only:
+  - kWorldValueReaders: 439 used with the contract (reading 221); 24 used
+    with it (221, also bit 37: kWorldValueAlsos); the telephone picked up
+    with the credit card carried (kWorldAlsoCarried, reading bit 38, also
+    bit 39).
+  - kWorldComesBacks: global 7 (bit 38 at 1), played on through room 37
+    and back.
+  - Kept: 221 (1, 2), bits 37, 38, 39, 331. kWorldLateCarried: the
+    contract and the credit card.
+- The export and the new engine: no change but the self-test's case below
+  (engines/scummverse/sandbox.cpp) and Day of the Tentacle's version.
+- Results: Day of the Tentacle's things file with the three rows' answers.
+  439 used: 221 at 1. The mailbox at 221 1 with the word: its cut-scene's
+  lines, the contract used up, 221 at 2, bit 38, room 37's 346 and 357 in
+  its pictures as left. The telephone at bit 38 and 39 with the card: its
+  lines, bit 331, the one played taken to room 29. Its talks file as
+  0332's. Every other game's files byte for byte as stack3's. Two exports
+  identical. The verbs self-test over every game as stack3's but Day of
+  the Tentacle's: two things 7407 of 7507 (was of 7480: the contract's and
+  the card's 27 more, not tried); 0 failed.
+- Not done:
+  - Dr. Fred's talk (room 29, 222): its scripts give it back to his lab's
+    own verb script (207, not the game's), and one choice's cut-scene
+    shows room 68 and goes on in a room of none; the talks export takes
+    neither, so it is not exported and bit 37 (his word) is never set in
+    play.
+  - 439 is not touchable in room 43 in the new engine, so its row plays
+    only in the export.
+  - The diamond's delivery (global 8) is recorded only as far as the way
+    to room 29: bit 40 (global 9's 216) is not left. The television's
+    advertisement (bit 39) is not checked.
+  - Laverne's part (593, bit 10) and global 30 are not played.
+- Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. The kept row of bit 40 (the delivery's, global script 8's) is taken out: nothing in this patch sets it, so it kept nothing; test_panel's case no longer asks for it. (No comes-back row of global script 8 is in this patch.) kWorldLateCarried and kWorldValueAlsos merged by hand after 0336's and 0338's rows. Verbs: Day of the Tentacle's things 12 of 12, two things 7407 of 7507.
+- Tests: the verbs self-test's "Day of the Tentacle's things" 12 of 12. A
+  twelfth case where the export has the rows (tentacle-v45):
+  - the contract carried, 221 at 1 (as 439 would leave it);
+  - put in room 7's 24 without the word: nothing; with it (bit 37 set, as
+    his talk would leave it): used up, 221 at 2, bit 38, through a save and
+    a load;
+  - the telephone picked up without the number: no order; with bit 39 and
+    the card: bit 331, room 29, through a save and a load.
+  tools/test_sandbox_engine.py gates twelve cases on tentacle-v45 (rooms 37
+  and 43 too). test_panel (a new case: the rows, kept values, the
+  cut-scene's row; 0319's case allows the telephone's thing carried too),
+  test_world, test_stage and test_talks under ASan/UBSan: all pass.
+  Mutations, each caught (the Python gate: the twelfth case's rows not
+  filed): the mailbox's cut-scene row dropped, its `also` (the word)
+  dropped, the telephone's card not needed.
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.
