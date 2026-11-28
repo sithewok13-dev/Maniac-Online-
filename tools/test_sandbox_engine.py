@@ -1440,6 +1440,13 @@ if __name__ == '__main__':
         # (From 0336, dig-v40: also the core's pedestal and squares (rooms 12
         # and 14) and Cocytus's canyon (room 15, 528 rows), that case going on
         # through the plates, the squares and the canyon into the first chamber.)
+        # (From 0337, dig-v41: the zero-G digger taken by the squares'
+        # script, and on beyond the first chamber: the derelict ship and its
+        # wreck (rooms 18 and 19), the grave's and the ramp's clearings (20
+        # and 21) exported, that case taking the wreck's things and the jaw
+        # bone there.)
+        if armCase and exported_since(worlds, 'dig', 41) and not all((worlds/f'dig-{room}.svw').exists() for room in (16, 18, 19, 20, 21)):
+            raise SystemExit('FAIL: The Dig\'s first chamber or the clearings beyond it not exported (export The Dig again: tools/export_worlds.py)')
         if armCase and exported_since(worlds, 'dig', 40) and not all((worlds/f'dig-{room}.svw').exists() for room in (12, 14, 15)):
             raise SystemExit('FAIL: The Dig\'s pedestal, squares or canyon not exported (export The Dig again: tools/export_worlds.py)')
         if armCase and exported_since(worlds, 'dig', 39) and not all((worlds/f'dig-{room}.svw').exists() for room in (8, 9, 10)):
@@ -1461,6 +1468,7 @@ if __name__ == '__main__':
               f'the wreck\'s device taken' + (', the Pen Ultimate\'s screen shown from its grid, Miles called, the Flying Pig released and flown' if penCase else '') +
               (', the pig\'s inside\'s things taken, the charges set in rooms 5 and 6' if insideCase else '') +
               (', the charges armed, Borden\'s go-ahead given' if armCase else '') +
+              (', the digger taken on to Cocytus, the wreck\'s and the grave\'s things taken' if armCase and exported_since(worlds, 'dig', 41) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit

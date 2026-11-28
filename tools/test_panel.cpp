@@ -3041,6 +3041,26 @@ int main() {
 		assert(late == 2 && worldExportVersion("dig") >= 40);
 	}
 	std::puts("PASS: The Dig's pedestal, squares and canyon in its door map, the squares' completion and its late plates in the catalog");
+	// (From 0337) The Dig's squares' script taking the zero-G digger
+	// (kWorldCompletions' `takes`): a thing of its game's, carried (found
+	// inside the pig, kWorldInsides), none of the four it checks; each
+	// completion's taken none of its things. Version 41 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldCompletion *w = worldCompletion(dig, 14, 158);
+		assert(w && w->takes == 140 && worldExportVersion("dig") >= 41);
+		for (const WorldCompletion &c : kWorldCompletions) {
+			assert(c.takes >= 0);
+			for (short t : c.things) assert(!c.takes || t != c.takes);
+		}
+		bool inside = false;
+		for (const WorldInside &i : kWorldInsides) inside = inside || (i.game == dig && i.screen == 17);
+		assert(inside);
+	}
+	std::puts("PASS: The Dig's squares' script taking the zero-G digger in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

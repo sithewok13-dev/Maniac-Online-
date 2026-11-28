@@ -13450,3 +13450,126 @@ Not tested on an iPhone.
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0337 — The Dig: the zero-G digger taken by the squares' script, no arrow back from Cocytus, and its first clearings played (dig export version 41)
+
+Stacked on 0336. Every number was
+read with descumm from the user's copy; nothing was copied.
+
+### What was wrong
+- **The digger.** When the last plate is set, global script 158 runs. It
+  starts script 19 with the zero-G digger (140), and 19 runs 74, which
+  takes it out of the game's inventory array (244) and sets its owner to
+  none. The new engine kept carrying the digger on Cocytus.
+- **The way back.** Borden's go-ahead leaves the cockpit with no door back,
+  so the sandbox's "way back" arrow (to room 2) followed the one played
+  deeper in, onto Cocytus too. Script 158 leaves the asteroid for good (it
+  nukes rooms 2, 9, 10, 12 and 14). On Cocytus the arrow led back to the
+  Flying Pig's cockpit. It also sat over the left-edge clearing of the
+  ramp's clearing (room 21, door 167): a tap on that way out went to the
+  cockpit.
+- **Beyond the first chamber.** Rooms 18 to 21 were already places, and
+  their things already had answers from the generic export. Nothing
+  checked that they play.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **WorldCompletion** gains `takes`, a thing carried that its script takes.
+  The squares' row is now `{8, 14, {115, 116, 117, 118}, 158, 140}`.
+- **worldExportVersion:** The Dig 40 to 41 ("dig-v41").
+
+**engines/scumm/scummverse_world_export.inc:**
+- Before a completion's script runs, its `takes` is carried the way the
+  game files a thing picked up: `setOwnerOf` to the one played, which runs
+  the game's inventory script (71, which files it in 244).
+- Afterwards the export checks that the script let it go. If it did not,
+  the completion is not recorded and the export warns "what it takes not
+  taken".
+
+**engines/scummverse/sandbox.cpp / sandbox.h:**
+- **completionStep:** once the completion has played, its `takes` is no
+  longer carried.
+- **Going `final`:** a completion's going is marked `final`. goThere then
+  lets any way back go and sets no new one, so there is no arrow on
+  Cocytus.
+
+### Results
+- **Every other game's files:** byte for byte the same as with the 0336
+  binary (on live0333; each exported with both, 1046 files).
+- **The Dig:** apart from the version marker (dig-v40.svx to dig-v41.svx),
+  every file is the same as 0336's export, the things file included. The
+  completion's record is unchanged; it is now checked to take the digger.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5**, 32 lines, 5 kept. After
+the canyon and the first chamber, its last case goes on:
+1. The digger is no longer carried and the shovel still is. No arrow back
+   to the asteroid shows on the canyon.
+2. First chamber (16) to the derelict ship's clearing (18) to the wreck
+   (19). Tapping the hanging wire (152) shows the wire (153) and the
+   engraved rod (156). Both are taken. Tapping the chest (154) shows the
+   device (155), which is taken. All are kept through a save and a load.
+3. Back through 18 to 16, then to the grave's clearing (20). The shovel used
+   on the grave (163) shows the jaw bone (164), which is taken and kept
+   through a save and a load.
+4. Back to 16, to the ramp's clearing (21), and back.
+5. With an export of this version, the squares' record and rooms 18 to 21
+   are required, not only played where present.
+
+**Other checks:**
+- tools/test_sandbox_engine.py: at dig-v41 it wants rooms 16 and 18 to 21
+  exported, and its PASS line names the new steps. Its Dig blocks pass on
+  this export, and with the new binary on 0336's export.
+- test_panel (ASan/UBSan) gains "The Dig's squares' script taking the
+  zero-G digger in the catalog", which checks:
+  - `takes` is 140;
+  - no completion takes one of its own things;
+  - the digger's inside (room 17) is in kWorldInsides;
+  - version 41 on.
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The sandbox not removing `takes` | the verbs case: "the zero-G digger not taken by the squares' script" |
+| The going not `final` | the verbs case: "an arrow back to the asteroid from Cocytus" |
+| The export not giving the digger first (re-exported) | the verbs case: "the squares' record or their places not exported" (the record is refused) |
+| `takes` set to 0 | test_panel |
+| The version not bumped | test_panel |
+| `takes` made one of the completion's things | test_panel |
+
+### Notes
+- The verbs run's mansion lines are the same with the 0336 binary on its own
+  export. They come from a scratch export of the mansion alone: "two things
+  not as the mansion's own scripts answer" and "not shown again after its
+  close-up". They are not Dig changes.
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **The flight's film (sq3.san)** as a close-up scene. It is a SMUSH
+  video, and films end at once while exporting. No path makes a scene from
+  a film's frames, so it is not cheap. The flight still cuts straight to
+  the canyon.
+- **Room 21's bracelet (168) and small mound (169)** have no answers in the
+  things file. The grave's tusk (159) is shown by the tusks (161), but has
+  no pick-up record. Neither was looked into further.
+- **Cocytus beyond rooms 18 to 21:** the beach, the nexus and the rest are
+  places of the map already, each as its things' own answers give it, but
+  not walked by this case.
+
+### In the stack
+Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Applied after 0336 as it is. Verbs: The Dig's things 5 of 5.
+
+Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.
