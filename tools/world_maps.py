@@ -76,7 +76,11 @@ TALKS = {('monkey', 61, 720)}
 # (room 37, 486: opened, the beast let out, global script 49; touched once out,
 # his local script 205, Meathook joins the crew and the one played is back on
 # his island, 48: the catalog's kWorldValueReaders and kWorldAwayAnswers).
-NOT_DOORS = {('monkey', 37, 486)}
+# From 0334 Loom's sanctuary as the Elders hold it (room 8, 255: its tap
+# plays their meeting, global script 46, and ends in the sanctuary, 9, with
+# the egg there: the catalog's kWorldValueReaders); its own door (254, which
+# that meeting makes touchable) leads there as before.
+NOT_DOORS = {('monkey', 37, 486), ('loom', 8, 255)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is

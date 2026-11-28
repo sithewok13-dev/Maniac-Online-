@@ -3321,6 +3321,46 @@ int main() {
 		assert(worldExportVersion("loom") >= 28);
 	}
 	std::puts("PASS: leaving Loom Island in the catalog (the sky's Opening by its bits kept, the shore waded into with the boat called, the boat drawn as an actor, the cliff's bit let go)");
+	// (From 0334) Loom's sanctuary and its drafts heard in the catalog: the
+	// Elders' sanctuary (room 8, 255) tapped, read by the egg's class 24 kept
+	// as its negative (270), no door of its map now (its door, 254, leads to
+	// the sanctuary); the sanctuary (room 9) arrived at with the egg there;
+	// the egg drawn as an actor in costume 50; a draft heard a value of its
+	// own, read by the things that teach it (each a second tap), none of them
+	// one its game's start knows (Opening, Transcendence) nor Night Vision.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		int egg = 0;
+		for (int k = 0; k < classes; ++k) if (kWorldKeptClasses[k].game == loom && kWorldKeptClasses[k].object == 270 && kWorldKeptClasses[k].cls == -24) egg = kWorldClassValue + k;
+		assert(loom >= 0 && egg && worldKeptValue(loom, egg) && worldKeptValueAs(loom, egg, 1) == 1 && worldKeptValueAs(loom, egg, 2) == -1);
+		int sanctuary = 0, taught = 0, heard = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom) continue;
+			sanctuary += v.room == 8 && v.object == 255 && v.kind == kWorldVerbWalk && v.reads == egg && !v.with && !v.need;
+			if (worldDraftHeard(v.reads) < 0) continue;
+			++taught;
+			assert(v.kind == kWorldVerbLook && !v.with && !v.need && !v.later && !v.kids && !v.marks && worldKeptValue(loom, v.reads));
+		}
+		for (const WorldKeptValue &k : kWorldKeptValues) {
+			if (worldDraftHeard(k.var) < 0) continue;
+			++heard;
+			const int d = worldDraftHeard(k.var);
+			assert(k.game == loom && d != kWorldDraftOpening && d != 3 && d != 15 && k.values[0] == 1 && !k.values[1]);
+		}
+		assert(sanctuary == 1 && taught == 6 && heard == 5 && worldValueTap(loom, 8, 255) && !worldValueTap(loom, 9, 270) && !worldValueTap(loom, 2, 156));
+		assert(!worldLinkFrom(loom, 8, 255) && worldLinkFrom(loom, 8, 254) && worldLinkFrom(loom, 8, 254)->target == 9);
+		const WorldValueArrival *inside = worldValueArrival(loom, 9);
+		assert(inside && inside->var == egg && inside->first == 1 && inside->last == 1 && !inside->need && !inside->wade);
+		const WorldActorThing *drawn = worldActorThing(loom, 9, 270);
+		assert(drawn && drawn->costume == 50 && drawn->x == 140 && drawn->y == 134 && !worldActorThing(loom, 9, 271));
+		assert(worldDraftHeard(kWorldDraftHeard) == 0 && worldDraftHeard(kWorldDraftHeard + 15) == 15 && worldDraftHeard(kWorldDraftHeard + 16) == -1 && worldDraftHeard(kWorldDraftHeard - 1) == -1);
+		assert(kWorldDraftHeard > kWorldClassValue + classes && kWorldDraftHeard >= kWorldSessionValue + (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])) && kWorldDraftHeard + 16 <= kWorldAlsoCarried && !worldSession(loom, kWorldDraftHeard) && worldExportVersion("loom") >= 29);
+	}
+	std::puts("PASS: Loom's sanctuary and its drafts heard in the catalog (the Elders' sanctuary tapped, by the egg's class kept, no door; the sanctuary arrived at with the egg, drawn as an actor; each draft heard a value read by the thing that teaches it)");
 	// (From 0313) A later game's value reader of one of its cast given to
 	// (Give, `with` the thing given, filed under kWorldPersonThing and their
 	// costume): only where they are given to through a thing of the place

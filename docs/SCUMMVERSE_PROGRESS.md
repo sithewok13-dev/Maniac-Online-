@@ -13039,3 +13039,115 @@ copied), for the steps a player needs that the new engine could not play.
 - Integrated (0330 to 0333 stacked on 0329): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0334 — Loom's sanctuary as the Elders hold it, its egg heard and hatched, and drafts written into the book as they are heard, in the new engine (loom export version 29)
+
+From 0312's and 0271's "not done" and a survey of Loom Island and what lies
+past the waterspout, against the original's scripts (read with descumm,
+nothing copied). Stacked on 0333 (stack4: 0334 to 0342 on the live tree through 0333).
+- What the original does. At its start the sanctuary's entrance (room 8,
+  255) is touchable and its own door (254) is not. A tap on 255 (its verb
+  56) plays the Elders' meeting (global script 46, a cut-scene a player can
+  skip): 255 untouchable, 254 touchable, the egg (room 9, 270) and the
+  Elder's distaff (271) touchable in the sanctuary, Bobbin left there at
+  160, 132. The sanctuary's entry with 270 touchable puts actor 9 in costume
+  50 at the egg (its local script 203). The egg tapped twice (verb 54) plays
+  the notes of Opening and says a line (local scripts 200 and 213); Opening
+  spun on it (verb 58, global script 47) hatches Hetchel, her talk shown in
+  rooms 81, 9 and 8 (skippable), back in the sanctuary with 270 untouchable.
+  Its draft table (room 1's local script 211) knows Opening and
+  Transcendence at the start; global script 25 writes a draft into the
+  book of patterns (its first variable's 0x2000) as a player hears it in
+  Practice, the level the distaff's export chooses: the spinning wheel
+  (room 62, 810 and 811: Straw into Gold), the dye pot (room 6, 205:
+  Dyeing), the waterspout (room 13, 325: Twisting), room 20's 386
+  (Sharpening) and room 31's 523 (Reflection), each tapped twice. Its own
+  matcher (global script 22) spins any draft whose notes are played, heard
+  or not.
+- What was wrong. 255 was a door straight into the sanctuary: the meeting
+  never played, the egg was never there (no answer of it was exported at
+  all), and no draft was ever heard.
+- Now, in the catalog and the export:
+  - kWorldKeptClasses' twenty-first row {2, 270, -24} (kWorldClassValue +
+    20: 0333's Last Crusade plug is the twentieth): the egg there (its class
+    24 cleared), kept. kWorldValueReaders' row of 255's tap reads it: the
+    meeting, skipped as a player may skip it, goes to the sanctuary at 160,
+    132, leaves the egg's value at 1, 255 untouchable and 254 touchable. 255
+    has no name: a thing all the same where its tap is such a row
+    (worldValueTap), and no door of its map (tools/world_maps.py's
+    NOT_DOORS; engine/common/scummverse_world_maps.inc edited by hand to
+    match, Loom's links 94 to 93, as build/foreign/ is gone).
+  - kWorldValueArrivals' row of the sanctuary with the egg there;
+    kWorldActorThings' egg (costume 50 at 140, 134; 0329's anim, openAnim
+    and openClass 0). The arrival's things' runs: a draft spun on one that
+    leaves in a cut-scene is skipped and played on until it settles back in
+    the place, as one that stays (as 0312's answers with a value kept are);
+    Loom's arrival answers file the values kept they leave changed (the egg
+    hatched: its value 0), and the new engine applies what an arrival
+    answer leaves.
+  - kWorldDraftHeard (0x5900 and the draft's index; 0331's sessions have
+    0x5800): a value kept, read and written by the export as the draft's
+    0x2000; rows for Straw into Gold, Dyeing, Twisting, Sharpening and
+    Reflection, each read by a second tap of the thing that teaches it (six
+    rows). The distaff's export tells any of them its game's start knows.
+- In the new engine (engines/scummverse/sandbox.cpp): every draft spins
+  when its notes are played, heard or not, as its game's matcher spins it;
+  heard, it is in the book and its notes are told ("Heard: Dyeing," and its
+  letters, as Practice shows them). Loom's taps choose a thing whose tap is
+  a value reader's before a door under it (the sanctuary over 254, until the
+  meeting makes it untouchable); 254 then leads in, to the egg still there.
+- Results: Loom's things file 3535 plain answers as before; 40 answers with
+  a value kept (was 12), 2 places arrived at with one (was 1), 31 answers of
+  their things (was 2); loom-9.svw changed (the egg's picture 1). Every
+  other file of every game byte for byte as 0333's export (stack3's tree
+  built here: 1131 files in all, Zak's apart as tools/export_worlds.py
+  does); two Loom exports' logs identical.
+- Tests: the verbs self-test's new loomEldersPlayed, 3 of 3: the sanctuary
+  tapped over its door chooses it, the meeting ends in the sanctuary with
+  the egg drawn and touchable and kept, back in room 8 the door leads in
+  (through a save and a load); the egg tapped twice (its line) and hatched
+  by Opening (gone, kept so); Dyeing spun at the dye pot before it is heard
+  (its answer, not in the book, no notice), heard there (in the book, kept,
+  its notes told), spun after (through a save and a load). Loom's 3535
+  records, its touches and Loom Island's four cases as before.
+  tools/test_sandbox_engine.py requires the three where Loom's export is
+  0334's (loom-v29) with rooms 6, 8 and 9. test_panel (a new case: the
+  egg's class, 255's row, the arrival, the egg's costume, the heard rows
+  apart from the sessions' values, the version), test_world, test_stage and
+  test_talks under ASan/UBSan. The whole verbs self-test on every game's
+  export: exit 0, 0 failed, every line but Loom's new one as 0333's binary
+  on 0333's export; the doors, all and tour self-tests on Loom's and the
+  mansion's exports (166 doors, was 167: 255).
+- Mutations, each caught: the gate back (a draft not heard spinning
+  nothing: case 3); 255 not a thing (case 1), the door taken before it
+  (case 1), an arrival answer's values not applied (case 2), the notes not
+  told (case 3); in the export: the arrival's row off, the egg's actor row
+  off or 255's row off (no case run: the version-gated Python check fails),
+  the cut-scene not played back (case 2), the heard value not read (case
+  3), the arrival answers' values not filed (case 2); test_panel with the
+  version not bumped, a heard row removed, the egg's class not negative or
+  the arrival waded. (Run on the 0328 base before the rebase, which
+  changed only numbers and merged rows.)
+- Rebase onto 0333: the catalog's version comment and four row lists
+  merged by hand (kWorldActorThings with 0329's three fields,
+  kWorldKeptClasses, kWorldKeptValues, kWorldValueArrivals), the egg's
+  class value renumbered (+19 to +20), kWorldDraftHeard moved off 0331's
+  sessions (0x5800 to 0x5900, test_panel checks them apart), the door
+  map's counts (Loom 93, Indy 3 295 as 0333 has it), world_maps.py's
+  NOT_DOORS beside 0333's slabs.
+- Not done (surveyed; see 0339): the waterspout's way on; the notes known
+  (variable 122); Night Vision; Healing (room 25, 447, by a turn of its
+  story not played), Sleep (room 24, 432, no answer exported) and the later
+  drafts are in the book from the start as before; the Elder's distaff
+  (271) stays untouchable in the sanctuary, Bobbin's from the start; the
+  sanctuary's other way out before the hatching (268, local 214) is not
+  played; Hetchel's talk is skipped.
+- Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. The kept-class row of 0333's hook keeps its "from 0333" (this patch had relabelled it). In the doors self-test 254 stops 18 short of its door (one of three short in all, within the check).
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup. Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.
