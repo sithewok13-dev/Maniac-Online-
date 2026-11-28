@@ -1185,10 +1185,14 @@ if __name__ == '__main__':
         # letter, the lighters swapped, the salesman's cigar by his talk, the
         # chattering teeth caught in the open grate, both given to George
         # Washington, the blanket on the chimney, the quill pen, 216 kept at
-        # each step through saves and loads.)
+        # each step through saves and loads. From 0322, where its export is
+        # 0322's (tentacle-v40) with Red Edison's place and the oil's and
+        # the paper's, a ninth: his battery by the paper, the oil, the vinegar
+        # and the quill pen given to him, counted by two values at once.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            9 if exported_since(worlds, 'tentacle', 40) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 16, 24, 29, 30, 34)) else \
             8 if exported_since(worlds, 'tentacle', 39) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 16, 24, 30, 34)) else \
             7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \
             5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
@@ -1253,7 +1257,7 @@ if __name__ == '__main__':
                                  f'the teeth caught drawn in {drawn} pixels; export Day of the Tentacle again: tools/export_worlds.py)')
         print(f'PASS: {dt.group(1)} of Day of the Tentacle\'s things played as a player plays them (the kids\' own things from its start carried, each once, the dentures by '
               f'the textbook, the horse asleep after, Oozo\'s box by the scalpel, Oozo gone and his box drawn, the time capsule\'s vinegar by the wine put in, either order, the lab coat by the sign given to Red Edison, '
-              f'the horse drawn asleep, the founding fathers\' story to the quill pen), {dt.group(3)} kept')
+              f'the horse drawn asleep, the founding fathers\' story to the quill pen, Red Edison\'s battery), {dt.group(3)} kept')
         # (From 0305) The Last Crusade's things shown by what its game keeps,
         # as a player plays them, where its export is 0305's (indy3-v32):
         # Henry's house's table cloth pulled (or picked up) off once its plant

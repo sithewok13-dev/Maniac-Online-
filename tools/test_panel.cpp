@@ -3413,6 +3413,52 @@ int main() {
 		for (const WorldLiveEntry &l : kWorldLiveEntries) assert(l.game >= 0 && l.game < games && !worldHome(l.game));
 	}
 	std::puts("PASS: Day of the Tentacle's founding fathers' story in the catalog (216 and its bits kept, their rows, the lighter carried too, the salesman's talk, the teeth's chase, the cut-scenes that come back)");
+	// (From 0322) A later game's row's `also`, a second value kept it reads:
+	// both kept, never with `marks`, filed under worldValueKey (`reads`' value
+	// in the low byte, `also`'s in the next). Red Edison's battery: the paper
+	// given reading bit 7, the oil, the vinegar and the quill pen given
+	// reading 213 (a count) with bit 7, the battery's Pick up reading 215; the
+	// vinegar and the quill pen carried in the answers of two.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 40);
+		assert(worldValueKey(2, 1) == 0x102 && worldValueKey(3, 0) == 3 && worldValueKey(0x1FF, 0x101) == 0x1FF);
+		int alsoRows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			const int also = worldValueAlso(v);
+			if (!also) continue;
+			assert(!worldHome(v.game) && !v.marks && !v.kids && v.reads && also != v.reads && worldKeptValue(v.game, v.reads) && worldKeptValue(v.game, also));
+			alsoRows += v.game == dott;
+		}
+		int alsoTable = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) {
+			int rows = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == a.game && v.room == a.room && v.object == a.object && v.kind == a.kind && v.with == a.with && v.reads == a.reads;
+			assert(rows == 1);
+			++alsoTable;
+		}
+		assert(alsoRows == 3 && alsoTable == 3);
+		const int edison = kWorldPersonThing + 83, paper = 0x8000 + 7;
+		auto row = [&](int room, int object, int kind, int with, int reads, int also) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				n += v.game == dott && v.room == room && v.object == object && v.kind == kind && v.with == with && v.reads == reads && worldValueAlso(v) == also && !v.need;
+			return n;
+		};
+		assert(row(16, edison, kWorldVerbGive, 218, paper, 0) == 1 && row(16, edison, kWorldVerbGive, 98, 213, paper) == 1 && row(16, edison, kWorldVerbGive, 442, 213, paper) == 1 &&
+			row(16, edison, kWorldVerbGive, 82, 213, paper) == 1 && row(16, 114, kWorldVerbPickUp, 0, 215, 0) == 1);
+		assert(worldKeptCount(dott, 213) && worldKeptValueAs(dott, 213, 3) == 3 && worldKeptValueAs(dott, 213, 5) == 3 && worldKeptValueAs(dott, 213, -1) == 0);
+		assert(worldKeptValue(dott, paper) && worldKeptValueAs(dott, 215, 4) == 4 && worldKeptValueAs(dott, 215, 2) == -1);
+		for (int thing : {442, 82}) {
+			int late = 0;
+			for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == thing;
+			assert(late == 1);
+		}
+	}
+	std::puts("PASS: a later game's row reading two values kept at once, Day of the Tentacle's battery in the catalog");
 	// (From 0320) A wait played on (kWorldWaitedOns) and a cut-scene skipped
 	// (kWorldSkippeds): each a row of kWorldValueReaders of a later game, one
 	// row each, a script and clock of its own, ticks past 1. Monkey Island 2's

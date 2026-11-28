@@ -11915,3 +11915,76 @@ Not tested on an iPhone.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0322 — Day of the Tentacle's battery by what Red Edison is given, a later game's row reading two values kept at once, in the new engine (tentacle export version 40)
+
+From 0319's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0319 (the live tree through 0316,
+0317's Dig, 0318's Sam & Max icons, then 0319).
+- What the original does. Red Edison (room 16, given to through his 113:
+  his entry 80, local 202) given the paper (218) takes it (local 208: bit
+  7, the paper used up). Given the oil (98), the vinegar (442) or the quill
+  pen (82), his 205: while bit 7 is set, the thing used up and counted in
+  213 (one each, its bits 140 to 142 too); the third starts 210, a
+  cut-scene in his room that shows the battery (114, its class 32 cleared,
+  picture 1; 215 at 3); with bit 7 clear his refusal, the thing kept. The
+  battery picked up (its verb 9, local 212: 215 at 4) is taken.
+- Before: none of it was played. A later game's row of kWorldValueReaders
+  is filed under one value it reads, and these gives read two (bit 7 and
+  the count); the vinegar and the quill pen, taken only by rows of
+  kWorldValueReaders, were never carried in the export's answers of two.
+- Now (common/scummverse_world_catalog.h): kWorldValueAlsos, a small table
+  naming the rows of kWorldValueReaders that read a second value kept
+  (their `also`; worldValueAlso), filed under worldValueKey (the first
+  value's in the low byte, the second's times 256; never with the
+  mansion's `marks`, which use the same byte). Rows: the paper given
+  (reading bit 7), the oil, the vinegar and the quill pen given (213, also
+  bit 7), the battery's Pick up (215); kept bit 7, 213 (1 to 3, a count,
+  kWorldKeptCounts) and 215 (3 to 6); kWorldLateCarried 442 and 82.
+- The export (engines/scumm/scummverse_world_export.inc): a row with an
+  `also` played with each value its first can hold and, for each, each its
+  second can (0 and kWorldKeptValues'), arrived at with both so
+  (ValueSet's `also`); filed under both. Rows without one run and are filed
+  as before (the same order, the same keys).
+- The new engine (engines/scummverse/sandbox.cpp, valueReader): such a row
+  looked up by both values now. What the answers leave (the count added to,
+  bit 7 and 215 kept), the battery shown and its Pick up are the existing
+  mechanisms.
+- Results: Day of the Tentacle's things file with the new rows' answers
+  (the oil, the vinegar and the quill pen each at 213 0 to 3 with bit 7 0
+  and 1; the paper at 0 and 1; the battery's Pick up at 215 0, 3 to 6),
+  11632 answers in all (was 11524), 178 by a value kept (was 142); every
+  other file byte for byte as 0319's but the marker (v40), every other
+  game's byte for byte as 0319's (1142 files); two exports identical.
+- Tests: the verbs self-test line "Day of the Tentacle's things" 9 of 9
+  (was 8 of 8): a ninth case where the export has the rows (tentacle-v40):
+  the oil, the vinegar, the quill pen and the paper carried; the oil
+  given before the paper refused (kept, nothing counted); the paper given
+  (used up, bit 7); the oil and the vinegar given (used up, 213 at 1 and
+  2), through a save and a load; the quill pen given (213 at 3: the
+  battery shown touchable in its picture 1, 215 at 3), through a save and
+  a load; the battery taken (215 at 4), kept carried.
+  tools/test_sandbox_engine.py's check gated on tentacle-v40 (with rooms
+  14 and 29 exported too): nine cases; with 0319's export eight as before.
+  test_panel (a new case: kWorldValueAlsos, each naming one row, never
+  with marks, both values kept; worldValueKey; the five rows; 213 a count
+  within 0 to 3; 442 and 82 late carried), test_world, test_stage and
+  test_talks under ASan/UBSan. Every other line of the verbs self-test
+  (every game's export) as 0319's but Day of the Tentacle's things (9 of
+  9), two things (7261 of 7315, 54 not tried; was 7160 of 7213, 53), one
+  thing (4161 of 4276, 115 away; was 4270, 109) and given through (108
+  own, was 106); exit 0. 5 mutations, each caught: the new engine's lookup
+  without `also` (the ninth case: the oil not counted), the export not
+  playing the second value or filing by the first alone (the python check:
+  the case not run), kWorldKeptCounts' 213 row dropped (test_panel; the
+  verbs self-test not: the export plays each count, so what is left is the
+  same either way), the vinegar not late carried (test_panel).
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.
