@@ -5,7 +5,9 @@
 // back to its questions), the engine's bridge and the export's builder, and
 // the catalog's rows (Monkey Island 2's), with talks made up here (no game
 // text). From 0304 ("SVQ2") a talk begun by several values it reads, and a
-// step that takes the one played to another place.
+// step that takes the one played to another place. From 0318 ("SVQ3") a
+// talk's choices drawn by icons (made up here), files without them written
+// "SVQ2" as before, and the catalog's menus of icons (Sam & Max's).
 // Build: c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -fsanitize=address,undefined
 //   -Iengine tools/test_talks.cpp engine/common/scummverse_talks.cpp -lpthread
 // (and with -fsanitize=thread).
@@ -15,6 +17,7 @@
 
 #include <cassert>
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <thread>
@@ -140,6 +143,49 @@ static Data data() {
 }
 
 static bool same(const Data &a, const Data &b) { return write(a) == write(b); }
+
+// (From 0318 an icon made up here: `width` by `height`, its corners not
+// drawn, the rest a colour of its own by `seed`.)
+static Icon icon(int room, int id, int width, int height, int seed) {
+	Icon i;
+	i.room = room; i.id = id; i.width = width; i.height = height;
+	for (int y = 0; y < height; ++y)
+		for (int x = 0; x < width; ++x) {
+			const bool corner = (x == 0 || x == width - 1) && (y == 0 || y == height - 1);
+			i.picture.push_back(corner ? 0u : 0xFF000000u | (uint32_t)(seed * 37 + x * 11 + y * 5) << 8 | (uint32_t)(seed + x));
+		}
+	return i;
+}
+
+// (A talk of icons: a strip's choices with no text, two of them drawn in its
+// place, one choice of text with them; another place's talk drawing one of
+// the same numbers in its own colours.)
+static Data iconData() {
+	Data d = data();
+	Talk strip;
+	strip.room = 17; strip.object = 174; strip.kind = 10; strip.costume = 81;
+	Opening hi;
+	hi.step.lines.push_back(said(kSpeakerSomeone, 81, 9, "Hm?"));
+	hi.step.next = 0;
+	strip.openings.push_back(hi);
+	Menu m;
+	m.choices.push_back(choice(997, "", 0));
+	m.choices.back().step.lines[0].text = "A question.";
+	m.choices.push_back(choice(999, "", kEnd));
+	m.choices.back().step.lines[0].text = "Bye.";
+	m.choices.push_back(choice(120, "Anything else?", kEnd));
+	strip.menus.push_back(m);
+	d.talks.push_back(strip);
+	Talk other = strip;
+	other.room = 23; other.object = 0x8000 + 102; other.costume = 102;
+	other.menus[0].choices.pop_back();
+	d.talks.push_back(other);
+	d.icons.push_back(icon(17, 997, 4, 3, 1));
+	d.icons.push_back(icon(17, 999, 5, 2, 2));
+	d.icons.push_back(icon(23, 997, 4, 3, 3));
+	d.icons.push_back(icon(23, 999, 5, 2, 4));
+	return d;
+}
 
 int main() {
 	// ---- Read as written, written as read. ----
@@ -412,13 +458,184 @@ int main() {
 		for (int f : fine) assert(f == 50);
 	}
 	std::puts("PASS: talks files read on four threads at once");
+	// ---- From 0318 choices drawn by icons ("SVQ3"). ----
+	{
+		const Data di = iconData();
+		const std::vector<uint8_t> three = write(di);
+		Data in;
+		assert(three.size() > 4 && !std::memcmp(three.data(), "SVQ3", 4) && parse(three.data(), three.size(), in, error) && same(di, in));
+		assert(in.icons.size() == 4 && in.icon(17, 997) && in.icon(17, 997)->width == 4 && in.icon(17, 997)->height == 3 && !in.icon(17, 120) && !in.icon(16, 997));
+		assert(in.icon(17, 997)->picture == di.icons[0].picture && in.icon(23, 997)->picture != in.icon(17, 997)->picture && in.icon(17, 997)->picture[0] == 0u);
+		assert(in.talks[4].menus[0].choices[0].text.empty() && in.talks[4].menus[0].choices[2].text == "Anything else?");
+		// (Without icons, "SVQ2" as before: the same bytes.)
+		Data none = di;
+		none.icons.clear();
+		none.talks.resize(4);
+		assert(write(none) == bytes && !std::memcmp(bytes.data(), "SVQ2", 4));
+		// (A pixel not drawn reads back as none, whatever its colour.)
+		Data stray = di;
+		stray.icons[1].picture[0] = 0x00123456u;
+		std::vector<uint8_t> sb = write(stray);
+		assert(parse(sb.data(), sb.size(), in, error) && in.icon(17, 999)->picture[0] == 0u && write(in) == three);
+		// (An older reader's file read as before: an "SVQ2" that holds the same
+		// talks, its icons' part none; "SVQ3" with no icons the same talks.)
+		std::vector<uint8_t> zero = bytes;
+		zero[3] = '3'; zero.push_back(0); zero.push_back(0);
+		assert(parse(zero.data(), zero.size(), in, error) && in.icons.empty() && write(in) == bytes);
+		// (Damaged: cut short anywhere, longer, "SVQ2" holding empty texts, each
+		// byte flipped refused or read back whole.)
+		for (size_t n = 0; n < three.size(); n += (n < 64 || three.size() - n < 64) ? 1 : 7) {
+			Data out;
+			assert(!parse(three.data(), n, out, error) && out.talks.empty() && out.icons.empty());
+		}
+		std::vector<uint8_t> longer = three;
+		longer.push_back(0);
+		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says" && in.icons.empty());
+		std::vector<uint8_t> two = three;
+		two[3] = '2';
+		assert(!parse(two.data(), two.size(), in, error) && in.talks.empty());
+		int refused = 0;
+		for (size_t at = 4; at < three.size(); ++at)
+			for (int bit = 0; bit < 8; ++bit) {
+				std::vector<uint8_t> flipped = three;
+				flipped[at] ^= (uint8_t)(1 << bit);
+				Data out;
+				std::string why;
+				if (!parse(flipped.data(), flipped.size(), out, why)) { ++refused; assert(out.talks.empty() && out.icons.empty() && !why.empty()); continue; }
+				const std::vector<uint8_t> again = write(out);
+				Data twice;
+				assert(parse(again.data(), again.size(), twice, why) && same(out, twice));
+				for (const Icon &i : out.icons) assert(i.width >= 1 && i.height >= 1 && i.width <= kMostIconSide && i.height <= kMostIconSide && i.picture.size() == (size_t)i.width * i.height);
+			}
+		assert(refused > 0);
+		auto refuses = [&](Data x, const char *why) {
+			const std::vector<uint8_t> b = write(x);
+			Data out;
+			std::string e;
+			const bool ok = parse(b.data(), b.size(), out, e);
+			if (ok) std::printf("not refused: %s\n", why);
+			assert(!ok && out.talks.empty() && out.icons.empty());
+		};
+		Data x = iconData();
+		x.icons[1] = x.icons[0];
+		refuses(x, "an icon twice");
+		x = iconData();
+		std::swap(x.icons[0], x.icons[1]);
+		refuses(x, "icons out of order");
+		x = iconData();
+		std::swap(x.icons[1], x.icons[2]);
+		refuses(x, "icons out of order by place");
+		x = iconData();
+		x.icons[3].room = 24;
+		refuses(x, "an icon of no talk's place");
+		x = iconData();
+		x.icons[1].id = 121;
+		refuses(x, "an icon of no choice there");
+		x = iconData();
+		x.icons[0].width = 0; x.icons[0].picture.clear();
+		refuses(x, "an icon of no size");
+		x = iconData();
+		x.icons[0] = icon(17, 997, kMostIconSide + 1, 1, 5);
+		refuses(x, "an icon past its most side");
+		x = iconData();
+		x.icons.erase(x.icons.begin() + 1);
+		refuses(x, "a choice with no text and no icon");
+		x = iconData();
+		x.talks[4].menus[0].choices[2].text.clear();
+		refuses(x, "a choice of text with neither");
+		x = iconData();
+		for (int k = 0; k < kMostIcons; ++k) { x.talks[4].menus[0].choices.push_back(choice(2000 + k, "", kEnd)); x.icons.push_back(icon(17, 2000 + k, 1, 1, k)); }
+		std::sort(x.icons.begin(), x.icons.end(), [](const Icon &a, const Icon &b) { return a.room != b.room ? a.room < b.room : a.id < b.id; });
+		x.talks[4].menus[0].choices.resize(kMostChoices);
+		refuses(x, "icons past their most");
+		std::vector<uint8_t> mask = three;
+		size_t at = mask.size() - 4 * 5 * 2 + 3; // (the last icon's mask, its fourth pixel)
+		mask[at] = 2;
+		assert(!parse(mask.data(), mask.size(), in, error) && error == "an icon's mask");
+		// (The bridge: a talk of icons begun, its choices' pictures; a choice of
+		// text none.)
+		char why[64];
+		assert(Bridge::load(6, three.data(), three.size(), why, sizeof(why)) && Bridge::count(6) == 6);
+		int w = 0, h = 0, id;
+		const unsigned int *picture = nullptr;
+		char text[32];
+		assert(Bridge::begin(6, 4, 0, 0) && Bridge::menuUp() && Bridge::choices() == 3);
+		assert(Bridge::choice(0, id, text, sizeof(text)) && id == 997 && !*text && Bridge::choiceIcon(0, w, h, picture) && w == 4 && h == 3 && picture && picture[1] == di.icons[0].picture[1]);
+		assert(Bridge::choiceIcon(1, w, h, picture) && w == 5 && h == 2 && !Bridge::choiceIcon(2, w, h, picture) && !Bridge::choiceIcon(3, w, h, picture));
+		assert(Bridge::begin(6, 5, 0, 0) && Bridge::choiceIcon(0, w, h, picture) && picture[1] == di.icons[2].picture[1]); // (its own place's)
+		assert(Bridge::begin(6, 1, 0, 0) && Bridge::choices() == 3 && !Bridge::choiceIcon(0, w, h, picture)); // (a talk of texts)
+		Bridge::end();
+		assert(!Bridge::choiceIcon(0, w, h, picture));
+		// (A file of texts loaded after drops the pictures with the talk.)
+		assert(Bridge::begin(6, 4, 0, 0) && Bridge::load(6, bytes.data(), bytes.size(), why, sizeof(why)) && !Bridge::active() && !Bridge::choiceIcon(0, w, h, picture));
+		// (The builder: icons by place and number, in any order, each once;
+		// the same bytes as the module writes.)
+		Bridge::fileBegin(305, 9, 76, "one coin", "a purse of ", " coins");
+		for (const Talk &t : di.talks) {
+			const int ti = t.also.empty() ? Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads) : Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also.data(), (int)t.also.size());
+			for (size_t m = 0; m < t.menus.size(); ++m) assert(Bridge::fileMenu(ti) == (int)m);
+			auto build = [&](const Step &st) {
+				Bridge::stepNew();
+				for (const Line &l : st.lines) Bridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+				for (const auto &l : st.leaves) Bridge::stepAddLeave(l.first, l.second);
+				Bridge::stepSetMoney(st.money);
+				for (const Given &gv : st.given) Bridge::stepAddGiven(gv.room, gv.object, gv.name.c_str());
+				for (int k : st.taken) Bridge::stepAddTaken(k);
+				for (const auto &pc : st.pictures) Bridge::stepAddPicture(pc.first, pc.second);
+				Bridge::stepSetNext(st.next);
+				if (st.goesRoom) Bridge::stepSetGoes(st.goesRoom, st.goesX, st.goesY, st.goesFacing);
+			};
+			for (const Opening &o : t.openings) {
+				build(o.step);
+				assert(o.also.empty() ? Bridge::fileOpening(ti, o.value, o.moneyFrom, o.moneyTo) : Bridge::fileOpening(ti, o.value, o.also.data(), (int)o.also.size(), o.moneyFrom, o.moneyTo));
+			}
+			for (size_t m = 0; m < t.menus.size(); ++m)
+				for (const Choice &ch : t.menus[m].choices) {
+					const int ci = Bridge::fileChoice(ti, (int)m, ch.id, ch.text.c_str());
+					build(ch.step);
+					assert(ci >= 0 && Bridge::fileChoiceStep(ti, (int)m, ci));
+				}
+		}
+		assert(Bridge::written(nullptr, 0) == 0); // (choices with no text, no icons yet: not a whole file)
+		for (int k = 3; k >= 0; --k) {
+			const Icon &i = di.icons[k];
+			std::vector<uint8_t> m, rgb;
+			for (uint32_t px : i.picture) { m.push_back(px >> 24 ? 1 : 0); rgb.push_back(px >> 16 & 0xFF); rgb.push_back(px >> 8 & 0xFF); rgb.push_back(px & 0xFF); }
+			assert(!Bridge::fileHasIcon(i.room, i.id) && Bridge::fileIcon(i.room, i.id, i.width, i.height, m.data(), rgb.data()) && Bridge::fileHasIcon(i.room, i.id));
+			assert(!Bridge::fileIcon(i.room, i.id, i.width, i.height, m.data(), rgb.data())); // (once)
+		}
+		const unsigned char one[3] = {1, 0, 0};
+		assert(!Bridge::fileIcon(17, 5, 0, 1, one, one) && !Bridge::fileIcon(17, 5, kMostIconSide + 1, 1, one, one) && !Bridge::fileIcon(17, 5, 1, 1, nullptr, one));
+		const int size = Bridge::written(nullptr, 0);
+		std::vector<uint8_t> out(size > 0 ? size : 0);
+		assert(size == (int)three.size() && Bridge::written(out.data(), size) == size && out == three);
+		Bridge::clear();
+		// (Read at once on several threads.)
+		std::vector<std::thread> threads;
+		std::vector<int> fine(4, 0);
+		for (int k = 0; k < 4; ++k)
+			threads.push_back(std::thread([&, k]() {
+				for (int n = 0; n < 50; ++n) {
+					Data o;
+					std::string e;
+					fine[k] += parse(three.data(), three.size(), o, e) && same(o, di);
+				}
+			}));
+		for (std::thread &t : threads) t.join();
+		for (int f : fine) assert(f == 50);
+	}
+	std::puts("PASS: from 0318 choices drawn by icons (\"SVQ3\": by place and number, read as written, an older file and one of texts as before, damaged ones refused, the bridge's pictures, the builder's same bytes, on four threads)");
+
 	// ---- The catalog's rows (from 0302). ----
 	{
 		using namespace Scummverse::WorldCatalog;
 		const int games = worldGameCount();
 		assert(kWorldTalkAlso <= kMostAlso);
 		for (const WorldTalk &t : kWorldTalks) {
-			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && worldTalkChoices(t.game) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && (worldTalkChoices(t.game) || worldTalkIcons(t.game)) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
+			assert(!worldTalkChoices(t.game) || !worldTalkIcons(t.game)); // (from 0318: one way of choosing)
+			// (From 0318 one of its cast talked to, as its thing: a game of icons'.)
+			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || (worldTalkIcons(t.game) && t.costume && t.object == kWorldPersonThing + t.costume));
 			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten)
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.)
 			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && t.reads && worldArrivalTalkRow(t.game, t.room) == &t));
@@ -429,7 +646,7 @@ int main() {
 				for (int j = 0; j < k; ++j) assert(!t.also[k] || t.also[j] != t.also[k]);
 			}
 			const WorldTalkChoices *c = worldTalkChoices(t.game);
-			assert(c->first > 0 && c->last >= c->first && c->last - c->first < kMostChoices && c->choice > 0);
+			assert(!c || (c->first > 0 && c->last >= c->first && c->last - c->first < kMostChoices && c->choice > 0));
 			assert(t.object != kWorldArrivalAnswer || t.object <= 0xFFFF); // (from 0316 written as its u16)
 			// (A person's: of its game's cast in that place.)
 			bool cast = !t.costume;
@@ -487,7 +704,27 @@ int main() {
 		int atlantis = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "atlantis")) atlantis = g;
 		assert(worldScrollStart(mi2) && atlantis >= 0 && worldScrollStart(atlantis) && worldExportVersion("atlantis") >= 34 && !worldScrollStart(0));
+		// (From 0318 Sam & Max's menus of icons: its strip, its talks, its
+		// version.)
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		const WorldTalkIcons *strip = snm >= 0 ? worldTalkIcons(snm) : nullptr;
+		assert(strip && strip->choice == 171 && strip->icons == 190 && strip->slots == 8 && strip->stripY == 176 && strip->slotWidth == 40 && strip->slots * strip->slotWidth <= 320);
+		assert(strip->before == 1005 && strip->after == 1004 && strip->blankFirst == 1064 && strip->blankLast == 1067 && strip->with == 224 && strip->script == 194);
+		assert(!worldTalkIcons(mi2) && !worldTalkChoices(snm) && worldTalks(snm) && worldExportVersion("samnmax") >= 34);
+		for (const WorldTalkIcons &i : kWorldTalkIcons) assert(worldTalkIcons(i.game) == &i && i.slots > 0 && i.blankFirst <= i.blankLast && i.choice > 0);
+		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != snm) continue;
+			people += t.object == kWorldPersonThing + t.costume;
+			things += t.object < kWorldPersonThing;
+			cone += t.room == 17 && t.object == 174 && t.costume == 81;
+			doug += t.room == 23 && t.costume == 102;
+			freaks += t.room == 16 && !t.costume && t.object >= 153 && t.object <= 155;
+			assert(t.kind == kWorldVerbTalk && !t.reads && !t.gives);
+		}
+		assert(people == 5 && things == 4 && cone == 1 && doug == 1 && freaks == 3);
 	}
-	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out)");
+	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks)");
 	return 0;
 }

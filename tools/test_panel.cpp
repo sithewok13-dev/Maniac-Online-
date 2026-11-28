@@ -2551,6 +2551,96 @@ int main() {
 		assert(PanelBridge::choiceCount() == 2 && PanelBridge::choiceRect(1, sw, sh, cx, cy, cw, ch) && PanelBridge::choiceAt(cx + 1, cy + 1, sw, sh) == 1);
 		PanelBridge::clearChoices();
 		assert(!PanelBridge::choiceCount() && !PanelBridge::choicesBounds(sw, sh, cx, cy, cw, ch));
+		// (From 0318 choices drawn by their pictures (a talk's icons, Sam &
+		// Max's strip): one with no text a cell as wide and tall as its
+		// picture at the panel's scale and a margin round it, the cells in
+		// turn across a row while they fit, a tap on one choosing it, its
+		// picture's own colours drawn (a pixel not drawn the box's), the lit
+		// one framed in the talk's colour; one with a text its picture before
+		// it; more than fit, its arrows; texts alone laid out as before; the
+		// bridge's copied.)
+		{
+			auto pictureOf = [](int w, int h, uint32_t colour) {
+				std::vector<uint32_t> px((size_t)w * h, colour);
+				px[0] = 0; // (a corner not drawn)
+				return px;
+			};
+			const uint32_t colours[5] = {0xFF102030u, 0xFF405060u, 0xFF708090u, 0xFFA0B0C0u, 0xFF0F1F2Fu};
+			std::vector<Panel::Panel::ChoiceIcon> icons(4);
+			for (int k = 0; k < 4; ++k) { icons[k].width = 8; icons[k].height = 4; icons[k].picture = pictureOf(8, 4, colours[k]); }
+			p.setChoices({"", "", "", ""}, icons);
+			Rect cell[4];
+			for (int k = 0; k < 4; ++k) {
+				cell[k] = p.choiceOnScreen(k, sw, sh);
+				assert(p.choicePictured(k) && cell[k].width >= 80 && cell[k].height >= 15 && cell[k].height >= sh / 9 && cell[k].width < sw);
+				assert(p.choiceAt(cell[k].x + cell[k].width / 2, cell[k].y + cell[k].height / 2, sw, sh) == k);
+				if (k && cell[k].y == cell[k - 1].y) assert(cell[k].x == cell[k - 1].x + cell[k - 1].width);
+				else if (k) assert(cell[k].y == cell[k - 1].y + cell[k - 1].height && cell[k].x == 0);
+			}
+			assert(cell[1].y == cell[0].y && cell[0].x == 0 && !p.choicePictured(4) && !p.choicePictured(-1));
+			p.lightChoice(1);
+			std::vector<uint32_t> drawn((size_t)sw * sh, 0x12345678u);
+			p.renderChoices(drawn.data(), sw, sw, sh);
+			for (int k = 0; k < 4; ++k) {
+				int own = 0, frame = 0;
+				for (int y = cell[k].y; y < cell[k].y + cell[k].height; ++y)
+					for (int x = cell[k].x; x < cell[k].x + cell[k].width; ++x) {
+						const uint32_t c = drawn[(size_t)y * sw + x];
+						own += c == colours[k];
+						frame += c == p.color(11);
+						for (int j = 0; j < 4; ++j) assert(j == k || c != colours[j]);
+					}
+				assert(own >= 8 * 4 * 10 * 3 && (k == 1 ? frame > 0 : frame == 0));
+				assert(drawn[(size_t)(cell[k].y + cell[k].height / 2) * sw + cell[k].x + cell[k].width / 2] == colours[k]);
+			}
+			// (One with a text: its picture, then its text after it.)
+			std::vector<Panel::Panel::ChoiceIcon> withText(2);
+			withText[0].width = 8; withText[0].height = 4; withText[0].picture = pictureOf(8, 4, colours[4]);
+			p.setChoices({"AB", "A"}, withText);
+			const Rect both = p.choiceOnScreen(0, sw, sh), plain = p.choiceOnScreen(1, sw, sh);
+			assert(both.width == sw && plain.width == sw && both.height >= 15 && p.choicePictured(0) && !p.choicePictured(1));
+			std::vector<uint32_t> mixed((size_t)sw * sh, 0x12345678u);
+			p.renderChoices(mixed.data(), sw, sw, sh);
+			int pictureRight = 0, inkLeft = sw, inkPlain = sw;
+			for (int y = both.y; y < both.y + both.height; ++y)
+				for (int x = 0; x < sw; ++x) {
+					const uint32_t c = mixed[(size_t)y * sw + x];
+					if (c == colours[4]) pictureRight = std::max(pictureRight, x);
+					if (c == p.color(9)) inkLeft = std::min(inkLeft, x);
+				}
+			for (int y = plain.y; y < plain.y + plain.height; ++y)
+				for (int x = 0; x < sw; ++x) if (mixed[(size_t)y * sw + x] == p.color(9)) inkPlain = std::min(inkPlain, x);
+			assert(pictureRight > 0 && inkLeft > pictureRight && inkPlain < inkLeft);
+			// (Many: arrows, their page turned a choice at a time.)
+			std::vector<Panel::Panel::ChoiceIcon> strip(30);
+			for (auto &i : strip) { i.width = 8; i.height = 4; i.picture = pictureOf(8, 4, colours[0]); }
+			p.setChoices(std::vector<std::string>(30), strip);
+			const Rect sbox = p.choicesOnScreen(sw, sh);
+			assert(sbox.height <= sh / 2 && p.choiceOnScreen(29, sw, sh).width == 0 && p.choiceAt(sw - 2, sbox.y + sbox.height - 2, sw, sh) == Panel::Panel::kChoiceDown);
+			for (int k = 0; k < 40; ++k) p.scrollChoices(1, sw, sh);
+			assert(p.choiceOnScreen(29, sw, sh).width > 0 && p.choiceOnScreen(0, sw, sh).width == 0 && p.choiceAt(sw - 2, sbox.y + 2, sw, sh) == Panel::Panel::kChoiceUp);
+			// (Texts alone, with no pictures given: as before.)
+			p.setChoices({"A", "AB", "B"}, std::vector<Panel::Panel::ChoiceIcon>(3));
+			for (int k = 0; k < 3; ++k) {
+				const Rect r = p.choiceOnScreen(k, sw, sh);
+				assert(r.x == rows[k].x && r.y == rows[k].y && r.width == rows[k].width && r.height == rows[k].height && !p.choicePictured(k));
+			}
+			// (The bridge's: copied; a null picture or no size none.)
+			std::vector<unsigned int> one = pictureOf(8, 4, colours[2]);
+			const unsigned int *pictures[3] = {one.data(), nullptr, one.data()};
+			const int widths[3] = {8, 8, 0}, heights[3] = {4, 4, 4};
+			const char *none[3] = {"", "B", "C"};
+			PanelBridge::setChoices(none, 3, widths, heights, pictures);
+			one.assign(one.size(), colours[3]);
+			std::vector<uint32_t> copied((size_t)sw * sh, 0x12345678u);
+			PanelBridge::renderChoices(copied.data(), sw, sw, sh);
+			int seen = 0;
+			for (uint32_t c : copied) { seen += c == colours[2]; assert(c != colours[3]); }
+			assert(PanelBridge::choicePictured(0) && !PanelBridge::choicePictured(1) && !PanelBridge::choicePictured(2) && seen >= 8 * 4 * 10 * 3);
+			PanelBridge::clearChoices();
+			assert(!PanelBridge::choicePictured(0));
+			p.clearChoices();
+		}
 		PanelBridge::clear();
 	}
 	{
@@ -2709,7 +2799,7 @@ int main() {
 		const WorldOverlay *snmOverlay = worldOverlay(snm), *dig = nullptr;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = worldOverlay(g);
 		assert(snmOverlay && snmOverlay->with == 3 && snmOverlay->asks == 0x8000 + 2 && snmOverlay->answers == 0x8000 + 3 && dig && !dig->asks && !dig->answers && !dig->with);
-		assert(worldExportVersion("samnmax") == 33 && worldExportVersion("tentacle") >= 37 && worldExportVersion("atlantis") >= 34);
+		assert(worldExportVersion("samnmax") >= 33 && worldExportVersion("tentacle") >= 37 && worldExportVersion("atlantis") >= 34);
 	}
 	std::puts("PASS: Sam & Max's free ride pass from the freak show's entry (room 16), its lost and found and Max's answer to a call in the catalog");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives

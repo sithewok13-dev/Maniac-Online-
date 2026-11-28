@@ -11270,3 +11270,163 @@ Every number read with descumm from the user's copy (nothing copied).
   three patches' games' files changed), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as above and the sandbox suite run
   again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0318 — Sam & Max's conversations as a player plays them in the new engine: menus of icons, each choice's picture in its talks file ("SVQ3"), drawn and tapped in the choice list; the Cone of Tragedy's operator, Doug, the Kushmans, the freaks, the clerk, the doorman and the golf attendant talked to (samnmax export version 34)
+
+From the coordinator's ask (0314's "not done": its talks, menus of icons),
+against the original's scripts (read with descumm, nothing copied). Built
+on the engine tree through 0316 with 0317 (The Dig's Pen) on top, merged
+with 0316's talks export (its arrivals, talks elsewhere, animated things:
+untouched for a game of verbs).
+- What the original does. A talk (global script 9 begins it, its verb
+  script 16 meanwhile) shows a set of icons (15: 14 fills array 190 from
+  the set, 12 draws them): room 93's nameless things 997 to 1063 in a strip
+  at the screen's bottom (eight slots 40 pixels across from y 176; 1064 to
+  1067 its blanks, 1004 and 1005 its pages' arrows above it); a click there
+  (16) puts the one tapped into variable 171, which the talk's script waits
+  on; 10 ends it. Talk to someone sets variable 224 to them and starts the
+  script variable 194 names (each place's entry sets it: room 23's is
+  global script 77, Doug's talk; room 17's its local 204, which starts the
+  operator's, global script 76); a freak of the freak show is talked to by
+  his own thing (room 16's 153, 154, 155: global scripts 70, 69, 71).
+- Before. 0302's talks file and the new engine's choice list carried and
+  drew texts only, and its export read menus of verbs (kWorldTalkChoices):
+  none of Sam & Max's talks was played; Talk to any of them was its thing's
+  usual answer or nothing.
+- Talks module (common/scummverse_talks.{h,cpp}, _engine.h): "SVQ3": all
+  SVQ2 has (a choice's text may be empty where an icon draws it), then the
+  file's icons (Talks::Icon), each by the place of the talks it is drawn in
+  (its colours that place's palette) and the number of the choices it
+  draws, its picture (u16 width and height, 1 to 128; a mask byte and an RGB
+  triplet per pixel). Read: "SVQ2" exactly as before (an empty text still
+  refused there), "SVQ3" with its icons; refused: an icon twice, out of
+  order, of no talk's place or no choice there, of no size or past 128, a
+  mask byte neither 0 nor 1, past 256 icons, a choice with no text and no
+  icon. Written "SVQ2" where a file has no icons: every other game's talks
+  file byte for byte as before. Bridge: choiceIcon (the k-th choice's
+  picture, 0xAARRGGBB, a pixel not drawn 0); builder: fileIcon,
+  fileHasIcon; Play::talk().
+- Choice list (common/scummverse_panel.{h,cpp}): a choice may come with
+  its picture (Panel::ChoiceIcon; PanelBridge::setChoices with widths,
+  heights and pictures, copied; choicePictured). One with no text is a cell
+  of its own, its picture at the panel's scale and a margin round it (a
+  ninth of the screen at least), the cells in turn across a row as many as
+  fit, as the original's strip; the lit one framed in the talk's colour;
+  one with a text has its picture before its text; more than fit, its
+  arrows as before. A list of texts alone is laid out exactly as before
+  (Monkey Island 2's talks, the sword fights).
+- Catalog (common/scummverse_world_catalog.h): kWorldTalkIcons (Sam &
+  Max's: choice 171, array 190, 8 slots at y 176, 40 across, arrows 1005
+  and 1004, blanks 1064 to 1067, the one talked to in 224, the place's talk
+  script in 194); kWorldTalks rows for Sam & Max: Snuckey's clerk (room
+  11, costume 63), the freak show's doorman (15, 67), the Kushmans (16, 78),
+  the three freaks by their things (16's 153 to 155), the Cone of Tragedy's
+  operator by his thing (17, 174, costume 81), Doug (23, 102), Gator Golf's
+  attendant (24, 109); one of the cast talked to is `object`
+  kWorldPersonThing and their costume. samnmax export version 33 -> 34.
+- Export (scummverseExportTalks, engines/scumm/scummverse_world_export.inc;
+  scummverseReadArray, scumm.h/scumm_v6.h): for a game of icons, a menu is
+  up while array 190's first eight slots hold things drawn (picture 1, as
+  drawObjectAt leaves them; blanks and arrows apart) and 171 is 0; its
+  choices those things in slot order, no texts; a tap is a click on its slot
+  of the strip through the game's verb script as a player's (the pointer's
+  variables put back after: else every tap made a menu of its own); a strip
+  paged (an arrow drawn) is refused. Each icon captured as the game draws it
+  there (scummverseCaptureObjects, its mask and its place's colours) the
+  first time it is up in that place; later captures of another shape are
+  refused; their colours may differ (Doug's lights, room 23's local scripts
+  203 and 204, which his talk starts again, cycle its palette): the first
+  kept. One of the cast talked to as its verb script does it (224 set, the
+  place's 194 script started), Sam put beside them, Max beside Sam; each
+  frame Max's follower answer to a call (0314's `asks`/`answers`), else a
+  talk that calls him waits for ever; a temporary save its scripts ask for
+  (the travel map, global script 24, which Doug's choice 1025 asks for)
+  taken as saved and loaded back at once (nothing changes between); one
+  taken elsewhere a while and back in the talk's place, settled there (the
+  ride, the operator's choice 1009: global script 76 starts his local 201),
+  the talk's end there; what the lost and found (kWorldKeepers) takes stays
+  carried and what it is given that was none of theirs is given (0314's
+  rule: the magnet); a thing given is of its place only where its place
+  shows it (scummverseExportScene's things, as the things export files it:
+  the magnet, 176, of no place, the same thing as 0314's ride answer
+  gives); the strip's own things (flObjects of room 93) are never its
+  place's pictures. Monkey Island's and Monkey Island 2's talks exports take
+  none of these paths (each is gated on kWorldTalkIcons).
+- New engine (engines/scummverse/sandbox.cpp): dialogStep gives the choice
+  list each choice's picture from the talks file; a tap on a cell chooses
+  it (dialogTapWhile as before).
+- Results: Sam & Max's first talks file (samnmax-talks.svq, "SVQ3"): 9
+  talks, 79 menus, 411 choices, 33 icons (4 to 7 a place), 420 runs, 211716
+  bytes (11399 compressed); only the operator's ride gives a thing (the
+  magnet, 176, of no place, in 16 of its steps). Its scenes, characters,
+  things and verb panel byte for byte as samnmax-v33's; the mansion's,
+  Monkey Island's (0316's talks file among them) and The Dig's files byte
+  for byte as the tree before this patch exports them (exported with it);
+  two exports identical; the reversed order's talks file the same (its
+  things file differs from the forward one's, as with 0314's own binary:
+  not this patch's).
+- Not done. The claim ticket (179): the operator's choice of it (1010)
+  needs bits 35 and 36 (the ride, then the box found empty, global script
+  25 from the verb script), which the new engine never sets, taking nothing
+  to the lost and found (0314); not needed here. 127: given by Max's talk
+  (global script 27, his topics in array 188, choice 1032), which only the
+  clerk's talk adds (global script 17): a set of topics kept across talks,
+  which a talks file (each talk from its game's start) does not hold; Max's
+  talk is not a row. A talk's own bits (asked once: 19, 20, 21, 29) and
+  locals are told apart within a talk, not kept between its plays (0302's);
+  the travel map's place (class 19 of the place's thing, set after the save)
+  not kept; a strip of more than eight (its pages) refused, none from the
+  game's start has one; a random line recorded as the export's seed draws
+  it (0302's).
+- Tests: tools/test_talks.cpp (ASan/UBSan and TSan, -Werror -Wshadow): a
+  new section (a made-up talk of icons in two places: read as written,
+  without icons "SVQ2" the same bytes as before, an "SVQ3" with no icons
+  read as its "SVQ2", a pixel not drawn read back as none, cut short,
+  longer, every byte flipped, ten made damages refused, "SVQ2" holding an
+  empty text refused; the bridge's pictures by place, none for a choice of
+  text or a talk of texts, dropped with a file of texts loaded; the
+  builder's icons in any order the same bytes; on four threads) and the
+  catalog's (kWorldTalkIcons, Sam & Max's nine rows, version 34);
+  tools/test_panel.cpp (ASan/UBSan): a new case (cells across a row in
+  turn, a tap on each choosing it, their own colours drawn, the lit one
+  framed, a picture before a text, thirty paged by the arrows, texts alone
+  as before, the bridge's copied) and 0314's version check now >= 33.
+  The verbs self-test: a new line "Sam & Max's conversations" (3 of 3: the
+  operator talked to through its own controls (the talk pointer chosen in
+  the box, a tap on him), his first menu as recorded, each choice drawn by
+  its icon, 997 tapped, his questions drawn, come back to as one menu
+  whichever of 998, 997 and 1001 is asked (each from its own slot), the
+  ride (1009) tapped, its 7 lines in turn, the talk over, the magnet carried
+  once, Max kept, through a save and a load; Doug: 997, the vortex (1025),
+  back at a menu, left (999); a freak by his own thing, left: 9 choices
+  tapped, 19 icons drawn, 46 lines said in turn); every other verbs line as before this
+  patch in a worlds folder of the mansion, Sam & Max, Monkey Island and The
+  Dig (0316's "Monkey Island after its trials" 8 of 8, The Dig's things 4
+  of 4; the mansion's two failures there, its typewriter with the
+  envelope, as before); with samnmax-v33's
+  worlds, "0 of 0". tools/test_sandbox_engine.py's check of it, gated on
+  samnmax-v34 and the talks file: run on the output as it is (passes), the
+  base engine's (no line: caught), samnmax-v33's worlds (passes) and the
+  output changed eight ways (no line, fewer played, fewer cases, a failure,
+  fewer choices, icons, lines, none kept: each caught).
+  Mutations caught: 7 of the talks module's (empty texts in SVQ2, always
+  "SVQ3", icons by number alone, the mask, a choice with neither, icons'
+  order and choice, the bridge's picture: test_talks), 4 of the panel's
+  (cells each a row, the frame, the text after the picture, the bridge's
+  copy: test_panel); 8 of the export's: Max's answer to a call, the
+  temporary save, icons not filed, the ride's return, a tap a slot off
+  (export_worlds.py's talks warnings: 3 to 412 of them), the lost and found
+  not followed, the magnet of room 17 (the verbs line and the python
+  check), the pointer not put back after a tap (117 menus for 79: the verbs
+  line's one-menu check, with the engine as patched on that export); 2 of
+  the new engine's (no pictures given to the list, none read from the
+  file: the verbs line and the python check).
+  Built on the engine tree through 0317; the data suite, test_startup and
+  tools/test_sandbox_engine.py were not run here (the coordinator's).
+  Not tested on an iPhone.
+
+- Integrated (0317 to 0319 stacked on 0316): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  three patches' games' files changed), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as above and the sandbox suite run
+  again: passed) and test_bootstrap. Not tested on an iPhone.

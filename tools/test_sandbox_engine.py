@@ -1274,6 +1274,24 @@ if __name__ == '__main__':
         if rideCases:
             print(f'PASS: {sr.group(1)} of Sam & Max\'s ride played as a player plays it (the free ride pass carried on entering the freak show, given to the Cone of Tragedy\'s '
                   f'operator, the magnet carried; the carnival tickets given to its doorman, into the freak show), {sr.group(3)} lines said in turn, {sr.group(4)} kept')
+        # (From 0318) Sam & Max's talks, menus of icons (its talks file's
+        # first, "SVQ3": each choice's picture), as a player plays them, where
+        # its export is 0318's (samnmax-v34): the Cone of Tragedy's operator
+        # (room 17) talked to through its own controls, each menu drawn by its
+        # icons in the choice list and tapped, each step's lines said in turn,
+        # his questions come back to as one menu whichever is asked, the ride
+        # asked about, the magnet carried, through a save and a load;
+        # Doug (room 23) asked about the vortex, back at his menu, left; a freak
+        # of the freak show (room 16) by his own thing. Before, each was its
+        # first line or its thing's usual answer.
+        stalk = re.search(r"selftest Sam & Max's conversations: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices tapped, (\d+) icons drawn, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        talkCases = 3 if exported_since(worlds, 'samnmax', 34) and (worlds/'samnmax-talks.svq').exists() and all((worlds/f'samnmax-{room}.svw').exists() for room in (16, 17, 23)) else 0
+        if not stalk or stalk.group(7) != '0' or stalk.group(1) != stalk.group(2) or int(stalk.group(2)) < talkCases or \
+                (talkCases and (int(stalk.group(3)) < 9 or int(stalk.group(4)) < 19 or int(stalk.group(5)) < 40 or stalk.group(6) == '0')):
+            raise SystemExit('FAIL: Sam & Max\'s talks, menus of icons, as a player plays them (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if talkCases:
+            print(f'PASS: {stalk.group(1)} of Sam & Max\'s talks played as a player plays them (the Cone of Tragedy\'s operator, Doug, a freak: their menus drawn by their '
+                  f'icons and tapped), {stalk.group(3)} choices tapped, {stalk.group(4)} icons drawn, {stalk.group(5)} lines said in turn, {stalk.group(6)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
