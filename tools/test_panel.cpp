@@ -3294,5 +3294,97 @@ int main() {
 		assert(gone && house61 && house61->var == 0x8000 + 89 && house61->first == 1 && house61->last == 1 && !house61->need);
 	}
 	std::puts("PASS: talks begun by arriving, played elsewhere or not below a value, ways by values kept, a place's sides by where one came from, answers played a while elsewhere (Monkey Island after its trials in the catalog)");
+	// (From 0319) Day of the Tentacle's founding fathers' story. 216 kept at
+	// each of its steps (2, 4, 5 and 6; 3, which global script 21 passes on
+	// its way, let go), bits 41, 61, 52, 75, 69 and 70; the rows reading
+	// them: the letter used on Dwayne, the gag lighter picked up, the
+	// lighters swapped, the cigar given to George Washington only with the
+	// real lighter carried too (kWorldAlsoCarried, filed under it, no person,
+	// no thing of the place), the teeth given, the blanket on the chimney, the
+	// quill pen and the teeth picked up; Dwayne gone by bit 41; the things
+	// only those give carried in the answers of two (kWorldLateCarried); the
+	// salesman's talk (choices 120 to 128 into 177, as Monkey Island 2's
+	// verbs, by 61 with 52 and 75, giving the cigar). A chase (kWorldChases):
+	// a later game's, its thing drawn as an actor once caught
+	// (kWorldActorThings), its two values kept, its answer filed apart from an
+	// arrival's and a holder's. Global scripts 21 and 28 come back
+	// (kWorldComesBacks) leaving 216 at 4 and 5, which kWorldValuesWith sets
+	// with bits 11 and 135; room 13's entry run again (kWorldLiveEntries).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 39);
+		const int fathers = 216;
+		assert(worldKeptValue(dott, fathers) && !worldKeptCount(dott, fathers));
+		for (int x : {0, 2, 4, 5, 6}) assert(worldKeptValueAs(dott, fathers, x) == x);
+		assert(worldKeptValueAs(dott, fathers, 3) == -1 && worldKeptValueAs(dott, fathers, 7) == -1);
+		for (int bit : {41, 61, 52, 75, 69, 70}) assert(worldKeptValue(dott, 0x8000 + bit) && worldKeptValueAs(dott, 0x8000 + bit, 1) == 1 && worldKeptValueAs(dott, 0x8000 + bit, 2) == -1);
+		auto rows = [&](int room, int object, int kind, int with, int need, int reads) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				n += v.game == dott && v.room == room && v.object == object && v.kind == kind && v.with == with && v.need == need && v.reads == reads && !v.kids && !v.marks && !v.later && !v.bare && !v.powered;
+			return n;
+		};
+		assert(rows(30, 253, kWorldVerbUse, 26, 0, 0x8000 + 41) == 1 && rows(30, 252, kWorldVerbPickUp, 0, 0, 0x8000 + 41) == 1 && rows(26, 187, kWorldVerbUse, 252, 0, 0x8000 + 61) == 1);
+		assert(rows(13, 86, kWorldVerbGive, 184, kWorldAlsoCarried + 187, fathers) == 1 && rows(13, 86, kWorldVerbGive, 182, 0, fathers) == 1);
+		assert(rows(24, 168, kWorldVerbUse, 88, 0, fathers) == 1 && rows(13, 82, kWorldVerbPickUp, 0, 0, fathers) == 1 && rows(26, 182, kWorldVerbPickUp, 0, 0, 0x8000 + 69) == 1);
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			const int also = worldValueAlsoCarried(v);
+			assert(also >= 0 && (!also || (!worldValueNeedsPerson(v) && v.need != kWorldCarriedNeed && worldValueNeed(v) == v.need && !worldHome(v.game))));
+			if (v.game == dott && v.room == 13 && v.object == 86 && v.with == 184) assert(also == 187);
+			else assert(!also);
+		}
+		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
+		assert(!worldValueAlsoCarried(plain));
+		plain.need = kWorldAlsoCarried; assert(!worldValueAlsoCarried(plain));
+		plain.need = kWorldAlsoCarried + 0x1000; assert(!worldValueAlsoCarried(plain));
+		plain.need = kWorldCarriedNeed; assert(!worldValueAlsoCarried(plain));
+		int dwayne = 0;
+		for (const WorldCastGone &c : kWorldCastGones) dwayne += c.game == dott && c.costume == 157 && c.var == 0x8000 + 41;
+		assert(dwayne == 1);
+		for (int thing : {252, 187, 184, 182, 88}) {
+			int late = 0;
+			for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == thing;
+			assert(late == 1);
+		}
+		const WorldTalkChoices *choices = worldTalkChoices(dott);
+		assert(choices && choices->choice == 177 && choices->first == 120 && choices->last == 128 && worldTalks(dott) && worldTalkGives(dott, 184) && !worldTalkGives(dott, 182));
+		int salesman = 0;
+		for (const WorldTalk &t : kWorldTalks)
+			if (t.game == dott) {
+				assert(t.room == 26 && t.object == 188 && t.kind == kWorldVerbTalk && t.costume == 110 && t.reads == 0x8000 + 61 && t.gives == 184 && worldKeptValue(dott, t.reads));
+				for (int a = 0; a < kWorldTalkAlso; ++a) assert(!t.also[a] || (worldKeptValue(dott, t.also[a]) && t.also[a] != t.reads));
+				assert(t.also[0] == 0x8000 + 52 && t.also[1] == 0x8000 + 75 && !t.also[2]);
+				++salesman;
+			}
+		assert(salesman == 1);
+		assert(kWorldChaseAnswer != kWorldArrivalAnswer && kWorldChaseAnswer != kWorldHolderAnswer && kWorldChaseAnswer > 0xFF00);
+		int chases = 0;
+		for (const WorldChase &w : kWorldChases) {
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.thing > 0 && w.thing < 0x4000 && w.need > 0 && w.need < 0x4000 && w.need != w.thing && w.costume > 0 && w.reach > 0);
+			assert(worldKeptValue(w.game, w.caught) && worldKeptValue(w.game, w.gone) && w.caught != w.gone && worldActorThing(w.game, w.room, w.thing));
+			assert(w.fromX >= 0 && w.fromY >= 0 && w.x >= 0 && w.y >= 0 && (w.fromX - w.x >= w.reach || w.x - w.fromX >= w.reach || w.fromY - w.y >= w.reach || w.y - w.fromY >= w.reach));
+			chases += w.game == dott;
+		}
+		assert(chases == 1 && kWorldChases[0].room == 26 && kWorldChases[0].thing == 182 && kWorldChases[0].need == 190 && kWorldChases[0].costume == 115 &&
+			worldActorThing(dott, 26, 182)->costume == 115 && worldActorThing(dott, 26, 182)->x == 187 && worldActorThing(dott, 26, 182)->y == 103);
+		for (const WorldComesBack &c : kWorldComesBacks) {
+			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && c.script > 0 && worldComesBack(c.game, c.script) == &c && worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && c.value);
+		}
+		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));
+		int with4 = 0, with5 = 0;
+		for (const WorldValueWith &w : kWorldValuesWith) {
+			assert(w.game >= 0 && w.game < games && worldKeptValue(w.game, w.var) && !worldKeptValue(w.game, w.also) && w.also != w.var && w.from != w.value &&
+				worldKeptValueAs(w.game, w.var, w.from) == w.from && worldKeptValueAs(w.game, w.var, w.value) == w.value);
+			with4 += w.game == dott && w.var == fathers && w.from == 2 && w.value == 4 && w.also == 0x8000 + 11 && w.alsoValue == 1;
+			with5 += w.game == dott && w.var == fathers && w.from == 4 && w.value == 5 && (w.also == 0x8000 + 11 || w.also == 0x8000 + 135) && w.alsoValue == 1;
+		}
+		assert(with4 == 1 && with5 == 2);
+		assert(worldLiveEntry(dott, 13) && !worldLiveEntry(dott, 24) && !worldLiveEntry(dott + 1, 13));
+		for (const WorldLiveEntry &l : kWorldLiveEntries) assert(l.game >= 0 && l.game < games && !worldHome(l.game));
+	}
+	std::puts("PASS: Day of the Tentacle's founding fathers' story in the catalog (216 and its bits kept, their rows, the lighter carried too, the salesman's talk, the teeth's chase, the cut-scenes that come back)");
 	return 0;
 }

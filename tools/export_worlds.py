@@ -101,13 +101,18 @@ def main():
         # a thing its game draws as an actor not drawn so, kWorldActorThings;
         # from 0312 a place a value's arrival wades into not reached so,
         # kWorldValueArrivals' `wade`; from 0316 a
-        # place's doors by the side its entry reads, kWorldEntriesFrom.)
+        # place's doors by the side its entry reads, kWorldEntriesFrom; from
+        # 0319 what the script setting a value kept sets with it,
+        # kWorldValuesWith; a cut-scene that comes back not back,
+        # kWorldComesBacks; a chase not as its scripts catch, kWorldChases.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
-                 '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line)]
+                 '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
+                 '(kWorldValuesWith)' in line or '(kWorldComesBacks)' in line or '(kWorldChases)' in line)]
         if rows:
-            print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor or a place waded into not as its scripts have it '
-                  '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom)')
+            print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
+                  'a cut-scene that comes back or a chase not as its scripts have it (common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, '
+                  'kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, kWorldChases)')
             return 1
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded

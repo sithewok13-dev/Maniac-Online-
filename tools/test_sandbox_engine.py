@@ -1158,10 +1158,17 @@ if __name__ == '__main__':
         # until Red Edison is given the help-wanted sign, then taken, its class
         # kept through a save and a load; the horse drawn asleep once read to,
         # at once and on entering again, standing still, awake with the bit
-        # let go.)
+        # let go. From 0319, where its export is 0319's (tentacle-v39) with
+        # the places of the founding fathers' story, an eighth: Dwayne's
+        # letter, the lighters swapped, the salesman's cigar by his talk, the
+        # chattering teeth caught in the open grate, both given to George
+        # Washington, the blanket on the chimney, the quill pen, 216 kept at
+        # each step through saves and loads.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
-        dottCases = 0 if not dottRooms else 7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \
+        dottCases = 0 if not dottRooms else \
+            8 if exported_since(worlds, 'tentacle', 39) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 16, 24, 30, 34)) else \
+            7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \
             5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
@@ -1208,9 +1215,23 @@ if __name__ == '__main__':
                 return found
             if not asleep.exists() or not awake.exists() or asleep.read_bytes() == awake.read_bytes() or kinds(asleep) != {0, 1}:
                 raise SystemExit('FAIL: Day of the Tentacle\'s horse asleep not written as its game draws it (tentacle-c89-p9.svc; export Day of the Tentacle again: tools/export_worlds.py)')
+        # (From 0319, its export of 0319's: the salesman's talk written
+        # (tentacle-talks.svq), and the chattering teeth caught drawn in the
+        # grate in their costume 115 (room 26, 182's picture 1, kWorldActorThings):
+        # 32 of its pixels at least not the place's.)
+        if dottCases >= 8:
+            talks = worlds/'tentacle-talks.svq'
+            data = talks.read_bytes() if talks.exists() else b''
+            if data[:2] == b'\x1f\x8b':
+                data = gzip.decompress(data)
+            teeth = object_pictures(worlds/'tentacle-26.svw').get(182)
+            drawn = sum(teeth[5][1][i] != teeth[5][0][i] for i in range(teeth[2] * teeth[3])) if teeth and len(teeth[5]) > 1 else 0
+            if data[:3] != b'SVQ' or drawn < 32:
+                raise SystemExit(f'FAIL: Day of the Tentacle\'s founding fathers\' story not written as its game plays it (its talks file {"there" if data[:3] == b"SVQ" else "missing"}, '
+                                 f'the teeth caught drawn in {drawn} pixels; export Day of the Tentacle again: tools/export_worlds.py)')
         print(f'PASS: {dt.group(1)} of Day of the Tentacle\'s things played as a player plays them (the kids\' own things from its start carried, each once, the dentures by '
               f'the textbook, the horse asleep after, Oozo\'s box by the scalpel, Oozo gone and his box drawn, the time capsule\'s vinegar by the wine put in, either order, the lab coat by the sign given to Red Edison, '
-              f'the horse drawn asleep), {dt.group(3)} kept')
+              f'the horse drawn asleep, the founding fathers\' story to the quill pen), {dt.group(3)} kept')
         # (From 0305) The Last Crusade's things shown by what its game keeps,
         # as a player plays them, where its export is 0305's (indy3-v32):
         # Henry's house's table cloth pulled (or picked up) off once its plant

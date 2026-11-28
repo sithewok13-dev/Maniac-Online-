@@ -11430,3 +11430,173 @@ untouched for a game of verbs).
   three patches' games' files changed), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as above and the sandbox suite run
   again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0319 — Day of the Tentacle's founding fathers' story played as a player plays it in the new engine: Dwayne's letter, the lighters swapped, the salesman's cigar, the chattering teeth chased into the grate, both given to George Washington, the blanket on the chimney, the cut-scenes of global scripts 21 and 28 played on through the rooms they show, the quill pen (tentacle export version 39)
+
+From 0313's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on the live tree through 0316, 0317's
+Dig and 0318's Sam & Max icons (first made on 0314's tree, then rebased:
+the catalog's version comment and line, its kept values', cast gones',
+talk choices' and talks' last rows merged by hand; the rest applied as it
+was).
+- What the original does. The quill pen (room 13, 82) is taken only with
+  variable 216 at 5; 216 is the founding fathers' story. In the present,
+  Dwayne (room 30, 253) used with the letter (26, in room 7's 24) walks out
+  (local 205: bit 41; the entry's 206 puts him in and locks the room's walk
+  boxes only while it is clear), so the gag lighter (252) can be reached
+  and picked up. Used on the cigar salesman's own lighter (room 26, 187:
+  local 211) it swaps them (bit 61; 187 carried, 252 used up, 192 shown).
+  The salesman's talk (local 202, his verbs 120 to 128 into 177) gives the
+  exploding cigar (184, bit 52) only with bit 61, else his cigar blows up
+  (bit 75). The chattering teeth (182, actor 6, costume 115) jump out of
+  their box once Bernard comes near (local 205, bit 68), keep 40 pixels off
+  him (208, from 203) and, while the air-conditioning grate (190) is open,
+  are caught within 12 pixels of it (203: bit 69, 182 touchable, actor 6
+  walked to 187, 103); picked up they are carried (bit 70). In the past,
+  the cigar given to George Washington (room 13, 86: his entry 80 hands it to
+  local 204) with Hoagie holding the real lighter sets 216 to 2 (the cigar
+  used up), without it his refusal; the teeth then (209: 216 at 3, the
+  teeth used up) start global script 21, a cut-scene through room 24 and
+  back that sets 216 to 4 and bit 11 and shows the blanket (88) touchable;
+  the blanket used on room 24's chimney (168) starts global script 28, a
+  cut-scene through rooms 13, 66 and 11 and back to 24 that sets 216 to 5
+  and bit 135, the blanket used up, the fathers off room 13 (85 to 87
+  untouchable, room 11's 47 to 49 touchable). The quill pen picked up
+  then (its verb 9: bit 11 clear, local 211) sets 216 to 6 and takes Hoagie
+  to room 12. Room 13's 204 and 209 wait until Washington faces Hoagie,
+  which his local 206 (started by the entry's 203) turns him to.
+- Before: 182 and 184 lay untouchable in room 26 for good and 187 and 252
+  were never carried (252 out of reach, Dwayne never gone); none of the
+  answers above was recorded: the export's runs stopped Washington's 206
+  on arriving, so every give to him stopped at its first line, frozen by
+  its cut-scene, and the runs of 21 and 28 left the place and were none.
+- Now (common/scummverse_world_catalog.h): kWorldKeptValues 216 (2, 4, 5,
+  6; 3, which 209 passes, let go) and bits 41, 61, 52, 75, 69 and 70;
+  kWorldValueReaders' rows: the letter used on Dwayne, the gag lighter's
+  Pick up, the lighters swapped, the cigar and the teeth given to
+  Washington, the blanket used on the chimney, the quill pen's and the
+  teeth's Pick up; a new `need`, kWorldAlsoCarried and a thing: answered so
+  only while the one played carries that thing too (the cigar: the real
+  lighter); kWorldCastGones' Dwayne by bit 41; kWorldLateCarried 252, 187,
+  184, 182 and 88; kWorldTalkChoices and kWorldTalks for the salesman (by
+  bit 61, also 52 and 75, giving the cigar); kWorldActorThings' 182 (the
+  teeth caught, costume 115 at 187, 103). New tables: kWorldChases (one of
+  its game's actors its place's scripts let the one played chase into a
+  thing that catches it: the teeth into the open grate), kWorldComesBacks
+  (21 and 28, by the value they leave), kWorldLiveEntries (room 13) and
+  kWorldValuesWith (bits 11 and 135 with 216 at 4 and 5, as 21 and 28 set
+  them); kWorldChaseAnswer.
+- The export (engines/scumm/scummverse_world_export.inc): the runs with a
+  value kept carry a row's kWorldAlsoCarried thing too; start room 13's
+  entry again once arrived (kWorldLiveEntries); arrive with the variables
+  kWorldValuesWith names set with the value, and check each against the
+  runs that set it (21 and 28 do: told as named); a cut-scene of
+  kWorldComesBacks that leaves the place is played on through the rooms it
+  shows, not skipped, its lines heard, until it settles back there (21: 13
+  frames; 28: 87), its answer then as one that stays (not with its value at
+  what it leaves already: 28 at 5 has the fathers in room 11 and never
+  ends); a chase: room 26 arrived at with the grate open, its entry's
+  scripts running, Bernard from the display's side walking at the teeth from
+  below on their right until 182 is touchable (caught at frame 90, Bernard at
+  213, 117, within 24 of the row's 222, 117), filed as Walk on 182 under
+  kWorldChaseAnswer with what it leaves (bit 69); with the grate shut never
+  caught in 6000 frames. Each told otherwise fails tools/export_worlds.py
+  (its patterns: kWorldValuesWith, kWorldComesBacks, kWorldChases).
+- The new engine (engines/scummverse/sandbox.cpp): a value reader of
+  kWorldAlsoCarried only while that thing is carried; chaseStep each tick:
+  the one played within a chase's reach of its spot, its thing's need in
+  picture 1, its two values clear and its thing not carried, plays its
+  answer (lines, picture, touches, values left). The talk, the gives, the
+  cut-scenes' answers, the quill pen's way to room 12 and Dwayne gone are
+  the existing mechanisms reading the new rows.
+- Results: Day of the Tentacle's things file 11524 answers (was 9965; as
+  the verbs self-test counts them 7213 of two, was 5709, those with 252,
+  187, 184, 182 and 88 among them, and 4270 of one, was 4224, the
+  blanket's own from its picture 1 among them), 142 by a value kept (was
+  87); a talks file, tentacle-talks.svq (1 talk, 17 menus, 49 choices);
+  room 26's scene with 182's picture 1 drawn (the teeth in the grate, 85
+  pixels); every other file byte for byte as before but the marker (v39);
+  every other game's files byte for byte as the base's (1138 files
+  exported from nothing, the mansion's included; 1139 now: tentacle-v38
+  replaced by v39, tentacle-talks.svq new, tentacle-things.svo and
+  tentacle-26.svw changed); two exports of every game identical, and two
+  of Day of the Tentacle alone. On the stack through 0318 likewise: every
+  other game's 1141 files byte for byte as that stack's own export (1142
+  now), Day of the Tentacle's byte for byte as on 0314's tree, two exports
+  identical.
+- Not done (traced): Red Edison's battery (room 16, 114). Given the paper
+  (218, his local 208: bit 7), each of the oil (98), the vinegar (442) and
+  the quill pen given to him (his 205) counts one in 213 only while bit 7
+  is set, and the third starts 210 (215 at 3, 114 shown touchable; 212 its
+  Pick up). Its answer reads two values at once (bit 7 and the count),
+  which a later game's row of kWorldValueReaders cannot (one value, no
+  marks): not played; all four things can be had now. The loose teeth are
+  not drawn (only caught, in the grate): the catch is played where the
+  export's chase drove them, not by the teeth running about. The coat's
+  use with Ben Franklin's kite (room 9) is still not played.
+- Tests: the verbs self-test line "Day of the Tentacle's things" 8 of 8
+  (was 7 of 7): an eighth case where the export has the rows
+  (tentacle-v39): a damaged state's 216 at 3 let go; the letter taken from
+  room 7's 24 opened; the gag lighter out of reach with Dwayne there; the
+  letter used on him (used up, bit 41), he gone on entering again, the gag
+  lighter taken; the lighters swapped (bit 61); the salesman talked to and
+  his choices 120 and 120 tapped (the cigar carried, bit 52); the teeth not
+  caught with the grate shut, nor away from the spot, caught there with it
+  open (182 shown in its picture 1, bit 69), kept through a save and a
+  load, taken (bit 70), not caught again; the teeth refused by Washington at
+  216 at 0, the cigar refused without the real lighter, given with it (216
+  at 2), the teeth given (216 at 4, more than ten lines, the blanket shown),
+  not caught again once given away, through a save and a load, the blanket
+  taken and used on the chimney (216 at 5), the fathers off room 13 and in
+  room 11, the quill pen taken (216 at 6, the one played in room 12),
+  through a save and a load. The verbs self-test's replay of two things
+  carries a kWorldLateCarried thing that only a row of kWorldValueReaders
+  picks up (the teeth) from that row's place. tools/test_sandbox_engine.py's
+  check gated on tentacle-v39 (with rooms 7, 11, 16, 24, 30 and 34
+  exported): eight cases, the talks file there ("SVQ" and any version:
+  0318's "SVQ3" is Sam & Max's icons'), and 182's picture 1 drawn
+  (32 pixels at least not the place's); with 0313's export as before.
+  test_panel (a new case: the values kept and their rows, kWorldAlsoCarried,
+  Dwayne, kWorldLateCarried, the salesman's talk, kWorldChases,
+  kWorldComesBacks, kWorldValuesWith, kWorldLiveEntries), test_world,
+  test_stage and test_talks under ASan/UBSan. Every other line of the verbs
+  self-test (every game's export, base and new) as before but Day of the
+  Tentacle's two things (7160 of 7213, 53 not tried; was 5667 of 5709, 42),
+  its one thing (4161 of 4270, 109 away; was 4224, 63), its speakers' first
+  lines of two (69, was 61), given through (106 own and 49 of the cast,
+  was 102 and 48) and The Curse of Monkey Island's held things (798 of 848,
+  0 where no tap finds them; was 769, 29: its files are byte for byte the
+  same, and the new engine on the base's worlds gives every line as the
+  base's, so this is the state Day of the Tentacle's longer replays leave,
+  as 0303 found); exit 0 both.
+  16 mutations, each caught: 6 of the catalog's (28's value at 4: the
+  python check, the case not run, and test_panel; 216's 6 not kept, the
+  cigar's row without kWorldAlsoCarried, the chase's two values one, the
+  teeth not late carried, the live entry room 24's: test_panel), 5 of the
+  export's (the cut-scene not played on: the python check, and its
+  kWorldValuesWith "not checked"; the entry not run again, the lighter not
+  carried: the eighth case; kWorldValuesWith not set on arriving: only the
+  export's own check, "not as its scripts leave it", which fails
+  tools/export_worlds.py; the chase walking straight at the teeth: "never
+  caught", and the python check), 5 of the new engine's (chaseStep not run,
+  the grate not read, kWorldAlsoCarried not read: the eighth case; `gone`
+  not read: first not caught, then the eighth case's teeth not caught again
+  once given away, added; the replay of two not carrying the teeth: the
+  python check's one in fifty), and the python check run on
+  the verbs output and worlds changed four ways (7 of 7 with tentacle-v39,
+  no talks file, 182's picture 1 the place's, and 0313's export: 7 of 7
+  passing as before): each as named.
+  On the stack through 0318: test_panel, test_world, test_stage and
+  test_talks again, two exports of every game, and the verbs self-test on
+  them against that stack's own: every line as there but Day of the Tentacle's
+  things (8 of 8), two things, one thing and given through, as above (The
+  Curse of Monkey Island's held things as there too); exit 0 both.
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+
+- Integrated (0317 to 0319 stacked on 0316): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  three patches' games' files changed), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as above and the sandbox suite run
+  again: passed) and test_bootstrap. Not tested on an iPhone.
