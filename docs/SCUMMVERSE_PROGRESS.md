@@ -10508,3 +10508,116 @@ edition that was. The user's copy is now the DOS floppy edition
   test_startup, two full exports byte for byte the same (only the five
   patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
   Not tested on an iPhone.
+
+## Patch 0312 — Loom Island left as a player leaves it in the new engine: Opening spun on the sky over the cliff brings the boat to the shore, and the boat boarded sails to the waterspout (loom export version 28)
+
+Redone from the notes of a lost draft (reviewed, never pushed; see the note
+of 2026-11-21), every number checked again against the original. The
+original's scripts were read here with the engine's own trace (a scratch
+build logging the opcodes, variables, classes and states of the scripts
+named below while the export ran; scummvm-tools' descumm could not be built
+in this container), nothing copied.
+- What the original does. Opening spun on the sky over the cliff (room 2,
+  156; its verb 58, global script 49) with bit 3493 clear sets 3493, makes
+  154 untouchable, waits for bit 3450 to clear (set by global script 42,
+  an actor's animation over the cliff that room 2's entry starts, while it
+  plays) and plays a cut-scene of the boat called (rooms 11, 3 and 10,
+  global script 50) that a player can skip (its override). Skipped, it sets
+  bit 3530 and comes back to the cliff, whose entry shows 155 in its
+  picture 1 while 3493 is set; no line. With 3493 set, Opening is a line,
+  as Closing (verb 59) and Night Vision (verb 64) are either way. The
+  shore's entry (room 10) with 3530 set puts actor 3 in costume 19 at 228,
+  120, turned left (its local script 202), and makes 286 touchable and 294
+  untouchable (local 204); the boat's own thing (295, no image, no name)
+  stays untouchable until Bobbin wades in: local 200 watches his walk box,
+  and in box 3 (the water) he wades out to the boat and local 203 makes 295
+  touchable (286, 294 and 296 to 300 untouchable). A click on 295 then
+  boards it and sails to the waterspout (room 13), Bobbin at 280, 117; room
+  13's 324 leads back to the shore (as the door map had it).
+- What was wrong. The export played Opening on the sky only until 49's wait
+  for 3450 (the arrival stops 42 midway, so the wait never ended): its
+  record had 154 untouchable and nothing else, no bit was kept, and the
+  shore never had the boat. Loom Island could not be left.
+- Now, in the export (engines/scumm/scummverse_world_export.inc) and the
+  catalog (common/scummverse_world_catalog.h):
+  - kWorldLetGoValues: a value one of a place's own scripts holds only while
+    it plays on, let go as each arrival there ends (the arrival stops the
+    place's scripts). Loom's room 2, bit 3450 at 0.
+  - Three rows of kWorldValueReaders for the sky, by bit 3493 (Opening,
+    Closing, Night Vision: kinds 32, 48 and 35), both bits 3493 and 3530
+    kept (kWorldKeptValues). The answers with a value kept are played
+    through Loom's own controls, as its plain runs are (the thing chosen by
+    a click first, then the draft's notes); a cut-scene such a run starts
+    that shows another room is skipped as a player skips it and played on
+    until it settles back in the place (as one that stays; else none).
+    Opening at 0 leaves 3493 and 3530 set, 155 in its picture 1, 154
+    untouchable, no line; at 1, Closing and Night Vision: a line each.
+  - kWorldValueArrivals' new `wade`: a walk box the one played steps into
+    once arrived, the place's scripts playing on until the cut-scene that
+    starts there has ended (else told, and tools/export_worlds.py fails).
+    Loom's shore (room 10) with 3530 at 1, waded into from box 3: the
+    arrival files 295 in its picture 1 and touchable (and 294, 296 to 300
+    untouchable), and its one answer is the boat's tap (by the arrival key),
+    which sails to room 13 at 280, 117. A Loom run for a thing a value's
+    arrival shows may leave in a cut-scene too, played on until it settles,
+    as the answers with a value kept are (0297).
+  - The boat is a row of kWorldActorThings (costume 19 at 228, 120, facing
+    270): the scene export draws its picture 1 so (295 has no image: its
+    picture 0 is the scene within its rectangle), and the things export
+    answers it though it has no name. The costume reaches past the
+    rectangle (its prow's curls, the water it stirs): 1462 of its 1985
+    pixels are within it, so "most" is now more than half, not three
+    quarters (a warning only; Oozo's box as before).
+- In the new engine: the things file's answers with a value kept may be of
+  a kind below 64, not 32 (common/scummverse_panel.cpp: Loom's drafts); a
+  thing its game draws as an actor is a thing named or not. From the lost
+  draft's review, both kept:
+  1. A second tap on the boat, or a tap on it once chosen, never boarded it:
+     chooseThing makes a tap on the thing chosen a Look, and the boat has no
+     Look answer. Now, in act(), Loom's Look on a thing with no answer of its
+     own where its tap has one plays the tap's, as the original's double
+     click does (ownAnswer's new `onlyFound` tells whether an answer exists,
+     doing nothing).
+  2. Taps near the boat boarded it, its rectangle covering the shore's path.
+     Now tap()'s Loom branch takes a thing drawn as an actor only where it
+     is drawn (tapTakes: its picture shown differs from its picture 0 within
+     2 pixels; Stage::Scene::objectDrawnAt and its bridge).
+- Results: Loom's things file 3535 answers (was 3537: Opening on the sky
+  from either picture, now in its answers with a value kept), 15 answers
+  with a value kept (was none: the sky's 12, the shore's arrival and the
+  boat's tap from either picture); loom-10.svw changed (the boat's
+  pictures); every other file of every game byte for byte as 0309's export
+  (1003 files of build/worlds, and Monkey Island's 120 exported by 0309's
+  binary); two exports identical (1137 files); one without a debug level
+  identical, and one in the opposite order the same answer for answer.
+- Tests: the verbs self-test's new loomIslandPlayed, 4 of 4 cases: Opening
+  spun on the sky and the boat boarded (sailed to room 13 near 280, 117,
+  its 324 leading back; kept through a save and a load); Night Vision first
+  (its line, nothing kept), then Opening; the boat tapped twice at once,
+  boarded; the boat tapped, a tap in its rectangle off it (a walk, not
+  boarded), the boat tapped again, boarded. tools/test_sandbox_engine.py
+  requires all 4 where Loom's export is 0312's (loom-v28) with rooms 2, 10
+  and 13. The rest of the verbs self-test as before with the same worlds
+  (Loom's 3535 records replayed through its controls). test_stage (a new
+  case for objectDrawnAt), test_panel (a draft's kind in an "SVOB" read, 64
+  refused; Loom's rows in the catalog) and test_world under ASan/UBSan.
+  Mutations, each caught: fix 1 undone (cases 3 and 4 fail), fix 2 undone
+  or objectDrawnAt true anywhere within the slack (case 4), the let-go row
+  off (cases 1 and 2), the cut-scene not skipped, the wade off, a Loom
+  run's cut-scene not played on, the kind limit back below 32 (none of the
+  cases made: the version-gated check fails), the name rule for actor
+  things undone (all four), the boat's picture 0 not made (cases 1, 3 and
+  4); test_panel fails with the old parser, test_stage with the mutated
+  objectDrawnAt.
+- Not done: the boat's voyage cut-scene is not shown (skipped, as a player
+  may skip it); once the boat is called the shore is shown as with Bobbin
+  in the water (286, 294 and 296 to 300 untouchable) though he stands on
+  the shore; the boat is drawn only within its rectangle; drafts are all
+  playable from the start, as before.
+- The coordinator's data suite, test_startup and the full
+  tools/test_sandbox_engine.py were not run here. Not tested on an iPhone.
+
+- Integrated (with 0310 to 0314 stacked): build, the portable unit tests,
+  test_startup, two full exports byte for byte the same (only the five
+  patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
+  Not tested on an iPhone.

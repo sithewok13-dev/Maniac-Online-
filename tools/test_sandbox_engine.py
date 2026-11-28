@@ -1260,6 +1260,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s lamp in front of its keeper (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {kp.group(1)} of Fate of Atlantis\'s lamp picked up in front of its keeper played as a player plays it (refused in front of Sternhart, his line '
               f'over him; taken with him away, carried, lit), {kp.group(3)} refused, {kp.group(4)} kept')
+        # (From 0312) Leaving Loom Island as a player leaves it, where its
+        # export is 0312's (loom-v28): Opening spun on the sky over the cliff
+        # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the
+        # shore (room 10) the boat drawn and touchable, tapped where it is
+        # drawn: sailed to the waterspout (room 13); Night Vision first, its
+        # line; the boat tapped twice at once, boarded; a tap off it in its
+        # rectangle a walk, then the boat again, boarded; through saves and
+        # loads. Before, the boat never came and Loom Island could not be left.
+        li = re.search(r"selftest Loom Island: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        islandCases = 4 if exported_since(worlds, 'loom', 28) and all((worlds/f'loom-{room}.svw').exists() for room in (2, 10, 13)) else 0
+        if not li or li.group(4) != '0' or li.group(1) != li.group(2) or int(li.group(2)) < islandCases or (islandCases and int(li.group(3)) < 2):
+            raise SystemExit('FAIL: leaving Loom Island as a player leaves it (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {li.group(1)} of Loom Island\'s ways off played as a player plays them (Opening spun on the sky, the boat drawn at the shore and boarded, '
+              f'sailed to the waterspout; a tap off it a walk), {li.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)
         zak33 = (worlds/'zak-v33.svx').exists()
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \

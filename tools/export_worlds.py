@@ -96,13 +96,15 @@ def main():
         # export.)
         # (From 0303 also a thing its start gives in a room no place exports
         # not as its start gives it, kWorldStartThings; from 0308
-        # a thing its game draws as an actor not drawn so, kWorldActorThings.)
+        # a thing its game draws as an actor not drawn so, kWorldActorThings;
+        # from 0312 a place a value's arrival wades into not reached so,
+        # kWorldValueArrivals' `wade`.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
-                 '(kWorldActorThings)' in line)]
+                 '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line))]
         if rows:
-            print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives or one drawn as an actor not as its scripts have it '
-                  '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings)')
+            print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor or a place waded into not as its scripts have it '
+                  '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals)')
             return 1
         return 0 if exported else 1
 

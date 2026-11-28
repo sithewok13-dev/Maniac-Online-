@@ -1296,6 +1296,15 @@ int main() {
 			latest.later[1].tick = PanelBridge::kMostLaterTicks;
 			std::vector<uint8_t> latestFile = eleventh({latest});
 			assert(parseThings(latestFile.data(), latestFile.size(), things, error) && things.valued.size() == 1 && things.valued[0].later[1].tick == PanelBridge::kMostLaterTicks);
+			// (From 0312 a kind below 64: Loom's drafts, kWorldVerbDraft (32) and
+			// its index, backwards 16 more, read by their key; 64 refused whole.
+			// Before, any past 31: Loom's sky's answers with a value kept.)
+			Valued drafted = played, lastDraft = played, pastDrafts = played;
+			drafted.kind = 32; lastDraft.kind = 63; pastDrafts.kind = 64;
+			std::vector<uint8_t> draftFile = eleventh({lastDraft, drafted}), pastFile = eleventh({pastDrafts});
+			assert(parseThings(draftFile.data(), draftFile.size(), things, error) && things.valued.size() == 2 && things.value(20, 205, 32, 0, 0, 0, 25) &&
+				things.value(20, 205, 63, 0, 0, 0, 25) && !things.value(20, 205, 48, 0, 0, 0, 25) && things.value(20, 205, 32, 0, 0, 0, 25)->leaves.size() == 1);
+			assert(!parseThings(pastFile.data(), pastFile.size(), things, error) && error == "bad values" && things.valued.empty() && things.effects.empty());
 			// (From 0283, the same "SVOA": an other's byte 32 alone, the place
 			// the answer takes the one played to (its room), their x there (its
 			// object) and the way they face (its picture, 0 to 3); 64 alone, the
@@ -1585,7 +1594,7 @@ int main() {
 		assert(PanelBridge::loadThings(3, plain.data(), plain.size(), problem, sizeof(problem)) && PanelBridge::effectCount(3) == 0);
 		PanelBridge::clearThings();
 	}
-	std::puts("PASS: what a thing's own script does to a verb (from a picture: its picture after, the others, its line; any order; whole or not at all); a close-up's keypad, view (its turns, buttons, coins) or film (its lead, the one there, its events on their ticks, its mark); the marks and the answers that read them; Sam & Max's (taken, a thing given; no power, no close-ups); The Dig's and Full Throttle's (by their own verbs' kinds); Monkey Island's (by its panel's verbs' kinds); from 0258 SVO9, its answers whole (pictures past the second, flags apart, each line with who says it, the things given with their own pictures; cut short or out of range: refused whole; older readers as before); from 0267 SVOA, what its answers make touchable or untouchable (the thing itself, each other, one only that; refused in an SVO9, cut short or out of range; older readers leave out one only that; from 0278 the verbs an answer hands on, in order, left out by the older readers; in an SVO9 or out of range: refused; from 0283 where an answer takes the one played, read into the answer (an SVOB one's too), left out by the older readers; in an SVO9, half or out of range: refused); from 0282 SVOB, the answers played with a value kept, what they leave of them and their later steps (by their key; read in order; cut short, as an SVOA or out of range: refused whole); from 0286 SVOC, a later step a line with where it is said (its bounds and line through the bridge; in an SVOB, cut short or out of range: refused whole); two things of the later games (Use with one here, Give to someone, own and usual answers); from 0271 Loom's (by its controls' kinds: a tap, a second tap, each draft forwards or backwards)");
+	std::puts("PASS: what a thing's own script does to a verb (from a picture: its picture after, the others, its line; any order; whole or not at all); a close-up's keypad, view (its turns, buttons, coins) or film (its lead, the one there, its events on their ticks, its mark); the marks and the answers that read them; Sam & Max's (taken, a thing given; no power, no close-ups); The Dig's and Full Throttle's (by their own verbs' kinds); Monkey Island's (by its panel's verbs' kinds); from 0258 SVO9, its answers whole (pictures past the second, flags apart, each line with who says it, the things given with their own pictures; cut short or out of range: refused whole; older readers as before); from 0267 SVOA, what its answers make touchable or untouchable (the thing itself, each other, one only that; refused in an SVO9, cut short or out of range; older readers leave out one only that; from 0278 the verbs an answer hands on, in order, left out by the older readers; in an SVO9 or out of range: refused; from 0283 where an answer takes the one played, read into the answer (an SVOB one's too), left out by the older readers; in an SVO9, half or out of range: refused); from 0282 SVOB, the answers played with a value kept, what they leave of them and their later steps (by their key; read in order; cut short, as an SVOA or out of range: refused whole; from 0312 of a kind up to 63, Loom's drafts); from 0286 SVOC, a later step a line with where it is said (its bounds and line through the bridge; in an SVOB, cut short or out of range: refused whole); two things of the later games (Use with one here, Give to someone, own and usual answers); from 0271 Loom's (by its controls' kinds: a tap, a second tap, each draft forwards or backwards)");
 
 	// Things carried from a scene (the bridge; its picture below): only what differs from the
 	// place without it, through the scene's palette; kept panel to panel and
@@ -2949,5 +2958,37 @@ int main() {
 		assert(oozo && cast && horse == 2 && glass == 5 && worldKeptValue(dott, asleep) && worldKeptValueAs(dott, asleep, 1) == 1 && worldKeptValueAs(dott, asleep, 2) == -1 && worldExportVersion("tentacle") >= 37);
 	}
 	std::puts("PASS: each start's thing given kept apart (its rows' bits, 0303's one value), a thing its game draws as an actor, Day of the Tentacle's Oozo, his box and its horse asleep in the catalog");
+	// (From 0312) Leaving Loom Island in the catalog: the sky over the cliff
+	// (room 2, 156) read by bit 3493 for Opening, Closing and Night Vision
+	// (its drafts' kinds), bits 3493 and 3530 kept; the shore (room 10)
+	// arrived at with 3530 set, waded into from its walk box 3; the boat (295)
+	// drawn as an actor in costume 19; the cliff's bit 3450 let go on
+	// arriving; every let-go row of a place of its game's map.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int opened = 0x8000 + 3493, called = 0x8000 + 3530;
+		int sky = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == loom) sky += v.room == 2 && v.object == 156 && v.reads == opened && !v.with && !v.need &&
+				(v.kind == kWorldVerbDraft + kWorldDraftOpening || v.kind == kWorldVerbDraft + kWorldDraftOpening + 16 || v.kind == kWorldVerbDraft + 3);
+		assert(loom >= 0 && sky == 3 && !strcmp(kWorldDrafts[3], "Night Vision") && worldKeptValue(loom, opened) && worldKeptValue(loom, called) &&
+			worldKeptValueAs(loom, called, 1) == 1 && worldKeptValueAs(loom, called, 2) == -1);
+		const WorldValueArrival *shore = worldValueArrival(loom, 10);
+		assert(shore && shore->var == called && shore->first == 1 && shore->last == 1 && !shore->need && shore->wade == 3 && !worldValueArrival(loom, 2));
+		for (const WorldValueArrival &w : kWorldValueArrivals) assert(w.wade >= 0 && w.wade < 255 && (!w.wade || w.game == loom));
+		assert(worldActorThing(loom, 10, 295) && worldActorThing(loom, 10, 295)->costume == 19 && worldActorThing(loom, 10, 295)->facing == 270 && !worldActorThing(loom, 10, 294));
+		for (const WorldLetGoValue &l : kWorldLetGoValues) {
+			const WorldMap *map = worldMap(l.game);
+			bool place = false;
+			for (int i = 0; map && i < map->roomCount; ++i) place = place || map->rooms[i].room == l.room;
+			assert(l.game >= 0 && l.game < games && place && l.var > 0 && !worldKeptValue(l.game, l.var));
+		}
+		assert(sizeof(kWorldLetGoValues) / sizeof(kWorldLetGoValues[0]) == 1 && kWorldLetGoValues[0].game == loom && kWorldLetGoValues[0].room == 2 && kWorldLetGoValues[0].var == 0x8000 + 3450);
+		assert(worldExportVersion("loom") >= 28);
+	}
+	std::puts("PASS: leaving Loom Island in the catalog (the sky's Opening by its bits kept, the shore waded into with the boat called, the boat drawn as an actor, the cliff's bit let go)");
 	return 0;
 }

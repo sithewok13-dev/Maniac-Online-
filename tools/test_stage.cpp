@@ -647,6 +647,34 @@ int main() {
 	}
 	std::puts("PASS: object pictures (the render as with the picture in the scene; middle and edge; small and large screens)");
 
+	// (From 0312) Where an object's picture shown draws over its picture 0
+	// (objectDrawnAt: a thing its game draws as an actor, Loom's boat, taken
+	// by a tap only there): within the slack of a pixel the two differ at,
+	// not elsewhere in its rectangle; never in its picture 0, past its
+	// pictures, outside them, or for a bad slack or point.
+	{
+		World::SourceObject boat;
+		boat.id = 295; boat.x = 60; boat.y = 50; boat.width = 40; boat.height = 20; boat.state = 1; boat.shown = 0;
+		boat.pictureX = 60; boat.pictureY = 50; boat.pictureWidth = 40; boat.pictureHeight = 20;
+		std::vector<uint8_t> without(800, 9), with(800, 9);
+		for (int y = 5; y < 9; ++y) for (int x = 10; x < 14; ++x) with[(size_t)y * 40 + x] = 50; // (scene 70..73, 55..58)
+		with[(size_t)19 * 40 + 39] = 51; // (its last pixel: scene 99, 69)
+		boat.pictures = {without, with};
+		const std::vector<uint8_t> data = scene5Bytes(w, h, pixels, {box(10, 100, 160, 140)}, {boat}, std::vector<uint8_t>(1, 255), std::vector<World::SourceCycle>());
+		Scene room;
+		assert(room.load(data.data(), data.size(), 1.2, 320, 1280, 720, error));
+		assert(!room.objectDrawnAt(0, Point(71.5, 56.5), 2)); // (in its picture 0)
+		assert(room.showObject(0, 1));
+		assert(room.objectDrawnAt(0, Point(71.5, 56.5), 2) && room.objectDrawnAt(0, Point(70, 55), 0) && room.objectDrawnAt(0, Point(73.9, 58.9), 0));
+		assert(room.objectDrawnAt(0, Point(75.5, 56.5), 2) && !room.objectDrawnAt(0, Point(76.5, 56.5), 2) && !room.objectDrawnAt(0, Point(75.5, 56.5), 1));
+		assert(!room.objectDrawnAt(0, Point(62, 52), 2) && !room.objectDrawnAt(0, Point(90, 65), 2)); // (in its rectangle, nothing drawn there)
+		assert(room.objectDrawnAt(0, Point(101, 69.5), 2) && !room.objectDrawnAt(0, Point(103, 69.5), 2)); // (outside it, within the slack of its last pixel)
+		assert(!room.objectDrawnAt(0, Point(71.5, 56.5), -1) && !room.objectDrawnAt(0, Point(NAN, 56.5), 2) && !room.objectDrawnAt(0, Point(71.5, INFINITY), 2));
+		assert(!room.objectDrawnAt(1, Point(71.5, 56.5), 2) && !room.objectDrawnAt(-1, Point(71.5, 56.5), 2) && room.objectDrawnAt(0, Point(71.5, 56.5), 1e9));
+		assert(room.showObject(0, 0) && !room.objectDrawnAt(0, Point(71.5, 56.5), 2));
+	}
+	std::puts("PASS: where an object's picture shown draws over its picture 0 (its drawn pixels within the slack, not the rest of its rectangle)");
+
 	// Objects drawn again as their game draws them (layObjects): a box under
 	// a cover (the garage door over the car's trunk), its pictures without
 	// the cover over it (as exported from version 23); the cover's taken
