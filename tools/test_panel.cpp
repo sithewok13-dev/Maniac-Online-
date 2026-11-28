@@ -2639,8 +2639,11 @@ int main() {
 			assert(map);
 			// (From 0310 a row of after 0308 may lie in a place whose scene
 			// lists not the thing: its export checks that. The Dig's arming
-			// key, room 2.)
-			for (int i = 0; i < map->roomCount && s.before0308; ++i) assert(map->rooms[i].room != s.room && map->rooms[i].resource != s.room);
+			// key, room 2. From 0314 one a place's entry gives (`entry`): that
+			// place one of its game's places, its value a variable.)
+			bool place = false;
+			for (int i = 0; i < map->roomCount; ++i) place = place || map->rooms[i].room == s.room || map->rooms[i].resource == s.room;
+			assert(s.entry ? place && s.entry > 0 && !s.before0308 : !s.before0308 || !place);
 			assert(worldStartGivenValue(s.game, kWorldStartGiven) && worldStartGivenValue(s.game, kWorldStartGivenRows) && !worldStartGivenValue(s.game, kWorldStartGivenRows + 1));
 			assert(!worldKeptValue(s.game, kWorldStartGiven) && !worldHeldValue(s.game, kWorldStartGiven) && !worldKeptValue(s.game, kWorldStartGivenRows) && !worldHeldValue(s.game, kWorldStartGivenRows));
 		}
@@ -2676,12 +2679,36 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int snm = -1, rows = 0;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
-		for (const WorldStartThing &s : kWorldStartThings) rows += s.game == snm;
-		assert(snm >= 0 && rows == 1 && worldStartThing(snm, 35) && worldStartThing(snm, 35)->room == 1 && worldHeldThing(snm) && !worldHeldThing(snm)->heldFirst);
+		for (const WorldStartThing &s : kWorldStartThings) rows += s.game == snm && !s.entry; // (from 0314 its start's alone: not the free ride pass)
+		assert(snm >= 0 && rows == 1 && worldStartThing(snm, 35) && worldStartThing(snm, 35)->room == 1 && !worldStartThing(snm, 35)->entry && worldHeldThing(snm) && !worldHeldThing(snm)->heldFirst);
 		assert(worldStartGivenValue(snm, kWorldStartGiven) && !worldKeptValue(snm, kWorldStartGiven) && worldExportVersion("samnmax") >= 32);
 		for (int g = 0; g < games; ++g) assert(g == snm || !worldStartThing(g, 35));
 	}
 	std::puts("PASS: Sam & Max's Max from its start (room 1) in the catalog, a thing its box holds");
+	// (From 0314) Sam & Max's free ride pass, which the freak show's entry
+	// gives the first time (room 16, while bit 32 is clear): a row of
+	// kWorldStartThings with its `entry`, a place of its game, after Max's
+	// (its bit 1), of after 0308, found by its game and number alone; the
+	// lost and found (actor 14) that keeps what the Cone of Tragedy's ride
+	// gives, its game's alone; Max's answer to a call (bits 2 and 3, as its
+	// follower script answers), The Dig's none; its export's version 33 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int snm = -1, entries = 0;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		const WorldStartThing *pass = snm >= 0 ? worldStartThing(snm, 151) : nullptr;
+		assert(pass && pass->room == 16 && pass->entry == 0x8000 + 32 && !pass->before0308 && worldStartBit(snm, 151) == 1 && !worldStartThing(snm + 1, 151));
+		for (const WorldStartThing &s : kWorldStartThings) entries += s.entry != 0;
+		assert(entries == 1 && !worldStartThing(snm, 35)->entry);
+		assert(worldKeeper(snm) == 14);
+		for (int g = 0; g < games; ++g) assert(g == snm || !worldKeeper(g));
+		const WorldOverlay *snmOverlay = worldOverlay(snm), *dig = nullptr;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = worldOverlay(g);
+		assert(snmOverlay && snmOverlay->with == 3 && snmOverlay->asks == 0x8000 + 2 && snmOverlay->answers == 0x8000 + 3 && dig && !dig->asks && !dig->answers && !dig->with);
+		assert(worldExportVersion("samnmax") == 33 && worldExportVersion("tentacle") >= 37 && worldExportVersion("atlantis") >= 34);
+	}
+	std::puts("PASS: Sam & Max's free ride pass from the freak show's entry (room 16), its lost and found and Max's answer to a call in the catalog");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
@@ -2935,8 +2962,9 @@ int main() {
 		// before 0308, as the value of before has him given.)
 		int snm = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
-		assert(snm >= 0 && worldStartRows(snm) == 1 && worldStartRows(snm, true) == 1 && worldStartBit(snm, 35) == 0 && worldStartThing(snm, 35)->before0308);
-		assert(worldKeptValueAs(snm, kWorldStartGivenRows, 1) == 1 && worldKeptValueAs(snm, kWorldStartGivenRows, 2) == -1);
+		// (From 0314 the free ride pass's row after his: bit 1, not of before 0308.)
+		assert(snm >= 0 && worldStartRows(snm) == 3 && worldStartRows(snm, true) == 1 && worldStartBit(snm, 35) == 0 && worldStartThing(snm, 35)->before0308);
+		assert(worldKeptValueAs(snm, kWorldStartGivenRows, 1) == 1 && worldKeptValueAs(snm, kWorldStartGivenRows, 2) == 2 && worldKeptValueAs(snm, kWorldStartGivenRows, 4) == -1);
 		for (const WorldActorThing &t : kWorldActorThings) {
 			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.object > 0 && t.costume > 0 && t.x >= 0 && t.y >= 0 && (t.facing == 0 || t.facing == 90 || t.facing == 180 || t.facing == 270));
 			assert(worldActorThing(t.game, t.room, t.object) == &t && !worldActorThing(t.game, t.room + 1, t.object) && !worldActorThing(t.game + 1, t.room, t.object));

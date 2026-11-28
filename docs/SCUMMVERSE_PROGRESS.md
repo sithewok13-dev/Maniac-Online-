@@ -10747,3 +10747,160 @@ now; the rest are traced below.
   test_startup, two full exports byte for byte the same (only the five
   patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
   Not tested on an iPhone.
+
+## Patch 0314 — Sam & Max's carnival as a player plays it in the new engine: the carnival tickets given to its doorman, into the freak show; the free ride pass its entry gives the first time; the Cone of Tragedy's ride it pays for, the magnet given; Max answering when called over (samnmax export version 33)
+
+From the coordinator's ask (Sam & Max's dead ends after 0306, its ride pass
+and icon talks named; a follow-up to 0306 was written once and lost),
+against the original's scripts (read with descumm, nothing copied).
+- Survey. After 0306 (its export "samnmax-v32" as base): its things file's
+  answers, the things its answers carry, and the scripts of its opening
+  (rooms 7 to 26 and global scripts 1, 6, 9 to 16, 24, 29, 54, 72, 76).
+  Found, besides 0306's list:
+  - The carnival tickets (95), carried since 0306, were never held on
+    anything: the export carries into its answers of two only what an
+    answer of one thing takes or gives (and its start's), and the tickets
+    are given by one of two (Max used on the dead guy). Every use of them
+    was the usual answer, the carnival's doorman's (room 15, costume 67)
+    among them, which in the original takes them and the one played into
+    the freak show (his local script 208, its door 148, loadRoomWithEgo).
+  - Max called over. Many of its answers' cut-scenes set bit 2 and wait
+    for bit 3 (Max come to Sam), which its follower, global script 29
+    (started by its places' own scripts), sets once bit 2 is set. The
+    export's arrival lets go every script an arrival starts, the follower
+    among them; where it had cleared bit 3 first (room 15, for one), those
+    answers waited out their 600 frames, said their first line or nothing
+    and changed nothing: the doorman given the tickets or the money (70),
+    the lost and found's window (142), room 44's portraits, and more.
+  - The free ride pass (151): the freak show's entry (room 16) starts
+    global script 72 while bit 32 is clear, a cut-scene that picks it up
+    for Sam (global script 54) and sets the bit. No answer recorded it.
+  - The Cone of Tragedy (room 17, its operator costume 81, his local script
+    205): the pass given starts the ride (local 201), which ends within a
+    run's frames (0306 thought it ran past them) in local 202: the magnet
+    (176) picked up, and everything Sam carries but Max given to actor 14,
+    the lost and found's, the magnet with it; given back at room 15's
+    window (142, local 207) for the claim ticket (179), which the
+    operator's talk gives (global script 76). The export filed the ride as
+    the pass used up, the magnet given to nobody.
+  - A hang: holding the toupee (room 45, 431, which an answer of two gives
+    once Max answers) while the box's pictures are found asks for the
+    travel map's temporary save (global script 24), which the export's box
+    pass (scummLoop) let through; its failure's dialog waited for ever.
+  Its places block nothing (0306: the map, its doors), nor Max.
+- Now (common/scummverse_world_catalog.h): kWorldStartThings rows have an
+  `entry` (0: none): a thing a place's entry gives the first time (while
+  that variable is clear, which it sets), `room` that place; Sam & Max's
+  pass, {6, 16, 151, entry bit 32}, after Max's (its row bit 1, not of
+  before 0308). kWorldKeepers: one its scripts give the one played's things
+  to, to keep for them (Sam & Max's 14): a thing an answer of two gives it
+  that was none of theirs is filed as given to them. WorldOverlay's `asks`
+  and `answers` (bits 2 and 3 for Sam & Max; The Dig none): the follower's
+  answer to a call. The export (scummverseExportThings' Sam & Max part):
+  - each entry row played and checked: the place arrived at from the game
+    put back, its entry and what it starts played on (the one played and
+    Max standing in it, the camera moving, cut-scenes skipped as a player
+    skips them) until the thing is theirs, its value set; and not with the
+    value set first (a mismatch warns "(kWorldStartThings": export_worlds.py
+    fails); carried in its answers of two with its code as given, its
+    picture in the box as for one given;
+  - each run (of one thing and of two, the entry's and the settling below)
+    answers a call as the follower does: bit 3 set once bit 2 is;
+  - answers of two in rounds: each thing an answer of two of the round
+    before gives that none carried yet, held on each one as any, by number
+    (the tickets, the magnet, the toupee), each one used on's usual answer
+    its first round's;
+  - an answer of two that takes the one played to another place exported
+    (the same one played, nothing spent): what it did before leaving, to
+    the place it left, not what the place arrived in's entry gives, played
+    on until it settles there (cut-scenes skipped as a player skips them,
+    ten frames on end, at most 600), where they stand and face (0283's
+    others): the doorman given the tickets, to 329,143 in the freak show;
+    room 45's 429 given the vegetable head (547), to room 42;
+  - a thing given to a keeper filed as given (the magnet);
+  - the box pass asks for no save or load (Sam & Max's part only).
+- The new engine: a row with `entry` is given on entering its place, not on
+  showing another, once (its row's bit), carried as one an answer gives in
+  no place, by its icon; the doorman's answer takes the one played into the
+  freak show once his lines are said (0292's pairPerson), where its entry
+  gives the pass; the operator's, the magnet. The verbs self-test's replay
+  of two things carries what a record of two gives into the records that
+  use it. What the original's lost and found keeps stays carried here
+  (nothing is taken to it), so its claim ticket is not needed.
+- Results: Sam & Max's things file (still "SVOA"): 2052 answers (was 2021):
+  of one thing 1482 (was 1456: Max answering a call, 13 runs leaving the
+  place, was 8, 61 saying and changing nothing, was 92, 40 lines past 16
+  left out, was 0), of two 570 (was 565: the pass to the operator, the
+  magnet given; the tickets to the doorman, into the freak show; the
+  magnet on the ball retriever lying in Gator Golf, two; the toupee given
+  and room 42; the money to the doorman, Max on room 15's 144 and room 59's
+  566, room 41's 383 with 150 and 377 now as their scripts play on); 10722
+  runs of two (was 8930); 10 icons (was 7: the pass, the magnet, the
+  toupee); its scenes, characters and verb panel byte for byte as before;
+  the mansion's files byte for byte as before (exported with it); two
+  exports identical, and the reversed order byte for byte the same.
+- Not done (traced, by number). Its talks: menus of icons (global scripts
+  9 to 16: array 190's icons, room 93's nameless objects 997 to 1067 drawn
+  in a strip at its bottom, a tap there setting variable 171 to the one
+  tapped), not verbs; 0302's talks file and the new engine's choice list
+  hold texts, so none is played (the operator's, global script 76, which
+  gives the claim ticket; Snuckey's clerk's, which leads to 127; Doug's;
+  the freaks'): a talks file with pictures per choice and a choice list that
+  draws them would be needed. Things carried used on each other (its box: a
+  thing held tapped on another there): the ball retriever (242) with the
+  magnet, the cup (135) and the hand (152), its verb 3 by their classes 134,
+  135 and 140; the black light (63) on the toy flashlight (221): neither
+  the export's runs nor the new engine's box (opening it lets the held
+  thing go, 0269) play it. The toy flashlight (the Wak-A-Rat's prize, room
+  18's minigame), the trailer key (Doug given the treat: a cut-scene in
+  room 76, not exported), the golf card and the snow globe (the travel map's
+  temporary save), the golf mange (bit 67) and 127 as 0306 found them; room
+  54's 515 given the pillow (428) leaves for room 55 and never settles.
+  Fidelity: the claim ticket and the lost and found's window are not
+  played (nothing is taken to it here); the freak show's cut-scene is
+  skipped as a player skips it (its lines not said); the dead guy stays in
+  the street (0306's).
+- Tests: the verbs self-test's Sam & Max line (0306's: the damaged value
+  now 4, as 2 is the pass's row) and a new line "Sam & Max's ride" (3 of 3:
+  the pass not given on showing another place, carried by its picture once
+  on entering the freak show, held from the box and drawn as the pointer,
+  through a save and a load, not again, nor once gone; given to the
+  operator through its own controls, the ride's 7 lines in turn as
+  recorded, the pass used up, the magnet carried, Max kept, through a save
+  and a load; the tickets given to the doorman, his 6 lines in turn, into
+  the freak show where its record leaves them, the pass carried there,
+  through a save and a load), and tools/test_sandbox_engine.py's check of
+  it, gated on samnmax-v33 (its records with one its start or entry gives
+  held 16, was 15; its verbs a thing does not answer 6 at least from
+  samnmax-v33, was 8: four of them answered now, Max answering a call);
+  test_panel (a new case: the pass's row, its place and
+  bit, the lost and found, Max's answer to a call, the version; 0303's,
+  0306's and 0308's cases as the catalog has them now), test_world and
+  test_stage under ASan/UBSan;
+  Sam & Max's replay of two things 565 of 570 (5 away there, as before;
+  was 559 of 565), its records of one 1474 of 1482 (8 away, as before);
+  every other verbs line as before in a worlds folder of the mansion and
+  Sam & Max (its two failures there, the mansion's typewriter with the
+  envelope, as before this patch). Mutations caught: 4 of the catalog's
+  (the pass's row, the keeper, Max's answer, the version: test_panel), 2
+  of the new engine's (the entry's row given on showing any place; given
+  again: the ride line), 5 of the export's (the keeper, the answer that
+  goes, the rounds, Max's answer in the runs of two: the ride line and the
+  python check; the pass's row on another bit: the "(kWorldStartThings"
+  warning export_worlds.py fails on); the save and load let through: the
+  hang, seen. The python check run on the verbs output as it is and
+  changed eight ways (no line, fewer played, fewer lines, fewer kept, fewer
+  cases, fewer held records, fewer seen, a failure) and on the engine's
+  before: each caught; on the export of before (samnmax-v32) it passes.
+  The checks tools/test_sandbox_engine.py makes of the verbs self-test's
+  output run on that output (a harness, not the suite): all passing but
+  the mansion's two things, which fail so before this patch too in a
+  worlds folder of the mansion and Sam & Max alone.
+  Built on 0309 as committed; the data suite, test_startup and
+  tools/test_sandbox_engine.py were not run here (the coordinator's).
+  Not tested on an iPhone.
+
+- Integrated (with 0310 to 0314 stacked): build, the portable unit tests,
+  test_startup, two full exports byte for byte the same (only the five
+  patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
+  Not tested on an iPhone.

@@ -1234,6 +1234,27 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s records with Max held not replayed through its own controls\n' + output[-2000:])
         print(f'PASS: {sm.group(1)} of Sam & Max\'s things played as a player plays them (Max from its start carried, his picture in its box, held from it and used on the '
               f'dead guy of the street, the carnival tickets carried), {sm.group(3)} lines said in turn, {sm.group(4)} kept')
+        # (From 0314) Sam & Max's free ride pass and the Cone of Tragedy's ride,
+        # where its export is 0314's (samnmax-v33): the pass, which the freak
+        # show's entry (room 16) gives the first time, carried on entering it,
+        # once (not on showing another place, not again), held from its box
+        # and given to the Cone of Tragedy's operator (room 17): the ride's
+        # lines in turn, the pass used up, the magnet carried; the carnival
+        # tickets given to its doorman (room 15): his lines, then into the
+        # freak show where its record leaves them, the pass carried there;
+        # through saves and loads. Before, the pass was never carried, the
+        # ride never played, and the tickets' every use was the usual answer.
+        # Its replay of two things carries the pass into the records that use
+        # it, through its own controls as recorded (16 at least with Max's).
+        sr = re.search(r"selftest Sam & Max's ride: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads", output)
+        rideCases = 3 if exported_since(worlds, 'samnmax', 33) and all((worlds/f'samnmax-{room}.svw').exists() for room in (7, 9, 15, 16, 17)) else 0
+        if rideCases and (not sr or sr.group(1) != sr.group(2) or sr.group(4) != sr.group(1) or int(sr.group(2)) < rideCases or int(sr.group(3)) < 7 or sm.group(5) != '0'):
+            raise SystemExit('FAIL: Sam & Max\'s free ride pass and the Cone of Tragedy\'s ride as a player plays them (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if rideCases and (not snmHeld or int(snmHeld.group(1)) < 16 or snmHeld.group(2) != snmHeld.group(1)):
+            raise SystemExit('FAIL: Sam & Max\'s records with the free ride pass held not replayed through its own controls\n' + output[-2000:])
+        if rideCases:
+            print(f'PASS: {sr.group(1)} of Sam & Max\'s ride played as a player plays it (the free ride pass carried on entering the freak show, given to the Cone of Tragedy\'s '
+                  f'operator, the magnet carried; the carnival tickets given to its doorman, into the freak show), {sr.group(3)} lines said in turn, {sr.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
@@ -1887,10 +1908,12 @@ if __name__ == '__main__':
         # no entry for, by the plain rules, only in an export before 0285's.
         # From 0290 none of Zak's: its room 2, the last never played, is
         # arrived at past its cut-scene and answered; from 0293 none of Full
-        # Throttle's, its places arrived at as a player arrives.)
+        # Throttle's, its places arrived at as a player arrives. From 0314
+        # Sam & Max's 6 at least where its export is 0314's: Max answering
+        # when called over, its runs answer four of them.)
         later = (('zak', 'Zak McKracken', 16, True, 0, 0, 1), ('monkey', 'The Secret of Monkey Island', 15, True, 0, 0, 1), ('monkey2', 'Monkey Island 2', 5, True, 0, 0, 1),
                  ('indy3', 'Indiana Jones and the Last Crusade', 30, True, 0, 0, 1), ('atlantis', 'Indiana Jones and the Fate of Atlantis', 3, True, 0, 1, 1),
-                 ('tentacle', 'Day of the Tentacle', 5, False, 0, 0, 1), ('samnmax', 'Sam & Max Hit the Road', 8, False, 0, 0, 1), ('ft', 'Full Throttle', 2, False, 0, 0, 1),
+                 ('tentacle', 'Day of the Tentacle', 5, False, 0, 0, 1), ('samnmax', 'Sam & Max Hit the Road', 6 if exported_since(worlds, 'samnmax', 33) else 8, False, 0, 0, 1), ('ft', 'Full Throttle', 2, False, 0, 0, 1),
                  ('dig', 'The Dig', 0, False, 0, 0, 0), ('comi', 'The Curse of Monkey Island', 0, False, 0, 0, 1), ('loom', 'Loom', 0, False, 0, 0, 0))
         for gameid, title, least, quiet, least_quiet, least_plain, least_lines in later:
             answers = worlds/f'{gameid}-things.svo'
