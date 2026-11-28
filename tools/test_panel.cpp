@@ -3061,6 +3061,30 @@ int main() {
 		assert(inside);
 	}
 	std::puts("PASS: The Dig's squares' script taking the zero-G digger in the catalog");
+	// (From 0345) The Dig's wreck's device's own tap at the ramp's clearing
+	// (kWorldOwnTapPlaces): a thing of a place of its game (the wreck, room
+	// 19) played in another place of its map (21), no screen of its own
+	// (kWorldOwnTaps); and The Dig the game whose pictures asked for between
+	// its answers of one and of two are played (kWorldAskedBetween), no other
+	// game's export changed. Version 42 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldOwnTapPlace *t = worldOwnTapPlace(dig, 155, 21);
+		assert(t && t->from == 19 && !worldOwnTapPlace(dig, 155, 19) && !worldOwnTap(dig, 155));
+		for (const WorldOwnTapPlace &p : kWorldOwnTapPlaces) {
+			const WorldMap *m = worldMap(p.game);
+			bool room = false, from = false;
+			for (int i = 0; m && i < m->roomCount; ++i) { room = room || m->rooms[i].room == p.room; from = from || m->rooms[i].room == p.from; }
+			assert(room && from && p.room != p.from && !worldOwnTap(p.game, p.object));
+		}
+		int between = 0;
+		for (const WorldAskedBetween &w : kWorldAskedBetween) between += w.game == dig ? 1 : 100;
+		assert(between == 1 && worldAskedBetween(dig) && worldExportVersion("dig") >= 42);
+	}
+	std::puts("PASS: The Dig's device's own tap at the ramp's clearing and its pictures asked for between in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

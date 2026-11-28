@@ -14437,3 +14437,140 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0345 — The Dig: the device pointing at the mound, the bracelet, the tusk and the first engraved rods (dig export version 42)
+
+Stacked on 0344 (written on The Dig's 0335 to 0337 as first made, on the live tree through 0333). Every number was read with descumm from the user's
+copy; nothing was copied.
+
+### What was wrong
+- **The ramp's clearing (room 21).** The small mound (169) starts
+  untouchable, and so does the bracelet (168).
+  - Only the wreck's device (155) shows the mound. Its tap in the grid runs
+    its verb 3, which starts global script 162. In room 21, 162 runs 167:
+    the device points at the mound and makes it touchable.
+  - The shovel used on the mound then digs it up (script 171, the mound's
+    picture 1).
+  - The mound's tap then takes the bracelet (local script 2003, the mound's
+    picture 2, a hole).
+  - Before this patch, the device's own tap was never played, so the mound
+    and the bracelet had no answers.
+- **The grave's tusk (room 20, 159).** The shovel used on the grave shows the
+  tusk. That reveal comes from an answer of two, which runs after the
+  answers of one are played but before the reveals of the answers of two
+  are played on. So the tusk was asked for in a gap no loop played, and it
+  could never be picked up. The mound's picture 1, left by the shovel, was
+  never played from either.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldOwnTapPlaces** `{game, object, room, from}`: a thing carried whose
+  own tap plays its answer where it is tapped, with no screen. The device
+  row is `{8, 155, 21, 19}`.
+- **kWorldAskedBetween** `{8}`: The Dig's export now plays the pictures
+  asked for in that gap, and also the picture an answer of two leaves its
+  target in.
+  - This is gated per game. Made generic, it changed Day of the Tentacle's
+    things file, so it is left as it was.
+- **worldExportVersion:** The Dig 41 to 42.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Own taps in a place:**
+  1. The one played arrives in the place as a player arrives
+     (`arriveOnce(..., true)`). The game's script reads where actor 3
+     stands; with the plain `arrive`, script 162 took its "elsewhere"
+     branch and loaded room 2.
+  2. The thing is carried as the game files a pick-up (`setOwnerOf`).
+  3. Its verb is run alone until it ends.
+  4. It is filed as an answer of one thing of the place, and what it
+     reveals is played on. If it can't be recorded, the export warns.
+- **For kWorldAskedBetween games:** the answers of two's reveal loop starts
+  where the one-thing loop ended, so nothing asked for in between is lost.
+  Each answer of two's target is also played on from the picture it
+  leaves.
+
+**engines/scummverse/sandbox.cpp / sandbox.h:**
+- **ownTapHere:** when a thing in the grid has a record for the current
+  place, its tap plays that record instead of holding the thing. The record
+  gives its lines in turn, what it sets, and what it makes touchable or
+  untouchable. The box shuts with nothing held. Everywhere else the device
+  is held as before.
+- **Self-test exclusions:** these records are left out of the own-sentences,
+  door and goes self-tests, as calls and completions are.
+
+### Results
+- **Every other game's files:** byte for byte the same as with the 0337
+  binary (all exported with both).
+- **The Dig:** only `dig-things.svo` and the version marker change. The new
+  answers are:
+  - the device at 21 (making 169 touchable);
+  - 169 from pictures 1 and 2 (the bracelet given from 1);
+  - 159 taken.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5**, 32 lines, 5 kept. Its last
+case now also:
+- **In the grave's clearing:** after the jaw bone, the tusks are untouchable
+  and the tusk shows; the tusk is taken.
+- **In the ramp's clearing:**
+  1. The device is tapped in the grid: its line is said, nothing is held,
+     the small mound shows and the device is kept.
+  2. The shovel digs the mound up (picture 1).
+  3. The mound's tap takes the bracelet (picture 2), kept through a save
+     and a load.
+- **The first engraved rods:** the orange rod in the cavern view (room 24,
+  213) and the red rod in the museum (room 34, 264) are taken there and
+  kept through a save and a load. Both rooms are entered directly: no door
+  leads there from the first chamber's group.
+- It passes with the new binary on 0337's export (v41) too: those steps are
+  then skipped.
+
+**Other checks:**
+- tools/test_sandbox_engine.py: at dig-v42 it wants rooms 24 and 34
+  exported, and its PASS line names the new steps. Its Dig blocks pass.
+- test_panel (ASan/UBSan) gains "The Dig's device's own tap at the ramp's
+  clearing and its pictures asked for between in the catalog", which checks:
+  - the row;
+  - both of its places are in the map;
+  - no screen own tap for the device;
+  - The Dig the only kWorldAskedBetween game;
+  - version 42 on.
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| ownTapHere off | the verbs case: "the device's own tap at the ramp's clearing not played as its record has it" |
+| The export arriving not as a player (re-exported) | the verbs case: the same failure |
+| kWorldAskedBetween ignored (re-exported) | the verbs case: "the grave's tusk not taken once the grave is dug" |
+| The answer of two's after picture not played on (re-exported) | the verbs case: "the bracelet not taken from the mound dug up" |
+| The row's `from` changed | test_panel |
+| The version not bumped | test_panel |
+| Another game added to kWorldAskedBetween | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+- The verbs run's mansion lines are the same as before; see 0337's doc.
+
+### Not done
+- **The light bridges (room 31).** The lens (253) already has answers
+  turning it through its three pictures, and the bright light (252) is a
+  door to The Dig's world map (77). How the lens should open or close that
+  way was not modelled.
+- **The creature.** The pool's dead and sea creatures (room 32, 257, 826,
+  827) start untouchable, and what shows them was not traced.
+- **Cocytus past the first chamber's group.** It has no door from rooms 15
+  to 21 to the rest of the map; the rods' rooms are reached here only by
+  entering them.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): The Dig's own numbers renumbered to the live tree's (its 0340 and 0342 as 0336 and 0337) in added lines. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.
