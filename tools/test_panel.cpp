@@ -4365,5 +4365,24 @@ int main() {
 		assert(given == 1 && gone == 1 && late == 1 && voodoo && voodoo->also[4] == 0x8000 + 341 && voodoo->also[5] == 0x8000 + 259 && worldExportVersion("monkey2") >= 44);
 	}
 	std::puts("PASS: from 0347 things carried an answer takes, Monkey Island 2's Part II's end in the catalog");
+	// (From 0351) Day of the Tentacle's Dr. Fred asleep in his lab in the
+	// catalog: the lab's arrival by bit 36 (his talk's begins written too),
+	// 290 and the coffee on him by it, the coffee by his mouth open too.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 47);
+		const WorldValueArrival *lab = worldValueArrival(dott, 29);
+		assert(lab && lab->var == 0x8000 + 36 && lab->first == 1 && lab->last == 1 && !lab->need && !lab->wade && worldTalkBegin(dott, 29, 222));
+		int rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			rows += v.game == dott && v.room == 29 && v.reads == 0x8000 + 36 && v.kind == kWorldVerbUse && ((v.object == 233 && (v.with == 290 || v.with == 197)) || (v.object == 239 && v.with == 197));
+		assert(rows == 3);
+		int open = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) open += a.game == dott && a.room == 29 && a.object == 233 && a.with == 197 && a.reads == 0x8000 + 36 && a.also == 0x8000 + 45;
+		assert(open == 1 && worldKeptValue(dott, 0x8000 + 36) && worldKeptValue(dott, 0x8000 + 45) && worldKeptValue(dott, 0x8000 + 198));
+	}
+	std::puts("PASS: from 0351 Day of the Tentacle's Dr. Fred asleep in his lab, woken by the coffee, in the catalog");
 	return 0;
 }

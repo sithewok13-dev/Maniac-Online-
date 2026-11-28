@@ -15113,3 +15113,85 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0351 — Day of the Tentacle's Dr. Fred woken by the coffee in his lab, then tapped, in the new engine (tentacle export version 47)
+
+From 0346's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0350 (written on 0346 as first made).
+- What the original does:
+  - Dr. Fred asleep in his lab: var223 at 29 and bit 36. The lab's entry
+    (local 206) then places him asleep. His object 233 is touchable and 222
+    is not.
+  - 290 used on him (233's own script) opens his mouth: bit 45, 239
+    touchable.
+  - The coffee (room 27, 197) used on 239, or on 233 with bit 45, plays
+    global 43. It wakes him: bit 36 clear, bit 198 set, 222 touchable, 233
+    not. Tapping 222 then begins his talk (0346's).
+- The export (engines/scumm/scummverse_world_export.inc): a place arrived
+  at with a value of kWorldValueArrivals at its `first` (as the value or a
+  row's `also`) also gets its things' talk begins written (kWorldTalkBegins
+  rows of that room but arrivals'). For the lab that is Dr. Fred's, 223 at
+  29 and 256 at 0, so its entry places him.
+- Catalog rows (common/scummverse_world_catalog.h):
+  - kWorldValueArrivals: room 29 by bit 36 at 1.
+  - kWorldValueReaders, by bit 36: 290 on 233, the coffee on 239, the coffee
+    on 233 (also bit 45, kWorldValueAlsos).
+  - Kept: bits 36 and 45.
+- Results:
+  - Room 29's arrival with bit 36 is exported: Fred asleep, his answers
+    filed under it.
+  - 290 on 233 leaves bit 45 and 239 touchable.
+  - The coffee on 239 (or on 233 with bit 45) leaves bit 198 at 1, bits 36
+    and 45 at 0, 222 touchable and 233 not.
+  - Two full exports of all games identical. Every game's files byte for
+    byte as 0346's but Day of the Tentacle's things file (its talks file
+    unchanged).
+  - The verbs self-test over every game, 0 failed, as 0346's except Day
+    of the Tentacle's records, 4161 of 4351 (was of 4336: the new rows, not
+    tried), and its things, 14 of 14 (was 13). The Python gate passes.
+- Not done:
+  - Getting Fred into his lab, with three gaps:
+    - Global 44 (the opening's end, the patent application, room 29's 218)
+      sets var223 at 29 but then switches play to Hoagie (VAR_EGO 3, room
+      11). The export can't follow a switch of the played character.
+    - Global 64 (room 40's 402 with bit 35) is a cut-scene to the lab
+      without a switch. But 402 is touchable only through room 40's local
+      206, and bit 35 comes from room 39's 379: the rope chain of rooms 39
+      and 40, not done.
+    - What puts him to sleep first is global 42 (the coffee given to him
+      awake: var223 at 37, bit 36).
+    So the self-test sets bit 36, as 42 then 64 would leave him.
+  - Laverne's future chain:
+    - It needs var219's states 1 to 7 across rooms 31, 46, 48 and 53, and
+      bit 22 (room 53's local 201, by 541 with var219 at 4).
+    - Its plug step is not a carried thing: the cord's end (594, lying in
+      room 57 once the cord 456 is used on 597) used on 600, two things of
+      the place. Neither the export nor the new engine pairs two things
+      lying in a place.
+    It needs its own patch, so the ending (global 30) is not played either.
+- Tests:
+  - The verbs self-test's "Day of the Tentacle's things" is 14 of 14. 0346's
+    case, where the export has the rows (tentacle-v47), no longer sets bit
+    198 or calls its talk directly. It plays, counted as a fourteenth case:
+    - Fred asleep in his lab (bit 36 set);
+    - 290 on him (bit 45, 239 touchable);
+    - the coffee on 239 (bit 198, bit 36 clear, 222 touchable, 233 not);
+    - through a save, a load and the lab entered again;
+    - Fred tapped: his talk to his word as before.
+  - tools/test_sandbox_engine.py gates fourteen cases on tentacle-v47
+    (rooms 27 and 33 too).
+  - test_panel: a new case. test_world, test_stage and test_talks: all pass
+    under ASan/UBSan.
+  - Mutations, each caught:
+    - the room 29 arrival row dropped: Fred not shown asleep;
+    - the begins write dropped: Fred not placed, so not shown asleep;
+    - the coffee-on-239 row dropped: the fourteenth case not counted, so
+      the Python gate fails (13 of 13, 14 wanted).
+  - Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+    test_startup, the data suite.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Renumbered 0341 to 0346 and 0337 to 0341; Dr. Fred's talk's kWorldCarriedValue + 3 (as 0346's). The row of kWorldValueArrivals with 0338's `drawn`. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+  - Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.
