@@ -12789,3 +12789,115 @@ descumm, nothing copied). On the live tree as committed through 0328
 - Integrated (0330 to 0333 stacked on 0329): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0332 — a script session's clock and its own talk in the new engine: Day of the Tentacle's kite let go, Franklin's talk and his offer to try again; the battery charged plugged into the Chron-o-John (tentacle export version 44)
+
+From 0331's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0331 (the kite), on the live tree
+through 0330.
+- What the original does. In the kite's session (room 9, local 203) the
+  clock (local 202) has Franklin call for the string after five seconds
+  (157 at 1), then three more times five seconds apart, then lets the
+  kite go (159). A verb the session's verb or sentence script (204, 205)
+  does not take sets 158 and 159 at once, and so does the string pushed,
+  or the key (34) pushed (its own script pushes the string), before his
+  first call (201). Then 203's cut-scene has the string let go, sets bit
+  339 and enters room 9 again; the entry (its global entry script 93
+  clears 157 to 176 first) starts 203 again, which, the first time (bit
+  216), has Franklin ask what part of his word Hoagie did not understand,
+  a menu of three; then his talk: try again (the string picked up again,
+  the session from its start) or think about it (bit 76: Hoagie walks
+  off). Room 9 entered with bit 76 (and the rain's bit 8) starts local
+  207, which waits for the camera past 216, then Franklin's offer: try
+  again (as above) or not (Hoagie walks off again, 207 again).
+  The battery charged (215 at 6) used with the Chron-o-John's socket
+  (room 11, 64, which passes it to 50; global 9) plugs it in: bit 9, the
+  battery used up, the generator (66) running.
+- Before (0331): no clock ran; a verb the session does not take ended it
+  quietly; the key pushed was played with the clock not run out (the kite
+  let go, the session over, nothing more); the battery charged had no use.
+- Now (common/scummverse_world_catalog.h):
+  - kWorldSessionClocks {game, session, late, over, waited, overVar}: a
+    session's clock, `late` ticks until its `late` thing's verbs are taken,
+    `over` until it runs out; its end in its scripts' own talk, kWorldTalks'
+    row whose object is the session's value (Walk). The kite: 5 and 20
+    seconds, 158, 159; its talk reads bit 216.
+  - kWorldSessionLates: further verbs taken only once `late` is past (the
+    key pushed).
+  - kWorldTalkBegins {game, room, object, var, value, x, y}: a talk its
+    place's script begins only with a value so, once the one played is at
+    a spot: Franklin's offer, room 9's arrival talk reading bit 76, with bit
+    8, at 420, 120; kWorldTalksElsewhere's row for its least (1).
+  - Kept: bits 216, 76 and 9. kWorldValueReaders: room 11's 64 used with
+    the battery, reading 215.
+- The export (engines/scumm/scummverse_world_export.inc):
+  - Talks: a talk begun with kWorldTalkBegins' value written and the one
+    played put at its spot (the camera on them, its variable as its game's
+    loop sets it); a session's own talk begun in the session (its script
+    started, its `late` thing carried, `lateVar`, `waited` and `overVar` at
+    1, as a verb not taken ends it); either over once the place's session
+    is on again after being off (at once: its clock's waits its own).
+  - Things: kWorldSessionLates' verbs played with the clock run out; an
+    arrival talk with a row of kWorldTalkBegins counted as begun (an
+    answer's run into its place) only with its value so and the value it
+    reads set.
+- The new engine (engines/scummverse/sandbox.cpp): sessionStep counts the
+  clock while the one played is in the session there and nothing is under
+  way (a talk, a line, a way, a close-up, a verb walking); run out,
+  sessionEnd: the session off, its talk begun (its opening takes the
+  string). A verb not taken, or a late verb before `late`, ends it so
+  (sessionVerb, the verb not played); a session without a clock as
+  before. arrivalTalk begins a talk of kWorldTalkBegins only with its
+  value so.
+- Results: Day of the Tentacle's talks file with two more talks: the
+  session's (three menus: its first time's, then try again or think about it;
+  try again leaves the session on and gives the string, thinking leaves
+  bit 76) and the offer (try again so, or not and offered again); its things file: the key
+  pushed in the session now the kite flown (at 215 5 the battery charged,
+  as the string's), room 11's 64 at 6 (the battery used up, bit 9, 66 in
+  its picture 3), the generator's own answers there; nothing else
+  changed (its talks file's salesman's talk byte for byte as before). Every other game's files byte for byte as 0331's; two exports
+  identical. The verbs self-test over every game as 0331's but Day of
+  the Tentacle's: one thing 4161 of 4322 (was of 4314: the generator's
+  eight, untouchable but there), two things 7407 of 7480 (was 7409: two
+  more not tried); 0 failed.
+- Not done:
+  - Franklin's calls while the clock runs are not said, and Hoagie's
+    "let go" line before the talk: no answer or talk holds them (the export
+    begins the talk as a verb not taken ends the session; the original's
+    entry script makes the two ways one talk).
+  - Clicks on the floor during the session do not end it (its verb script
+    ends it on any click but the string and the key); leaving the place
+    ends it quietly (the original lets no one leave). A save and a load
+    restart the clock.
+  - The offer begins on entering room 9 again, not once Hoagie walks near
+    the kite.
+  - Next dead ends: with the battery plugged in (bit 9) the Chron-o-John
+    waits for the contract (216's row of global 9, bit 10) and the other
+    kids' parts (bit 40, global 30): not played.
+- Tests: the verbs self-test's "Day of the Tentacle's things" 11 of 11, its
+  eleventh case grown where the export has the talks (tentacle-v44): 31
+  looked at ends the session in Franklin's talk (the string let go), two
+  menus the first time, try again (on, the string carried); the clock run
+  out (20 seconds of ticks) ends it so, one menu, think about it (bit 76,
+  off, no string); room 9 entered again: no offer without bit 8, then the
+  offer, try again (on, the string carried); the string pushed before his
+  call, and the key, each its talk and try again; then, after the call, the
+  battery and the string as before; then the battery charged plugged into
+  room 11's 64 (used up, bit 9, 66 in its picture 3), through a save and a
+  load. It now counts "talks of a session played" (5);
+  tools/test_sandbox_engine.py fails fewer than five where the export is
+  v44 with its talks file. test_panel (a new case: the clock, its talk,
+  kWorldTalkBegins; 0319's case leaves room 9's talks to it), test_world,
+  test_stage and test_talks under ASan/UBSan: all pass. Mutations, each
+  caught: no clock run out, no early verb, a verb not taken ending it
+  quietly, the offer begun without bit 8 (all by the self-test); in the
+  export no hand back to the session, no spot, no kWorldSessionLates (the
+  key's flight case), no kWorldTalkBegins value written (the talks file
+  then not whole: the Python gate).
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+- Integrated (0330 to 0333 stacked on 0329): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

@@ -3470,7 +3470,7 @@ int main() {
 		assert(choices && choices->choice == 177 && choices->first == 120 && choices->last == 128 && worldTalks(dott) && worldTalkGives(dott, 184) && !worldTalkGives(dott, 182));
 		int salesman = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			if (t.game == dott) {
+			if (t.game == dott && t.room != 9) { // (from 0332 room 9's: see below)
 				assert(t.room == 26 && t.object == 188 && t.kind == kWorldVerbTalk && t.costume == 110 && t.reads == 0x8000 + 61 && t.gives == 184 && worldKeptValue(dott, t.reads));
 				for (int a = 0; a < kWorldTalkAlso; ++a) assert(!t.also[a] || (worldKeptValue(dott, t.also[a]) && t.also[a] != t.reads));
 				assert(t.also[0] == 0x8000 + 52 && t.also[1] == 0x8000 + 75 && !t.also[2]);
@@ -3678,5 +3678,37 @@ int main() {
 		assert(key == 1 && coat == 1);
 	}
 	std::puts("PASS: a script session in the catalog (Day of the Tentacle's kite: its rows, its arrival, the coat's way there, the string's way through the sky, the key's class)");
+	// (From 0332) A session's clock (kWorldSessionClocks): a session's own,
+	// its `late` before `over`, its talk (kWorldTalks' row of the session's
+	// value, Walk) in its place; a talk begun only with a value so
+	// (kWorldTalkBegins): an arrival's in its place, its value kept, one of
+	// its rows of kWorldTalksElsewhere setting its least; none of another
+	// game's.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 44);
+		for (const WorldSessionClock &c : kWorldSessionClocks) {
+			const WorldSession *k = worldSession(c.game, kWorldSessionValue + c.session);
+			assert(k && k->late && c.late > 0 && c.over > c.late && c.waited > 0 && c.overVar > 0 && c.waited != c.overVar && c.waited != k->lateVar && worldSessionClock(c.game, kWorldSessionValue + c.session) == &c);
+			int talks = 0;
+			for (const WorldTalk &t : kWorldTalks) talks += t.game == c.game && t.room == k->room && t.object == kWorldSessionValue + c.session && t.kind == kWorldVerbWalk && !t.costume;
+			assert(talks == 1 && !worldSessionClock(c.game + 1, kWorldSessionValue + c.session));
+		}
+		const WorldSessionClock *kite = worldSessionClock(dott, kWorldSessionValue + 0);
+		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
+		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
+			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
+			assert(b.object == kWorldArrivalAnswer && t && t->reads && worldKeptValue(b.game, t->reads) && worldKeptValue(b.game, b.var) && worldKeptValueAs(b.game, b.var, b.value) == b.value);
+			assert(e && e->least >= 1 && worldTalkBegin(b.game, b.room, b.object) == &b && !worldTalkBegin(b.game, b.room + 1, b.object));
+		}
+		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
+		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 1);
+	}
+	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	return 0;
 }

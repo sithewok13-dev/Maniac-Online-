@@ -1204,7 +1204,12 @@ if __name__ == '__main__':
         # had as its game lets it be, not its value set. From 0331, its
         # export of 0331's (tentacle-v43) with room 9 too, an eleventh: the
         # lab coat given to Ben Franklin, his kite's session, the battery on
-        # its key, the string pushed, the battery charged.)
+        # its key, the string pushed, the battery charged. From 0332, its
+        # export of 0332's (tentacle-v44) with its talks file, that session's
+        # clock and talks in the eleventh: Franklin's talk as a verb its
+        # scripts do not take ends it, then as its clock runs out, his offer
+        # on entering room 9 again, his talk as the string is pushed before his
+        # call, and its key pushed so: five played.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
@@ -1216,6 +1221,9 @@ if __name__ == '__main__':
             5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
+        dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)
+        if dottCases >= 11 and exported_since(worlds, 'tentacle', 44) and (worlds/'tentacle-talks.svq').exists() and (not dts or int(dts.group(1)) < 5):
+            raise SystemExit('FAIL: Day of the Tentacle\'s kite\'s session\'s clock and talks not as its game plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the kids' own things into the records that use
         # them: its records of two tried but one in fifty at most, and the
         # three things they make touchable, the dentures, Oozo's box and his
