@@ -933,6 +933,94 @@ int main() {
 		assert(worldCarriedRoom(1, 117) == 13 && worldCarriedRoom(1, 128) == 14 && !worldCarriedRoom(1, 118) && !worldCarriedRoom(0, 117)); // (from 0342)
 	}
 	std::puts("PASS: from 0330 things carried a talk reads and a talk begun as the one played walks in, in the catalog (Monkey Island 2's ticket, Largo's four things, the voodoo lady's talk)");
+	// ---- From 0350 a later game's talk, its menus of verbs (Full Throttle's
+	// Mo, room 17): as many menus as her talk has (788, each of its asked
+	// questions its own menu: no own values set its choices aside, as its
+	// scripts number and place them anew), up to four choices each of its
+	// verbs 120 to 128, each said first by the one played, some back to
+	// earlier menus, some its end; read as written, played to its end. One
+	// menu more than a file holds refused. ----
+	{
+		using Scummverse::WorldCatalog::kWorldVerbTalk;
+		static const int kMo = 788;
+		Data dm;
+		Talk mo;
+		mo.room = 17; mo.object = 106; mo.kind = kWorldVerbTalk;
+		Opening start;
+		start.step.lines.push_back(said(kSpeakerPlayed, 0, -1, "Hello there."));
+		start.step.lines.push_back(said(kSpeakerSomeone, 70, 7, "What is it?"));
+		start.step.next = 0;
+		mo.openings.push_back(start);
+		std::vector<std::string> texts;
+		for (int id = 120; id <= 128; ++id) texts.push_back("question " + std::to_string(id));
+		for (int m = 0; m < kMo; ++m) {
+			Menu menu;
+			const int count = 3 + m % 2;
+			for (int k = 0; k < count; ++k) {
+				const int id = k + 1 == count ? 128 : 120 + (m + 2 * k) % 8;
+				bool twice = false;
+				for (const Choice &c : menu.choices) twice = twice || c.id == id;
+				if (twice) continue;
+				// (On to a later menu, back to an earlier one, or its end.)
+				const int next = id == 128 ? kEnd : k == 0 && m + 1 < kMo ? m + 1 : (m * 7 + k) % kMo;
+				Choice c = choice(id, texts[id - 120].c_str(), next);
+				c.step.lines.push_back(said(kSpeakerSomeone, 70, 7, "An answer."));
+				if (id == 122 && m == 0) c.step.leaves.push_back(std::make_pair(0x8000 + 44, 1));
+				menu.choices.push_back(c);
+			}
+			mo.menus.push_back(menu);
+		}
+		dm.talks.push_back(mo);
+		const std::vector<uint8_t> moBytes = write(dm);
+		Data moBack;
+		assert(parse(moBytes.data(), moBytes.size(), moBack, error) && same(dm, moBack) && !std::memcmp(moBytes.data(), "SVQ2", 4));
+		const Talk &t = moBack.talks[0];
+		assert(moBack.find(17, 106, kWorldVerbTalk, 0) == 0 && moBack.find(23, 156, kWorldVerbTalk, 0) < 0 && (int)t.menus.size() == kMo);
+		// (Played: the first choice of each menu on to the next, to its last
+		// menu; then its goodbye, the end.)
+		Play p;
+		assert(p.begin(t, 0, 0) && p.step()->lines.size() == 2 && p.menuIndex() == 0);
+		assert(p.choose(1) && p.step()->lines[0].speaker == kSpeakerPlayed && p.step()->lines[0].text == "question 122" && p.step()->leaves.size() == 1 && p.step()->leaves[0].first == 0x8000 + 44);
+		assert(p.begin(t, 0, 0));
+		for (int m = 0; m + 1 < kMo; ++m) assert(p.menuIndex() == m && p.choose(0) && p.step()->lines[0].speaker == kSpeakerPlayed && p.step()->lines[0].text == t.menus[m].choices[0].text);
+		assert(p.menuIndex() == kMo - 1);
+		const size_t last = p.menu()->choices.size() - 1;
+		assert(p.menu()->choices[last].id == 128 && p.choose((int)last) && !p.menu() && !p.choose(0));
+		// (One menu more than a file holds: refused, as any count past its most.)
+		Data more = dm;
+		while ((int)more.talks[0].menus.size() <= kMostMenus) more.talks[0].menus.push_back(more.talks[0].menus[0]);
+		const std::vector<uint8_t> moreBytes = write(more);
+		Data refused;
+		assert(!parse(moreBytes.data(), moreBytes.size(), refused, error) && refused.talks.empty());
+		// (And each read on its own thread at once: the same.)
+		std::vector<std::thread> readers;
+		std::vector<int> fine(4, 0);
+		for (int r = 0; r < 4; ++r) readers.emplace_back([&, r]() { Data mine; std::string why; fine[r] = parse(moBytes.data(), moBytes.size(), mine, why) && same(mine, dm); });
+		for (std::thread &r : readers) r.join();
+		for (int r = 0; r < 4; ++r) assert(fine[r]);
+	}
+	std::puts("PASS: from 0350 a later game's talk of verbs as many menus as Full Throttle's Mo's (788), read as written, played to its end, one menu past a file's most refused, read on four threads at once");
+	// (From 0350 Full Throttle's in the catalog: its menus of verbs, 120 to
+	// 128 into 255 (its global script 3 shows them, 12 takes a tap: Day of the
+	// Tentacle's way, in a version 7 game); Mo's talk (room 17, 106: Talk, no
+	// person's costume, no value read, nothing given); bit 44, the bike asked
+	// about, kept; nothing of Todd's (room 23's 156, 163 and 164 answer no
+	// Talk: no talk); its export from version 36.)
+	{
+		using namespace Scummverse::WorldCatalog;
+		const WorldTalkChoices *ft = worldTalkChoices(7);
+		assert(ft && ft->choice == 255 && ft->first == 120 && ft->last == 128 && !worldTalkIcons(7) && kWorldGames[7].version == 7 && sameId(kWorldGames[7].gameid, "ft"));
+		int mo = 0, rows = 0;
+		for (const WorldTalk &w : kWorldTalks) {
+			if (w.game != 7) continue;
+			++rows;
+			mo += w.room == 17 && w.object == 106 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0];
+			assert(w.room != 23);
+		}
+		assert(rows == 1 && mo == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
+		assert(worldExportVersion("ft") >= 36 && !worldTalks(8) && !worldTalks(9));
+	}
+	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
 }

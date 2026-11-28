@@ -3454,6 +3454,25 @@ int main() {
 		assert(how && how->choice == 114 && how->first == 120 && how->last == 125 && butler && butler->reads == entered && butler->kind == kWorldVerbWalk && !butler->gives && worldTalks(indy3));
 	}
 	std::puts("PASS: a value kept its game starts otherwise in the catalog: the Last Crusade's castle not yet entered, read by its butler's talk, its choices");
+	// (From 0350) Full Throttle's Mo talked to (room 17, 106), its game's
+	// menus of verbs: its talks' row her own thing's (no person's costume:
+	// Talk on it, no door), by the coin's teeth (its Talk); the one value it
+	// leaves kept, bit 44 (the bike asked about: 1), read by no row of
+	// kWorldValueReaders yet; its export's version 36 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 36);
+		int mo = 0, teeth = 0, kept = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == ft) { mo += t.room == 17 && t.object == 106 && t.kind == kWorldVerbTalk && !t.costume; assert(!worldLinkFrom(ft, t.room, t.object)); }
+		for (const WorldVerb &v : kWorldVerbs) teeth += v.game == ft && v.kind == kWorldVerbTalk && v.verb == 10;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == ft) { ++kept; assert(k.var == 0x8000 + 44 && k.values[0] == 1 && !k.values[1]); }
+		assert(mo == 1 && teeth == 1 && kept == 1 && worldKeptValueAs(ft, 0x8000 + 44, 1) == 1);
+		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != ft || v.reads != 0x8000 + 44);
+	}
+	std::puts("PASS: from 0350 Full Throttle's Mo talked to in the catalog: her talk by its coin's teeth, bit 44 kept");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

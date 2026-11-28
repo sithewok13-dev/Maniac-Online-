@@ -14944,3 +14944,172 @@ Stacked on 0348 (written on the Last Crusade's 0338 and 0340 as first made, on t
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0350 — Full Throttle's talks: the talks export for a version 7 game, Mo's talk played as a player plays it in the new engine (ft export version 36)
+
+Stacked on 0349; written on the live tree committed through 0333, with 0343 applied (Full
+Throttle's opening). Every number was read with descumm from the user's
+copy. Nothing was copied.
+
+### What was wrong
+- **The talks export refused any game past version 6.** Full Throttle
+  builds its menus from verbs, as Day of the Tentacle does, but it is a
+  version 7 game. So none of its talks was played, and it had no talks
+  file.
+- **Mo's Talk was two lines and nothing more.** The coin's teeth on her
+  (room 17, 106, her verb 10) start her local script 2003. That script sets
+  the verb script to 12 and has global 3 [5] set up verbs 120 to 128, and
+  each of her menus is shown with them. The things file kept only what came
+  before her first menu: two lines.
+- **A tap on a choice is read differently.** Day of the Tentacle's verb
+  script takes the verb from its arguments. Full Throttle's (global 12)
+  reads the verb under the pointer (getVerbFromXY). A version 7 verb's
+  width is known only once it has been drawn.
+  - Global 12 puts the verb tapped into 255. It has Ben say the verb, except
+    where array 373 marks it. Then it turns the verbs off.
+
+### Now
+**engines/scumm/scummverse_world_export.inc** (`scummverseExportTalks`):
+- **Version 7 is let in.**
+- **A tap in a version 7 game:** the choice's verb is drawn, so its text is
+  measured as the game measures it. The pointer (VAR_VIRT_MOUSE_X/Y) is put
+  on the verb's middle for the click, then put back.
+- **Earlier games** keep their own tap. Their talks files are byte for byte
+  as before.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalkChoices** `{7, 255, 120, 128}`.
+- **kWorldTalks** `{7, 17, 106, Talk}`: Mo's talk. It has no person's
+  costume, reads no value and gives nothing.
+- **kWorldKeptValues** bit 44, the bike asked about (choice 122). Her talk
+  leaves it set, and the new engine keeps it for the bike's repair. No row
+  reads it yet.
+- **worldExportVersion:** Full Throttle 35 to 36.
+
+**engines/scummverse/sandbox.cpp:**
+- **The records check.** One record of a thing can be answered by a talk.
+  Where its line has the same text but the record's speaker does not match,
+  it may now be said as the talk's step says it.
+  - Mo's Talk record has her line in costume 71. The things export reads the
+    costume she wears as its run begins. Her talks file has costume 70, her
+    cast's: the talks export reads the costume she says the line in.
+  - This only accepts more: a record that passed before passes the same way.
+- **ftThingsPlayed** has a third case, Mo's talk (below).
+
+**What was left out, and why:**
+- **No value is read.** Reading bit 44 as well makes 1364 menus, more than a
+  file holds (1024).
+- **No question is set aside once asked** (kWorldTalkOnces). Her questions
+  asked once are bits 147 to 150, 45 and 46. Her scripts show another
+  question in the place of one asked: no menu holds more than three and her
+  goodbye. So setting them aside fails the export's own check, and her
+  graph is 788 menus.
+- **Her count of visits** (variable 234) is not read. Each talk is played as
+  her first.
+- **Todd has no talk.** The survey's rows for him (room 23: 156, 163, 164)
+  were not added. Those three things answer no Talk: they have only Look and
+  the hand or the boot (verbs 8, 9 and 5). A row would only record the plain
+  answer's line.
+
+### Results
+- **Full Throttle's talks file (new):**
+  - 1 talk, 788 menus and 2352 choices, from 2353 runs;
+  - 17760 bytes, 0 mismatches.
+- **Full Throttle's other files:** its things file, scenes, characters and
+  verb panel are byte for byte as 0343's export. Only the version marker
+  changed (v35 to v36).
+- **Every other game:** byte for byte the same as 0343's export (scratch
+  ft/exp/allnew), its talks files included (monkey, monkey2, tentacle,
+  samnmax).
+- **Two exports of every game** with this patch's binary are byte for byte
+  the same (1144 files each).
+
+### Tests
+**The verbs self-test, "Full Throttle's opening": 3 of 3** (was 2), 29
+lines said in turn (was 16), 3 kept, 0 failed. The new case is Mo's talk,
+all through the game's own controls:
+1. The coin's teeth on Mo give her first menu. The bike is among its
+   questions, and nothing yet of what it needs.
+2. Choice 122, the bike. Its line is said by the one played as tapped. Bit
+   44 is kept, and a menu follows.
+3. Choice 125, what the bike needs: her menu of parts.
+4. Her goodbye there (123): the talk is over, the one played still in the
+   garage.
+5. Through a save and a load: bit 44 kept.
+6. Talked to again: her talk from its first menu, over by her goodbye
+   (128).
+
+**The other self-test lines:** every line of the verbs self-test (PASS, exit
+0) is as 0343's final run, except two:
+- that line;
+- Full Throttle's speakers: 2 lines now said over Mo herself, out of the 252
+  told over the place before.
+
+"Full Throttle: 1155 of 1176" is unchanged.
+
+**tools/test_talks.cpp** (ASan/UBSan and TSan), two new blocks:
+- **A talk of verbs with Mo's 788 menus:**
+  - read as written, played through every menu to its goodbye;
+  - one menu past kMostMenus refused;
+  - read on four threads at once.
+- **Full Throttle's rows in the catalog:**
+  - its choices into 255, verbs 120 to 128;
+  - Mo's one row;
+  - bit 44 kept, and not one of her talk's own values;
+  - no row of room 23;
+  - version 36 on.
+
+**tools/test_panel.cpp** (ASan/UBSan):
+- Mo's row by the coin's teeth (verb 10), not a door;
+- bit 44 Full Throttle's only value kept, read by no row;
+- version 36.
+
+test_world and test_stage pass (ASan/UBSan).
+
+**tools/test_sandbox_engine.py:**
+- **Gated on ft-v36:** it wants 3 cases and at least 20 lines.
+- **Gated on ft-v35:** 2, as before.
+- **Run:** on this patch's verbs output (passed), and on 0343's output with
+  a v36 export (failed, as it should).
+
+### Mutations
+Each was caught.
+
+| Mutation | Caught by |
+|---|---|
+| The version gate back at 6 | the export ("talks skipped", which tools/export_worlds.py fails); the python check (2 of 2) |
+| A version 7 tap left as before (no pointer put on the verb) | the export ("a choice not taken as a tap takes it"); the python check |
+| The verb not drawn before the tap (its width not measured) | the same two |
+| The choices' range to 127 | the verbs case (2 of 3); the python check |
+| Bit 44 not kept | test_panel; test_talks; the verbs case (2 of 3); the python check |
+| Mo's row on room 17's 107 | test_panel; test_talks; the python check (2 of 2) |
+| The version back at 35 | test_panel; test_talks |
+| The records check's talk speaker dropped | the verbs records line, 1153 of 1176; the python things check |
+
+One more was run on the test itself, and was not caught by the others: the
+verbs case with its own check of bit 44 removed. Bit 44 kept is still caught
+by test_panel and test_talks.
+
+### Not done
+- **The crane's cab (room 28):** not attempted. Its controls are walk boxes
+  held down under the pointer, not things. It needs a state machine of its
+  own, which is a patch-sized mechanism (see 0350's survey). So the forks,
+  and with them the bike's repair, remain the dead end.
+- **The meat and the dog's car:** not touched.
+
+### What was run, and what was not
+- **Run** with a scratch null build of the tree through 0333 with 0343 and
+  this patch.
+- **Not run:** tools/test_sandbox_engine.py as a whole, test_startup and the
+  data suite.
+- **Not applied to the live tree:** this patch and 0343 were checked on the
+  tree committed through 0333. The live engine has since had later patches
+  applied, and 0343's engine patch no longer applies to it as is.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): The talks export's version range (to 7) merged with 0349's (from 3). test_talks: Mo's block's own Data renamed `dm` (it shadowed main's `d`: an error with -Wshadow -Werror). built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.
