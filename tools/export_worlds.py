@@ -122,10 +122,13 @@ def main():
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded
         # (kWorldCalls), told by the export; so too a screen not exported.)
-        taps = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and (('world things' in line and ('(kWorldOwnTaps)' in line or
+        # (From 0321 also an inside not shown, kWorldInsides, or a door's tap
+        # not played or recorded, kWorldDoorTaps.)
+        taps = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and (('world things' in line and ('(kWorldOwnTaps)' in line or '(kWorldInsides)' in line or
+                ('door ' in line and "'s tap" in line and ('not played' in line or 'not recorded' in line)) or
                 ('call ' in line and ' of screen ' in line and ('not played' in line or 'not recorded' in line)))) or ('world export' in line and 'screen' in line and 'skipped' in line))]
         if taps:
-            print('\n'.join(taps) + '\nFAIL: a thing\'s own tap, its screen or a call of it not as its scripts have it (common/scummverse_world_catalog.h, kWorldOwnTaps, kWorldCalls)')
+            print('\n'.join(taps) + '\nFAIL: a thing\'s own tap, its screen or a call of it not as its scripts have it (common/scummverse_world_catalog.h, kWorldOwnTaps, kWorldCalls, kWorldInsides, kWorldDoorTaps)')
             return 1
         return 0 if exported else 1
 

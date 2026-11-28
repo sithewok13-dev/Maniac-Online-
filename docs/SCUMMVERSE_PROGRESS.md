@@ -11752,3 +11752,166 @@ needs), against the original's scripts (read with descumm, nothing copied).
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0321 — The Dig's Flying Pig: its flight through the cockpit's door, its inside's things carried, the charges set in rooms 5 and 6 (dig export version 36)
+
+Stacked on 0317. Every number was read with descumm from the user's copy;
+nothing was copied.
+
+### What was wrong
+After 0317 released the pig, the cockpit's pig (room 2, 44) was a door to
+room 4 and nothing more. Its own tap (global script 152) flies Boston to
+room 4. It also makes room 4's pig (58) touchable and puts the cockpit's pig
+back in its picture 0, untouchable. The new engine went through the door
+without any of that: room 4's pig was never touchable, and the cockpit's pig
+stayed after a flight.
+
+Room 4's pig opens its hatch on a first tap (its class 135). On the next tap
+it shows its inside, room 17, which is no place. There a tap takes each of
+four things through global script 18: the shovel (137), the zero-G digger
+(140), and explosive units Alpha (142) and Beta (143). None of them was ever
+carried, so none of their uses could be played:
+- room 5's target surface (63) starts in its picture 3; the digger digs it
+  (room 5's local script 2001) and Alpha is set there;
+- room 6's boulder (69), moved with the shovel, shows its surface (68), and
+  Beta is set there.
+
+The export played answers of two only from pictures 0 and 1, and only as
+untouchable as a place starts its things. So the dig and Beta's placing were
+never recorded, even with the things carried.
+
+### Now
+**common/scummverse_world_catalog.h** has three new tables:
+- **kWorldDoorTaps** `{8, 2, 44, 1}`: a door whose own tap's answer is played
+  as it is gone through.
+- **kWorldInsides** `{8, 4, 58, 17}`: a place's thing whose tap shows a
+  screen whose things are taken there.
+- **kWorldPairPictures**: a thing whose answers of two are also played from
+  a picture past 1, or touchable once revealed. Rows: 63 from its picture 3;
+  68 from its pictures 0 and 1.
+- worldExportVersion: The Dig 35 to 36.
+
+**engines/scumm/scummverse_world_export.inc:**
+- The inside (room 17) is listed with the rooms whose things are exported,
+  but it is no place. The flashlight is left out of its things, since it is
+  its start's (kWorldStartThings).
+- Its scene is exported as a close-up's (`dig-17.svw`).
+- Room 4's pig is checked to show the inside within two taps. If it does
+  not, the export warns.
+- The pig's door tap is played from its picture 1, with the door touchable,
+  and filed as an answer of one thing: (2, 44, the tap, 1). It records 7
+  lines; its picture after is 0 and it is made untouchable; room 4's pig is
+  made touchable. These are recorded as they were before the run, not as an
+  arrival's entry leaves them.
+- The kWorldPairPictures rows are played as targets of the answers of two,
+  touchable then.
+- **tools/export_worlds.py** fails on the new warnings.
+
+**engines/scummverse/sandbox.cpp:**
+- **Door:** going through the pig's door from its picture 1 plays that
+  answer (doorTapped). Its things are set before room 4 is shown, and its
+  lines are said there.
+- **Inside:**
+  - The inside is a close-up scene. Room 4's pig, reached by a tap, shows
+    it (screenShow, shared with 0317's screen).
+  - A tap there on one of its things takes it as its answer has it, by name,
+    and the inside stays shown; any other tap goes back.
+  - pairOwn answers a thing from a kWorldPairPictures picture past 1.
+- The own-sentences checks leave out the inside's records and the door's
+  tap. These are played by the new case instead.
+
+### Results
+- **The Dig's things file:** 1065 answers (was 926):
+  - 810 answers of two, was 688: the four carried, each on the places'
+    things, and the surfaces from their new pictures;
+  - 239 of one thing in places, was 237;
+  - room 17's taps;
+  - the door's tap.
+- **Scenes:** one more scene (`dig-17.svw`). Its other files are byte for
+  byte as with 0317's binary.
+- **Other games:** every other game's files are byte for byte the same,
+  exported with both binaries: the mansion, both Monkey Islands, Loom, both
+  Indianas, Day of the Tentacle, Sam & Max, Full Throttle, The Curse and Zak.
+- **Repeat export:** two exports of The Dig are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5** (was 4 of 4). The new case:
+- releases the pig by calling Miles and flies it, with its flight's 7 lines
+  in turn in room 4;
+- checks room 4's pig is a thing and the cockpit's pig is no door (its
+  picture 0), through a save and a load;
+- taps room 4's pig to show its inside, Boston hidden;
+- takes the shovel, the digger, Alpha and Beta, each by a tap where a tap
+  finds it, carried by its name; any other tap goes back to room 4;
+- shown again, finds none of them there, and keeps them through a save and
+  a load;
+- uses the digger on room 5's surface (its picture 3 to 0), then Alpha (its
+  picture 1, used up);
+- uses the shovel on room 6's boulder (the surface a thing then), then Beta
+  (its picture 1, used up); both charges are kept through a save and a load.
+
+**Other self-test lines that changed:**
+- "The Dig two things": 796 of 810 (14 away there: room 6's surface before
+  the boulder is moved).
+- The Dig's own sentences: 239 of 239.
+- Touches: 30 of 30.
+- "doors touched": 24 records.
+- "revealed": 7 things.
+- Every other line is the same as with 0317's binary. Its remaining failure
+  (other games' places not exported) is the same without this patch.
+
+**tools/test_sandbox_engine.py:** where the export is dig-v36 with rooms 5,
+6 and 17, it wants five cases and twelve lines at least.
+
+**test_panel** (ASan/UBSan) checks:
+- the door row: a door, its picture 1;
+- the inside row: its screen no place, ride or close-up, its pig not a door,
+  the flashlight its start's;
+- the surfaces' rows;
+- The Dig's export version 36 on.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The flight not played | the new case: its lines |
+| The inside not shown | the new case |
+| The inside's things not taken | the new case |
+| A picture past 1 not answered | the new case: the dig |
+| The surfaces not played from their pictures (re-exported) | the Python check |
+| The door's tap not recorded (re-exported) | the Python check |
+| The flashlight listed in the inside (re-exported) | tools/export_worlds.py, on its start-thing warning |
+| The door row from picture 0 | test_panel |
+| The version not bumped | test_panel |
+| The inside's screen changed | test_panel |
+
+The new binary on 0317's export passes as before.
+
+### What was run, and what was not
+- Run with a scratch null build on exports of The Dig and the mansion.
+- The Python checks were run on the verbs output: The Dig's things, two
+  things, doors touched and own sentences. The whole suite was not run.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **Arming the charges** with the arming key does not fall out. Room 5's and
+  room 6's scripts read bit variables 193 and 194, which the placing sets,
+  and give 63 and 68 their class 17 once armed. Global script 154 then sets
+  variable 315 at 1. None of these values is kept here.
+- **Borden's go-ahead:** his topic (global scripts 93 and 94) starts the
+  detonation (global script 153) only with variable 315 at 1 and Boston in
+  the cockpit. So the detonation is still not played, and Borden has no
+  call row.
+- **The pig's hatch** is opened by the first tap here; it is no step of its
+  own.
+- **Room 4's pig** is drawn as its game draws it: an actor in costume 7,
+  not modelled. It is touchable where it stands but not drawn.
+
+Not tested on an iPhone.
+
+- Also (integration): tools/test_sandbox_engine.py's tour check counts the
+  Flying Pig's inside (dig-17.svw) among the close-ups, no place.
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.

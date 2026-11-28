@@ -1356,7 +1356,17 @@ if __name__ == '__main__':
         digCases = 3 if exported_since(worlds, 'dig', 34) and all((worlds/f'dig-{room}.svw').exists() for room in (2, 19)) else 0
         penCase = digCases and exported_since(worlds, 'dig', 35) and all((worlds/f'dig-{room}.svw').exists() for room in (4, 79))
         digCases += 1 if penCase else 0
-        if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < (5 if penCase else 2)):
+        # (From 0321, where its export is 0321's (dig-v36): the pig flown from
+        # the cockpit, its flight's lines in room 4, the pig there a thing,
+        # the cockpit's no door; the pig's inside (room 17) shown by its tap,
+        # its shovel, digger and two explosive units taken there; the digger
+        # digging room 5's surface, Alpha set there, the shovel moving room
+        # 6's boulder, Beta set there; through saves and loads. Before, the
+        # pig stayed in the cockpit, room 4's never touchable, and none of
+        # the pig's things was ever carried.)
+        insideCase = penCase and exported_since(worlds, 'dig', 36) and all((worlds/f'dig-{room}.svw').exists() for room in (5, 6, 17))
+        digCases += 1 if insideCase else 0
+        if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < (12 if insideCase else 5 if penCase else 2)):
             raise SystemExit('FAIL: The Dig\'s things as a player plays them (export The Dig again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replay of two things carries them into the records that use
         # them, each through its own controls as recorded.)
@@ -1365,6 +1375,7 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: The Dig\'s records with its start\'s things held not replayed through its own controls\n' + output[-2000:])
         print(f'PASS: {dg.group(1)} of The Dig\'s things played as a player plays them (its start\'s three carried, held from its grid, the arming key used on the tool chest, '
               f'the wreck\'s device taken' + (', the Pen Ultimate\'s screen shown from its grid, Miles called, the Flying Pig released and flown' if penCase else '') +
+              (', the pig\'s inside\'s things taken, the charges set in rooms 5 and 6' if insideCase else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
@@ -2412,8 +2423,9 @@ if __name__ == '__main__':
         # police headquarters' film after the radio's call, from 0287 Dr
         # Fred's high score on Meteor Mess, from 0288 the talk show's and the
         # Edsel's flight and space films; from 0317 The Dig's Pen Ultimate's
-        # screen, room 79, a close-up its tap shows, no place.)
-        insides = {'dig-79.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # screen, room 79, a close-up its tap shows, no place; from 0321 the
+        # Flying Pig's inside, room 17, a close-up its tap shows.)
+        insides = {'dig-17.svw', 'dig-79.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

@@ -2865,6 +2865,33 @@ int main() {
 		assert(worldLinkFrom(dig, 2, 44) && worldLinkFrom(dig, 2, 44)->target == 4 && worldExportVersion("dig") >= 35);
 	}
 	std::puts("PASS: The Dig's Pen Ultimate's own tap in its grid (its screen, room 79, no place) and Miles's call from the cockpit in the catalog");
+	// (From 0321) The Dig's Flying Pig: its flight played as the cockpit's
+	// door (room 2, 44) is gone through from its picture 1 (kWorldDoorTaps),
+	// a door to room 4; its inside (room 17) shown by room 4's pig (58,
+	// kWorldInsides), no place, ride or close-up, its things listed as a
+	// place's but the flashlight (its start's); the target surfaces of rooms
+	// 5 and 6 played with things from their pictures past 1 or revealed
+	// (kWorldPairPictures). Its export's version 36 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		for (const WorldDoorTap &d : kWorldDoorTaps) assert(d.game >= 0 && d.game < games && worldLinkFrom(d.game, d.room, d.object) && d.from >= 0 && worldDoorTap(d.game, d.room, d.object) == &d);
+		for (const WorldInside &i : kWorldInsides) {
+			assert(i.game >= 0 && i.game < games && !worldRideScene(i.game, i.screen) && !worldCloseUpScene(i.game, i.screen) && !worldOwnTapScreen(i.game, i.screen) && worldInsideScreen(i.game, i.screen) == &i);
+			const WorldMap *map = worldMap(i.game);
+			bool place = false;
+			for (int k = 0; map && k < map->roomCount; ++k) { assert(map->rooms[k].room != i.screen); place = place || map->rooms[k].room == i.room; }
+			assert(place && !worldLinkFrom(i.game, i.room, i.object));
+		}
+		for (const WorldPairPicture &w : kWorldPairPictures) assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.picture >= 0 && worldPairPicture(w.game, w.room, w.object, w.picture) == &w);
+		assert(dig >= 0 && worldDoorTap(dig, 2, 44) && worldDoorTap(dig, 2, 44)->from == 1 && worldLinkFrom(dig, 2, 44)->target == 4 && !worldDoorTap(dig, 2, 46));
+		assert(worldInside(dig, 4, 58) && worldInside(dig, 4, 58)->screen == 17 && worldInsideScreen(dig, 17) && !worldInsideScreen(dig, 79) && worldStartThing(dig, 139) && worldStartThing(dig, 139)->room == 17);
+		assert(worldPairPicture(dig, 5, 63, 3) && worldPairPicture(dig, 6, 68, 0) && !worldPairPicture(dig, 5, 63, 0) && !worldPairPicture(5, 5, 63));
+		assert(worldExportVersion("dig") >= 36);
+	}
+	std::puts("PASS: The Dig's Flying Pig's flight through its door, its inside (room 17) and the target surfaces of rooms 5 and 6 in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
