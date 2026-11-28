@@ -798,7 +798,7 @@ int main() {
 			// (From 0304 its further values: kept, after its first, each once, none
 			// after a none.)
 			for (int k = 0; k < kWorldTalkAlso; ++k) {
-				assert(!t.also[k] || (t.reads && worldKeptValue(t.game, t.also[k]) && t.also[k] != t.reads && (!k || t.also[k - 1])));
+				assert(!t.also[k] || (t.reads && (worldKeptValue(t.game, t.also[k]) || worldCarriedValue(t.game, t.also[k])) && t.also[k] != t.reads && (!k || t.also[k - 1]))); // (from 0330 things carried too)
 				for (int j = 0; j < k; ++j) assert(!t.also[k] || t.also[j] != t.also[k]);
 			}
 			const WorldTalkChoices *c = worldTalkChoices(t.game);
@@ -852,7 +852,7 @@ int main() {
 		// fired and the job taken, each kept; the job offered kept too.)
 		int bar = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			bar += t.game == mi2 && t.room == 9 && t.kind == kWorldVerbTalk && t.costume == 17 && t.reads == 0x8000 + 74 && t.also[0] == 0x8000 + 71 && t.also[1] == 0x8000 + 77 && !t.also[2] && !t.gives;
+			bar += t.game == mi2 && t.room == 9 && t.kind == kWorldVerbTalk && t.costume == 17 && t.reads == 0x8000 + 74 && t.also[0] == 0x8000 + 71 && t.also[1] == 0x8000 + 77 && t.also[2] == 0x8000 + 72 && !t.gives; // (from 0330 by Largo's business, 72, too)
 		assert(bar == 1 && worldKeptValue(mi2, 0x8000 + 94) && worldKeptValueAs(mi2, 0x8000 + 77, 1) == 1 && worldKeptValueAs(mi2, 0x8000 + 77, 2) == -1);
 		assert(worldTalkGives(mi2, 540) && worldTalkGives(mi2, 124) && !worldTalkGives(mi2, 76));
 		const WorldMoney *money = worldMoney(mi2);
@@ -873,7 +873,7 @@ int main() {
 		// questions' bits his own; the laundry's entry turning Largo under the
 		// mud (368) into his laundry left (369).)
 		int marty = 0, own = 0, turned = 0;
-		for (const WorldTalk &t : kWorldTalks) marty += t.game == mi2 && t.room == 14 && t.object == 127 && t.kind == kWorldVerbTalk && t.costume == 23 && t.reads == 0x8000 + 753 && !t.also[0] && !t.gives;
+		for (const WorldTalk &t : kWorldTalks) marty += t.game == mi2 && t.room == 14 && t.object == 127 && t.kind == kWorldVerbTalk && t.costume == 23 && t.reads == 0x8000 + 753 && t.also[0] == kWorldCarriedValue + 0 && !t.also[1] && !t.gives; // (from 0330 by the ticket carried)
 		for (int b = 112; b <= 121; ++b) own += worldTalkOnce(mi2, 0x8000 + b);
 		for (const WorldEntryTurn &v : kWorldEntryTurns) turned += v.game == mi2 && v.room == 14 && v.var == 0x8000 + 368 && v.value == 1 && v.sets == 0x8000 + 369 && v.to == 1;
 		assert(marty == 1 && own == 10 && !worldTalkOnce(mi2, 0x8000 + 753) && !worldTalkOnce(mi2, 0x8000 + 111) && !worldTalkOnce(0, 0x8000 + 112) && turned == 1 && worldExportVersion("monkey2") >= 41);
@@ -904,6 +904,34 @@ int main() {
 		}
 		assert(people == 5 && things == 4 && cone == 1 && doug == 1 && freaks == 3);
 	}
+	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
+	// game, one to four things each of a place of it, once, none a value
+	// kept; a place whose talk begins as the one played walks in, of an
+	// arrival's talk. Monkey Island 2's ticket and Largo's four things; the
+	// voodoo lady's talk by 62, 107, the four and 509, giving the doll.)
+	{
+		using namespace Scummverse::WorldCatalog;
+		const int games = worldGameCount();
+		const int rows = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
+		for (int k = 0; k < rows; ++k) {
+			const WorldCarriedValue &w = kWorldCarriedValues[k];
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && worldCarriedValue(w.game, kWorldCarriedValue + k) == &w && !worldKeptValue(w.game, kWorldCarriedValue + k) && w.things[0] > 0);
+			for (int j = 0; j < kWorldCarriedMost; ++j) {
+				assert((w.things[j] > 0) == (w.rooms[j] > 0) && (!j || w.things[j - 1] || !w.things[j]));
+				for (int i = 0; i < j; ++i) assert(!w.things[j] || w.things[i] != w.things[j]);
+			}
+		}
+		assert(!worldCarriedValue(0, kWorldCarriedValue) && !worldCarriedValue(1, kWorldCarriedValue + rows) && !worldCarriedValue(1, kWorldCarriedValue - 1));
+		for (const WorldArrivalSpot &a : kWorldArrivalSpots) assert(a.game >= 0 && a.game < games && worldArrivalTalk(a.game, a.room) && worldArrivalSpot(a.game, a.room) == &a);
+		const WorldCarriedValue *ticket = worldCarriedValue(1, kWorldCarriedValue + 0), *four = worldCarriedValue(1, kWorldCarriedValue + 1);
+		assert(ticket && ticket->things[0] == 111 && ticket->rooms[0] == 13 && !ticket->things[1]);
+		assert(four && four->things[0] == 112 && four->things[1] == 74 && four->things[2] == 179 && four->things[3] == 128 && four->rooms[3] == 14);
+		const WorldTalk *voodoo = worldArrivalTalkRow(1, 21);
+		assert(voodoo && voodoo->reads == 0x8000 + 62 && voodoo->also[0] == 0x8000 + 107 && voodoo->also[1] == kWorldCarriedValue + 1 && voodoo->also[2] == 0x8000 + 509 && voodoo->gives == 117);
+		assert(worldArrivalSpot(1, 21) && worldArrivalSpot(1, 21)->x > 210 && !worldArrivalSpot(0, 21) && worldKeptValue(1, 0x8000 + 72) && worldExportVersion("monkey2") >= 42);
+		assert(kMostMenus >= 1024 && kMostOpenings >= 16);
+	}
+	std::puts("PASS: from 0330 things carried a talk reads and a talk begun as the one played walks in, in the catalog (Monkey Island 2's ticket, Largo's four things, the voodoo lady's talk)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
 }

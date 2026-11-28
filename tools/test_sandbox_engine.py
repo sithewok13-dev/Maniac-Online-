@@ -1150,9 +1150,17 @@ if __name__ == '__main__':
         # never touchable and the grave never dug: none of the four was got.
         ml = re.search(r"selftest Monkey Island 2's Largo's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices tapped, (\d+) kept through saves and loads; (\d+) failed", output)
         largo41 = exported_since(worlds, 'monkey2', 41) and (worlds/'monkey2-talks.svq').exists()
+        # (From 0330) where its export is 0330's (monkey2-v42): Largo's
+        # business kept (bit 72, not asked again), the bra by Mad Marty's talk
+        # with the ticket carried, and the voodoo doll: her talk begun as the
+        # one played walks in, Largo's four things carried given in turn, the
+        # doll carried; through saves and loads. Before, her talk was none and
+        # the doll never made.
+        largo42 = exported_since(worlds, 'monkey2', 42) and (worlds/'monkey2-talks.svq').exists()
         largoCases = sum(largo41 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((14, 13, 20, 7), (14,), (8, 9), (7, 17)))
+        largoCases += sum(largo42 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((14, 13), (20, 21)))
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
-                        (largoCases == 4 and int(ml.group(3)) < 15)):
+                        (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases == 6 and int(ml.group(3)) < 25)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if ml and ml.group(5) != '0':
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them\n' + output[-2000:])

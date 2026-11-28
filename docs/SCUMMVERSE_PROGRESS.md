@@ -12597,3 +12597,90 @@ Not tested on an iPhone.
 - Integrated (on 0328): build, the portable unit tests, test_startup, two
   full exports byte for byte the same (only The Dig's files changed), the
   data suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0330 — Monkey Island 2's voodoo doll made as a player makes it in the new engine: the voodoo lady's talk begun as the one played walks in, Largo's four things given her, the bra by Mad Marty's talk with the ticket carried, Largo's business kept (monkey2 export version 42)
+
+From 0320's "not done", against the original's scripts (read with descumm,
+nothing copied).
+- What the original does. The voodoo lady's place (room 21): its entry
+  starts its local script 204, which waits for the one played past x 210,
+  then (a cut-scene: the camera let go to 296, waited on as it moves) begins
+  her talk, local 205 (or 207 once the juju bag is given, bit 259). Her talk
+  reads her first visit (bit 62), her questions' bits (101 to 108), the
+  doll's recipe told (107: choice 121 the first time), the doll made (509)
+  and what is carried: with 107, choice 121 asks for Largo's four things
+  carried (his toupee, room 13, 112; his spit on paper, room 9, 74; his
+  grandfather's bone, room 17, 179; his bra, room 14, 128), each given in
+  turn (bits 63 to 66, Var 517 counting them; the toupee, bone and bra used
+  up, the spit's paper renamed), the fourth making the doll (a cut-scene:
+  117 and 118 given, 509). Mad Marty's talk (room 14, local 204) offers the
+  bra's choices under 124 only with the laundry claim ticket (111) carried:
+  121 plays 203, the bra given. The bartender's talk (room 9, local 202)
+  offers Largo's business only while bit 72 is clear; global script 70 sets
+  it.
+- New engine, before. The voodoo lady had no talk (a talk begun by
+  arriving waited on a walk and a camera the export never moved), so the
+  doll could never be made, nor Part I ended; Mad Marty's talk was always
+  begun as with nothing carried (the bra only by giving the ticket); bit 72
+  was not kept, so the business, and the spit, came again each time.
+- Now (catalog, export). kWorldCarriedValues: a value a talk reads that is
+  things carried (kWorldCarriedValue + its row: 1 while every one of them
+  is carried), played by the export with them carried and without, as by
+  any value it reads; the new engine begins the talk by what is carried.
+  kWorldArrivalSpots: an arrival's talk that its place's script begins only
+  once the one played walks in: the export puts them at the row's spot, the
+  camera following, its position read each frame as the game's own loop
+  sets it (VAR_CAMERA_POS_X, which the export's frames never set: the
+  cut-scene waited on it for good); the new engine begins it on arriving.
+  Talks::kMostMenus 1024, was 256 (her talk's sixteen ways of beginning by
+  62, 107, the four carried and 509: 462 menus; a file of before read as
+  before). Monkey Island 2's rows: her talk (room 21, an arrival's, by 62,
+  107, the four, 509, giving the doll), its spot (212, 112); Mad Marty's
+  talk by the ticket carried too; the bartender's by 72 too; bits 72, 62,
+  107, 509 and 63 to 66 kept.
+- Results: Monkey Island 2's talks file 7 talks, 582 menus, 1731 choices,
+  4638 runs, 418228 bytes (was 6, 69, 193, 908, 50813: her talk's 462 menus,
+  the bartender's 64 by four values, Mad Marty's 22 by two); "SVQ4" as
+  0320's; its things file: the doll and the recipe's paper carried in its
+  answers of two (9125 records of two things, was 8377; 746 of them not
+  tried by the verbs check, the doll having no picture to carry); its
+  scenes and characters byte for byte as before; every other file of every
+  game byte for byte as the live tree through 0329 exports them (1131 files;
+  Monkey Island's, Sam & Max's and Day of the Tentacle's talks files the
+  same); two full exports identical. (Rebased onto 0321 to 0329, the live tree: its things
+  carried numbered from 0x6800, kWorldCarriedValue, apart from 0319's
+  kWorldAlsoCarried, 0x6000; no kept class of its own.)
+- Not done: the things given in part on one visit and the rest on another
+  (a talk begun by the four carried only all together; with some given
+  already her talk begins as with none carried), and the spit's paper's new
+  name; the juju bag and her other talk (207), the ashes and Ash-2-Life;
+  the doll's own uses (Part I's end) not traced; Largo's laundry cut-scene
+  (205) still not shown; her talk begun at once on arriving (not after the
+  walk in) and her place's own scripts' camera not played. Not tested on an
+  iPhone.
+- Tests: the verbs self-test line "Monkey Island 2's Largo's things" (6 of
+  6, was 4 of 4; 25 choices tapped, 6 kept): the business asked about,
+  then, talked to again, none of it (72 kept); the bra by Mad Marty's talk
+  with the ticket carried (124, then 121 and 122 among its choices, 121:
+  the bra carried, the ticket used up), through a save and a load; the
+  voodoo doll: her place arrived at by its door from the swamp (room 20)
+  with the four carried, her talk begun, its first visit (62); 124, 122
+  twice, the recipe (121: 107), the four given in turn (each taken, the
+  spit kept), the doll carried and 509, through a save and a load; arrived
+  at again, her talk. tools/test_sandbox_engine.py's check gated on
+  monkey2-v42 (six cases, 25 choices), run on the verbs output and changed
+  five ways: each caught. Every other verbs line as with 0320's worlds but
+  Monkey Island 2's two things' count (above) and given through (112 and 51,
+  was 110 and 50); test_talks (ASan/UBSan, TSan: the catalog's things
+  carried and arrival spots, its rows), test_panel and test_startup (36 of
+  36), on the rebased tree too. 6 mutations caught (before the rebase): things carried not read by a talk's beginning
+  (the verbs line), the place not walked into, things carried not set by
+  the export, the camera's place not read each frame, menus at most 256
+  (each by tools/export_worlds.py), the bartender not by 72 (the verbs
+  line). Not run: tools/test_sandbox_engine.py and the data suite. Not
+  tested on an iPhone.
+- Numbering: renumbered 0330 at landing (its comments "From 0330"); the
+  live tree's 0329 is The Dig's go-ahead.
+- Integrated (0330 to 0333 stacked on 0329): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
