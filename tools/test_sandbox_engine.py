@@ -1201,10 +1201,14 @@ if __name__ == '__main__':
         # and 19 too, a tenth: the bucket filled at the well, the rain by it
         # soapy with 106 carried, Ben Franklin indoors then; from 0328, its
         # export of 0328's (tentacle-v42) with rooms 17 and 18 too, the soap
-        # had as its game lets it be, not its value set.)
+        # had as its game lets it be, not its value set. From 0331, its
+        # export of 0331's (tentacle-v43) with room 9 too, an eleventh: the
+        # lab coat given to Ben Franklin, his kite's session, the battery on
+        # its key, the string pushed, the battery charged.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            11 if exported_since(worlds, 'tentacle', 43) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 29, 30, 34)) else \
             10 if exported_since(worlds, 'tentacle', 42) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 15, 16, 17, 18, 19, 24, 29, 30, 34)) else \
             9 if exported_since(worlds, 'tentacle', 40) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 16, 24, 29, 30, 34)) else \
             8 if exported_since(worlds, 'tentacle', 39) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 16, 24, 30, 34)) else \
@@ -1271,7 +1275,7 @@ if __name__ == '__main__':
                                  f'the teeth caught drawn in {drawn} pixels; export Day of the Tentacle again: tools/export_worlds.py)')
         print(f'PASS: {dt.group(1)} of Day of the Tentacle\'s things played as a player plays them (the kids\' own things from its start carried, each once, the dentures by '
               f'the textbook, the horse asleep after, Oozo\'s box by the scalpel, Oozo gone and his box drawn, the time capsule\'s vinegar by the wine put in, either order, the lab coat by the sign given to Red Edison, '
-              f'the horse drawn asleep, the founding fathers\' story to the quill pen, Red Edison\'s battery, the rain), {dt.group(3)} kept')
+              f'the horse drawn asleep, the founding fathers\' story to the quill pen, Red Edison\'s battery, the rain, the kite\'s session), {dt.group(3)} kept')
         # (From 0305) The Last Crusade's things shown by what its game keeps,
         # as a player plays them, where its export is 0305's (indy3-v32):
         # Henry's house's table cloth pulled (or picked up) off once its plant

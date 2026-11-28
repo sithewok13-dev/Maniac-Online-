@@ -12684,3 +12684,108 @@ nothing copied).
 - Integrated (0330 to 0333 stacked on 0329): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0331 — a script session in the new engine, and Day of the Tentacle's kite in it: the lab coat given to Ben Franklin, the battery on the kite's key, the string pulled, the lightning, the battery charged (tentacle export version 43)
+
+From 0328's "not done", against the original's scripts (read with
+descumm, nothing copied). On the live tree as committed through 0328
+(0322 the battery, 0325 the rain, 0328 the soap, its kept class at +18).
+- What the original does. The lab coat (112) given to Ben Franklin indoors
+  (room 19's 130, his entry 80) starts global script 11: a cut-scene that
+  ends in room 9, the coat used up, its string (33) picked up for Hoagie
+  and room 9's local script 203 started. 203 is a session: it sets the
+  verb and sentence scripts to its 204 and 205, which take only the
+  string pushed (its 201), the key (34) picked up or pushed, and the
+  battery (114) used with the key (114's own Use: 215 at 5, the battery
+  used up, 34's class 21); anything else ends it (variables 157 to 159).
+  Its clock (its local 202) has Franklin call for the string after five
+  seconds (157 at 1), then three more times, then Hoagie lets it go (a
+  cut-scene, then a talk to try again). The string pushed once he has
+  called (201) goes, outside any cut-scene, to the kite's sky (room 10),
+  whose 201 (bit 214) starts global script 13, the lightning: 215 5 to 6,
+  bit 219, back to room 9, whose entry (206, bit 219) lays the battery
+  down charged on the ground (35: picture 1, touchable) when the battery
+  was on the key (its class 21); 35 picked up gives the battery back.
+- Before: the coat's Give was left unrecorded (giving it would only lose
+  it), and none of this was played.
+- Now, a general script session (common/scummverse_world_catalog.h):
+  - kWorldSessions {game, room, script, verbs, clock, late, lateVar,
+    lateValue}: a place one of its local scripts holds the one played in,
+    kept as kWorldSessionValue and the row's index, 1 while on. The export
+    reads it as that script running there with its verb script, writes it
+    by starting it there (or stopping it), arrives in it so (arriveOnce:
+    started once arrived), leaves the session's clock to its own waits in
+    the runs played in it (an answer's frames otherwise pass every wait at
+    once), and plays the verbs on its `late` thing with its clock run out
+    (157 at 1, as a player who waits for Franklin's call has it). The new
+    engine keeps it while the one played stays there; any verb there (of
+    one thing, of two, or on a thing carried) that no row of
+    kWorldValueReaders reading it answers ends it (sessionVerb), and so does
+    leaving the place.
+  - kWorldComesBacks gains `to` (a cut-scene that ends in another room
+    exported, played on until it settles there or a session of that room
+    is on there, then as an answer that goes there: global script 11 to
+    room 9) and `via` (with no script: a run that leaves the place for that
+    room outside a cut-scene, played on until it settles back: the string,
+    through room 10).
+  - kWorldValueClasses' check now also against the value readers' runs (it
+    was only the holders'): 34's class 21 with 215 at 5.
+  - Rows: the coat given to 130 (reading bit 13); in the session (reading
+    215, also the session: kWorldValueAlsos) the battery used with the key,
+    the key picked up and pushed, the string pushed carried
+    (kWorldCarriedNeed); kWorldValueArrivals' room 9 in the session (33 and
+    34 touchable); kWorldValueClasses' key class; kWorldLateCarried the
+    coat, the battery and the string; kept the session.
+- The export (engines/scumm/scummverse_world_export.inc) as above; the
+  talks export reads a session as the things export does (its state of
+  every value kept read one with readVar before, and stopped there).
+- The new engine (engines/scummverse/sandbox.cpp): sessionVerb (act,
+  pairUp, useItem), the session let go on entering another place of its
+  game, and a later game's answer of two by a value kept that takes the
+  one played elsewhere followed (pairOwn: answerGoes, as one thing's).
+- Results: Day of the Tentacle's things file with the coat's answer (at 1:
+  to room 9, 16 lines, the string given, bit 13 and the session left), the
+  session's rows (the string pushed at 215 5: 16 lines, 35 shown
+  touchable, 215 at 6, the session over) and room 9's arrival in it; its
+  talks file byte for byte as 0328's; every other file as 0328's but the
+  marker (v43); every other game's byte for byte as 0328's; two exports
+  identical (the live tree's 0328 exported the same way the base). The verbs self-test over every game as 0328's but Day of
+  the Tentacle's: one thing 4161 of 4314 (was of 4298: the new rows that
+  ask the session or the coat's way, played in the eleventh case), two
+  things 7409 of 7480 (was 7259 of 7315); 0 failed.
+- Not done: the session's clock in the new engine (no clock runs there:
+  the string pushed always finds Franklin calling, and he never gives up,
+  so the cut-scene of the kite let go and the talk to try again, which the
+  original plays after it, are never reached; the export leaves them
+  unplayed too). Of the five parts asked for, a talk begun by a script is
+  therefore not built: none is on this way. A verb on a carried thing with
+  a second (Use, Give) ends the session only when given (pairUp).
+- Tests: the verbs self-test's "Day of the Tentacle's things" 11 of 11 (was
+  10 of 10): an eleventh case where the export has the rows
+  (tentacle-v43): Ben Franklin indoors and the battery carried (the
+  values the ninth and tenth cases' ways leave); the coat given to him
+  (used up, room 9, the session on, bit 13 clear, the string carried);
+  room 9's 31 looked at ends it; leaving room 9 ends it; given again, the
+  battery used with the key (used up, 215 at 5, still on), through a save
+  and a load; the string pushed: 215 at 6, the session over, the charged
+  battery shown on the ground (35); picked up (the battery carried);
+  through a save and a load, not on again on coming back.
+  tools/test_sandbox_engine.py gates eleven cases on tentacle-v43 (room 9
+  too). test_panel (a new case: sessions, their rows, arrival, the coat's
+  `to`, the string's `via`, the key's class; 0319's case reads `to` and
+  `via` rows, 0307's counts Fate of Atlantis's carried rows alone),
+  test_world (a value's class row in a game with no holders: its value
+  readers alone), test_stage and test_talks under ASan/UBSan: all pass.
+  Mutations, each caught: a verb outside the session not ending it, leaving
+  not ending it (both by the self-test); in the export the session's clock
+  not kept, `via` not followed (the rows gone: the Python gate's eleven
+  cases), the key's class row dropped, `to` not settled on the session.
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Stacked on the live tree through 0329 and 0330 (Monkey Island 2's
+  doll): the version comments joined by hand, and its talks export's
+  keptRead/keptWrite beside 0330's things carried.
+  Not tested on an iPhone.
+- Integrated (0330 to 0333 stacked on 0329): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

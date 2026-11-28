@@ -3111,7 +3111,7 @@ int main() {
 			if (v.need != kWorldCarriedNeed) continue;
 			assert(v.game >= 0 && v.game < games && !worldHome(v.game) && !v.with && v.object > 0 && v.object < kWorldPersonThing && v.reads && worldKeptValue(v.game, v.reads) && !v.kids && !v.marks && !v.later && !v.bare);
 			assert(worldValueNeed(v) == kWorldCarriedNeed && !worldValueNeedsPerson(v));
-			++carried;
+			carried += sameId(kWorldGames[v.game].gameid, "atlantis"); // (from 0331 Day of the Tentacle's kite's string too)
 		}
 		int atlantis = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "atlantis")) atlantis = g;
@@ -3488,7 +3488,10 @@ int main() {
 		assert(chases == 1 && kWorldChases[0].room == 26 && kWorldChases[0].thing == 182 && kWorldChases[0].need == 190 && kWorldChases[0].costume == 115 &&
 			worldActorThing(dott, 26, 182)->costume == 115 && worldActorThing(dott, 26, 182)->x == 187 && worldActorThing(dott, 26, 182)->y == 103);
 		for (const WorldComesBack &c : kWorldComesBacks) {
-			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && c.script > 0 && worldComesBack(c.game, c.script) == &c && worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && c.value);
+			// (From 0331 by `via` with no script, or ending at `to`, its value
+			// what it leaves then, 0 too.)
+			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to));
+			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
 		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));
 		int with4 = 0, with5 = 0;
@@ -3638,5 +3641,42 @@ int main() {
 		assert(ticket && worldExportVersion("monkey2") >= 41);
 	}
 	std::puts("PASS: from 0320 a wait played on and a cut-scene skipped, Monkey Island 2's bucket of mud over Largo's door, his claim ticket, spit and grandfather's grave in the catalog");
+	// (From 0331) A script session (kWorldSessions): a later game's, its place
+	// exported, its value kept (1), its rows of kWorldValueReaders reading it
+	// (the kite's: the battery used with the key, the key picked up and pushed,
+	// the string pushed carried, each reading 215 too); the place arrived at
+	// in it; global script 11 ending there (`to`), the string's way through
+	// room 10 (`via`); the battery on the key's class with 215 at 5.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 43);
+		const int count = (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0]));
+		for (int k = 0; k < count; ++k) {
+			const WorldSession &w = kWorldSessions[k];
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.script >= 200 && w.verbs >= 200 && w.verbs != w.script && w.clock != w.script);
+			assert(worldSession(w.game, kWorldSessionValue + k) == &w && worldSessionIn(w.game, w.room) == kWorldSessionValue + k && worldKeptValueAs(w.game, kWorldSessionValue + k, 1) == 1);
+			assert(!worldSession(w.game + 1, kWorldSessionValue + k) && !worldSessionIn(w.game, w.room + 1) && !worldKeptClass(w.game, kWorldSessionValue + k));
+		}
+		const int kite = worldSessionIn(dott, 9);
+		assert(kite && worldSession(dott, kite)->script == 203 && worldSession(dott, kite)->verbs == 204 && worldSession(dott, kite)->clock == 202 && worldSession(dott, kite)->late == 33);
+		int rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == dott && v.room == 9 && v.reads == 215 && worldValueAlso(v) == kite) {
+				++rows;
+				assert((v.object == 34 && (v.with == 114 || !v.with) && !v.need) || (v.object == 33 && v.kind == kWorldVerbPush && v.need == kWorldCarriedNeed));
+			}
+		assert(rows == 4);
+		const WorldValueArrival *flown = worldValueArrival(dott, 9);
+		assert(flown && flown->var == kite && flown->first == 1);
+		assert(worldComesBack(dott, 11) && worldComesBack(dott, 11)->to == 9 && worldComesBackVia(dott, 10) && worldComesBackVia(dott, 10)->var == 215 && worldComesBackVia(dott, 10)->value == 6);
+		int key = 0, coat = 0;
+		for (const WorldValueClass &c : kWorldValueClasses) key += c.game == dott && c.var == 215 && c.value == 5 && c.room == 9 && c.object == 34 && c.cls == 21 && c.set;
+		for (const WorldValueReader &v : kWorldValueReaders) coat += v.game == dott && v.room == 19 && v.object == 130 && v.kind == kWorldVerbGive && v.with == 112 && v.reads == 0x8000 + 13;
+		assert(key == 1 && coat == 1);
+	}
+	std::puts("PASS: a script session in the catalog (Day of the Tentacle's kite: its rows, its arrival, the coat's way there, the string's way through the sky, the key's class)");
 	return 0;
 }
