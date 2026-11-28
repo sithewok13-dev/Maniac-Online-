@@ -14574,3 +14574,127 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0346 — Day of the Tentacle's Dr. Fred's talk, the stamp, the television and the diamond delivered in the new engine (tentacle export version 46)
+
+From 0341's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0345 (written on 0341 as first made, on the live tree through 0333).
+- What the original does:
+  - Dr. Fred's talk (room 29, 222):
+    - With the contract carried, once he has been talked to (bit 198), his
+      lab's local 202 gives two menus. Choice 123, then any choice there,
+      plays local 210, which sets bit 37 (his word).
+    - 210 puts Bernard in room 0 (off the stage, to sign) during its
+      cut-scene.
+    - The talk then gives the player back to the lab's own verb script
+      (207), not the game's.
+    - His first talk (local 201) calls global 85. 85 saves the game, shows
+      a chapter card in room 68 (global 147), and loads the save back.
+    - His actor is placed only by the lab's entry (local 206), with him in
+      his lab (223 at 29) and 256 not 29.
+  - The stamp: the disappearing ink (room 30, 251) used on the stamps (room
+    42, 428) plays global 66, whose cut-scene goes on to room 43. There it
+    clears the stamp's (439) untouchable class. (In v6 `setClass` a class
+    without 0x80 clears it; 0341 had that backwards.)
+  - The television (room 30, 249), used or looked at while on (bit 41),
+    plays global 48: its advertisement, bit 39.
+  - The diamond: the telephone's order (0341) plays global 8, the
+    delivery through rooms 36 and 69 to 29. Global 8 begins its cut-scene
+    without an override; it then starts global 9's 216 branch, which sets
+    bit 40.
+- The talks export (engines/scumm/scummverse_world_export.inc):
+  - A talk given back to its place's own verb script is over, as one given
+    back to the game's (kWorldPlaceVerbs: room 29, 207).
+  - A game's own save-and-load-back is played as loaded back at once, as
+    0318 does for games of icons (kWorldTalkReloads: Day of the Tentacle).
+  - The one played off the stage (room 0) in a cut-scene of the talk's
+    place: played on.
+  - Every kWorldTalkBegins row of the talk written, not only the first:
+    Dr. Fred's two, 223 at 29 and 256 at 0.
+- The things export:
+  - kWorldComesBacks' new `keeps` (with `to`): what that row's cut-scene
+    leaves of `to`'s things is listed too. Before, a room arrived in had
+    only its entry's.
+  - A cut-scene begun without an override (none named on the cut-scene
+    stack) is matched to the global script of a kWorldComesBacks row that
+    holds a cut-scene.
+- Catalog rows (common/scummverse_world_catalog.h):
+  - kWorldTalks: Dr. Fred's, reading bit 198, also the contract carried
+    (kWorldCarriedValues) and bit 37.
+  - kWorldValueReaders: the ink on 428 by bit 66; the television's Use and
+    Look by bit 41.
+  - kWorldComesBacks: global 66 (bit 66, to room 43, keeps); global 8
+    (bit 40, to room 29). The rows before it get `keeps` 0.
+  - Kept: bits 66 and 198.
+  - The global 8 row 0341 had dropped is back, and now works.
+- Results:
+  - Dr. Fred's talk is exported (51 menus more in the talks file). Opened
+    with the contract carried and bit 37 clear, it gives menu 49. Choice
+    123 leads to menu 50, and each of 50's four choices leaves bit 37 at 1.
+    Every Day of the Tentacle talk passes the export's check.
+  - The ink on the stamps goes to room 43 (153,84). It leaves bit 66, and
+    room 43's 437, 438 and 439 as global 66 leaves them: 439 touchable,
+    picture 0.
+  - The television on: its advertisement, bit 39.
+  - The telephone's order now plays the delivery (lines 10 to 16, room 36's
+    things). It leaves bits 331 and 40, the one played in room 29.
+  - Every game's files byte for byte as 0341's but Day of the Tentacle's
+    things and talks files (two full exports of all games identical).
+  - The verbs self-test over every game, 0 failed, as 0341's except:
+    - Day of the Tentacle's records: 4161 of 4336 (was of 4322: the new
+      rows, not tried).
+    - Its things: 13 of 13 (was 12).
+    - The Curse of Monkey Island two things: 798 of 848 (was 791). Its
+      files are unchanged. The same binary on 0341's worlds gives 791, so
+      this comes from the 14 more Day of the Tentacle records run before it
+      (the random draws and strolls they leave), not from this patch's
+      code.
+- Not done:
+  - Dr. Fred's thing (222) is untouchable in room 29 as exported (he is not
+    in his lab at the start). He gets there by globals 44 (room 29's 218)
+    or 64 (room 40's 402), and wakes by his coffee (room 27's 197 or 198,
+    global 43, which also sets bit 198). None of these are exported, so in
+    the new engine his talk is not begun by tapping him yet. The self-test
+    begins it as that tap does.
+  - The chapter card (global 147 in room 68) is not shown.
+  - Laverne's part (room 57's plug 593 and 594, bit 10) does not fall out:
+    - it needs room 53's local 201 (bit 22), 203 (545 at 1) and Laverne's
+      var219 states;
+    - its plug (593) is used on 594 as two things of the place, which the
+      export does not pair.
+    So the ending (global 30) is not played either.
+- Tests:
+  - The verbs self-test's "Day of the Tentacle's things" is 13 of 13. Its
+    thirteenth case, where the export has the rows (tentacle-v46), plays in
+    order:
+    - the ink used on the stamps (room 43, bit 66, 439 touchable);
+    - the contract used on the stamp (221 at 1);
+    - Dr. Fred's talk (bit 198 set as his coffee would leave it), choices
+      123 then 120: bit 37;
+    - the mailbox: bit 38;
+    - the television on (bit 41 set as 253 used with 26 leaves it), looked
+      at: bit 39;
+    - the card carried, the telephone: bits 331 and 40, room 29;
+    - through saves and loads.
+  - tools/test_sandbox_engine.py gates thirteen cases on tentacle-v46
+    (rooms 42 and 43 too).
+  - test_panel: a new case (the rows, both comes-backs, the talk and its
+    begins, reloads, the lab's verb script). 0332's and 0319's cases now
+    allow Dr. Fred's rows. test_world, test_stage and test_talks: all pass
+    under ASan/UBSan.
+  - Mutations, each caught:
+    - global 8's comes-back row dropped (the thirteenth case: bit 40);
+    - `keeps` 0 (the stamp not touchable in room 43);
+    - the room 0 play-on dropped (Dr. Fred's talk not exported);
+    - his begins rows dropped (likewise);
+    - kWorldTalkReloads emptied: the self-test still passes (the contract
+      path does not reach the card), but the export warns "a talk that
+      leaves its place 222" and tools/export_worlds.py fails on it.
+  - Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+    test_startup, the data suite.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Renumbered 0341 to 0346 and its own 0337 to 0341 (the contract, as landed). kWorldCarriedValues' row of the contract is the fourth, kWorldCarriedValue + 3 (was + 2: 0342's voodoo doll holds row 2). The kept row of bit 40 (the delivery's), taken out of 0341 as it landed, is back here with the delivery's row of kWorldComesBacks that sets it. kWorldComesBacks' `keeps` given to 0343's and 0344's rows too (0). built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+  - Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

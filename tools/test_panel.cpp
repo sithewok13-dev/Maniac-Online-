@@ -3896,7 +3896,7 @@ int main() {
 		assert(choices && choices->choice == 177 && choices->first == 120 && choices->last == 128 && worldTalks(dott) && worldTalkGives(dott, 184) && !worldTalkGives(dott, 182));
 		int salesman = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			if (t.game == dott && t.room != 9) { // (from 0332 room 9's: see below)
+			if (t.game == dott && t.room != 9 && t.room != 29) { // (from 0332 room 9's: see below; from 0346 room 29's, Dr. Fred's: see the end)
 				assert(t.room == 26 && t.object == 188 && t.kind == kWorldVerbTalk && t.costume == 110 && t.reads == 0x8000 + 61 && t.gives == 184 && worldKeptValue(dott, t.reads));
 				for (int a = 0; a < kWorldTalkAlso; ++a) assert(!t.also[a] || (worldKeptValue(dott, t.also[a]) && t.also[a] != t.reads));
 				assert(t.also[0] == 0x8000 + 52 && t.also[1] == 0x8000 + 75 && !t.also[2]);
@@ -4129,6 +4129,7 @@ int main() {
 		const WorldSessionClock *kite = worldSessionClock(dott, kWorldSessionValue + 0);
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
 			assert(b.object == kWorldArrivalAnswer && t && t->reads && worldKeptValue(b.game, t->reads) && worldKeptValue(b.game, b.var) && worldKeptValueAs(b.game, b.var, b.value) == b.value);
@@ -4136,7 +4137,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 1);
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 3); // (from 0346 3: Dr. Fred's two)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -4211,5 +4212,38 @@ int main() {
 		assert(rows == 1 && unvalued == 2); // (and 0343's Full Throttle's)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
+	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
+	// diamond delivered in the catalog: the ink's and the television's rows,
+	// the cut-scenes coming back (the stamps' to room 43 with what they
+	// leave there, the delivery's to room 29, begun without an override),
+	// his talk by the contract carried and his word, begun with him in his
+	// lab, its game's saves loaded back at once, the lab's own verb script.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 46);
+		int ink = 0, tv = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			ink += v.room == 42 && v.object == 428 && v.kind == kWorldVerbUse && v.with == 251 && v.reads == 0x8000 + 66 && !v.need;
+			tv += v.room == 30 && v.object == 249 && (v.kind == kWorldVerbUse || v.kind == kWorldVerbLook) && !v.with && v.reads == 0x8000 + 41;
+		}
+		assert(ink == 1 && tv == 2);
+		const WorldComesBack *stamps = worldComesBack(dott, 66), *delivery = worldComesBack(dott, 8);
+		assert(stamps && stamps->var == 0x8000 + 66 && stamps->to == 43 && stamps->keeps && delivery && delivery->var == 0x8000 + 40 && delivery->to == 29 && !delivery->keeps);
+		for (const WorldComesBack &b : kWorldComesBacks) assert(!b.keeps || b.to);
+		for (int var : {0x8000 + 66, 0x8000 + 198, 0x8000 + 41, 0x8000 + 39, 0x8000 + 40}) assert(worldKeptValue(dott, var));
+		int fred = 0;
+		for (const WorldTalk &t : kWorldTalks)
+			fred += t.game == dott && t.room == 29 && t.object == 222 && t.kind == kWorldVerbTalk && t.reads == 0x8000 + 198 && worldCarriedValue(dott, t.also[0]) &&
+				worldCarriedValue(dott, t.also[0])->things[0] == 347 && t.also[1] == 0x8000 + 37;
+		assert(fred == 1);
+		int begins = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) begins += b.game == dott && b.room == 29 && b.object == 222 && ((b.var == 223 && b.value == 29) || (b.var == 256 && b.value == 0));
+		assert(begins == 2 && worldTalkBegin(dott, 29, 222));
+		assert(worldTalkReloads(dott) && worldPlaceVerbs(dott, 29) == 207 && worldPlaceVerbs(dott, 30) < 0);
+	}
+	std::puts("PASS: from 0346 Day of the Tentacle's stamp, Dr. Fred's talk and the diamond delivered in the catalog");
 	return 0;
 }
