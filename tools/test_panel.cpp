@@ -3168,7 +3168,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too)
+		assert(rows == 10 + 45 + 5 + 8 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -3208,7 +3208,7 @@ int main() {
 			pits += p.game == indy3 && p.room == 19 && p.from >= 179 && p.from <= 183 && p.back == 272 && p.backRoom >= 179 && p.backRoom <= 183;
 			for (const WorldStoryPlace &q : kWorldStoryPlaces) assert(q.game != p.game || q.room != p.room);
 		}
-		assert(pits == 1 && !worldNoWayBackInto(indy3, 19) && !worldNoWayBackInto(indy3, 180));
+		assert(pits == 1 && worldNoWayBackInto(indy3, 19) && !worldNoWayBackInto(indy3, 180)); // (from 0338 none back into the pit)
 		const WorldStartThing *whip = worldStartThing(indy3, 202);
 		int rows = 0;
 		for (const WorldStartThing &st : kWorldStartThings) rows += st.game == indy3;
@@ -3227,6 +3227,79 @@ int main() {
 		assert(reads == 5 && hookRow == 1 && whipRow == 1 && worldExportVersion("indy3") >= 33);
 	}
 	std::puts("PASS: the Last Crusade's Venice in the catalog: its places' things listed with the one played there, the library's slabs used with the post and the diary, no doors, the pit an answer's place, the whip given by the piazza by its owner, the catacombs' plug by its hook");
+	// (From 0338) The Last Crusade's catacombs and castle. The water level
+	// (118) kept at 1 and 2, turned from 1 to 2 as room 61 is left by its
+	// door 757 (kWorldLeftValues: global script 51), read by room 61's gap's
+	// own walk (758) and by room 47's 638, a way into room 56 at 709 at 2, a
+	// place with its own way back (kWorldValueWays, a game of no talks); room
+	// 61 arrived at with it at 2 (kWorldValueArrivals), every thing its entry
+	// draws listed (`drawn`, its row alone). The guard's captures (132) kept
+	// and only added to (kWorldKeptCounts), read by the pit's hole's own walk
+	// (278), a door of its map onto the piazza, played a while in reading
+	// room 180 (kWorldAwayAnswers) with the slab last broken (kWorldRowVars:
+	// 133, 119 and bit 1495, its row's alone). The castle's brick (room 13,
+	// 164) with the whip, a row of no value of kWorldLedges. The bottle's
+	// water (203's class 10) and the torch's mud washed (669's class 6, as
+	// its negative), kept: the three fountains and the torch used with the
+	// bottle reading the water (the torch its wine too, kWorldValueAlsos), the
+	// torch's own pull (kWorldDoorVerbs, a door of its map) the mud; its
+	// export's version 34 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 34 && !worldTalks(indy3));
+		const int water = 118, captures = 132, filled = kWorldClassValue + 21, washed = kWorldClassValue + 22, wine = kWorldClassValue + 5;
+		for (int v : {1, 2}) assert(worldKeptValueAs(indy3, water, v) == v && worldKeptValueAs(indy3, captures, v) == v);
+		assert(worldKeptValueAs(indy3, water, 3) == -1 && worldKeptCount(indy3, captures) && !worldKeptCount(indy3, water));
+		int left = 0;
+		for (const WorldLeftValue &l : kWorldLeftValues) {
+			assert(l.game >= 0 && l.game < games && worldKeptValueAs(l.game, l.var, l.value) == l.value && worldKeptValueAs(l.game, l.var, l.to) == l.to && l.value != l.to && l.value);
+			assert(worldLinkFrom(l.game, l.room, l.door) && l.script > 0);
+			left += l.game == indy3 && l.room == 61 && l.var == water && l.value == 1 && l.to == 2 && l.door == 757 && l.script == 51;
+		}
+		assert(left == 1);
+		auto reads = [&](int room, int object, int kind, int with, int var) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				n += v.game == indy3 && v.room == room && v.object == object && v.kind == kind && v.with == with && v.reads == var && !v.need && !v.bare && !v.later && !v.powered && !v.kids && !v.marks;
+			return n;
+		};
+		assert(reads(61, 758, kWorldVerbWalk, 0, water) == 1 && reads(19, 278, kWorldVerbWalk, 0, captures) == 1 && reads(51, 669, kWorldVerbPull, 0, washed) == 1);
+		for (int door : {758, 278, 669}) {
+			const int room = door == 758 ? 61 : door == 278 ? 19 : 51;
+			assert(worldLinkFrom(indy3, room, door) && worldDoorVerb(indy3, room, door) == (door == 669 ? kWorldVerbPull : kWorldVerbWalk));
+		}
+		assert(worldDoorVerb(indy3, 51, 671) == kWorldVerbWalk && worldDoorVerb(indy3 + 1, 51, 669) == kWorldVerbWalk);
+		const WorldValueWay *down = nullptr;
+		for (const WorldValueWay &w : kWorldValueWays) if (w.game == indy3) { assert(!down); down = &w; }
+		assert(down && down->room == 47 && down->door == 638 && down->to == 56 && down->arrival == 709 && down->var == water && down->value == 2 && down->needs[0] == water && down->at[0] == 2 && !down->needs[1]);
+		assert(worldLinkFrom(indy3, 47, 638)->target == 55 && worldLinkFrom(indy3, 56, 709)->target == 47 && !worldNoWayBackInto(indy3, 56));
+		const WorldValueArrival *dry = worldValueArrival(indy3, 61);
+		assert(dry && dry->var == water && dry->first == 2 && dry->last == 2 && dry->drawn && !dry->need && !dry->wade);
+		for (const WorldValueArrival &w : kWorldValueArrivals) assert(!w.drawn || &w == dry);
+		const WorldAwayAnswer *capture = worldAwayAnswer(indy3, 19, 278, kWorldVerbWalk, 0);
+		assert(capture && capture->away == 180);
+		int rowVars = 0;
+		for (const WorldRowVar &r : kWorldRowVars) {
+			assert(reads(r.room, r.object, r.kind, 0, captures) == 1 && r.game == indy3);
+			rowVars += (r.var == 133 && r.value == 180) || (r.var == 119 && r.value == 253) || (r.var == 0x8000 + 1495 && !r.value);
+		}
+		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3);
+		int ledges = 0;
+		for (const WorldLedge &l : kWorldLedges) {
+			ledges += l.game == indy3 && l.room == 13 && l.object == 164 && l.kind == kWorldVerbUse && l.with == 202;
+			assert(reads(l.room, l.object, l.kind, l.with, 0) == 1 && worldLedge(l.game, l.room, l.object, l.kind, l.with) && !worldLedge(l.game, l.room, l.object, l.kind, 0));
+		}
+		assert(ledges == 1 && (int)(sizeof(kWorldLedges) / sizeof(kWorldLedges[0])) == 1);
+		const WorldKeptClass *bottle = worldKeptClass(indy3, filled), *torch = worldKeptClass(indy3, washed);
+		assert(bottle && bottle->object == 203 && bottle->cls == 10 && torch && torch->object == 669 && torch->cls == -6 && worldKeptValue(indy3, filled) && worldKeptValue(indy3, washed));
+		assert(reads(15, 204, kWorldVerbUse, 203, filled) == 1 && reads(1, 24, kWorldVerbUse, 203, filled) == 1 && reads(55, 707, kWorldVerbUse, 203, filled) == 1 && reads(51, 669, kWorldVerbUse, 203, filled) == 1);
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == indy3 && v.room == 51 && v.object == 669 && v.kind == kWorldVerbUse) assert(worldValueAlso(v) == wine);
+	}
+	std::puts("PASS: the Last Crusade's catacombs and castle in the catalog: the water level kept, turned as room 61 is left, read by its gap and by room 47's way down; the guard's captures counted, read by the pit's hole; the brick's swing within its place; the bottle's water and the torch's mud");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -3537,9 +3610,11 @@ int main() {
 			master += t.game == mi && t.room == 61 && t.object == 720 && t.kind == kWorldVerbTalk && t.costume == 25 && t.reads == 0x8000 + 20 && t.also[0] == 0x8000 + 304;
 		const WorldTalkElsewhere *clearing = worldTalkElsewhere(mi, 61, 720, kWorldVerbTalk);
 		assert(master == 1 && clearing && clearing->least == 1 && clearing->rooms[0] == 44 && clearing->rooms[1] == 62);
-		// (The ways onto the dock: each door's crew row first.)
+		// (The ways onto the dock: each door's crew row first. From 0338 one
+		// to a place with its own ways back too, a game's of no talks: the
+		// Last Crusade's.)
 		for (const WorldValueWay &w : kWorldValueWays) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && worldNoWayBackInto(w.game, w.to));
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (worldNoWayBackInto(w.game, w.to) || !worldTalks(w.game)));
 			assert(linkOf(w.game, w.to, w.arrival) && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value);
 			bool ended = false;
 			for (int k = 0; k < kWorldValueWayNeeds; ++k) {
@@ -3701,7 +3776,7 @@ int main() {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
 			assert(!worldHome(v.game) && !v.marks && !v.kids && v.reads && also != v.reads && worldKeptValue(v.game, v.reads) && worldKeptValue(v.game, also));
-			alsoRows += v.game == dott;
+			alsoRows += v.game == dott || v.game == 3; // (from 0338 the Last Crusade's torch's too)
 		}
 		int alsoTable = 0;
 		for (const WorldValueAlso &a : kWorldValueAlsos) {

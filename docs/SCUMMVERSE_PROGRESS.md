@@ -13573,3 +13573,108 @@ Not tested on an iPhone.
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0338 — the Last Crusade's catacombs and castle as a player plays them in the new engine: the water let out with the plug and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing (indy3 export version 34)
+
+Stacked on 0337 (written on 0333, the Venice library; in stack4 its two kept classes are kWorldClassValue + 21 and + 22, after 0334's Loom egg at + 20). This patch checks the original's scripts for the steps 0333 left as dead ends. The scripts were read with descumm and nothing was copied.
+
+- **The random library.** The original's start (global script 119) picks at random:
+  - the reading room the metal post stands in (variable 120);
+  - the reading room the catacombs lie under (121);
+  - the slab over them (122, one of nine).
+
+  The new engine fixes all three to its export's start, with its seed: the post in 182, the catacombs under room 180's slab 260. The choice is not kept as a value, because that is not cheap:
+  - the slab would need nine values read together with the room, and a kept value holds five at most;
+  - the post's room would need an arrival for each reading room;
+  - the new engine would need its own random start.
+- **What the original does.**
+  - **The catacombs' water** (variable 118). The plug pulled out with the whip runs 751's local script, which starts global script 51. That script sets 118 to 1 and then, once room 61 is left, to 2.
+    - Room 61's gap (758) crosses to room 91 only at 0, else the one played's line.
+    - Room 47's 638 leads into room 56 (at 709) at 2, else into room 55.
+    - Room 61's entry at 2 draws it dry.
+  - **The guard's capture** (global script 53). Walking to the pit's hole (room 19, 278) brings the guard:
+    - the one played is taken up into the reading room whose slab they broke (133, 119);
+    - his line depends on how many times he has caught them (132);
+    - then the one played is out on the piazza (room 15, at 178) and the post goes back to its room;
+    - the third time, the game ends (script 83).
+  - **The bottle and the torch.**
+    - The bottle used with a fountain (room 15's 204, room 1's 24, room 55's 707; global script 127) fills it with water (203's class 10).
+    - Used with the catacombs' torch (room 51, 669), the water washes away the mud holding it (its class 6). With wine in the bottle there is not enough; with nothing in it, nothing happens.
+    - The torch pulled turns the wall into room 60 (at 727), but only once the mud is washed away.
+  - **The castle's brick.**
+    - Room 155's loose stone (338) pushed puts room 13's brick (164) in its picture 1.
+    - The whip used with the brick then swings the one played up from the ledge below onto the ledge above (local script 204, at 400,51).
+    - Room 13's local script 205 then makes the way down (165) touchable.
+- **New engine, before.**
+  - The plug pulled out changed nothing, so room 56's lower way had no way in.
+  - The pit was left only by the new engine's arrow back into the reading room.
+  - The torch was a door from the start, and the bottle's water was never had.
+  - The swing was never filed: the export left the camera's variable unset for a game with no scroll script, so the swing waited for ever on its camera's pan.
+- **Now: new catalog entries.**
+  - `kWorldLeftValues`: a value that a script turns as a place is left. Room 61's 118 goes from 1 to 2. The new engine turns it on leaving the place by any way. The export checks it by starting global script 51 there and leaving by 757; a mismatch fails `tools/export_worlds.py`.
+  - A door's own walk answered by a value kept: rows of `kWorldValueReaders` of Walk on the gap (758, reading 118) and on the pit's hole (278, reading the captures, 132, kept and counted through `kWorldKeptCounts`).
+    - The export plays them by the game's own walk verb.
+    - In the new engine's `travel`, an answer at the value now that goes nowhere is said, and the door is not gone through. An answer that goes somewhere is gone through, its lines said there and the values it leaves left.
+  - `kWorldDoorVerbs`: a door gone through by a verb of its own. The torch is pulled (a row reading its mud washed, class value 22).
+  - `kWorldValueWays` gets room 47's 638 into room 56. Its row is checked by the things export, because the talks export (which checks the Monkey Island rows) never runs for a v3 game.
+  - The capture:
+    - is a row of `kWorldAwayAnswers` (played a while in reading room 180, filing only the pit's own things);
+    - has `kWorldRowVars`: 133, 119 and bit 1495 set as the slab broken last leaves them;
+    - the pit's hole is a door of the map onto the piazza (`tools/world_maps.py`'s `ANSWER_DOORS`; the link added by hand, 295 links to 296);
+    - there is no way back down into the pit (`worldNoWayBackInto`);
+    - the post goes back in 182 however the pit is left;
+    - the 0333 arrow back from the pit is gone, because the hole now leads on.
+  - `kWorldValueArrivals` gets room 61 at 118 = 2, with a new `drawn` field: every thing the room's entry draws is listed, so the plug's picture of the water running out is let go.
+  - Kept: 118, 132, 203's class 10 (class value 21) and 669's class 6 as its negative (class value 22). The fountains and the torch are rows reading the water; the torch also reads its wine (`kWorldValueAlsos`).
+  - `kWorldLedges`: an answer that leaves the one played in a part of their place that no walk box joins, filed as going there in its own place. The brick used with the whip is a row reading nothing.
+  - The export's value-answer frame loop now sets the camera's variable each frame for v3 to v6, as the game's own loop does.
+- **Results.**
+  - The Last Crusade's things file has 13412 answers (was 13450):
+    - one thing: 6645 (was 6663; the pit's hole is a door now, so its 18 records are gone);
+    - two things: 6311 (was 6331; the hole's 20 are gone);
+    - by a value kept: 181 (was 145).
+  - Its scenes, characters and panel are byte for byte as before.
+  - Every other game's files (1012) are byte for byte as the 0333 binary's own export, with every game exported by each.
+  - Two exports are identical, on the base tree and on the live tree.
+- **Not played.**
+  - The third capture (the game's end): not filed, so the hole leads onto the piazza with nothing said and 132 stays at 2.
+  - The library's own clues:
+    - the diary opened in a reading room shows its page (room 75, a close-up, bit 1501), which the stained-glass window (250) reads;
+    - the Roman numerals.
+  - The castle guards' talks; the Grail (room 93, no place).
+  - The capture's own walk up and the reading room it passes through are not shown (only the guard's line, said over the piazza).
+  - In the new engine the ledges' windows were already reachable across ledges, so the swing only moves the one played.
+  - Room 13's entry choosing 163 or 165 by the ledge is as exported.
+- **Tests.**
+  - **"verbs" self-test:** "the Last Crusade's things" 8 of 8 (was 4 of 4), 8 kept through saves and loads. The four new cases:
+    - **Water:** 638 into 55, the gap crossed; plug hooked and pulled, 118 at 1; the gap refused with the line; 61 left, 118 at 2, through a save and a load; 61 dry, the gap still refused, 638 into 56.
+    - **Capture:** three times, by slabs 253 to 255. His first and second lines, then nothing; 132 at 1, 2, 2; no arrow; the post back in 182 each time; through a save and a load.
+    - **Bottle and torch:** the bottle's wine not enough; the torch held fast with the line; filled at the fountain, through a save and a load; washed; pulled into 60, through a save and a load.
+    - **Brick:** from 162 below, the whip's line; room 155's stone pushed, 164 at 1; the swing up to (400,51), 165 touchable, the whip kept; through a save and a load.
+    - The 0333 library case now leaves the pit by its hole, and no arrow is shown.
+  - **Other "verbs" numbers:** its records of two 6645 of 6749 (104 not tried, was 97: the fountains' and the brick's records are answered by value now); of one 5849 of 6663. Every other verbs line is as 0333's.
+  - **`tools/test_sandbox_engine.py`:** the gate counts four cases more from indy3-v34 (and room 15 for the library case). It passes on this output and fails each of seven altered outputs.
+  - **The "doors" self-test:** 1876 tried (the pit's hole is new), 1875 through; the torch is held fast at the start (1 short).
+  - **The "all" and "tour" self-tests:** as 0333's.
+  - **`test_panel`:** a new case, three counts updated; ASan/UBSan.
+  - **`test_world`:** the pit's one door out is its hole's own answer; the slabs are no doors.
+  - **`test_stage`:** passes (ASan/UBSan).
+- **Mutations:** 18, all caught.
+  - 6 of the catalog's by `test_panel`: a wrong turned value; the gap's row dropped; the torch's door verb on another door; `drawn` off; a row value dropped; the way into room 55.
+  - 2 by `test_world`: the hole's door on another object; the pit allowed a way back.
+  - 5 through the export:
+    - the walk verb not given to rows: two export warnings, cases fewer, caught by the python gate;
+    - the camera's variable not set: the brick case not counted, gate;
+    - global script 51 wrong: the export's `kWorldLeftValues` warning;
+    - the way's value wrong: the export's `kWorldValueWays` warning, and the verbs case fails;
+    - the ledge row on another thing: the verbs case fails.
+  - 5 of the new engine's, through the "verbs" check: the turn on leaving not made; the refusal going through; the post not put back; the torch walked, not pulled; the capture's values not left.
+- **Stacked in stack4** (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Its two kept classes are kWorldClassValue + 21 and + 22 (written as + 20 and + 21: 0334's Loom egg is + 20); its catalog rows merged after 0334's to 0337's by hand (the version comment and line, kWorldKeptClasses, kWorldKeptValues, kWorldValueArrivals with 0334's egg row given the new `drawn` field, the door map's counts: Loom 93, the Last Crusade 296). Its verbs line 10 of 10 with 0340; its records of two 6645 of 6749 and of one 5849 of 6663, as above. In the doors self-test the torch (room 51, 669) stops 3 short of it (within the check).
+- **Where built and checked:** built and checked on the base copy (0328 with 0333), and on the live tree with 0329 to 0333 applied, which `engine.patch` and `root.patch` are made against: the build, the unit tests, the export, and "verbs", "doors", "all" and "tour" on full worlds.
+- **Not run:** the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

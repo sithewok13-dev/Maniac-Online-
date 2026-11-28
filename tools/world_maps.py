@@ -113,6 +113,12 @@ NOT_DOORS |= {('indy3', room, obj) for room in range(179, 184) for obj in range(
 # guard's capture, global script 53, back into the library and out onto the
 # piazza).
 ANSWER_PLACES = {('indy3', 19)}
+# From 0338 the one door out of such a place, which its own script answers
+# (catalog kWorldValueReaders' rows of Walk on it): the Last Crusade's pit's
+# hole (278), the guard's capture (global script 53) out onto the piazza
+# (15, at the library's door, 178). The analysis has none (its script's
+# rooms are a value's).
+ANSWER_DOORS = {('indy3', 19, 278): (15, 178)}
 # From 0316 doors whose script takes the one played elsewhere by values kept
 # (catalog kWorldValueWays): the analysis's link from them to that place is
 # that way, played by the new engine from the catalog, not a door; their
@@ -358,6 +364,8 @@ def load(game):
     resolved, replaced = template_doors(game, rooms, travel)
     travel = resolved + [l for l in travel if (int(l['room']), int(l['object'])) not in replaced]
     travel = fixed_doors(game, travel)
+    travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
+               for (g, room, obj), (target, arrival) in sorted(ANSWER_DOORS.items()) if g == game]  # (from 0338)
     # Every scene or map joined to another by such travel, whichever
     # island or period it belongs to, plus everything reachable from the start.
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))
