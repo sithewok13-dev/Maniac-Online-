@@ -15259,3 +15259,131 @@ Stacked on 0351 (written on 0349 as first made). The original's scripts were rea
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0353 — Loom's Crystalgard past room 18's talk: a draft on it overheard too, Bishop Mandible and Master Crucible gone after, and room 18's upper hall with its sphere (Terror heard), in the new engine (loom export version 32)
+
+From 0348's "not done" and a survey of Crystalgard (rooms 15 to 23),
+against the original's scripts (read with descumm, nothing copied).
+Stacked on 0352 (written on 0348 as first made).
+- What the original does.
+  - Room 18: any draft spun on 372 plays Bishop Mandible and Master
+    Crucible's talk (local script 205), as its second tap and the ways on
+    do. Their actors (6 and 7, costumes 73 and 79) stand there while 372 is
+    touchable (local script 204) and leave as the talk ends.
+  - Room 18 has an upper hall. Coming up from room 20 by its bells (388 to
+    391, global scripts 60 and 61) sets variable 113 to 369. The entry then
+    shows the bell down (369) and the sphere (370), and not the furnace's
+    door (371) nor the ways on (367, 368). The sphere tapped twice (global
+    script 65) shows its vision in room 19 and is back in the hall; the
+    first time Terror is heard (global script 25). The bell takes Bobbin
+    back down to room 20 (global script 62).
+- What was wrong.
+  - A draft on 372 played the talk, but their going was not kept, so 367
+    and 368 played it once more.
+  - The two stayed drawn: they are in the generated cast (Master Crucible
+    and Bishop Mandible), and nothing took them away. 0348's doc said they
+    weren't drawn; that was wrong.
+  - The upper hall and its sphere were never shown, and Terror never heard.
+- Now, in the catalog and the export:
+  - Loom's class 24 is its untouchable class, so a class 24 kept is its
+    thing's touch (worldKeptTouch). An answer that changes that touch, by
+    any verb, leaves the value so: Opening on 372.
+  - kWorldCastGones' new `room` (0: any): costumes 73 and 79 gone from room
+    18 only, once their going is kept. The other glassmakers in costume 73
+    stay.
+  - kWorldEntriesFrom {2, 18, 113, 369, 0, 20, 369, 371}. `prev` 0 is new:
+    the value itself (variable 113, kept) is what the entry reads. The bell
+    (369) is touchable only while it is so. The furnace's door (371) is
+    untouchable while so, and otherwise as answers left it (the talk's).
+    Only the upper side is checked for it.
+  - A second kWorldValueArrivals row for room 18 (113 at 369), first. A
+    room may now have several; the new engine shows the first whose value
+    is so.
+  - kWorldKeptValues: 113, and Terror heard (kWorldDraftHeard + 8).
+  - The export, for a thing a value's arrival shows:
+    - Its second tap is played on until it is back, with a cut-scene or
+      not (the vision has no override to skip).
+    - The drafts its game teaches as heard start out of the book, as their
+      values do at the game's start, so a draft heard there is filed.
+- In the new engine (engines/scummverse/sandbox.cpp):
+  - The cast a value takes away leaves the stage once that answer's lines
+    are said (Loom; before, at once, so the talk's later lines had no
+    speakers).
+  - The record replays put back, per record, the values kept as touches and
+    the cast they took off the stage.
+  - The upper hall's bell and furnace door follow the value, not an
+    arrival's or an answer's touches (entryFromValueDoor).
+- Results.
+  - Loom's things file has 3535 plain answers as before, 56 answers with a
+    value kept as before, 6 places arrived at with one (was 5), and 89
+    answers of their things (was 33).
+  - Every other game's files are byte for byte 0348's (1132 files in all,
+    Zak's apart as tools/export_worlds.py does); two Loom exports are
+    identical, and the export tells nothing amiss.
+- Tests:
+  - The verbs self-test's new loomCrystalgardPlayed, 2 of 2:
+    1. The two drawn in room 18. Opening spun on 372 plays their talk to
+       its end: their going kept, 372 gone, the furnace's door shown, the
+       two no longer drawn. The shopkeeper (their costume) is still in room
+       17. Kept through a save and a load. Then 367 leads to room 16 at
+       once.
+    2. Their talk overheard, then room 20's bell leads up to the upper
+       hall: the sphere and the bell, not the furnace's door nor the ways
+       on. The sphere tapped twice shows its vision and is back there,
+       Terror heard; kept through a save and a load. The bell leads down to
+       room 20. Room 18 come into from room 16 is the lower hall again: the
+       furnace's door and the ways on, no sphere.
+  - Every other line is as 0348's (Loom's export).
+  - tools/test_sandbox_engine.py requires the two where Loom's export is
+    0353's (loom-v32) with rooms 16, 17, 18 and 20.
+  - test_panel: a new catalog case, with 0300's and 0316's checks of
+    arrivals and of kWorldEntriesFrom widened to a room's later rows and
+    `prev` 0, and 0334's count of heard drafts at six.
+  - test_world, test_stage and test_talks, all under ASan/UBSan.
+  - The whole verbs self-test on every game's export: exit 0, 0 failed,
+    every line as 0348's but the new one and two more:
+    - Doors its game starts shut: 13 (was 14). 371 now goes by the upper
+      hall's value.
+    - Monkey Island's sword fighting: 5 of 5 steps as before, but 63 fights
+      (was 23). Its fights are random, and the new case before it draws
+      from the same seeded generator.
+  - Doors, all and tour on Loom's and the mansion's exports pass: 162 doors
+    tried (was 163). One is "not shown here": room 18's bell, which is no
+    door in the lower hall the check enters. Doors start shut there: 3 (was
+    4).
+- Mutations, each caught:
+  - In the new engine:
+    - the touch-kept rule off (case 1);
+    - the two gone in every room (case 1: room 17's shopkeeper);
+    - the two off the stage before the talk's lines are said (3477 of 3535
+      records);
+    - the cast-gone rows off (case 1);
+    - the records not putting back a value kept as a touch (the speakers
+      check: 24 lines of 584);
+    - one arrival per room (case 2);
+    - the upper hall's doors by touches (case 2);
+    - those doors written by answers (case 2).
+  - In the export:
+    - a second tap not played on (case 2);
+    - the heard drafts left in the book for an arrival's runs (case 2:
+      Terror).
+  - A longer play-on (5400 frames) changed nothing, so it is not in the
+    patch.
+- Not done (surveyed):
+  - The sphere's later visions (its count, variable 198) are not kept: each
+    visit plays the first.
+  - The scythe (room 20's 386 and 387): its second tap is where Sharpening
+    is heard (since 0334), and any draft on it is refused with Bobbin's own
+    line (local script 215). No door or value of the furnace waits on it.
+  - Rooms 16, 17, 22 and 23 (the town, the graves, the chalice, the
+    shepherds' way out): their doors read no value, and their things'
+    answers were not surveyed further.
+  - The two's walk out of room 18 is not played; they leave the stage once
+    the talk's lines are said.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Loom's kept classes as 0348's (+ 23 to + 25). kWorldCastGones' rows of before given `room` 0 (missing initializers: an error in test_world with -Werror). The upper hall's row of kWorldValueArrivals (with 0338's `drawn`) before 0348's row of room 18, as first. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup, export_worlds.py itself. Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

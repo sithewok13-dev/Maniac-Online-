@@ -2406,7 +2406,9 @@ int main() {
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
 			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && worldKeptValue(w.game, w.var) && w.first > 0 && w.first <= w.last);
 			for (int x = w.first; x <= w.last; ++x) assert(holds(w.game, w.var, x));
-			assert(worldValueArrival(w.game, w.room) == &w);
+			// (From 0353 a place's later rows another value's: Loom's room 18.)
+			const WorldValueArrival *firstRow = worldValueArrival(w.game, w.room);
+			assert(firstRow == &w || (firstRow && firstRow < &w && firstRow->var != w.var));
 		}
 		assert(kWorldArrivalAnswer > kWorldPersonThing && kWorldArrivalAnswer < 0xFFFF);
 		assert(worldKeptValue(0, 236) && worldKeptValue(0, 195) && holds(0, 195, 3) && !holds(0, 195, 4) && !worldKeptValue(1, 195));
@@ -3755,7 +3757,7 @@ int main() {
 			const int d = worldDraftHeard(k.var);
 			assert(k.game == loom && d != kWorldDraftOpening && d != 3 && d != 15 && k.values[0] == 1 && !k.values[1]);
 		}
-		assert(sanctuary == 1 && taught == 6 && heard == 5 && worldValueTap(loom, 8, 255) && !worldValueTap(loom, 9, 270) && !worldValueTap(loom, 2, 156));
+		assert(sanctuary == 1 && taught == 6 && heard == 6 && worldValueTap(loom, 8, 255) /* (from 0353 Terror too, heard in the sphere: an arrival's answer, no reader) */ && !worldValueTap(loom, 9, 270) && !worldValueTap(loom, 2, 156));
 		assert(!worldLinkFrom(loom, 8, 255) && worldLinkFrom(loom, 8, 254) && worldLinkFrom(loom, 8, 254)->target == 9);
 		const WorldValueArrival *inside = worldValueArrival(loom, 9);
 		assert(inside && inside->var == egg && inside->first == 1 && inside->last == 1 && !inside->need && !inside->wade);
@@ -3850,10 +3852,51 @@ int main() {
 			if (v.game == loom && v.room == 18) { assert(v.reads == gone && !v.with && !v.need); readers += (v.object == 372 && v.kind == kWorldVerbLook) || ((v.object == 367 || v.object == 368) && v.kind == kWorldVerbWalk); }
 		assert(readers == 3 && worldValueTap(loom, 18, 367) && worldValueTap(loom, 18, 368) && !worldValueTap(loom, 18, 372));
 		assert(!worldLinkFrom(loom, 18, 367) && !worldLinkFrom(loom, 18, 368) && worldLinkFrom(loom, 18, 371) && worldLinkFrom(loom, 18, 371)->target == 20);
-		const WorldValueArrival *hall = worldValueArrival(loom, 18);
+		const WorldValueArrival *hall = nullptr; // (from 0353 its second row: the upper hall's first)
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == loom && w.room == 18 && w.var == gone) hall = &w;
 		assert(hall && hall->var == gone && hall->first == 1 && hall->last == 1 && !hall->need && !hall->wade);
 		assert(worldExportVersion("loom") >= 31);
 	}
+	// (From 0353) Loom's Crystalgard in the catalog: 372's class 24 kept as
+	// its touch (as each class 24 of Loom's); Master Crucible and Bishop
+	// Mandible gone from room 18 only; its upper hall by where the one played
+	// came from (room 20), 113 itself the value its entry reads, the bell its
+	// door, the furnace's door shut there, arrived at so before the two gone;
+	// Terror heard a value kept.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1, mi = -1;
+		for (int g = 0; g < games; ++g) { if (sameId(kWorldGames[g].gameid, "loom")) loom = g; if (sameId(kWorldGames[g].gameid, "monkey")) mi = g; }
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		int gone = 0, touches = 0;
+		for (int k = 0; k < classes; ++k) {
+			const WorldKeptClass &c = kWorldKeptClasses[k];
+			if (c.game == loom && c.object == 372 && c.cls == 24) gone = kWorldClassValue + k;
+			touches += worldKeptTouch(c, c.game == loom);
+			assert(!worldKeptTouch(c, false) && worldKeptTouch(c, true) == (c.cls == 24 || c.cls == -24));
+		}
+		assert(loom >= 0 && mi >= 0 && gone && touches == 4);
+		int castGone = 0;
+		for (const WorldCastGone &c : kWorldCastGones) {
+			assert(c.room >= 0 && (!c.room || c.game == loom));
+			castGone += c.game == loom && (c.costume == 73 || c.costume == 79) && c.var == gone && c.room == 18;
+		}
+		assert(castGone == 2);
+		int upper = 0;
+		for (const WorldEntryFrom &f : kWorldEntriesFrom) {
+			if (f.prev) continue;
+			++upper;
+			assert(f.game == loom && f.room == 18 && f.var == 113 && f.value == 369 && f.from == 20 && f.opens == 369 && f.shuts == 371 && worldKeptValue(loom, 113) && !worldKeptClass(loom, 113));
+			assert(worldLinkFrom(loom, 18, 369) && worldLinkFrom(loom, 18, 369)->target == 20 && worldLinkFrom(loom, 18, 371) && worldEntryFromDoor(loom, 18, 369) && worldEntryFromDoor(loom, 18, 371) && !worldEntryFromDoor(loom, 18, 367));
+		}
+		const WorldValueArrival *hall = worldValueArrival(loom, 18);
+		int halls = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) halls += w.game == loom && w.room == 18;
+		assert(upper == 1 && halls == 2 && hall && hall->var == 113 && hall->first == 369 && hall->last == 369);
+		assert(worldKeptValue(loom, kWorldDraftHeard + 8) && worldExportVersion("loom") >= 32);
+	}
+	std::puts("PASS: Loom's Crystalgard in the catalog (372's class kept as its touch; the two gone from room 18 only; its upper hall by where one came from, its bell and the furnace's door, arrived at first; Terror heard)");
 	std::puts("PASS: Loom's sixth note, its waterspout's walk box and room 18 in the catalog (the straw's three rows; box 2 while it twists; 372's class kept, read by its second tap and both ways on, the arrival)");
 	std::puts("PASS: Loom's waterspout and its notes known in the catalog (the way on and Twisting backwards by its class kept, no door; the beach with its boat, drawn; the waterspout calm; story places; notes by drafts used and by the way on)");
 	// (From 0313) A later game's value reader of one of its cast given to
@@ -3975,6 +4018,7 @@ int main() {
 		assert(!worldValueWayDoor(mi, 33, 435) && !worldValueWayDoor(1, 35, 458));
 		// (Meathook's island's sides.)
 		for (const WorldEntryFrom &f : kWorldEntriesFrom) {
+			if (!f.prev) continue; // (from 0353's: see below)
 			const WorldKeptClass *c = worldKeptClass(f.game, f.var);
 			const WorldValueArrival *w = worldValueArrival(f.game, f.room);
 			assert(c && worldKeptValue(f.game, f.var) && f.value == 1 && w && w->var == f.var && w->first == f.value && w->last == f.value);
