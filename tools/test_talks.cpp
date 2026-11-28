@@ -1052,17 +1052,80 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const WorldTalkChoices *ft = worldTalkChoices(7);
 		assert(ft && ft->choice == 255 && ft->first == 120 && ft->last == 128 && !worldTalkIcons(7) && kWorldGames[7].version == 7 && sameId(kWorldGames[7].gameid, "ft"));
-		int mo = 0, rows = 0;
+		int mo = 0, rows = 0, cab = 0;
 		for (const WorldTalk &w : kWorldTalks) {
 			if (w.game != 7) continue;
 			++rows;
 			mo += w.room == 17 && w.object == 106 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0];
+			cab += w.room == 28 && w.object == kWorldArrivalAnswer && w.kind == kWorldVerbWalk && w.reads == 392 && !w.gives; // (from 0355)
 			assert(w.room != 23);
 		}
-		assert(rows == 1 && mo == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
+		assert(rows == 2 && mo == 1 && cab == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
 		assert(worldExportVersion("ft") >= 36 && !worldTalks(8) && !worldTalks(9));
 	}
 	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");
+	// ---- From 0355 a talk of a place's buttons (Full Throttle's crane cab,
+	// kWorldTalkBoxesTable): begun by arriving, by the dog's car (two ways
+	// of beginning, one graph: as its export files it, each way its own
+	// opening onto the same menus), a choice of its buttons each a move,
+	// some back to the menu they leave (a button that does nothing there),
+	// one the way out (its step's place, the talk over there), a menu with
+	// one of its buttons set aside (fewer choices than buttons, as the export
+	// leaves one a car moved about would take). Read as written, played. ----
+	{
+		using namespace Scummverse::WorldCatalog;
+		Data dm;
+		Talk crane;
+		crane.room = 28; crane.object = kWorldArrivalAnswer; crane.kind = kWorldVerbWalk; crane.reads = 392;
+		for (int car : {11, 13}) {
+			Opening o;
+			o.value = car; o.step.next = car == 11 ? 0 : 2;
+			crane.openings.push_back(o);
+		}
+		const char *labels[] = {"Up", "Down", "Lift"};
+		for (int m = 0; m < 4; ++m) {
+			Menu menu;
+			for (int b = 1; b <= 3; ++b) {
+				if (m == 1 && b == 3) continue; // (set aside there)
+				Choice c;
+				c.id = b; c.text = labels[b - 1];
+				c.step.next = b == 1 ? (m % 2 ? m : m + 1) : b == 2 ? m - m % 2 : m; // (up a menu, back down one, or nothing)
+				if (b == 3 && m == 2) c.step.leaves.push_back(std::make_pair(0x8000 + 101, 1));
+				menu.choices.push_back(c);
+			}
+			Choice out;
+			out.id = 192; out.text = "Out"; out.step.goesRoom = 91; out.step.goesX = 470; out.step.goesY = 71;
+			menu.choices.push_back(out);
+			crane.menus.push_back(menu);
+		}
+		dm.talks.push_back(crane);
+		const std::vector<uint8_t> craneBytes = write(dm);
+		Data craneBack;
+		assert(parse(craneBytes.data(), craneBytes.size(), craneBack, error) && same(dm, craneBack));
+		const Talk &t = craneBack.talks[0];
+		Play p;
+		assert(!p.begin(t, 0, 0) && !p.begin(t, 12, 0)); // (no dog in a car, or one the meat is not taken to: no way of beginning)
+		assert(p.begin(t, 11, 0) && p.menuIndex() == 0 && p.menu()->choices.size() == 4);
+		assert(p.choose(0) && p.menuIndex() == 1 && p.menu()->choices.size() == 3 && p.choose(0) && p.menuIndex() == 1); // (up, then nothing there)
+		assert(p.choose(1) && p.menuIndex() == 0 && p.choose(2) && p.menuIndex() == 0 && p.step()->leaves.empty());
+		assert(p.begin(t, 13, 0) && p.menuIndex() == 2 && p.choose(2) && p.step()->leaves.size() == 1 && p.step()->leaves[0].first == 0x8000 + 101);
+		assert(p.choose(3) && p.step()->goesRoom == 91 && !p.menu());
+		// (The catalog's: Full Throttle's cab, its seven buttons, its way out,
+		// the dog's car a value kept at 11 and 13 (the cars the meat is taken
+		// to on foot), its talk begun only with one, each label its own.)
+		const WorldTalkBoxes *b = worldTalkBoxes(7, 28);
+		assert(b && !worldTalkBoxes(7, 91) && !worldTalkBoxes(5, 28) && b->verbScript == 2009 && b->leave == 192 && b->leaveLabel && b->held == 409 && b->dogVar == 392);
+		int buttons = 0;
+		for (int k = 0; k < kWorldTalkBoxesMost && b->boxes[k]; ++k) {
+			++buttons;
+			assert(b->labels[k] && *b->labels[k] && b->boxes[k] != b->leave);
+			for (int j = 0; j < k; ++j) assert(b->boxes[j] != b->boxes[k] && std::strcmp(b->labels[j], b->labels[k]));
+		}
+		assert(buttons == 7 && b->busyFirst <= b->busyLast && worldKeptValue(7, 392) && worldKeptValue(7, 0x8000 + 101) && worldKeptValue(7, 0x8000 + 277));
+		const WorldTalkElsewhere *least = worldTalkElsewhere(7, 28, kWorldArrivalAnswer, kWorldVerbWalk);
+		assert(least && least->least == 11 && worldArrivalTalk(7, 28) && worldArrivalTalkRow(7, 28)->reads == b->dogVar && worldExportVersion("ft") >= 37);
+	}
+	std::puts("PASS: from 0355 a talk of a place's buttons read as written and played (two ways of beginning, a button set aside, the way out), and Full Throttle's crane cab in the catalog");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
 }

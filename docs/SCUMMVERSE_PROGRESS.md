@@ -15532,3 +15532,238 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0355 — Full Throttle's crane cab played as a small state machine by its own scripts: the dog's car held up by the magnet, the forks and the torch brought to Mo (ft export version 37)
+
+Stacked on 0354; written on the live tree committed through 0333, with 0343 and 0350 applied.
+Every number was read with descumm from the user's copy. Nothing was copied.
+
+### What the original does
+**The junkyard's yard** (room 28) is both the place on foot (bit 95 set:
+room 91's door 462, the cab's 195) and the crane's cab (bit 95 clear: room
+91's crane climbed, the cab's 192 back). Its entry is local script 2031.
+
+**On foot:**
+- The cars are actors, 10 to 13 (costumes 116 to 119, local 2014).
+- The dog roams the yard (2020, 2021). After 15 seconds (local 2024) global
+  109 chases the one played out to room 91.
+- **The meat** (155, from room 23) used on a car runs the car's script 2023
+  with verb 47 (through global 103, 28 and the meat's own verb 7). It works
+  only on a car in walk box 21, which is cars 11 and 13. The others start
+  the chase.
+- **Its result:** the dog jumps in the car, the meat is used up, the car's
+  costume becomes 120 to 123, bit 99 is set and 392 holds the car.
+
+**In the cab** (verb script 2009) the buttons are walk boxes under the
+pointer (getWalkBoxAt):
+- **1 to 4** move the magnet one cell over a grid of 4 by 4 (404, 405;
+  locals 2000 to 2003; arrays 415 and 416 hold each cell's point).
+- **5 and 6** raise and lower it by ten (408, from 0 to 30; 2004, 2005).
+- **7** switches it on and off (bit 103; 2008).
+- **The magnet's loop** (2028) takes up what lies under it at its height
+  (2018: 409 the car held, bit 277 with the dog's car). Switched off, it
+  lets the car go where it is (2019). Arrays 417 to 420 hold what lies where
+  at each level.
+- **Bit 101:** held with the dog in it and raised to 20 or more (2011).
+
+**The parts pile** (room 91, 456) by the hand (its verb 9):
+- **With 100, 101, 99 and 96 all clear:** the dog's cut-scene (global 267:
+  three films, bit 100, back in room 91).
+- **101 clear otherwise:** global 268.
+- **101 set:** the forks found and brought to Mo. That is global 86 with
+  189: bits 280 and 72, a cut-scene in room 19, and the one played left at
+  her garage's door (room 18's 115).
+- **280 set:** his line.
+
+**The torch** (room 25, 167) by the hand is brought to Mo the same way
+(global 86 with 167: bit 73).
+
+**The bike fixed** takes all three parts (global 86's count: global 87). The
+gas comes only from room 76 (global 257, then 93 with 108), which no place
+exports.
+
+### Before
+- The cab was never played: its controls are walk boxes, which no export
+  knew.
+- The parts pile and the torch were doors of the map into room 18: the
+  analysis had followed global 86 to its end. Neither had a hand's answer.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldTalkBoxesTable (new):** a place whose controls are walk boxes,
+  played as a talk begun by arriving there. Its menus are its states, and
+  its choices are its buttons. Full Throttle's cab row:
+  - its verb script 2009;
+  - buttons 1 to 7, each labelled in our own words, and the way out, 192;
+  - its moves' scripts 2000 to 2008, 2018 and 2019;
+  - its states: 404, 405, 408, 409, bits 103 and 101, the one played's
+    room, and what arrays 417 to 420 hold;
+  - the dog's car 392, the meat 155 (room 23) with verb 7, bit 95 for on
+    foot, and the dog's timer 2024.
+- **kWorldTalks:** the cab's arrival row, read by 392.
+- **kWorldTalksElsewhere:** the cab begun only with 392 at 11 or more.
+- **kWorldKeptValues:**
+  - 392 at 11 and 13 (the cars the meat is taken to);
+  - bits 96, 101, 277, 280, 72, 73 and 100.
+- **kWorldValueReaders:**
+  - the parts pile by the hand reading 101, also 280 (kWorldValueAlsos);
+  - the torch by the hand reading 73.
+- **worldExportVersion:** Full Throttle 36 to 37.
+
+**engines/scumm/scummverse_world_export.inc** (`scummverseExportTalks`):
+- **A cab menu is up** while the verb script is 2009 (its own instance not
+  running) and there is no cut-scene, nothing waiting and no move script
+  running.
+- **A tap** puts the pointer on a point that the game's own box lookup gives
+  that walk box at. The lookup runs from the last box down, stopping at a
+  box for the one played alone. The button is let go, so one move is made.
+- **Its menus are told apart** by its states alone. The dog's random walk
+  and the loops' counters do not make new menus.
+- **Each way of beginning** puts the dog in that car as a player does:
+  1. the yard arrived at on foot, its timer stopped (the export's frames
+     take no time);
+  2. the meat put in the inventory and used on the car, its cut-scene played
+     on;
+  3. the yard left by its exit script, which saves the car's state;
+  4. the cab arrived at.
+- **Steps not modelled are set aside.** A step that leaves another car held,
+  or what lies where changed other than the dog's car lifted off its place,
+  is not filed: a car moved about is not modelled.
+
+**Door map** (tools/world_maps.py's NOT_DOORS, and
+engine/common/scummverse_world_maps.inc edited by hand to match, since
+build/foreign is gone):
+- the parts pile's and the torch's links into room 18 are removed;
+- Full Throttle's link count goes from 96 to 94.
+
+**engines/scummverse/sandbox.cpp:** a fourth case in ftThingsPlayed (below).
+
+### Results
+**The cab in Full Throttle's talks file:** 370 menus (185 for each of cars
+11 and 13) and 2413 choices.
+- 547 button presses are set aside, each one that would move a car about.
+- 26 of the steps leave bit 101 set.
+- The way out goes to room 91 at 470, 71, up at the crane.
+- **The whole file:** 2 talks, 1158 menus, 4765 choices.
+
+**Full Throttle's things file:**
+- **The parts pile by the hand:**
+  - with no value set: the dog (bit 100);
+  - with 101: the forks brought to Mo (280 and 72, to room 18 at 203, 163);
+  - with 280 too: his line.
+- **The torch by the hand:** brought to Mo (73, room 18).
+- **Records:** 1190 (was 1176), 153 things (was 151).
+
+**Exports:**
+- **Two exports of every game** with this patch's binary are byte for byte
+  the same (1144 files each).
+- **Every other game** is byte for byte as 0343's export (ft/exp/allnew).
+- **Full Throttle's own files:** its scenes, characters and verb panel are
+  unchanged. Its things file and talks file changed, and the marker is now
+  v37.
+
+### Tests
+**The verbs self-test, "Full Throttle's opening": 4 of 4** (was 3), 0
+failed. The new case, through the game's own controls:
+1. **The cab not begun with the dog in no car.**
+2. **With the dog in car 11:** 392 is set as the meat leaves it, since the
+   new engine has no answer for using a thing on an actor yet.
+   - The buttons are tapped where the talk's list shows them: 1, 4, 6, 6,
+     the shortest way its talks file has.
+   - Then 7 and 6: the car held (277).
+   - Then 5 and 5: held up (101).
+   - The cab left for room 91.
+3. **Through a save and a load:** 101 kept.
+4. **The parts pile by the hand:** the forks brought to Mo (280, 72, at her
+   garage's door). Again: his line, still in room 91.
+5. **The torch by the hand:** brought to Mo (73).
+6. **From a fresh start, the pile before the crane:** the dog (100), no
+   forks.
+
+**The other self-test lines** (PASS, exit 0; 29 lines said, 4 kept, 0
+failed) are as 0350's run, but three:
+- that line;
+- "Full Throttle: 1169 of 1190 records of 153 things" (was 1155 of 1176 of
+  151): the pile's and the torch's answers;
+- the unanswered line's count of records of a verb of a pair, 152 (was 150).
+
+**tools/test_talks.cpp** (ASan/UBSan, TSan):
+- **A talk of buttons:**
+  - two ways of beginning by the dog's car onto one graph;
+  - no way of beginning with no car, or with a car the meat is not taken
+    to;
+  - a button set aside in one menu;
+  - a button that does nothing there;
+  - bit 101 left;
+  - the way out going to room 91.
+- **The cab's row in the catalog:** seven buttons, each labelled, and the
+  way out; its arrival row read by 392, begun at 11; its bits kept; version
+  37.
+- **0350's block:** Full Throttle has two talks now.
+
+**tools/test_panel.cpp** (ASan/UBSan):
+- the dog's car kept at 11 and 13 only, and the cab's and the parts' bits;
+- the pile's row (101, also 280) and the torch's (73);
+- neither a door now; 462 and 192 still doors; room 18 a place of the map;
+  94 links.
+
+Two earlier checks were loosened to let these rows in:
+- 0343's "no other Full Throttle reader" now allows the pile and the torch.
+- 0322's count of value-also rows now counts Day of the Tentacle's only.
+
+**tools/test_sandbox_engine.py:** gated on ft-v37 with rooms 28, 91 and 18
+exported, it wants 4 cases.
+
+test_world and test_stage pass (ASan/UBSan).
+
+### Mutations
+Each was caught.
+
+| Mutation | Caught by |
+|---|---|
+| The version back at 36 | test_panel; test_talks |
+| The parts pile's row removed | test_panel; the verbs case not run, so the python check (3 of 3) |
+| The pile a door again | test_panel |
+| The dog's car kept at 10 to 13 | test_panel; the export ("the dog not put in a car": tools/export_worlds.py) |
+| The maps' link count left at 96 | test_panel (ASan: past the links) |
+| The cab's own verb script not counted busy (a tap's wait) | the verbs case (3 of 4: raise and lower did nothing); the python check |
+| The meat not put in the inventory | the export (the dog in no car, talks skipped); the python check (2 of 2) |
+| The dog's timer not stopped (its chase) | the same two |
+| No step set aside | the export (more menus than a file holds); the python check |
+| The pile's row removed, exported | the python check (3 of 3) |
+
+### Not done
+- **The meat is not used on a car in the new engine.** The cars are actors
+  with no thing of their own, and the new engine has no answer for using a
+  thing on an actor. The verbs case sets 392 as the meat leaves it.
+- **The cab's way in.** The new engine reaches the yard by room 91's door
+  462, which in the original is on foot. So the cab begins on arriving by
+  that door once the dog is in a car. The original begins it from room 91's
+  crane, climbed (its sentence script 2004), and no door of the map leads
+  so.
+- **Without the dog in a car,** the cab is not played: its dog runs about at
+  random.
+- **Cars moved about** (picked up elsewhere, or let go off their own place)
+  are set aside.
+- **Bit 96** (the cab used once) is set on the export's arrival on foot, so
+  no step leaves it.
+- **The bike fixed is not reached.** The gas comes only from room 76, which
+  no place exports. The forks and the torch fall out (bits 72 and 73); the
+  gas does not.
+- **Mo's visit counter** (variable 234) is still not read. By it her talk is
+  a second graph of about her first's size (788 menus), more than a file
+  holds together (1024). It is not cheap.
+
+### What was run, and what was not
+- **Run** with a scratch null build of the tree through 0333 with 0343, 0350
+  and this patch.
+- **Not run:** tools/test_sandbox_engine.py as a whole, test_startup and the
+  data suite.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Renumbered 0356 to 0355. The door map's Full Throttle count 94 merged with The Dig's of 0335 to 0337 (66 rooms, 155 doors). test_panel's count of kWorldValueAlsos' rows Day of the Tentacle's and the Last Crusade's (0338's torch) both; test_talks' crane block's own Data renamed `dm`, as 0350's. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

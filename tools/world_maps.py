@@ -122,6 +122,17 @@ NOT_DOORS |= {('loom', 18, 367), ('loom', 18, 368)}
 # each was a door into the pit, which no door leaves, and none into the
 # catacombs.
 NOT_DOORS |= {('indy3', room, obj) for room in range(179, 184) for obj in range(253, 262)}
+# From 0355 Full Throttle's parts pile (room 91, 456; read with descumm,
+# nothing copied): its hand plays the dog (global script 267, back in room
+# 91), then once the crane holds the dog's car up (bit 101) the forks found
+# and brought to Mo (global script 86, which ends at her garage's door,
+# room 18's 115): answers of a value kept (the catalog's kWorldValueReaders),
+# not a door. engine/common/scummverse_world_maps.inc was edited by hand to
+# match (build/foreign is gone).
+# So too its torch in Todd's basement (room 25, 167): taken by the hand,
+# brought to Mo the same way (global script 86 with 167: bit 73), a plain
+# answer that goes there, not a door.
+NOT_DOORS |= {('ft', 91, 456), ('ft', 25, 167)}
 # From 0333 places only an answer takes the one played to, kept with no door
 # of their own (the new engine offers the way back it came by): the Last
 # Crusade's pit under the library's slabs (19; its hole overhead plays the

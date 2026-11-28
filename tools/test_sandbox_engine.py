@@ -1565,13 +1565,25 @@ if __name__ == '__main__':
         ftCases = 2 if exported_since(worlds, 'ft', 35) and all((worlds/f'ft-{room}.svw').exists() for room in (6, 7, 17)) else 0
         if ftCases and exported_since(worlds, 'ft', 36):
             ftCases = 3
+        # (From 0355, where its export is 0355's (ft-v37) and the cab's yard,
+        # the parts pile's and Mo's garage's door are exported (rooms 28, 91
+        # and 18), a fourth: the cab not played with the dog in no car; with
+        # it in car 11 (as the meat leaves it), the magnet moved over it,
+        # lowered, switched on, lowered onto it (bit 277), raised (bit 101),
+        # the cab left for the yard, kept through a save and a load; the
+        # parts pile by the hand: the forks brought to Mo (bits 280 and 72, at
+        # her garage's door), again: his line; the torch likewise (bit 73);
+        # the pile before the crane: the dog (bit 100). Before, the cab was
+        # never played, and the pile and the torch were doors.)
+        if ftCases and exported_since(worlds, 'ft', 37) and all((worlds/f'ft-{room}.svw').exists() for room in (28, 91, 18)):
+            ftCases = 4
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
         fp = re.search(r"selftest Full Throttle two things: (\d+) of (\d+) records of two things through its own controls", output)
         if ftCases and (not fp or fp.group(1) != fp.group(2) or int(fp.group(2)) < 27):
             raise SystemExit('FAIL: Full Throttle\'s records of two things with its keys held not all played through its own controls\n' + output[-2000:])
-        print(f'PASS: {fo.group(1)} of Full Throttle\'s opening played as a player plays it (the bartender\'s keys, the bike ridden to Mo\'s garage' + (', Mo\'s talk' if ftCases > 2 else '') + f'), {fo.group(3)} lines said in turn, {fo.group(4)} kept' +
+        print(f'PASS: {fo.group(1)} of Full Throttle\'s opening played as a player plays it (the bartender\'s keys, the bike ridden to Mo\'s garage' + (', Mo\'s talk' if ftCases > 2 else '') + (', the crane cab, the forks and the torch brought to Mo' if ftCases > 3 else '') + f'), {fo.group(3)} lines said in turn, {fo.group(4)} kept' +
               (f'; {fp.group(1)} of {fp.group(2)} records of two things through its own controls' if ftCases else ''))
         # (From 0344) The Curse of Monkey Island's things as a player plays
         # them, where its export is 0344's (comi-v33): the Voodoo Lady's pin

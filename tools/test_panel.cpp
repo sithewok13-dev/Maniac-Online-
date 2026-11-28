@@ -3444,7 +3444,7 @@ int main() {
 			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
 			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
 			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
-			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60);
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167); // (from 0355 the parts pile and the torch: below)
 			assert(!worldLinkFrom(ft, v.room, v.object));
 		}
 		assert(hand == 1 && used == 1 && ridden == 1 && !others);
@@ -3500,7 +3500,7 @@ int main() {
 		int mo = 0, teeth = 0, kept = 0;
 		for (const WorldTalk &t : kWorldTalks) if (t.game == ft) { mo += t.room == 17 && t.object == 106 && t.kind == kWorldVerbTalk && !t.costume; assert(!worldLinkFrom(ft, t.room, t.object)); }
 		for (const WorldVerb &v : kWorldVerbs) teeth += v.game == ft && v.kind == kWorldVerbTalk && v.verb == 10;
-		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == ft) { ++kept; assert(k.var == 0x8000 + 44 && k.values[0] == 1 && !k.values[1]); }
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == ft && k.var == 0x8000 + 44) { ++kept; assert(k.values[0] == 1 && !k.values[1]); }
 		assert(mo == 1 && teeth == 1 && kept == 1 && worldKeptValueAs(ft, 0x8000 + 44, 1) == 1);
 		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != ft || v.reads != 0x8000 + 44);
 	}
@@ -3581,6 +3581,40 @@ int main() {
 		assert(!worldKeptValue(indy3, 0x8000 + 1456) && !worldKeptValue(indy3, 115));
 	}
 	std::puts("PASS: a talk begun by a script with an argument, its show menu and a guard's catch in the catalog: the Last Crusade's castle guards, the outfit and the passes they read");
+	// (From 0355) Full Throttle's crane cab and what it leads to: the dog's
+	// car (392) kept at 11 and 13 only, bits 101 and 277 (held up, held), 280,
+	// 72 and 73 (the forks had and brought to Mo, the torch brought), 100 (the
+	// dog seen) kept, each at 1; the parts pile (room 91, 456) by the hand
+	// reading 101 and also 280 (kWorldValueAlsos), the torch (room 25, 167)
+	// reading 73, neither a door now (the door map edited by hand: they were
+	// doors into room 18), the pile's yard's door into the cab's place (462)
+	// still one, and room 18 a place of the map; the cab no door's.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 37);
+		int car = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == ft && k.var == 392) { ++car; assert(k.values[0] == 11 && k.values[1] == 13 && !k.values[2]); }
+		assert(car == 1);
+		for (int bit : {101, 277, 280, 72, 73, 100}) assert(worldKeptValue(ft, 0x8000 + bit) && worldKeptValueAs(ft, 0x8000 + bit, 1) == 1);
+		int pile = 0, torch = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft) continue;
+			pile += v.room == 91 && v.object == 456 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 101 && worldValueAlso(v) == 0x8000 + 280;
+			torch += v.room == 25 && v.object == 167 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 73 && !worldValueAlso(v);
+		}
+		assert(pile == 1 && torch == 1);
+		assert(!worldLinkFrom(ft, 91, 456) && !worldLinkFrom(ft, 25, 167) && worldLinkFrom(ft, 91, 462) && worldLinkFrom(ft, 28, 192));
+		const WorldMap *map = worldMap(ft);
+		bool shop = false;
+		for (int i = 0; map && i < map->roomCount; ++i) shop = shop || map->rooms[i].room == 18;
+		int links = 0;
+		for (int i = 0; map && i < map->linkCount; ++i) { ++links; assert(map->links[i].room > 0 && map->links[i].object > 0); }
+		assert(shop && links == 94);
+	}
+	std::puts("PASS: from 0355 Full Throttle's crane cab and what it leads to in the catalog: the dog's car and the cab's bits kept, the parts pile's forks and the torch by the hand, neither a door");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -4205,7 +4239,7 @@ int main() {
 			int rows = 0;
 			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == a.game && v.room == a.room && v.object == a.object && v.kind == a.kind && v.with == a.with && v.reads == a.reads;
 			assert(rows == 1);
-			++alsoTable;
+			alsoTable += a.game == dott || a.game == 3; // (from 0355 Day of the Tentacle's and the Last Crusade's: Full Throttle's parts pile's row is another game's)
 		}
 		assert(alsoRows == alsoTable && alsoTable >= 3); // (from 0328 the soap's row too)
 		const int edison = kWorldPersonThing + 83, paper = 0x8000 + 7;
