@@ -2970,10 +2970,11 @@ int main() {
 			if (v.game != dig) continue;
 			++rows;
 			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
+			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5);
+		assert(rows == 5 + 1); // (from 0354 the hanging wire's)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3105,6 +3106,35 @@ int main() {
 		assert(between == 1 && worldAskedBetween(dig) && worldExportVersion("dig") >= 42);
 	}
 	std::puts("PASS: The Dig's device's own tap at the ramp's clearing and its pictures asked for between in the catalog");
+	// (From 0354) The Dig's way out of the first chamber's group: the wreck's
+	// hanging wire keeping bit 45 (kWorldValueReaders, kWorldKeptValues), the
+	// canyon arrived at with it (kWorldValueArrivals, with bit 37 `also`) and
+	// as a player (kWorldPlayerArrivals), its small hole played from picture 0
+	// with things held (kWorldPairPictures) and going on into the nexus (room
+	// 23, kWorldGoesOn: the shovel's, and its tap once dug), no door of the
+	// map there. Version 43 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldValueArrival *canyon = worldValueArrival(dig, 15);
+		assert(canyon && canyon->var == 0x8000 + 45 && canyon->first == 1 && canyon->also == 0x8000 + 37 && canyon->alsoValue == 1);
+		bool kept = false, read = false, hole = false;
+		for (const WorldKeptValue &k : kWorldKeptValues) kept = kept || (k.game == dig && k.var == 0x8000 + 45 && k.values[0] == 1);
+		for (const WorldValueReader &v : kWorldValueReaders) read = read || (v.game == dig && v.room == 19 && v.object == 152 && v.kind == kWorldVerbAct && v.reads == 0x8000 + 45);
+		for (const WorldPairPicture &w : kWorldPairPictures) hole = hole || (w.game == dig && w.room == 15 && w.object == 121 && w.picture == 0);
+		assert(kept && read && hole && worldPlayerArrival(dig, 15) && !worldPlayerArrival(dig, 16));
+		assert(worldGoesOn(dig, 15, 121, 137) && worldGoesOn(dig, 15, 121, 0) && worldGoesOnAny(dig, 15, 121) && !worldGoesOn(dig, 15, 121, 139));
+		for (const WorldGoesOn &w : kWorldGoesOn) assert(!worldLinkFrom(w.game, w.room, w.object));
+		const WorldMap *map = worldMap(dig);
+		bool nexus = false;
+		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
+		int also = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0;
+		assert(nexus && also == 1 && worldExportVersion("dig") >= 43);
+	}
+	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

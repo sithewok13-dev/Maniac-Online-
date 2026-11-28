@@ -15387,3 +15387,148 @@ Stacked on 0352 (written on 0348 as first made).
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0354 — The Dig: the way out of the first chamber's group, down the canyon's small hole into the nexus (dig export version 43)
+
+Stacked on 0353 (written on 0345 as first made). Every number was read with descumm from the user's
+copy; nothing was copied.
+
+### What was wrong
+In the door map, Cocytus's first chamber's group (rooms 15, 16 and 18 to
+21) had no way out. The original's way out is the canyon's small hole
+(room 15, 121). It works like this:
+1. The hole starts untouchable.
+2. Tapping the wreck's hanging wire (room 19, 152) plays local script 2001,
+   which sets bit 45.
+3. Back at the canyon, the entry's local script 2009 then plays 2002
+   (Low's crew back at the canyon). That needs bit 37: any arrival after
+   the first.
+4. 2002 clears the hole's untouchable class.
+5. The shovel used on the hole (global script 174) digs it, a long
+   cut-scene that carries on in the nexus (room 23) and leaves the one
+   played there.
+6. Once it is dug, its tap goes down again (local script 2012; the nexus's
+   entry plays 2018 as they arrive).
+
+None of that was exported:
+- The Dig holds things in its grid, and the export skipped value arrivals
+  for such games.
+- The canyon's scripts follow the one played with the camera. Arrived at
+  with the one played still in the cockpit, the camera went back to room 2.
+- An answer of two that leaves the place was never recorded, except a give.
+- An answer that leaves in a cut-scene was never recorded.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldKeptValues** and **kWorldValueReaders:** the hanging wire's tap
+  keeps bit 45.
+- **kWorldValueArrivals:** gains `also` and `alsoValue`, a second value set
+  as the export arrives. The other rows get explicit zeros. The canyon's row
+  is `{8, 15, 0x8000 + 45, 1, 1, 0, 0, 0x8000 + 37, 1}`.
+- **kWorldPlayerArrivals** `{8, 15}`: the export arrives at the canyon as a
+  player first.
+- **kWorldPairPictures** gains `{8, 15, 121, 0}`.
+- **kWorldGoesOn** `{8, 15, 121, 137}, {8, 15, 121, 0}`: an answer that goes
+  on to another place through a cut-scene: the shovel's, and the hole's own
+  tap once dug.
+- **worldExportVersion:** The Dig 42 to 43.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Value arrivals** are no longer skipped for games whose grid holds
+  things. No other such game has rows.
+- **arrive** goes as a player first for a kWorldPlayerArrivals place.
+- **An answer of two on a kWorldGoesOn thing** is recorded going, as a give
+  to a thing is, also when it leaves in a cut-scene.
+- **A one-thing answer of a kWorldGoesOn row** is recorded going through a
+  cut-scene too.
+- **While a kWorldGoesOn answer settles,** cut-scenes are skipped as a
+  player skips them, with eight times the steps and up to 4800 frames.
+  Script 174 otherwise never ends in the export.
+
+**engines/scummverse/sandbox.cpp:**
+- **An answer of two of kWorldGoesOn** goes on by its plain record, as a
+  valued one does.
+
+### Results
+- **Every other game's files:** byte for byte the same as with the 0337
+  binary (all exported with both).
+- **The Dig:** only `dig-things.svo` and the version marker change. The
+  things file gains:
+  - the hanging wire's valued answers, which leave bit 45;
+  - the canyon's arrival with bit 45 (121 made touchable);
+  - the shovel on the hole: 16 lines, going to the nexus at 1273, 107;
+  - the hole's tap from picture 1, going to the nexus.
+
+  The canyon's other records are now played with the one played there.
+- **Two exports of The Dig** are identical.
+
+### The 0345 tusk fix, ungated (kWorldAskedBetween)
+Exported with the fix made generic, every game was compared with the 0337
+binary's export. Only Day of the Tentacle's things file changes: room 26,
+thing 191, from picture 0, gains eight one-thing records, one each for
+kinds 2 to 8 and 10, each one line. No other game gains a record.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5**, 32 lines, 5 kept. After
+the ramp's clearing, its last case:
+1. Bit 45 is kept from the hanging wire's tap.
+2. Through the dais to the canyon, the small hole is touchable.
+3. The shovel's record goes to the nexus.
+4. The shovel used on the hole takes the one played to room 23, where the
+   record has them.
+5. They are kept there through a save and a load, with the hole kept dug.
+
+It passes with the new binary on 0345's export too: those steps are then
+skipped.
+
+**Other checks:**
+- tools/test_sandbox_engine.py: at dig-v43 it wants rooms 15 and 23
+  exported, and its PASS line names the new steps. Its Dig blocks pass.
+- test_panel (ASan/UBSan) gains "The Dig's way from the first chamber's
+  group into the nexus in the catalog", which checks:
+  - each row;
+  - the hole no door;
+  - the nexus a place;
+  - one row with `also`;
+  - version 43.
+
+  0327's reader count there now allows the wire's row.
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The sandbox not going on | the verbs case |
+| No player arrival (re-exported) | the verbs case |
+| The answer of two not going through a cut-scene (re-exported) | the verbs case |
+| No cut-scene skipping (re-exported) | the verbs case |
+| `also` dropped | test_panel |
+| The hole's own-tap row dropped | test_panel |
+| The player arrival moved | test_panel |
+| The version not bumped | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **The lens and the light bridges (room 31).** The lens (253) cycles
+  through three pictures, and each answer makes the bright light (252)
+  untouchable. 252 leads to the map (room 77). Not modelled.
+- **The pool creature (room 32).** It and the other creatures start
+  untouchable, and what shows them was not traced.
+- **The map (room 77).** It is in the door map from the spires and 31's
+  light; no way back out of it is mapped. Not walked.
+- **Coming back to the canyon** re-applies its arrival record (the hole in
+  its picture 0) each time, so the hole would show undug again. Not tried:
+  only the arrow leads back from the nexus.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Renumbered The Dig's own 0340 and 0342 to 0336 and 0337. kWorldValueArrivals' `also` and `alsoValue` after 0338's `drawn`, every row given them; the export's `going` merged with 0339's. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

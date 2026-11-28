@@ -1510,6 +1510,10 @@ if __name__ == '__main__':
         # wreck (rooms 18 and 19), the grave's and the ramp's clearings (20
         # and 21) exported, that case taking the wreck's things and the jaw
         # bone there.)
+        # (From 0354, dig-v43: the canyon (room 15) and the nexus (room 23)
+        # exported, that case going down the canyon's small hole into it.)
+        if armCase and exported_since(worlds, 'dig', 43) and not all((worlds/f'dig-{room}.svw').exists() for room in (15, 23)):
+            raise SystemExit('FAIL: The Dig\'s canyon or nexus not exported (export The Dig again: tools/export_worlds.py)')
         # (From 0345, dig-v42: the device's own tap at the ramp's clearing,
         # the mound dug up and the bracelet taken, the grave's tusk taken, and
         # the first engraved rods (rooms 24 and 34) exported and taken.)
@@ -1540,6 +1544,7 @@ if __name__ == '__main__':
               (', the charges armed, Borden\'s go-ahead given' if armCase else '') +
               (', the digger taken on to Cocytus, the wreck\'s and the grave\'s things taken' if armCase and exported_since(worlds, 'dig', 41) else '') +
               (', the device pointing at the mound, the bracelet, the tusk and the first engraved rods taken' if armCase and exported_since(worlds, 'dig', 42) else '') +
+              (', the canyon\'s small hole dug, down into the nexus' if armCase and exported_since(worlds, 'dig', 43) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
