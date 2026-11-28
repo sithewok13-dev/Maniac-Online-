@@ -11168,3 +11168,105 @@ again; all held.
   tests, test_startup, two full exports byte for byte the same (only
   Monkey Island's things and new talks files changed),
   tools/test_sandbox_engine.py and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0317 — The Dig's Pen Ultimate in the new engine: its own tap shows its screen, Miles called releases the Flying Pig (dig export version 35)
+
+Every number read with descumm from the user's copy (nothing copied).
+- What was wrong. The Dig's grid script (global script 65) answers a tap on
+  the Pen Ultimate (40) on its own: nothing is held, its screen (room 79) is
+  shown (its verb 3 alone does the same, as a double click plays it). The
+  new engine held the Pen as the pointer like any thing carried (0310), so
+  its screen was never shown and none of its calls could be made; its
+  export also played 15 answers of two with the Pen held, which no player
+  can hold. On the screen, Miles's button (543) puts 13 in variable 263 and
+  starts the talk (global script 124); her topic of the Flying Pig (global
+  script 91, for her 92), asked with Boston in the shuttle's cockpit (room
+  2) and its tool chest (42) shut, says her lines and starts global script
+  151, which opens the chest and releases the pig (44 at its picture 1, made
+  touchable): the pig is the cockpit's door to room 4 (its own script, 152,
+  flies Boston there), kept untouchable until then. It was never released:
+  room 4 was reached only through the quadrants.
+- Note on the brief: in the scripts it is Miles (13) whose call releases the
+  pig, and Borden (12, room 79's 544) who gives the go-ahead on the
+  explosives (his topic, global scripts 93 and 94, starts the detonation,
+  global script 153); the brief had the two the other way round.
+- Now. common/scummverse_world_catalog.h: kWorldOwnTaps (a thing carried
+  whose own tap in its game's grid plays its own answer, and the screen it
+  shows: {8, 40, 79}) and kWorldCalls (a button of such a screen, the
+  variable its script sets and to whom, the topic's script, the place it is
+  called from: Miles, {8, 79, 543, 263, 13, 91, 2}); worldExportVersion: The
+  Dig 34 to 35. engines/scumm/scummverse_world_export.inc: the screen's scene
+  exported as a close-up's (dig-79.svw; no place, not among the rooms its
+  things are listed for); the own tap checked (from the cockpit arrived at,
+  the Pen carried, its verb 3 run until room 79 is shown, else warned); each
+  call played from its place with the screen shown (263 at 13, script 91 run
+  as a run plays a verb, to its end) and filed as an answer of one thing of
+  the screen (79, 543, the tap, picture 0: its lines, the things it sets,
+  what it makes touchable), the things it shows played on as any revealed;
+  the Pen left out of the things held in the answers of two. tools/
+  export_worlds.py fails on the export's warnings for these. engines/
+  scummverse/sandbox.cpp: the screen a close-up scene (not a place); a tap
+  on the Pen's cell (ownTap) shows it from where the one played stands
+  (hidden there, the place kept as where it was shown from, Miles's button
+  in its picture 1, as the comm button shows it), nothing held; a tap on
+  the screen goes back (screenTap), on Miles's button with her call
+  (screenCall): from the cockpit her lines in turn, the chest opened and
+  untouchable, the pig made touchable (a door to room 4 then); called again
+  once its things are as it leaves them, or from any other place, nothing.
+  With an older export (no screen) the Pen is held as before. The door map
+  is unchanged (the pig stays a door; build/foreign not needed).
+- Results: The Dig's things file 688 answers of two (was 703: the 15 with
+  the Pen held left out) and 238 of one thing (was 237: Miles's call, 7
+  lines, the chest, the pig and 940); one scene more (dig-79.svw); its other
+  scenes, characters and verb panel byte for byte as before; the mansion's
+  files and every other game's (Monkey Island 1 and 2, Loom, both Indianas,
+  Day of the Tentacle, Sam & Max, Full Throttle, The Curse, Zak) byte for
+  byte as with the binary before this patch (each exported with both); two
+  exports of The Dig identical.
+- Tests: the verbs self-test line "The Dig's things" 4 of 4 (was 3 of 3):
+  the new case, the Pen tapped in the grid through its own controls shows
+  room 79, not held, the one played hidden, Miles's button there; Miles
+  called: back in the cockpit, her 7 lines in turn, the chest at its
+  picture 1, the pig a door (its picture 1, touchable); through a save and a
+  load; called again, nothing said or changed; the pig tapped flies the one
+  played to room 4; called from the wreck (room 19), nothing changed. The
+  first case holds the Pen no more where the screen is exported. "The Dig
+  two things held from its start" 44 of 44 (was 59: the Pen's), "The Dig
+  two things" 684 of 688, the own-sentences line 237 of 237 (the call is the
+  screen's, not counted there), "doors touched" 23 records of 8 doors (the
+  pig one more). tools/test_sandbox_engine.py: where the export is dig-v35
+  with rooms 4 and 79, four cases and five lines at least. test_panel: the
+  rows (a thing its start gives, of a game whose grid holds things; the
+  screen no place, ride or close-up; Miles's row; Borden none; the pig a
+  door to room 4), The Dig's export version 35 on. Mutations, each caught:
+  the own tap not played (the verbs check's new case), a call played again
+  (its "played again" check), the screen taken as a place (the python
+  check: 3 cases of 4), the call counted among the places' records (237 of
+  238: the own-sentences check), the call not recorded and the Pen held in
+  the answers of two (each re-exported: the python check, the Pen's case not
+  run and 59 records with its start's things held, 44 through its own
+  controls), Miles's row calling 12, the version not
+  bumped, the row on another thing (test_panel). Run with a scratch build of
+  the null backend on exports of The Dig and the mansion; the verbs
+  self-test's other lines as without this patch but The Dig's and "doors
+  touched"; its other failure there is the same without this patch (other
+  games' places not exported). test_panel under ASan/UBSan. The python
+  checks were run on the verbs output, not the whole suite; the data suite
+  and the sandbox suite were not run.
+- Not done: the screen's other buttons (Comm's menu itself, Maggie, Brink,
+  the lander, help, to do) and the talk's other topics; a call from any
+  place but the cockpit (its talk says other lines there); Borden's go-ahead
+  on the explosives: the charges are set in rooms 5 and 6 (63 and 68) from
+  the explosive units, the digger and the shovel that lie in the pig (room
+  17, no place), never carried here, so the detonation does not fall out;
+  the pig in room 4 (58) stays untouchable (its flight's script makes it
+  touchable after the arrival, which the door does not play), and the pig
+  stays in the cockpit after a flight. Not tested on an iPhone.
+
+- Also (integration): tools/test_sandbox_engine.py's tour check counts the
+  Pen Ultimate's screen (dig-79.svw) among the close-ups, no place.
+- Integrated (0317 to 0319 stacked on 0316): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  three patches' games' files changed), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as above and the sandbox suite run
+  again: passed) and test_bootstrap. Not tested on an iPhone.

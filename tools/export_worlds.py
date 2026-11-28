@@ -109,6 +109,14 @@ def main():
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor or a place waded into not as its scripts have it '
                   '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom)')
             return 1
+        # (From 0317 a thing's own tap that does not show its screen
+        # (kWorldOwnTaps), or a call of it not played or not recorded
+        # (kWorldCalls), told by the export; so too a screen not exported.)
+        taps = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and (('world things' in line and ('(kWorldOwnTaps)' in line or
+                ('call ' in line and ' of screen ' in line and ('not played' in line or 'not recorded' in line)))) or ('world export' in line and 'screen' in line and 'skipped' in line))]
+        if taps:
+            print('\n'.join(taps) + '\nFAIL: a thing\'s own tap, its screen or a call of it not as its scripts have it (common/scummverse_world_catalog.h, kWorldOwnTaps, kWorldCalls)')
+            return 1
         return 0 if exported else 1
 
 

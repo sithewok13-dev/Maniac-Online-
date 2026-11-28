@@ -2739,6 +2739,42 @@ int main() {
 		assert(worldExportVersion("dig") >= 34);
 	}
 	std::puts("PASS: The Dig's start's three (the Pen Ultimate, the arming key, the flashlight) in the catalog, things its grid holds; the wreck's device no door");
+	// (From 0317) The Dig's Pen Ultimate, whose own tap in its grid plays
+	// its own answer (kWorldOwnTaps): a thing its start gives, of a game
+	// whose grid holds things, its screen (room 79) no place, no ride's inside
+	// nor a close-up of kWorldCloseUps; one row, and of no other game. Its
+	// call (kWorldCalls): Miles's button (543) of that screen, 13 in
+	// variable 263, her topic global script 91, from the cockpit (room 2, a
+	// place), whose Flying Pig (44) is the door to room 4 that the call
+	// releases; Borden (544) no row (his detonation wants charges set from
+	// things that lie in no place). Its export's version 35 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1, taps = 0, calls = 0;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		for (const WorldOwnTap &t : kWorldOwnTaps) {
+			assert(t.game >= 0 && t.game < games && worldHeldThing(t.game) && worldStartThing(t.game, t.object) && t.screen > 0);
+			assert(!worldRideScene(t.game, t.screen) && !worldCloseUpScene(t.game, t.screen) && worldOwnTapScreen(t.game, t.screen) == &t && worldOwnTap(t.game, t.object) == &t);
+			const WorldMap *map = worldMap(t.game);
+			for (int i = 0; map && i < map->roomCount; ++i) assert(map->rooms[i].room != t.screen);
+			for (int i = 0; i < kWorldGames[t.game].sceneCount; ++i) assert(kWorldGames[t.game].scenes[i].room != t.screen);
+			taps += t.game == dig;
+		}
+		for (const WorldCall &c : kWorldCalls) {
+			assert(worldOwnTapScreen(c.game, c.screen) && worldCall(c.game, c.screen, c.button) == &c && c.var > 0 && c.who > 0 && c.topic > 0);
+			bool place = false;
+			const WorldMap *map = worldMap(c.game);
+			for (int i = 0; map && i < map->roomCount; ++i) place = place || map->rooms[i].room == c.from;
+			assert(place);
+			calls += c.game == dig;
+		}
+		assert(dig >= 0 && taps == 1 && calls == 1 && worldOwnTap(dig, 40) && worldOwnTap(dig, 40)->screen == 79 && !worldOwnTap(dig, 43) && !worldOwnTap(dig, 139) && !worldOwnTap(5, 40));
+		const WorldCall *miles = worldCall(dig, 79, 543);
+		assert(miles && miles->var == 263 && miles->who == 13 && miles->topic == 91 && miles->from == 2 && !worldCall(dig, 79, 544) && !worldCall(dig, 2, 543));
+		assert(worldLinkFrom(dig, 2, 44) && worldLinkFrom(dig, 2, 44)->target == 4 && worldExportVersion("dig") >= 35);
+	}
+	std::puts("PASS: The Dig's Pen Ultimate's own tap in its grid (its screen, room 79, no place) and Miles's call from the cockpit in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

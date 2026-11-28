@@ -1,0 +1,559 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e470f88b..e8c04844 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -266,12 +266,15 @@ static const int kWorldExportVersion = 25;
+ // plays it: the dock's scenes by the way there, kWorldTalks' arrivals in its
+ // new talks file, the ways onto the dock by the values their scripts read,
+ // kWorldValueWays, the Sword Master's note and her talk once beaten,
+-// Meathook's cable and his house): "monkey-v42".
++// Meathook's cable and his house): "monkey-v42"; from 0317 The Dig's again
++// (the Pen Ultimate's own tap in its grid, its screen, room 79, exported as
++// a close-up's scene, kWorldOwnTaps; Miles called from it, the Flying Pig
++// released, kWorldCalls): "dig-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 9 : // (from 0310)
++		same(gameid, "dig") ? 10 : // (from 0310; 10 from 0317)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 8 : // (from 0306; 8 from 0314)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -3335,6 +3338,51 @@ inline const WorldHeldThing *worldHeldThing(int game) {
+ 	for (const auto &h : kWorldHeldThings) if (h.game == game) return &h;
+ 	return nullptr;
+ }
++// From 0317 a thing carried whose tap in its game's grid plays its own
++// answer instead of holding it as the pointer (its grid's script answers it
++// so: The Dig's, its global script 65, read with descumm, nothing copied):
++// its verb (kWorldOwnVerbs') alone, as a double click plays it too, which
++// shows its screen (`screen`, a room no place: exported as a close-up's
++// scene, the new engine's close-up shown from where it was used). The Dig's
++// Pen Ultimate (40): its screen, room 79, whose comm button (539) shows
++// whom it calls. Before, the Pen was held as the pointer like any thing
++// carried, and its screen never shown.
++struct WorldOwnTap { short game; int object; short screen; };
++static const WorldOwnTap kWorldOwnTaps[] = {{8, 40, 79}};
++inline const WorldOwnTap *worldOwnTap(int game, int object) {
++	for (const WorldOwnTap &t : kWorldOwnTaps) if (t.game == game && t.object == object) return &t;
++	return nullptr;
++}
++inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
++	for (const WorldOwnTap &t : kWorldOwnTaps) if (t.game == game && t.screen == screen) return &t;
++	return nullptr;
++}
++// From 0317 a call from such a screen: its button (`button`, a thing of
++// the screen) calls someone, its script putting who in the game's variable
++// `var` (`who`) and starting its talk, whose topic `topic` (the script its
++// talk runs for it, chosen) answers it from the place `from` (the one
++// played there). The export plays it so (from that place, the screen
++// shown, `var` at `who`, `topic` run until it ends) and files it as an
++// answer of one thing of the screen (the button, the game's tap, picture
++// 0); the new engine plays it from that place only (elsewhere its talk
++// says other things, not modelled: the screen is let go, nothing
++// changed). The Dig's Miles (543: room 79's button, its verb 3 puts 13 in
++// variable 263 and starts the talk, global script 124), asked of the
++// Flying Pig (its topic, global script 91, which for her starts 92) from
++// the shuttle's cockpit (room 2), her tool chest (42) shut: her lines, then
++// global script 151, which opens the chest and releases the pig (44, made
++// touchable: the door to room 4 that the pig flies the one played to) and
++// adds the explosives to the talk's topics (all read with descumm, nothing
++// copied). Borden's (544, 12 in 263): his explosives topic (global script
++// 93 then 94) detonates the charges (global script 153) only once they are
++// set in rooms 5 and 6 (63 and 68 armed), from the explosive units that
++// lie in the pig (room 17, no place: never carried here), so it is no row.
++struct WorldCall { short game, screen; int button; short var, who; int topic; short from; };
++static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2}};
++inline const WorldCall *worldCall(int game, int screen, int button) {
++	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
++	return nullptr;
++}
+ // A game whose verbs are a coin held over a thing (Full Throttle's and The
+ // Curse of Monkey Island's, the new engine's step 2f; "<game>-ui.svi" all
+ // the same, as "SVI3"). The coin is a costume (`coin`) in animation `idle`,
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7a480f23..5d2c0b82 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1903,6 +1903,21 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			}
+ 		}
+ 	}
++	// (From 0317 the screens its things' own taps show, kWorldOwnTaps: their
++	// scenes as a close-up's, no places, nor among the rooms its things are
++	// listed for; one not exported is told, its older scene emptied.)
++	for (const WorldOwnTap &t : kWorldOwnTaps) {
++		bool listed = t.game != gameIndex || !written;
++		for (int r : rooms) listed = listed || r == t.screen;
++		if (listed) continue;
++		Common::String problem;
++		const Common::Path file = dir.appendComponent(Common::String::format("%s-%d.svw", game->gameid, t.screen));
++		if (!scummverseExportScene(t.screen, file, problem)) {
++			warning("SCUMMVERSE world export: %s screen %d skipped (%s)", game->gameid, t.screen, problem.c_str());
++			Common::DumpFile stale;
++			if (Common::FSNode(file).exists() && stale.open(file, true)) stale.finalize();
++		}
++	}
+ 	// (The mansion's things file goes with its places (what each thing is
+ 	// inside, from 0168): an older one is emptied before the marker, then
+ 	// written again below.)
+@@ -7453,6 +7468,130 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				for (int fn = 0; fn < 2 && !shouldQuit(); ++fn) run(room, obj, scummverseRunAt(fn, 2, reversed), scummverseRunAt(vn, kinds.size(), reversed), nullptr);
+ 		}
+ 	}
++	// (From 0317 a thing carried whose own tap in its game's grid plays its
++	// own answer, kWorldOwnTaps (The Dig's Pen Ultimate): checked, from each
++	// of its calls' places (else the game's first place) arrived at, it
++	// carried, its verb alone run until its screen is shown, else told
++	// (tools/export_worlds.py fails). Then each call of that screen
++	// (kWorldCalls), from there, the screen shown: the one called put in the
++	// game's variable as its button's script puts them, its topic's script
++	// run as its talk runs it chosen, until it ends, as a run plays a verb
++	// (above); filed as an answer of one thing of the screen (its button, the
++	// game's tap, picture 0): its lines, the things of the places it sets and
++	// what it makes touchable or untouchable, those it reveals played on as
++	// any revealed. None where it ends elsewhere than its place or the
++	// screen, overruns its steps or says and changes nothing; told.)
++	int ownTaps = 0, calls = 0, tapsTried = 0;
++	for (const WorldOwnTap &t : kWorldOwnTaps) {
++		if (t.game != gameIndex || old || shouldQuit()) continue;
++		++tapsTried;
++		int tapVerb = 0;
++		for (uint v = 0; v < kinds.size(); ++v) if (kinds[v] == kWorldVerbAct) tapVerb = verbs[v];
++		const WorldStartThing *start = worldStartThing(gameIndex, t.object);
++		auto shown = [&](int from) {
++			putBack();
++			ego = startEgo;
++			_rnd.setSeed(0x5C0BE + from);
++			_scummverseStepBudget = kRunSteps;
++			if (!tapVerb || !start || !arrive(from, 0) || _currentRoom != from) return false;
++			if (whereIsObject(t.object) != WIO_INVENTORY) addObjectToInventory(t.object, start->room);
++			if (whereIsObject(t.object) != WIO_INVENTORY) return false;
++			_charsetBuffer[0] = 0;
++			doSentence(tapVerb, t.object, 0);
++			for (int frame = 0; frame < 600 && _currentRoom != t.screen && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				checkAndRunSentenceScript();
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); _sound->stopAllSounds(); scummverseDropAnimCommands(); dropTexts();
++			}
++			return _currentRoom == t.screen && _scummverseStepBudget != 0;
++		};
++		int from = 0;
++		for (const WorldCall &c : kWorldCalls) if (c.game == gameIndex && c.screen == t.screen && !from) from = c.from;
++		if (!from && !rooms.empty()) from = rooms[0];
++		if (shown(from)) { ++ownTaps; debug(1, "SCUMMVERSE world things: %s %d's own tap from room %d shows its screen %d, as named", kWorldGames[gameIndex].gameid, t.object, from, t.screen); }
++		else warning("SCUMMVERSE world things: %s %d's own tap from room %d does not show its screen %d: not as named (kWorldOwnTaps)", kWorldGames[gameIndex].gameid, t.object, from, t.screen);
++		quiet();
++		_scummverseStepBudget = -1;
++		for (const WorldCall &c : kWorldCalls) {
++			if (c.game != gameIndex || c.screen != t.screen || shouldQuit()) continue;
++			if (!shown(c.from)) { quiet(); _scummverseStepBudget = -1; warning("SCUMMVERSE world things: %s call %d of screen %d not played: the screen not shown from room %d", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from); continue; }
++			quiet();
++			const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
++			const Common::Array<bool> was = untouchables();
++			Common::Array<int> set;
++			_scummverseStatesSet = &set;
++			_charsetBuffer[0] = 0;
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++			writeVar(c.var, c.who);
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			runScript(c.topic, false, false, args);
++			ScummverseAnswer e;
++			e.room = c.screen; e.id = c.button; e.kind = kWorldVerbAct;
++			round = false;
++			for (int frame = 0; frame < 1200 && !shouldQuit(); ++frame) {
++				checkAndRunSentenceScript();
++				bool running = _sentenceNum > 0;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) {
++					if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++					running = running || vm.slot[k].status == ssRunning;
++				}
++				heard(e);
++				if (!running && frame > 1) break;
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			}
++			heard(e);
++			e.line = e.lines.empty() ? Common::String() : e.lines[0].text;
++			_scummverseStatesSet = nullptr;
++			const bool spent = _scummverseStepBudget == 0;
++			_scummverseStepBudget = -1;
++			const bool there = _currentRoom == c.from || _currentRoom == c.screen;
++			Common::HashMap<int, bool> listed;
++			for (int other : set) {
++				if (other <= 0 || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 64) continue;
++				listed[other] = true;
++				e.others.push_back(placeIn(other, c.from)); e.others.push_back(other); e.others.push_back(pictureOf(other));
++				if (!untouchable(other)) reveal((uint32)placeIn(other, c.from) << 16 | (uint16)other);
++			}
++			if (there && !spent) touches(e.others, c.from, 0, false, Common::Array<int>(), was, set, owned);
++			while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++			quiet();
++			if (spent || !there || (e.lines.empty() && e.others.empty())) {
++				warning("SCUMMVERSE world things: %s call %d of screen %d from room %d not recorded (%s)", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from,
++					spent ? "its steps spent" : !there ? "it ends elsewhere" : "it says and changes nothing");
++				continue;
++			}
++			answers.push_back(e); ++calls;
++			byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
++			debug(1, "SCUMMVERSE world things: %s call %d of screen %d from room %d: %d lines, %d others", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from, (int)e.lines.size(), (int)e.others.size() / 3);
++			// (On from the pictures it leaves the others in, as run's.)
++			for (uint k = 0; k + 2 < e.others.size(); k += 3) {
++				if (e.others[k + 2] & kScummverseTouchAsWas) continue;
++				const int other = e.others[k + 1];
++				const uint32 filed = (uint32)e.others[k] << 16 | (uint16)other;
++				const uint entry = entryIn.contains(filed) ? entryIn[filed] : entryOf.contains(other) ? entryOf[other] : 0xFFFFFFFF;
++				const uint place = entry >> 16, index = entry & 0xFFFF;
++				if (place < rooms.size() && place < things.size() && !worldLinkFrom(gameIndex, rooms[place], other)) {
++					const uint32 asked = (uint32)rooms[place] << 16 | (uint16)other;
++					if (!(things[place][index + 2] & Scummverse::PanelBridge::kThingAway) || revealed.contains(asked)) wanted(rooms[place], other, e.others[k + 2] & 0xFF);
++					else unrevealed[asked].push_back(e.others[k + 2] & 0xFF);
++				}
++			}
++		}
++	}
++	if (tapsTried) {
++		putBack();
++		ego = startEgo;
++		debug(1, "SCUMMVERSE world things: %s %d own taps showing their screens, %d calls recorded", kWorldGames[gameIndex].gameid, ownTaps, calls);
++	}
+ 	for (uint k = 0; k < rooms.size() && k < things.size(); ++k)
+ 		for (uint i = 0; i + 4 < things[k].size(); i += 5)
+ 			if (things[k][i + 1] > 1 && !worldLinkFrom(gameIndex, rooms[k], things[k][i]) && !(things[k][i + 2] & Scummverse::PanelBridge::kThingAway)) {
+@@ -7678,11 +7817,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0269 a game whose box's things are held: only those its place's
+ 	// scene, as written, has pictures of to carry by (the new engine's carry:
+ 	// WorldBridge::objectPictured); one with none is never held there.)
+-	int unpictured = 0;
++	int unpictured = 0, ownTapped = 0;
+ 	if (heldThing && !scenes.empty()) {
+ 		Common::HashMap<int, Common::Array<byte> > sceneOf;
+ 		Common::Array<int> pictured;
+ 		for (int o : carriedOnes) {
++			// (From 0317 not one whose own tap its grid plays, kWorldOwnTaps:
++			// its grid never holds it (The Dig's Pen Ultimate shows its
++			// screen). Before, its answers of two were played with it held,
++			// as no player can hold it.)
++			if (worldOwnTap(gameIndex, o)) { ++ownTapped; continue; }
+ 			const int room = carryable[o];
+ 			if (!sceneOf.contains(room)) {
+ 				Common::Array<byte> data;
+@@ -8235,6 +8379,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	if (pairs && (useVerb || heldThing))
+ 		debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d firsts that can be carried, %d of them from its start; %d used on or given to, %d of them people), %d answers (%d a second's own; %d leaving the place or running on; %d own saying and changing nothing left out; %d a thing held's usual, %d a thing used on's; %d with no picture to carry by left out); %d lines by someone else in its runs, %d first lines of someone not there",
+ 			kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), started, (int)targets.size(), people, pairAnswers, pairOwn, pairLeft, pairSilent, heldUsual, targetUsual, unpictured, pairSpoken, pairUnshown);
++	if (ownTapped) debug(1, "SCUMMVERSE world things: %s %d things whose own tap its grid plays never held in its answers of two (kWorldOwnTaps)", kWorldGames[gameIndex].gameid, ownTapped); // (from 0317)
+ 	if (talkGiven) debug(1, "SCUMMVERSE world things: %s %d things its talks give carried in its answers of two (kWorldTalks)", kWorldGames[gameIndex].gameid, talkGiven);
+ 	if (startGiven) debug(1, "SCUMMVERSE world things: %s %d things its start gives in a room no place exports carried in its answers of two (kWorldStartThings)", kWorldGames[gameIndex].gameid, startGiven);
+ 	if (lateGiven) debug(1, "SCUMMVERSE world things: %s %d things given only by answers played after them carried in its answers of two (kWorldLateCarried)", kWorldGames[gameIndex].gameid, lateGiven);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index f660d2a7..11db80ce 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -211,7 +211,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true;
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too)
+ 			}
+ 		}
+ 	}
+@@ -443,7 +443,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+-	if (worldCloseUpScene(game, room) && !_enteringCloseUp) { problem = "a close-up"; return false; }
++	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too)
+ 	Common::Array<byte> data;
+ 	char error[128];
+ 	// (The one played must be there before the stage changes.)
+@@ -2716,6 +2716,100 @@ void SandboxEngine::holdThing(int item) {
+ 	_dirty = true;
+ }
+ 
++// From 0317 a thing carried whose own tap in its game's grid plays its own
++// answer instead of holding it (kWorldOwnTaps: The Dig's Pen Ultimate, as
++// its grid's script plays it): its screen shown as a close-up from here, as
++// a keypad's is (nobody in view, this place kept as where it was shown
++// from), its calls' buttons (kWorldCalls) in their picture 1, as its comm
++// button shows them; the box shut, nothing held. False: none so, or its
++// screen not exported (held as any other, as before).
++bool SandboxEngine::ownTap(int item) {
++	if (item < 0 || item >= (int)_carried.size() || _game < 0 || _carried[item].game != _game || _player < 0) return false;
++	const WorldOwnTap *t = worldOwnTap(_game, _carried[item].id);
++	// (Its screen shown already, its box opened over it: nothing more.)
++	if (t && _closeUp.screen) { PanelBridge::open(false); _dirty = true; return true; }
++	if (_closeUp.index >= 0) return false;
++	if (!t || !_closeUps.contains(_game * 1024 + t->screen)) return false;
++	PanelBridge::open(false); PanelBridge::select(-1); PanelBridge::holdItem(-1);
++	_holding = Pair(); _pairing = Pair();
++	sentence("");
++	CloseUp c;
++	c.index = kScreenShown; c.game = _game; c.room = _room; c.id = _carried[item].id; c.screen = t->screen;
++	StageBridge::position(_player, c.x, c.y);
++	c.stood = standing(); c.left = customLeft();
++	_closeUp = c;
++	Common::String problem;
++	_enteringCloseUp = true;
++	const bool shown = enter(c.game, t->screen, 0, problem);
++	_enteringCloseUp = false;
++	if (!shown) {
++		warning("SCUMMVERSE sandbox: screen %s-%d not shown (%s)", kWorldGames[c.game].gameid, t->screen, problem.c_str());
++		if (_game != c.game || _room != c.room) closeUpBack();
++		_closeUp = CloseUp();
++		return false;
++	}
++	_aboard = true;
++	for (uint n = 0; n < _onStage.size(); ++n) { StageBridge::stop(n); StageBridge::hide(n, true); }
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && worldCall(c.game, c.screen, oid) && StageBridge::objectPictures(o) > 1) StageBridge::showObject(o, 1);
++	}
++	_dirty = true;
++	return true;
++}
++
++// From 0317 a tap on a screen (ownTap): back where it was shown from, as its
++// back button leaves it; on a call's button (kWorldCalls), that call then
++// (screenCall). Nowhere to be back (that place not shown again): somewhere
++// else as a launch would start, as a view's end.
++void SandboxEngine::screenTap(int screenX, int screenY) {
++	double x, y;
++	StageBridge::toScene(screenX, screenY, x, y);
++	Common::Array<int> objects, ids;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && worldCall(_closeUp.game, _closeUp.screen, oid)) { objects.push_back(o); ids.push_back(oid); }
++	}
++	const int hit = StageBridge::objectAt(x, y, objects.data(), objects.size(), 0);
++	int button = 0;
++	for (uint i = 0; i < objects.size(); ++i) if (objects[i] == hit) button = ids[i];
++	const CloseUp c = _closeUp;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the screen %s-%d (%s)", kWorldGames[c.game].gameid, c.screen, problem.c_str());
++	} else if (button) screenCall(c, button);
++	if (!_testing) saveState();
++}
++
++// From 0317 a call from a screen (kWorldCalls), back where it was shown
++// from: from its place, its answer as its things file has it (filed under
++// the screen's button, the game's tap, picture 0): its lines in turn by who
++// says each (sayAnswer), the things it sets and gives, what it makes
++// touchable or untouchable. Once each thing it sets is as it leaves it (the
++// call made before), or from another place: nothing (its talk answers
++// otherwise then, not modelled). False: nothing played.
++bool SandboxEngine::screenCall(const CloseUp &c, int button) {
++	const WorldCall *call = worldCall(c.game, c.screen, button);
++	if (!call || c.game != _game || c.room != _room || call->from != _room) return false;
++	loadThings(_game);
++	int after, flags, others[4 * 64], count, lines;
++	if (!PanelBridge::thingAnswer(_game, c.screen, button, kWorldVerbAct, 0, 0, after, flags, others, count, 64, lines)) return false;
++	bool changes = false;
++	for (int k = 0; k < count && !changes; ++k)
++		changes = others[4 * k + 3] ? !isCarried(_game, others[4 * k], others[4 * k + 1]) : pictureIn(_game, others[4 * k], others[4 * k + 1]) != others[4 * k + 2];
++	if (!changes) return false;
++	sayAnswer(_game, c.screen, button, kWorldVerbAct, 0, 0, lines);
++	for (int k = 0; k < count; ++k) {
++		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
++		if (isCarried(_game, r, o)) continue;
++		if (others[4 * k + 3]) carryGiven(_game, others, count, k);
++		else setPicture(r, o, picture);
++	}
++	touchesAfter(_game, c.screen, button, kWorldVerbAct, 0, 0);
++	return true;
++}
++
+ // From 0269, a thing held as the pointer used on a thing here or given to
+ // someone, where its game's sentence has the thing held first (Full
+ // Throttle's, The Curse of Monkey Island's: kWorldHeldThings): its own script
+@@ -2947,6 +3041,9 @@ void SandboxEngine::useItem(int item, int kind) {
+ 	// named before (The Dig's), named still.)
+ 	const WorldHeldThing *heldBy = heldThings() ? worldHeldThing(_game) : nullptr;
+ 	if (heldBy && !_holding.kind && kind > 0 && kind < 32 && (heldBy->holds & 1 << kind)) {
++		// (From 0317 one whose own tap its grid plays instead, kWorldOwnTaps:
++		// The Dig's Pen Ultimate, its screen shown, nothing held.)
++		if (ownTap(item)) return;
+ 		holdThing(item);
+ 		if (kind == kWorldVerbWalk || kind == kWorldVerbAct) {
+ 			int picture;
+@@ -4000,6 +4097,7 @@ void SandboxEngine::closeUpTap(int screenX, int screenY) {
+ 	// does (marked all the same); before, nothing, its cursor off.)
+ 	if (_closeUp.film) { if (_closeUp.inScene) filmEnd(); return; }
+ 	if (_closeUp.view) { viewEnd(); return; }
++	if (_closeUp.screen) { screenTap(screenX, screenY); return; } // (from 0317)
+ 	int scene, left, keys, presses;
+ 	if (!PanelBridge::closeUpScene(_closeUp.game, _closeUp.index, scene, left, keys, presses)) return;
+ 	double x, y;
+@@ -10819,7 +10917,10 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ // (154: its picture 1), taken by its own (its line said), through a
+ // save and a load, not shown again nor given twice once the chest is opened
+ // again. Before, none of the three was ever carried, and the device took the
+-// one played to room 21 as a door.
++// one played to room 21 as a door. From 0317, where its screen is exported,
++// the Pen Ultimate not held from the grid: its own tap there shows its
++// screen (kWorldOwnTaps), and Miles called from it (kWorldCalls) releases
++// the Flying Pig (see its case below).
+ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 	DigThings c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -10943,6 +11044,9 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 		ok = ok && check(enter(g, 19, 0, problem) && _carried.empty() && !keptValue(g, kWorldStartGivenRows), "one of them given while self-testing, as the other checks run");
+ 		ok = ok && check(shownAsPlayed(2) && startsOnce(), "the three not carried by their names, once each, the first time a place of it is shown");
+ 		for (int k = 0; k < 3 && ok; ++k) {
++			// (From 0317 the Pen Ultimate's own tap shows its screen where it
++			// is exported (its own case below): not held.)
++			if (worldOwnTap(g, kStarts[k]) && _closeUps.contains(g * 1024 + worldOwnTap(g, kStarts[k])->screen)) continue;
+ 			const int item = carriedAt(rows[k]->room, kStarts[k]);
+ 			ok = check(holdIt(item) && pictureDrawn(item), "one not held from the grid through its own controls, or not drawn as the pointer");
+ 			letGo();
+@@ -10992,6 +11096,77 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 		ok = ok && check(!there(device) && carriedCount(19, device) == 1, "the device given twice");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0317 the Pen Ultimate's own tap in the grid, kWorldOwnTaps: its
++	// screen (room 79) shown, the Pen not held, the one played hidden, its
++	// call to Miles (543, kWorldCalls) there; Miles called from the cockpit:
++	// back there, her lines in turn, the tool chest opened (42, picture 1)
++	// and the Flying Pig (44) released, a door to room 4 then; through a
++	// save and a load; called again, nothing again; the pig tapped, the one
++	// played flown to room 4. From the wreck (room 19): back there, nothing
++	// changed.)
++	const WorldOwnTap *penTap = worldOwnTap(g, kStarts[0]);
++	const WorldCall *miles = penTap ? worldCall(g, penTap->screen, 543) : nullptr;
++	int callLines = 0;
++	const bool screenExported = exported && penTap && miles && _closeUps.contains(g * 1024 + penTap->screen) &&
++		PanelBridge::thingAnswer(g, penTap->screen, miles->button, kWorldVerbAct, 0, 0, after, flags, others, count, 64, callLines);
++	if (screenExported) {
++		what = "The Dig's Pen Ultimate's own tap (its screen, room 79) and Miles called from the cockpit (room 2)";
++		++c.cases;
++		fresh();
++		const int pig = 44;
++		// (Its cell tapped as a player taps it: the grid opened from its
++		// button, a tap on its cell; its screen then, nothing held.)
++		auto penTapped = [&]() {
++			int x, y, w, h, bx, by, bw, bh;
++			const int item = carriedAt(rows[0]->room, kStarts[0]);
++			_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++			if (item < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++			tap(bx + bw / 2, by + bh / 2);
++			if (!PanelBridge::isOpen()) return false;
++			for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++			if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++			tap(x + w / 2, y + h / 2);
++			const int button = thingIn(miles->button);
++			return _closeUp.screen == penTap->screen && _game == g && _room == penTap->screen && !_holding.kind && PanelBridge::heldItem() < 0 && !PanelBridge::isOpen() &&
++				StageBridge::hidden(_player) && button >= 0 && StageBridge::objectShown(button) == 1;
++		};
++		// (Miles's button tapped where the screen shows it.)
++		auto callMiles = [&]() {
++			const int o = thingIn(miles->button);
++			int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++			if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++			StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++			quiet();
++			tap(sx, sy);
++			return _closeUp.index < 0 && !StageBridge::hidden(_player);
++		};
++		auto released = [&]() { const int o = thingIn(pig); return pictureIn(g, 2, toolChest) == 1 && pictureIn(g, 2, pig) == 1 && o >= 0 && isDoor(o); };
++		bool ok = check(shownAsPlayed(2) && startsOnce() && !released(), "the cockpit not shown with the three carried, or the pig out already");
++		ok = ok && check(penTapped(), "the Pen's tap in the grid not showing its screen, Miles's button there, or the Pen held");
++		ok = ok && check(callMiles() && _game == g && _room == 2, "Miles's button not calling her, or not back in the cockpit");
++		for (int l = 0; ok && l < callLines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = check(PanelBridge::answerLine(g, penTap->screen, miles->button, kWorldVerbAct, 0, 0, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of her call not said in turn as its record has it");
++			c.said += ok;
++		}
++		settle();
++		ok = ok && check(callLines > 0 && released() && startsOnce(), "the chest not opened, the pig not released (a door to room 4) or the Pen not kept");
++		ok = ok && check(saved() && shownAsPlayed(2) && released(), "the pig not released still through a save and a load");
++		ok = ok && check(penTapped() && callMiles() && _room == 2 && _speech.empty() && _notice.empty() && released(), "Miles's call played again once played");
++		if (ok) {
++			const int o = thingIn(pig);
++			int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++			ok = check(o >= 0 && StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state), "the pig not there");
++			if (ok) { StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy); quiet(); tap(sx, sy); settle(); }
++			ok = ok && check(_game == g && _room == 4, "the pig tapped not flying the one played to room 4");
++		}
++		fresh();
++		ok = ok && check(shownAsPlayed(19) && penTapped() && callMiles() && _room == 19 && pictureIn(g, 2, toolChest) == 0 && _speech.empty(), "Miles called from the wreck changing something");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -18096,7 +18271,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		c->game = g; c->count = PanelBridge::effectCount(g);
+ 		for (int k = 0; k < c->count; ++k) {
+ 			int room, id, kind, from, with = 0;
+-			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with;
++			// (From 0317 not a screen's call, kWorldCalls: no place's thing;
++			// played with its screen, digThingsPlayed.)
++			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id);
+ 		}
+ 		// (From 0271 Loom's records as its game answers its drafts: on most of
+ 		// the things with any answer, and told apart: on some thing one draft
+@@ -19474,10 +19651,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 		snmThings.ridePlayed, snmThings.rideCases, snmThings.rideSaid, snmThings.rideKept);
+ 	failed += snmThings.failed;
+ 	// (From 0310) The Dig's start's three things carried, held from its grid,
+-	// the arming key used on the tool chest, the wreck's device taken: see
+-	// digThingsPlayed.
++	// the arming key used on the tool chest, the wreck's device taken; from
++	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed);
+ 	failed += digThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 80c5c710..64aebda3 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -310,6 +310,7 @@ private:
+ 		int event = 0, person = -1, color = -1, picture = 0; // (a film's next event, the one there on stage and their talk colour, its thing's picture before)
+ 		Common::String typed;
+ 		Common::Array<Left> stood, left;
++		int screen = 0; // (from 0317 a screen a thing's own tap shows, kWorldOwnTaps: its room; index kScreenShown then)
+ 	};
+ 	struct Turned { int value = -1, paid = 0; }; // (value -1: the turn its game starts at)
+ 	Common::HashMap<int, Turned> _turned;       // by the view's thing's thingKey
+@@ -318,6 +319,13 @@ private:
+ 	void viewPaid(int game, int room, int slot, int coin); // (a coin used in a view's slot)
+ 	CloseUp _closeUp;                       // (index -1: none shown)
+ 	bool _enteringCloseUp = false;
++	// (From 0317 a thing carried whose own tap in its game's grid plays its
++	// own answer, kWorldOwnTaps: its screen shown as a close-up (false: none
++	// so, or not shown); a tap there, a call of it, kWorldCalls.)
++	static const int kScreenShown = 0x7FFF;
++	bool ownTap(int item);
++	void screenTap(int screenX, int screenY);
++	bool screenCall(const CloseUp &c, int button);
+ 	Common::HashMap<int, bool> _closeUps;   // close-ups exported: game * 1024 + room (not places)
+ 	int closeUpFor(int id, int kind, int with = 0) const; // the one this verb on this thing here shows (-1: none; from 0287 with a second thing's id)
+ 	bool closeUpShow(int index, int id);    // (false: not shown, here as before)
+@@ -857,7 +865,8 @@ private:
+ 	SamnmaxThings samnmaxThingsPlayed();
+ 	// (From 0310 the "verbs" check's: The Dig's things as a player plays
+ 	// them: its start's three carried, held from its grid; the arming key used
+-	// on the tool chest; the wreck's device taken. Counted as Sam & Max's.)
++	// on the tool chest; the wreck's device taken; from 0317 the Pen
++	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+ 	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
+ 	DigThings digThingsPlayed();
+ 	// (From 0307 the "verbs" check's: Fate of Atlantis's Tikal temple as a
