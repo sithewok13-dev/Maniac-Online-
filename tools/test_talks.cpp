@@ -782,6 +782,48 @@ int main() {
 		Bridge::clear();
 	}
 	std::puts("PASS: from 0320 a talk's own values setting its choices aside (a question asked once; one leading to a menu of only such; a menu of none the talk's end), through the bridge");
+	// ---- From 0352 choices not shown: things to show not carried. ----
+	{
+		// (Menu 0: a question back to it, "show" leading to menu 1; menu 1:
+		// its cancel back to 0 and two things to show.)
+		Data q;
+		Talk t;
+		t.room = 132; t.object = 0x6C00; t.kind = 10;
+		Opening o;
+		o.step.next = 0;
+		t.openings.push_back(o);
+		Menu top, show;
+		top.choices.push_back(choice(120, "Hello?", 0));
+		top.choices.push_back(choice(124, "Show.", 1));
+		show.choices.push_back(choice(14, "Never mind.", 0));
+		show.choices.push_back(choice(337, "Pass.", kEnd));
+		show.choices.push_back(choice(520, "Other pass.", kEnd));
+		t.menus.push_back(top);
+		t.menus.push_back(show);
+		q.talks.push_back(t);
+		const std::vector<uint8_t> b = write(q);
+		char why[64], text[64];
+		int id;
+		assert(Bridge::load(3, b.data(), b.size(), why, sizeof(why)) && Bridge::begin(3, 0, 0, 0));
+		const int neither[] = {337, 520}, other[] = {520};
+		Bridge::notShown(neither, 2);
+		assert(Bridge::choices() == 2 && Bridge::choose(1) && Bridge::choices() == 1 && Bridge::choice(0, id, text, sizeof(text)) && id == 14 && !Bridge::choose(1));
+		Bridge::notShown(other, 1);
+		assert(Bridge::choices() == 2 && Bridge::choice(1, id, text, sizeof(text)) && id == 337 && Bridge::choose(1) && !Bridge::menuUp());
+		// (Begun again: none hidden; ended, likewise.)
+		assert(Bridge::begin(3, 0, 0, 0) && Bridge::choose(1) && Bridge::choices() == 3);
+		Bridge::notShown(neither, 2);
+		Bridge::end();
+		assert(Bridge::begin(3, 0, 0, 0) && Bridge::choose(1) && Bridge::choices() == 3);
+		// (A menu of every choice hidden: none, the talk over.)
+		const int all[] = {14, 337, 520};
+		Bridge::notShown(all, 3);
+		assert(!Bridge::menuUp() && Bridge::choices() == 0 && !Bridge::choose(0));
+		Bridge::notShown(nullptr, 0);
+		assert(Bridge::menuUp() && Bridge::choices() == 3);
+		Bridge::clear();
+	}
+	std::puts("PASS: from 0352 choices not shown (things to show not carried; a menu of none the talk's end), through the bridge");
 	// ---- The catalog's rows (from 0302). ----
 	{
 		using namespace Scummverse::WorldCatalog;

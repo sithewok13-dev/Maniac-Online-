@@ -1359,6 +1359,17 @@ if __name__ == '__main__':
         # first time, Indy let in, none again; through a save and a load.)
         butler = exported_since(worlds, 'indy3', 36)
         indyCases += 1 if butler and (worlds/'indy3-talks.svq').exists() and all((worlds/f'indy3-{room}.svw').exists() for room in (12, 22)) else 0
+        # (From 0352, its export of 0352's (indy3-v37), with its talks: the
+        # castle's first floor (room 20) arrived at from its hall (22), a
+        # guard's catch, the corridor's close-up (132) a screen, his talk;
+        # a fight let go back where the catch began, the guard there still,
+        # caught again and talked past, kept, the next guard's catch then;
+        # with the pass of room 34 carried, it shown (unsigned a fight;
+        # signed, back to his questions), and the outfit read (the uniform 406
+        # waving Indy past); through saves and loads. Before, the castle's
+        # floors had no guards.)
+        guards = exported_since(worlds, 'indy3', 37) and (worlds/'indy3-talks.svq').exists() and all((worlds/f'indy3-{room}.svw').exists() for room in (22, 20, 132))
+        indyCases += (1 if guards else 0) + (1 if guards and (worlds/'indy3-34.svw').exists() else 0)
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1370,6 +1381,7 @@ if __name__ == '__main__':
         veniceSaid += '; the catacombs\' water and its ways, the guard\'s capture, the torch washed with the bottle\'s water, the castle\'s brick and the whip' if catacombs else ''
         veniceSaid += '; the diary\'s page and the window by it, the knight\'s shield and the way to Brunwald' if page else ''
         veniceSaid += '; the butler at Brunwald\'s door' if butler else ''
+        veniceSaid += '; the castle\'s guards caught, talked past or a fight let go, a pass shown and the outfit read' if guards else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
               f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export

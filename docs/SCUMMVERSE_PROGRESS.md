@@ -15195,3 +15195,67 @@ descumm, nothing copied). Stacked on 0350 (written on 0346 as first made).
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0352 — the Last Crusade's castle guards in the new engine, reduced: a guard's catch on a floor, his talk begun by a script with his type, talked past or a fight let go; the outfit and the passes read (indy3 export version 37)
+
+Stacked on 0351 (written on 0349 as first made). The original's scripts were read with descumm; nothing was copied.
+
+- **What the original does.**
+  - **Where the guards are.** Each of the castle's floor plans sets its guards as it is entered (local 200 of rooms 20, 28 and 32; not at random): the first floor types 1 and 2, the second 3 and 4, the third 5, 6 and 7, each with the costume of his close-up (variable 131 on). Global 58 walks each one, and catches Indy (global 60) once he comes within 10 and the guard's bit 1450 + type is clear (or the guard first saw him in another outfit).
+  - **The catch (global 60).** It shows the corridor's close-up (room 132): Indy at 140,112, dressed by his outfit (variable 180), the guard (actor 10) at 172,112, talk colour 12. Then it begins the outfit's talk with the guard's type as its argument: global 71 in Indy's own clothes (403), 70 in the uniform 406, 103 in 405 (the type-6 guard, 86). Each talk ends with 115:
+    - 2: talked past; global 60 sets bit 1450 + type, and Indy is put back where he was caught;
+    - 1: a fight (global 35's boxing).
+  - **The talks.** Menus on verbs 120 to 125, as the butler's. Their "show" choice (124) starts global 21 with 6: the menus' verbs off, verb 14 (cancel) on, the inventory's slots (101 to 106, their things in 83 to 88) shown; the verb script (18) puts the thing chosen (or 14) in 114. Each talk reads the passes it is shown by their class 10: 337 stamped (room 26's machine sets it), 520 signed.
+  - **The outfit.** Global 54 (the castle's start) sets 180 to 403; global 52 changes it as Indy puts on a uniform in room 27 (405 picked up and used, 406).
+- **New engine, before.** The castle's floors had no guards: Indy walked them freely, and none of the guards' talks was exported.
+- **Now.**
+  - **A talk begun by a global script with an argument: `kWorldScriptTalks`.** A new kind of `kWorldTalks` row: its `object` is `kWorldScriptTalk` (0x6C00) and its row, its `room` the screen it is played over, Walk.
+    - Its row names the script by the value the talk reads (`scripts`, `at`), its argument (`arg`, local 0), who says its lines (`who`, in `costume` at `whoX`, `whoY`), the one played's spot, the things it carries (`carries`, each `from` its room) and its end value (`ends`).
+    - The export arrives at the place as on arriving, nothing left running, puts that actor there (as global 60 does), carries only those things, sets the end value to 0 and starts the script with its argument. It is then played on as any talk.
+    - **The end value is filed.** 115 is not a value kept: the step that leaves it set files it all the same (`ends`), so the new engine knows how the talk ended.
+  - **A show menu: `kWorldTalkShows`.** A menu of things carried to show, up while its cancel verb is shown and none of the menus' verbs is. Its choices are the cancel (by its verb) and each slot's thing (numbered as the thing, as 114 gets it), each tapped as a player taps the slot.
+    - The new engine offers a thing of a script's talk only while the one played carries it (`TalksBridge::notShown`, from `SandboxEngine::dialogHidden`).
+  - **The Last Crusade's guards: six rows.** Types 1 to 5 and 7, each over room 132. Each reads the outfit (180), with the passes' class 10 as further values: the export plays each with every combination, 12 ways of beginning.
+  - **A catch: `kWorldCatches`.** A floor plan a guard catches the one played on, with the bit that is set once he is talked past (`passed`) and the end that passes (`passes`: 115 at 2).
+    - Arrived at by a way of the game (a door, an answer's way), the catch is due a second later (`_catchDue`): leaving before then lets it go. The first guard of that floor not passed catches.
+    - His talk's place (room 132, a place of its own as well) is shown as a screen (`screenShow`), and his talk begins there.
+    - **Talked past** (115 at 2): Indy is put back where the catch began, the guard's bit 1450 + type set and kept. That guard never catches him again.
+    - **Any other end** (115 at 1, a fight): the fight is not played. Indy is put back where the catch began, the guard is not beaten (bits 1440 on are never set), nothing is kept, and the talk is offered again on the next arrival. The app tells the player so.
+  - **Kept:**
+    - the outfit (180, `kWorldKeptStarts` from 403: 0 his own clothes, 6 the uniform 405, 5 the uniform 406);
+    - the passes' class 10 (`kWorldKeptClasses` 22 and 23: 337 and 520);
+    - the six guards passed (bits 1451 to 1455 and 1457).
+- **Results.**
+  - The Last Crusade's talks file (`indy3-talks.svq`): 7 talks (the butler's and six guards'), 1108 menus, 4398 choices, 4472 runs, with no mismatch. The guards' menus are many because every way of beginning, and every return from the show menu, is a graph of its own (what the game holds then differs).
+  - The butler's talk is as 0349's but its opening now also leaves the outfit at Indy's own clothes (global 54, run by the hall's entry, sets it).
+  - The Last Crusade's things file is byte for byte as 0349's: no answer at the export's start changes the outfit or the passes' class (see below).
+  - Two exports are byte-identical. Every other game's files are byte for byte as 0349's (every game exported by each).
+- **Not played, honestly.**
+  - **The guards' walking** (global 58), when one comes near, and the guard who first saw another outfit (variable 169 on: a fight at once). A floor's guard catches a second after arriving, one an arrival.
+  - **The fight.** A lost talk is not a fight here. Indy is put back on the floor where he was caught and can walk on: in the original the guard would box him, and would keep after him. The boxing is a patch of its own (the survey's reduced form).
+  - **The type-6 guard** (room 32's second; his talk, global 86, is begun without his type, and its end puts Indy elsewhere without setting his bit): not here, so he never catches.
+  - **The passes as far as they fall out.** 337 lies in room 23, which is no place of the new engine: it can never be carried there. 520 (room 34) can be: shown unsigned it is a fight, and signed, only a line (only 337 stamped lets a guard, type 2, wave Indy past). Neither is stamped or signed in the new engine: room 26's machine reads its ink (116), which only the castle's start sets, and the things export plays it from the game's start.
+  - **The uniforms.** Wearing one is not filed by the things export, from its start, so the outfit kept changes only by a talk's step. In a uniform (kept so), the talks read it as the original does: in 406, the first floor's guards wave Indy past at once.
+  - **The show menu's other things.** The export plays each guard's talk with only the passes carried, so its show menu offers only those (and its cancel). Showing anything else Indy carries (the talks answer the IQ points, 842, and 128 on their own) is not filed.
+  - A catch under way is not kept: a load lets it go (back where it began, no guard passed).
+- **Tests.**
+  - **"verbs" self-test:** "the Last Crusade's things" 13 of 13 (was 11 of 11), 13 kept through saves and loads. Two new cases:
+    - **The first floor's catch:** the catch due a second after arriving, and let go by leaving before it. Then caught: room 132 shown as a screen, the first guard's talk begun. His show menu has only its cancel with no pass carried. A fight (125) puts Indy back where he was caught, the guard not passed. Caught again on the next arrival, three choices (120, 121, 121) let him past; kept through a save and a load; the next arrival, the second guard's catch.
+    - **The passes and the outfit:** 520 carried is offered alone with the cancel (337 not carried, never). Shown unsigned, a fight; signed, back to the guard's questions. Both guards passed are kept through a save and a load, and no catch then. In the uniform 406, the first guard waves Indy past at once; in 405, his talk begins.
+  - **Every other "verbs" line,** and the "doors" self-test: as 0349's, from the same worlds. (The catch is due a second on, not at once, so the doors check still finds the floors themselves.)
+  - **`tools/test_sandbox_engine.py`:** the gate counts two cases more from indy3-v37 with its talks file (the second also with room 34). It passes on this output and on 0349's worlds and output, and fails each of eight altered outputs.
+  - **`test_panel`:** a new case (the script talks, the show menu, the catches, the outfit, the passes); ASan/UBSan.
+  - **`test_talks`:** a new case (choices not shown; a menu of none the talk's end); ASan/UBSan and TSan.
+- **Mutations:** 10, all caught.
+  - 3 by `test_panel`: a floor's two catches setting one bit; the uniforms' talks swapped; the show menu's cancel one of the menus' verbs.
+  - 1 by `test_talks`: choices not shown ignored.
+  - 2 through the export:
+    - the end value not filed: no guard is let past (the verbs case fails, 11 of 13);
+    - the show menu not recognised: 41 mismatches ("a talk that never ends"), no talks file, so `tools/export_worlds.py` fails.
+  - 4 of the new engine's, through the "verbs" check: a guard passed not kept; things not carried offered; the catch begun at once on arriving; every end taken as passing.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): The passes' kept classes renumbered kWorldClassValue + 26 and + 27 (were + 22 and + 23: 0338's hold 21 and 22, 0339's 23 and 24, 0348's 25), with their uses (kWorldScriptTalks' rows, the sandbox's case, test_panel's); renumbered 0346 to 0340. kWorldScriptTalk (0x6C00) checked clear of kWorldCarriedValue's rows and kWorldThingPicture. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+- **Where built and checked:** on the live tree at 0333 with 0338, 0340 and 0349 applied, which these patches are made against. Not run: the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

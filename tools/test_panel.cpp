@@ -3473,6 +3473,82 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != ft || v.reads != 0x8000 + 44);
 	}
 	std::puts("PASS: from 0350 Full Throttle's Mo talked to in the catalog: her talk by its coin's teeth, bit 44 kept");
+	// (From 0352) A talk begun by a global script with an argument
+	// (kWorldScriptTalks, kWorldTalks' `object` kWorldScriptTalk): its row's
+	// own, Walk, no one's costume, reading a value kept by which its scripts
+	// begin it (each at 0 or a value its row lists, none twice), its end
+	// value a variable, the things it carries none twice; its show menu
+	// (kWorldTalkShows) a game of talks' whose cancel is no choice of its
+	// menus'; a catch (kWorldCatches) a place of its game on a floor plan,
+	// its talk such a row's, the value it sets once passed a bit kept, none
+	// twice. The Last Crusade's guards: six (types 1 to 5 and 7: global 71 in
+	// Indy's own clothes, 70 in the uniform 406, 103 in 405; 6, global 86's,
+	// none), over the corridor's close-up (room 132), ending in 115, the
+	// passes 337 (room 23) and 520 (room 34) carried, read by their class 10
+	// (kWorldKeptClasses' 26 and 27); its outfit (180) kept from 403
+	// (kWorldKeptStarts: 5 and 6 its uniforms); its floors' catches, two on
+	// room 20, two on 28, two on 32, each guard passed by bit 1450 and his
+	// type; its show menu its verb 14 and slots 101 to 106 (83 on); its
+	// export's version 37 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 37);
+		const int scripts = (int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0]));
+		const int carriedRows = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
+		assert(kWorldScriptTalk >= kWorldCarriedValue + carriedRows && kWorldScriptTalk + scripts <= kWorldThingPicture && kWorldScriptTalk != kWorldArrivalAnswer && kWorldScriptTalk < kWorldPersonThing);
+		assert(!worldScriptTalk(indy3, kWorldScriptTalk - 1) && !worldScriptTalk(indy3, kWorldScriptTalk + scripts) && !worldScriptTalk(indy3 == 0 ? 1 : 0, kWorldScriptTalk));
+		for (int k = 0; k < scripts; ++k) {
+			const WorldScriptTalk &s = kWorldScriptTalks[k];
+			int rows = 0;
+			for (const WorldTalk &t : kWorldTalks) rows += t.game == s.game && t.object == kWorldScriptTalk + k;
+			const WorldTalk *t = worldScriptTalkRow(s.game, kWorldScriptTalk + k);
+			assert(s.game >= 0 && s.game < games && rows == 1 && t && worldScriptTalk(s.game, kWorldScriptTalk + k) == &s && t->kind == kWorldVerbWalk && !t->costume && !t->gives);
+			assert(t->reads && worldKeptValue(s.game, t->reads) && s.ends > 0 && s.who > 0 && worldTalkChoices(s.game));
+			for (int w = 0; w < kWorldScriptTalkWays; ++w) {
+				if (!s.scripts[w]) continue;
+				int same = 0;
+				for (int o = 0; o < kWorldScriptTalkWays; ++o) same += s.scripts[o] && s.at[o] == s.at[w];
+				assert(same == 1 && worldKeptValueAs(s.game, t->reads, s.at[w]) == s.at[w] && worldScriptTalkScript(s, s.at[w]) == s.scripts[w]);
+			}
+			for (int c = 0; c < kWorldScriptTalkCarries; ++c)
+				for (int o = c + 1; o < kWorldScriptTalkCarries; ++o) assert(!s.carries[c] || s.carries[c] != s.carries[o]);
+		}
+		for (const WorldTalkShow &w : kWorldTalkShows) {
+			const WorldTalkChoices *how = worldTalkChoices(w.game);
+			assert(w.game >= 0 && w.game < games && how && worldTalkShow(w.game) == &w && (w.cancel < how->first || w.cancel > how->last) && w.first > 0 && w.first <= w.last && w.slots > 0);
+		}
+		for (const WorldCatch &c : kWorldCatches) {
+			int twice = 0;
+			for (const WorldCatch &o : kWorldCatches) twice += o.game == c.game && o.passed == c.passed;
+			const WorldTalk *t = worldScriptTalkRow(c.game, c.talk);
+			assert(c.game >= 0 && c.game < games && twice == 1 && t && worldRoomKind(c.game, c.room) == kWorldFloorPlan && worldCatchScreen(c.game, t->room) && !worldCatchScreen(c.game, c.room));
+			assert(c.passed >= 0x8000 && worldKeptValue(c.game, c.passed) && worldKeptValueAs(c.game, c.passed, 1) == 1 && c.passes > 0);
+		}
+		int guards = 0;
+		static const short types[] = {1, 2, 3, 4, 5, 7}, costumes[] = {32, 33, 33, 32, 33, 31}, floors[] = {20, 20, 28, 28, 32, 32};
+		for (int k = 0; k < scripts; ++k) {
+			const WorldScriptTalk &s = kWorldScriptTalks[k];
+			if (s.game != indy3) continue;
+			const WorldTalk *t = worldScriptTalkRow(indy3, kWorldScriptTalk + k);
+			assert(guards < 6 && s.arg == types[guards] && s.costume == costumes[guards] && s.color == 12 && s.who == 10 && s.ends == 115 && t->room == 132 && t->reads == 180);
+			assert(worldScriptTalkScript(s, 0) == 71 && worldScriptTalkScript(s, 5) == 70 && worldScriptTalkScript(s, 6) == 103 && !worldScriptTalkScript(s, 1));
+			assert(t->also[0] == kWorldClassValue + 26 && t->also[1] == kWorldClassValue + 27 && !t->also[2] && s.carries[0] == 337 && s.from[0] == 23 && s.carries[1] == 520 && s.from[1] == 34);
+			const WorldCatch &c = kWorldCatches[guards];
+			assert(c.game == indy3 && c.room == floors[guards] && c.talk == kWorldScriptTalk + k && c.passed == 0x8000 + 1450 + types[guards] && c.passes == 2);
+			++guards;
+		}
+		assert(guards == 6 && (int)(sizeof(kWorldCatches) / sizeof(kWorldCatches[0])) == 6 && worldCatchScreen(indy3, 132) && !worldCatchScreen(indy3, 22));
+		const WorldTalkShow *shows = worldTalkShow(indy3);
+		assert(shows && shows->cancel == 14 && shows->first == 101 && shows->last == 106 && shows->slots == 83 && !worldTalkShow(indy3 == 0 ? 1 : 0));
+		assert(worldKeptStart(indy3, 180) == 403 && worldKeptValueAs(indy3, 180, 5) == 5 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptValueAs(indy3, 180, 403) == -1);
+		const WorldKeptClass *stamped = worldKeptClass(indy3, kWorldClassValue + 26), *signedPass = worldKeptClass(indy3, kWorldClassValue + 27);
+		assert(stamped && stamped->object == 337 && stamped->cls == 10 && signedPass && signedPass->object == 520 && signedPass->cls == 10);
+		assert(!worldKeptValue(indy3, 0x8000 + 1456) && !worldKeptValue(indy3, 115));
+	}
+	std::puts("PASS: a talk begun by a script with an argument, its show menu and a guard's catch in the catalog: the Last Crusade's castle guards, the outfit and the passes they read");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
