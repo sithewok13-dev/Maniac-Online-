@@ -3386,5 +3386,45 @@ int main() {
 		for (const WorldLiveEntry &l : kWorldLiveEntries) assert(l.game >= 0 && l.game < games && !worldHome(l.game));
 	}
 	std::puts("PASS: Day of the Tentacle's founding fathers' story in the catalog (216 and its bits kept, their rows, the lighter carried too, the salesman's talk, the teeth's chase, the cut-scenes that come back)");
+	// (From 0320) A wait played on (kWorldWaitedOns) and a cut-scene skipped
+	// (kWorldSkippeds): each a row of kWorldValueReaders of a later game, one
+	// row each, a script and clock of its own, ticks past 1. Monkey Island 2's
+	// rows: the bucket of mud (124, by bit 367) over Largo's door (room 13,
+	// 123), its local script 208 waiting on VAR_TMR_3 (13) to 7200, Largo
+	// under it kept (bit 368); the door shut and pushed by his laundry left
+	// (369), his claim ticket (111) carried in the answers of two; his spit
+	// (room 9, 74) taken on the paper (68), no value read; his grandfather's
+	// grave (room 17, 175) dug with the shovel (45) by bit 100, its
+	// cut-scene skipped.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		auto rows = [](int game, int room, int object, int kind, int with) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) n += v.game == game && v.room == room && v.object == object && v.kind == kind && v.with == with;
+			return n;
+		};
+		for (const WorldWaitedOn &w : kWorldWaitedOns) {
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.script > 0 && w.clock > 0 && w.ticks > 1 && rows(w.game, w.room, w.object, w.kind, w.with) == 1);
+			assert(worldWaitedOn(w.game, w.room, w.object, w.kind, w.with) == &w && !worldSkipped(w.game, w.room, w.object, w.kind, w.with));
+		}
+		for (const WorldSkipped &w : kWorldSkippeds) assert(w.game >= 0 && w.game < games && !worldHome(w.game) && rows(w.game, w.room, w.object, w.kind, w.with) == 1);
+		auto reads = [](int room, int object, int kind, int with) {
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == 1 && v.room == room && v.object == object && v.kind == kind && v.with == with && !v.need && !v.bare && !v.later && !v.kids && !v.marks) return v.reads;
+			return -1;
+		};
+		const WorldWaitedOn *mud = worldWaitedOn(1, 13, 123, kWorldVerbUse, 124);
+		assert(mud && mud->script == 208 && mud->clock == 13 && mud->ticks == 7200 && !worldWaitedOn(0, 13, 123, kWorldVerbUse, 124) && !worldWaitedOn(1, 13, 123, kWorldVerbUse, 0));
+		assert(reads(13, 123, kWorldVerbUse, 124) == 0x8000 + 367 && reads(13, 123, kWorldVerbClose, 0) == 0x8000 + 369 && reads(13, 123, kWorldVerbPush, 0) == 0x8000 + 369);
+		assert(reads(9, 74, kWorldVerbUse, 68) == 0 && reads(17, 175, kWorldVerbUse, 45) == 0x8000 + 100 && reads(13, 123, kWorldVerbOpen, 0) == -1);
+		assert(worldSkipped(1, 17, 175, kWorldVerbUse, 45) && !worldSkipped(1, 17, 175, kWorldVerbUse, 0) && !worldSkipped(0, 17, 175, kWorldVerbUse, 45));
+		for (int v : {0x8000 + 368, 0x8000 + 369, 0x8000 + 100, 0x8000 + 367}) assert(worldKeptValue(1, v) && worldKeptValueAs(1, v, 1) == 1 && worldKeptValueAs(1, v, 2) == -1 && !worldKeptValue(0, v));
+		assert(worldLinkFrom(1, 13, 123) && !worldPutBack(1, 13, 124));
+		bool ticket = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) ticket = ticket || (l.game == 1 && l.thing == 111);
+		assert(ticket && worldExportVersion("monkey2") >= 41);
+	}
+	std::puts("PASS: from 0320 a wait played on and a cut-scene skipped, Monkey Island 2's bucket of mud over Largo's door, his claim ticket, spit and grandfather's grave in the catalog");
 	return 0;
 }

@@ -11600,3 +11600,155 @@ was).
   three patches' games' files changed), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as above and the sandbox suite run
   again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0320 — Monkey Island 2's things of Largo's got as a player gets them in the new engine: his bra (the bucket of mud over his door, his laundry left, its claim ticket given to Mad Marty), Mad Marty's talk with each question asked once, his spit, his grandfather's bone (monkey2 export version 41)
+
+From 0301's, 0302's and 0304's "not done" and a survey of Scabb Island's
+first part (Woodtick, the cemetery, the voodoo lady: what its voodoo doll
+needs), against the original's scripts (read with descumm, nothing copied).
+- What the original does. The bra (room 14, 128): the bucket (124) filled
+  with mud (bit 367) and used on Largo's door (room 13, 123) hands on to the
+  door's verb 30, its local script 207 (a cut-scene: the door shut, the
+  bucket set over it), which starts 208: while the clock VAR_TMR_3 is below
+  7200 and the one played is not at the room's left it waits, then chains to
+  209 (Largo comes in under it and goes; the bucket gone, bit 368). The
+  laundry's entry with 368 set clears it and sets 369 (its local 201: his
+  laundry left, his cut-scene 205). Room 13's door shut (its Close and Push,
+  local 213) shows his laundry claim ticket (111) touchable once 369 is set.
+  The ticket given to Mad Marty (127; Give, or Use, his verb 80) plays room
+  14's local 203: the bra given. His talk (Talk, local 204): his questions,
+  each asked once by its own bit (112 to 121: one shown only while its bit is
+  clear; the one leading to three more, 123, while any of theirs is), his
+  name's question setting 753. The voodoo doll's other things: his spit
+  (room 9, 74), drawn and made touchable only by global script 70, the
+  bartender's talk of business (Largo comes in), taken with the
+  cartographer's paper (room 8, 68, from its pile 67: 74's Use, the paper
+  used up); his toupee (room 13, 112), taken at once; his grandfather's bone
+  (room 17, 179), the shovel (45, which Woodtick's sign, 46, gives when
+  picked up) used on his grave (175) hands on to its verb 22, local 202 (a
+  cut-scene: dug, bit 100, the bone given; unskipped, global script 53
+  follows, showing Largo in room 13).
+- New engine, before. The bucket stayed over the door for good (the export
+  played 207 and left 208 waiting); the ticket was never shown (a door's own
+  answers were never looked up, and 369 was never set); the ticket was
+  carried in no answer of two, so not given; Mad Marty's talk was none (his
+  ten bits made more menus than a file holds); the spit was shown by the
+  talk of business but never touchable, and had no answer; the grave had no
+  answer (the dig leaves its place), the bone was never got. Of the doll's
+  four things only the toupee could be got.
+- Now (catalog, export): kWorldWaitedOns, a row of kWorldValueReaders whose
+  cut-scene leaves one of its place's scripts waiting on its game's clock:
+  the export plays it with that clock just short of the row's ticks for two
+  frames (the script still waiting, else warned), then at them, until what it
+  goes on to is over (the wait not waited, as kWorldLyingValues' is not);
+  warned too where no run played on past it (tools/export_worlds.py fails on
+  either). kWorldEntryTurns: a value kept a place's entry turns into another
+  (as kWorldDoorValues' door does on leaving), checked by the export at its
+  value and at 0. kWorldSkippeds: a row whose cut-scene the export skips as a
+  player skips it. kWorldTalkOnces: a talk's own values, each a question
+  asked once: menus told apart without them, each choice whose step leaves
+  one set shown only while it is not, one leading on to a menu of only such
+  set aside too (Talks::setAside); the export checks every menu a run comes
+  back to with some set against its game's choices then, and each choice
+  taken on from there against its game (the step as recorded, the menu it
+  leads to so set aside): a mismatch fails tools/export_worlds.py. (Menus
+  his script numbers and places anew as a question is asked stay apart, as
+  before; those it shows the same are one.) A talk's step records what it makes touchable or
+  untouchable of its place, in a game of kWorldTalkTouches (Monkey Island
+  2's only): its talks file "SVQ4", a superset of 0318's "SVQ3" (icons and
+  touches), written only where a step has touches, else exactly as before
+  ("SVQ2", or "SVQ3" with icons), so no other game's file changes. Every
+  older talks file well formed is read as written ("SVQ1", 0302's, too),
+  none refused: an older export on a phone keeps working.
+  Monkey Island 2's rows: the bucket on the door by 367 (208, VAR_TMR_3,
+  7200), the door's Close and Push by 369, the spit with the paper, the grave
+  with the shovel by bit 100 (skipped); 368, 369, 100, the ten question bits
+  and 753 kept; the laundry's entry turning 368 into 369; the ticket carried
+  late (kWorldLateCarried); Mad Marty's talk (room 14, 127, Talk, his cast's
+  costume 23) by 753.
+- Now (new engine): a door of a later game whose own answer reads a value
+  kept is answered so (its things file) instead of opened as the new engine
+  opens doors; a place's entry turns its values (kWorldEntryTurns) only
+  arriving by a way of its game, as kWorldEntryValues; a talk begun is given
+  its game's own values as kept (TalksBridge::ownValues), its choices set
+  aside by them, and a menu of none ends it; a step's touches kept as an
+  answer's are.
+- Results: Monkey Island 2's things file: 118 answers with a value kept (was
+  100), 8377 answers of two (was 8362: the ticket and the shovel's); its
+  talks file 6 talks, 69 menus, 193 choices, 908 runs, 50813 bytes (was 5,
+  58, 148, 598, 42824: Mad Marty's 11 menus by 753 at 0 and 1; 52 menus come
+  back to with his bits set and 216 choices taken on from them, each as his
+  script plays it), 28
+  steps making a thing touchable or untouchable (the spit's 24, the cook's
+  4); three entries' values checked (was one); its scenes and characters
+  byte for byte as before; every other file of every game byte for byte as
+  before (1130 files, the mansion's included, against the stack through
+  0319's exports: Monkey Island's, Sam & Max's and Day of the Tentacle's
+  talks files still "SVQ2", "SVQ3" and "SVQ2"); two full exports identical; the reversed order the same answers
+  (every answer and value's answer of its things file read back the same;
+  its talks file identical).
+- Survey, not done: the voodoo lady (room 21) begins her talk by a step (her
+  room's local 204 watches the one played walk in), not a verb, so none of
+  her talk is played: the doll is never made, nor Part I ended. Largo's
+  laundry cut-scene (205) not shown, his business bit (72) still not kept
+  (asking again shows the spit again); the ticket given through Mad Marty's
+  talk (its choice 124 then 121, only with it carried: a thing carried is no
+  way of beginning yet); his talk's two ways a menu of fewer than two choices
+  plays (a line instead of the menu, as all of 124's questions or all but
+  goodbye are asked) and his new name not played; 123's three questions'
+  menu set aside by the recursive rule, checked only as the export's runs
+  reach it; the bucket's wait taken as over at once (no clock, no step to the
+  room's left), the ticket hidden behind the door opened again not modelled
+  (the new engine opens its doors as it goes); the bone's cut-scene skipped
+  (its lines not said); the ashes and the voodoo lady's other things not
+  traced. Not tested on an iPhone.
+- Tests: a new verbs self-test line "Monkey Island 2's Largo's things" (4 of
+  4, 15 choices tapped, 4 kept: the bra, the bucket asked for, empty on the
+  door its line, filled, over the door, Largo under it (368), kept; the door
+  shut then no ticket; the laundry entered as a launch leaves 368, arrived at
+  by its door turns it into 369, kept; the door shut, the ticket shown,
+  picked up, kept, given to Mad Marty, the bra carried, kept; Mad Marty's
+  questions each asked once and set aside, 123 once its three are, kept
+  through a save and a load, talked to again none of them, 124's likewise;
+  the spit shown touchable by the talk of business, taken on the paper,
+  kept; the grave dug, the bone carried, again its line, kept) and
+  tools/test_sandbox_engine.py's check of it gated on monkey2-v41; every
+  other verbs line as before but Monkey Island 2's counts of its answers
+  (above: its two things 8342 of 8377, its one thing 5968 of 5982, 14 away;
+  given through 108 and 50, was 106 and 49; 0316's to 0319's lines as
+  before); first made on 0314 (where the Curse's untapped held things and
+  the sword fighting's fights moved as the random draws before them go),
+  then rebased onto 0316 to 0319, all of it run again there; the all, doors and keep then resume self-tests as before
+  (each line the same); test_talks (ASan/UBSan, TSan: "SVQ4" read as
+  written, with icons too, "SVQ2" and "SVQ3" as before, 0302's "SVQ1" read
+  as written, touches damaged refused, a talk's own values
+  through the module and the bridge, the catalog's rows), test_panel (a new
+  case: the waits played on, the cut-scenes skipped, the rows above),
+  test_world and test_stage; test_startup (36 of 36). 24 mutations caught: 6
+  of the export's (the wait's clock never set, set at its ticks at once,
+  menus told apart by Mad Marty's bits, a step's touches not recorded, the
+  set-aside rule without its own values, an entry's turn not checked at its
+  value: each by tools/export_worlds.py but the touches, by the verbs line;
+  the set-aside rule's was at first not caught, as every menu come back to
+  then showed the same choices: hence the check of each choice taken on),
+  4 of the new engine's (a door's valued answer, an entry's turn, a talk's
+  own values not given, a step's touches not kept), 1 of the bridge's (a
+  choice's own values not kept as the talk goes on), 4 of the catalog's (the
+  ticket not carried late, Mad Marty's talk not by 753, the laundry's turn to
+  0, the wait's ticks one more), 5 of the module's by test_talks (touches not
+  read, the set-aside rule not followed on, a thing touched twice read, a
+  menu of none still up, an older magic read: since dropped, older files
+  read), 4 of the catalog's by test_panel
+  and test_talks (the grave's row gone, the door's Close by another value,
+  bit 100 not kept, one of Mad Marty's bits not his own). The python check run on the verbs
+  output as it is and changed five ways (a failure, a case fewer, fewer
+  choices, one kept fewer, no line): each caught; with older worlds it
+  passes (no line wanted). (The mutations were run on 0314's tree, before
+  the rebase.) Not run: tools/test_sandbox_engine.py and the data
+  suite (the coordinator's). Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.

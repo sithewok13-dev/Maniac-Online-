@@ -1137,6 +1137,28 @@ if __name__ == '__main__':
         print(f'PASS: {mc.group(1)} of Monkey Island 2\'s conversations played as a player plays them (the antique dealer\'s sale of the saw by the money carried, '
               f'{mc.group(5)} pieces of eight earned for it in play: the rat trapped and put in the Bloody Lip\'s soup, its bartender\'s job taken; '
               f'the woodsmith called away, the dealer talked to, the laundry\'s bucket), {mc.group(3)} choices tapped, {mc.group(4)} kept')
+        # (From 0320) Monkey Island 2's things of Largo's as a player gets
+        # them, where its export is 0320's (monkey2-v41, its talks file
+        # "SVQ4"): his bra (the bucket of mud over his door, Largo under it,
+        # his wait not waited; the laundry arrived at by its door, his laundry
+        # left; his claim ticket behind his door shut, given to Mad Marty), Mad
+        # Marty talked to (each question asked once, set aside from then on),
+        # his spit (shown by his business asked about at the Bloody Lip, taken
+        # on the cartographer's paper), his grandfather's bone (his grave dug
+        # with the shovel of Woodtick's sign); through saves and loads. Before,
+        # the bucket stayed over the door, Mad Marty had no talk, the spit was
+        # never touchable and the grave never dug: none of the four was got.
+        ml = re.search(r"selftest Monkey Island 2's Largo's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices tapped, (\d+) kept through saves and loads; (\d+) failed", output)
+        largo41 = exported_since(worlds, 'monkey2', 41) and (worlds/'monkey2-talks.svq').exists()
+        largoCases = sum(largo41 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((14, 13, 20, 7), (14,), (8, 9), (7, 17)))
+        if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
+                        (largoCases == 4 and int(ml.group(3)) < 15)):
+            raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        if ml and ml.group(5) != '0':
+            raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them\n' + output[-2000:])
+        if ml:
+            print(f'PASS: {ml.group(1)} of Monkey Island 2\'s things of Largo\'s got as a player gets them (his bra by the bucket of mud over his door and his claim ticket, '
+                  f'Mad Marty talked to, each question asked once, his spit, his grandfather\'s bone), {ml.group(3)} choices tapped, {ml.group(4)} kept')
         # (From 0303) Day of the Tentacle's things as a player plays them,
         # where its export is 0303's (tentacle-v36): the kids' own things its
         # start gives them in a room no place exports (the scalpel, the

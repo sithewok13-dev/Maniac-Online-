@@ -82,6 +82,9 @@ def main():
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)
         # not as its scripts play it, told by the export: an unbounded talk, a
         # choice a tap does not take, money not told apart at one count.)
+        # (From 0320 also a talk's own values not setting its choices aside as
+        # its scripts do, kWorldTalkOnces, and an entry not turning its value,
+        # kWorldEntryTurns.)
         talked = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world talks' in line and 'not as its scripts' in line]
         # (From 0316 also a door's way by values kept, kWorldValueWays, not as
         # its script takes the one played, told so.)
@@ -91,7 +94,7 @@ def main():
         talked += [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world export' in line and 'talks skipped' in line and '(stopped)' not in line]
         if talked:
             print('\n'.join(talked) + '\nFAIL: a conversation not as its scripts play it (common/scummverse_world_catalog.h, kWorldTalks, kWorldMoneys, '
-                  'kWorldDoorValues, kWorldEntryValues, kWorldValueWays)')
+                  'kWorldDoorValues, kWorldEntryValues, kWorldValueWays, kWorldTalkOnces, kWorldEntryTurns)')
             return 1
         # (From 0300: a thing a place's entry draws each time, or a class a
         # value kept comes with, not as its scripts have them, told by the
@@ -104,15 +107,17 @@ def main():
         # place's doors by the side its entry reads, kWorldEntriesFrom; from
         # 0319 what the script setting a value kept sets with it,
         # kWorldValuesWith; a cut-scene that comes back not back,
-        # kWorldComesBacks; a chase not as its scripts catch, kWorldChases.)
+        # kWorldComesBacks; a chase not as its scripts catch, kWorldChases;
+        # from 0320 a wait played on not as its script waits, or none played on
+        # past it, kWorldWaitedOns.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
-                 '(kWorldValuesWith)' in line or '(kWorldComesBacks)' in line or '(kWorldChases)' in line)]
+                 '(kWorldValuesWith)' in line or '(kWorldComesBacks)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
-                  'a cut-scene that comes back or a chase not as its scripts have it (common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, '
-                  'kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, kWorldChases)')
+                  'a cut-scene that comes back, a chase or a wait played on not as its scripts have it (common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, '
+                  'kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, kWorldChases, kWorldWaitedOns)')
             return 1
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded
