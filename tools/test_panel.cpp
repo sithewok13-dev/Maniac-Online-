@@ -2852,7 +2852,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 && // (from 0335 the tunnel's and the core's four)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -3003,7 +3003,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool nine = false, ten = false;
 		for (int i = 0; map && i < map->roomCount; ++i) { nine = nine || map->rooms[i].room == 9; ten = ten || map->rooms[i].room == 10; }
-		assert(map && nine && ten && map->roomCount == 63);
+		assert(map && nine && ten && map->roomCount == 63 + 3); // (from 0336 the pedestal's, the squares' and the canyon's)
 		const int doors[4][3] = {{8, 77, 10}, {10, 82, 8}, {10, 83, 9}, {9, 80, 10}};
 		for (const auto &d : doors) {
 			const WorldLink *l = worldLinkFrom(dig, d[0], d[1]);
@@ -3013,6 +3013,34 @@ int main() {
 		assert(worldExportVersion("dig") >= 39);
 	}
 	std::puts("PASS: The Dig's tunnel and core in its door map");
+	// (From 0336) The Dig's pedestal (room 12) and squares (room 14) in its
+	// door map with their ways back, Cocytus's canyon (room 15) and its
+	// clearings into the first chamber (16) and back; the squares' completion
+	// (kWorldCompletions: its four things, its script) of a place of the map;
+	// the last two plates carried late (kWorldLateCarried). Version 40 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldMap *map = worldMap(dig);
+		assert(map && map->roomCount == 66 && map->linkCount == 155);
+		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
+		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
+		const WorldCompletion *w = worldCompletion(dig, 14, -1);
+		assert(w && w->script == 158 && w->things[0] == 115 && w->things[3] == 118 && worldCompletion(dig, 14, 158) == w && !worldCompletion(dig, 12, -1));
+		for (const WorldCompletion &c : kWorldCompletions) {
+			bool place = false;
+			const WorldMap *m = worldMap(c.game);
+			for (int i = 0; m && i < m->roomCount; ++i) place = place || m->rooms[i].room == c.room;
+			assert(place && c.script > 0);
+			for (int i = 0; m && i < m->linkCount; ++i) assert(!(m->links[i].room == c.room && m->links[i].object == c.script));
+		}
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dig && (l.thing == 108 || l.thing == 109);
+		assert(late == 2 && worldExportVersion("dig") >= 40);
+	}
+	std::puts("PASS: The Dig's pedestal, squares and canyon in its door map, the squares' completion and its late plates in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

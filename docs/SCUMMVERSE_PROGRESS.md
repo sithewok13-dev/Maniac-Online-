@@ -13312,3 +13312,141 @@ Not tested on an iPhone.
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0336 — The Dig's core: the pedestal's plates, the squares and the asteroid's flight to Cocytus's canyon (dig export version 40)
+
+Stacked on 0335 (written on the live tree through 0333 with 0335). Every number was read with descumm
+from the user's copy; nothing was copied.
+
+### What was wrong
+After 0335, Boston reached the core (room 9) but went no further.
+- **The core's pedestal.** The core's pedestal (79) leads to the pedestal
+  (room 12; its `loadRoomWithEgo` to 101). Its four plates (106 to 109) are
+  shown only by the tunnel's plates:
+  - room 10's 84, 85, 86 and 89, tapped once the zero-G digger has worked
+    on them;
+  - 86 and 89 shown first by the digger used on two projections, 93 and 91;
+  - room 10's local script 2010 then shows each pedestal plate.
+- **The squares.** The pedestal's square indentations (105) show the squares
+  (room 14; its exits go back). Each plate used on its square (900 to 903)
+  sets one of 115 to 118 and starts global script 158.
+- **The flight.** With all four set, script 158 plays the asteroid's flight
+  (a film) and ends on Cocytus, in the canyon (room 15, 320 by 528). The
+  canyon's clearings (119, 120) lead into the first chamber (room 16, whose
+  dais, 133, leads back).
+
+None of rooms 12, 14 and 15 was a place. The canyon was also taller than a
+scene file's 480 rows, and the last two plates were carried in no answer of
+two: only answers of two show them.
+
+### Now
+**common/scummverse_world_maps.inc**, edited by hand to match
+tools/world_maps.py's STORY_PLACES (build/foreign is gone):
+- rooms 12, 14 and 15 added (66 rooms, 155 doors);
+- the pedestal: 9:79 → 12;
+- the pedestal's core views back: 12:101 to 104 → 9;
+- the indentations: 12:105 → 14;
+- the squares' exits back: 14:111 to 114 → 12;
+- the canyon's clearings: 15:119 and 15:120 → 16;
+- the dais back: 16:133 → 15.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldCompletions,** a place's script that runs once its things are all
+  in picture 1: the squares, `{8, 14, {115, 116, 117, 118}, 158}`.
+- **kWorldLateCarried** gains `{8, 108}` and `{8, 109}`.
+- **worldExportVersion:** The Dig 39 to 40.
+
+**common/scummverse_world.cpp:** a scene may be up to 1024 rows (was 480).
+Older files read alike.
+
+**engines/scumm/scummverse_world_export.inc:**
+- A v7 or v8 game's room taller than its screen is exported up to 1024
+  rows.
+- **Completions:** each completion is played from its place with its things
+  set, its script run to its end. It is filed under the place and the
+  script, as an answer of one thing (the game's tap, picture 0): its lines,
+  what it sets and makes touchable, and where it takes the one played (the
+  place it ends in, else the last it passed through). If it isn't recorded,
+  the export warns.
+- **Squares:** the squares' record goes to the canyon at 200, 442.
+
+**engines/scummverse/sandbox.cpp:**
+- **completionStep:** when an answer there makes the last of a place's
+  things so, the completion's record is played: its lines, its changes,
+  then on to where it goes.
+  - It is not played on arriving with them so, nor again while they stay
+    so, nor while touring.
+- The completion's record is left out of the own-sentences, door and goes
+  self-tests, as calls are.
+
+### Results
+- **Every other game's files:** byte for byte the same as with 0335's binary
+  (each exported with both). Their rooms taller than 480 rows are not in
+  their lists.
+- **The Dig:**
+  - `dig-12.svw`, `dig-14.svw` and `dig-15.svw` are new (the canyon is 320
+    by 528).
+  - The things file gains rooms 12 and 14's answers (the plates taken, each
+    plate on its square), the squares' completion, and the late plates' pairs.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5.** After the tunnel, its last
+case:
+1. In the tunnel, uses the zero-G digger on 84, 85, 93 and 91 and taps the
+   plates, showing each of the pedestal's four plates.
+2. Goes through the core to the pedestal and takes the four plates, kept
+   through a save and a load.
+3. In the squares, sets each plate on its square: used up, the squares set
+   one by one, still in the squares before the last.
+4. After the last plate, is on Cocytus's canyon where the record leaves
+   Boston, the stage taller than the screen and scrolled to him.
+5. Goes into the first chamber and back, through a save and a load.
+
+**Other checks:**
+- tools/test_sandbox_engine.py: where the export is dig-v40, it wants rooms
+  12, 14 and 15 exported.
+- test_panel (ASan/UBSan) checks:
+  - the thirteen doors and their ways back;
+  - the completion's row, of a place of the map, its script no door there;
+  - the late plates;
+  - version 40 on.
+- test_world (-Werror) and test_stage (ASan/UBSan) pass.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The completion not played | the verbs case: "not taking the one played to Cocytus's canyon" |
+| A completion row's thing dropped | test_panel |
+| A late plate's row dropped | test_panel |
+| The version not bumped | test_panel |
+
+Also caught:
+- the late rows dropped (re-exported): the verbs case, "a plate not set on
+  its square";
+- the scene size limit back at 480: the verbs case, the canyon not loaded.
+
+The new binary on 0335's export passes.
+
+### What was run, and what was not
+- Run with a scratch null build on The Dig and the mansion (exported twice)
+  and every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- The flight's film.
+- The zero-G digger taken by global script 158.
+- Cocytus beyond the canyon and its first chamber: its other rooms are its
+  map's already, each as its things' own answers give it.
+
+### In the stack
+Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Applied after 0335 as it is; its root changes are work6's root.patch on 0335's (the same as the Dig agent's resolution's part for it).
+
+Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

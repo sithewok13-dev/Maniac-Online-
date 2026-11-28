@@ -1437,6 +1437,11 @@ if __name__ == '__main__':
         # 10, taller than the screen) and core (room 9) exported, and that
         # case going on into the tunnel, scrolled to the one played, through
         # its doors to the core, the surface and back.)
+        # (From 0336, dig-v40: also the core's pedestal and squares (rooms 12
+        # and 14) and Cocytus's canyon (room 15, 528 rows), that case going on
+        # through the plates, the squares and the canyon into the first chamber.)
+        if armCase and exported_since(worlds, 'dig', 40) and not all((worlds/f'dig-{room}.svw').exists() for room in (12, 14, 15)):
+            raise SystemExit('FAIL: The Dig\'s pedestal, squares or canyon not exported (export The Dig again: tools/export_worlds.py)')
         if armCase and exported_since(worlds, 'dig', 39) and not all((worlds/f'dig-{room}.svw').exists() for room in (8, 9, 10)):
             raise SystemExit('FAIL: The Dig\'s tunnel, core or surface not exported (export The Dig again: tools/export_worlds.py)')
         # (From 0329, where its export is 0329's (dig-v38), that case also

@@ -71,7 +71,14 @@ TEMPLATE_DOORS = {
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33}),
-                ('dig', 8): (2, {77: 10}), ('dig', 10): (8, {82: 8, 83: 9}), ('dig', 9): (10, {80: 10})}
+                ('dig', 8): (2, {77: 10}), ('dig', 10): (8, {82: 8, 83: 9}), ('dig', 9): (10, {80: 10, 79: 12}),
+                # (From 0336 the core's pedestal (room 12) and its square indentations
+                # (room 14, its exits back), Cocytus's canyon (room 15, which the
+                # squares' last plate takes the one played to: a script, not a door)
+                # and its clearings into the first chamber (16, whose dais leads back:
+                # its door edited in by hand too); read with descumm, nothing copied.)
+                ('dig', 12): (9, {101: 9, 102: 9, 103: 9, 104: 9, 105: 14}), ('dig', 14): (12, {111: 12, 112: 12, 113: 12, 114: 12}),
+                ('dig', 15): (14, {119: 16, 120: 16})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
