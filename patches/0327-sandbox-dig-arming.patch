@@ -1,0 +1,345 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 152ff8f9..e3bc8d7e 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -299,12 +299,15 @@ static const int kWorldExportVersion = 25;
+ // retriever with the magnet, the black light on the toy flashlight):
+ // "samnmax-v35"; from 0326 Sam & Max's again (the classes its box's answers
+ // give things carried kept, kWorldKeptClasses, its answers by them,
+-// kWorldValueReaders; its box's usual answer filed): "samnmax-v36".
++// kWorldValueReaders; its box's usual answer filed): "samnmax-v36"; from 0327 The Dig's again (room 4's pig drawn as an actor,
++// kWorldActorThings; its hatch opened by its own tap, the charges' bits,
++// their arming and Borden's go-ahead, kWorldKeptClasses, kWorldKeptValues,
++// kWorldValueReaders, kWorldCalls' `needs`): "dig-v37".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 16 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 11 : // (from 0310; 10 from 0317, 11 from 0321)
++		same(gameid, "dig") ? 12 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -995,8 +998,13 @@ struct WorldActorThing { short game, room; int object; short costume, x, y, faci
+ // 26, 182): room 26's local script 203, catching them (kWorldChases), walks
+ // actor 6 in costume 115 to 187, 103, where its entry's 207 puts it while bit
+ // 69 is set; 182's own image is none of them.
++// From 0327 The Dig's Flying Pig in room 4 (58; room 4's entry and global
++// script 152, read with descumm, nothing copied): actor 14 in costume 7 at
++// 160, 100 (its feet as drawn: 100 - 200 lifted by 200), while 58 is
++// touchable (the pig flown there). Before, it was touchable but never drawn.
+ static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}, {2, 10, 295, 19, 228, 120, 270},
+-	{5, 26, 182, 115, 187, 103, 270}}; // (from 0319)
++	{5, 26, 182, 115, 187, 103, 270}, // (from 0319)
++	{8, 4, 58, 7, 160, 100, 90}}; // (from 0327)
+ inline const WorldActorThing *worldActorThing(int game, int room, int object) {
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == game && t.room == room && t.object == object) return &t;
+ 	return nullptr;
+@@ -2139,7 +2147,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{4, 1050, -6}, {4, 1056, -6}, // (from 0307)
+ 	{5, 112, -6}, // (from 0313)
+ 	{0, 597, 24}, {0, 486, -6}, // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
+-	{6, 221, 6}, {6, 242, 12}, {6, 242, 6}, {6, 242, 7}}; // (from 0326 Sam & Max's things carried, kWorldBoxUses: see kWorldValueReaders)
++	{6, 221, 6}, {6, 242, 12}, {6, 242, 6}, {6, 242, 7}, // (from 0326 Sam & Max's things carried, kWorldBoxUses: see kWorldValueReaders)
++	{8, 58, 7}, {8, 63, 17}, {8, 68, 17}}; // (from 0327 The Dig's pig's hatch open, its charges armed: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+@@ -2201,7 +2210,9 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 120, {1, 0, 0, 0}}, {1, 0x8000 + 121, {1, 0, 0, 0}}, {1, 0x8000 + 753, {1, 0, 0, 0}}, {1, 0x8000 + 100, {1, 0, 0, 0}},
+ 	{5, 0x8000 + 7, {1, 0, 0, 0}}, {5, 213, {1, 2, 3, 0}}, {5, 215, {3, 4, 5, 6}}, // (from 0322)
+ 	{5, 214, {2, 3, 0, 0}}, {5, 0x8000 + 8, {1, 0, 0, 0}}, {5, 0x8000 + 13, {1, 0, 0, 0}}, // (from 0325)
+-	{6, kWorldClassValue + 11, {1, 0, 0, 0}}, {6, kWorldClassValue + 12, {1, 0, 0, 0}}, {6, kWorldClassValue + 13, {1, 0, 0, 0}}, {6, kWorldClassValue + 14, {1, 0, 0, 0}}}; // (from 0326)
++	{6, kWorldClassValue + 11, {1, 0, 0, 0}}, {6, kWorldClassValue + 12, {1, 0, 0, 0}}, {6, kWorldClassValue + 13, {1, 0, 0, 0}}, {6, kWorldClassValue + 14, {1, 0, 0, 0}}, // (from 0326)
++	{8, kWorldClassValue + 15, {1, 0, 0, 0}}, {8, 0x8000 + 193, {1, 0, 0, 0}}, {8, 0x8000 + 194, {1, 0, 0, 0}},
++	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}}; // (from 0327)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2498,7 +2509,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// light and the toy flashlight either way, by the flashlight's class; the
+ 	// magnet and the cup on the ball retriever, by its hand's.)
+ 	{6, 22, 221, kWorldVerbUse, 63, 0, 0, 0, kWorldClassValue + 11, 0, 0, 0}, {6, 7, 63, kWorldVerbUse, 221, 0, 0, 0, kWorldClassValue + 11, 0, 0, 0},
+-	{6, 24, 242, kWorldVerbUse, 176, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0}, {6, 24, 242, kWorldVerbUse, 135, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0}};
++	{6, 24, 242, kWorldVerbUse, 176, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0}, {6, 24, 242, kWorldVerbUse, 135, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0},
++	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
++	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
++	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
++	// explosive unit Alpha set on room 5's surface dug (63) sets bit 193,
++	// Beta on room 6's (68) bit 194 (their local scripts 2002 and 2001); the
++	// arming key (43) used on either with its bit set arms it (its class 17)
++	// and starts global script 154, which reads both classes. A game whose
++	// grid holds things (kWorldHeldThings): the thing held, `with`, put in
++	// its variable as its input script puts it.)
++	{8, 4, 58, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 15, 0, 0, 0},
++	{8, 5, 63, kWorldVerbUse, 142, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 143, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
++	{8, 5, 63, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 194, 0, 0, 0}};
+ // (From 0322 the rows of kWorldValueReaders reading a second value, by
+ // their place, thing, verb and second thing: that value, `also`.)
+ struct WorldValueAlso { short game, room; int object; short kind, with; int reads, also; };
+@@ -3741,11 +3764,22 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
+ // 93 then 94) detonates the charges (global script 153) only once they are
+ // set in rooms 5 and 6 (63 and 68 armed), from the explosive units that
+ // lie in the pig (room 17, no place: never carried here), so it is no row.
+-// (From 0321 they are carried, kWorldInsides; arming them, by their bit
+-// variables 193 and 194 and the class 17 of 63 and 68, which global script
+-// 154 reads to set variable 315 at 1, is not modelled: still no row.)
+-struct WorldCall { short game, screen; int button; short var, who; int topic; short from; };
+-static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2}};
++// (From 0321 they are carried, kWorldInsides; from 0327 their bits and
++// arming kept, kWorldValueReaders: his row, with `needs`, below.)
++// From 0327 `needs`, values kept (kWorldKeptValues) a call is played with
++// only, at 1 (0: none), and `sets` at `setsValue`, a variable the export puts
++// so with them, as the script that reads them leaves it (0: none): Borden's
++// (544, 12 in 263), his explosives topic (global script 93, for him 94)
++// from the cockpit with both charges armed (63's and 68's class 17, as
++// global script 154 then sets 315 at 1): the go-ahead, global script 153,
++// which detonates them and sets 315 at 2 (the export checks it leaves
++// `sets` one past `setsValue`; the new engine keeps it so, kWorldKeptValues,
++// and plays the call once). Its story goes on in room 10, no place: the one
++// played is left in the cockpit; the arming key it takes (global script 19)
++// is not taken here.
++struct WorldCall { short game, screen; int button; short var, who; int topic; short from; int needs[2]; short sets, setsValue; };
++static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2, {0, 0}, 0, 0},
++	{8, 79, 544, 263, 12, 93, 2, {kWorldClassValue + 16, kWorldClassValue + 17}, 315, 1}}; // (from 0327)
+ inline const WorldCall *worldCall(int game, int screen, int button) {
+ 	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
+ 	return nullptr;
+@@ -3777,7 +3811,8 @@ inline const WorldDoorTap *worldDoorTap(int game, int room, int object) {
+ // thing is tapped (nobody in view, back where it was shown from), its
+ // things' taps there as their answers take them, any other tap back. The
+ // Dig's Flying Pig in room 4 (58; its verb 3 opens its hatch, its class
+-// 135, then shows its inside, room 17: shown here at the first tap): the
++// 7 (its [135]), then shows its inside, room 17: shown here at the first
++// tap; from 0327 at the tap once its hatch is open, kWorldValueReaders): the
+ // shovel (137), the zero-G digger (140), the explosive units Alpha and Beta
+ // (142, 143), each taken by its tap (verb 3: global script 18 picks it up);
+ // the flashlight (139) is its start's (kWorldStartThings); the asteroid
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 26deafbc..da5d4e7a 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8011,6 +8011,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			_charsetBuffer[0] = 0;
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 			for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++			// (From 0327 with the values kept it needs at 1, and the variable
++			// their reader leaves so.)
++			for (int need : c.needs) if (need) keptWrite(need, 1);
++			if (c.sets) writeVar(c.sets, c.setsValue);
+ 			writeVar(c.var, c.who);
+ 			int args[NUM_SCRIPT_LOCAL];
+ 			memset(args, 0, sizeof(args));
+@@ -8039,7 +8043,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			_scummverseStatesSet = nullptr;
+ 			const bool spent = _scummverseStepBudget == 0;
+ 			_scummverseStepBudget = -1;
+-			const bool there = _currentRoom == c.from || _currentRoom == c.screen;
++			// (From 0327 one that ends in another place exported, the one played
++			// there: what it did, then where it takes them, as an answer that
++			// goes (kScummverseGoes); one that ends in a room no place, with the
++			// values it needs (`needs`), what it did, the one played left where
++			// the call was made: Borden's go-ahead, whose story goes on in room
++			// 10, none of the places.)
++			const int endedIn = _currentRoom;
++			const Actor *played = _actors[ego];
++			const bool elsewhere = endedIn != c.from && endedIn != c.screen && Common::find(rooms.begin(), rooms.end(), endedIn) != rooms.end() &&
++				!worldOwnTapScreen(gameIndex, endedIn) && !worldInsideScreen(gameIndex, endedIn) && played->_room == endedIn;
++			const int goesX = elsewhere ? played->getRealPos().x : 0, goesY = elsewhere ? played->getRealPos().y : 0;
++			const bool noPlace = c.needs[0] && Common::find(rooms.begin(), rooms.end(), endedIn) == rooms.end();
++			const bool leftSo = !c.sets || keptRead(c.sets) == c.setsValue + 1;
++			const bool there = _currentRoom == c.from || _currentRoom == c.screen || elsewhere || noPlace;
+ 			Common::HashMap<int, bool> listed;
+ 			for (int other : set) {
+ 				if (other <= 0 || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 64) continue;
+@@ -8048,19 +8065,23 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if (!untouchable(other)) reveal((uint32)placeIn(other, c.from) << 16 | (uint16)other);
+ 			}
+ 			if (there && !spent) touches(e.others, c.from, 0, false, Common::Array<int>(), was, set, owned);
+-			while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++			while (e.others.size() > 3 * (elsewhere ? 62 : 64)) e.others.resize(e.others.size() - 3);
++			if (elsewhere) {
++				e.others.push_back(endedIn); e.others.push_back(goesX); e.others.push_back(kScummverseGoes | 2);
++				e.others.push_back(endedIn); e.others.push_back(goesY); e.others.push_back(kScummverseGoesY);
++			}
+ 			quiet();
+-			if (spent || !there || (e.lines.empty() && e.others.empty())) {
++			if (spent || !there || !leftSo || (e.lines.empty() && e.others.empty())) {
+ 				warning("SCUMMVERSE world things: %s call %d of screen %d from room %d not recorded (%s)", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from,
+-					spent ? "its steps spent" : !there ? "it ends elsewhere" : "it says and changes nothing");
++					spent ? "its steps spent" : !there ? "it ends elsewhere" : !leftSo ? "its variable not left one past the value it was played with" : "it says and changes nothing");
+ 				continue;
+ 			}
+ 			answers.push_back(e); ++calls;
+ 			byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
+-			debug(1, "SCUMMVERSE world things: %s call %d of screen %d from room %d: %d lines, %d others", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from, (int)e.lines.size(), (int)e.others.size() / 3);
++			debug(1, "SCUMMVERSE world things: %s call %d of screen %d from room %d: %d lines, %d others, ending in room %d", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from, (int)e.lines.size(), (int)e.others.size() / 3, endedIn);
+ 			// (On from the pictures it leaves the others in, as run's.)
+ 			for (uint k = 0; k + 2 < e.others.size(); k += 3) {
+-				if (e.others[k + 2] & kScummverseTouchAsWas) continue;
++				if ((e.others[k + 2] & kScummverseTouchAsWas) || scummverseGoesPart(e.others[k + 2])) continue;
+ 				const int other = e.others[k + 1];
+ 				const uint32 filed = (uint32)e.others[k] << 16 | (uint16)other;
+ 				const uint entry = entryIn.contains(filed) ? entryIn[filed] : entryOf.contains(other) ? entryOf[other] : 0xFFFFFFFF;
+@@ -9061,14 +9082,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if ((int)valuedOut.size() < Scummverse::PanelBridge::kMostValued) valuedOut.push_back(v);
+ 			else warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d not kept (more than %d answers with a value kept)", kWorldGames[gameIndex].gameid, e.room, e.id, e.kind, e.with, value, Scummverse::PanelBridge::kMostValued);
+ 		};
+-		for (uint vn = 0; !old && !heldThing && vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
++		// (From 0327 a game whose grid holds things too, kWorldHeldThings: the
++		// thing used with held as its input script holds it, its variable set,
++		// the sentence as its answers of two make it; a thing its answers show
++		// (revealed) or one played from a picture of kWorldPairPictures
++		// touchable then, as the answer that shows it leaves it. The Dig's;
++		// before, no game whose grid holds things had rows.)
++		for (uint vn = 0; !old && vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
+ 			const WorldValueReader &v = kWorldValueReaders[scummverseRunAt(vn, ARRAYSIZE(kWorldValueReaders), reversed)];
+ 			// (From 0313 one of its cast given to through a thing of the place
+ 			// (kWorldGivenAs: Day of the Tentacle's Red Edison, by his 113),
+ 			// filed under them: given to that thing, the one played beside the
+ 			// one who stands under it, as its answers of two give to them.)
+ 			const WorldGivenAs *as = v.game == gameIndex && v.object >= kWorldPersonThing && v.kind == kWorldVerbGive && v.with ? worldGivenAs(gameIndex, v.room, v.object - kWorldPersonThing) : nullptr;
+-			if (v.game != gameIndex || (v.object >= kWorldPersonThing && !as) || v.kids || v.marks || v.later) continue;
++			if (v.game != gameIndex || (v.object >= kWorldPersonThing && !as) || v.kids || v.marks || v.later || (heldThing && (as || v.object >= kWorldPersonThing))) continue;
+ 			const int on = as ? (int)as->object : (int)v.object;
+ 			// (From 0311 a `need` of its game's cast: the actor its entries make
+ 			// them (kWorldCastActors), else one wearing their costume; none, not
+@@ -9083,6 +9110,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			}
+ 			int verb = v.kind == kWorldVerbUse && v.with ? useVerb : v.kind == kWorldVerbGive ? giveVerb : 0;
+ 			for (uint k = 0; !verb && k < kinds.size(); ++k) if (kinds[k] == v.kind) verb = verbs[k];
++			if (heldThing && v.with) verb = heldThing->verb; // (from 0327)
+ 			// (From 0312 Loom's by its own controls, as run plays them: no verb
+ 			// of their own, a kind of kinds; never with a second.)
+ 			bool controls = false;
+@@ -9139,6 +9167,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					++valuedRuns;
+ 					const int shownRoom = here(v.room);
+ 					if (!as) showAs(v.object, from);
++					if (heldThing && (revealed.contains((uint32)v.room << 16 | (uint16)v.object) || worldPairPicture(gameIndex, v.room, v.object, from) || worldInside(gameIndex, v.room, v.object)))
++						putClass(v.object, kObjectClassUntouchable, false); // (from 0327)
+ 					if (v.with) carry(v.with, ego);
+ 					// (From 0319 a thing it needs carried too, kWorldAlsoCarried: carried
+ 					// so, as its script reads who has it.)
+@@ -9201,7 +9231,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					round = false;
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					if (controls) { if (v.kind >= kWorldVerbDraft) spin(v.kind - kWorldVerbDraft); else click(cx, cy); }
+-					else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
++					else if (heldThing && v.with) { // (from 0327)
++						if (heldThing->held > 0 && heldThing->held < _numVariables) VAR(heldThing->held) = v.with;
++						if (heldThing->heldFirst) doSentence(heldThing->verb, v.with, on); else doSentence(heldThing->verb, on, v.with);
++					} else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
+ 					ScummverseAnswer e;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					Common::String theirs, someone, anything;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 951c8eae..b77a991a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2857,7 +2857,14 @@ bool SandboxEngine::screenCall(const CloseUp &c, int button) {
+ 	bool changes = false;
+ 	for (int k = 0; k < count && !changes; ++k)
+ 		changes = others[4 * k + 3] ? !isCarried(_game, others[4 * k], others[4 * k + 1]) : pictureIn(_game, others[4 * k], others[4 * k + 1]) != others[4 * k + 2];
+-	if (!changes) return false;
++	// (From 0327 one with values kept it needs, `needs`: only with each at 1,
++	// once (its `sets` kept one past `setsValue` after, as its script leaves
++	// it): Borden's go-ahead with both charges armed.)
++	bool needed = call->needs[0] != 0;
++	for (int need : call->needs) if (need && keptValue(_game, need) != 1) return false;
++	if (needed && call->sets && keptValue(_game, call->sets) == call->setsValue + 1) return false;
++	if (!changes && !needed) return false;
++	if (needed && call->sets) _kept[_game * 65536 + call->sets] = call->setsValue + 1;
+ 	sayAnswer(_game, c.screen, button, kWorldVerbAct, 0, 0, lines);
+ 	for (int k = 0; k < count; ++k) {
+ 		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
+@@ -3813,7 +3820,9 @@ void SandboxEngine::act() {
+ 	const bool acting = kind == kWorldVerbAct;
+ 	// (From 0321 one whose tap shows its inside, kWorldInsides: The Dig's
+ 	// pig in room 4, reached: its inside shown.)
+-	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (screenShow(inside->screen, id)) return;
++	// (From 0327 only once its own answer has none for it: its hatch open,
++	// kWorldValueReaders.)
++	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true) && screenShow(inside->screen, id)) return;
+ 	// (From 0312 Loom's second tap on a thing (its double click, chosen
+ 	// already: chooseThing) with no answer of its own where its tap has one:
+ 	// that tap's, as the original's double click goes on with its click's
+@@ -11943,7 +11952,25 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 			}
+ 			settle();
+ 			good = good && check(flightLines > 0 && there(pigThere) && pictureIn(g, 2, pig) == 0, "the pig not in room 4 a thing, or the cockpit's pig not back in its picture 0");
++			// (From 0327 drawn as its game draws it, kWorldActorThings: its picture 1,
++			// where its export is 0327's, its hatch's answer kept.)
++			if (good && worldActorThing(g, 4, pigThere) && PanelBridge::valueAnswered(g, 4, pigThere, kWorldVerbAct, 1, 0, 0, 0)) good = check(StageBridge::objectPictures(thingIn(pigThere)) > 1 && StageBridge::objectShown(thingIn(pigThere)) == 1, "room 4's pig not drawn (its picture 1)");
+ 			good = good && check(saved() && shownAsPlayed(2) && thingIn(pig) >= 0 && !isDoor(thingIn(pig)) && shownAsPlayed(4) && there(pigThere), "the pig not kept flown through a save and a load (the cockpit's a door still, or room 4's gone)");
++			// (From 0327 its hatch opened by a tap of its own first, where its
++			// export keeps it, kWorldValueReaders: its class 7 kept.)
++			int hatch = 0, armed5 = 0, armed6 = 0;
++			for (int k = 0; k < (int)ARRAYSIZE(kWorldKeptClasses); ++k) {
++				const WorldKeptClass &w = kWorldKeptClasses[k];
++				if (w.game != g || !worldKeptValue(g, kWorldClassValue + k)) continue;
++				if (w.object == pigThere && w.cls == 7) hatch = kWorldClassValue + k;
++				if (w.object == surface5 && w.cls == 17) armed5 = kWorldClassValue + k;
++				if (w.object == surface6 && w.cls == 17) armed6 = kWorldClassValue + k;
++			}
++			const bool hatchKept = hatch && PanelBridge::valueAnswered(g, 4, pigThere, kWorldVerbAct, 1, 0, 0, 0);
++			if (good && hatchKept) {
++				quiet(); tapThing(pigThere); settle();
++				good = check(_closeUp.index < 0 && _room == 4 && keptValue(g, hatch) == 1, "the pig's hatch not opened by its own tap, or its inside shown at once");
++			}
+ 			if (good) { quiet(); tapThing(pigThere); settle(); }
+ 			good = good && check(_closeUp.screen == inside->screen && _room == inside->screen && StageBridge::hidden(_player), "the pig in room 4 tapped not showing its inside");
+ 			// (Tapped where a tap finds it: its things overlap.)
+@@ -11975,7 +12002,9 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 			good = good && check(saved() && carriedCount(inside->screen, beta) == 1 && carriedCount(inside->screen, digger) == 1, "the pig's things not kept through a save and a load");
+ 			// (The charges.)
+ 			auto useOnThing = [&](int item, int id) {
+-				if (!holdIt(carriedAt(inside->screen, item))) return false;
++				int at = -1;
++				for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == item) at = (int)n;
++				if (!holdIt(at)) return false;
+ 				quiet();
+ 				if (!tapThing(id)) return false;
+ 				settle();
+@@ -11987,6 +12016,41 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 			good = good && check(shownAsPlayed(6) && !there(surface6) && useOnThing(shovel, boulder) && there(surface6), "the shovel used on the boulder not showing room 6's surface");
+ 			good = good && check(useOnThing(beta, surface6) && pictureIn(g, 6, surface6) == 1 && carriedCount(inside->screen, beta) == 0, "explosive unit Beta not set in room 6 (its picture 1), or not used up");
+ 			good = good && check(saved() && pictureIn(g, 5, surface5) == 1 && pictureIn(g, 6, surface6) == 1, "the charges not kept set through a save and a load");
++			// (From 0327 each armed with the arming key, its bit kept from its
++			// setting (193, 194: kWorldValueReaders), its class 17 kept; then
++			// Borden called from the cockpit (kWorldCalls' `needs`): his lines in
++			// turn, 315 kept at 2; called again, nothing.)
++			const WorldCall *borden = worldCall(g, penTap->screen, 544);
++			int bordenLines = 0;
++			if (good && borden && armed5 && armed6 && PanelBridge::thingAnswer(g, penTap->screen, borden->button, kWorldVerbAct, 0, 0, after, flags, others, count, 64, bordenLines)) {
++				auto callBorden = [&]() {
++					const int o = thingIn(borden->button);
++					int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++					if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++					StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++					quiet();
++					tap(sx, sy);
++					return _closeUp.index < 0 && _room == 2;
++				};
++				good = check(keptValue(g, 0x8000 + 193) == 1 && keptValue(g, 0x8000 + 194) == 1, "the charges' bits not kept as their setting leaves them");
++				good = good && check(shownAsPlayed(2) && penTapped() && callBorden() && _speech.empty() && _notice.empty() && keptValue(g, borden->sets) != borden->setsValue + 1,
++					"Borden's go-ahead played with the charges not armed");
++				good = good && check(shownAsPlayed(5) && useOnThing(key, surface5) && keptValue(g, armed5) == 1 && !keptValue(g, armed6), "room 5's charge not armed by the arming key (its class 17 kept)");
++				good = good && check(shownAsPlayed(6) && useOnThing(key, surface6) && keptValue(g, armed6) == 1, "room 6's charge not armed by the arming key (its class 17 kept)");
++				good = good && check(saved() && keptValue(g, armed5) == 1 && keptValue(g, armed6) == 1, "the charges not kept armed through a save and a load");
++				good = good && check(shownAsPlayed(2) && penTapped() && thingIn(borden->button) >= 0 && callBorden(), "Borden's button not calling him, or not back in the cockpit");
++				for (int l = 0; good && l < bordenLines; ++l) {
++					int speaker, costume, color;
++					char text[256];
++					if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++					const Common::String said = !_speech.empty() ? _speech : _notice;
++					good = check(PanelBridge::answerLine(g, penTap->screen, borden->button, kWorldVerbAct, 0, 0, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of Borden's go-ahead not said in turn as its record has it");
++					c.said += good;
++				}
++				settle();
++				good = good && check(bordenLines > 0 && keptValue(g, borden->sets) == borden->setsValue + 1, "the go-ahead not kept played");
++				good = good && check(saved() && penTapped() && callBorden() && _speech.empty() && _notice.empty(), "Borden's go-ahead played again");
++			} // (an export before 0327's: no call of his, none played)
+ 			if (good) { ++c.played; ++c.kept; }
+ 		}
+ 	}

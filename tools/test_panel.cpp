@@ -2863,7 +2863,8 @@ int main() {
 	// variable 263, her topic global script 91, from the cockpit (room 2, a
 	// place), whose Flying Pig (44) is the door to room 4 that the call
 	// releases; Borden (544) no row (his detonation wants charges set from
-	// things that lie in no place). Its export's version 35 on.
+	// things that lie in no place; from 0327 a row, with `needs`, below). Its
+	// export's version 35 on.
 	{
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
@@ -2885,9 +2886,10 @@ int main() {
 			assert(place);
 			calls += c.game == dig;
 		}
-		assert(dig >= 0 && taps == 1 && calls == 1 && worldOwnTap(dig, 40) && worldOwnTap(dig, 40)->screen == 79 && !worldOwnTap(dig, 43) && !worldOwnTap(dig, 139) && !worldOwnTap(5, 40));
+		assert(dig >= 0 && taps == 1 && calls == 2 && // (from 0327 Borden's too)
+			 worldOwnTap(dig, 40) && worldOwnTap(dig, 40)->screen == 79 && !worldOwnTap(dig, 43) && !worldOwnTap(dig, 139) && !worldOwnTap(5, 40));
 		const WorldCall *miles = worldCall(dig, 79, 543);
-		assert(miles && miles->var == 263 && miles->who == 13 && miles->topic == 91 && miles->from == 2 && !worldCall(dig, 79, 544) && !worldCall(dig, 2, 543));
+		assert(miles && miles->var == 263 && miles->who == 13 && miles->topic == 91 && miles->from == 2 && !worldCall(dig, 2, 543)); // (from 0327 Borden a row: below)
 		assert(worldLinkFrom(dig, 2, 44) && worldLinkFrom(dig, 2, 44)->target == 4 && worldExportVersion("dig") >= 35);
 	}
 	std::puts("PASS: The Dig's Pen Ultimate's own tap in its grid (its screen, room 79, no place) and Miles's call from the cockpit in the catalog");
@@ -2918,6 +2920,43 @@ int main() {
 		assert(worldExportVersion("dig") >= 36);
 	}
 	std::puts("PASS: The Dig's Flying Pig's flight through its door, its inside (room 17) and the target surfaces of rooms 5 and 6 in the catalog");
+	// (From 0327) Room 4's pig drawn as an actor (costume 7, kWorldActorThings);
+	// its hatch (58's class 7), the charges' bits (193, 194) and their arming
+	// (63's and 68's class 17) kept values, each read by its rows of
+	// kWorldValueReaders (the thing held its `with`, of a game whose grid holds
+	// things); Borden's call from the cockpit, needing both armed, 315 set at
+	// 1 and kept (its values 1 and 2); Miles's needing none. Version 37 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0 && worldActorThing(dig, 4, 58) && worldActorThing(dig, 4, 58)->costume == 7 && worldInside(dig, 4, 58));
+		int hatch = 0, armed5 = 0, armed6 = 0;
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		for (int k = 0; k < classes; ++k) {
+			const WorldKeptClass &w = kWorldKeptClasses[k];
+			if (w.game != dig) continue;
+			assert(worldKeptClass(dig, kWorldClassValue + k) == &w && worldKeptValue(dig, kWorldClassValue + k));
+			hatch = w.object == 58 && w.cls == 7 ? kWorldClassValue + k : hatch;
+			armed5 = w.object == 63 && w.cls == 17 ? kWorldClassValue + k : armed5;
+			armed6 = w.object == 68 && w.cls == 17 ? kWorldClassValue + k : armed6;
+		}
+		assert(hatch && armed5 && armed6 && worldKeptValue(dig, 0x8000 + 193) && worldKeptValue(dig, 0x8000 + 194) && worldKeptValue(dig, 315));
+		int rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig) continue;
+			++rows;
+			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
+			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
+				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
+		}
+		assert(rows == 5);
+		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
+		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
+		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
+	}
+	std::puts("PASS: The Dig's pig drawn, its hatch, the charges armed and Borden's go-ahead in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

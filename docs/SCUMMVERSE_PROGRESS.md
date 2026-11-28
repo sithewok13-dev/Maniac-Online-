@@ -12257,3 +12257,145 @@ scripts (read with descumm, nothing copied). Stacked on 0324.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0327 — The Dig's charges armed and Borden's go-ahead; the pig drawn, its hatch its own tap (dig export version 37)
+
+Stacked on 0321. Every number was read with descumm from the user's copy;
+nothing was copied.
+
+### What was wrong
+- **Room 4's pig (58).** Its game draws it as actor 14 in costume 7 while it
+  is touchable. It has no image of its own, so it was touchable but never
+  drawn.
+- **The pig's hatch.** Its first tap only opens the hatch (58's class 7);
+  only the next tap shows the inside. 0321 showed the inside at once.
+- **Arming the charges.** Each placing sets a bit: Alpha on room 5's surface
+  (63) sets bit 193, and Beta on room 6's surface (68) sets bit 194. The
+  arming key (43) used on a charge with its bit set arms it: it gives that
+  surface class 17 and starts global script 154. With both armed, 154 sets
+  variable 315 at 1. None of these values was kept, and The Dig's export
+  never played answers by a value kept: those were skipped for every game
+  whose grid holds things. So arming was never played.
+- **Borden's go-ahead.** His explosives topic (global scripts 93 and 94)
+  starts the detonation, global script 153, only with 315 at 1 and Boston
+  in the cockpit. So it was never played either.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldActorThings:** `{8, 4, 58, 7, 160, 100, 90}`.
+- **kWorldKeptClasses:** 58's class 7 (the hatch), and the class 17 of 63
+  and of 68 (armed).
+- **kWorldKeptValues:** those three classes, bits 193 and 194, and variable
+  315 (values 1 and 2).
+- **kWorldValueReaders:** five rows.
+  - The hatch's tap (it reads 58's class).
+  - Alpha on 63, which reads bit 193.
+  - Beta on 68, which reads bit 194.
+  - The arming key on 63, which reads bit 193.
+  - The arming key on 68, which reads bit 194.
+- **kWorldCalls** gains `needs`: values kept a call is played with, at 1. It
+  also gains `sets` / `setsValue`: a variable the export puts so with them.
+  - Borden's row is `{8, 79, 544, 263, 12, 93, 2}`, needing both charges'
+    class 17, with 315 set at 1.
+  - Miles's row needs nothing.
+- **worldExportVersion:** The Dig 36 to 37.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Value readers:** a later game's value readers are now played for a game
+  whose grid holds things too. The thing held is put in its variable (243)
+  and the sentence is made as its answers of two make it. A thing that is
+  revealed, or played from a kWorldPairPictures picture, or an inside's
+  thing, is made touchable first.
+  - No game whose grid holds things had rows before this patch, so the other
+    games are unchanged.
+  - 18 answers with a value kept are recorded. Placing a charge leaves its
+    bit, the key on a charge with its bit set leaves its class 17, and the
+    hatch's tap leaves its class 7.
+- **Calls:** a call is played with its `needs` written and its `sets` put.
+  The export checks that the call leaves `sets` one past `setsValue`
+  (global script 153 sets 315 at 2); if not, it warns and
+  tools/export_worlds.py fails.
+  - A call with `needs` may end in a room no place. Borden's goes on in room
+    10. It is recorded as made from the cockpit.
+  - A call ending in another exported place would be recorded with its
+    `goes`. None does.
+
+**engines/scummverse/sandbox.cpp:**
+- **The hatch:** room 4's pig shows its inside only once its own answer has
+  none (its hatch open). Its first tap plays the hatch's answer, kept.
+- **Calls with `needs`:** played only with each need kept at 1, and once:
+  `sets` is kept at 2 after.
+
+### Results
+- **The Dig's things file:** 1067 answers (was 1065), and 18 answers by a
+  value kept (was 0). The changes:
+  - Borden's call is one more answer.
+  - Room 6's surface has one more answer, from its picture 1.
+  - The pig's flight now leaves room 4's pig in its picture 1, drawn.
+- **The Dig's scenes:** `dig-4.svw` has the pig drawn: 751 of costume 7's
+  760 pixels within its rectangle. Its other scenes, characters and verb
+  panel are byte for byte as with 0321's binary.
+- **The mansion and every other game:** byte for byte the same, exported
+  with both binaries.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": still 5 of 5, now with 32 lines** (was
+16). Its last case now also checks:
+- room 4's pig drawn, its picture 1;
+- the hatch opened by the pig's first tap, its class kept, the inside shown
+  only at the next tap;
+- both charges' bits kept from their setting;
+- Borden called before arming: nothing said, nothing kept;
+- each charge armed with the arming key, its class 17 kept, through a save
+  and a load;
+- Borden called from the cockpit: his 16 lines in turn, 315 kept at 2;
+- called again: nothing.
+
+**Other checks:**
+- The new binary still passes on 0321's export.
+- tools/test_sandbox_engine.py: where the export is dig-v37, it wants 28
+  lines at least.
+- test_panel (ASan/UBSan) checks:
+  - the actor row;
+  - the three kept classes, each a value kept;
+  - the five reader rows (each reads a value kept, its thing, verb and
+    second as named);
+  - Borden's row with its needs and its variable;
+  - Miles's needing none;
+  - The Dig's export version 37 on.
+  - 0317's catalog check now counts two calls.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The hatch not needing its own tap | the verbs case |
+| Borden's go-ahead not kept played, so played again | the verbs case |
+| His call played without the charges armed | the verbs case |
+| The export's value readers kept off for games that hold things (re-exported) | the verbs case: the bits not kept |
+| The pig's actor row removed (re-exported) | the verbs case: not drawn |
+| The call's variable not set (re-exported) | tools/export_worlds.py, on its warning |
+| The version not bumped | test_panel |
+| A need of Borden's row removed | test_panel |
+| A reader's bit swapped | test_panel |
+
+### What was run, and what was not
+- Run with a scratch null build on exports of The Dig and the mansion, plus
+  every game with both binaries.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **The detonation's aftermath.** Global script 153 goes on in room 10 (no
+  place), so Boston stays in the cockpit. It also takes the arming key
+  (global script 19), but the key is not taken here.
+- **The hatch's look.** The pig is drawn in one pose (costume 7's stand);
+  the hatch open is not drawn apart.
+
+Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.

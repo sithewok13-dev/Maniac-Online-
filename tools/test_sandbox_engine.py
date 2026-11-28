@@ -1391,7 +1391,14 @@ if __name__ == '__main__':
         # the pig's things was ever carried.)
         insideCase = penCase and exported_since(worlds, 'dig', 36) and all((worlds/f'dig-{room}.svw').exists() for room in (5, 6, 17))
         digCases += 1 if insideCase else 0
-        if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < (12 if insideCase else 5 if penCase else 2)):
+        # (From 0327, where its export is 0327's (dig-v37): in that case too
+        # the pig's hatch opened by its own tap first, its inside at the next;
+        # each charge armed with the arming key (its bit from its setting, its
+        # class kept); Borden called from the cockpit: his go-ahead's lines in
+        # turn, kept played, not again. Before, the charges could never be
+        # armed nor the go-ahead given.)
+        armCase = insideCase and exported_since(worlds, 'dig', 37)
+        if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < (28 if armCase else 12 if insideCase else 5 if penCase else 2)):
             raise SystemExit('FAIL: The Dig\'s things as a player plays them (export The Dig again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replay of two things carries them into the records that use
         # them, each through its own controls as recorded.)
@@ -1401,6 +1408,7 @@ if __name__ == '__main__':
         print(f'PASS: {dg.group(1)} of The Dig\'s things played as a player plays them (its start\'s three carried, held from its grid, the arming key used on the tool chest, '
               f'the wreck\'s device taken' + (', the Pen Ultimate\'s screen shown from its grid, Miles called, the Flying Pig released and flown' if penCase else '') +
               (', the pig\'s inside\'s things taken, the charges set in rooms 5 and 6' if insideCase else '') +
+              (', the charges armed, Borden\'s go-ahead given' if armCase else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
