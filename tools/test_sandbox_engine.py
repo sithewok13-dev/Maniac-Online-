@@ -1400,6 +1400,10 @@ if __name__ == '__main__':
         # turn, kept played, not again. Before, the charges could never be
         # armed nor the go-ahead given.)
         armCase = insideCase and exported_since(worlds, 'dig', 37)
+        # (From 0329, where its export is 0329's (dig-v38), that case also
+        # wants the pig's hatch drawn open, the arming key taken by the
+        # go-ahead and the one played on the asteroid's surface (room 8) where
+        # its record leaves them, through a save and a load: lines as 0324's.)
         if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < (28 if armCase else 12 if insideCase else 5 if penCase else 2)):
             raise SystemExit('FAIL: The Dig\'s things as a player plays them (export The Dig again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replay of two things carries them into the records that use

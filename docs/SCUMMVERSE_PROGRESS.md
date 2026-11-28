@@ -12489,3 +12489,111 @@ descumm, nothing copied). Stacked on 0325.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0329 — The Dig after the detonation: on to the asteroid's surface, the arming key taken, the pig's hatch drawn open (dig export version 38)
+
+Stacked on 0327 (the arming and Borden's go-ahead), on the live tree through
+0328. Every number was read with descumm from the user's copy; nothing was
+copied.
+
+### What was wrong
+- **After the go-ahead.** The detonation's script, global script 153:
+  - takes the arming key (43), through global script 19;
+  - ends in room 8, the asteroid's surface as the blast leaves it. Room 8
+    is a place of the door map, but no door leads into it.
+  - room 8's entry (its first time, bit 24 clear) then starts global script
+    155, a cut-scene that takes Boston on into the tunnel (room 10, at its
+    object 82).
+
+  The new engine left Boston in the cockpit with the key still carried.
+- **The hatch.** Room 4's pig is drawn in animation 7 shut and 8 with its
+  hatch open (its class 7). Only one picture was drawn.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldCalls** gains `takes`, a thing carried the call takes. The export
+  checks it is let go. Borden's row takes 43.
+- **kWorldStoryPlaces** gains `{8, 8, 2}`: the surface, reached from the
+  cockpit by the go-ahead.
+- **kWorldActorThings** gains `anim`, `openAnim` and `openClass`. The pig is
+  `{8, 4, 58, 7, 160, 100, 90, 7, 8, 7}`; every other row is 0 0 0, as
+  before.
+- **worldExportVersion:** The Dig 37 to 38.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Calls going on:** a call that ends in a room no place now goes to the
+  last exported place it passed through, where the one played stood there.
+  It is filed with its `goes` (kScummverseGoes). The go-ahead goes to room 8
+  at 128, 182, as room 8's entry puts Boston.
+- **Calls taking things:** a call's `takes` is checked; if it is not let go,
+  the export warns and tools/export_worlds.py fails.
+- **The pig's open picture:** an actor thing with `anim` is drawn in it.
+  With `openAnim`, its picture 2 is drawn in that animation. The pig's
+  answers file it in picture 2 while it has `openClass`. So the hatch's
+  answer leaves the pig in picture 2, and its scene `dig-4.svw` has three
+  pictures of it.
+
+**engines/scummverse/sandbox.cpp:**
+- **Calls:** a call lets go of what it takes. One that goes is played as an
+  answer that goes: Boston is there once its lines are said.
+- **The goes self-test** leaves out screens' calls; digThingsPlayed plays
+  them.
+
+### Room 10 and the rest of the asteroid
+**Room 10 is not exported, not even as a story scene.** It is taller than
+the screen (it scrolls up and down), and the export takes only rooms no
+taller than the screen ("unsupported room size"). Exporting it would need
+tall rooms in the scene format, the stage and the camera, which is beyond
+this patch. Its other ways out depend on it too:
+- the dark tunnel (83) into the core, room 9;
+- the surface's crack (room 8, 77) back into the tunnel.
+
+So the story stops on the surface. Room 8's own answers are its export's,
+as any place's. Its crack leads into room 10, which is not exported, so
+that answer is not recorded. 0329's door map is unchanged.
+
+### Results
+- **The Dig's things file:** Borden's go-ahead now records a `goes` to room
+  8. The pig's hatch answer leaves it in picture 2.
+- **The Dig's scenes:** `dig-4.svw` has the pig's open picture. Its other
+  scenes, characters and verb panel are byte for byte as with 0328's binary.
+- **Two exports of The Dig** are identical.
+- **Every other game:** every game but The Dig was exported with both
+  binaries (0328's and this patch's): byte for byte the same.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5.** Its last case now also
+checks:
+- the hatch drawn open: picture 2, which differs from picture 1;
+- the arming key taken by the go-ahead;
+- the one played on the surface (room 8) where its record leaves them, not
+  hidden, through a save and a load;
+- Borden called again from the cockpit: nothing.
+
+Where its export is 0329's (the go-ahead's record goes on), the open
+picture is required. The new binary on 0328's export plays as before.
+
+**test_panel** (ASan/UBSan) checks:
+- the pig's animations and its hatch's kept class;
+- that every other actor thing has none;
+- that the go-ahead takes 43 and Miles's call nothing;
+- the surface as a story place: in the door map, no door into it;
+- The Dig's export version 38 on.
+
+test_world (-Werror) passes.
+
+### Mutations
+Each caught on the work3 stack before the rebase: the key not let go, the
+call not going on (the verbs case). The export's open picture, the passed
+place and the taking check were not re-run after the rebase.
+
+### What was run, and what was not
+- Run with a scratch null build of the live tree through 0328, with this
+  patch, on exports of The Dig and the mansion, and on every game with both
+  binaries.
+- The data suite and the sandbox suite were not run.
+
+Not tested on an iPhone.
+- Integrated (on 0328): build, the portable unit tests, test_startup, two
+  full exports byte for byte the same (only The Dig's files changed), the
+  data suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

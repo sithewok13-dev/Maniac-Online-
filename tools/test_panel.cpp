@@ -2957,6 +2957,30 @@ int main() {
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
 	}
 	std::puts("PASS: The Dig's pig drawn, its hatch, the charges armed and Borden's go-ahead in the catalog");
+	// (From 0329) The pig drawn in its animation 7, its hatch open (its class
+	// 7, kept) in its 8, picture 2; Borden's go-ahead taking the arming key;
+	// the asteroid's surface (room 8) a story place reached from the cockpit,
+	// a place of its door map no door leads into. Version 38 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldActorThing *pig = worldActorThing(dig, 4, 58);
+		assert(pig && pig->anim == 7 && pig->openAnim == 8 && pig->openClass == 7);
+		for (const WorldActorThing &t : kWorldActorThings) assert(t.game == dig || (!t.anim && !t.openAnim && !t.openClass));
+		bool hatchKept = false;
+		for (int k = 0; k < (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])); ++k) hatchKept = hatchKept || (kWorldKeptClasses[k].game == dig && kWorldKeptClasses[k].object == 58 && kWorldKeptClasses[k].cls == pig->openClass);
+		assert(hatchKept && worldCall(dig, 79, 544)->takes == 43 && !worldCall(dig, 79, 543)->takes && worldStartThing(dig, 43));
+		bool story = false;
+		for (const WorldStoryPlace &p : kWorldStoryPlaces) story = story || (p.game == dig && p.room == 8 && p.from == 2);
+		const WorldMap *map = worldMap(dig);
+		bool place = false, into = false;
+		for (int i = 0; map && i < map->roomCount; ++i) place = place || map->rooms[i].room == 8;
+		for (int i = 0; map && i < map->linkCount; ++i) into = into || map->links[i].target == 8;
+		assert(story && place && !into && worldExportVersion("dig") >= 38);
+	}
+	std::puts("PASS: The Dig's pig's hatch drawn open, the arming key taken by the go-ahead and the asteroid's surface a story place in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
