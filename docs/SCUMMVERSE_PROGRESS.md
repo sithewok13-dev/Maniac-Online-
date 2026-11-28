@@ -13151,3 +13151,164 @@ nothing copied). Stacked on 0333 (stack4: 0334 to 0342 on the live tree through 
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0335 — Rooms taller than the screen; The Dig's tunnel and core after the detonation (dig export version 39)
+
+Stacked on 0334 (stack4: 0334 to 0342 on the live tree through 0333). It
+carries 0329's follow-up (work4-fix, below) too. Every number was read with
+descumm from the user's copy; nothing was copied.
+
+### What was wrong
+- **Tall rooms were refused.** The export refused every room taller than its
+  game's screen ("unsupported room size"). The new engine's stage scaled a
+  scene to fit its whole height and had no vertical camera.
+- **The Dig's tunnel (room 10, 320 by 399) was one of them.** Global script
+  153, the detonation, ends in it, through room 8's entry's cut-scene
+  (global script 155). So 0329 stopped Boston on the surface (room 8).
+- **The tunnel's doors were missing too.** It leads up to the surface (its
+  82) and on into the core (room 9, through 83, back by 80). The surface's
+  crack (77) leads into it. None of these was a door.
+
+### Now
+**engines/scumm/scummverse_world_export.inc:**
+- A v7 or v8 game's room taller than its screen, at most 480 rows (a scene
+  file's most), is exported whole.
+  - Its game makes its main screen as tall as the room (initVirtScreen); if
+    that screen is not so, the export sets its screens up as its game does.
+  - Its background is drawn as before, every row.
+- **The scene format is unchanged:** "SVW5" already carries any height up to
+  480. Old scene files read as before.
+
+**common/scummverse_stage.{h,cpp}:**
+- **Scaling:** `View::fit` scales a scene taller than its game's own screen
+  as that screen. That screen is 200 rows, or 480 for a game whose screen is
+  640 wide.
+- **Scrolling:** the rest scrolls up and down through `View::cameraY`.
+  `centredY` and `followY` set it. `toScene` and `toScreen` take it in, as
+  do the background's rows, the clipping of people, marks and changes, and
+  a full redraw when it moves.
+- **Following:** the camera follows the one played up and down as across:
+  near the top or bottom quarter, it scrolls until they are in the middle.
+- **Looking:** `lookAt` takes an optional row, which centres a tall scene
+  there. The two-things replay looks at a thing's or a person's row as well
+  as its column.
+- **Other scenes:** for a scene no taller than its game's screen, nothing
+  changes; its `cameraY` stays 0.
+
+**engines/scummverse/sandbox.cpp:**
+- The verb panel's layout takes a tall scene's rows as its game's screen's.
+- The line "two things held from its start" also tells how many were not
+  tried (away there). tools/test_sandbox_engine.py's Dig check counts them:
+  4 of The Dig's are on tunnel things its game keeps untouchable until
+  another's answer shows them.
+
+**The Dig:**
+- **Door map:** rooms 9 and 10 are added, with four doors (63 rooms, 142
+  doors):
+  - the surface's crack, 8:77 → 10;
+  - the tunnel's way up, 10:82 → 8;
+  - its dark tunnel, 10:83 → 9;
+  - the core's way back, 9:80 → 10.
+- **Generator:** tools/world_maps.py's STORY_PLACES keeps these doors for
+  the generator. engine/common/scummverse_world_maps.inc was edited by hand
+  to match (build/foreign is gone).
+- **Story places:** 0329's `{8, 8, 2}` row is removed, since a door now
+  leads into the surface. The surface stays its story area's first room
+  ("Asteroid").
+- **The go-ahead:** Borden's record now goes to room 10, at 100, 230, as its
+  game leaves Boston.
+- **Version:** worldExportVersion, The Dig 38 to 39.
+
+### Results
+- **Every other game:** every file is byte for byte the same as with 0329's
+  binary. None of their door-map rooms was newly exported; their tall rooms
+  are taller than 480 rows or not in their lists.
+- **The Dig:** `dig-10.svw` is new, the whole tunnel at 320 by 399; room 9
+  was exported before. The things file is changed by rooms 9 and 10's
+  answers and the go-ahead's record.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**test_stage (ASan/UBSan):** a scene of 320 by 399 is scaled as one of 200.
+It is tall, with its camera row centred and clamped, and `toScene` and
+`toScreen` invert each other with it. One of 200 rows stays at row 0, and
+one of 640 by 470 in a 640-wide game is not tall.
+
+**test_panel (ASan/UBSan):**
+- the door map's four new doors, each with its way back;
+- rooms 9 and 10 places (63 rooms, 142 doors);
+- no Dig story place;
+- the surface its story area's first room;
+- version 39 on.
+
+**test_world (-Werror):** passes; every room is reachable, and no door leads
+into a story place.
+
+**Verbs self-test, "The Dig's things": 5 of 5, 32 lines.** After the
+go-ahead, Boston is in the tunnel where its record leaves him, through a
+save and a load. The case then checks:
+- the stage taller than the screen, scrolled so he is on it;
+- the dark tunnel into the core, the core's way back;
+- the way up to the surface, the crack back down into the tunnel, kept
+  through a save and a load.
+
+**tools/test_sandbox_engine.py:** where the export is dig-v39, it wants
+rooms 8, 9 and 10 exported.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| No vertical following | the verbs case: the way up not reached |
+| A tall scene scaled to fit its whole height | the verbs case: "not scrolled ... not taller than the stage" |
+| Tall rooms refused by the export (re-exported) | the Python check: the tunnel not exported |
+| Doors' and rows' changes | test_panel and test_stage |
+
+One mutation was **not** caught: `follow()` not centring the camera's row
+at once. The camera still scrolls there within the next steps of the walk,
+so it behaves as before.
+
+The new binary on 0329's export (dig-v38) passes. The verbs self-test's
+other lines are as with 0329's binary, but for The Dig's (more records:
+the tunnel's and the core's things) and "doors touched" (one door more).
+
+### What was run, and what was not
+- Run with a scratch null build of the live tree through 0328 with 0329,
+  its follow-up and this patch.
+- The Dig and the mansion were exported twice, and every other game with
+  0329's and this patch's binaries.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run (their tours of every
+  door and place include the new rooms).
+
+### Not done
+- Rooms taller than 480 rows (none of The Dig's door map has one).
+- The core's own story (its pedestal, its vent) and further into the
+  asteroid: only what its things' own answers give, as any place's.
+
+### Also in this patch: 0329's follow-up
+
+**Mutations run against work4-live:** the three export mutations that were
+cut off. One was missed at first, and the test is fixed.
+
+| Mutation | Caught? |
+|---|---|
+| The open picture not drawn | Yes: tools/export_worlds.py fails on its kWorldActorThings warning, and the verbs case reports "not drawn open". |
+| The take check inverted | Yes: tools/export_worlds.py fails ("what it takes not taken"). |
+| The passed-through place not filed | **No, at first.** The call was then recorded with no `goes`, and the verbs case played the going on only where a record had one. |
+
+**Fix (engines/scummverse/sandbox.cpp, digThingsPlayed):**
+- With The Dig's current export marker (`dig-v38.svx`) present, the
+  go-ahead's record must go on.
+- With the fix, the mutation is caught.
+- The real export and 0328's export still pass.
+
+### In the stack
+Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Applied after 0334 as it is. In the doors self-test the tunnel's way up (room 10, 82) stops 165 short of it: one of three short doors in all (within the check); the verbs case reaches it.
+
+Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

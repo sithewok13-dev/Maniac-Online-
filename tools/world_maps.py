@@ -62,7 +62,16 @@ TEMPLATE_DOORS = {
 # Monkey Island's dock (room 83): the idol picked up under the harbour (42)
 # and the ladder climbed; its two ends lead back to the harbour street (33)
 # while its last part is not begun (bit 453 clear).
-STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33})}
+# From 0335 The Dig's asteroid as its charges' detonation leaves it (global
+# script 153 ends in room 8, whose entry's cut-scene, global script 155,
+# takes the one played into the tunnel, room 10, taller than the screen,
+# exported from 0335): the surface's crack into the tunnel (77), the
+# tunnel's way back up (82) and its dark tunnel on into the core (83, room
+# 9), the core's way back (80); read with descumm, nothing copied.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33}),
+                ('dig', 8): (2, {77: 10}), ('dig', 10): (8, {82: 8, 83: 9}), ('dig', 9): (10, {80: 10})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after

@@ -108,6 +108,22 @@ int main() {
 	const Point s = wide.toScreen(400, 100), back = wide.toScene((int)s.x, (int)s.y);
 	assert(near(s.x, 400 * 4.0 - 640) && near(s.y, 100 * 4.8 + 14) && near(back.x, 400, 0.3) && near(back.y, 100, 0.3));
 	assert(View::fit(0, 144, 1.2, 320, 1280, 720).width == 0 && View::fit(320, 144, 1.2, 320, 0, 0).width == 0);
+	// (From 0335 a scene taller than its game's screen, The Dig's tunnel (320
+	// by 399): scaled as that screen (200 rows), scrolling up and down: its
+	// camera's row centred where it is told, within the scene, toScene and
+	// toScreen inverse with it. Not for one no taller: as before, its row 0.)
+	{
+		View t = View::fit(320, 399, 1.2, 320, 1280, 720);
+		const View s = View::fit(320, 200, 1.2, 320, 1280, 720);
+		assert(t.tall() && !s.tall() && t.rowScale == s.rowScale && t.colScale == s.colScale && t.top == 0 && t.height > 720 && t.gameScreenRows == 200);
+		assert(t.centredY(0) == 0 && t.centredY(399) == t.height - 720 && t.centredY(200) > 0);
+		t.followY(300);
+		const Point p = t.toScreen(100, 300), q = t.toScene((int)std::lround(p.x), (int)std::lround(p.y));
+		assert(t.cameraY > 0 && p.y >= 0 && p.y < 720 && std::fabs(q.x - 100) < 1 && std::fabs(q.y - 300) < 1);
+		View w = View::fit(320, 200, 1.2, 320, 1280, 720);
+		w.followY(150);
+		assert(w.cameraY == 0 && !View::fit(640, 480, 1.0, 640, 1280, 720).tall() && View::fit(640, 470, 1.0, 640, 1280, 720).gameScreenRows == 0);
+	}
 	std::puts("PASS: the view (full screen, taller pixels, square pixels, scrolling, round trips)");
 
 	// Boxes: inside, closest, the box at a point (else the nearest), meeting

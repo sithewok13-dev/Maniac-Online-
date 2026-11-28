@@ -2852,7 +2852,8 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 && !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
+		assert(map && cockpit && map->linkCount == 138 + 4 && // (from 0335 the tunnel's and the core's four)
+			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
 	std::puts("PASS: The Dig's start's three (the Pen Ultimate, the arming key, the flashlight) in the catalog, things its grid holds; the wreck's device no door");
@@ -2979,9 +2980,39 @@ int main() {
 		bool place = false, into = false;
 		for (int i = 0; map && i < map->roomCount; ++i) place = place || map->rooms[i].room == 8;
 		for (int i = 0; map && i < map->linkCount; ++i) into = into || map->links[i].target == 8;
-		assert(story && place && !into && worldExportVersion("dig") >= 38);
+		// (From 0335 the tunnel's way up leads into the surface: no story
+		// place then, its story area's first room, kWorldMap_digAreas.)
+		bool area = false;
+		for (int i = 0; map && i < map->areaCount; ++i) area = area || map->areas[i].room == 8;
+		assert(!story && area && place && worldExportVersion("dig") >= 38);
+		for (int i = 0; map && i < map->linkCount; ++i) if (map->links[i].target == 8) assert(map->links[i].room == 10 && map->links[i].object == 82);
+		(void)into;
 	}
 	std::puts("PASS: The Dig's pig's hatch drawn open, the arming key taken by the go-ahead and the asteroid's surface a story place in the catalog");
+	// (From 0335) The Dig's tunnel (room 10, taller than the screen) and core
+	// (room 9): places of its door map (no story places: doors lead in),
+	// their doors as their scripts take the one played: the crack
+	// (8, 77) and the tunnel's way up (10, 82) between the surface and the
+	// tunnel, the tunnel's dark tunnel (10, 83) and the core's way back (9,
+	// 80); each one way's way back the other. Version 39 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldMap *map = worldMap(dig);
+		bool nine = false, ten = false;
+		for (int i = 0; map && i < map->roomCount; ++i) { nine = nine || map->rooms[i].room == 9; ten = ten || map->rooms[i].room == 10; }
+		assert(map && nine && ten && map->roomCount == 63);
+		const int doors[4][3] = {{8, 77, 10}, {10, 82, 8}, {10, 83, 9}, {9, 80, 10}};
+		for (const auto &d : doors) {
+			const WorldLink *l = worldLinkFrom(dig, d[0], d[1]);
+			assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0]));
+		}
+		for (const WorldStoryPlace &p : kWorldStoryPlaces) assert(p.game != dig);
+		assert(worldExportVersion("dig") >= 39);
+	}
+	std::puts("PASS: The Dig's tunnel and core in its door map");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

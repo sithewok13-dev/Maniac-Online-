@@ -1433,6 +1433,12 @@ if __name__ == '__main__':
         # turn, kept played, not again. Before, the charges could never be
         # armed nor the go-ahead given.)
         armCase = insideCase and exported_since(worlds, 'dig', 37)
+        # (From 0335, where its export is 0335's (dig-v39): its tunnel (room
+        # 10, taller than the screen) and core (room 9) exported, and that
+        # case going on into the tunnel, scrolled to the one played, through
+        # its doors to the core, the surface and back.)
+        if armCase and exported_since(worlds, 'dig', 39) and not all((worlds/f'dig-{room}.svw').exists() for room in (8, 9, 10)):
+            raise SystemExit('FAIL: The Dig\'s tunnel, core or surface not exported (export The Dig again: tools/export_worlds.py)')
         # (From 0329, where its export is 0329's (dig-v38), that case also
         # wants the pig's hatch drawn open, the arming key taken by the
         # go-ahead and the one played on the asteroid's surface (room 8) where
@@ -1441,8 +1447,10 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: The Dig\'s things as a player plays them (export The Dig again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replay of two things carries them into the records that use
         # them, each through its own controls as recorded.)
-        digHeld = re.search(r"selftest The Dig two things held from its start: (\d+) records of two things with one its start gives held, (\d+) of them through its own controls", output)
-        if digCases and (not digHeld or digHeld.group(1) == '0' or digHeld.group(2) != digHeld.group(1)):
+        # (From 0335 less those not tried, away there: the tunnel's things its
+        # game keeps untouchable until another's answer shows them.)
+        digHeld = re.search(r"selftest The Dig two things held from its start: (\d+) records of two things with one its start gives held, (\d+) of them through its own controls(?:.*?; (\d+) not tried)?", output)
+        if digCases and (not digHeld or digHeld.group(1) == '0' or int(digHeld.group(2)) + int(digHeld.group(3) or 0) != int(digHeld.group(1))):
             raise SystemExit('FAIL: The Dig\'s records with its start\'s things held not replayed through its own controls\n' + output[-2000:])
         print(f'PASS: {dg.group(1)} of The Dig\'s things played as a player plays them (its start\'s three carried, held from its grid, the arming key used on the tool chest, '
               f'the wreck\'s device taken' + (', the Pen Ultimate\'s screen shown from its grid, Miles called, the Flying Pig released and flown' if penCase else '') +
