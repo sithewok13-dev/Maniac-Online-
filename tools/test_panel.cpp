@@ -3506,7 +3506,7 @@ int main() {
 			assert(rows == 1);
 			++alsoTable;
 		}
-		assert(alsoRows == 3 && alsoTable == 3);
+		assert(alsoRows == alsoTable && alsoTable >= 3); // (from 0328 the soap's row too)
 		const int edison = kWorldPersonThing + 83, paper = 0x8000 + 7;
 		auto row = [&](int room, int object, int kind, int with, int reads, int also) {
 			int n = 0;
@@ -3548,6 +3548,32 @@ int main() {
 		assert(indoors && indoors->var == 0x8000 + 13 && indoors->first == 1 && indoors->last == 1 && !indoors->need && !indoors->wade);
 	}
 	std::puts("PASS: Day of the Tentacle's rain in the catalog (the bucket filled and soapy, the weather vane, global script 10 come back, Ben Franklin indoors)");
+	// (From 0328) The maid's soap: 121's class 32 kept as its negative (out),
+	// the bell's Pull with room 18's 125 open leaving it, 125 open with it
+	// (kWorldValuesWith, kWorldThingPicture), the soap's Pick up by it and
+	// its Use with the bucket by 214 and it (kWorldValueAlsos); the maid
+	// gone from room 17 while it is out.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 42);
+		const int out = kWorldClassValue + 18;
+		const WorldKeptClass *soap = worldKeptClass(dott, out);
+		assert(soap && soap->object == 121 && soap->cls == -32 && worldKeptValue(dott, out) && worldKeptValueAs(dott, out, 1) == 1);
+		int bell = 0, pick = 0, use = 0, with = 0, gone = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			bell += v.game == dott && v.room == 18 && v.object == 126 && v.kind == kWorldVerbPull && v.need == 125 && v.reads == out;
+			pick += v.game == dott && v.room == 17 && v.object == 121 && v.kind == kWorldVerbPickUp && !v.need && v.reads == out;
+			use += v.game == dott && v.room == 17 && v.object == 121 && v.kind == kWorldVerbUse && v.with == 105 && v.reads == 214 && worldValueAlso(v) == out;
+		}
+		for (const WorldValueWith &w : kWorldValuesWith)
+			with += w.game == dott && w.var == out && w.from == 0 && w.value == 1 && w.also == kWorldThingPicture + 125 && w.alsoValue == 1;
+		for (const WorldCastGone &g : kWorldCastGones) gone += g.game == dott && g.costume == 86 && g.var == out;
+		assert(bell == 1 && pick == 1 && use == 1 && with == 1 && gone == 1);
+	}
+	std::puts("PASS: Day of the Tentacle's maid's soap in the catalog (kept as her soap out, the bell with 125 open, 125 open with it, the soap's rows, the maid gone)");
 	// (From 0320) A wait played on (kWorldWaitedOns) and a cut-scene skipped
 	// (kWorldSkippeds): each a row of kWorldValueReaders of a later game, one
 	// row each, a script and clock of its own, ticks past 1. Monkey Island 2's

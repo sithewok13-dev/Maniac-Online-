@@ -1191,11 +1191,13 @@ if __name__ == '__main__':
         # and the quill pen given to him, counted by two values at once.
         # From 0325, where its export is 0325's (tentacle-v41) with rooms 15
         # and 19 too, a tenth: the bucket filled at the well, the rain by it
-        # soapy with 106 carried, Ben Franklin indoors then.)
+        # soapy with 106 carried, Ben Franklin indoors then; from 0328, its
+        # export of 0328's (tentacle-v42) with rooms 17 and 18 too, the soap
+        # had as its game lets it be, not its value set.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
-            10 if exported_since(worlds, 'tentacle', 41) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 15, 16, 19, 24, 29, 30, 34)) else \
+            10 if exported_since(worlds, 'tentacle', 42) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 15, 16, 17, 18, 19, 24, 29, 30, 34)) else \
             9 if exported_since(worlds, 'tentacle', 40) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 14, 16, 24, 29, 30, 34)) else \
             8 if exported_since(worlds, 'tentacle', 39) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 16, 24, 30, 34)) else \
             7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \

@@ -1,0 +1,158 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e3bc8d7e..61dd91d1 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -305,7 +305,7 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueReaders, kWorldCalls' `needs`): "dig-v37".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 16 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 17 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 12 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -2148,7 +2148,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{5, 112, -6}, // (from 0313)
+ 	{0, 597, 24}, {0, 486, -6}, // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
+ 	{6, 221, 6}, {6, 242, 12}, {6, 242, 6}, {6, 242, 7}, // (from 0326 Sam & Max's things carried, kWorldBoxUses: see kWorldValueReaders)
+-	{8, 58, 7}, {8, 63, 17}, {8, 68, 17}}; // (from 0327 The Dig's pig's hatch open, its charges armed: see kWorldValueReaders)
++	{8, 58, 7}, {8, 63, 17}, {8, 68, 17}, // (from 0327 The Dig's pig's hatch open, its charges armed: see kWorldValueReaders)
++	{5, 121, -32}}; // (from 0328 the maid's soap left out: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+@@ -2212,7 +2213,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 214, {2, 3, 0, 0}}, {5, 0x8000 + 8, {1, 0, 0, 0}}, {5, 0x8000 + 13, {1, 0, 0, 0}}, // (from 0325)
+ 	{6, kWorldClassValue + 11, {1, 0, 0, 0}}, {6, kWorldClassValue + 12, {1, 0, 0, 0}}, {6, kWorldClassValue + 13, {1, 0, 0, 0}}, {6, kWorldClassValue + 14, {1, 0, 0, 0}}, // (from 0326)
+ 	{8, kWorldClassValue + 15, {1, 0, 0, 0}}, {8, 0x8000 + 193, {1, 0, 0, 0}}, {8, 0x8000 + 194, {1, 0, 0, 0}},
+-	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}}; // (from 0327)
++	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}, // (from 0327)
++	{5, kWorldClassValue + 18, {1, 0, 0, 0}}}; // (from 0328)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2491,6 +2493,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 16, 114, kWorldVerbPickUp, 0, 0, 0, 0, 215, 0, 0, 0},
+ 	// (From 0325 the bucket and the rain: see kWorldComesBacks.)
+ 	{5, 14, 97, kWorldVerbUse, 105, 0, 0, 0, 214, 0, 0, 0}, {5, 7, 25, kWorldVerbUse, 105, kWorldAlsoCarried + 106, 0, 0, 214, 0, 0, 0},
++	// (From 0328 the soap: room 18's bell pulled with its 125 open, the maid
++	// called in and staying; the soap she leaves in room 17 used with the
++	// bucket. Read with descumm, nothing copied: 126's Pull and Use start room
++	// 18's local 200, which puts the maid there, shows 120 and 121 in room 17
++	// touchable (121's class 32 cleared: kWorldKeptClasses' twelfth row, 1)
++	// and, only with 125 shut, starts 202, which walks her back on her own
++	// clock and hides them; 125 opens only with her out of room 18 (its 208).
++	// 121 picked up only with 125 open (else she catches the one played: room
++	// 17's local 200, to room 12; kWorldValuesWith: 125 open with the soap out),
++	// as its game picks it up first when it is used with the bucket of water
++	// (214 at 2: soapy, 3, the soap used up; kWorldValueAlsos).)
++	{5, 18, 126, kWorldVerbPull, 0, 125, 0, 0, kWorldClassValue + 18, 0, 0, 0},
++	{5, 17, 121, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 18, 0, 0, 0}, {5, 17, 121, kWorldVerbUse, 105, 0, 0, 0, 214, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -2526,7 +2541,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // their place, thing, verb and second thing: that value, `also`.)
+ struct WorldValueAlso { short game, room; int object; short kind, with; int reads, also; };
+ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 98, 213, 0x8000 + 7},
+-	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7}};
++	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
++	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}}; // (from 0328 the soap used with the bucket while the maid stays away)
+ inline int worldValueAlso(const WorldValueReader &v) {
+ 	for (const WorldValueAlso &a : kWorldValueAlsos)
+ 		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
+@@ -2833,8 +2849,13 @@ static const WorldValueClass kWorldValueClasses[] = {
+ // sets 216 from 2 (3 on its way) to 4 with bit 11 (the fire wanted: room
+ // 24's chimney, 168, reads both); 28 sets it from 4 to 5 with bit 135 (the
+ // fire lit), bit 11 still set.
++// From 0328 an `also` of kWorldThingPicture and a thing: that thing's
++// picture (Day of the Tentacle's room 18's 125, open while the maid stays
++// there: her soap out in room 17, kWorldKeptClasses' twelfth row at 1).
+ struct WorldValueWith { short game; int var; short from, value; int also; short alsoValue; };
+-static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 135, 1}};
++static const int kWorldThingPicture = 0x7000;
++static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 135, 1},
++	{5, kWorldClassValue + 18, 0, 1, kWorldThingPicture + 125, 1}}; // (from 0328)
+ // From 0319 a place whose answers wait on what the scripts its entry starts
+ // do as a player finds them running there (someone turned to the one
+ // played): the export's runs with a value kept (kWorldValueReaders) start
+@@ -2989,7 +3010,8 @@ struct WorldCastGone { short game, costume; int var; };
+ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76}, {0, 42, 0x8000 + 134}, {1, 25, 0x8000 + 361},
+ 	{1, 29, 0x8000 + 71}, {1, 73, kWorldClassValue + 2}, {1, 73, 0x8000 + 74},
+ 	{0, 25, 0x8000 + 89}, // (from 0316 the Sword Master, her crew's bit set)
+-	{5, 157, 0x8000 + 41}}; // (from 0319)
++	{5, 157, 0x8000 + 41}, // (from 0319)
++	{5, 86, kWorldClassValue + 18}}; // (from 0328 the maid, called into room 18 and staying: her soap left out in 17)
+ // From 0313 one of a game's cast drawn in another animation of its own
+ // costume while a value kept is set, as its place's entry draws them then:
+ // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index da5d4e7a..e2525657 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7106,8 +7106,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// (From 0319 with the variables the script setting it sets with it,
+ 		// kWorldValuesWith: Day of the Tentacle's bit 11 with 216 at 4, and
+ 		// with bit 135 at 5.)
++		// (From 0328 with a value's `also` too, a thing's picture so.)
+ 		for (const WorldValueWith &w : kWorldValuesWith)
+-			if (valueSet.var && w.game == gameIndex && w.var == valueSet.var && w.value == valueSet.value) writeVar(w.also, w.alsoValue);
++			if ((valueSet.var && w.game == gameIndex && w.var == valueSet.var && w.value == valueSet.value) || (valueSet.also && w.game == gameIndex && w.var == valueSet.also && w.value == valueSet.alsoValue)) {
++				if (w.also >= kWorldThingPicture && w.also < kWorldThingPicture + _numGlobalObjects) showAs(w.also - kWorldThingPicture, w.alsoValue);
++				else writeVar(w.also, w.alsoValue);
++			}
+ 		if (valueSet.need > 0 && valueSet.need < _numGlobalObjects) showAs(valueSet.need, 1);
+ 		// (From no place: no exit scripts. From 0302, for a game of
+ 		// kWorldScrollStarts, nor its start's place's own scroll script, a
+@@ -9431,7 +9435,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					for (uint wn = 0; wn < ARRAYSIZE(kWorldValuesWith); ++wn) {
+ 						const WorldValueWith &w = kWorldValuesWith[wn];
+ 						for (uint l = 0; w.game == gameIndex && l + 1 < leaves.size(); l += 2)
+-							if (leaves[l] == w.var && leaves[l + 1] == w.value && v.reads == w.var && x == w.from) valuesWithSeen[wn] |= readVar(w.also) == w.alsoValue ? 1 : 2;
++							if (leaves[l] == w.var && leaves[l + 1] == w.value && v.reads == w.var && x == w.from)
++								valuesWithSeen[wn] |= (w.also >= kWorldThingPicture && w.also < kWorldThingPicture + _numGlobalObjects ? pictureOf(w.also - kWorldThingPicture) : readVar(w.also)) == w.alsoValue ? 1 : 2; // (from 0328 a thing's picture)
+ 					}
+ 					if (going) {
+ 						int goesRoom = 0, goesX = 0, goesY = 0, goesFacing = 0;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b77a991a..de8113d3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10614,13 +10614,16 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 	// (From 0325, where its export has them, "tentacle-v41": the rain. The
+ 	// bucket (room 15, 105) carried; Ben Franklin not indoors (room 19's 130
+ 	// not there); the bucket filled at room 14's well (97: 214 at 2, the bucket
+-	// kept); with it soapy (214 at 3, as the soap of room 17 leaves it: not
+-	// played, see kWorldComesBacks) used on room 7's 25 without 106 carried,
++	// kept); from 0328 the soap had as its game lets it be (room 18's bell
++	// pulled with its 125 shut: the maid back on her clock, nothing; opened
++	// and pulled again: she stays, her soap out in room 17, she not there,
++	// through a save and a load) and used with it (214 at 3); 25 used with it without 106 carried,
+ 	// nothing; with it carried, the rain (global script 10's lines through
+ 	// room 8, more than ten; bits 8 and 13), through a save and a load; Ben
+ 	// Franklin indoors in room 19 then (its arrival: 130 touchable).)
+ 	const int bucket = 214, raining = 0x8000 + 8, indoors = 0x8000 + 13;
+-	const bool rain = exported && installed(g, 7) && installed(g, 14) && installed(g, 15) && installed(g, 19) &&
++	const bool rain = exported && installed(g, 7) && installed(g, 14) && installed(g, 15) && installed(g, 17) && installed(g, 18) && installed(g, 19) &&
++		PanelBridge::valueAnswered(g, 18, 126, kWorldVerbPull, 0, 0, 125, 0) && PanelBridge::valueAnswered(g, 17, 121, kWorldVerbUse, 0, 105, 0, worldValueKey(2, 1)) && // (from 0328)
+ 		PanelBridge::valueAnswered(g, 7, 25, kWorldVerbUse, 0, 105, kWorldAlsoCarried + 106, 3) && PanelBridge::valueAnswered(g, 14, 97, kWorldVerbUse, 0, 105, 0, 0);
+ 	if (rain) {
+ 		what = "Day of the Tentacle's rain by the bucket of soapy water (rooms 14, 7 and 19)";
+@@ -10632,7 +10635,16 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		bool ok = check(carry(g, 15, 105, "", 0, false) && enter(g, 19, 0, problem) && !shown(130), "Ben Franklin indoors before the rain");
+ 		ok = ok && check(enter(g, 14, 0, problem) && useWith(kWorldVerbUse, carriedAt(15, 105), 97) && keptValue(g, bucket) == 2 && carriedCount(15, 105) == 1,
+ 			"the bucket not filled at the well (214 at 2, kept)");
+-		_kept[g * 65536 + bucket] = 3; // (the soap put in: not played)
++		// (From 0328 the soap as its game lets it be had: the bell pulled with
++		// 125 shut, the maid comes and goes; 125 opened, pulled again, she
++		// stays, her soap out in room 17, she not there; used with the bucket.)
++		const int soapOut = kWorldClassValue + 18;
++		ok = ok && check(enter(g, 18, 0, problem) && pictureHere(125) == 0 && tap(kWorldVerbPull, 126) && !keptValue(g, soapOut) && enter(g, 17, 0, problem) && !shown(121) && personHere(g, 17, 86),
++			"the soap left out with room 18's 125 shut");
++		ok = ok && check(enter(g, 18, 0, problem) && tap(kWorldVerbOpen, 125) && pictureHere(125) == 1 && tap(kWorldVerbPull, 126) && keptValue(g, soapOut) == 1,
++			"the maid not staying in room 18 called with its 125 open (the soap out, kWorldKeptClasses' twelfth row at 1)");
++		ok = ok && check(saved() && keptValue(g, soapOut) == 1 && enter(g, 17, 0, problem) && shown(121) && !personHere(g, 17, 86), "the soap not out in room 17, or the maid still there, through a save and a load");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(15, 105), 121) && keptValue(g, bucket) == 3 && !shown(121) && carriedCount(15, 105) == 1, "the soap not used with the bucket of water (214 at 3)");
+ 		ok = ok && check(enter(g, 7, 0, problem) && shown(25) && useWith(kWorldVerbUse, carriedAt(15, 105), 25) && !keptValue(g, raining) && carriedCount(15, 105) == 1,
+ 			"the rain brought without 106 carried");
+ 		ok = ok && check(carry(g, 15, 106, "", 0, false) && useWith(kWorldVerbUse, carriedAt(15, 105), 25) && keptValue(g, raining) == 1 && keptValue(g, indoors) == 1 && lines > 10,

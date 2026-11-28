@@ -12399,3 +12399,93 @@ Not tested on an iPhone.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0328 — Day of the Tentacle's soap had as its game lets it be in the new engine: room 18's bell pulled with its 125 open, the maid staying away, her soap used with the bucket; the kite's session described (tentacle export version 42)
+
+From 0325's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0325.
+- What the original does. The maid (actor 6, the cast's costume 86) is in
+  room 17 with her things (120, and the soap, 121: untouchable, its
+  picture 0). Room 18's bell (126) pulled (its local 200) calls her in:
+  120 and 121 shown in room 17 and touchable, and, only while room 18's 125
+  is shut, 202 starts, which walks her back after ten seconds and hides
+  them again (her while away on her own clock). 125 opens only while she
+  is out of room 18 (its 208). The soap's Pick up takes it only while 125
+  is open (else room 17's local 200: she catches the one played, to room
+  12), and its Use with the bucket picks it up first (the sentence script,
+  121) and then, with 214 at 2, makes the water soapy (3), the soap used up.
+  Entering room 18 again with her there shuts 125 and sends her back.
+- Before (0325): the soap was never had in play; the rain's test set 214
+  at 3.
+- Now (common/scummverse_world_catalog.h): kWorldKeptClasses' twelfth row
+  {5, 121, -32} (1: the soap out, her class cleared), kept; kWorldValueReaders'
+  rows: the bell's Pull with 125 in its picture 1 (reading it: at 0 the maid
+  called and staying, 120 and 121 shown touchable, the value left at 1),
+  the soap's Pick up by it, and its Use with the bucket by 214 and it
+  (kWorldValueAlsos); kWorldCastGones' maid while it is 1; kWorldValuesWith's
+  new kind, an `also` of kWorldThingPicture and a thing: 125 open with the
+  soap out, so the export's runs with it so have 125 open as a player has
+  it then (checked against the bell's runs: told as named).
+- The export (engines/scumm/scummverse_world_export.inc): kWorldValuesWith
+  applied for a row's second value (`also`) too, and a thing's picture so;
+  its check reads that picture.
+- The new engine: nothing new (the rows, the kept class and the cast gone
+  are the existing mechanisms).
+- Results: the things file with the bell's, the soap's Pick up and its Use's
+  answers by these values; every other file as 0325's but the marker
+  (v42), every other game's byte for byte as 0325's; two exports identical.
+- Approximations: with the soap out the maid stays out of room 17 and 120
+  and 121 stay shown there until the soap is taken (the original sends her
+  back once room 18 is entered again, shutting 125); the way while she is
+  away on her clock (125 shut, ten seconds) is not played: the bell pulled
+  so is its plain record (she comes and goes, nothing left out).
+- Not done: the kite's session (room 9), described, not built. Global script
+  11 (the lab coat given to Ben Franklin indoors, room 19's 130) ends in
+  room 9 starting its local script 203: a session of its own, which (1)
+  plays a talk (its own choices, 120 on, into 177: "Got it" goes on, the
+  other has Franklin think it over, bit 76); (2) gives Hoagie the kite's
+  string (33, pickupObject); (3) sets room 9's verb and sentence scripts to
+  its 204 and 205, which take only the string (Push and Use: its 201), the
+  key (34: Pick up gives the battery back) and the battery used with the
+  key (114's Use: 215 at 5, the battery on the kite) and end the session for
+  anything else (variables 157 to 159); (4) the string pulled (201) goes to
+  room 10, the kite's sky, whose 201 (bit 214) starts global script 13: the
+  lightning, 215 at 6 with the battery on the key, then room 9 again,
+  whose entry (bit 219, its 206) lays the charged battery down (35, picked
+  up: 114 carried). What it would need: a place in a session its own
+  script runs (kept as that script running there, started by the answer
+  that leaves the one played there, let go on leaving), arrived at so by
+  the export (its script started, not its entry alone); its talk played as
+  kWorldTalks plays one but begun by that script, not a verb; its own verb
+  and sentence scripts answering there (a set of rows filed under the
+  session, the rest ending it); and the string's way out through room 10
+  and back, played on as kWorldComesBacks plays a cut-scene (it leaves
+  from no cut-scene). Without the session, giving the coat would only
+  lose it, so its Give is still left as its plain record.
+- Tests: the verbs self-test's tenth case (Day of the Tentacle's things,
+  10 of 10) now has the soap as a player has it: the bell pulled with 125
+  shut, nothing left out and the maid still in room 17; 125 opened, pulled
+  again: the soap out (the value at 1), through a save and a load, the
+  maid gone from room 17 and the soap there; used with the bucket of water
+  (214 at 3, the soap used up); then the rain as before. tools/
+  test_sandbox_engine.py gates the ten cases on tentacle-v42 (rooms 17 and
+  18 too). test_panel (a new case: the kept class, the three rows, the
+  thing's picture with the value, the maid gone; 0322's case lets a fourth
+  row of kWorldValueAlsos in), test_world, test_stage and test_talks under
+  ASan/UBSan. Every other line of the verbs self-test (every game's
+  export, twice identical, 1142 files) as 0325's but Day of the Tentacle's
+  one thing (4161 of 4298, 137 away; was 4276, 115), its touches (88 of
+  88, was 84) and goes (1 of 7, 6 not playable here: the soap's answers
+  with the maid there, which take the one played to room 12 caught; was 1
+  of 1); exit 0. 3 mutations, each caught: the bell's row without 125 (the
+  python check: the case not run), 125's picture not set with the value
+  (the tenth case: the soap not used), the maid not gone (the tenth case).
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.
