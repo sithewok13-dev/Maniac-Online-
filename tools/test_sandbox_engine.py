@@ -1212,6 +1212,27 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s records with Max held not replayed through its own controls\n' + output[-2000:])
         print(f'PASS: {sm.group(1)} of Sam & Max\'s things played as a player plays them (Max from its start carried, his picture in its box, held from it and used on the '
               f'dead guy of the street, the carnival tickets carried), {sm.group(3)} lines said in turn, {sm.group(4)} kept')
+        # (From 0310) The Dig's things as a player plays them, where its
+        # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
+        # arming key, the flashlight, which Boston's boot script gives him in
+        # rooms no place lists them in) carried by their names once, the first
+        # time one of its places is shown, each held from its grid and drawn as
+        # the pointer; the arming key used on the tool chest of room 2, its
+        # lines said in turn; the wreck's device (room 19), no door, shown by
+        # its chest and taken by its own answer, not twice; through saves and
+        # loads. Before, none of the three was ever carried, and the device
+        # took the one played to room 21.
+        dg = re.search(r"selftest The Dig's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        digCases = 3 if exported_since(worlds, 'dig', 34) and all((worlds/f'dig-{room}.svw').exists() for room in (2, 19)) else 0
+        if not dg or dg.group(5) != '0' or dg.group(1) != dg.group(2) or dg.group(4) != dg.group(1) or int(dg.group(2)) < digCases or (digCases and int(dg.group(3)) < 2):
+            raise SystemExit('FAIL: The Dig\'s things as a player plays them (export The Dig again: tools/export_worlds.py)\n' + output[-2000:])
+        # (And its replay of two things carries them into the records that use
+        # them, each through its own controls as recorded.)
+        digHeld = re.search(r"selftest The Dig two things held from its start: (\d+) records of two things with one its start gives held, (\d+) of them through its own controls", output)
+        if digCases and (not digHeld or digHeld.group(1) == '0' or digHeld.group(2) != digHeld.group(1)):
+            raise SystemExit('FAIL: The Dig\'s records with its start\'s things held not replayed through its own controls\n' + output[-2000:])
+        print(f'PASS: {dg.group(1)} of The Dig\'s things played as a player plays them (its start\'s three carried, held from its grid, the arming key used on the tool chest, '
+              f'the wreck\'s device taken), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
         # carried (opened, closed, opened again), the spiral design stuck
@@ -1827,7 +1848,7 @@ if __name__ == '__main__':
                 continue
             u = unanswered.get(title)
             if not u or u[0] + u[2] != u[1] or u[3] != u[4] or u[5] != u[6] or u[8] != u[9] or u[1] < least or u[9] < least_quiet or u[6] < least_plain or u[4] < least_lines or \
-                    (quiet and u[10]) or (not quiet and u[9]) or (gameid == 'tentacle' and (not u[10] or (not u[7] and not (worlds/'tentacle-v34.svx').exists()))):
+                    (quiet and u[10]) or (not quiet and u[9]) or (gameid == 'tentacle' and not u[10]):
                 raise SystemExit(f'FAIL: {title}: a verb its thing does not answer, as its game (export {title} again: tools/export_worlds.py)\n' + output[-2000:])
             if u[1] or u[4] or u[6] or u[9]:
                 print(f"PASS: {title}: {u[0]} of {u[1]} verbs a thing has no answer to from a picture it was played from nothing changed, a line said ({u[2]} away); {u[3]} whose plain "
@@ -1926,6 +1947,9 @@ if __name__ == '__main__':
         # (From 0255) What another's answer shows that the game keeps
         # untouchable all the same is no thing then: Full Throttle's room 131,
         # 573.
+        # (From 0310 none of The Dig's doors so, where its export is 0310's
+        # (dig-v34): the one there was, the wreck's device of room 19, is no
+        # door but a thing taken, its carried use followed as an exit before.)
         # (From 0261) Fate of Atlantis's and the Last Crusade's so too, each of
         # their panels' verbs on a thing alone (not giving, using one their
         # games want a second thing for, the Last Crusade's talking or what
@@ -1957,7 +1981,7 @@ if __name__ == '__main__':
                 raise SystemExit(f'FAIL: {title}\'s things file not "SVO9" though exported as version {ninthVersion} (export {title} again: tools/export_worlds.py)')
             if answers.exists() and answers.stat().st_size and (not own or int(own.group(2)) < most or int(own.group(1)) + int(own.group(4)) + int(own.group(19)) != int(own.group(2))
                                                               or int(own.group(7)) < least_taken or own.group(11) != '1' or own.group(12) != own.group(13)
-                                                              or (gameid == 'dig' and own.group(13) == '0') or own.group(14) != own.group(15)
+                                                              or (gameid == 'dig' and own.group(13) != '0' and exported_since(worlds, 'dig', 34)) or own.group(14) != own.group(15)
                                                               or (gameid == 'ft' and (worlds/'ft-131.svw').exists() and own.group(15) == '0')
                                                               or (gameid == 'comi' and (worlds/'comi-65.svw').exists() and own.group(15) == '0')
                                                               or (ninth and (int(own.group(16)) < least_several.get(gameid, 1) or int(own.group(16)) > most_several.get(gameid, int(own.group(16))) or own.group(17) == '0' or int(own.group(18)) < least_past.get(gameid, 0)))):

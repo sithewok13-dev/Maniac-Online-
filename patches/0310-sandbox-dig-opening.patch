@@ -1,0 +1,387 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 814708b9..a28adc55 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -238,11 +238,16 @@ static const int kWorldExportVersion = 25;
+ // its costume 116, kWorldActorThings; Oozo gone once popped,
+ // kWorldCastThings; the horse asleep kept, bit 104, read by the textbook
+ // read to it again, its Talk and the glass's verbs, kWorldValueReaders):
+-// "tentacle-v37".
++// "tentacle-v37"; from 0310 The Dig's again (its start's three things,
++// which Boston's boot script gives him in rooms no place lists them in,
++// carried in its answers of two, kWorldStartThings; the wreck's device, room
++// 19, 155, no door: taken by its own answer, its carried use left out of its
++// door map): "dig-v34".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 12 :
+-		same(gameid, "ft") ? 9 : same(gameid, "zak") || same(gameid, "dig") ? 8 : same(gameid, "comi") ? 7 :
++		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
++		same(gameid, "dig") ? 9 : // (from 0310)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 7 : // (from 0306)
+ 		same(gameid, "atlantis") ? 9 : // (from 0307)
+@@ -1504,9 +1509,18 @@ inline int worldPlayedIn(int game, int room) {
+ // added from now on is not. Before, a later row of a game was never given to
+ // anyone whose state had that value. (From the review of 0308 Max's row
+ // too: a state of 0306's or 0307's, Max given, carried him again.)
++// From 0310 The Dig's three, which its boot script (global script 1, by
++// its script 18, which picks a thing up; read with descumm, nothing copied)
++// gives Boston: the Pen Ultimate (40, its code in room 1), the arming key
++// (43, room 2) and the flashlight (139, room 17). Room 2 is a place (the
++// shuttle's cockpit), its scene not listing the key: a row's room may be a
++// place whose scene lists not the thing (its export checks that). Before,
++// none was ever carried, and none of their uses could be played (the arming
++// key on the tool chest, room 2, 42, among them).
+ struct WorldStartThing { short game, room; int object; bool before0308; };
+ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true}, {5, 61, 710, true}, {5, 61, 711, true},
+-	{6, 1, 35, true}}; // (from 0306: Sam & Max's Max)
++	{6, 1, 35, true}, // (from 0306: Sam & Max's Max)
++	{8, 1, 40, false}, {8, 2, 43, false}, {8, 17, 139, false}}; // (from 0310: The Dig's three)
+ static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
+ inline const WorldStartThing *worldStartThing(int game, int object) {
+ 	for (const WorldStartThing &s : kWorldStartThings) if (s.game == game && s.object == object) return &s;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 0ad9e148..bc9c88ed 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -394,25 +394,24 @@ static const WorldLink kWorldMap_digLinks[] = {
+ 	{5, 61, 2, 47, 0}, {5, 62, 2, 47, 0}, {6, 64, 2, 48, 0}, {6, 65, 2, 48, 0}, {6, 66, 2, 48, 0}, {6, 67, 2, 48, 0},
+ 	{7, 70, 2, 49, 0}, {7, 71, 2, 49, 0}, {7, 72, 2, 49, 0}, {7, 73, 2, 49, 0}, {11, 95, 38, 320, 0}, {11, 98, 3, 53, 0},
+ 	{16, 134, 18, 147, 0}, {16, 135, 20, 157, 0}, {16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0},
+-	{19, 155, 21, 167, 0}, {20, 157, 16, 135, 0}, {20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0},
+-	{22, 170, 41, 342, 0}, {23, 173, 80, 552, 0}, {23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0},
+-	{23, 183, 94, 696, 0}, {23, 188, 25, 216, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0},
+-	{29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0},
+-	{31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0},
+-	{33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0},
+-	{38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0},
+-	{41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0},
+-	{44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0},
+-	{49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0},
+-	{57, 396, 56, 393, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0},
+-	{61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0},
+-	{64, 445, 90, 0, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0},
+-	{70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0},
+-	{77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0},
+-	{81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0},
+-	{91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0},
+-	{92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0},
+-	{101, 785, 60, 421, 0},
++	{20, 157, 16, 135, 0}, {20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0},
++	{23, 173, 80, 552, 0}, {23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0},
++	{23, 188, 25, 216, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0},
++	{29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0},
++	{31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0},
++	{34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0},
++	{38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0},
++	{41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0},
++	{44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0},
++	{53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0},
++	{60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0},
++	{62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0},
++	{65, 446, 68, 467, 0}, {65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0},
++	{75, 511, 77, 524, 0}, {77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0},
++	{77, 528, 61, 427, 0}, {78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0},
++	{82, 558, 29, 244, 0}, {83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0},
++	{91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0},
++	{94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+@@ -557,7 +556,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 96, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 61, kWorldMap_digLinks, 139, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 61, kWorldMap_digLinks, 138, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index fca18668..8177808b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7256,7 +7256,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// lead's hands, Day of the Tentacle's Bernard's textbook), its code in
+ 	// that room, which is none of the places, it lying in none; else told
+ 	// (tools/export_worlds.py fails). Named for its things file's icons, as
+-	// one given that its place's scene lists not (scummverseExportThings).)
++	// one given that its place's scene lists not (scummverseExportThings).
++	// From 0310 that room a place too, its scene not listing it: listedIn.)
+ 	auto codeIn = [&](int obj, int room) {
+ 		if (_game.version < 5 || _game.version > 7 || (_game.features & GF_SMALL_HEADER) || room <= 0 || room >= _numRooms) return false;
+ 		const byte *roomptr = getResourceAddress(rtRoom, room);
+@@ -7272,6 +7273,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		return false;
+ 	};
++	// (From 0310 that room may be a place whose scene lists not the thing:
++	// The Dig's arming key, room 2, its shuttle's. Before, a row there was
++	// refused.)
++	auto listedIn = [&](int obj, int room) {
++		for (uint k = 0; k < rooms.size() && k < things.size(); ++k)
++			for (uint i = 0; rooms[k] == room && i + 4 < things[k].size(); i += 5) if (things[k][i] == obj) return true;
++		return false;
++	};
+ 	int startGiven = 0;
+ 	for (const WorldStartThing &s : kWorldStartThings) {
+ 		if (old || !pairs || s.game != gameIndex) continue;
+@@ -7279,7 +7288,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const int o = s.object;
+ 		const bool inHand = o > 0 && o < (int)owners.size() && whereIsObject(o) == WIO_INVENTORY;
+ 		const bool asStarted = o > 0 && o < (int)owners.size() && (inHand ? player(owners[o]) : !owners[o]) && !placeOf.contains(o) && !carryable.contains(o) &&
+-			Common::find(rooms.begin(), rooms.end(), (int)s.room) == rooms.end() && codeIn(o, s.room);
++			!listedIn(o, s.room) && codeIn(o, s.room);
+ 		Common::String name;
+ 		if (asStarted) {
+ 			if (!inHand) addObjectToInventory(o, s.room);
+@@ -7321,7 +7330,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				sceneOf[room] = data;
+ 			}
+ 			const Common::Array<byte> &data = sceneOf[room];
+-			if (!data.empty() && WorldBridge::objectPictured(data.data(), data.size(), o)) pictured.push_back(o);
++			// (From 0310 one its start gives, kWorldStartThings, kept: carried
++			// by its name, as its things file's icons have it (above). Before,
++			// The Dig's three, in no place's scene, were never held.)
++			if ((!data.empty() && WorldBridge::objectPictured(data.data(), data.size(), o)) || (worldStartThing(gameIndex, o) && scummverseUnlistedNames().contains(o))) pictured.push_back(o);
+ 			else ++unpictured;
+ 		}
+ 		carriedOnes = pictured;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5d9d1fdd..64d39332 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10161,6 +10161,202 @@ SandboxEngine::AtlantisTemple SandboxEngine::atlantisTemplePlayed() {
+ 	return c;
+ }
+ 
++// From 0310 the "verbs" check's (see verbsTest): The Dig's things as a
++// player plays them, as its things file has them. Its start's three, which
++// Boston's boot script gives him (kWorldStartThings: the Pen Ultimate, 40,
++// its code in room 1; the arming key, 43, room 2; the flashlight, 139, room
++// 17): nothing carried while self-testing, then as a player has it each
++// carried by its name, once, the first time a place of it is shown, its own
++// bit given (a state with the value of before 0308 at 1 not reading them
++// given: none of them was then); each held from the grid through its own
++// controls (its button, a tap on its cell) and drawn as the pointer; through
++// a save and a load, another place shown, not given again, nor once one is
++// gone. The arming key held from the grid and used on the shuttle's tool
++// chest (room 2, 42) by a tap: its lines said in turn, the key kept. The
++// wreck's device (room 19, 155), no door now: shown by the chest's answer
++// (154: its picture 1), taken by its own (its line said), through a
++// save and a load, not shown again nor given twice once the chest is opened
++// again. Before, none of the three was ever carried, and the device took the
++// one played to room 21 as a door.
++SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
++	DigThings c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "dig")) g = k;
++	if (g < 0) return c;
++	loadThings(g);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		PanelBridge::open(false); PanelBridge::select(-1);
++	};
++	auto settle = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	auto quiet = [&]() { _speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0; };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox The Dig's things: %s: %s", what, how); }
++		return ok;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto carriedCount = [&](int room, int id) {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == room && k.id == id;
++		return n;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto shownAsPlayed = [&](int room) {
++		_startGiving = true;
++		const bool ok = enter(g, room, 0, problem);
++		_startGiving = false;
++		return ok;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	// (A tap on a thing of the place, at its middle, as a player taps it.)
++	auto tapThing = [&](int id) {
++		const int o = thingIn(id);
++		int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++		if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++		StageBridge::lookAt(ox + w / 2.0);
++		StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++		tap(sx, sy);
++		return true;
++	};
++	// (The last line said that of its answer in its things file.)
++	auto spoke = [&](int room, int id, int kind, int from, int with) {
++		int after, flags, others[4 * 64], count, lines, speaker, costume, color;
++		char text[256];
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines) || lines <= 0 ||
++			!PanelBridge::answerLine(g, room, id, kind, from, with, lines - 1, speaker, costume, color, text, sizeof(text))) return false;
++		return (!_speech.empty() ? _speech : _notice) == text;
++	};
++	// (Held as a player holds it: the grid opened from its button, a tap on
++	// its cell.)
++	auto holdIt = [&](int item) {
++		int x, y, w, h, bx, by, bw, bh;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		if (item < 0 || !PanelBridge::buttonRect(bx, by, bw, bh)) return false;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen()) return false;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		tap(x + w / 2, y + h / 2);
++		return _holding.kind == kWorldVerbUse && _holding.item == item && PanelBridge::heldItem() == item && !PanelBridge::isOpen();
++	};
++	// (Drawn as the pointer: where the pointer is, not the pointer's own.)
++	auto pictureDrawn = [&](int item) {
++		int x, y, w, h;
++		if (_pointerX < 0 || PanelBridge::heldItem() != item || !PanelBridge::controlsBounds(_width, _height, _pointerX, _pointerY, true, x, y, w, h) || w <= 0 || h <= 0) return false;
++		Common::Array<uint32> withIt(_width * _height, 0), without(_width * _height, 0);
++		PanelBridge::renderControls(withIt.data(), _width, _width, _height, _pointerX, _pointerY, true);
++		PanelBridge::holdItem(-1);
++		PanelBridge::renderControls(without.data(), _width, _width, _height, _pointerX, _pointerY, true);
++		PanelBridge::holdItem(item);
++		bool differs = false;
++		for (int r = y; r < y + h && !differs; ++r) differs = memcmp(&withIt[r * _width + x], &without[r * _width + x], w * sizeof(uint32)) != 0;
++		return differs;
++	};
++	static const int kStarts[3] = {40, 43, 139};
++	const int key = 43, toolChest = 42, chest = 154, device = 155;
++	const WorldStartThing *rows[3];
++	bool rowsAll = true;
++	for (int k = 0; k < 3; ++k) rowsAll = (rows[k] = worldStartThing(g, kStarts[k])) != nullptr && rowsAll;
++	// (Each of the three carried once, named; all three's bits given.)
++	auto startsOnce = [&]() {
++		bool once = true;
++		for (int k = 0; k < 3 && once; ++k) {
++			const int n = carriedAt(rows[k]->room, kStarts[k]);
++			once = n >= 0 && carriedCount(rows[k]->room, kStarts[k]) == 1 && !_carried[n].name.empty();
++		}
++		return once && keptValue(g, kWorldStartGivenRows) == worldStartRows(g);
++	};
++	int after, flags, others[4 * 64], count, lines = 0;
++	const bool exported = rowsAll && installed(g, 2) && installed(g, 19) && startUsed(g, key) &&
++		PanelBridge::thingAnswer(g, 2, toolChest, kWorldVerbUse, 0, key, after, flags, others, count, 64, lines);
++	// (The start's three.)
++	if (exported) {
++		what = "The Dig's start's three things (rooms 1, 2 and 17)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + kWorldStartGiven] = 1; // (the value of before 0308: none of these given then)
++		bool ok = check(saved() && !keptValue(g, kWorldStartGivenRows) && _carried.empty(), "the value of before 0308 read back as one of the three given, or something carried");
++		ok = ok && check(enter(g, 19, 0, problem) && _carried.empty() && !keptValue(g, kWorldStartGivenRows), "one of them given while self-testing, as the other checks run");
++		ok = ok && check(shownAsPlayed(2) && startsOnce(), "the three not carried by their names, once each, the first time a place of it is shown");
++		for (int k = 0; k < 3 && ok; ++k) {
++			const int item = carriedAt(rows[k]->room, kStarts[k]);
++			ok = check(holdIt(item) && pictureDrawn(item), "one not held from the grid through its own controls, or not drawn as the pointer");
++			letGo();
++		}
++		ok = ok && check(saved() && startsOnce() && shownAsPlayed(19) && startsOnce(), "the three not kept through a save and a load, or given again");
++		const int k = carriedAt(rows[2]->room, kStarts[2]);
++		if (ok && k >= 0) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++		ok = ok && check(shownAsPlayed(2) && carriedCount(rows[2]->room, kStarts[2]) == 0 && carriedAt(rows[0]->room, kStarts[0]) >= 0, "the flashlight given again once gone");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The arming key on the tool chest.)
++	if (exported) {
++		what = "The Dig's arming key used on the tool chest (room 2, 42)";
++		++c.cases;
++		fresh();
++		bool ok = check(shownAsPlayed(2) && startsOnce() && there(toolChest), "the cockpit not shown with the three carried, or its tool chest not there");
++		ok = ok && check(holdIt(carriedAt(rows[1]->room, key)), "the arming key not held from the grid through its own controls");
++		if (ok) { quiet(); tapThing(toolChest); }
++		ok = ok && check(_pairing.kind && !_holding.kind && PanelBridge::heldItem() < 0, "the key held not used on the chest by a tap");
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = check(PanelBridge::answerLine(g, 2, toolChest, kWorldVerbUse, 0, key, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of its answer not said in turn as its record has it");
++			c.said += ok;
++		}
++		settle();
++		ok = ok && check(lines > 1 && startsOnce(), "its answer not of two lines, or the key not kept");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The wreck's device: shown by its chest's answer, taken by its own.)
++	if (exported) {
++		what = "The Dig's wreck's device (room 19, 155)";
++		++c.cases;
++		fresh();
++		bool ok = check(!worldLinkFrom(g, 19, device), "the device a door");
++		ok = ok && check(shownAsPlayed(19) && there(chest) && !there(device) && carriedCount(19, device) == 0, "the wreck not shown with its chest there and its device not");
++		if (ok) { quiet(); tapThing(chest); settle(); }
++		ok = ok && check(there(device) && pictureIn(g, 19, device) == 1, "the device not shown by the chest's answer (its picture 1)");
++		if (ok) { quiet(); tapThing(device); settle(); }
++		ok = ok && check(_room == 19 && carriedCount(19, device) == 1 && !_carried[carriedAt(19, device)].name.empty() && !there(device) && spoke(19, device, kWorldVerbAct, 1, 0),
++			"the device not taken by its own answer, its line said, or the one played gone elsewhere");
++		ok = ok && check(saved() && carriedCount(19, device) == 1 && enter(g, 19, 0, problem) && !there(device), "the device not kept through a save and a load, or shown again");
++		if (ok && there(chest)) { quiet(); tapThing(chest); settle(); }
++		ok = ok && check(!there(device) && carriedCount(19, device) == 1, "the device given twice");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0302 the "verbs" check's (see verbsTest): Monkey Island 2's
+ // conversations as a player plays them (kWorldTalks; its talks file), each
+ // choice tapped where its list shows it, and what they lead to. The antique
+@@ -18309,6 +18505,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's things: %d of %d played as a player plays them (Max from its start carried, his picture in its box, held from it and used on the dead guy of the street, the carnival tickets carried), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmThings.played, snmThings.cases, snmThings.said, snmThings.kept, snmThings.failed);
+ 	failed += snmThings.failed;
++	// (From 0310) The Dig's start's three things carried, held from its grid,
++	// the arming key used on the tool chest, the wreck's device taken: see
++	// digThingsPlayed.
++	const DigThings digThings = digThingsPlayed();
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken), %d lines said in turn, %d kept through saves and loads; %d failed",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed);
++	failed += digThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+ 	// atlantisTemplePlayed.
+ 	const AtlantisTemple temple = atlantisTemplePlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f6fb430b..898e9d99 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -842,6 +842,11 @@ private:
+ 	// lines said in turn.)
+ 	struct SamnmaxThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
+ 	SamnmaxThings samnmaxThingsPlayed();
++	// (From 0310 the "verbs" check's: The Dig's things as a player plays
++	// them: its start's three carried, held from its grid; the arming key used
++	// on the tool chest; the wreck's device taken. Counted as Sam & Max's.)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
++	DigThings digThingsPlayed();
+ 	// (From 0307 the "verbs" check's: Fate of Atlantis's Tikal temple as a
+ 	// player plays it: the kerosene lamp lit carried, the spiral design
+ 	// loosened with it and taken, set in the animal head, the elephant's nose

@@ -80,6 +80,12 @@ TALKS = {('monkey', 61, 720)}
 # challenge, global script 55, and nobody across) and Monkey Island 2's
 # cartographer (room 8, 65: given 200, room 7; walked to, nothing).
 GIVES_THROUGH = {'monkey': 80, 'monkey2': 80, 'atlantis': 80, 'tentacle': 80}
+# From 0310 things whose verbs, once carried, play their use: not doors (the
+# analysis followed the scripts that use plays to the room they end in). The
+# Dig's wreck's device (room 19, 155: its verb 3 picks it up; carried, its
+# global script 162 plays its use, by 168, which ends in room 21). It is
+# taken by its own answer now (its things file), as any thing carried.
+CARRIED_USES = {('dig', 19, 155)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -295,6 +301,7 @@ def load(game):
             continue
         travel.append(dict(l, room=physical.get(int(l['room']), int(l['room'])), target=physical.get(int(l['target']), int(l['target']))))
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in TALKS]  # (from 0298)
+    travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in CARRIED_USES]  # (from 0310)
     travel = [l for l in travel if l.get('source') != 'object' or int(l.get('verb') or 0) != GIVES_THROUGH.get(game, -1)]  # (from 0300)
     resolved, replaced = template_doors(game, rooms, travel)
     travel = resolved + [l for l in travel if (int(l['room']), int(l['object'])) not in replaced]

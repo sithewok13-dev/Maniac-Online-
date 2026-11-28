@@ -10276,3 +10276,92 @@ file): a 1x1 screen takes the address of an empty row; a hand-built scene
 of 255 boxes cross-linked by their next-box table makes one walk take about
 0.8 s; a 4096-wide scene keeps a large scaled copy. The things and talks
 readers' check was still running at this note.
+
+## Patch 0310 — The Dig's opening in the new engine: its start's three things carried, the wreck's device no door (dig export version 34)
+
+Redone from the notes of a draft lost with the old container (never pushed).
+Every number checked again against the user's copy with descumm (nothing
+copied).
+- What was wrong. Boston's boot script (global script 1, by its script 18,
+  which picks a thing up) gives him three things: the Pen Ultimate (40, its
+  code in room 1), the arming key (43, room 2, the shuttle's cockpit) and
+  the flashlight (139, room 17). None was ever carried in the new engine: no
+  row of kWorldStartThings had them, and the things export dropped any
+  thing of a game whose grid holds it that its place's scene has no picture
+  of (rooms 1 and 17 are no places; room 2's scene lists not the key). Every
+  answer of two with one of them held was never played (the arming key on
+  the tool chest, room 2, 42, among them). And the wreck's device (room 19,
+  155) was a door to room 21: the private analysis had followed its use once
+  carried (its verb 3 picks it up; carried, global script 162 plays its use,
+  by 168, which ends with loadRoomWithEgo into room 21) as an exit. A tap
+  on it, once the chest (154) showed it, took the one played to room 21
+  instead of taking it; it was the one door the verbs check counted "kept
+  untouchable until another's answer shows it".
+- Now. common/scummverse_world_catalog.h: three rows for The Dig (bits 0 to
+  2, none `before0308`: no state of before had them given; the value of
+  before at 1 reads back as none of them given). engines/scumm/
+  scummverse_world_export.inc (scummverseExportOwnAnswers): a row's room
+  may be a place whose scene lists not the thing (listedIn; before, a row in
+  any place was refused); one its start gives is kept among those a held
+  thing's runs carry, by its name (its things file's name-only icon, as
+  0294's things given that their scenes list not). tools/world_maps.py: a
+  CARRIED_USES set, the device's link left out; build/foreign is gone, so
+  engine/common/scummverse_world_maps.inc was edited by hand to match (the
+  one link removed, the rows after it reflowed six to a line as the
+  generator writes them, the count 139 to 138; its rooms and story areas
+  unchanged: room 21 is still reached from 16). The new engine gives the
+  three once, the first time a Dig place is shown (startCarried, as for
+  Sam & Max's Max); they are held from the grid, drawn as the pointer (their
+  names lettered), and used. The device is taken by its own answer (from
+  its picture 1, its line said) and held and given like any thing carried.
+  worldExportVersion: The Dig its own line (it shared Zak's before), 33 to
+  34.
+- Results: The Dig's things file 703 answers of two (was 627; 59 with one of
+  the three held, all lines) and 237 of one thing (was 236: the device's
+  own); its scenes, characters and verb panel byte for byte as before; the
+  mansion's files byte for byte the same; Day of the Tentacle's and Sam &
+  Max's every file byte for byte as without this patch (both exported with
+  the 0309 binary and this one); two exports of The Dig identical.
+- Tests: the verbs self-test line "The Dig's things" 3 of 3: the start's
+  three given once (none while self-testing, the value of before 0308 not
+  reading them given), each held from the grid through its own controls and
+  drawn as the pointer, kept through a save and a load, not given again, nor
+  once one is gone; the arming key held from the grid and used on the tool
+  chest by a tap, its two lines said in turn, the key kept; the device shown
+  by the chest's answer (its picture 1), taken by its own (its line said),
+  kept through a save and a load, not shown again nor taken twice once the
+  chest is opened again. "The Dig two things held from its start": 59 of 59
+  records through its own controls. tools/test_sandbox_engine.py checks
+  both where the export is dig-v34 (three cases, two lines at least), and
+  The Dig's own-sentences check now wants none of its doors kept untouchable
+  there (before it wanted one: the device). test_panel: the three rows
+  (rooms, bits, not of before 0308, the value of before reading none), the
+  device no door with 138 doors and the wreck's way out kept, The Dig's
+  export version 34 on; a row of after 0308 may lie in a place. Mutations,
+  each caught: the rows of before 0308 (the verbs check's first case;
+  test_panel), the door kept (its third case and the own-sentences check),
+  the export not keeping the three among those held (re-exported: the python
+  check, 0 of 0 and none held from its start), a row in a place refused as
+  before (re-exported: tools/export_worlds.py fails on its warning), The
+  Dig's version shared again (test_panel). Run with a scratch build of the
+  null backend on exports of The Dig and the mansion alone; the verbs
+  self-test's other lines as without this patch but The Dig's (the doors'
+  lines one door fewer, the revealed line one thing more: the device); its
+  two other failures there are the same without
+  this patch (other games' places not exported). test_panel under
+  ASan/UBSan. The python checks were run on the verbs output, not the whole
+  suite; the data suite, a full export of every game and the sandbox suite
+  were not run.
+- Not done: the Pen Ultimate's own use (its tap carried plays its answer and
+  opens its screen, room 79: calling Borden releases the Flying Pig, calling
+  Miles detonates the charges): a close-up of its own with story effects
+  elsewhere, left for a later patch. Not tested on an iPhone.
+
+- Also (integration): tools/test_sandbox_engine.py's Day of the Tentacle
+  check of its unanswered verbs no longer needs a tentacle-v34 marker left
+  in build/worlds by an older export (a fresh container's export has none,
+  and the check failed there though nothing was wrong).
+- Integrated (with 0310 to 0314 stacked): build, the portable unit tests,
+  test_startup, two full exports byte for byte the same (only the five
+  patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
+  Not tested on an iPhone.

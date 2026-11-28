@@ -2625,7 +2625,10 @@ int main() {
 			assert(s.game >= 0 && s.game < games && !worldHome(s.game) && s.object > 0 && s.room > 0 && worldStartThing(s.game, s.object) == &s && !worldStartThing(s.game + 1, s.object));
 			const WorldMap *map = worldMap(s.game);
 			assert(map);
-			for (int i = 0; i < map->roomCount; ++i) assert(map->rooms[i].room != s.room && map->rooms[i].resource != s.room);
+			// (From 0310 a row of after 0308 may lie in a place whose scene
+			// lists not the thing: its export checks that. The Dig's arming
+			// key, room 2.)
+			for (int i = 0; i < map->roomCount && s.before0308; ++i) assert(map->rooms[i].room != s.room && map->rooms[i].resource != s.room);
 			assert(worldStartGivenValue(s.game, kWorldStartGiven) && worldStartGivenValue(s.game, kWorldStartGivenRows) && !worldStartGivenValue(s.game, kWorldStartGivenRows + 1));
 			assert(!worldKeptValue(s.game, kWorldStartGiven) && !worldHeldValue(s.game, kWorldStartGiven) && !worldKeptValue(s.game, kWorldStartGivenRows) && !worldHeldValue(s.game, kWorldStartGivenRows));
 		}
@@ -2667,6 +2670,33 @@ int main() {
 		for (int g = 0; g < games; ++g) assert(g == snm || !worldStartThing(g, 35));
 	}
 	std::puts("PASS: Sam & Max's Max from its start (room 1) in the catalog, a thing its box holds");
+	// (From 0310) The Dig's start's three, which Boston's boot script gives
+	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
+	// cockpit, a place) and the flashlight (139, room 17); rows of a game
+	// whose grid holds a thing as the pointer, of after 0308 (none given by
+	// the value of before: read back as none), bits 0 to 2; its export's own
+	// version, 34 on (it shared Zak's before). The wreck's device (room 19,
+	// 155) no door: its carried use is not one (tools/world_maps.py's
+	// CARRIED_USES), the wreck's way out (151) still one; 138 doors.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1, rows = 0;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		for (const WorldStartThing &s : kWorldStartThings) rows += s.game == dig;
+		assert(dig >= 0 && rows == 3 && worldHeldThing(dig) && worldOverlay(dig));
+		const int things[3] = {40, 43, 139}, rooms[3] = {1, 2, 17};
+		for (int k = 0; k < 3; ++k)
+			assert(worldStartThing(dig, things[k]) && worldStartThing(dig, things[k])->room == rooms[k] && !worldStartThing(dig, things[k])->before0308 && worldStartBit(dig, things[k]) == k);
+		assert(worldStartRows(dig) == 7 && worldStartRows(dig, true) == 0 && worldStartGivenValue(dig, kWorldStartGiven) && worldKeptValueAs(dig, kWorldStartGivenRows, 7) == 7 &&
+			worldKeptValueAs(dig, kWorldStartGivenRows, 8) == -1 && !worldStartThing(dig, 42) && !worldStartThing(dig, 155));
+		const WorldMap *map = worldMap(dig);
+		bool cockpit = false;
+		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
+		assert(map && cockpit && map->linkCount == 138 && !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
+		assert(worldExportVersion("dig") >= 34);
+	}
+	std::puts("PASS: The Dig's start's three (the Pen Ultimate, the arming key, the flashlight) in the catalog, things its grid holds; the wreck's device no door");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
