@@ -14770,3 +14770,125 @@ nothing copied).
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0348 — Loom's distaff greying the notes not known, its sixth note, the waterspout's walk box, and room 18's ways on past Bishop Mandible and Master Crucible, in the new engine (loom export version 31)
+
+From 0339's "not done" and a survey past the waterspout (Crystalgard,
+rooms 15 to 23), against the original's scripts (read with descumm,
+nothing copied). Stacked on 0347 (written on Loom's 0334 and 0339 as first made, on the live tree through 0333).
+- What the original does.
+  - Its distaff draws the notes not known yet in grey (global script 18,
+    colour 8 for those past variable 122).
+  - The sixth note: Straw into Gold spun backwards on room 28's 470, 471 or
+    472 (local script 200: the gold turned back to straw, a line from
+    someone there) calls global script 29 with six, once (bit 221.5).
+  - The seventh needs room 46's four holes (682 to 685) all sealed (local
+    script 204), and the eighth is the endgame (global script 104, from the
+    sanctuary's 272).
+  - The waterspout (room 13): while it twists, its local script 201 plays
+    global script 53 whenever Bobbin walks into walk box 2, by any walk.
+  - Room 18: while Bishop Mandible and Master Crucible stand there talking
+    (372 touchable, local script 204), its ways on (367 to room 16, 368 to
+    room 22) and 372 tapped twice play their talk overheard (local script
+    205, a skippable cut-scene). They leave, 372 and 374 become untouchable,
+    and the furnace's door (371, to room 20) becomes touchable; the entry
+    shows 371 from then on. Only then do 367 and 368 lead on.
+- What was wrong.
+  - All eight notes were drawn alike.
+  - No sixth note was ever learned.
+  - Only the way on's tap carried Bobbin off at the waterspout.
+  - 367 and 368 were doors from the start, the talk was heard only by
+    372's tap, and the furnace's door was never shown.
+- Now, in the catalog and the export:
+  - kWorldNotesLearned's sixth-note rows: 470, 471 and 472, Straw into Gold
+    backwards. The export now checks every row of an answer: any run that
+    leaves the notes known below eight must be a row's (its notes and
+    value), and every such row's answer must do so; a mismatch is told
+    ("(kWorldNotesLearned)") and fails tools/export_worlds.py.
+  - kWorldBoxAnswers {2, 13, 2, 323, Walk, the waterspout's calm value, 0}:
+    walking into box 2 while it twists plays the way on's tap.
+  - kWorldKeptClasses {2, 372, 24} (kWorldClassValue + 25): 1 once
+    Mandible and Crucible are gone. kWorldValueReaders: 372 tapped twice,
+    and 367 and 368 tapped (both no doors now: NOT_DOORS; Loom's links 92
+    to 90). kWorldValueArrivals: room 18 with them gone (372 untouchable).
+    The furnace's door is shown by the talk's own touches (371 touchable,
+    374 not), kept by the new engine.
+  - The export's runs with a value kept now play on, for Loom, where the
+    room they arrive in walks the one played in from off its edge (368 into
+    room 22), as 0339's arrival runs do.
+- In the new engine (engines/scummverse):
+  - The distaff greys the notes not known, a third as bright
+    (Panel::setNotesKnown, set each tick from notesKnown).
+  - A note an answer teaches is told once that answer's lines are said
+    (before: told at once, then replaced by them).
+  - Walking into a box of kWorldBoxAnswers from another box of the place
+    stops the walk and plays its answer. Arriving in that box does not
+    count, as the game's script waits for the box to change
+    (StageBridge::sourceBoxAt, sourceBoxMiddle).
+  - A value tap (worldValueTap) is answered from as near as the walk boxes
+    let Bobbin come, as the game's click goes on once his walk ends: room
+    18's ways on, behind the two talking.
+- Results. Loom's things file has 3535 plain answers as before; 56 answers
+  with a value kept (was 46), 5 places arrived at with one (was 4), 33
+  answers of their things as before; no room's scene changed. Every other
+  game's files are byte for byte 0339's (1132 files in all, Zak's apart as
+  tools/export_worlds.py does); two Loom exports are identical. The export tells no notes row or draft use amiss.
+- Tests:
+  - The verbs self-test's new loomGlassmakersPlayed, 3 of 3:
+    1. With five notes known, the distaff greys those past five. Straw into
+       Gold backwards on 470 teaches a sixth note, told (after the line said
+       over the place), no longer greyed, kept through a save and a load.
+    2. A walk (no tap) into the waterspout's box 2 while it twists carries
+       Bobbin off to the beach, the boat there. With it calm, or coming into
+       the place inside box 2 from another room, nothing.
+    3. Room 18: 367, 368 and 372 are things and 371 is no door. 367 tapped
+       plays their talk (Bobbin left in room 18, their going kept, 372 gone,
+       371 a door), kept through a save and a load. Then 367 leads to room
+       16 and 368 to room 22.
+  - Every other line is as 0339's (Loom's export).
+  - The doors-touched check (doors its game starts untouchable) now puts
+    the place back as its game starts it, values kept included, before
+    asking whether the thing whose answer opens the door is there. Its
+    earlier taps at the door's spot may play an answer: at room 18's
+    furnace door, that spot is on 367, which plays the talk.
+  - tools/test_sandbox_engine.py requires the three where Loom's export is
+    0348's (loom-v31) with rooms 12, 13, 16, 18, 22 and 28.
+  - test_panel: the distaff's greying (three known: g greyed, c and e and
+    the rest as drawn; eight: none), and a catalog case (the sixth rows, the
+    box row, room 18's rows and arrival, 371 still a door, the version).
+  - test_world: 367 and 368 no doors.
+  - test_stage and test_talks pass, all four under ASan/UBSan.
+  - The whole verbs self-test on every game's export: exit 0, 0 failed,
+    every line as 0339's but the new one. Doors, all and tour on Loom's and
+    the mansion's exports pass: 163 doors (was 165: 367 and 368). Doors with
+    no way on: 4 (was 2): 16's 346 and 22's 402 lead into room 18, whose
+    ways back are answers now; both go back by the arrow.
+- Mutations, each caught:
+  - In the new engine: the distaff not told its notes (case 1); the note
+    told at once over its answer's lines (case 1); the box step off (case
+    2); the box answered on coming into the place there (case 2); the box
+    row at the calm value (case 2); a value tap answered only from near
+    (case 3).
+  - In the catalog and export: a sixth-note row removed, or one at seven
+    (the export tells it, so tools/export_worlds.py fails); valued runs off
+    the edge not played on (368 to room 22 not filed: case 3); room 18's
+    arrival off (no case runs, and the version-gated Python check fails);
+    367 read by another value (case 3).
+  - test_panel with the greying off.
+- Not done (surveyed):
+  - Notes seven and eight (above).
+  - A draft spun on 372 plays their talk too, but as a plain answer: its
+    touches are kept but not their going. 367 and 368 then play the talk
+    once more before leading on.
+  - Mandible and Crucible are not drawn in room 18 (its export draws none
+    of its actors).
+  - Past room 18: the doors of rooms 15, 16, 17, 20, 22 and 23 read no
+    value kept (only 15's 339, Bobbin's walk box), so no further gate falls
+    out of them; their things' answers past the doors were not surveyed.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Loom's kept classes renumbered: its 0339's kWorldClassValue + 21 and + 22 are + 23 and + 24 on the live tree (0338's Last Crusade's hold 21 and 22), and this patch's room 18 row + 25 (was + 23). The door map's Loom count 90 merged with 0340's Last Crusade's 296. The row of kWorldValueArrivals with 0338's `drawn`. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup, export_worlds.py itself. Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

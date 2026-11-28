@@ -114,17 +114,18 @@ def main():
         # file checks, kWorldValueWays; from 0339 a Loom draft used not as its
         # scripts use it, kWorldDraftUses. From 0344 a cut-scene that comes back
         # told as the export tells it, its frames before the name: "(room N after
-        # N frames, kWorldComesBacks)"; before, that line was not caught.)
+        # N frames, kWorldComesBacks)"; before, that line was not caught; from 0348
+        # notes taught not as its scripts teach them, kWorldNotesLearned.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
                  '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
-                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line)]
+                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
                   'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept or a draft used not as its scripts have it (common/scummverse_world_catalog.h, '
                   'kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, '
-                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses)')
+                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses, kWorldNotesLearned)')
             return 1
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded

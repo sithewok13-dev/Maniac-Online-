@@ -107,6 +107,11 @@ NOT_DOORS = {('monkey', 37, 486), ('loom', 8, 255)}
 # 54): two answers of a value kept (the catalog's kWorldValueReaders), no
 # door.
 NOT_DOORS |= {('loom', 13, 323)}
+# From 0348 Loom's room 18's ways on (367 to room 16, 368 to 22): while
+# Bishop Mandible and Master Crucible talk there, their tap plays the talk
+# overheard (local script 205); only once they are gone do they lead on (the
+# catalog's kWorldValueReaders, by 372's class kept).
+NOT_DOORS |= {('loom', 18, 367), ('loom', 18, 368)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is

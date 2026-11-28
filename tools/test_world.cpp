@@ -467,6 +467,7 @@ static void testMaps() {
 	int loomStory = 0;
 	for (const WorldStoryPlace &p : kWorldStoryPlaces) loomStory += p.game == 2 && p.room == 12 && p.from == 13;
 	assert(loomStory == 1 && worldNoWayBackInto(2, 12) && worldNoWayBackInto(2, 13) && !worldNoWayBackInto(2, 15) && !worldLinkFrom(2, 13, 323) && worldLinkFrom(2, 13, 324));
+	assert(!worldLinkFrom(2, 18, 367) && !worldLinkFrom(2, 18, 368) && worldLinkFrom(2, 18, 371) && worldLinkFrom(2, 16, 346)); // (from 0348 room 18's ways on: answers by a value)
 	for (int room = 179; room <= 183; ++room)
 		for (int slab = 253; slab <= 261; ++slab) assert(!worldLinkFrom(3, room, slab) && worldRoomKind(3, room) >= 0);
 	std::printf("PASS: door maps (%d rooms, %d doors, %d story areas, %d places only an answer reaches, %d doors out of them; every room reachable)\n", rooms, doors, areas, answerPlaces, answerDoors);

@@ -1622,6 +1622,18 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Loom\'s waterspout or its notes known (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {wm.group(1)} of Loom\'s waterspout and its notes known played as a player plays them (carried off to the beach and back, calmed by Twisting backwards, '
               f'on to room 15 and a fifth note; the fourth refused, then learned by three drafts used), {wm.group(3)} kept')
+        # (From 0348) Loom past the waterspout, where its export is 0348's
+        # (loom-v31): a sixth note by Straw into Gold backwards on room 28's
+        # straw; a walk into the waterspout's box 2 while it twists carrying
+        # Bobbin off, while calm not; room 18's ways on (367, 368) playing
+        # Bishop Mandible's and Master Crucible's talk overheard while they are
+        # there, leading on after, the furnace's door (371) shown then; through
+        # saves and loads.
+        gm = re.search(r"selftest Loom past the waterspout: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        glassCases = 3 if exported_since(worlds, 'loom', 31) and all((worlds/f'loom-{room}.svw').exists() for room in (12, 13, 16, 18, 22, 28)) else 0
+        if not gm or gm.group(4) != '0' or gm.group(1) != gm.group(2) or int(gm.group(2)) < glassCases or (glassCases and int(gm.group(3)) < 2):
+            raise SystemExit('FAIL: Loom past the waterspout (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)
         zak33 = (worlds/'zak-v33.svx').exists()
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \

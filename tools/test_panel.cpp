@@ -2226,6 +2226,24 @@ int main() {
 		p.unchoose();
 		p.render(screen.data(), 64, 200);
 		assert(!p.hasChosen() && screen[(184 + 7) * 64 + 47] != 0xFF00FF00u);
+		// (From 0348 the notes not known yet greyed, a third as bright: with
+		// three known, g (id 4) greyed, c and e (0 and 2) as drawn; with all,
+		// none.)
+		auto greyed = [](uint32_t c) {
+			const uint32_t v = (((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF)) / 9;
+			return (c & 0xFF000000u) | v << 16 | v << 8 | v;
+		};
+		p.select(-1);
+		assert(p.notesKnown() == 8);
+		p.setNotesKnown(3);
+		p.render(screen.data(), 64, 200);
+		const uint32_t g = rgb(data[12 + 768 + 2 * 64 + 18]), cNote = rgb(data[12 + 768 + 2 * 64 + 2]), eNote = rgb(data[12 + 768 + 3 * 64 + 12]);
+		assert(p.notesKnown() == 3 && screen[186 * 64 + 18] == greyed(g) && greyed(g) != g && screen[186 * 64 + 2] == cNote && screen[187 * 64 + 12] == eNote);
+		assert(screen[186 * 64 + 30] == rgb(data[12 + 768 + 2 * 64 + 30])); // (not a note: as drawn)
+		p.setNotesKnown(8);
+		p.render(screen.data(), 64, 200);
+		assert(screen[186 * 64 + 18] == g);
+		p.setNotesKnown(-2); assert(p.notesKnown() == 0); p.setNotesKnown(12); assert(p.notesKnown() == 8);
 		// (Not a distaff: no notes played.)
 		const std::vector<uint8_t> under = panelBytes();
 		Panel::Panel q;
@@ -2259,7 +2277,7 @@ int main() {
 		assert(PanelBridge::load(under.data(), under.size(), problem, sizeof(problem)) && !PanelBridge::choose(scene.data(), scene.size(), 50, "mug"));
 		PanelBridge::clear();
 	}
-	std::puts("PASS: Loom's distaff (read whole; its notes lit, four spinning a draft forwards or backwards, or none; no sentence line; the thing chosen in its box)");
+	std::puts("PASS: Loom's distaff (read whole; its notes lit, four spinning a draft forwards or backwards, or none; no sentence line; the thing chosen in its box; from 0348 the notes not known greyed)");
 
 	// Where each draws (from 0243, the screen drawn in parts): every pixel
 	// render, the coin, the controls and speech draw is inside the bounds
@@ -3684,6 +3702,40 @@ int main() {
 		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
 		assert(worldExportVersion("loom") >= 30);
 	}
+	// (From 0348) Loom's sixth note, its waterspout's walk box and room 18 in
+	// the catalog: the sixth by Straw into Gold backwards on each of room
+	// 28's 470 to 472; box 2 of the waterspout playing the way on's tap while
+	// it twists; 372's class 24 kept, read by its second tap and by both ways
+	// on (no doors now), room 18 arrived at so, its furnace's door still a
+	// door of its map.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		int calm = 0, gone = 0;
+		for (int k = 0; k < classes; ++k) {
+			if (kWorldKeptClasses[k].game == loom && kWorldKeptClasses[k].object == 325 && kWorldKeptClasses[k].cls == 24) calm = kWorldClassValue + k;
+			if (kWorldKeptClasses[k].game == loom && kWorldKeptClasses[k].object == 372 && kWorldKeptClasses[k].cls == 24) gone = kWorldClassValue + k;
+		}
+		assert(loom >= 0 && calm && gone && worldKeptValue(loom, gone) && worldKeptValueAs(loom, gone, 1) == 1);
+		int sixth = 0;
+		for (const WorldNotesLearned &n : kWorldNotesLearned)
+			sixth += n.game == loom && n.notes == 6 && !n.drafts && n.room == 28 && n.object >= 470 && n.object <= 472 && n.kind == kWorldVerbDraft + 1 + 16 && !n.var;
+		assert(sixth == 3);
+		const WorldBoxAnswer *box = worldBoxAnswer(loom, 13, 2);
+		assert(box && box->object == 323 && box->kind == kWorldVerbWalk && box->var == calm && box->value == 0 && !worldBoxAnswer(loom, 13, 1) && !worldBoxAnswer(loom + 1, 13, 2));
+		int readers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == loom && v.room == 18) { assert(v.reads == gone && !v.with && !v.need); readers += (v.object == 372 && v.kind == kWorldVerbLook) || ((v.object == 367 || v.object == 368) && v.kind == kWorldVerbWalk); }
+		assert(readers == 3 && worldValueTap(loom, 18, 367) && worldValueTap(loom, 18, 368) && !worldValueTap(loom, 18, 372));
+		assert(!worldLinkFrom(loom, 18, 367) && !worldLinkFrom(loom, 18, 368) && worldLinkFrom(loom, 18, 371) && worldLinkFrom(loom, 18, 371)->target == 20);
+		const WorldValueArrival *hall = worldValueArrival(loom, 18);
+		assert(hall && hall->var == gone && hall->first == 1 && hall->last == 1 && !hall->need && !hall->wade);
+		assert(worldExportVersion("loom") >= 31);
+	}
+	std::puts("PASS: Loom's sixth note, its waterspout's walk box and room 18 in the catalog (the straw's three rows; box 2 while it twists; 372's class kept, read by its second tap and both ways on, the arrival)");
 	std::puts("PASS: Loom's waterspout and its notes known in the catalog (the way on and Twisting backwards by its class kept, no door; the beach with its boat, drawn; the waterspout calm; story places; notes by drafts used and by the way on)");
 	// (From 0313) A later game's value reader of one of its cast given to
 	// (Give, `with` the thing given, filed under kWorldPersonThing and their
