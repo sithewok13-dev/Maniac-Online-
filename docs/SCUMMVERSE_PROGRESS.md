@@ -14698,3 +14698,75 @@ descumm, nothing copied). Stacked on 0345 (written on 0341 as first made, on the
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0347 — Monkey Island 2's Part II's end as far as it falls out in the new engine: the four pieces of the map to Big Whoop given to Wally, the voodoo lady's love potion, the juju bag, her talk after it (monkey2 export version 44)
+
+Stacked on 0346 (written on the live tree through 0342, Part I's end), against the original's scripts (read with descumm,
+nothing copied).
+- What the original does. The four pieces: room 62's (700: the dog let
+  loose on the maps, room 53's bit 43 first), room 48's (519: the Mad
+  Monkey's figurehead, 704, given to the antique dealer), room 40's (424:
+  the skeleton's, picked up), room 19's (200: no place exported). Wally
+  (room 8, 65) given any of them hands on to his local script 205, which
+  counts the four carried: with all four, bit 341, the four owned to none,
+  the one played put by room 7's 41 (Woodtick); fewer, his lines. The voodoo
+  lady's arrival (room 21, local 204) begins her talk 205 while bit 259 is
+  clear, else her 207 (lines, no menu). 205 offers the love potion (127) by
+  341: bits 342 and 259, the juju bag (231) given. Room 8's entry with 259
+  takes Wally away (LeChuck's).
+- New engine, before. Wally's answer to a piece was his line for one; the
+  pieces were never read together; 341, 342 and 259 were kept by nothing;
+  her talk had no love potion and no 207; Wally stayed.
+- Now (catalog, export). kWorldCarriedValues' fifth row, the four pieces;
+  a row of kWorldValueReaders, the skeleton's piece (424) given to Wally,
+  read by it. Not the other three: the export carries none of them (700 and
+  519 given only by their places' scripts, 200 in no place), and carrying
+  700 and 519 late (kWorldLateCarried) took the antique dealer's shop's
+  answers to 519 lying there as answers to a thing carried (10 records of
+  two things no longer played by the verbs check): left so. The things export reads and
+  writes a value of things carried as the talks export does (0330), and
+  plays such a row with them carried and without. kWorldCarriedTakes (new):
+  an answer by such a value that, leaving `var` at `value`, takes every one
+  of its things (341 at 1: the four); the export warns where one is still
+  carried (tools/export_worlds.py failing). Her talk read by 341 and 259 too
+  (Talks::kMostAlso 6, was 4; ways of beginning 128, was 32; menus of one
+  4096, was 1024; a talk's runs 24000, was 6000; files of before read as
+  before). The juju bag carried late (kWorldLateCarried: given
+  only by her talk). Bits 341, 342, 259 kept; Wally
+  (costume 22) gone by 259 (kWorldCastGones). kWorldCarriedValue moved above
+  kWorldValueReaders.
+- Now (new engine). A row of kWorldValueReaders reading things carried read
+  so (valueNow); the things of kWorldCarriedTakes taken; one of a row of
+  kWorldCarriedValues carried by its name from its room though no place
+  exports it (room 19's piece).
+- Falls out: the skeleton's piece, picked up in room 40. Not done (survey):
+  the dog's piece (bit 43, room 53's local 213, the dog in room 62), the
+  antique dealer's (the figurehead, from the Mad Monkey), Rapp Scallion's
+  (room 19, not exported); Wally's lines on arrival with 341 (his love
+  potion asked for) and the table's message after 259 (room 8's 70, 210);
+  where 207 sends the one played (Part III) not traced.
+- Tests: the verbs self-test line "Monkey Island 2's Largo's things" (8 of
+  8, was 7 of 7): the skeleton's piece picked up; given to Wally alone, his
+  line, nothing taken; the four carried, one given: 341, the four taken,
+  Woodtick; her place arrived at: the love potion, the juju bag, 342 and
+  259; through a save and a load, Wally gone; arrived at again, 207's lines,
+  no menu. tools/test_sandbox_engine.py's check gated on monkey2-v44 (eight
+  cases). test_talks (ASan/UBSan, TSan), test_panel (a new case; a row of
+  kWorldValueReaders may read things carried), test_startup (OK). A full
+  export: every file of every other game byte for byte as live's
+  build/worlds (1138 files); Monkey Island 2's things file 9891 records of
+  two things (was 9874: the juju bag's, not on its place's stage, and the
+  skeleton's piece given to Wally), its talks file by 341 and 259. Against 0342's
+  worlds every other verbs line as before but Monkey Island 2's two things'
+  not tried (49 away there, was 35; 8342 played, as before) and given
+  through (118, was 116); the verbs self-test passes. The python check run on the verbs output and with a case fewer: the
+  latter caught. Mutations: the four not taken, her talk not by 341 and
+  259, a value reader not read by things carried: each caught by the verbs
+  line; the things export not playing such a row at 1: the case not run
+  (its gate), caught by the python check (eight cases wanted). Not tested
+  on an iPhone.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): kWorldCarriedValues' row of the four pieces is the fifth, kWorldCarriedValue + 4 (was + 3: 0346's contract holds row 3). The juju bag's row of kWorldLateCarried after 0343's keys. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

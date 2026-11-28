@@ -2379,7 +2379,7 @@ int main() {
 		};
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (!strcmp(kWorldGames[v.game].gameid, "maniac")) continue;
-			assert(!v.reads || worldKeptValue(v.game, v.reads));
+			assert(!v.reads || worldKeptValue(v.game, v.reads) || worldCarriedValue(v.game, v.reads)); // (from 0347 things carried too)
 			// (From 0311 one of its people as its `need` where kWorldCastActors
 			// names the actor its entries make them. From 0313 one of the cast
 			// given to through a thing of the place: see below.)
@@ -4245,5 +4245,30 @@ int main() {
 		assert(worldTalkReloads(dott) && worldPlaceVerbs(dott, 29) == 207 && worldPlaceVerbs(dott, 30) < 0);
 	}
 	std::puts("PASS: from 0346 Day of the Tentacle's stamp, Dr. Fred's talk and the diamond delivered in the catalog");
+	// (From 0347) Things carried an answer takes (kWorldCarriedTakes): a row
+	// of kWorldCarriedValues of a later game, its value read by a row of
+	// kWorldValueReaders, the value it leaves kept. Monkey Island 2's four
+	// pieces of the map to Big Whoop given to Wally (room 8, 65), the
+	// skeleton's (424) so, bit 341; Wally gone by 259; the voodoo lady's talk
+	// by 341 and 259; the juju bag carried late, not the dog's piece nor the
+	// antique dealer's.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (const WorldCarriedTake &t : kWorldCarriedTakes) {
+			int readers = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) readers += v.game == t.game && v.reads == t.carried;
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && worldCarriedValue(t.game, t.carried) && readers > 0 && worldKeptValue(t.game, t.var) && worldKeptValueAs(t.game, t.var, t.value) == t.value);
+		}
+		const WorldCarriedValue *pieces = worldCarriedValue(1, kWorldCarriedValue + 4);
+		assert(pieces && pieces->things[0] == 700 && pieces->things[1] == 519 && pieces->things[2] == 424 && pieces->things[3] == 200 && pieces->rooms[3] == 19 && worldCarriedRoom(1, 200) == 19);
+		int given = 0, gone = 0, late = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) given += v.game == 1 && v.room == 8 && v.object == 65 && v.kind == kWorldVerbGive && v.reads == kWorldCarriedValue + 4 && v.with == 424;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == 1 && c.costume == 22 && c.var == 0x8000 + 259;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 231 || l.thing == 700 || l.thing == 519) ? (l.thing == 231 ? 1 : 100) : 0;
+		const WorldTalk *voodoo = worldArrivalTalkRow(1, 21);
+		assert(given == 1 && gone == 1 && late == 1 && voodoo && voodoo->also[4] == 0x8000 + 341 && voodoo->also[5] == 0x8000 + 259 && worldExportVersion("monkey2") >= 44);
+	}
+	std::puts("PASS: from 0347 things carried an answer takes, Monkey Island 2's Part II's end in the catalog");
 	return 0;
 }

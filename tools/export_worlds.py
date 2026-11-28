@@ -119,7 +119,7 @@ def main():
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
                  '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
-                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line)]
+                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
                   'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept or a draft used not as its scripts have it (common/scummverse_world_catalog.h, '

@@ -1164,6 +1164,11 @@ if __name__ == '__main__':
         # taken to the voodoo lady, her talk by 535; Largo gone after.
         largo43 = exported_since(worlds, 'monkey2', 43) and (worlds/'monkey2-talks.svq').exists()
         largoCases += sum(largo43 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((13, 21, 7),))
+        # (From 0347) where its export is 0347's (monkey2-v44): Part II's end,
+        # the skeleton's piece picked up, the four given to Wally, the voodoo
+        # lady's love potion, the juju bag, her talk by 259 after.
+        largo44 = exported_since(worlds, 'monkey2', 44) and (worlds/'monkey2-talks.svq').exists()
+        largoCases += sum(largo44 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((8, 7, 20, 21, 40),))
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
