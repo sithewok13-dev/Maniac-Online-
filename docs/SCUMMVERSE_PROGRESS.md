@@ -11988,3 +11988,48 @@ descumm, nothing copied). Stacked on 0319 (the live tree through 0316,
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0323 — Sam & Max's things file written in the same order whatever the order of its export's runs
+
+From the coordinator's ask (0318's note: Sam & Max's things file, exported
+with its runs in the opposite order, not the same bytes; there since 0314
+at least: 0314's own binary writes it so).
+- What was wrong. Its answers were the same either way, each of them
+  (tools/test_world_setup.py's answer-for-answer reading: 2052 the same);
+  only their order in the file was not. Sam & Max's part of the things
+  export (scummverseExportThings, its own branch since 0247) wrote its
+  answers of one thing in the order its runs ran, and gave the things held
+  (answers of two) the things run from their pictures 0 and 1 (`ranThere`)
+  in that order too. Reversed, the places, their things, the verbs and the
+  pictures run from the last, and the pictures asked for later run first
+  (a stack, not a queue), so both came out in another order; the other
+  branches put theirs back (scummverseRunOrder) as 0284 has them do, this
+  one only its answers of two.
+- Now (engines/scumm/scummverse_world_export.inc). Reversed, each run keeps
+  what it asks for: the picture it leaves its thing in, the pictures it
+  leaves others in (and whether that one is away until revealed) and what
+  it reveals. After the runs, the forward order is played again from those
+  alone (the things from their pictures 0 and 1 in the places' order, then
+  what was asked for, first asked first, once each; one away once
+  revealed), each run given its place in it; the answers of one thing and
+  `ranThere` put back in that order (a warning if one has none). Forwards
+  nothing changes: the file byte for byte as before.
+- Results: Sam & Max's things file the same bytes reversed as forwards, and
+  the forward one byte for byte as 0318's; every other file of every game
+  as before (all twelve exported both ways). Every other game's things file
+  is the same answer for answer either way, as 0284 checks, but not byte
+  for byte (each but the mansion's writes its answers in another order
+  reversed); not changed here.
+- Tests: tools/test_world_setup.py: the mansion's and Sam & Max's things
+  files byte for byte in the opposite order (IN_ORDER), and further games
+  given after the first (`also`: only their debug-level and opposite-order
+  checks); AGENTS.md's launch-time line gives samnmax=game-data/samnmax-floppy.
+  Run here with the mansion, Loom and Sam & Max (from a scratch root): passes;
+  with the engine of before (0318's), Sam & Max's things file caught.
+  Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.

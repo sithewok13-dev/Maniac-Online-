@@ -15,9 +15,14 @@ From 0284 also that one set up with its export's runs played in the
 opposite order (scummverse_export_order=reversed: every run starts from the
 game put back whole) records the same: every other file byte for byte, its
 things file answer for answer (the answers may be written in another order).
+From 0323 the mansion's and Sam & Max's things files byte for byte too
+(their exports put their answers back in the order their runs give them
+forwards: Sam & Max's did not before; the other games' write theirs in
+another order still, each the same), and each further game given (`also`)
+set up with a debug level and in the opposite order likewise.
 Needs privately supplied games; nothing is copied out of build/.
 
-Usage: tools/test_world_setup.py game-data/mm-dos loom=game-data/loom-ega
+Usage: tools/test_world_setup.py game-data/mm-dos loom=game-data/loom-ega [samnmax=game-data/samnmax-floppy ...]
 """
 import argparse
 import gzip
@@ -34,6 +39,11 @@ VERSION = int(re.search(r'kWorldExportVersion = (\d+);', CATALOG).group(1))
 AHEAD = [(re.findall(r'same\(gameid, "(\w+)"\)', games), int(n)) for games, n in
          re.findall(r'((?:same\(gameid, "\w+"\)(?: \|\| )?)+) \? (\d+)',
                     re.search(r'return kWorldExportVersion \+ \((.*?)\);', CATALOG, re.S).group(1))]
+
+
+# (From 0323 the games whose things files are written in the same order
+# whatever the order of their export's runs.)
+IN_ORDER = ('maniac', 'samnmax')
 
 
 def version(game):
@@ -128,10 +138,45 @@ def launch(binary, maniac, game, data, folder_name, attempts=None, timeout=300, 
         return ''.join(lines), (worlds/f'{game}-v{version(game)}.svx').exists(), count
 
 
+def orders(binary, maniac, gameid, data, folder):
+    """(From 0323, as main ran it before:) a game set up with a debug level and
+    with its runs in the opposite order, the same files byte for byte."""
+    # (From 0273: the same files with a debug level as without.)
+    plain, debugged = {}, {}
+    log, done, count = launch(binary, maniac, gameid, data, folder, files=plain)
+    assert done, log[-3000:]
+    log, done, count = launch(binary, maniac, gameid, data, folder, extra=('--debuglevel=1',), files=debugged)
+    assert done, log[-3000:]
+    differ = sorted(name for name in set(plain) | set(debugged) if plain.get(name) != debugged.get(name))
+    assert not differ, f'set up otherwise with a debug level: {differ}'
+    print(f'PASS: {gameid} set up with a debug level, the same {len(plain)} files byte for byte')
+    # (From 0284: its runs in the opposite order, the same records.)
+    reversed_ = {}
+    log, done, count = launch(binary, maniac, gameid, data, folder, files=reversed_, settings='scummverse_export_order=reversed\n')
+    assert done, log[-3000:]
+    differ = sorted(name for name in set(plain) | set(reversed_) if plain.get(name) != reversed_.get(name) and not name.endswith('-things.svo'))
+    assert not differ, f'set up otherwise with its runs in the opposite order: {differ}'
+    things = sorted(name for name in set(plain) | set(reversed_) if name.endswith('-things.svo'))
+    for name in things:
+        before, after = answers_of(plain.get(name, b'')), answers_of(reversed_.get(name, b''))
+        lost = [r for r in before[1] if r not in after[1]]
+        gained = [r for r in after[1] if r not in before[1]]
+        assert before == after, (f'{name}: its runs in the opposite order record otherwise ({len(lost)} answers only forwards, {len(gained)} only backwards, '
+                                 f'rest {"same" if before[0] == after[0] and before[2] == after[2] else "differs"}; '
+                                 f'first answers only forwards, by room and thing: {[(r[0] | r[1] << 8, r[2] | r[3] << 8) for r in lost[:8]]})')
+        # (From 0323 the mansion's and Sam & Max's byte for byte too, written
+        # in the same order.)
+        if name.split('-')[0] in IN_ORDER:
+            assert plain.get(name) == reversed_.get(name), f'{name}: its runs in the opposite order write its answers in another order (each the same)'
+    print(f'PASS: {gameid} set up with its runs in the opposite order, the same {len(plain)} files byte for byte, {len(things)} things file answer for answer '
+          f'({sum(name.split("-")[0] in IN_ORDER for name in things)} byte for byte)')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('maniac', type=Path)
     p.add_argument('game', help='catalog folder=path, e.g. loom=game-data/loom-ega')
+    p.add_argument('also', nargs='*', help='(from 0323) further folder=path pairs: only their debug-level and opposite-order checks')
     p.add_argument('--binary', type=Path, default=ROOT/'build/null/scummvm')
     a = p.parse_args()
     folder, path = a.game.split('=', 1)
@@ -151,30 +196,11 @@ def main():
     log, done, count = launch(binary, a.maniac, gameid, data, 'not-' + folder)
     assert not done and count is None and "target 'maniac'" in log, (done, count, log[-3000:])
     print('PASS: no matching folder, nothing set up; Maniac starts')
-    # (From 0273: the same files with a debug level as without.)
-    plain, debugged = {}, {}
-    log, done, count = launch(binary, a.maniac, gameid, data, folder, files=plain)
-    assert done, log[-3000:]
-    log, done, count = launch(binary, a.maniac, gameid, data, folder, extra=('--debuglevel=1',), files=debugged)
-    assert done, log[-3000:]
-    differ = sorted(name for name in set(plain) | set(debugged) if plain.get(name) != debugged.get(name))
-    assert not differ, f'set up otherwise with a debug level: {differ}'
-    print(f'PASS: set up with a debug level, the same {len(plain)} files byte for byte')
-    # (From 0284: its runs in the opposite order, the same records.)
-    reversed_ = {}
-    log, done, count = launch(binary, a.maniac, gameid, data, folder, files=reversed_, settings='scummverse_export_order=reversed\n')
-    assert done, log[-3000:]
-    differ = sorted(name for name in set(plain) | set(reversed_) if plain.get(name) != reversed_.get(name) and not name.endswith('-things.svo'))
-    assert not differ, f'set up otherwise with its runs in the opposite order: {differ}'
-    things = sorted(name for name in set(plain) | set(reversed_) if name.endswith('-things.svo'))
-    for name in things:
-        before, after = answers_of(plain.get(name, b'')), answers_of(reversed_.get(name, b''))
-        lost = [r for r in before[1] if r not in after[1]]
-        gained = [r for r in after[1] if r not in before[1]]
-        assert before == after, (f'{name}: its runs in the opposite order record otherwise ({len(lost)} answers only forwards, {len(gained)} only backwards, '
-                                 f'rest {"same" if before[0] == after[0] and before[2] == after[2] else "differs"}; '
-                                 f'first answers only forwards, by room and thing: {[(r[0] | r[1] << 8, r[2] | r[3] << 8) for r in lost[:8]]})')
-    print(f'PASS: set up with its runs in the opposite order, the same {len(plain)} files, {len(things)} things file answer for answer')
+    orders(binary, a.maniac, gameid, data, folder)
+    # (From 0323 each further game's.)
+    for pair in a.also:
+        other, other_path = pair.split('=', 1)
+        orders(binary, a.maniac, other, Path(other_path), other)
 
 
 if __name__ == '__main__':

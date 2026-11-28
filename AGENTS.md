@@ -65,7 +65,8 @@ Other worlds: `python3 tools/export_worlds.py game-data/mm-dos monkey2=game-data
 the mansion comes from the Maniac data itself)
 then `python3 tools/test_world_visit.py game-data/mm-dos` (cache in build/worlds;
 scenes .svw, characters .svc; walks every door, a few minutes). Launch-time
-setup: `python3 tools/test_world_setup.py game-data/mm-dos loom=game-data/loom-ega`.
+setup: `python3 tools/test_world_setup.py game-data/mm-dos loom=game-data/loom-ega samnmax=game-data/samnmax-floppy`
+(from 0323 Sam & Max's export in the opposite order too, its things file byte for byte).
 Door maps and casts are generated: `python3 tools/world_maps.py` and
 `python3 tools/world_cast.py` read private analysis in build/foreign/ and
 rewrite engine/common/scummverse_world_{maps,cast}.inc (commit those, never
