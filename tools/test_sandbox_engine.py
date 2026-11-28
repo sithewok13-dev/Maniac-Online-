@@ -1246,6 +1246,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s temple as a player plays it (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {at.group(1)} of Fate of Atlantis\'s temple played as a player plays it (the kerosene lamp lit carried, the spiral design loosened and taken, '
               f'set in the animal head, the nose pulled, the tomb opened), {at.group(3)} kept')
+        # (From 0311) Its kerosene lamp picked up in front of its keeper,
+        # where its export is 0311's (atlantis-v35): with Sternhart on the
+        # stage of room 76, refused, his line said over him, the lamp still
+        # there; once he is off it (as the wanderers have him elsewhere),
+        # taken, kept, lit carried; his presence read anew after a save and a
+        # load and a way to the temple and back. Before, the lamp was taken in
+        # front of him.
+        kp = re.search(r"selftest Fate of Atlantis's lamp in front of its keeper: (\d+) of (\d+) played as a player plays them .*?, (\d+) refused in front of him, (\d+) kept through saves and loads; (\d+) failed", output)
+        keeperCases = (1 if exported_since(worlds, 'atlantis', 35) and (worlds/'atlantis-76.svw').exists() and (worlds/'atlantis-c62.svc').exists() else 0) + \
+            (1 if exported_since(worlds, 'atlantis', 35) and all((worlds/f'atlantis-{room}.svw').exists() for room in (76, 77)) and (worlds/'atlantis-c62.svc').exists() else 0)
+        if not kp or kp.group(5) != '0' or kp.group(1) != kp.group(2) or kp.group(3) != kp.group(1) or kp.group(4) != kp.group(1) or int(kp.group(2)) < keeperCases:
+            raise SystemExit('FAIL: Fate of Atlantis\'s lamp in front of its keeper (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {kp.group(1)} of Fate of Atlantis\'s lamp picked up in front of its keeper played as a player plays it (refused in front of Sternhart, his line '
+              f'over him; taken with him away, carried, lit), {kp.group(3)} refused, {kp.group(4)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)
         zak33 = (worlds/'zak-v33.svx').exists()
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \

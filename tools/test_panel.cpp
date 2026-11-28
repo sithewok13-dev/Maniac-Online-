@@ -2371,7 +2371,9 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (!strcmp(kWorldGames[v.game].gameid, "maniac")) continue;
 			assert(!v.reads || worldKeptValue(v.game, v.reads));
-			assert(!worldValueNeedsPerson(v) && v.object < kWorldPersonThing && !v.kids && !v.marks && !v.powered && !v.later);
+			// (From 0311 one of its people as its `need` where kWorldCastActors
+			// names the actor its entries make them.)
+			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && v.object < kWorldPersonThing && !v.kids && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
 			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && worldKeptValue(w.game, w.var) && w.first > 0 && w.first <= w.last);
@@ -2851,6 +2853,45 @@ int main() {
 		assert(late && worldExportVersion("atlantis") >= 34);
 	}
 	std::puts("PASS: a value reader answered with its thing carried, Fate of Atlantis's Tikal temple in the catalog (its classes kept as their negatives)");
+	// (From 0311) A later game's row whose `need` is one of its cast: a verb
+	// of one thing, its thing's own (not a person's, not given), filed under
+	// them (worldValueNeed), the actor its game's entries make them where the
+	// export finds nobody so dressed (kWorldCastActors: a later game's, an
+	// actor of its game, a costume of its cast, once each). Fate of
+	// Atlantis's kerosene lamp (room 76, 1050) picked up in front of
+	// Sternhart (costume 62, of its cast in room 76; actor 11, talk colour 11),
+	// reading no value; its other rows as 0307's; its export's version 35 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int later = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (worldHome(v.game) || !worldValueNeedsPerson(v)) continue;
+			assert(v.game >= 0 && v.game < games && v.object > 0 && v.object < kWorldPersonThing && !v.with && !v.kids && !v.marks && !v.later && !v.bare && v.kind != kWorldVerbGive);
+			assert(worldValueNeed(v) == v.need && worldCastActor(v.game, v.need - kWorldPersonThing) != nullptr);
+			bool cast = false;
+			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == v.game && c.room == v.room && c.guest.costume == v.need - kWorldPersonThing);
+			assert(cast);
+			++later;
+		}
+		for (const WorldCastActor &a : kWorldCastActors) {
+			assert(a.game >= 0 && a.game < games && !worldHome(a.game) && a.costume > 0 && a.actor > 0 && a.actor < 256 && worldCastActor(a.game, a.costume) == &a);
+			bool cast = false;
+			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == a.game && c.guest.costume == a.costume);
+			assert(cast);
+		}
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis"));
+		int lamp = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			lamp += v.game == atlantis && v.room == 76 && v.object == 1050 && v.kind == kWorldVerbPickUp && !v.with && v.need == kWorldPersonThing + 62 && !v.reads;
+		const WorldCastActor *sternhart = worldCastActor(atlantis, 62);
+		assert(lamp == 1 && later == 1 && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
+		int rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
+		assert(rows == 7 && worldExportVersion("atlantis") >= 35);
+	}
+	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
 	// row of its game, in order, 31 at most; its game's rows' bits and 0303's
 	// (from the review of 0308 Sam & Max's Max among them, 0306's);

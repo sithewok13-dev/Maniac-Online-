@@ -53,7 +53,7 @@ closely (both run again, the frames around it written out): what differs
 (variables by number, objects, actors, script slots, pixels, palette
 entries). Screens are written as PNG files in --out only.
 
-Usage: tools/test_story_differential.py game-data/mm-dos [monkey=game-data/monkey1-vga ...]
+Usage: tools/test_story_differential.py game-data/mm-dos [monkey=game-data/monkey1-vga atlantis=game-data/atlantis-dos ...]
   --stock DIR: a built stock ScummVM 2.9.1 null-backend build (default
   build/stock-2.9.1; with --make-stock it is made there when missing:
   git archive of engine/'s pinned HEAD, configured with build/null's options
@@ -80,7 +80,7 @@ PROBES = Path(__file__).resolve().parent/'probes'
 
 # The catalog's games (common/scummverse_world_catalog.h) and their usual
 # folders under game-data/.
-DEFAULT = {'monkey': 'monkey1-vga', 'monkey2': 'monkey2-vga', 'loom': 'loom-ega', 'indy3': 'indy3-vga', 'atlantis': 'atlantis-mac',
+DEFAULT = {'monkey': 'monkey1-vga', 'monkey2': 'monkey2-vga', 'loom': 'loom-ega', 'indy3': 'indy3-vga', 'atlantis': 'atlantis-dos',
            'tentacle': 'tentacle-floppy', 'samnmax': 'samnmax-floppy', 'ft': 'ft', 'dig': 'dig', 'comi': 'comi', 'zak': 'zak-dos'}
 ORDER = ['maniac', 'zak', 'monkey', 'monkey2', 'loom', 'indy3', 'atlantis', 'tentacle', 'samnmax', 'ft', 'dig', 'comi']
 FIELDS = ('t', 'spun', 'room', 'ego', 'cam', 'screen', 'palette', 'cursor', 'shake', 'audio', 'vars', 'bits', 'objects', 'actors', 'slots', 'pending', 'event')

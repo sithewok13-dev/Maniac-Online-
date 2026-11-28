@@ -10365,3 +10365,146 @@ copied).
   test_startup, two full exports byte for byte the same (only the five
   patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
   Not tested on an iPhone.
+
+## Patch 0311 — Fate of Atlantis's fixes checked on its DOS floppy edition; its kerosene lamp refused in front of Sternhart in the new engine (atlantis export version 35)
+
+The Atlantis work so far (0191, 0261, 0264, 0270, 0276, 0284, 0293, 0294,
+0307) was checked against a copy named atlantis-mac. Nobody recorded which
+edition that was. The user's copy is now the DOS floppy edition
+(game-data/atlantis-dos; game-data/atlantis-mac is now a link to it).
+- The edition, checked first. A scratch build of 0309 exported Atlantis (and
+  the mansion) from nothing: 73 places, 28 people, its things file and
+  verb panel, with none of the warnings tools/export_worlds.py fails on. The
+  verbs self-test's Atlantis lines all came out at the counts 0307 recorded:
+  one thing 3716 of 3759 records (43 away), two things 2678 of 2694 (16 not
+  tried), touches 97 of 97, revealed 25 things and 159 of 159 answers,
+  unanswered 6 verbs and 1593 records, given back 8 of 8 (0276's ladder), the
+  temple 2 of 2 (0307). The doors self-test passed: 331 of 331 doors through,
+  15 places with no way on left by the arrow, the doors answers make
+  untouchable or touchable, and those their games start shut (0191's
+  labyrinth, rings and travel screens among them). So did walk, all,
+  wander, talk, follow, cast, moves, camera and tour.
+  tools/test_sandbox_engine.py's checks were run on that output: check_arrivals
+  (rooms 35 and 50 answered as arrived, no answers in the sub, room 66),
+  check_cycles, the things, two things, touches, speakers, unanswered, given
+  back and temple checks. Every Atlantis check passed. Every number the
+  catalog's Atlantis rows use, read again with descumm on this edition
+  (nothing copied), is the same: the lamp 1050, the spiral 1056, the head
+  1053, the nose 1054, the tomb 1058 and the elephant 1059 (rooms 76 and
+  77), Sternhart as actor 11 in costume 62, bits 149, 166, 167 and 174, the
+  scroll script 216, and the labyrinth's instances (rooms 50, 51 and 20).
+  Nothing differed between the editions, and no fix was needed for this one.
+  The one failure in that run is the mansion's: the verbs check's "two things"
+  (room 27's 416 used with 210). It also fails with
+  the mansion's files alone, and the mansion export is byte for byte
+  build/worlds'. It is not Atlantis's and not this patch's; it was not
+  looked into.
+- What the original does (room 76, read with descumm, nothing copied). The
+  kerosene lamp's Pick up checks Sternhart's room (actor 11). While he is in
+  the one played's room, it plays a cut-scene: he walks to the lamp and says
+  his line, and nothing is taken. Otherwise the one played's line, and the
+  lamp is taken. Room 76's entry puts him there (costume 62, talk colour 11)
+  once bit 149 is set and while neither 167 nor 174 is. His talk (local
+  script 211) can take everyone into the temple. There, Sophia asked to keep
+  him busy (room 77's local scripts 203, choice 122, and 205) sets bit 167:
+  he stays in the temple while the one played goes back out for the lamp.
+  The tomb opened sets bit 174, and he is gone in for good.
+- New engine, before. The export arrives in room 76 as the jungle before him
+  (bit 149 clear), so its one record of the lamp's Pick up was "taken". The
+  new engine stands him there (his cast place) and gave that record in front
+  of him: the lamp was taken while he watched.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc):
+  - A later game's row of kWorldValueReaders whose `need` is one of its cast.
+    Before, the export skipped these outside the mansion. Now it plays them
+    with that person put beside the one played. The person is the actor the
+    game's entries make them, as they dress them: the new kWorldCastActors,
+    {4, 62, 11, 11}, Sternhart as actor 11 in costume 62 with talk colour 11.
+    Where no row names the actor, it uses an actor wearing their costume.
+    With neither, the row is not played and a warning says so. The answer is
+    filed under them.
+  - The new row {4, 76, 1050, Pick up, need kWorldPersonThing + 62} reads no
+    value. The new engine answers it so while he is on the stage there
+    (valueReader, personHere, 0286's), and by its plain record otherwise.
+  - In the verbs check's replay of each record of one thing
+    (engines/scummverse/sandbox.cpp), the person such a row needs is off the
+    stage while the plain record is played (the export played it with them
+    away), and back on it after.
+- The dead end left, and the next ones. In this engine nothing takes him into
+  the temple (its door is open) and Sophia is not at Tikal: the cast has her
+  only in New York, room 10. Her talk in room 77 is not exported (Atlantis's
+  choice verbs, 120 on, the choice in variable 165, are not kWorldTalks rows),
+  so bit 167 is never set. Sternhart's own talk (local 211, the title from
+  the parrot) is not exported either. With the wanderers on (the default),
+  he goes elsewhere now and then, though not while the one played watches him
+  (common/scummverse_wander.h). The lamp can be taken then, so the temple can
+  still be reached. With the wanderers off, the lamp is never had, as in his
+  game without Sophia. Not done, traced by number: Sophia at Tikal and her
+  talk in room 77 (bit 167: kWorldKeptValues, and kWorldCastGones {4, 62,
+  167}); his gone-for-good after the tomb (bit 174, set by room 77's local
+  200, not kept); his talk (local 211: Local[2] at 1 walks him in, then
+  loadRoom 77). The rest of 0307's list stands.
+- Results. Fate of Atlantis's things file: 2 answers by a value kept more,
+  22 (his refusal from the lamp's pictures 0 and 1). Its 6453 other answers,
+  its scenes, characters and verb panel are byte for byte as before. All 1137
+  files of every game were exported from nothing. Against build/worlds (the
+  0309 binary's): every file both have is byte for byte the same but
+  atlantis-things.svo and the markers. build/worlds has no Monkey Island
+  files; Monkey Island has no row this patch's code plays. Two exports are
+  byte-identical. The reversed order gives the same answers
+  (test_world_setup's comparison).
+- Tests.
+  - A new verbs self-test line, "Fate of Atlantis's lamp in front of its
+    keeper", 2 of 2:
+    - His line is recorded as his (costume 62, talk colour 11).
+    - With him on room 76's stage, Pick up twice: refused, his line said over
+      him, the lamp still lying there.
+    - With him off the stage (as the wanderers have him elsewhere): taken.
+      Kept through a save and a load, not shown again with him back, and lit
+      when opened carried.
+    - The other way: refused again after a save and a load, and after the way
+      to the temple and back (his presence read anew), then taken once he is
+      away.
+  - The temple's line (0307's) now has him off the stage before the lamp is
+    picked up. Still 2 of 2.
+  - tools/test_sandbox_engine.py checks the new line, gated on atlantis-v35
+    (and Sternhart's character file).
+  - test_panel: a new case (a later game's row needing one of its cast, the
+    actor of kWorldCastActors, the lamp's row, version 35), and 0296's case
+    now lets a later game's row need one of its people where
+    kWorldCastActors names their actor. test_panel, test_world and test_talks
+    pass (ASan/UBSan).
+  - Every other verbs line, and every walk, all, doors, wander, talk,
+    follow, cast, moves and tour line, is as before line for line (camera:
+    its milliseconds only).
+- Mutations, 8 caught:
+  - The lamp's row left out: by the python check (0 cases), and by
+    test_panel.
+  - The cast actor's row emptied: by the export's warning, the python check
+    and test_panel.
+  - Its actor wrong: by test_panel.
+  - The person not put in by the export: by the verbs line ("taken in front
+    of him").
+  - Their costume not set: by the verbs line.
+  - Their talk colour not set: by the verbs line ("his line not recorded as
+    his, in his colour").
+  - The replay's send-off left out: by the python check of the things'
+    answers, one thing 3714 of 3759.
+  - The version left at 34: by test_panel.
+  One mutation was set aside as equivalent: valueSet's need left as the
+  person's. It is no thing of the place, and the things file was byte for
+  byte the same.
+  The python check was also run on the verbs output as it is and changed
+  seven ways (a failure, fewer cases, fewer played, fewer refused, fewer
+  kept, no cases, no line). Each change was caught. It passes with no cases
+  on a v34 export.
+- tools/test_story_engine.py and tools/test_story_differential.py: Fate of
+  Atlantis's default folder is atlantis-dos (was atlantis-mac), named in
+  their usage too.
+- Not run: the data suite, tools/test_sandbox_engine.py whole, the story and
+  differential tests, test_world_visit. The full verbs run was with Atlantis
+  and the mansion only. Not tested on an iPhone.
+
+- Integrated (with 0310 to 0314 stacked): build, the portable unit tests,
+  test_startup, two full exports byte for byte the same (only the five
+  patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
+  Not tested on an iPhone.

@@ -46,7 +46,7 @@ own debug mode off all the same (each start says so), as on a phone, which
 has none (a debug level is the log's, not the game's; its scripts read it).
 Game data and saves stay in a temporary folder under build/.
 
-Usage: tools/test_story_engine.py game-data/mm-dos monkey=game-data/monkey1-vga ...
+Usage: tools/test_story_engine.py game-data/mm-dos monkey=game-data/monkey1-vga atlantis=game-data/atlantis-dos ...
 (with no games given, every game folder under game-data/ the catalog names)
 """
 import argparse
@@ -59,7 +59,7 @@ from test_exploration import ROOT, command_for
 
 # The catalog's games in its order (common/scummverse_world_catalog.h).
 CATALOG = ['monkey', 'monkey2', 'loom', 'indy3', 'atlantis', 'tentacle', 'samnmax', 'ft', 'dig', 'comi', 'maniac', 'zak']
-DEFAULT = {'monkey': 'monkey1-vga', 'monkey2': 'monkey2-vga', 'loom': 'loom-ega', 'indy3': 'indy3-vga', 'atlantis': 'atlantis-mac',
+DEFAULT = {'monkey': 'monkey1-vga', 'monkey2': 'monkey2-vga', 'loom': 'loom-ega', 'indy3': 'indy3-vga', 'atlantis': 'atlantis-dos',
            'tentacle': 'tentacle-floppy', 'samnmax': 'samnmax-floppy', 'ft': 'ft', 'dig': 'dig', 'comi': 'comi', 'zak': 'zak-dos'}
 
 # Test-only, at file scope: the request the story code polls (the phone's
