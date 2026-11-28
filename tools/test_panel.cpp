@@ -3377,6 +3377,7 @@ int main() {
 			const int also = worldValueAlsoCarried(v);
 			assert(also >= 0 && (!also || (!worldValueNeedsPerson(v) && v.need != kWorldCarriedNeed && worldValueNeed(v) == v.need && !worldHome(v.game))));
 			if (v.game == dott && v.room == 13 && v.object == 86 && v.with == 184) assert(also == 187);
+			else if (v.game == dott && v.room == 7 && v.object == 25 && v.with == 105) assert(also == 106); // (from 0325 the rain)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
@@ -3475,6 +3476,29 @@ int main() {
 		}
 	}
 	std::puts("PASS: a later game's row reading two values kept at once, Day of the Tentacle's battery in the catalog");
+	// (From 0325) Day of the Tentacle's rain: 214 kept (2 the bucket filled,
+	// 3 soapy), bits 8 and 13; the well's row and the weather vane's with 106
+	// carried too; global script 10 come back with bit 8; room 19 arrived at
+	// with bit 13 (Ben Franklin indoors).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 41);
+		assert(worldKeptValueAs(dott, 214, 2) == 2 && worldKeptValueAs(dott, 214, 3) == 3 && worldKeptValueAs(dott, 214, 1) == -1);
+		assert(worldKeptValue(dott, 0x8000 + 8) && worldKeptValue(dott, 0x8000 + 13));
+		int well = 0, vane = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			well += v.game == dott && v.room == 14 && v.object == 97 && v.kind == kWorldVerbUse && v.with == 105 && v.reads == 214 && !v.need;
+			vane += v.game == dott && v.room == 7 && v.object == 25 && v.kind == kWorldVerbUse && v.with == 105 && v.reads == 214 && worldValueAlsoCarried(v) == 106;
+		}
+		assert(well == 1 && vane == 1);
+		assert(worldComesBack(dott, 10) && worldComesBack(dott, 10)->var == 0x8000 + 8 && worldComesBack(dott, 10)->value == 1);
+		const WorldValueArrival *indoors = worldValueArrival(dott, 19);
+		assert(indoors && indoors->var == 0x8000 + 13 && indoors->first == 1 && indoors->last == 1 && !indoors->need && !indoors->wade);
+	}
+	std::puts("PASS: Day of the Tentacle's rain in the catalog (the bucket filled and soapy, the weather vane, global script 10 come back, Ben Franklin indoors)");
 	// (From 0320) A wait played on (kWorldWaitedOns) and a cut-scene skipped
 	// (kWorldSkippeds): each a row of kWorldValueReaders of a later game, one
 	// row each, a script and clock of its own, ticks past 1. Monkey Island 2's

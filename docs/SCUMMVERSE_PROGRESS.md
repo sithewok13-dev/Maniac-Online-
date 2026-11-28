@@ -12119,3 +12119,79 @@ scripts (read with descumm, nothing copied). Stacked on 0323.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0325 — Day of the Tentacle's rain in the new engine: the bucket filled at the well, the bucket of soapy water on the weather vane, global script 10 played on through room 8, Ben Franklin indoors; the lab coat and the kite traced (tentacle export version 41)
+
+From 0322's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0322.
+- What the original does. The lab coat (room 16, 112) is for Ben Franklin
+  indoors (room 19, 130: his entry 80 hands it to global script 11), and
+  he is indoors only once it rains (bit 13: room 19's entry, its local 201,
+  puts him there and makes 130 touchable only then). The rain: the bucket
+  (room 15, 105) used with room 14's well (97: 214 0 to 2, filled) and
+  with the soap (room 17, 121: 214 2 to 3), then used on room 7's 25 with
+  106 (room 15's, shown by its 107 or 108 opened) carried and 214 at 3
+  (25's verb 7) starts global script 10: a cut-scene through room 8 and
+  back to room 7, bits 8 (the rain) and 13.
+- Before: the bucket's water was never kept (its fill a picture of the
+  well's only), so the rain was never played and Ben Franklin never
+  indoors.
+- Now (common/scummverse_world_catalog.h): kWorldKeptValues 214 (2, 3) and
+  bits 8 and 13; kWorldValueReaders' rows: the well used with the bucket
+  (reading 214) and 25 used with it with 106 carried too
+  (kWorldAlsoCarried); kWorldComesBacks' 10 (leaving bit 8 at 1); room 19
+  arrived at with bit 13 (kWorldValueArrivals: 130 touchable, its answers
+  so). No new mechanism.
+- Results: the things file with the well's answers by 214 (0 fills it: 214
+  at 2), 25's (at 3 with 106: the rain, 13 lines, 22 and 72 shown, bits 8
+  and 13 left), room 19's arrival and 44 answers of its things so; every
+  other file as 0322's but the marker (v41), every other game's byte for
+  byte as 0322's; two exports identical.
+- Not done (traced): the soap (room 17, 121). Its Pick up and its Use with
+  the bucket are taken only while room 18's 125 is in its picture 1 (opened
+  while the maid, actor 6, is not in room 18: its local 208) or the maid
+  is called away (room 18's 126 pulled: its local 200, her while away,
+  local 202, on her own clock); else she catches the one played (room 17's
+  local 200, to room 12). Played on its own here it is her catch, so 214
+  never reaches 3 in play: the rain's row is played by the export and the
+  new engine, but its soapy water is had only by a value set (the tenth
+  case's, below). A thing of another room in a row's `need` and a while
+  away on someone's clock are not modelled. The lab coat given to Ben
+  Franklin indoors: global script 11 ends in room 9 in his kite's session,
+  room 9's local 203, which runs its own talk (choices 120 on, into 177),
+  holds the kite's string (33) for Hoagie and takes its own verbs and
+  sentences (its 204 and 205: the string, the key, 34, and the battery used
+  with them; anything else ends it); the string pulled (its 201) shows the
+  kite's sky (room 10, its 201 and global script 13, the lightning: 215 at
+  6, the battery charged, on the ground, room 9's 35, its entry's 206).
+  Not played: a place in such a session (its own verbs, its talk, its way
+  through room 10) is no mechanism of the new engine's yet, and giving the
+  coat without it would only lose it; the coat's Give is left as before.
+- Tests: the verbs self-test line "Day of the Tentacle's things" 10 of 10
+  (was 9 of 9): a tenth case where the export has the rows (tentacle-v41):
+  the bucket carried; Ben Franklin not indoors; the bucket filled at the
+  well (214 at 2, kept); with it soapy (214 set to 3), 25 used with it
+  without 106 carried: nothing; with it: the rain (more than ten lines,
+  bits 8 and 13), through a save and a load, Ben Franklin indoors in room
+  19. tools/test_sandbox_engine.py's check gated on tentacle-v41 (rooms 15
+  and 19 too): ten cases. test_panel (a new case: 214, bits 8 and 13, the
+  two rows, 10 come back, room 19's arrival; 0319's case lets the weather
+  vane's row carry 106 too), test_world, test_stage and test_talks under
+  ASan/UBSan. Every other line of the verbs self-test (every game's
+  export, twice identical, 1142 files) as 0322's but Day of the Tentacle's
+  things (10 of 10) and two things (7259 of 7315, 56 not tried; was 7261,
+  54), and The Curse of Monkey Island's held things (787 of 848, was 798:
+  its files byte for byte the same; the state Day of the Tentacle's replays
+  leave, as 0319 found); exit 0.
+  3 mutations, each caught: 10 not come back, the weather vane's row
+  without 106 (the python check: the case not run), room 19's arrival
+  dropped (the tenth case: Ben Franklin not indoors).
+  Not run here (coordinator's): tools/test_sandbox_engine.py whole,
+  test_startup, the data suite.
+  Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.
