@@ -14259,3 +14259,181 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0344 — The Curse of Monkey Island's Part I and Plunder Island's start surveyed; the Voodoo Lady's pin taken through the cut-scene its hand shows (comi export version 33)
+
+Stacked on 0343 (written on the live tree through 0333). Every number was read with descumm from the
+user's copy; nothing was copied.
+
+### The survey
+Part I (LeChuck's ship), then Plunder Island as Part II begins. Checked
+against the original's scripts and the new engine's export.
+
+**Part I: the gun deck, room 9.** In the original:
+1. The small pirate (277) is Wally in disguise. His talk (local script
+   2004) ends in 2009, which:
+   - shows Wally (288) and his hook (280);
+   - takes the small pirate away;
+   - swaps the cannon 276 for 289;
+   - sets bit 167.
+2. The hook used with the ramrod (279) makes the gaff (281).
+3. The cannon (289), still tied, opens the aiming game in room 10. Hitting
+   its four targets (array 467) starts global script 132. That script sets
+   bit 159 and puts Guybrush at the gunport (278).
+4. The gunport leads outside the hull, room 11 (global scripts 133 and
+   134). With bit 159 set, its debris (334) is shown there. The gaff used
+   on the debris gives the cutlass (335) and the skeleton arm (336), by
+   local script 2010.
+5. The cutlass cuts the cannon's rope (282, local script 2016). The
+   cannon fired then sinks the ship (global script 131), which leads to
+   LeChuck's hold, room 12.
+6. In room 12, the porthole (342, local script 2005) takes the ring and
+   starts global script 141. That script leads to Danjer Cove (room 14).
+
+**In the new engine, Part I can't be played past step 1:**
+- **The talk.** The export plays no talk of a later game (version 7 or 8).
+  An attempt for this one, kept out of this patch, was not finished:
+  - with COMI's choices tapped through its verb script 13 (500 to 539 into
+    variable 255), the talk's graph had more than 1024 menus;
+  - its menus are told apart by many bits: 111 to 114, 182, 185, 187, 188,
+    190 to 192, 194 and 205;
+  - two counters of its answers, 494 and 497, run 0 to 3;
+  - only 115, 119, 186, 189, 193 and 197 are asked-once bits.
+
+  So the hook, Wally and cannon 289 are never shown.
+- **Room 10** has no answers at all (it is the aiming game).
+- **Room 11** is not exported. Its own entry shows nothing to use there
+  until bit 159 is set.
+- Room 12 is reached only from the story areas menu ("Buried treasure").
+  Its porthole is a plain door to room 14. The ring is kept, where the
+  original takes it.
+
+**Plunder Island's start.** The export's runs that leave their place were
+listed at debug level 2: 30 runs, 0 recorded. Plunder Island's are:
+- **Room 30, the Voodoo Lady's shop: the pin (707).** Its hand starts
+  global script 223 (see below). Its answer was dropped as "a cut-scene",
+  so the pin was never carried. The later parts' places use the pin (rooms
+  54 and 75, and every later part's start in global script 71). This is a
+  dead end.
+- **Room 16's hideous portrait (455).** Looking at it shows its close-up,
+  room 17, which has no things. Not a dead end.
+- **Room 22's mysterious door (591).** Guybrush goes in and comes out, by
+  local script 2006 and counter 522. Nothing is changed. Not a dead end.
+
+### What was wrong
+The pin's hand starts global script 223, which:
+- picks the pin up;
+- shows room 72 a while, with one line by someone there;
+- loads the shop again.
+
+The export's answers of one thing stopped as the room changed. It counted
+the answer as leaving the place in a cut-scene, and dropped it.
+kWorldComesBacks already plays such a cut-scene on through its rooms and
+back (0319), but only for runs with a value kept.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldComesBacks** takes a row whose `var` is 0 (no value): an answer
+  of one thing's cut-scene. The Curse's row is `{9, 223, 0, 0, 0, 0}`. The
+  other games' rows all keep a value, so they are unchanged.
+- **worldExportVersion:** The Curse 32 to 33.
+
+**engines/scumm/scummverse_world_export.inc** (scummverseExportOwnAnswers):
+- Such a run is played on through the rooms it shows, not skipped, its
+  lines heard.
+- It plays until it has settled back in the place: no cut-scene, the hold
+  back, the one played standing there, ten frames on end; at most 2400
+  frames.
+- It is then recorded as one that stays.
+- One that does not come back is warned ("..., kWorldComesBacks)").
+
+**tools/export_worlds.py:**
+- That warning, and 0319's for runs with a value, end ", kWorldComesBacks)".
+  The check looked for "(kWorldComesBacks)" and so never caught either. It
+  now looks for "kWorldComesBacks)". A bug since 0319.
+
+**engines/scummverse/sandbox.cpp:** no new mechanism (the pin's answer
+plays as any taken thing's). It has the new self-test case below.
+
+### Results
+- **The Curse's things file:** 2827 answers of one thing (was 2825); the
+  pin's hand from pictures 0 and 1 is taken now, with its line. Its
+  answers of two: 856 (was 848), the pin among the 26 things that can be
+  carried (was 25).
+- **Its other files** are byte for byte as with 0333's binary, the marker
+  aside (comi-v33).
+- **Two exports of The Curse** are identical.
+- **Every other game:** every game exported with this binary (1143 files):
+  each of the 1130 files that build/worlds (0333's export) has is byte for
+  byte the same, but The Curse's things file. Its marker is comi-v33.
+
+### Tests
+**Verbs self-test, a new line "The Curse of Monkey Island's things": 1 of
+1.** It checks, in room 30:
+- the pin is a thing of the shop;
+- its coin's hand, through its own controls (a press held on the pin, the
+  hand lit and let go), plays its answer;
+- its line is said as its things file has it (by someone in room 72, told
+  over the place);
+- the pin is carried once, in its chest, and no longer a thing of the shop;
+- it is kept through a save and a load, and is not shown when the shop is
+  entered again;
+- a second press finds nothing.
+
+**Other lines of the verbs self-test, against 0333's:**
+- The Curse's own sentences: 2806 of 2812 (was 2804 of 2810), 75 taken.
+- Its two things: 806 of 856 (was 791 of 848), 0 where no tap finds it
+  (was 7).
+- Its speakers: 150 lines by someone else (was 148).
+- Its unanswered verbs whose plain rules change nothing: 6 (was 8).
+- Monkey Island's sword fighting: 21 fights (was 23). Its fights go as the
+  random draws before it leave them.
+- Every other line is the same. Exit 0.
+
+**tools/test_sandbox_engine.py:** where The Curse's export is comi-v33 and
+room 30 is installed, it wants that case, a line said and nothing failed.
+Run on the verbs output as is (passed) and changed (each failed): one
+failed, no case, no line, the line missing. With an older export the case
+is not wanted (passed).
+
+**test_panel** (ASan/UBSan) checks:
+- kWorldComesBacks' rows: one of no value has a script and nothing else;
+- The Curse's row (its only one, the only row of no value);
+- its version 33.
+
+test_world (-Werror) and test_stage (ASan/UBSan) pass.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The version not bumped | test_panel |
+| The row's script 224 | test_panel |
+| The row given a value | test_panel |
+| The export's play-on of such a row off (re-exported) | the verbs case: 0 of 0; tools/test_sandbox_engine.py's check |
+| The play-on given 3 frames, so not back (re-exported) | its warning, caught by tools/export_worlds.py's check; the verbs case: 0 of 0 |
+| tools/export_worlds.py's check as before (that warning, and 0319's form of it) | not caught: the reason for its fix |
+
+### What was run, and what was not
+- Run with a scratch null build of the live tree through 0333, with this
+  patch, on The Curse's exports (two, identical) and every game's.
+- The verbs self-test on every game's export (exit 0, 399 s).
+- The Python checks were run on its output alone, extracted from
+  tools/test_sandbox_engine.py.
+- test_panel, test_world and test_stage were run.
+- The data suite, the sandbox suite and test_startup were not run.
+
+### Not done
+- **Part I's talk with the small pirate (Wally).** Its menus need a way to
+  tell them apart by fewer values, or to play it in parts. Until then, Part
+  I stops at the start in the new engine.
+- **Room 10's aiming game, and room 11 outside the hull.**
+- **The ring taken at room 12's porthole.**
+- **Plunder Island's talks.** The export plays none for a later game.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Full Throttle's bartender's row of kWorldComesBacks (0343) is one of no value too: test_panel's count of such rows is 2 (was 1), the check of rows of no value comi's (a script, nothing else), which 0343's row meets; the export's own answers play 0343's row too (Full Throttle's opening still 4 of 4). tools/export_worlds.py's patterns merged with 0338's and 0342's. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

@@ -1523,6 +1523,19 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Full Throttle\'s records of two things with its keys held not all played through its own controls\n' + output[-2000:])
         print(f'PASS: {fo.group(1)} of Full Throttle\'s opening played as a player plays it (the bartender\'s keys, the bike ridden to Mo\'s garage), {fo.group(3)} lines said in turn, {fo.group(4)} kept' +
               (f'; {fp.group(1)} of {fp.group(2)} records of two things through its own controls' if ftCases else ''))
+        # (From 0344) The Curse of Monkey Island's things as a player plays
+        # them, where its export is 0344's (comi-v33): the Voodoo Lady's pin
+        # (room 30, 707) taken with its coin's hand through the cut-scene its
+        # answer shows (global script 223: room 72 a while, the shop again),
+        # its lines said in turn as recorded, carried in its chest, not in the
+        # shop any more, through a save and a load, not taken twice. Before,
+        # the export dropped that answer and the pin was never carried.
+        cm = re.search(r"selftest The Curse of Monkey Island's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        comiCases = 1 if exported_since(worlds, 'comi', 33) and (worlds/'comi-30.svw').exists() else 0
+        if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
+            raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows)' if comiCases else '') +
+              f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
         # carried (opened, closed, opened again), the spiral design stuck

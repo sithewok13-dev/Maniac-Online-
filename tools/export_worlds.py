@@ -112,11 +112,13 @@ def main():
         # past it, kWorldWaitedOns; from 0338 a value not turned as its place is
         # left, kWorldLeftValues, and a way by values kept of a game no talks
         # file checks, kWorldValueWays; from 0339 a Loom draft used not as its
-        # scripts use it, kWorldDraftUses.)
+        # scripts use it, kWorldDraftUses. From 0344 a cut-scene that comes back
+        # told as the export tells it, its frames before the name: "(room N after
+        # N frames, kWorldComesBacks)"; before, that line was not caught.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
-                 '(kWorldValuesWith)' in line or '(kWorldComesBacks)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
+                 '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
                  '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '

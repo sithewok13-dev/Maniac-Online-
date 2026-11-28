@@ -3892,8 +3892,10 @@ int main() {
 		for (const WorldComesBack &c : kWorldComesBacks) {
 			// (From 0331 by `via` with no script, or ending at `to`, its value
 			// what it leaves then, 0 too.)
-			// (From 0343 or leaving none, `var` and `value` 0.)
-			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && ((worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to)) || (!c.var && !c.value)));
+			// (From 0343 or leaving none, `var` and `value` 0; from 0344 then a
+			// script and nothing else, an answer of one thing's.)
+			assert(c.game >= 0 && c.game < games && !worldHome(c.game));
+			assert(c.var ? worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to) : c.script > 0 && !c.value && !c.to && !c.via);
 			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
 		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));
@@ -4166,5 +4168,24 @@ int main() {
 		assert(pins == 1 && gone == 1 && worldCastActor(1, 16) && worldCastActor(1, 16)->actor == 6 && kWorldGoesWith[0].to == 21 && kWorldGoesWith[0].var == 0x8000 + 535 && worldExportVersion("monkey2") >= 43);
 	}
 	std::puts("PASS: from 0342 one of the cast while a value is so, a value an answer's way leaves, Monkey Island 2's Part I's end in the catalog");
+	// (From 0344) An answer of one thing's cut-scene that comes back
+	// (kWorldComesBacks' row of no value): The Curse of Monkey Island's
+	// Voodoo Lady's pin (room 30, 707), whose hand starts global script 223
+	// (room 72 shown, the shop again); its only row, none of another game's
+	// of no value but Full Throttle's bartender's scene (0343); its export
+	// version 33 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") >= 33 && worldExportVersion("comi") == kWorldExportVersion + 8);
+		const WorldComesBack *pin = worldComesBack(comi, 223);
+		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
+		int rows = 0, unvalued = 0;
+		for (const WorldComesBack &c : kWorldComesBacks) { rows += c.game == comi; unvalued += !c.var; }
+		assert(rows == 1 && unvalued == 2); // (and 0343's Full Throttle's)
+	}
+	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
 	return 0;
 }
