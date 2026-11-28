@@ -14892,3 +14892,55 @@ nothing copied). Stacked on 0347 (written on Loom's 0334 and 0339 as first made,
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0349 — a value kept that its game starts set; the Last Crusade's talks exported, a v3 game's; the butler at Castle Brunwald's door (indy3 export version 36)
+
+Stacked on 0348 (written on the Last Crusade's 0338 and 0340 as first made, on the live tree through 0333). The original's scripts were read with descumm; nothing was copied.
+
+- **The blocker: `kWorldKeptStarts`.** A value kept that its game starts at something other than 0 is kept as it differs from that start, bit by bit (the game's value exclusive-or'd with its start). This is how `kWorldKeptClasses` keeps a class its game starts a thing with, as its negative.
+  - A kept 0 in the new engine is the game's own start.
+  - The export's three readers and writers of kept values read and write it so.
+  - Its rows in `kWorldKeptValues` list kept values.
+  - The Last Crusade's castle-not-entered (bit 1493):
+    - its start (global 118) sets it;
+    - the castle chapter's start (global 54, run by room 22's entry) clears it;
+    - it is kept as 1 once the castle is entered.
+- **The talks export for v3.** The talks export (`kWorldTalks`) now takes v3 games as well as v4 to v6.
+  - The Last Crusade's talk menus are verbs 120 to 125, the one chosen put in variable 114 by its verb script (18). This is `kWorldTalkChoices` `{3, 114, 120, 125}`.
+  - With talks, indy3's `kWorldValueWays` row (room 47's 638) is now checked by the talks export, as Monkey Island's are. It passes.
+- **The butler.**
+  - Through the gate's door (room 12, 153) into the hall (room 22), the first time: the room's entry plays the butler (global 77, actor 10), whose talk is global 76.
+  - Its outcome is in 115: 2 lets Indy in, 1 has him punched out.
+  - A row of `kWorldTalks` begun on arriving, reading 1493. Its export: 1 talk, 4 menus, 14 choices.
+  - The new engine plays it through its talk runtime, unchanged.
+- **Not played:**
+  - **The castle's guards.** They roam its corridors (castle scripts 58 and 64). Caught, they show their close-up (room 132, global 60). Whether Indy talks his way past depends on the outfit he wears (variable 180: the uniforms' costumes) and the passes he has. A fight is a boxing match.
+  - **Needed for them:** a roaming-guard model, that close-up, and a fight engine of its own (`kWorldDuels` is Monkey Island's insult fighting).
+  - **The uniform and the passes:** not played, as they only matter there.
+  - **The butler's other ending:** played only as its talk files it.
+- **Results.**
+  - The Last Crusade's things file is byte for byte as 0340's.
+  - Its new talks file is `indy3-talks.svq`, the same from two exports.
+  - Every other file of every game (1142) is byte for byte as 0340's export, with every game exported by each.
+- **Tests.**
+  - **"verbs" self-test:** "the Last Crusade's things" 11 of 11 (was 10 of 10), 11 kept through saves and loads. The new case:
+    - into the hall the first time, the butler's talk begun;
+    - three choices (121, 120, 121), Indy let in;
+    - the castle entered, kept through a save and a load;
+    - no talk again.
+  - **Every other verbs line:** as 0340's.
+  - **"doors", "all", "tour" and "talk" self-tests:** as 0340's.
+  - **`tools/test_sandbox_engine.py`:** the gate counts one case more from indy3-v36 with its talks file. It passes on this output and fails each of seven altered outputs.
+  - **`test_panel`:** a new case; two older assertions updated (indy3 is a game of talks now); ASan/UBSan.
+- **Mutations:** 5, all caught.
+  - 3 by `test_panel`: a start of 0; no choices row; the talk reading another value.
+  - 2 through the export:
+    - the talks export's writer without the start: the verbs case fails;
+    - v3 refused again: no talks file, a case fewer, caught by the python gate.
+- **The drawString hook (0340):** the pointer is null except inside the export's run of a page row, and the hook only reads. Classic play is unchanged; the story differential will confirm it once the stock 2.9.1 tree is built.
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): Renumbered 0346 to 0340 (the diary, as landed); the Last Crusade's kept classes of 0338 as on the live tree (+ 21 and + 22). The kept start's reads and writes merged with 0334's draft values in the export's three readers. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+- **Where built and checked:** on the live tree with 0338 and 0340 applied, which these patches are made against. Not run: the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.

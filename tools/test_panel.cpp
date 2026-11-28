@@ -3291,7 +3291,7 @@ int main() {
 		int indy3 = -1;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
-		assert(indy3 >= 0 && worldExportVersion("indy3") >= 34 && !worldTalks(indy3));
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 34); // (from 0349 a game of talks too)
 		const int water = 118, captures = 132, filled = kWorldClassValue + 21, washed = kWorldClassValue + 22, wine = kWorldClassValue + 5;
 		for (int v : {1, 2}) assert(worldKeptValueAs(indy3, water, v) == v && worldKeptValueAs(indy3, captures, v) == v);
 		assert(worldKeptValueAs(indy3, water, 3) == -1 && worldKeptCount(indy3, captures) && !worldKeptCount(indy3, water));
@@ -3430,6 +3430,30 @@ int main() {
 		for (const WorldNamedAs &n : kWorldNamedAs) assert(n.game == ft && n.thing != n.as && n.thing > 0 && n.as > 0);
 	}
 	std::puts("PASS: Full Throttle's opening in the catalog: its bar's bit let go, the bartender's hand, the keys on the bike and the hand on it with them, his scene coming back, the keys carried late by another's name");
+	// (From 0349) A value kept its game starts otherwise (kWorldKeptStarts):
+	// a value kept of its game, its start nonzero, none twice, 0 for any
+	// other; the Last Crusade's bit 1493 (1), read by the butler's talk on
+	// arriving at room 22 (kWorldTalks), its choices (kWorldTalkChoices: 114,
+	// 120 to 125); its export's version 36 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 36);
+		for (const WorldKeptStart &k : kWorldKeptStarts) {
+			int rows = 0;
+			for (const WorldKeptStart &o : kWorldKeptStarts) rows += o.game == k.game && o.var == k.var;
+			assert(k.game >= 0 && k.game < games && k.value && rows == 1 && worldKeptValue(k.game, k.var) && worldKeptStart(k.game, k.var) == k.value && !worldKeptClass(k.game, k.var));
+			assert((k.var < 0x8000 || k.value == 1) && !worldKeptStart(k.game == 0 ? 1 : 0, k.var));
+		}
+		const int entered = 0x8000 + 1493;
+		assert(worldKeptStart(indy3, entered) == 1 && worldKeptValueAs(indy3, entered, 1) == 1 && !worldKeptStart(indy3, 0x8000 + 1511) && !worldKeptStart(indy3, 118));
+		const WorldTalkChoices *how = worldTalkChoices(indy3);
+		const WorldTalk *butler = worldArrivalTalkRow(indy3, 22);
+		assert(how && how->choice == 114 && how->first == 120 && how->last == 125 && butler && butler->reads == entered && butler->kind == kWorldVerbWalk && !butler->gives && worldTalks(indy3));
+	}
+	std::puts("PASS: a value kept its game starts otherwise in the catalog: the Last Crusade's castle not yet entered, read by its butler's talk, its choices");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -3838,7 +3862,7 @@ int main() {
 		// to a place with its own ways back too, a game's of no talks: the
 		// Last Crusade's.)
 		for (const WorldValueWay &w : kWorldValueWays) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (worldNoWayBackInto(w.game, w.to) || !worldTalks(w.game)));
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (worldNoWayBackInto(w.game, w.to) || w.game == 3)); // (from 0349 the Last Crusade's, a game of talks now too)
 			assert(linkOf(w.game, w.to, w.arrival) && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value);
 			bool ended = false;
 			for (int k = 0; k < kWorldValueWayNeeds; ++k) {

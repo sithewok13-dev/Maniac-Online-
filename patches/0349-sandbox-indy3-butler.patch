@@ -1,0 +1,187 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8b35a669..fcdf1d82 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -381,13 +381,17 @@ static const int kWorldExportVersion = 25;
+ // kWorldKeptClasses, its doors 367 and 368 no doors while they talk, the
+ // furnace's door 371 shown once they have gone, kWorldValueArrivals):
+ // "loom-v31".
++// From 0349 the Last Crusade's again
++// (its talks exported, a v3 game's, kWorldTalks, kWorldTalkChoices: the
++// butler at Brunwald's door, begun by a value its game starts set,
++// kWorldKeptStarts): "indy3-v36".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 21 :
+ 		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : // (ft 10 from 0343)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
+-		same(gameid, "indy3") ? 10 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340)
++		same(gameid, "indy3") ? 11 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 6 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348)
+@@ -2462,11 +2466,27 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 0x8000 + 1503, {1, 0, 0, 0}}, {3, 0x8000 + 1501, {1, 0, 0, 0}}, {3, 0x8000 + 1511, {1, 0, 0, 0}}, // (from 0340)
+ 	{1, 0x8000 + 56, {1, 0, 0, 0}}, {1, 0x8000 + 535, {1, 0, 0, 0}}, // (from 0342)
+ 	{1, 0x8000 + 341, {1, 0, 0, 0}}, {1, 0x8000 + 342, {1, 0, 0, 0}}, {1, 0x8000 + 259, {1, 0, 0, 0}}, // (from 0347)
+-	{2, kWorldClassValue + 25, {1, 0, 0, 0}}}; // (from 0348)
++	{2, kWorldClassValue + 25, {1, 0, 0, 0}}, // (from 0348)
++	{3, 0x8000 + 1493, {1, 0, 0, 0}}}; // (from 0349, kWorldKeptStarts)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+ }
++// From 0349 a value kept that its game starts otherwise than at 0 (`value`,
++// its start's): kept as it differs from that, bit by bit (the game's value
++// exclusive-or'd with it), as a class its game starts a thing with is kept
++// as its negative (kWorldKeptClasses), so that a value kept (0 in the new
++// engine as it starts) is the game's own start. The export reads and writes
++// it so; its rows (kWorldKeptValues) list the kept values. The Last
++// Crusade's castle not yet entered (bit 1493: its start's global script 118
++// sets it, the castle chapter's start, global 54, clears it, room 22's entry
++// reading it): kept 1 once entered.
++struct WorldKeptStart { short game; int var; short value; };
++static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}};
++inline int worldKeptStart(int game, int var) {
++	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
++	return 0;
++}
+ // From 0297 a value kept that its game's scripts only ever add to, whatever
+ // it holds (Monkey Island's trials done, 195: its global script 68 adds one
+ // for each trial, `+= 1`, and sets that trial's own bit, 83 + its number:
+@@ -3960,7 +3980,8 @@ inline bool worldDuelValue(int game, int var) {
+ // journey's titles; the things it takes away taken).
+ struct WorldTalkChoices { short game; int choice; short first, last; };
+ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193, 120, 128}, // (from 0316 Monkey Island's)
+-	{5, 177, 120, 128}}; // (from 0319 Day of the Tentacle's)
++	{5, 177, 120, 128}, // (from 0319 Day of the Tentacle's)
++	{3, 114, 120, 125}}; // (from 0349 the Last Crusade's: its talks' verb script, 18, puts the verb chosen in 114)
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+@@ -4078,6 +4099,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{1, 48, 545, kWorldVerbTalk, 40, 0, 0, {}},
+ 	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0x8000 + 72}}, // (from 0304; from 0330 by 72 too)
+ 	{0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0, 276, 940, {}}, // (from 0316)
++	{3, 22, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 1493, 0, {}}, // (from 0349 the Last Crusade's butler at Brunwald's door)
+ 	{0, 61, 720, kWorldVerbTalk, 25, 0x8000 + 20, 0, {0x8000 + 304, 0, 0}},
+ 	{0, 37, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 88, 0, {0x8000 + 304, 0, 0}},
+ 	// (From 0318 Sam & Max's, its icons': Snuckey's clerk (room 11, costume
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 9ea7b461..99778c39 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4553,13 +4553,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
+ 			int slot = 0;
+ 			if (!k && scummverseDraftVar(gameIndex, var, slot)) return (VAR(slot) & 0x2000) ? 1 : 0; // (from 0334)
+-			return k ? worldKeptClassValue(*k, getClass(k->object, worldKeptClassNumber(*k))) : readVar(var);
++			return k ? worldKeptClassValue(*k, getClass(k->object, worldKeptClassNumber(*k))) : readVar(var) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 		};
+ 		auto keptWrite = [&](int var, int value) {
+ 			int slot = 0;
+ 			if (const WorldKeptClass *k = worldKeptClass(gameIndex, var)) putClass(k->object, worldKeptClassNumber(*k), worldKeptClassHas(*k, value));
+ 			else if (scummverseDraftVar(gameIndex, var, slot)) VAR(slot) = value ? VAR(slot) | 0x2000 : VAR(slot) & ~0x2000; // (from 0334)
+-			else writeVar(var, value);
++			else writeVar(var, value ^ worldKeptStart(gameIndex, var));
+ 		};
+ 		int preset = 0, presetValue = 0;
+ 		Common::Array<int> presetLeaves;
+@@ -5962,6 +5962,8 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ // arrives, the talk's end: that place, the spot and the way they face its
+ // way (the bartender's job taken, the kitchen, room 11, its door 91; his
+ // local script 204's loadRoomWithEgo). Any other leaving, as before.
++// From 0349 a v3 game's too (its talks' menus verbs as v4's, its choice its
++// verb script's variable: the Last Crusade's).
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -5970,7 +5972,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	const WorldTalkIcons *icons = how ? nullptr : worldTalkIcons(gameIndex);
+ 	const int choiceVar = how ? how->choice : icons ? icons->choice : 0;
+ 	const char *gameid = kWorldGames[gameIndex].gameid;
+-	if (!worldTalks(gameIndex) || (!how && !icons) || _game.version < 4 || _game.version > 6 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_VERB_SCRIPT == 0xFF ||
++	if (!worldTalks(gameIndex) || (!how && !icons) || _game.version < 3 || _game.version > 6 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_VERB_SCRIPT == 0xFF ||
+ 		(icons && (VAR_VIRT_MOUSE_X == 0xFF || VAR_VIRT_MOUSE_Y == 0xFF || VAR_CAMERA_POS_X == 0xFF))) {
+ 		problem = "no talks";
+ 		return false;
+@@ -6040,7 +6042,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		const WorldKeptClass *c = worldKeptClass(gameIndex, var);
+ 		int slot = 0;
+ 		if (!c && scummverseDraftVar(gameIndex, var, slot)) return (VAR(slot) & 0x2000) ? 1 : 0; // (from 0334)
+-		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(var);
++		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(var) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		int slot = 0;
+@@ -6051,7 +6053,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		if (const WorldKeptClass *c = worldKeptClass(gameIndex, var)) putClass(c->object, worldKeptClassNumber(*c), worldKeptClassHas(*c, value));
+ 		else if (scummverseDraftVar(gameIndex, var, slot)) VAR(slot) = value ? VAR(slot) | 0x2000 : VAR(slot) & ~0x2000; // (from 0334)
+-		else writeVar(var, value);
++		else writeVar(var, value ^ worldKeptStart(gameIndex, var));
+ 	};
+ 	auto verbOf = [&](int kind) {
+ 		for (const WorldVerb &v : kWorldVerbs) if (v.game == gameIndex && v.kind == kind) return (int)v.verb;
+@@ -7213,7 +7215,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const WorldKeptClass *c = worldKeptClass(gameIndex, var);
+ 		int slot = 0;
+ 		if (!c && scummverseDraftVar(gameIndex, var, slot)) return (VAR(slot) & 0x2000) ? 1 : 0; // (from 0334)
+-		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(var);
++		return c ? worldKeptClassValue(*c, getClass(c->object, worldKeptClassNumber(*c))) : readVar(var) ^ worldKeptStart(gameIndex, var); // (from 0349 one its game starts otherwise, kWorldKeptStarts)
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		int slot = 0;
+@@ -7224,7 +7226,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int k = 0; value && k < kWorldCarriedMost; ++k) if (w->things[k] > 0 && w->things[k] < _numGlobalObjects) putOwner(w->things[k], ego);
+ 		} else if (const WorldKeptClass *c = worldKeptClass(gameIndex, var)) putClass(c->object, worldKeptClassNumber(*c), worldKeptClassHas(*c, value));
+ 		else if (scummverseDraftVar(gameIndex, var, slot)) VAR(slot) = value ? VAR(slot) | 0x2000 : VAR(slot) & ~0x2000; // (from 0334)
+-		else writeVar(var, value);
++		else writeVar(var, value ^ worldKeptStart(gameIndex, var));
+ 	};
+ 	// (From 0285 `at`, a thing of the place (0: none): the one played
+ 	// standing at it as the place's scripts go on, see below. From 0293
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0540ba86..90ef7d00 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11572,6 +11572,38 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		ok = ok && check(enter(g, 53, 0, problem) && !there(681) && through(53, 679) && _game == g && _room == 12, "the manhole climbed once the shield is seen: not on to Castle Brunwald");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0349 the butler at Castle Brunwald's door: through the gate's
++	// door (room 12, 153) into the hall (room 22) the first time (bit 1493 as
++	// its game starts it, kWorldKeptStarts), his talk begun; three choices
++	// (121, 120, 121) as its game lets Indy in; the castle entered for good
++	// (kept, through a save and a load), no talk the second time.)
++	if (installed(g, 12) && installed(g, 22) && dialogLoad(g) && TalksBridge::find(g, 22, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0) {
++		what = "the butler at Castle Brunwald's door (rooms 12 and 22)";
++		++c.cases;
++		fresh();
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			talkSettle();
++			return true;
++		};
++		const int entered = 0x8000 + 1493;
++		bool ok = check(enter(g, 12, 0, problem) && !keptValue(g, entered) && through(12, 153) && _room == 22, "the castle's door not into its hall");
++		talkSettle();
++		ok = ok && check(_dialog.phase == kDialogChoosing && choose(121) && choose(120) && choose(121) && !_dialog.phase && keptValue(g, entered) == 1 && _game == g && _room == 22,
++			"the butler's talk not begun the first time, or not as its game lets Indy in (three choices, the castle entered)");
++		ok = ok && check(saved() && keptValue(g, entered) == 1 && enter(g, 12, 0, problem) && through(12, 153) && _room == 22 && (talkSettle(), !_dialog.phase),
++			"the castle entered not kept through a save and a load, or the butler's talk again");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (From 0338 the castle's brick (room 13, 164) and the whip, on the ledge
+ 	// below (arrived at by room 155's window, at 162): as it starts, their
+ 	// line, the one played there still; the loose stone in the castle's room
