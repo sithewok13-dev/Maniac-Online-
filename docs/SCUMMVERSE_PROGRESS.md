@@ -10947,3 +10947,224 @@ Found while setting up 0316 (Monkey Island after its trials) in the fresh contai
   tests, test_startup, two full exports byte for byte the same (only
   Monkey Island's things and new talks files changed),
   tools/test_sandbox_engine.py and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0316 — what comes after Monkey Island's three trials as a player plays it in the new engine: the dock's scenes by each way there, the ways onto it, the Sword Master's note and her talk once beaten, Meathook's cable, talk, test and beast, Stan's ship (monkey export version 42)
+
+From 0297's and 0298's "not done". On 0315 (and 0310 to 0314). This redoes a patch that was done once,
+never pushed, and lost with the old container. Checked against the VGA
+floppy edition (v4), the one the catalog is for, against the original's
+scripts (read with descumm, nothing copied). Its notes' numbers were checked
+again; all held.
+- What the original does. The dock (room 83) is reached only by the story.
+  Its entry reads variable 276, which each way there sets:
+  - 1: the sheriff's throw into the harbour (the Governor's mansion, room
+    53, its local 217; global 62 puts the one played under it, room 42, at
+    150,130);
+  - 4: the idol brought up from under the harbour (room 42, its local 200)
+    before the last trial; 5: brought up as the last trial;
+  - 2 or 3: from under the archway (35, 458), the lookout (38, 494) and the
+    map's town (85, 872), with the trials done (195 at 3). With bits 88, 89,
+    76 and 51 all set (the crew joined, the ship bought) it is 3 and onto
+    the dock; else, while bit 449 is clear, 2 and onto the dock; else the
+    harbour street (33).
+  The dock's entry plays a scene by 276:
+  - at 2 and 5, its local 203: the lookout comes, local 202 shows the ghost
+    ship leaving and sets 449, then his talk (choices into 193, the first
+    asked once), each way ending with the note (940) picked up and bit 304
+    set;
+  - at 4, its local 201: Elaine's lines only;
+  - at 3, its local 200: Stan with the ship, two menus, the crew aboard, the
+    brochures (859 to 861) picked up, the one played put on the ship's deck
+    (room 19, 110,110), global 119 started (the journey's titles; it takes
+    things away).
+  The Sword Master (61, 720), given the note (global 136): her clearing (room
+  44), then back at her house she goes in (720 class 24, her actor gone) and
+  bit 89 is set; room 61's entry leaves her out once 89 is set. Talked to
+  once beaten (bit 20; global 113, chaining 61, rooms 44 and 62): three
+  choices, the third only with 304 set, which sets 89. Meathook's island
+  (room 48): its entry runs local 201 (the far side) when the one played comes
+  from his house (variable 101 at 37), else local 202 (the near side). 201
+  makes the far side's things touchable and the near side's not, and gives
+  the path to the map (597) class 24; 202 is the reverse. The rubber chicken
+  (391) used with the cable (602, or 603 to 605 handing on to it) rides
+  across, either way: local 207 walks to the pole, 203 rides, then 201 or
+  202. His house (37): his talk (global 60, which the entry starts
+  freeze-resistant) as the one played comes in. With 304 set, its first
+  choice leads to his test (local 201: 481 shown). The beast's door (486)
+  opened with 481 shown (global 49): the beast let out, its close-up (room
+  50) the first time, 486's class 6 cleared. Then any verb on it (local
+  205): Meathook joins (88) and the one played is back on the island's far
+  side.
+- New engine, before. The dock showed none of it; the ways onto it led to
+  the harbour street whatever was done. The note did nothing given. Her talk
+  once beaten was none. Meathook's house was reached from the island's near
+  side without the cable, its door and the path set aside (0272's and
+  0280's lists). The beast's door (486) was a door to the island. His talk,
+  test and beast were not played.
+- Now:
+  - A talk begun by arriving (kWorldTalks' `object` kWorldArrivalAnswer,
+    Walk), by the value it reads, the place's entry's own scripts the talk.
+    The new engine begins it on arriving by a way of its game (a door, an
+    answer's or a step's way; never on the tour, a resume, or someone else
+    played there: arrivalTalk). The export arrives with the value so,
+    nothing stopped. A step that puts the one played in another place
+    exported ends the talk there, where they are put, its game's cut-scene
+    taking them on played on (skipped), what it takes away taken. A talk
+    with the hold still taken is under way, its script freeze-resistant or
+    not.
+  - kWorldTalksElsewhere: a talk not begun below a value (the dock at 0; the
+    Sword Master's before she is beaten, her fight's then), and one played
+    in other rooms too (hers, 44 and 62).
+  - kWorldTalkAnimated: things a place's own animation draws (Meathook's
+    house, 491 to 493), told apart by neither menus nor steps.
+  - TalksBridge::gives: a thing any talk's step gives is carried by its
+    talks file's name where its place lists it not (the brochures). A talk's
+    `gives` not in a place's list is carried in the answers of two from the
+    talk's place (the note, 940: given to the Sword Master).
+  - kWorldValueWays: a door whose script takes the one played elsewhere by
+    values kept. The new engine goes there, its value set first. The export
+    goes through each door with its row's values so and with each not so;
+    a mismatch fails tools/export_worlds.py. tools/world_maps.py keeps them
+    out as doors (VALUED_WAYS; its output is unchanged).
+  - kWorldAwayAnswers: an answer of kWorldValueReaders its game plays a
+    while in another room, or long here. The export plays it on there, its
+    lines kept; where its scripts stand still for 300 frames, its cut-scene
+    is skipped as a player skips it (Meathook's walk out of view).
+  - An answer that ends in a place whose arrival begins a talk: there once
+    entered, and the values kept that the entry changes as the talk begins
+    (all but the one it reads) are put back. The idol's climb no longer
+    carries the dock's 449.
+  - kWorldEntriesFrom: a place whose entry reads where the one played came
+    from. The new engine keeps the side by the way it is entered (from 37:
+    the far side, shown by the place's value arrival; else the near side,
+    what the far side made touchable or not let go). Its two doors (596,
+    597) follow the side. The export writes variable 101 as from 37 before
+    arriving with that side, and checks both sides' doors; a mismatch fails
+    tools/export_worlds.py. 48's 597 and 596 are no longer set apart
+    (kDoorTouchApart, kDoorStartApart, the doors checks' lists).
+  - A value an answer of kWorldValueReaders leaves that takes one of the
+    cast away (castGone) takes them off the stage at once, as a talk's step
+    does (the Sword Master gone in).
+  - tools/world_maps.py NOT_DOORS: Meathook's beast's door, 37's 486, no
+    door. engine/common/scummverse_world_maps.inc was edited by hand to
+    match (one link fewer, 230; build/foreign/ is lost, so world_maps.py was
+    not run).
+  - WorldKeptValue holds five values.
+  - Monkey Island's rows (catalog): the talk choices into 193 (120 to 128);
+    talks: the dock by 276 (1 to 5, least 1, gives 940), Meathook's house by
+    88 and 304, the Sword Master's 720 Talk (costume 25) by bit 20 and 304
+    (least 1, rooms 44 and 62); kept: 276 (1 to 5), bits 449, 304, 88, 89
+    and 51, 597's class 24 and 486's class 6 taken; value readers: 720 given
+    940 (by 89; played in 44), the cable's 602 to 605 used with 391 (by the
+    side), 486 opened with 481 shown and picked up (by its class); 61
+    arrived at with 89 (720 untouchable) and she gone (costume 25); 48
+    arrived at on its far side; the ways onto the dock (six rows, the crew's
+    first).
+- Results: Monkey Island's talks file monkey-talks.svq new: 3 talks, 60
+  menus, 170 choices, 308 runs, 69556 bytes. Its things file: 728 answers by
+  a value kept (was 702), 3 places arrived at with one (was 1), 13562
+  answers (was 13516), the note carried in its answers of two, the beast's
+  door a thing now (381 things, was 380). Its door map: one link fewer
+  (230). The talks
+  export checks 27 ways by values kept. Every other file of every game byte
+  for byte as before (1126 files of 0314's export, the mansion's included;
+  the monkey marker's version only); two exports identical. Its kept classes
+  are kWorldClassValue + 9 (597) and + 10 (486), after 0313's + 8.
+- Not done:
+  - The Governor's mansion's idol (53, 884) and the sheriff's talk (217) are
+    not played, so the dock's sheriff scene (276 at 1, exported: under the
+    harbour at 150,130) is reached by no way in the new engine.
+  - Stan's ship (bit 51) is not played; the check sets it, as the ways read
+    it.
+  - The journey's titles (global 119) take away only what the export carried
+    (nothing): the sword, the shovel and the like stay carried on the deck.
+  - Part two's start on the deck is not played (room 19's entry, then the
+    cabin, 7).
+  - The talks' asked-once bits are not kept between visits: Meathook's
+    first-meeting lines each time (bit 18), the lookout's first choice again.
+  - Meathook throwing the one played out if they walk away with the beast
+    out (his local 207) is not played.
+  - The island's pole climb and the ride are not shown as movement: the one
+    played stays where they stood; the far side's door is reached as near
+    as the walk boxes allow.
+  - The joining's lines after its skipped override are not kept.
+  - The Sword Master's talk is played where she stands, not in her clearing
+    or its close-up.
+  - Bit 304 also changes Meathook's talk elsewhere; only the way to his test
+    is checked.
+- Tests:
+  - A new verbs self-test line, "Monkey Island after its trials" (8 of 8,
+    12 choices tapped as a player taps them, 8 kept through saves and
+    loads):
+    - the idol brought up as the last trial (the lookout's news and talk,
+      his first choice asked once, the note and 304), its climb's answer its
+      own (no 449, 276 at 5 once);
+    - before the last trial (Elaine's lines, nothing given);
+    - the ways onto the dock (the harbour street before the trials, onto the
+      dock at 2, the street once the ghost ship sailed);
+    - Stan's (two menus, the brochures, the ship's deck, room 19);
+    - the Sword Master given the note got on the dock (89, gone in, gone
+      from her house after);
+    - her talk once beaten (no third choice without 304; with it, 89 and
+      gone in);
+    - Meathook's island crossed both ways with the chicken (the near side
+      from the map, his door shut there; the far side across, back from his
+      house, across again, the path to the map; the near side again from
+      the map; its things' touches and its doors by the side);
+    - his talk, test and beast (88, back on the far side).
+  - tools/test_sandbox_engine.py checks that line, gated on monkey-v42 with
+    its talks file and places; run on the verbs output as it is and changed
+    six ways (a failure, a case fewer, fewer cases, fewer choices, one kept
+    fewer, no line): each caught.
+  - test_panel: a new case for the new rows (ASan/UBSan). test_talks: the
+    bridge's `gives` and the catalog's new rows (ASan/UBSan, TSan).
+    test_world and test_stage as before.
+  - The verbs self-test with all games exported, against 0314's binary and
+    worlds, every line as before but these:
+    - Monkey Island's one thing 7276 of 7414 records of 381 things (was 7258
+      of 7396 of 380: the beast's door);
+    - its two things 6017 of 6148 (6 more not tried, the note, carried by
+      name only; the cable's answered by a value kept);
+    - its speakers and its unanswered counts by the beast's door;
+    - the doors touched 215 records of 32 doors (was 223 of 33: 48's 597
+      now the side's), 4 set apart in a state this engine does not play
+      (was 12);
+    - the doors start shut 1 set aside (was 2: 48's 596);
+    - the sword fighting's fights by the random draws before them (20
+      fights, 9 won; was 30, 16);
+    - The Curse's two things 798 of 848 (was 769: 29 "where no tap finds
+      it" fewer). Its files are byte for byte the same. 0309's run had 798
+      too, so this looks like the random draws before it, not a change of
+      its own (not looked into further).
+    - the new line.
+    It passes, with The Dig's 3 of 3, Fate of Atlantis's lamp 2 of 2,
+    Loom's island 4 of 4, Day of the Tentacle's things 7 of 7 and Sam &
+    Max's ride 3 of 3. The doors self-test passes (1920 through, was 1922:
+    the beast's door, and 596 shut as exported on the near side).
+    test_startup 37 of 37 (with 0315's test). Against 0309 (before the
+    rebase): all, and keep then resume, as before.
+  - Mutations, 26 caught:
+    - 7 of the new engine's (no arrival talk; no way by values; the side not
+      kept from 37; the side's doors not shut; what the far side made
+      touchable not let go; the master not off the stage; the brochures not
+      by name);
+    - 9 of the export's (the entry's values not put back; a way's row
+      wrong; the sides' doors swapped; no answer played away; the hold not
+      under way; no skip on a stall; 101 not written; the put way not filed;
+      the animated things in a step), each by the verbs line or by
+      tools/export_worlds.py;
+    - 3 of the catalog's by test_panel (the beast's door a door again; the
+      ways' rows out of order; the dock's least);
+    - 1 of the talks module's by test_talks;
+    - the 6 python ones above.
+    Two changes were dropped as unneeded, since a mutation showed they
+    changed nothing: the master's talk tried before her fight's (which
+    declines once she is beaten) and no way back kept after a way by values
+    (the harbour street's doors reach the place left).
+- Not run (the coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup, test_world_setup, the story tests. Not tested on an
+  iPhone.
+- Integrated (0315 and 0316 stacked on 0314): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only
+  Monkey Island's things and new talks files changed),
+  tools/test_sandbox_engine.py and test_bootstrap. Not tested on an iPhone.

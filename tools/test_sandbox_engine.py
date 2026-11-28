@@ -1078,6 +1078,25 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s meat, troll, dock or jail, or Monkey Island 2\'s Captain Dread, not as their games play them (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lo.group(1)} leftovers played as their games play them (Monkey Island\'s meat put back in the kitchen, its troll no door, no way back into the water, '
               f'its jail\'s cells by their prisoners freed; Monkey Island 2\'s Captain Dread asleep again), {lo.group(3)} kept')
+        # (From 0316) What comes after Monkey Island's three trials as a
+        # player plays it, where its export is 0316's (monkey-v42, its talks
+        # file and the places of its ways there): the dock by each way there
+        # (the idol brought up as the last trial and before it; the ways onto
+        # it from under the archway, the lookout and the map's town, by the
+        # trials, the ghost ship and the crew; Stan's, to the ship's deck), the
+        # Sword Master given the note and talked to once beaten, Meathook's
+        # island crossed on its cable and his talk, test and beast; choices
+        # tapped as a player taps them, through saves and loads. Before, the
+        # dock showed nothing of it and its ways led to the harbour street
+        # whatever was done.
+        at = re.search(r"selftest Monkey Island after its trials: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices tapped, (\d+) kept through saves and loads; (\d+) failed", output)
+        after42 = exported_since(worlds, 'monkey', 42) and (worlds/'monkey-talks.svq').exists() and \
+            all((worlds/f'monkey-{room}.svw').exists() for room in (42, 83, 33, 35, 38, 85, 19, 61, 48, 37, 29))
+        if not at or at.group(5) != '0' or at.group(1) != at.group(2) or \
+                (after42 and (int(at.group(2)) < 8 or int(at.group(3)) < 12 or int(at.group(4)) < 8)):
+            raise SystemExit('FAIL: Monkey Island after its trials not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {at.group(1)} of what comes after Monkey Island\'s trials played as a player plays it (the dock by each way there, the Sword Master\'s note '
+              f'and her talk once beaten, Meathook\'s cable, talk, test and beast), {at.group(3)} choices tapped, {at.group(4)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then

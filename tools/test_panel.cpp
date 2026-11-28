@@ -2599,10 +2599,13 @@ int main() {
 		for (const WorldCastGuest &c : kWorldCast) smith = smith || (c.game == 1 && c.room == 15 && c.guest.costume == 25);
 		assert(gone && smith && worldExportVersion("monkey2") >= 38);
 		for (const WorldValueClass &c : kWorldValueClasses) assert(!worldKeptClass(c.game, c.var)); // (0300's: each with a variable of its game)
-		// (No game with holders has one yet,
-		// nor is one a class 0300's kWorldValueClasses sets with a variable.)
+		// (No game with holders has one yet, from 0316 but none of its
+		// holders' things (Monkey Island's: the island's path, 597, and
+		// Meathook's beast's door, 486), nor is one a class 0300's
+		// kWorldValueClasses sets with a variable.)
 		for (const WorldKeptClass &k : kWorldKeptClasses) {
-			assert(!worldHolderOf(k.game));
+			const WorldHolder *h = worldHolderOf(k.game);
+			assert(!h || ((k.object < h->first || k.object > h->last) && k.object != h->fill));
 			for (const WorldValueClass &c : kWorldValueClasses) assert(!(c.game == k.game && c.object == k.object && c.cls == k.cls));
 		}
 		// (A value kept read back from a state, as an answer
@@ -3058,5 +3061,112 @@ int main() {
 		assert(worldExportVersion("tentacle") >= 38);
 	}
 	std::puts("PASS: a later game's value reader of one of its cast given to, Day of the Tentacle's lab coat and its horse posed asleep in the catalog");
+	// (From 0316) What comes after Monkey Island's three trials. A talk begun
+	// by arriving (kWorldTalks' `object` kWorldArrivalAnswer, Walk), of a
+	// game with its way of choosing (kWorldTalkChoices), at a place of its
+	// map, reading a value kept; one not begun below its least or played in
+	// other rooms too (kWorldTalksElsewhere) a row of kWorldTalks. A way by
+	// values kept (kWorldValueWays): of a door of its map, its rows' values
+	// kept, its first rows the crew's (3) then the lookout's (2), to a story
+	// place, at one of that place's doors. A place whose entry reads where
+	// the one played came from (kWorldEntriesFrom): its value a class kept,
+	// its arrival by it, `from` a place one of its doors leads to, its two
+	// doors doors of it; set apart from the doors' other checks. An answer
+	// played a while elsewhere (kWorldAwayAnswers) a row of
+	// kWorldValueReaders. Things a place's own animation draws
+	// (kWorldTalkAnimated) a range. Monkey Island's rows: the dock (83) by
+	// 276 (1 to 5, least 1); Meathook's house (37) by 88 and 304; the Sword
+	// Master (61, 720, Talk) by bit 20 and 304, least 1, in rooms 44 and 62,
+	// her costume 25; given the note (940) by 89, played in room 44, she gone
+	// with 89 and her place arrived at with it; Meathook's island (48), its far
+	// side from 37 by 597's class 24, 596 opened and 597 shut there, the cable
+	// (602 to 605) ridden with the chicken (391) by it; his beast's door (37,
+	// 486) no door now, opened with 481 shown and picked up by its class 6
+	// taken (kept as its negative); its export's version 42 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		const int mi = 0;
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 42);
+		const WorldTalkChoices *how = worldTalkChoices(mi);
+		assert(how && how->choice == 193 && how->first == 120 && how->last >= 123);
+		auto inMap = [](int game, int room) {
+			const WorldMap *map = worldMap(game);
+			for (int i = 0; map && i < map->roomCount; ++i) if (map->rooms[i].room == room) return true;
+			return false;
+		};
+		auto linkOf = [](int game, int room, int door) { return worldLinkFrom(game, room, door); };
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.object != kWorldArrivalAnswer) continue;
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && t.reads && worldKeptValue(t.game, t.reads) && worldTalkChoices(t.game));
+			assert(inMap(t.game, t.room) && worldArrivalTalkRow(t.game, t.room) == &t && worldArrivalTalk(t.game, t.room) && !worldArrivalTalk(t.game, t.room + 1000));
+		}
+		for (const WorldTalkElsewhere &e : kWorldTalksElsewhere) {
+			int rows = 0;
+			for (const WorldTalk &t : kWorldTalks) rows += t.game == e.game && t.room == e.room && t.object == e.object && t.kind == e.kind;
+			assert(rows == 1 && e.least >= 0 && worldTalkElsewhere(e.game, e.room, e.object, e.kind) == &e && !worldTalkElsewhere(e.game, e.room, e.object, e.kind + 1));
+		}
+		const WorldTalk *dock = worldArrivalTalkRow(mi, 83), *house = worldArrivalTalkRow(mi, 37);
+		const WorldTalkElsewhere *dockLeast = worldTalkElsewhere(mi, 83, kWorldArrivalAnswer, kWorldVerbWalk);
+		assert(dock && dock->reads == 276 && dock->gives == 940 && dockLeast && dockLeast->least == 1);
+		assert(house && house->reads == 0x8000 + 88 && house->also[0] == 0x8000 + 304 && !worldTalkElsewhere(mi, 37, kWorldArrivalAnswer, kWorldVerbWalk));
+		for (int v = 1; v <= 5; ++v) assert(worldKeptValueAs(mi, 276, v) == v);
+		assert(worldKeptValueAs(mi, 276, 6) == -1 && worldKeptValueAs(mi, 276, 0) == 0 && !worldKeptValue(1, 276));
+		assert(worldDuelValue(mi, 0x8000 + 20) && !worldKeptValue(mi, 0x8000 + 20));
+		for (int bit : {449, 304, 88, 89, 51}) assert(worldKeptValue(mi, 0x8000 + bit) && worldKeptValueAs(mi, 0x8000 + bit, 1) == 1 && worldKeptValueAs(mi, 0x8000 + bit, 2) == -1);
+		int master = 0;
+		for (const WorldTalk &t : kWorldTalks)
+			master += t.game == mi && t.room == 61 && t.object == 720 && t.kind == kWorldVerbTalk && t.costume == 25 && t.reads == 0x8000 + 20 && t.also[0] == 0x8000 + 304;
+		const WorldTalkElsewhere *clearing = worldTalkElsewhere(mi, 61, 720, kWorldVerbTalk);
+		assert(master == 1 && clearing && clearing->least == 1 && clearing->rooms[0] == 44 && clearing->rooms[1] == 62);
+		// (The ways onto the dock: each door's crew row first.)
+		for (const WorldValueWay &w : kWorldValueWays) {
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && worldNoWayBackInto(w.game, w.to));
+			assert(linkOf(w.game, w.to, w.arrival) && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value);
+			bool ended = false;
+			for (int k = 0; k < kWorldValueWayNeeds; ++k) {
+				if (!w.needs[k]) { ended = true; continue; }
+				assert(!ended && worldKeptValue(w.game, w.needs[k]) && worldKeptValueAs(w.game, w.needs[k], w.at[k]) == w.at[k]);
+			}
+		}
+		for (int door : {458, 494, 872}) {
+			const int room = door == 458 ? 35 : door == 494 ? 38 : 85;
+			const WorldValueWay *first = nullptr, *second = nullptr;
+			for (const WorldValueWay &w : kWorldValueWays) if (w.game == mi && w.room == room && w.door == door) (first ? second : first) = &w;
+			assert(first && second && first->value == 3 && second->value == 2 && first->to == 83 && second->to == 83 && linkOf(mi, room, door)->target == 33);
+			assert(first->needs[0] == 195 && first->at[0] == 3 && second->needs[1] == 0x8000 + 449 && second->at[1] == 0);
+		}
+		assert(!worldValueWayDoor(mi, 33, 435) && !worldValueWayDoor(1, 35, 458));
+		// (Meathook's island's sides.)
+		for (const WorldEntryFrom &f : kWorldEntriesFrom) {
+			const WorldKeptClass *c = worldKeptClass(f.game, f.var);
+			const WorldValueArrival *w = worldValueArrival(f.game, f.room);
+			assert(c && worldKeptValue(f.game, f.var) && f.value == 1 && w && w->var == f.var && w->first == f.value && w->last == f.value);
+			assert(linkOf(f.game, f.room, f.opens) && linkOf(f.game, f.room, f.shuts) && f.opens != f.shuts && linkOf(f.game, f.room, f.opens)->target == f.from);
+			assert(worldEntryFromDoor(f.game, f.room, f.opens) && worldEntryFromDoor(f.game, f.room, f.shuts) && !worldEntryFromDoor(f.game, f.room, f.from) && f.prev > 0);
+		}
+		const WorldKeptClass *side = worldKeptClass(mi, kWorldClassValue + 9), *beast = worldKeptClass(mi, kWorldClassValue + 10);
+		assert(side && side->object == 597 && side->cls == 24 && beast && beast->object == 486 && beast->cls == -6);
+		int cable = 0, door = 0, note = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			cable += v.game == mi && v.room == 48 && v.object >= 602 && v.object <= 605 && v.kind == kWorldVerbUse && v.with == 391 && v.reads == kWorldClassValue + 9;
+			door += v.game == mi && v.room == 37 && v.object == 486 && v.reads == kWorldClassValue + 10 && ((v.kind == kWorldVerbOpen && v.need == 481) || (v.kind == kWorldVerbPickUp && !v.need));
+			note += v.game == mi && v.room == 61 && v.object == 720 && v.kind == kWorldVerbGive && v.with == 940 && v.reads == 0x8000 + 89;
+		}
+		assert(cable == 4 && door == 2 && note == 1 && !linkOf(mi, 37, 486) && linkOf(mi, 37, 477));
+		for (const WorldAwayAnswer &a : kWorldAwayAnswers) {
+			int rows = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == a.game && v.room == a.room && v.object == a.object && v.kind == a.kind && v.with == a.with;
+			assert(rows == 1 && worldAwayAnswer(a.game, a.room, a.object, a.kind, a.with) == &a && a.away != a.room && a.away >= 0);
+		}
+		const WorldAwayAnswer *given = worldAwayAnswer(mi, 61, 720, kWorldVerbGive, 940);
+		assert(given && given->away == 44 && !worldAwayAnswer(mi, 61, 720, kWorldVerbGive, 0));
+		for (const WorldTalkAnimated &a : kWorldTalkAnimated) assert(a.game >= 0 && a.game < games && a.first > 0 && a.first <= a.last && worldTalkAnimated(a.game, a.room, a.last) && !worldTalkAnimated(a.game, a.room, a.last + 1));
+		bool gone = false;
+		for (const WorldCastGone &c : kWorldCastGones) gone = gone || (c.game == mi && c.costume == 25 && c.var == 0x8000 + 89);
+		const WorldValueArrival *house61 = worldValueArrival(mi, 61);
+		assert(gone && house61 && house61->var == 0x8000 + 89 && house61->first == 1 && house61->last == 1 && !house61->need);
+	}
+	std::puts("PASS: talks begun by arriving, played elsewhere or not below a value, ways by values kept, a place's sides by where one came from, answers played a while elsewhere (Monkey Island after its trials in the catalog)");
 	return 0;
 }

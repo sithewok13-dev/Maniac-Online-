@@ -71,6 +71,20 @@ STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33})}
 # engine plays them where she stands, kWorldDuels; room 44 a story area of
 # its own now, AREA_NAMES).
 TALKS = {('monkey', 61, 720)}
+# From 0316 things whose answer, played as such, takes the one played
+# elsewhere at its end, not doors: Monkey Island's Meathook's beast's door
+# (room 37, 486: opened, the beast let out, global script 49; touched once out,
+# his local script 205, Meathook joins the crew and the one played is back on
+# his island, 48: the catalog's kWorldValueReaders and kWorldAwayAnswers).
+NOT_DOORS = {('monkey', 37, 486)}
+# From 0316 doors whose script takes the one played elsewhere by values kept
+# (catalog kWorldValueWays): the analysis's link from them to that place is
+# that way, played by the new engine from the catalog, not a door; their
+# plain link (to where they lead otherwise) stays. Monkey Island's ways onto
+# the dock (83): under the archway's (35, 458), the lookout's (38, 494) and
+# the map's town (85, 872), with the trials done, the crew and the ship or
+# the ghost ship not yet seen sailing (their own link the harbour street, 33).
+VALUED_WAYS = {('monkey', 35, 458, 83), ('monkey', 38, 494, 83), ('monkey', 85, 872, 83)}
 # From 0300 no door out of the thing a game's sentence gives to by its own
 # entry (catalog kWorldGivesThrough: 80, its people's objects among them):
 # the analysis's link from that entry is where giving one thing takes the
@@ -302,6 +316,8 @@ def load(game):
         travel.append(dict(l, room=physical.get(int(l['room']), int(l['room'])), target=physical.get(int(l['target']), int(l['target']))))
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in TALKS]  # (from 0298)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in CARRIED_USES]  # (from 0310)
+    travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in NOT_DOORS]  # (from 0316)
+    travel = [l for l in travel if (game, int(l['room']), int(l['object']), int(l['target'])) not in VALUED_WAYS]  # (from 0316)
     travel = [l for l in travel if l.get('source') != 'object' or int(l.get('verb') or 0) != GIVES_THROUGH.get(game, -1)]  # (from 0300)
     resolved, replaced = template_doors(game, rooms, travel)
     travel = resolved + [l for l in travel if (int(l['room']), int(l['object'])) not in replaced]

@@ -322,6 +322,9 @@ int main() {
 		assert(Bridge::money(1, var, room, object) && var == 305 && room == 9 && object == 76 && !Bridge::money(0, var, room, object));
 		assert(Bridge::moneyName(1, 7, text, sizeof(text)) && !strcmp(text, "a purse of 7 coins") && !Bridge::moneyName(1, 0, text, sizeof(text)));
 		assert(Bridge::find(1, 48, 540, 3, 0) == 0 && Bridge::find(1, 14, 0, 10, 23) == 1 && Bridge::find(1, 14, 0, 10, 24) == -1);
+		// (From 0316 whether a step of any of its talks gives a thing: the saw,
+		// a choice's; none of another game's, nor nothing.)
+		assert(Bridge::gives(1, 540) && !Bridge::gives(1, 541) && !Bridge::gives(0, 540) && !Bridge::gives(1, 0));
 		int kind, costume, reads;
 		assert(Bridge::talk(1, 2, room, object, kind, costume, reads) && reads == 0x8000 + 367 && Bridge::talk(1, 3, room, object, kind, costume, reads) && reads == 0x8000 + 74 && !Bridge::talk(1, 4, room, object, kind, costume, reads));
 		assert(!Bridge::begin(1, 0, 1, 0) && !Bridge::active());
@@ -416,7 +419,9 @@ int main() {
 		assert(kWorldTalkAlso <= kMostAlso);
 		for (const WorldTalk &t : kWorldTalks) {
 			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && worldTalkChoices(t.game) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
-			assert(!t.reads || worldKeptValue(t.game, t.reads));
+			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten)
+			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.)
+			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && t.reads && worldArrivalTalkRow(t.game, t.room) == &t));
 			// (From 0304 its further values: kept, after its first, each once, none
 			// after a none.)
 			for (int k = 0; k < kWorldTalkAlso; ++k) {
@@ -425,6 +430,7 @@ int main() {
 			}
 			const WorldTalkChoices *c = worldTalkChoices(t.game);
 			assert(c->first > 0 && c->last >= c->first && c->last - c->first < kMostChoices && c->choice > 0);
+			assert(t.object != kWorldArrivalAnswer || t.object <= 0xFFFF); // (from 0316 written as its u16)
 			// (A person's: of its game's cast in that place.)
 			bool cast = !t.costume;
 			for (const WorldCastGuest &g : kWorldCast) cast = cast || (g.game == t.game && g.room == t.room && g.guest.costume == t.costume);
@@ -449,7 +455,11 @@ int main() {
 		// woodsmith away, as 0301's rows read it; the mud in the bucket.)
 		int mi2 = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "monkey2")) mi2 = g;
-		assert(mi2 == 1 && worldExportVersion("monkey2") >= 40 && worldTalks(mi2) && !worldTalks(0));
+		assert(mi2 == 1 && worldExportVersion("monkey2") >= 40 && worldTalks(mi2) && !worldTalks(2));
+		// (From 0316 Monkey Island's: the dock's and Meathook's house's begun by
+		// arriving, the Sword Master's by her object talked to, her costume;
+		// its things a talk gives the note; its version 42 on.)
+		assert(worldTalks(0) && worldArrivalTalk(0, 83) && worldArrivalTalk(0, 37) && !worldArrivalTalk(0, 61) && worldTalkGives(0, 940) && !worldTalkGives(1, 940) && worldExportVersion("monkey") >= 42);
 		// (From 0304 the bartender's talk by the rat in the soup, the cook
 		// fired and the job taken, each kept; the job offered kept too.)
 		int bar = 0;

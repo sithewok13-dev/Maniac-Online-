@@ -83,13 +83,15 @@ def main():
         # not as its scripts play it, told by the export: an unbounded talk, a
         # choice a tap does not take, money not told apart at one count.)
         talked = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world talks' in line and 'not as its scripts' in line]
+        # (From 0316 also a door's way by values kept, kWorldValueWays, not as
+        # its script takes the one played, told so.)
         # (From 0304 also a game's talks file not written at all: its ways of
         # beginning by several values, as its export files them, not a whole
         # file.)
         talked += [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world export' in line and 'talks skipped' in line and '(stopped)' not in line]
         if talked:
             print('\n'.join(talked) + '\nFAIL: a conversation not as its scripts play it (common/scummverse_world_catalog.h, kWorldTalks, kWorldMoneys, '
-                  'kWorldDoorValues, kWorldEntryValues)')
+                  'kWorldDoorValues, kWorldEntryValues, kWorldValueWays)')
             return 1
         # (From 0300: a thing a place's entry draws each time, or a class a
         # value kept comes with, not as its scripts have them, told by the
@@ -98,13 +100,14 @@ def main():
         # not as its start gives it, kWorldStartThings; from 0308
         # a thing its game draws as an actor not drawn so, kWorldActorThings;
         # from 0312 a place a value's arrival wades into not reached so,
-        # kWorldValueArrivals' `wade`.)
+        # kWorldValueArrivals' `wade`; from 0316 a
+        # place's doors by the side its entry reads, kWorldEntriesFrom.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
-                 '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line))]
+                 '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor or a place waded into not as its scripts have it '
-                  '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals)')
+                  '(common/scummverse_world_catalog.h, kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom)')
             return 1
         return 0 if exported else 1
 
