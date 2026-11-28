@@ -311,7 +311,30 @@ int main() {
 		for (int y = 0; y < 100; ++y) for (int x = 0; x < narrow.view().left; ++x) assert(out[(size_t)y * 400 + x] == bare[(size_t)y * 400 + x]);
 		assert(narrow.actorAt(narrow.view().left - 2, (ey0 + ey1) / 2) == -1);
 	}
-	std::puts("PASS: characters (height, scale by place, colours, mask, nearer in front; the front one found under a point; none on the bars beside a narrower place)");
+	// (From 0313) Dressed in another character's art (one of the cast
+	// posed): where they stand, as tall, its colours drawn; damaged art (or no
+	// such one) refused, the art kept as it was.
+	{
+		scene.place(other, {200, 140});
+		scene.render(screen.data(), pitch);
+		int ox0, oy0, ox1, oy1;
+		assert(scene.drawnRect(other, ox0, oy0, ox1, oy1) && screen[(size_t)((oy0 + oy1) / 2) * pitch + (ox0 + ox1) / 2] == spriteColor(90));
+		std::vector<Frame> posedFrames = frames; posedFrames[0].color = 110;
+		const std::vector<uint8_t> posedData = spriteBytes(posedFrames);
+		const Point was = scene.actor(other).at;
+		const double tall = scene.actor(other).height;
+		assert(!scene.dress(other, posedData.data(), 10, error) && !scene.dress(99, posedData.data(), posedData.size(), error));
+		scene.render(screen.data(), pitch);
+		assert(screen[(size_t)((oy0 + oy1) / 2) * pitch + (ox0 + ox1) / 2] == spriteColor(90));
+		assert(scene.dress(other, posedData.data(), posedData.size(), error) && scene.actor(other).at.x == was.x && scene.actor(other).at.y == was.y && scene.actor(other).height == tall);
+		scene.render(screen.data(), pitch);
+		int px0, py0, px1, py1;
+		assert(scene.drawnRect(other, px0, py0, px1, py1) && px0 == ox0 && py0 == oy0 && px1 == ox1 && py1 == oy1 && screen[(size_t)((py0 + py1) / 2) * pitch + (px0 + px1) / 2] == spriteColor(110));
+		assert(scene.dress(other, otherData.data(), otherData.size(), error));
+		scene.render(screen.data(), pitch);
+		assert(screen[(size_t)((oy0 + oy1) / 2) * pitch + (ox0 + ox1) / 2] == spriteColor(90));
+	}
+	std::puts("PASS: characters (height, scale by place, colours, mask, nearer in front; the front one found under a point; none on the bars beside a narrower place; dressed in another's art)");
 
 	// Walking as the games do: a step every six ticks, at most 8 across and 2
 	// up or down the scene at full scale (smaller where smaller), the legs in

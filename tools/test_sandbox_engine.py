@@ -1134,10 +1134,16 @@ if __name__ == '__main__':
         # where its export is 0308's (tentacle-v37) a fifth: the
         # horse asleep kept, read to again only a line, the dentures not back
         # in the glass; Oozo gone once popped, at once and on entering again,
-        # his box drawn in its picture 1 and carried from it.)
+        # his box drawn in its picture 1 and carried from it. From 0313, where
+        # its export is 0313's (tentacle-v38), two more: the lab coat refused
+        # until Red Edison is given the help-wanted sign, then taken, its class
+        # kept through a save and a load; the horse drawn asleep once read to,
+        # at once and on entering again, standing still, awake with the bit
+        # let go.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
-        dottCases = 0 if not dottRooms else 5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
+        dottCases = 0 if not dottRooms else 7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \
+            5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the kids' own things into the records that use
@@ -1168,8 +1174,24 @@ if __name__ == '__main__':
             if drawn < 32:
                 raise SystemExit(f'FAIL: Day of the Tentacle\'s Oozo\'s box not drawn as its game draws it (room 26, 185\'s picture 1: {drawn} pixels of its own; '
                                  'export Day of the Tentacle again: tools/export_worlds.py)')
+        # (From 0313, its export of 0313's: its horse asleep, costume 89 in
+        # its animation 9 (kWorldCastPoses), written beside its costume, its
+        # stand not the costume's own; standing and its animation's frames as
+        # a walk, no talk of its own.)
+        if dottCases >= 7:
+            asleep, awake = worlds/'tentacle-c89-p9.svc', worlds/'tentacle-c89.svc'
+            def kinds(path):
+                data, p, found = path.read_bytes(), 8 + 768, set()
+                for _ in range(struct.unpack_from('<H', data, 6)[0] if data[:4] == b'SVC1' else 0):
+                    found.add(data[p + 1])
+                    width, height = struct.unpack_from('<HH', data, p + 8)
+                    p += 12 + 2 * width * height
+                return found
+            if not asleep.exists() or not awake.exists() or asleep.read_bytes() == awake.read_bytes() or kinds(asleep) != {0, 1}:
+                raise SystemExit('FAIL: Day of the Tentacle\'s horse asleep not written as its game draws it (tentacle-c89-p9.svc; export Day of the Tentacle again: tools/export_worlds.py)')
         print(f'PASS: {dt.group(1)} of Day of the Tentacle\'s things played as a player plays them (the kids\' own things from its start carried, each once, the dentures by '
-              f'the textbook, the horse asleep after, Oozo\'s box by the scalpel, Oozo gone and his box drawn, the time capsule\'s vinegar by the wine put in, either order), {dt.group(3)} kept')
+              f'the textbook, the horse asleep after, Oozo\'s box by the scalpel, Oozo gone and his box drawn, the time capsule\'s vinegar by the wine put in, either order, the lab coat by the sign given to Red Edison, '
+              f'the horse drawn asleep), {dt.group(3)} kept')
         # (From 0305) The Last Crusade's things shown by what its game keeps,
         # as a player plays them, where its export is 0305's (indy3-v32):
         # Henry's house's table cloth pulled (or picked up) off once its plant

@@ -10621,3 +10621,129 @@ in this container), nothing copied.
   test_startup, two full exports byte for byte the same (only the five
   patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
   Not tested on an iPhone.
+
+## Patch 0313 — Day of the Tentacle's lab coat taken once Red Edison is given the help-wanted sign, and its horse drawn asleep once read to, in the new engine (tentacle export version 38)
+
+From 0303's and 0308's "not done", against the original's scripts (read
+with descumm, nothing copied). Of the dead ends left there, two are played
+now; the rest are traced below.
+- The lab coat. What the original does: room 16's lab coat (112) starts
+  with class 6; its Pick up (verb 9) runs Red Edison's "only employees"
+  cut-scene while the coat has it, else picks it up. Red Edison (his
+  cast's costume 83, given to through his thing 113, kWorldGivenAs) given
+  the help-wanted sign (room 34, 300) runs his local script 202, which hands
+  it to 204: the sign gone, his lines, class 6 cleared on 112. Before, the
+  export played the coat only as the game starts it and nothing kept the
+  class: the coat could never be taken. (0303's note said a class its game
+  starts a thing with could not be kept; 0305 made that possible, a class
+  given as its negative.)
+- Now (common/scummverse_world_catalog.h): kWorldKeptClasses' ninth row
+  {5, 112, -6}, kept as kWorldClassValue + 8 (1: the coat free), and two
+  rows of kWorldValueReaders reading it: the coat's Pick up, and the sign
+  given to Red Edison, a later game's first value reader of one of its cast
+  (object kWorldPersonThing + 83, Give, `with` 300).
+- The export (engines/scumm/scummverse_world_export.inc): a later game's
+  value reader whose object is one of its cast given to through a thing
+  (kWorldGivenAs) is played as the answers of two give to them: the place
+  arrived at with the value so, the one played put beside the one who
+  stands under that thing (worldStandsUnder, the nearest), Give with the
+  thing carried to that thing, filed under the person (its picture after
+  0, never taken). Any other row of a person is still left out, as before.
+- The new engine (engines/scummverse/sandbox.cpp, pairPerson): a later
+  game's Give to one of its cast looks up such a row first (where they are,
+  else where its cast puts them), answers by the value kept (its lines in
+  turn, the thing used up, what it shows and makes touchable) and keeps what
+  it leaves (valuesAfter); else as before.
+- The horse asleep. What the original does: room 21's entry puts the horse
+  (actor 5, costume 89) in, and with bit 104 set (kept from 0308) animates
+  it in its animation 9 (asleep, eyes shut), as the textbook's local script
+  202 leaves it; clear, its local 201 (awake). Before, the cast's horse
+  stood awake whatever was read to it.
+- Now kWorldCastPoses (catalog): one of a game's cast drawn in another
+  animation of its own costume while a value kept is set; Day of the
+  Tentacle's {5, 89, bit 104, 9}. The export writes it beside its costume
+  as "tentacle-c89-p9.svc" (scummverseExportGuest's new `pose`: that
+  animation its stand and walk, no talk of its own, as a variant naming one
+  draws it; the name's "-p9" keeps it out of the characters to play). The
+  new engine (dressPoses, each tick and on entering) dresses each of the
+  cast there (not the one played) in that art where they are while the
+  value is set, and in their own again once it is not; one so dressed does
+  not stroll about. The stage (common/scummverse_stage.cpp) has a new
+  Scene::dress / StageBridge::dress: another character's art for an actor,
+  where it is, as tall, the whole screen drawn again.
+- Results: Day of the Tentacle's things file 9965 answers as before, 87 by a
+  value kept (was 81: the coat's Pick up from its pictures 0 and 1 at 0 and
+  1, the sign given to Red Edison at 0 and 1, leaving the coat free); a new
+  file tentacle-c89-p9.svc (the horse asleep: 41 frames, its stand with its
+  eyes shut); its scenes, characters, verb panel and every other file byte
+  for byte as before but the marker (v38); every other game's files byte
+  for byte as 0309's (1137 files exported from nothing, the mansion's
+  included; 1138 now: tentacle-things.svo changed, tentacle-v37.svx and
+  .try replaced by v38's, tentacle-c89-p9.svc new); two exports identical.
+- Not done (traced, by number): the quill pen (room 13, 82: its Pick up
+  only with variable 216 at 5). 216 is the founding fathers' story: the
+  exploding cigar (184) given to George Washington (86, his local 204: 216
+  at 2, his teeth blown out), the chattering teeth (182) given to him (209:
+  216 at 3, then global script 21, a cut-scene through rooms 24 and 13 that
+  sets 4 and bit 11), the blanket (88, untouchable until 21; its Pick up sets
+  bit 47) used on room 24's chimney (168: global script 28, a cut-scene
+  through rooms 13, 66 and 11 and back that sets 216 to 5). Both 182 and 184
+  lie untouchable in room 26 from the start (182 is the teeth that walk off
+  as actor 6, room 26's local 203, trapped by 190 pushed), and both
+  cut-scenes leave the room the export's runs play in, which no answer of
+  the export follows yet. So Red Edison's battery (114: bit 7 by the paper,
+  218, then the oil 98, the vinegar 442 and the pen 82 counted in 213, its
+  local 210 at 3 showing it, 212 its Pick up) is still not played: the
+  paper, the oil and the vinegar can be had, the pen cannot. The coat's use
+  with Ben Franklin's kite (room 9, global script 11) is not played. The
+  horse posed stands where the cast puts it (not in its bed), and with the
+  wanderers on it may be dressed asleep elsewhere; the posed art's frames
+  are a still stand (its sleep animation's frames are in the file as its
+  walk, never shown standing).
+- Tests: the verbs self-test line "Day of the Tentacle's things" 7 of 7 (was
+  5 of 5): a sixth case, where the export has the coat's and the sign's rows
+  (tentacle-v38): a damaged state's coat value at 2 let go; the sign taken
+  in room 34; the coat refused in room 16 (not carried, still there, the
+  value 0); the sign given to Red Edison on the stage there (used up, the
+  coat free); through a save and a load the coat taken; kept carried. A
+  seventh, where the pose file is there: the horse awake not dressed; the
+  textbook read to it, dressed asleep at once; standing still through 3000
+  ticks of strolls; dressed asleep on entering again, through a save and a
+  load; not as the one played; not with bit 104 clear; dressed and undressed where it is as the bit
+  is set and let go. tools/test_sandbox_engine.py's check gated on
+  tentacle-v38 (with rooms 16 and 34 exported): seven cases, and
+  tentacle-c89-p9.svc there, not the costume's own, with stand and walk
+  frames only; with 0308's export (v37) five of five as before (and, as
+  there, the version-gated lines of revealed and goes 0 of 0). test_panel (a
+  new case: a later game's value reader of one of its cast only through
+  kWorldGivenAs; the coat's class and rows; kWorldCastPoses' rows; 0296's
+  case let such a row through), test_stage (a new case: dressed in another's
+  art, where it stands, as tall, its colours drawn; damaged art or no such
+  actor refused, the art kept) under ASan/UBSan. Every other line of the
+  verbs self-test (run on a tentacle-only worlds folder, base and new) as
+  before but Day of the Tentacle's two things (5667 of 5709, 42 not tried,
+  was 5668 and 41: the sign given to Red Edison answered by a value kept
+  now, 17 given to someone, was 18) and its speakers' first lines (61, was
+  62); the same on every game's export (1137 and 1138 files, base and new):
+  only those three lines differ, exit 0 both (the final build, with the
+  played horse's check, on Day of the Tentacle's export alone: 7 of 7).
+  "given through" (Red Edison given the sign, his lines in turn, used up) as
+  before. 11 mutations, each caught: 2 of the catalog's (the sign's row, the
+  coat's row: the python check, the case not run; test_panel too), 3 of the
+  export's (a person's row left out, the pose not written: the python check;
+  the pose with talk frames: first not caught, then the python check's frame
+  kinds, added), 6 of the new engine's (the value not kept after the give,
+  the valued lookup dropped, dressPoses not run each tick, the posed one
+  strolling, never undressed, the one played dressed: first not caught, then
+  the new check of the horse played, added), and the python check run on the
+  verbs output changed four ways (6 of 6, a failure, the pose file the
+  costume's own, no pose file): each caught. Not mutated: Scene::dress's
+  whole redraw (the frames check, 57 of 57 drawn in parts as whole, passed
+  with it). Not run here (coordinator's): tools/test_sandbox_engine.py
+  whole, test_startup, the data suite.
+  Not tested on an iPhone.
+
+- Integrated (with 0310 to 0314 stacked): build, the portable unit tests,
+  test_startup, two full exports byte for byte the same (only the five
+  patches' files changed), tools/test_sandbox_engine.py and test_bootstrap.
+  Not tested on an iPhone.

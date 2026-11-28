@@ -2381,8 +2381,9 @@ int main() {
 			if (!strcmp(kWorldGames[v.game].gameid, "maniac")) continue;
 			assert(!v.reads || worldKeptValue(v.game, v.reads));
 			// (From 0311 one of its people as its `need` where kWorldCastActors
-			// names the actor its entries make them.)
-			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && v.object < kWorldPersonThing && !v.kids && !v.marks && !v.powered && !v.later);
+			// names the actor its entries make them. From 0313 one of the cast
+			// given to through a thing of the place: see below.)
+			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && worldGivenAs(v.game, v.room, v.object - kWorldPersonThing))) && !v.kids && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
 			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && worldKeptValue(w.game, w.var) && w.first > 0 && w.first <= w.last);
@@ -2990,5 +2991,44 @@ int main() {
 		assert(worldExportVersion("loom") >= 28);
 	}
 	std::puts("PASS: leaving Loom Island in the catalog (the sky's Opening by its bits kept, the shore waded into with the boat called, the boat drawn as an actor, the cliff's bit let go)");
+	// (From 0313) A later game's value reader of one of its cast given to
+	// (Give, `with` the thing given, filed under kWorldPersonThing and their
+	// costume): only where they are given to through a thing of the place
+	// (kWorldGivenAs), no need, kids, marks or later. Day of the Tentacle's
+	// lab coat (room 16, 112): its class 6 kept as its negative (freed), read
+	// by Red Edison (83) given the help-wanted sign (300) and by the coat's
+	// Pick up. One of the cast posed (kWorldCastPoses): a later game's, of
+	// its cast, a value kept, found by game and costume alone; the horse
+	// (room 21, costume 89) asleep in its animation 9 by bit 104.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (worldHome(v.game) || v.object < kWorldPersonThing) continue;
+			assert(v.kind == kWorldVerbGive && v.with > 0 && !v.need && !v.kids && !v.marks && !v.later && !v.bare && worldGivenAs(v.game, v.room, v.object - kWorldPersonThing));
+		}
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		const int coatFree = kWorldClassValue + 8;
+		const WorldKeptClass *coat = worldKeptClass(dott, coatFree);
+		assert(coat && coat->object == 112 && coat->cls == -6 && worldKeptClassHas(*coat, 0) && !worldKeptClassHas(*coat, 1) && !worldKeptClass(dott + 1, coatFree));
+		assert(worldKeptValue(dott, coatFree) && worldKeptValueAs(dott, coatFree, 1) == 1 && worldKeptValueAs(dott, coatFree, 2) == -1);
+		int sign = 0, pick = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.reads != coatFree) continue;
+			sign += v.room == 16 && v.object == kWorldPersonThing + 83 && v.kind == kWorldVerbGive && v.with == 300 && worldValueNeed(v) == 0;
+			pick += v.room == 16 && v.object == 112 && v.kind == kWorldVerbPickUp && !v.with && !v.need;
+		}
+		assert(sign == 1 && pick == 1 && worldGivenAs(dott, 16, 83) && worldGivenAs(dott, 16, 83)->object == 113);
+		for (const WorldCastPose &p : kWorldCastPoses) {
+			assert(p.game >= 0 && p.game < games && !worldHome(p.game) && p.pose >= 0 && worldKeptValue(p.game, p.var) && worldCastPose(p.game, p.costume) == &p);
+			bool cast = false;
+			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == p.game && c.guest.costume == p.costume);
+			assert(cast);
+		}
+		assert(worldCastPose(dott, 89) && worldCastPose(dott, 89)->var == 0x8000 + 104 && worldCastPose(dott, 89)->pose == 9 && !worldCastPose(dott, 88) && !worldCastPose(dott + 1, 89));
+		assert(worldExportVersion("tentacle") >= 38);
+	}
+	std::puts("PASS: a later game's value reader of one of its cast given to, Day of the Tentacle's lab coat and its horse posed asleep in the catalog");
 	return 0;
 }
