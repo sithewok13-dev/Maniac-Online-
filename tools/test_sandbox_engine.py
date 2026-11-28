@@ -1503,6 +1503,26 @@ if __name__ == '__main__':
               (', the charges armed, Borden\'s go-ahead given' if armCase else '') +
               (', the digger taken on to Cocytus, the wreck\'s and the grave\'s things taken' if armCase and exported_since(worlds, 'dig', 41) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
+        # (From 0343) Full Throttle's opening as a player plays it, where its
+        # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
+        # (rooms 7, 6 and 17) are exported: the bartender taken by the hand
+        # through its coin, his scene's lines said in turn, the keys carried by
+        # their name, him untouchable then, nothing given twice; the bike taken
+        # by the hand without them, here still; the keys held from the skull
+        # and tapped on it, ridden out to Mo's garage, used up; the hand on it
+        # with them, the same ride; through saves and loads. And the records
+        # of two with the keys held each played through its own controls (the
+        # two-things line: every record tried). Before, his lines stopped at
+        # Ben's first, no keys were given, and the bike was never ridden.
+        ftCases = 2 if exported_since(worlds, 'ft', 35) and all((worlds/f'ft-{room}.svw').exists() for room in (6, 7, 17)) else 0
+        fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < 10):
+            raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+        fp = re.search(r"selftest Full Throttle two things: (\d+) of (\d+) records of two things through its own controls", output)
+        if ftCases and (not fp or fp.group(1) != fp.group(2) or int(fp.group(2)) < 27):
+            raise SystemExit('FAIL: Full Throttle\'s records of two things with its keys held not all played through its own controls\n' + output[-2000:])
+        print(f'PASS: {fo.group(1)} of Full Throttle\'s opening played as a player plays it (the bartender\'s keys, the bike ridden to Mo\'s garage), {fo.group(3)} lines said in turn, {fo.group(4)} kept' +
+              (f'; {fp.group(1)} of {fp.group(2)} records of two things through its own controls' if ftCases else ''))
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
         # carried (opened, closed, opened again), the spiral design stuck

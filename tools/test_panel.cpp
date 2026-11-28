@@ -3344,6 +3344,50 @@ int main() {
 		assert(worldLinkFrom(indy3, 53, 679) && worldLinkFrom(indy3, 53, 679)->target == 15 && worldDoorVerb(indy3, 53, 679) == kWorldVerbWalk);
 	}
 	std::puts("PASS: the Last Crusade's diary's page and the way to Brunwald in the catalog: things carried used where they are, the diary's page a screen, the window by it, the shield seen read by the manhole");
+	// (From 0343) Full Throttle's opening: its bar's bit 104 let go (room 7,
+	// to 0, no value kept); three rows of its game reading no value: the
+	// bartender's hand (room 7, 80), the keys (59) used on the bike (room 6,
+	// 60) and the hand on it while they are carried (kWorldAlsoCarried), none
+	// a door; the bartender's scene (global script 68) coming back, leaving
+	// no value kept, and no row for the ride by the road (room 13: an answer
+	// that goes elsewhere) to Mo's garage (17), a place of its door map; the
+	// keys carried late, once,
+	// and named as room 7's 83 (kWorldNamedAs), its game's only row, no
+	// thing of another game named so; its export's version 35 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 35);
+		int bar = 0;
+		for (const WorldLetGoValue &l : kWorldLetGoValues) bar += l.game == ft && l.room == 7 && l.var == 0x8000 + 104 && l.value == 0 && !worldKeptValue(ft, l.var);
+		assert(bar == 1);
+		int hand = 0, used = 0, ridden = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft) continue;
+			const bool plain = !v.reads && !v.bare && !v.later && !v.powered && !v.kids && !v.marks && !worldValueAlso(v);
+			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
+			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
+			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60);
+			assert(!worldLinkFrom(ft, v.room, v.object));
+		}
+		assert(hand == 1 && used == 1 && ridden == 1 && !others);
+		const WorldComesBack *scene = worldComesBack(ft, 68);
+		assert(scene && !scene->var && !scene->value && !scene->to && !scene->via && !worldComesBack(ft, 82) && !worldComesBackVia(ft, 77) && !worldComesBackVia(ft, 13));
+		const WorldMap *map = worldMap(ft);
+		bool garage = false;
+		for (int i = 0; map && i < map->roomCount; ++i) garage = garage || map->rooms[i].room == 17;
+		assert(garage);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == ft && l.thing == 59;
+		assert(late == 1);
+		const WorldNamedAs *keys = worldNamedAs(ft, 59);
+		assert(keys && keys->room == 7 && keys->as == 83 && !worldNamedAs(ft, 83) && !worldNamedAs(ft + 1, 59) && !worldStartThing(ft, 59));
+		for (const WorldNamedAs &n : kWorldNamedAs) assert(n.game == ft && n.thing != n.as && n.thing > 0 && n.as > 0);
+	}
+	std::puts("PASS: Full Throttle's opening in the catalog: its bar's bit let go, the bartender's hand, the keys on the bike and the hand on it with them, his scene coming back, the keys carried late by another's name");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -3516,7 +3560,7 @@ int main() {
 			for (int i = 0; map && i < map->roomCount; ++i) place = place || map->rooms[i].room == l.room;
 			assert(l.game >= 0 && l.game < games && place && l.var > 0 && !worldKeptValue(l.game, l.var));
 		}
-		assert(sizeof(kWorldLetGoValues) / sizeof(kWorldLetGoValues[0]) == 1 && kWorldLetGoValues[0].game == loom && kWorldLetGoValues[0].room == 2 && kWorldLetGoValues[0].var == 0x8000 + 3450);
+		assert(sizeof(kWorldLetGoValues) / sizeof(kWorldLetGoValues[0]) == 2 && kWorldLetGoValues[0].game == loom && kWorldLetGoValues[0].room == 2 && kWorldLetGoValues[0].var == 0x8000 + 3450); // (from 0343 Full Throttle's bar's too)
 		assert(worldExportVersion("loom") >= 28);
 	}
 	std::puts("PASS: leaving Loom Island in the catalog (the sky's Opening by its bits kept, the shore waded into with the boat called, the boat drawn as an actor, the cliff's bit let go)");
@@ -3808,6 +3852,7 @@ int main() {
 			else if (v.game == dott && v.room == 7 && v.object == 25 && v.with == 105) assert(also == 106); // (from 0325 the rain)
 			else if (sameId(kWorldGames[v.game].gameid, "indy3") && v.room >= 179 && v.room <= 183 && v.with == 272) assert(also == 68); // (from 0333 the library's slabs)
 			else if (v.game == dott && v.room == 37 && v.object == 357) assert(also == 352); // (from 0341 the diamond ordered)
+			else if (sameId(kWorldGames[v.game].gameid, "ft") && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand) assert(also == 59); // (from 0343 the bike, the keys carried)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
@@ -3847,7 +3892,8 @@ int main() {
 		for (const WorldComesBack &c : kWorldComesBacks) {
 			// (From 0331 by `via` with no script, or ending at `to`, its value
 			// what it leaves then, 0 too.)
-			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to));
+			// (From 0343 or leaving none, `var` and `value` 0.)
+			assert(c.game >= 0 && c.game < games && !worldHome(c.game) && ((worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to)) || (!c.var && !c.value)));
 			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
 		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));

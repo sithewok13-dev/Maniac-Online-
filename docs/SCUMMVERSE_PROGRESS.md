@@ -14031,3 +14031,231 @@ nothing copied). Stacked on 0341 (written on the live tree through 0333).
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0343 — Full Throttle's opening as a player plays it in the new engine: the bartender's keys, the bike ridden out to Mo's garage; the bar, the junkyard and the road surveyed (ft export version 35)
+
+Stacked on 0342 (written on the live tree through 0333). Every number was read with descumm from
+the user's copy. Nothing was copied.
+
+### What was wrong
+The opening's places (the alley 10, outside the Kickstand 6, the bar 7) had
+no way on into the rest of the game. In the original:
+- The hand on the bartender (room 7, 80) starts global script 68. That is a
+  cut-scene in his close-up (room 77) and back. It ends with the keys (59,
+  an object of room 6 that only the inventory uses) picked up, him
+  untouchable and his other object (85) touchable.
+- The keys used on the bike (room 6, 60) ride out. So does the hand on the
+  bike with the keys carried. The keys' verb 7 and the bike's verb 9 both
+  hand on to the bike's 44. That runs local 2001, then global 64 (a film),
+  79 and 82. Script 82 is the road, room 13, outside a cut-scene. Its
+  INSANE is the ambush ride, not a fight. Then come 81 (the crash) and 280
+  (through rooms 1 and 16), ending in Mo's garage (room 17).
+
+The new engine played none of this:
+- **Bit 104 was left set.** The bartender's idle script (local 2003) sets
+  it while he wipes the bar and clears it a few waits later. The export's
+  arrival stops the place's scripts, so the bit stayed set. Each of his
+  answers waits for it to clear, so only Ben's first line was recorded (his
+  Look had 1 line, not 2). His hand's scene never began, and its record was
+  that one line.
+- **The scene is lost even with the bit clear.** It leaves the place in a
+  cut-scene, so a plain answer is not recorded.
+- **The keys were never given.** They have no picture in any place and no
+  name of their own, so nothing could carry them.
+- **The bike's ride was never played,** so nothing linked the bar to Mo's
+  garage.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldLetGoValues** `{7, 7, 0x8000 + 104, 0}`: the export lets go of
+  the bar's bit 104 on arriving.
+- **kWorldValueReaders** gains three Full Throttle rows. None reads a value:
+  - the bartender's hand (7, 80);
+  - the keys used on the bike (6, 60, `with` 59);
+  - the hand on the bike while the keys are carried (`kWorldAlsoCarried`
+    + 59).
+- **kWorldComesBacks** gains a row for global script 68, the bartender's
+  scene. Its `var` and `value` are 0: a row may now leave no value kept, and
+  is then played on whatever is kept.
+  - The ride needs no row. It leaves room 6 for the road outside a
+    cut-scene, so it is played on as any answer that goes elsewhere, until
+    it settles in Mo's garage.
+- **kWorldLateCarried** `{7, 59}`: the keys, given only by the bartender's
+  row.
+- **kWorldNamedAs** (new): a thing carried with no name and no picture,
+  named as another thing of its game is named in a room. The export reads
+  that name there. The keys are named as room 7's 83, the keys he hands
+  over: `{7, 59, 7, 83}`.
+- **worldExportVersion:** Full Throttle 34 to 35.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **The name:** each place's arrival in the unlisted names' pass sets the
+  name of a kWorldNamedAs row. A row left unnamed is warned about.
+- **The keys held:** one named so counts as pictured for a game whose box
+  holds things. So the answers of two are played with the keys held, and
+  the things file gets the keys' name icon.
+- **Comes-backs with `var` 0** are played whatever value is read. No such
+  row existed before.
+
+**engines/scummverse/sandbox.cpp:**
+- **The two-things self-test** carries a kWorldNamedAs thing from the place
+  that a row of kWorldValueReaders gives it in. Its records with the keys
+  held are now tried; before, 9 of them were counted "not tried".
+- **New verbs case: ftThingsPlayed.**
+
+The door map is unchanged. tools/world_maps.py is untouched.
+
+### Results
+**Full Throttle's things file:**
+- **Its opening:** 6 answers by a value kept (was 0):
+  - the bartender's scene: 16 lines, the keys given, him untouchable, 85
+    touchable;
+  - the keys on the bike: the keys used up, the bike untouchable, the one
+    played going to room 17 at 196,156;
+  - the hand on the bike with the keys: the same ride.
+- **The bartender:** his Look now says its 2 lines (was 1). His hand's
+  one-line record is gone, and 85 has its own 4 answers.
+- **Records of two:** 27 (was 18). The keys' usual answer and their uses on
+  room 7's piano and the bartender and room 10's dumpster and door are
+  new.
+- **Icons:** one more, the keys by their game's name.
+- **Unchanged:** its scenes, characters and verb panel are byte for byte as
+  before.
+
+**Exports:**
+- **Two exports of Full Throttle** with this patch's binary are byte for
+  byte the same.
+- **Every other game,** exported with the base binary and with this patch's
+  binary before its last change: byte for byte the same.
+  - That last change only dropped the redundant road row and lets a
+    comes-back row leave no value; neither touches another game's rows.
+  - The final binary's Full Throttle export is byte for byte that binary's.
+
+### The opening surveyed (not fixed here)
+- **The bar's door** (6, 55). The original opens it only once kicked (its
+  boot, local 2002, sets its state). The new engine goes through it as a door
+  of its map.
+  - This is a short cut, not a dead end.
+  - The bar's "fixed your door" scene (local 2016, bit 208) is not played.
+- **Riding without the keys.** The hand on the bike without the keys plays a
+  cut-scene (global 65, through room 92), which is still not recorded. The
+  plain rules answer instead.
+  - The hand's ride lets go of the keys in the original (the bike's 44 sets
+    their owner to 0). The new engine keeps them carried after that ride.
+  - Nothing more uses the keys: the bike is untouchable then.
+- **The junkyard** (rooms 26, 27, 28 and 91):
+  - **What works:** the gas gate's lock picked (26, 178, with the lockpick),
+    the lock shown and taken, and the meat on its wrecks.
+  - **The chain is a door.** The junkyard gate's chain (27, 187) is a door of
+    the map into room 91. So the gate's lock (188) and the hanging from the
+    chain (local 2009) are passed over.
+  - **Not recorded:** the parts pile (91, 456), the magnet (461) and the
+    door (462) have no answers recorded. Nor do the crane's cab's four
+    objects (room 28).
+  - **The forks are the dead end that remains.** The pile gives them (global
+    86 with 189) only once bits 96, 99 and 101 are set. The dog's cut-scene
+    (global 267, three films) sets 100. The cab's local scripts (2011, 2012
+    and 2023) set 96, 99 and 101. Those are the crane's own controls, which
+    the new engine does not play.
+  - **Conversations:** Mo's and Todd's talks are unplayed. Full Throttle has
+    no kWorldTalks rows.
+- **The road and the bike fights** (INSANE):
+  - **The opening ride** is an INSANE sequence but not a fight. The export
+    passes it over (as all films), and its script goes on to the crash. That
+    is how this patch rides it.
+  - **Every later ride** goes through global 82 to the road's fights and
+    choices: array 233's results pick where the ride ends (rooms 130, 45,
+    43, 47, 144, 20, 12). These need the bike fixed (forks, torch, gas),
+    which already stops at the forks above.
+  - **So the fights block** everything past Melonweed: the mine road, Vulture
+    Rock, the derby and the finale (story areas 47, 53, 56, 174, 12). They
+    are reached only by the menu of places, not by playing on.
+
+### Tests
+**The verbs self-test, new line "Full Throttle's opening": 2 of 2,** all
+through the game's own controls:
+1. **The bartender:**
+   - taken by the hand through his coin: his scene's lines said to the
+     last;
+   - the keys carried by their name (named);
+   - him untouchable and his other object touchable;
+   - kept through a save and a load;
+   - his other object taken by the hand: no keys given twice.
+2. **The bike:**
+   - the hand on it without the keys: here still;
+   - the keys held from the skull (a right click, a tap on their cell) and
+     tapped on the bike: in Mo's garage, the keys used up;
+   - kept through a save and a load, the bike gone from the Kickstand;
+   - the hand on it with the keys: the same ride.
+
+16 lines said in turn, 2 kept, 0 failed. "Full Throttle two things": 27 of
+27 (was 18 of 18 on the old export, and 18 of 27 before the self-test
+carried the keys).
+
+**The other self-test lines:** every line of the verbs self-test is as on
+the base export with the base binary, except Full Throttle's and two later
+ones.
+- **Full Throttle's own lines:** 1155 of 1176 records (21 away: the
+  bartender's other object, untouchable until his scene).
+- **Two later lines move:**
+  - The Curse of Monkey Island's two things: 798 of 848 (was 791; 7 fewer
+    "where no tap finds it").
+  - Monkey Island's sword fighting: 58 fights (was 23; still 5 of 5, 16
+    comebacks, 0 failed).
+
+  These follow from what Full Throttle's records of two now play before
+  them (27, was 18). The final binary on the old export gives the old
+  counts, and two runs of the base binary agree, so the runs are
+  deterministic.
+
+Exit 0, PASS.
+
+**tools/test_sandbox_engine.py:** a new check gated on ft-v35 and rooms 6, 7
+and 17 exported. It wants:
+- the opening line with every case played and kept, at least 10 lines, and
+  0 failed;
+- every record of two tried, at least 27.
+
+An older export wants only the line with 0 failed. The check was run on
+this patch's verbs output (passed) and on the final binary's run over the
+old export (passed: 0 of 0).
+
+**test_panel** (ASan/UBSan) has a new case:
+- the let-go row, the three rows (none a door), the two comes-backs;
+- room 17 a place of the door map;
+- the keys carried late once and named as 83;
+- Full Throttle at version 35.
+
+0312's let-go count and 0319's also-carried list now include Full
+Throttle's rows. 0319's comes-backs check allows `var` 0 with `value` 0.
+
+test_world and test_stage pass under ASan/UBSan.
+
+### Mutations
+Each was caught. One more was not caught, and showed a row to be
+redundant: with an earlier draft's `via` row for the road removed, the ride
+still went to Mo's garage, so this patch has no such row.
+
+| Mutation | Caught by |
+|---|---|
+| The bar's let-go row removed | the verbs case (his scene's lines not said to the last) and the python check |
+| The keys named in the wrong room | the verbs case (the keys not carried by their name) and the python check; test_panel |
+| The export not counting a named thing as pictured | the python check: two things 18 of 18 |
+| The bartender's comes-back row naming another script | the python check (the rows not filed: 0 of 0 cases) |
+| The self-test not carrying the named keys | the python check: 18 of 27 |
+| The version back at 34 | test_panel |
+| A stray Full Throttle row of kWorldValueReaders | test_panel |
+
+### What was run, and what was not
+- **Run** with a scratch null build of the live tree through 0333, with
+  this patch.
+- **Not run:** tools/test_sandbox_engine.py as a whole, test_startup and
+  the data suite.
+
+- Stacked in stack5 (0343 to 0355 on the live tree through 0342): kWorldExportVersion's comment and line, kWorldLateCarried, kWorldComesBacks and test_panel merged by hand after 0334's to 0342's rows; nothing renumbered. built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1140 files; every game's files but Full Throttle's, The Curse of Monkey Island's, The Dig's, Day of the Tentacle's, Monkey Island 2's, Loom's and the Last Crusade's things and talks files byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them (Full Throttle's opening 4 of 4, The Curse of Monkey Island's things 1 of 1, The Dig's 5 of 5, Day of the Tentacle's 14 of 14, Monkey Island 2's Largo's 8 of 8, Loom past the waterspout 3 of 3 and its Crystalgard 2 of 2, the Last Crusade's 13 of 13; the tour 776 stops, every place, no close-up to add to its list).
+
+Not tested on an iPhone.
+- Integrated (0343 to 0355 stacked on 0342): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 among
+  them) and test_bootstrap. Not tested on an iPhone.
