@@ -12195,3 +12195,65 @@ descumm, nothing copied). Stacked on 0322.
   five games' files the series changes), the data suite (49 of 50, the
   sandbox suite's tour check then fixed as in 0321 and the sandbox suite
   run again: passed) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0326 — Sam & Max's box: the classes its answers give things carried kept, its usual answer filed (samnmax export version 36)
+
+From the coordinator's ask (0324's "not done"), against the original's
+scripts (read with descumm, nothing copied). Stacked on 0324.
+- What the original does. The toy flashlight's verb 3 with the black light
+  (room 22's 221, 63) gives the flashlight class 6 (its box picture then
+  1063, its verb 91) and uses the black light up. The ball retriever's (room
+  24's 242) takes the hand (152) only while the hand is without its class 6
+  (cleared by Snuckey's clerk's talk, choice 1034), giving 242 class 12; the
+  magnet (176) and the cup (135) only once it has class 12, giving class 6 or
+  7 and handing back the other. Its box's usual answer is global script
+  63's line.
+- Before. These classes were set in the export's runs and lost: no value
+  kept held them, so nothing could read them; the box's usual answer was not
+  filed (the new engine's plain line).
+- Catalog: kWorldKeptClasses for Sam & Max (221 class 6, kWorldClassValue +
+  11; 242 classes 12, 6, 7, + 12 to + 14), kept values (kWorldKeptValues);
+  kWorldValueReaders rows of two in its box: the black light and the
+  flashlight either way, reading + 11; the magnet and the cup on the
+  retriever, reading + 12 (the hand). samnmax 35 -> 36.
+- Export (Sam & Max's part of scummverseExportThings): its rows of
+  kWorldValueReaders of two played at each value of what they read (in its
+  box where the one used on is carried from the row's place: kWorldInBox),
+  what each leaves of the values kept filed with it ("SVOB", as the other
+  games' exports file theirs); each one used on in the box now also files
+  its usual answer (0xFFFF, read as any usual answer of two).
+- New engine: nothing new is needed: pairOwn reads a row of
+  kWorldValueReaders from kWorldInBox and leaves its values (valuesAfter).
+- Results: Sam & Max's things file: 8 answers by a value kept (the four rows
+  at 0 and 1), 22 more usual answers (its box's: 622 answers of two, was
+  600); every other file of every game exported here (the mansion, Monkey
+  Island, The Dig, Sam & Max's others) byte for byte as before; two exports
+  identical; the reversed order byte for byte the same.
+- Not done. The box pictures by class (the flashlight's 1063, the
+  retriever's 1019/1020/1023/1083): the things file's icons are by object,
+  one each. The later uses: the flashlight with class 6 used in room 22 is
+  its black-light mode (room 22's local 202: a beam following the pointer,
+  a shadow palette, three things made touchable), an interactive mode the
+  new engine has no form for; the retriever's (rooms 28, 29, 35, 45) need
+  the hand first, whose own class only Snuckey's clerk's talk (1034) clears,
+  a choice its talks file holds only with bit 38 and the hand carried with
+  class 134, never from its start: so the magnet's and the cup's rows are
+  filed (their line without the hand) but none sets a class in play. The
+  snow globe (26's 272): its hatch (270) is no thing of its place's scene
+  (untouchable from its start), so nothing reveals it.
+- Tests: the verbs self-test's "Sam & Max's box" line 5 of 5 (0324's four;
+  the black light on the flashlight keeps its class, kWorldClassValue + 11 at
+  1, through a save and a load; the tickets on the flashlight: its usual
+  answer's line as recorded, both kept); every other line as 0324's.
+  tools/test_sandbox_engine.py's check: 5 cases from samnmax-v36 (4 from
+  v35): passes; 0324's engine on v36 worlds caught. tools/test_panel.cpp:
+  the rows. test_talks, test_world, test_stage pass. Mutations caught (2 of
+  3): the values left not filed (the verbs line), the box's usual answer not
+  filed (the python check); a separate box-usual path in the new engine,
+  which a mutation showed redundant, removed. Not tested on an iPhone.
+
+- Integrated (0320 to 0328 stacked on 0319): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only the
+  five games' files the series changes), the data suite (49 of 50, the
+  sandbox suite's tour check then fixed as in 0321 and the sandbox suite
+  run again: passed) and test_bootstrap. Not tested on an iPhone.

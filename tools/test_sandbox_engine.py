@@ -1353,7 +1353,9 @@ if __name__ == '__main__':
         # trailer key, room 76 shown). Before, opening the box let the thing
         # held go, and none was recorded.
         sbox = re.search(r"selftest Sam & Max's box: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
-        boxCases = 4 if exported_since(worlds, 'samnmax', 35) and (worlds/'samnmax-7.svw').exists() else 0
+        # (From 0326, samnmax-v36: also the flashlight's class the black light
+        # gives kept, and the box's usual answer, the tickets on the flashlight.)
+        boxCases = (5 if exported_since(worlds, 'samnmax', 36) else 4) if exported_since(worlds, 'samnmax', 35) and (worlds/'samnmax-7.svw').exists() else 0
         if not sbox or sbox.group(5) != '0' or sbox.group(1) != sbox.group(2) or int(sbox.group(2)) < boxCases or (boxCases and (int(sbox.group(3)) < 3 or sbox.group(4) == '0')):
             raise SystemExit('FAIL: Sam & Max\'s things carried used on each other in its box (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if boxCases:

@@ -2816,6 +2816,16 @@ int main() {
 		for (const WorldBoxUse &b : kWorldBoxUses) assert(b.game >= 0 && b.game < games && worldHeldThing(b.game) && b.verb > 0 && b.verb < 256 && b.generic > 0 && b.held > 0 && b.target > 0 && worldBoxUse(b.game) == &b);
 		for (int g = 0; g < games; ++g) assert(g == snm || (!worldBoxUse(g) && !worldTemporarySave(g)));
 		assert(worldTemporarySave(snm) && kWorldInBox > 1 && kWorldInBox < 256 && worldExportVersion("samnmax") >= 35);
+		// (From 0326 the classes its box's answers give things carried, kept,
+		// and its rows of two reading them, each in its box's place.)
+		const WorldKeptClass *lit = worldKeptClass(snm, kWorldClassValue + 11), *hand = worldKeptClass(snm, kWorldClassValue + 12);
+		const WorldKeptClass *magnet = worldKeptClass(snm, kWorldClassValue + 13), *cup = worldKeptClass(snm, kWorldClassValue + 14);
+		assert(lit && lit->object == 221 && lit->cls == 6 && hand && hand->object == 242 && hand->cls == 12 && magnet && magnet->cls == 6 && cup && cup->cls == 7);
+		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
+		int boxRows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == snm) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); }
+		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives

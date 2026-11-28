@@ -1,0 +1,217 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 067643c0..152ff8f9 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -297,14 +297,16 @@ static const int kWorldExportVersion = 25;
+ // shown and taken): "tentacle-v40"; from 0324 Sam & Max's again (one
+ // thing carried used on another in its box, kWorldBoxUses: the ball
+ // retriever with the magnet, the black light on the toy flashlight):
+-// "samnmax-v35".
++// "samnmax-v35"; from 0326 Sam & Max's again (the classes its box's answers
++// give things carried kept, kWorldKeptClasses, its answers by them,
++// kWorldValueReaders; its box's usual answer filed): "samnmax-v36".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 16 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 11 : // (from 0310; 10 from 0317, 11 from 0321)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+-		same(gameid, "samnmax") ? 10 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324)
++		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 3 : 0); // (from 0312)
+ }
+@@ -2123,12 +2125,21 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
+ // Edison's: only employees may take it), cleared by his local script 204 as
+ // he is given the help-wanted sign (room 34, 300): kept as kWorldClassValue
+ // + 8 (the coat free to take).
++// From 0326 Sam & Max's things carried that its box's answers give a class
++// (kWorldBoxUses; read with descumm, nothing copied): the toy flashlight
++// (221) given class 6 by the black light (63) used on it (kept as
++// kWorldClassValue + 11), the ball retriever (242) class 12 by the hand
++// (152, + 12), then 6 by the magnet (176, + 13) or 7 by the cup (135, + 14),
++// each giving back the other (its verb 3: the magnet and the cup only once
++// it has the hand); their answers in its box are kWorldValueReaders' rows
++// of them, the export playing each at each value, filing what it leaves.
+ struct WorldKeptClass { short game; int object; short cls; };
+ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
+ 	{3, 133, 6}, {3, 135, -6}, {3, 203, 6}, // (from 0305)
+ 	{4, 1050, -6}, {4, 1056, -6}, // (from 0307)
+ 	{5, 112, -6}, // (from 0313)
+-	{0, 597, 24}, {0, 486, -6}}; // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
++	{0, 597, 24}, {0, 486, -6}, // (from 0316 Meathook's island crossed, see kWorldEntriesFrom; his beast out, kWorldAwayAnswers)
++	{6, 221, 6}, {6, 242, 12}, {6, 242, 6}, {6, 242, 7}}; // (from 0326 Sam & Max's things carried, kWorldBoxUses: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+@@ -2189,7 +2200,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 116, {1, 0, 0, 0}}, {1, 0x8000 + 117, {1, 0, 0, 0}}, {1, 0x8000 + 118, {1, 0, 0, 0}}, {1, 0x8000 + 119, {1, 0, 0, 0}},
+ 	{1, 0x8000 + 120, {1, 0, 0, 0}}, {1, 0x8000 + 121, {1, 0, 0, 0}}, {1, 0x8000 + 753, {1, 0, 0, 0}}, {1, 0x8000 + 100, {1, 0, 0, 0}},
+ 	{5, 0x8000 + 7, {1, 0, 0, 0}}, {5, 213, {1, 2, 3, 0}}, {5, 215, {3, 4, 5, 6}}, // (from 0322)
+-	{5, 214, {2, 3, 0, 0}}, {5, 0x8000 + 8, {1, 0, 0, 0}}, {5, 0x8000 + 13, {1, 0, 0, 0}}}; // (from 0325)
++	{5, 214, {2, 3, 0, 0}}, {5, 0x8000 + 8, {1, 0, 0, 0}}, {5, 0x8000 + 13, {1, 0, 0, 0}}, // (from 0325)
++	{6, kWorldClassValue + 11, {1, 0, 0, 0}}, {6, kWorldClassValue + 12, {1, 0, 0, 0}}, {6, kWorldClassValue + 13, {1, 0, 0, 0}}, {6, kWorldClassValue + 14, {1, 0, 0, 0}}}; // (from 0326)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2480,7 +2492,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// door shut, his spit and his grandfather's grave: see kWorldWaitedOns.)
+ 	{1, 13, 123, kWorldVerbUse, 124, 0, 0, 0, 0x8000 + 367, 0, 0, 0},
+ 	{1, 13, 123, kWorldVerbClose, 0, 0, 0, 0, 0x8000 + 369, 0, 0, 0}, {1, 13, 123, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 369, 0, 0, 0},
+-	{1, 9, 74, kWorldVerbUse, 68, 0, 0, 0, 0, 0, 0, 0}, {1, 17, 175, kWorldVerbUse, 45, 0, 0, 0, 0x8000 + 100, 0, 0, 0}};
++	{1, 9, 74, kWorldVerbUse, 68, 0, 0, 0, 0, 0, 0, 0}, {1, 17, 175, kWorldVerbUse, 45, 0, 0, 0, 0x8000 + 100, 0, 0, 0},
++	// (From 0326 Sam & Max's in its box, kWorldBoxUses: filed from
++	// kWorldInBox, under the one tapped where it is carried from. The black
++	// light and the toy flashlight either way, by the flashlight's class; the
++	// magnet and the cup on the ball retriever, by its hand's.)
++	{6, 22, 221, kWorldVerbUse, 63, 0, 0, 0, kWorldClassValue + 11, 0, 0, 0}, {6, 7, 63, kWorldVerbUse, 221, 0, 0, 0, kWorldClassValue + 11, 0, 0, 0},
++	{6, 24, 242, kWorldVerbUse, 176, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0}, {6, 24, 242, kWorldVerbUse, 135, 0, 0, 0, kWorldClassValue + 12, 0, 0, 0}};
+ // (From 0322 the rows of kWorldValueReaders reading a second value, by
+ // their place, thing, verb and second thing: that value, `also`.)
+ struct WorldValueAlso { short game, room; int object; short kind, with; int reads, also; };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 3d6f80fc..26deafbc 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4481,6 +4481,20 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// place exported, as its box's script plays it there.)
+ 		const WorldBoxUse *boxUse = worldBoxUse(gameIndex);
+ 		const int boxRoom = boxUse && !found.empty() ? found[0].room : 0;
++		// (From 0326 a run played with a value kept (kWorldValueReaders' rows of
++		// this game: `preset` at `presetValue`), the values kept it leaves
++		// read back after it (as a class, kWorldKeptClasses), as the other
++		// games' exports file them.)
++		auto keptRead = [&](int var) {
++			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
++			return k ? worldKeptClassValue(*k, getClass(k->object, worldKeptClassNumber(*k))) : readVar(var);
++		};
++		auto keptWrite = [&](int var, int value) {
++			if (const WorldKeptClass *k = worldKeptClass(gameIndex, var)) putClass(k->object, worldKeptClassNumber(*k), worldKeptClassHas(*k, value));
++			else writeVar(var, value);
++		};
++		int preset = 0, presetValue = 0;
++		Common::Array<int> presetLeaves;
+ 		auto useHeld = [&](const HeldOn &t, int first, Effect &e) {
+ 			putBack();
+ 			const int place = t.box ? boxRoom : t.room;
+@@ -4511,6 +4525,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			}
+ 			for (int k = 1; k < _numActors; ++k) costumes[k] = _actors[k]->isInCurrentRoom() ? _actors[k]->_costume : 0;
+ 			if (heldThing->held > 0 && heldThing->held < _numVariables) VAR(heldThing->held) = first;
++			// (From 0326 the value kept it is played with, and every value kept
++			// before.)
++			Common::Array<int> keptBefore;
++			presetLeaves.clear();
++			if (preset) {
++				keptWrite(preset, presetValue);
++				for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) keptBefore.push_back(keptRead(k.var));
++			}
+ 			const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 			Common::Array<int> set;
+ 			_scummverseStatesSet = &set;
+@@ -4558,6 +4580,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			e.taken = !t.actor && !t.box && getOwner(t.id) != owned[t.id] && getOwner(t.id) == ego;
+ 			e.secondGone = getOwner(first) != ego;
+ 			e.firstGone = t.box && getOwner(t.id) != ego; // (from 0324: the one used on in its box used up)
++			if (preset) {
++				uint kv = 0;
++				for (const WorldKeptValue &k : kWorldKeptValues) {
++					if (k.game != gameIndex) continue;
++					const int now = keptRead(k.var);
++					if (now != keptBefore[kv++]) { presetLeaves.push_back(k.var); presetLeaves.push_back(now); }
++				}
++			}
+ 			const bool gone = spent || _currentRoom != place || a->_room != place;
+ 			// (From 0314 one that takes the one played to another place exported
+ 			// (the game's own room change, the same one played, nothing spent),
+@@ -4707,7 +4737,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				Common::String usual;
+ 				for (const Common::String &key : keys) if (!round && key != "left" && ++counted[key] > most) { most = counted[key]; usual = key; }
+ 				if (!round) usualOf[t] = usual; else usual = usualOf.contains(t) ? usualOf[t] : Common::String();
+-				bool usualKept = round > 0 || heldOn[t].box; // (from 0324 one in its box: its own answers only)
++				bool usualKept = round > 0; // (from 0326 one in its box too: its usual answer its game's script 63's)
+ 				for (uint i = 0; i < tries.size(); ++i) {
+ 					if (keys[i] == "left") continue;
+ 					if (keys[i] != usual) {
+@@ -4741,6 +4771,32 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			roundFrom = roundTo;
+ 		}
+ 		if (reversed) scummverseRunOrder(effects, heldBefore, heldEffectOrder);
++		// (From 0326 its rows of kWorldValueReaders of two (Sam & Max's in its
++		// box: the one used on carried from where the row has it), each played
++		// at each value of what it reads (0 and kWorldKeptValues'), filed under
++		// it with the values it leaves, as the other games' exports file
++		// theirs ("SVOB").)
++		int valuedRuns = 0;
++		for (const WorldValueReader &v : kWorldValueReaders) {
++			if (v.game != gameIndex || !heldThing || !v.with || !v.reads || v.need || v.kids || v.marks || v.later || shouldQuit()) continue;
++			const bool box = boxUse && carryable.contains(v.object) && carryable[v.object] == v.room;
++			Common::Array<int> values(1, 0);
++			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && k.var == v.reads) for (short x : k.values) if (x) values.push_back(x);
++			for (int value : values) {
++				HeldOn t = {v.room, v.object, box ? kWorldInBox : 0, 0, box ? 1 : 0};
++				Effect e;
++				preset = v.reads; presetValue = value;
++				const int result = useHeld(t, v.with, e);
++				preset = 0;
++				++valuedRuns;
++				if (result != 1) { warning("SCUMMVERSE world things: %s room %d: %d with %d at %d not played (kWorldValueReaders)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, value); continue; }
++				Valued a;
++				a.room = v.room; a.id = v.object; a.kind = kWorldVerbUse; a.from = t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = value & 0xFF;
++				a.answer = e; a.leaves = presetLeaves;
++				valued.push_back(a);
++			}
++		}
++		if (valuedRuns) debug(1, "SCUMMVERSE world things: %s %d answers of two by a value kept (kWorldValueReaders)", kWorldGames[gameIndex].gameid, valuedRuns);
+ 		if (heldThing)
+ 			debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d things that can be carried, %d of them from its start, %d its start gives in a room no place exports, %d a place's entry gives, %d not carried; %d used on, %d of them people), %d answers (%d a thing held's own, %d usual; %d leaving the place or running on; %d taking the one played to another place; %d own saying and changing nothing left out); %d things answers of two give held after",
+ 				kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), pairStarted, (int)startThings.size(), entryGiven, pairUncarried, (int)heldOn.size(), people, pairOwn + pairUsual, pairOwn, pairUsual, pairLeft, pairGoes, pairSilent, pairLater);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index df4571c6..951c8eae 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11421,7 +11421,11 @@ SandboxEngine::SamnmaxBox SandboxEngine::samnmaxBoxPlayed() {
+ 		bool ok = check(enter(g, 7, 0, problem) && carry(g, 7, blackLight, "", 0) && carry(g, 22, flashlight, "", 0), "the two not carried");
+ 		ok = ok && check(useOnIn(carriedAt(7, blackLight), carriedAt(22, flashlight), 22, flashlight, blackLight), "not used together in the box as recorded, its lines in turn");
+ 		ok = ok && check(carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "the black light not used up, or the flashlight gone");
+-		ok = ok && check(saved() && carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "not kept through a save and a load");
++		// (From 0326 the flashlight's class its answer gives kept,
++		// kWorldKeptClasses: as its export files it, by kWorldValueReaders.)
++		const int lit = kWorldClassValue + 11;
++		ok = ok && check(!worldKeptClass(g, lit) || keptValue(g, lit) == 1, "the flashlight's class the black light gives not kept");
++		ok = ok && check(saved() && carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0 && (!worldKeptClass(g, lit) || keptValue(g, lit) == 1), "not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
+ 	{
+@@ -11433,6 +11437,31 @@ SandboxEngine::SamnmaxBox SandboxEngine::samnmaxBoxPlayed() {
+ 		ok = ok && check(carriedAt(7, blackLight) < 0 && carriedAt(22, flashlight) >= 0, "the black light (the one tapped) not used up, or the flashlight gone");
+ 		if (ok) ++c.played;
+ 	}
++	// (From 0326 the box's usual answer, filed under the one tapped with
++	// 0xFFFF and read as any thing's usual answer of two (pairOwn): the
++	// carnival tickets (95) on the toy flashlight, which has none of its own
++	// with them, its game's script 63's line, as recorded, both kept.)
++	{
++		int after, flags, others[4 * 64], count, lines = 0;
++		if (PanelBridge::thingAnswer(g, 22, flashlight, kWorldVerbUse, kWorldInBox, 0xFFFF, after, flags, others, count, 64, lines)) {
++			what = "the carnival tickets used on the toy flashlight in the box: its usual answer";
++			++c.cases;
++			fresh();
++			bool ok = check(enter(g, 7, 0, problem) && carry(g, 0, 95, "", 0) && carry(g, 22, flashlight, "", 0), "the two not carried");
++			int bx, by, bw, bh;
++			ok = ok && check(holdIt(carriedAt(0, 95)) && PanelBridge::buttonRect(bx, by, bw, bh), "the tickets not held from the box");
++			if (ok) { tap(bx + bw / 2, by + bh / 2); _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; }
++			ok = ok && check(PanelBridge::isOpen() && slotTap(carriedAt(22, flashlight)), "the flashlight's cell not tapped with the tickets held");
++			int speaker, costume, color;
++			char text[256];
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = ok && check(lines && PanelBridge::answerLine(g, 22, flashlight, kWorldVerbUse, kWorldInBox, 0xFFFF, 0, speaker, costume, color, text, sizeof(text)) && said == text, "not its usual answer's line as recorded");
++			c.said += ok;
++			settle(); PanelBridge::open(false);
++			ok = ok && check(carriedAt(0, 95) >= 0 && carriedAt(22, flashlight) >= 0, "the tickets or the flashlight used up");
++			if (ok) ++c.played;
++		}
++	}
+ 	// (Its export's other dead ends from 0324, as recorded: the golf card
+ 	// (room 20, 210) taken by its use (its game's hand), (the travel map's temporary save as
+ 	// saved and loaded back at once); Doug (room 23, costume 102) given the
