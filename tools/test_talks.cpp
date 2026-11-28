@@ -927,9 +927,10 @@ int main() {
 		assert(ticket && ticket->things[0] == 111 && ticket->rooms[0] == 13 && !ticket->things[1]);
 		assert(four && four->things[0] == 112 && four->things[1] == 74 && four->things[2] == 179 && four->things[3] == 128 && four->rooms[3] == 14);
 		const WorldTalk *voodoo = worldArrivalTalkRow(1, 21);
-		assert(voodoo && voodoo->reads == 0x8000 + 62 && voodoo->also[0] == 0x8000 + 107 && voodoo->also[1] == kWorldCarriedValue + 1 && voodoo->also[2] == 0x8000 + 509 && voodoo->gives == 117);
+		assert(voodoo && voodoo->reads == 0x8000 + 62 && voodoo->also[0] == 0x8000 + 107 && voodoo->also[1] == kWorldCarriedValue + 1 && voodoo->also[2] == 0x8000 + 509 && voodoo->also[3] == 0x8000 + 535 && voodoo->gives == 117); // (from 0342 by 535 too)
 		assert(worldArrivalSpot(1, 21) && worldArrivalSpot(1, 21)->x > 210 && !worldArrivalSpot(0, 21) && worldKeptValue(1, 0x8000 + 72) && worldExportVersion("monkey2") >= 42);
-		assert(kMostMenus >= 1024 && kMostOpenings >= 16);
+		assert(kMostMenus >= 1024 && kMostOpenings >= 32 && kMostAlso >= 4 && kWorldTalkAlso <= kMostAlso); // (from 0342 32 and 4)
+		assert(worldCarriedRoom(1, 117) == 13 && worldCarriedRoom(1, 128) == 14 && !worldCarriedRoom(1, 118) && !worldCarriedRoom(0, 117)); // (from 0342)
 	}
 	std::puts("PASS: from 0330 things carried a talk reads and a talk begun as the one played walks in, in the catalog (Monkey Island 2's ticket, Largo's four things, the voodoo lady's talk)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");

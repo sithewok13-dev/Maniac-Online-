@@ -13957,3 +13957,77 @@ descumm, nothing copied). Stacked on 0340 (written on stack3, 0330 to 0333).
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0342 — Monkey Island 2's Part I's end played as a player plays it in the new engine: Largo in his room with the voodoo doll carried, the pins used on it there, the voodoo lady's talk after it (monkey2 export version 43)
+
+From 0331's survey, against the original's scripts (read with descumm,
+nothing copied). Stacked on 0341 (written on the live tree through 0333).
+- What the original does. Largo's room (13): its entry, with the voodoo doll
+  (117) carried and bit 56 clear, starts its local scripts 201 to 204 (Largo,
+  actor 6, back in his room). The pins (118) used on the doll hand on to its
+  verb 23: in room 13 that plays local 200, Part I's ending (a cut-scene:
+  bit 56 at once, Largo driven off, his lines and the one played's), which
+  sets 535 and takes the one played to the voodoo lady's place (room 21);
+  its entry with 535 begins her talk 206 (which clears 535 first) instead of
+  204. Elsewhere, or with 56 set, the doll's line.
+- New engine, before. Largo was never in his room; the pins on the doll were
+  its line everywhere (the pins carried in no answer of two); her talk after
+  the ending was none. Part I could not be ended.
+- Now (catalog, export). kWorldCastWhiles: one of a game's cast in a place
+  only while a value is so (kept, or things carried) and `unless` is not;
+  the new engine puts them on its stage so. The pins carried in the answers
+  of two (kWorldLateCarried, from where its game gives them when its place
+  lists them not, as a talk's `gives`). The pins on the doll a row of
+  kWorldValueReaders needing Largo (kWorldPersonThing + 16, his actor 6,
+  kWorldCastActors) by bit 56: played, it takes the one played to room 21,
+  its way recorded (0316's arrival's talk). kWorldGoesWith: a value an
+  answer's way into a place leaves set where that place's entry clears it
+  at once (535, the export seeing it cleared already: kept with that answer,
+  else warned, tools/export_worlds.py failing). The voodoo lady's talk read
+  by 535 too (a fourth further value: Talks::kMostAlso 4, was 3, ways of
+  beginning 32, was 16; files of before read as before). A talk's step giving a thing of another place that a talk
+  reads carried (kWorldCarriedValues) gives it from that place's room (the
+  doll, room 13's), in a game of kWorldTalkTouches. Largo gone by 56
+  (kWorldCastGones). Bits 56 and 535 kept.
+- Now (new engine). Those of kWorldCastWhiles on the stage while so. (The
+  pins on the doll take the one played to room 21 by 0331's answer of two
+  by a value kept that goes to another place: nothing more needed.) The
+  comment of 0328's row of kWorldKeptValues on its own line again (0330
+  left it on 0330's).
+- Survey, not done: bit 341, the juju bag and her other talk (207). 341 is
+  set only by the cartographer's room 8's local script 205, which counts the
+  four pieces of the Big Whoop map carried (700, 519, 424, 200): a later
+  part's, not Part I's end (0331's survey had it set by the ending: wrong);
+  the juju bag (her choice 127, bits 342 and 259) and 207 follow it. Her talk
+  206's own way on (the book it gives, 302, and Part II) not traced; the
+  ending's cut-scene's lines said as an answer's, its pictures not shown as
+  a film.
+- Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Merged by hand after 0341: the version comment (as one more "from 0342" clause) and line, kWorldLateCarried, kWorldKeptValues (the 0328 comment moved to the row it names, as this patch has it), kWorldValueReaders after 0340's; in tools/ export_worlds.py's list and test_panel's case after 0341's. Verbs: Monkey Island 2's Largo's things 7 of 7, two things 8342 of 9874.
+- Tests: the verbs self-test line "Monkey Island 2's Largo's things" (7 of 7,
+  was 6 of 6): with the doll and the pins carried, Largo in his room; the
+  pins used on the doll: 56, the one played in the voodoo lady's place, her
+  talk begun by 535 and 535 let go; through a save and a load Largo gone from
+  his room and from Woodtick; the pins on the doll again there, its line,
+  nowhere taken. tools/test_sandbox_engine.py's check gated on monkey2-v43
+  (seven cases). test_talks (ASan/UBSan, TSan), test_panel (a new case: the
+  cast while a value is so, a way's value, the rows above; 0311's check of a
+  row needing one of the cast now allows Use with a second and one there by
+  kWorldCastWhiles), test_world, test_stage, test_startup (36 of 36). A full
+  export: every file of every other game byte for byte as live (0333)
+  leaves it (1131 files); Monkey Island 2's things file 9874 records of
+  two things (was 9125: the pins carried, 749 more not tried by the verbs
+  check, with no picture to carry them by); its talks file by 535 too.  (Before the
+  rebase onto 0333, every other verbs line as with 0330's worlds but Monkey
+  Island 2's two things' count and given through, 114 and 51, was 112 and
+  51; rebased, the verbs self-test passes.) The python check run
+  on the verbs output and changed five ways: each caught. Mutations (before the rebase)
+  caught by the verbs line: the cast while a value is so not put on the
+  stage, the way's value not kept; one change found needless so (an arrival's further
+  values not put back: its talk clears 535 itself) and taken out. Not
+  tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

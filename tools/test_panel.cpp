@@ -3402,10 +3402,13 @@ int main() {
 		int later = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (worldHome(v.game) || !worldValueNeedsPerson(v)) continue;
-			assert(v.game >= 0 && v.game < games && v.object > 0 && v.object < kWorldPersonThing && !v.with && !v.kids && !v.marks && !v.later && !v.bare && v.kind != kWorldVerbGive);
+			// (From 0342 one used with a second too, Use: Monkey Island 2's pins on
+			// the voodoo doll before Largo.)
+			assert(v.game >= 0 && v.game < games && v.object > 0 && v.object < kWorldPersonThing && (!v.with || v.kind == kWorldVerbUse) && !v.kids && !v.marks && !v.later && !v.bare && v.kind != kWorldVerbGive);
 			assert(worldValueNeed(v) == v.need && worldCastActor(v.game, v.need - kWorldPersonThing) != nullptr);
 			bool cast = false;
 			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == v.game && c.room == v.room && c.guest.costume == v.need - kWorldPersonThing);
+			for (const WorldCastWhile &w : kWorldCastWhiles) cast = cast || (w.game == v.game && w.room == v.room && w.costume == v.need - kWorldPersonThing); // (from 0342: there while a value is so)
 			assert(cast);
 			++later;
 		}
@@ -3421,7 +3424,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders)
 			lamp += v.game == atlantis && v.room == 76 && v.object == 1050 && v.kind == kWorldVerbPickUp && !v.with && v.need == kWorldPersonThing + 62 && !v.reads;
 		const WorldCastActor *sternhart = worldCastActor(atlantis, 62);
-		assert(lamp == 1 && later == 1 && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
+		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
 		assert(rows == 7 && worldExportVersion("atlantis") >= 35);
@@ -4088,5 +4091,34 @@ int main() {
 		assert(late == 2);
 	}
 	std::puts("PASS: from 0341 Day of the Tentacle's contract and diamond in the catalog");
+	// (From 0342) One of the cast while a value is so (kWorldCastWhiles): of
+	// a later game's cast, by a value kept or things carried, its `unless`
+	// kept; a value an answer's way leaves (kWorldGoesWith): kept, read by the
+	// arrival's talk there. Monkey Island 2's Largo in his room with the doll
+	// carried, before 56; the pins on the doll there needing him, by 56; 535
+	// on the way to the voodoo lady, her talk by it; Largo gone by 56.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (const WorldCastWhile &w : kWorldCastWhiles) {
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && (worldKeptValue(w.game, w.var) || worldCarriedValue(w.game, w.var)) && (!w.unless || worldKeptValue(w.game, w.unless)));
+			bool cast = false;
+			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == w.game && c.guest.costume == w.costume);
+			assert(cast);
+		}
+		for (const WorldGoesWith &w : kWorldGoesWith) {
+			const WorldTalk *t = worldArrivalTalkRow(w.game, w.to);
+			bool read = t && t->reads == w.var;
+			for (int k = 0; t && k < kWorldTalkAlso; ++k) read = read || t->also[k] == w.var;
+			assert(w.game >= 0 && w.game < games && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value && w.from != w.to && read);
+		}
+		const WorldCarriedValue *doll = worldCarriedValue(1, kWorldCarriedValue + 2);
+		assert(doll && doll->things[0] == 117 && doll->rooms[0] == 13 && kWorldCastWhiles[0].room == 13 && kWorldCastWhiles[0].costume == 16 && kWorldCastWhiles[0].var == kWorldCarriedValue + 2 && kWorldCastWhiles[0].unless == 0x8000 + 56);
+		int pins = 0, gone = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) pins += v.game == 1 && v.room == 13 && v.object == 117 && v.kind == kWorldVerbUse && v.with == 118 && v.need == kWorldPersonThing + 16 && v.reads == 0x8000 + 56;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == 1 && c.costume == 16 && c.var == 0x8000 + 56;
+		assert(pins == 1 && gone == 1 && worldCastActor(1, 16) && worldCastActor(1, 16)->actor == 6 && kWorldGoesWith[0].to == 21 && kWorldGoesWith[0].var == 0x8000 + 535 && worldExportVersion("monkey2") >= 43);
+	}
+	std::puts("PASS: from 0342 one of the cast while a value is so, a value an answer's way leaves, Monkey Island 2's Part I's end in the catalog");
 	return 0;
 }

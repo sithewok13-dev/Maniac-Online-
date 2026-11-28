@@ -1159,8 +1159,13 @@ if __name__ == '__main__':
         largo42 = exported_since(worlds, 'monkey2', 42) and (worlds/'monkey2-talks.svq').exists()
         largoCases = sum(largo41 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((14, 13, 20, 7), (14,), (8, 9), (7, 17)))
         largoCases += sum(largo42 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((14, 13), (20, 21)))
+        # (From 0342) where its export is 0342's (monkey2-v43): Part I's end,
+        # the pins on the doll in Largo's room with him there, the one played
+        # taken to the voodoo lady, her talk by 535; Largo gone after.
+        largo43 = exported_since(worlds, 'monkey2', 43) and (worlds/'monkey2-talks.svq').exists()
+        largoCases += sum(largo43 and all((worlds/f'monkey2-{room}.svw').exists() for room in rooms) for rooms in ((13, 21, 7),))
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
-                        (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases == 6 and int(ml.group(3)) < 25)):
+                        (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if ml and ml.group(5) != '0':
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them\n' + output[-2000:])
