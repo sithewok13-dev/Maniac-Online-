@@ -1322,6 +1322,15 @@ if __name__ == '__main__':
         # saves and loads. Before, none was played.)
         indyCases += sum(1 for rooms in ((15, 52, 61, 60, 91, 47, 55, 56), (182, 180, 2, 19, 15), (15, 51, 60), (15, 155, 13))
                          if catacombs and all((worlds/f'indy3-{room}.svw').exists() for room in rooms))
+        # (From 0340, its export of 0340's (indy3-v35): the diary opened in a
+        # reading room, its page (room 75) shown as a screen, its note told
+        # over it, the window then read by it; the knight's tomb opened and its
+        # shield seen, the catacombs' manhole on to Castle Brunwald's gate
+        # (room 12), the boat chase and the flight played on; through saves and
+        # loads. Before, neither was played.)
+        page = exported_since(worlds, 'indy3', 35)
+        indyCases += sum(1 for rooms in ((2, 180, 182, 75), (58, 53, 15, 12))
+                         if page and all((worlds/f'indy3-{room}.svw').exists() for room in rooms))
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1331,6 +1340,7 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: the Last Crusade\'s records with its wine bottle not replayed\n' + output[-2000:])
         veniceSaid = '; the library\'s post and slabs into the pit or the catacombs, the whip and the catacombs\' plug' if venice else ''
         veniceSaid += '; the catacombs\' water and its ways, the guard\'s capture, the torch washed with the bottle\'s water, the castle\'s brick and the whip' if catacombs else ''
+        veniceSaid += '; the diary\'s page and the window by it, the knight\'s shield and the way to Brunwald' if page else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
               f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export
@@ -2560,8 +2570,10 @@ if __name__ == '__main__':
         # Fred's high score on Meteor Mess, from 0288 the talk show's and the
         # Edsel's flight and space films; from 0317 The Dig's Pen Ultimate's
         # screen, room 79, a close-up its tap shows, no place; from 0321 the
-        # Flying Pig's inside, room 17, a close-up its tap shows.)
-        insides = {'dig-17.svw', 'dig-79.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # Flying Pig's inside, room 17, a close-up its tap shows; from 0340 the
+        # Last Crusade's Grail diary's page, room 75, the screen its Open shows
+        # in a reading room, no place.)
+        insides = {'dig-17.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

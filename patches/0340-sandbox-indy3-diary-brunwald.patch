@@ -1,0 +1,455 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 32df01c1..66a3ac4f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -347,13 +347,15 @@ static const int kWorldExportVersion = 25;
+ // kept, kWorldKeptClasses: carried off to the beach, room 12, the boat
+ // there, kWorldValueArrivals, kWorldActorThings, until Twisting spun
+ // backwards on it, kWorldValueReaders; the waterspout calm, arrived at so):
+-// "loom-v30".
++// "loom-v30"; from 0340 the Last Crusade's again (the
++// diary opened in a reading room, its page a screen, the window read by
++// it, kWorldCarriedIns): "indy3-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+-		same(gameid, "indy3") ? 9 : // (from 0305; 8 from 0333, 9 from 0338)
++		same(gameid, "indy3") ? 10 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 5 : 0); // (from 0312; 4 from 0334, 5 from 0339)
+@@ -2398,7 +2400,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+ 	{2, kWorldDraftHeard + 4, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 9, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 10, {1, 0, 0, 0}}, // (from 0334)
+ 	{3, 118, {1, 2, 0, 0}}, {3, 132, {1, 2, 0, 0}}, {3, kWorldClassValue + 21, {1, 0, 0, 0}}, {3, kWorldClassValue + 22, {1, 0, 0, 0}}, // (from 0338)
+-	{2, kWorldClassValue + 23, {1, 0, 0, 0}}, {2, kWorldClassValue + 24, {1, 0, 0, 0}}}; // (from 0339)
++	{2, kWorldClassValue + 23, {1, 0, 0, 0}}, {2, kWorldClassValue + 24, {1, 0, 0, 0}}, // (from 0339)
++	{3, 0x8000 + 1503, {1, 0, 0, 0}}, {3, 0x8000 + 1501, {1, 0, 0, 0}}, {3, 0x8000 + 1511, {1, 0, 0, 0}}}; // (from 0340)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2762,7 +2765,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// washed away with its water and the torch pulled: see below.)
+ 	{3, 15, 204, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0}, {3, 1, 24, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0},
+ 	{3, 55, 707, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0}, {3, 51, 669, kWorldVerbUse, 203, 0, 0, 0, kWorldClassValue + 21, 0, 0, 0},
+-	{3, 51, 669, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 22, 0, 0, 0}};
++	{3, 51, 669, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 22, 0, 0, 0},
++	// (From 0340 the diary opened in a reading room, its page, and the
++	// stained-glass window looked at by it: see kWorldCarriedIns.)
++#define SCUMMVERSE_INDY3_PAGE(room) {3, room, 68, kWorldVerbOpen, 0, kWorldCarriedNeed, 0, 0, 0x8000 + 1503, 0, 0, 0}, {3, room, 250, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 1501, 0, 0, 0}
++	SCUMMVERSE_INDY3_PAGE(179), SCUMMVERSE_INDY3_PAGE(180), SCUMMVERSE_INDY3_PAGE(181), SCUMMVERSE_INDY3_PAGE(182), SCUMMVERSE_INDY3_PAGE(183),
++	// (From 0340 the knight's shield seen and the catacombs left by their
++	// manhole: see kWorldDoorVerbs.)
++	{3, 58, 718, kWorldVerbLook, 0, 723, 0, 0, 0x8000 + 1511, 0, 0, 0}, {3, 53, 679, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 1511, 0, 0, 0}};
++#undef SCUMMVERSE_INDY3_PAGE
+ #undef SCUMMVERSE_INDY3_SLABS
+ #undef SCUMMVERSE_INDY3_SLAB
+ // (From 0322 the rows of kWorldValueReaders reading a second value, by
+@@ -2791,6 +2802,16 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ // kWorldValueReaders of it), as a door's own walk is (SandboxEngine::travel).
+ // The Last Crusade's catacombs' torch (room 51, 669), pulled.
+ struct WorldDoorVerb { short game, room; int door; short kind; };
++// (From 0340 the catacombs' manhole, room 53, 679, is a door's own walk,
++// as the pit's hole: see kWorldValueReaders.)
++// From 0340 the catacombs' manhole (room 53, 679; read with descumm,
++// nothing copied), climbed: onto the piazza (room 15, at 179) until the
++// Grail knight's shield is seen (room 58, 718 opened, its tomb, then looked
++// at: room 78, its local script 200 setting bit 1511, kept); then the boat
++// chase (global script 124, a cut-scene played on as a player skips it) and
++// the flight to Austria (84), at Castle Brunwald's gate (room 12, at 156).
++// Before, the manhole led onto the piazza for good, and Brunwald was
++// reached by the scene menu alone.
+ static const WorldDoorVerb kWorldDoorVerbs[] = {{3, 51, 669, kWorldVerbPull}};
+ inline int worldDoorVerb(int game, int room, int door) {
+ 	for (const WorldDoorVerb &d : kWorldDoorVerbs) if (d.game == game && d.room == room && d.door == door) return d.kind;
+@@ -2814,6 +2835,32 @@ inline bool worldLedge(int game, int room, int object, int kind, int with) {
+ 	for (const WorldLedge &l : kWorldLedges) if (l.game == game && l.room == room && l.object == object && l.kind == kind && l.with == with) return true;
+ 	return false;
+ }
++// From 0340 a thing carried whose verb its script answers by the place it
++// is used in (a row of kWorldValueReaders of kWorldCarriedNeed there, not
++// where it lies; the export plays it there, carried), and the screen that
++// answer shows (`screen`, a room no place: exported as a close-up's scene,
++// shown by the new engine as a screen, its lines over it, back where it was
++// used at a tap; 0 none). The Last Crusade's Grail diary (68, from Indy's
++// office; read with descumm, nothing copied), opened in a reading room of
++// the Venice library (179 to 183, room 18's instances): once it is named
++// (bit 1503, its first Open), its page (room 75), the stained-glass window
++// drawn as Henry drew it and his note, by its start's choice (variables
++// 121, 123 and 124: here the export's start's), its entry setting bit 1501,
++// which the reading rooms' window (250) reads (its Look: the picture in the
++// diary, just like it in the reading room over the catacombs, 121). The
++// diary's other pages (rooms 69, 90 and the Grail's, global script 130) are
++// not played. Before, the diary opened carried was answered nowhere.
++struct WorldCarriedIn { short game, room; int object; short kind, screen; };
++static const WorldCarriedIn kWorldCarriedIns[] = {{3, 179, 68, kWorldVerbOpen, 75}, {3, 180, 68, kWorldVerbOpen, 75}, {3, 181, 68, kWorldVerbOpen, 75},
++	{3, 182, 68, kWorldVerbOpen, 75}, {3, 183, 68, kWorldVerbOpen, 75}};
++inline const WorldCarriedIn *worldCarriedIn(int game, int room, int object, int kind) {
++	for (const WorldCarriedIn &c : kWorldCarriedIns) if (c.game == game && c.room == room && c.object == object && c.kind == kind) return &c;
++	return nullptr;
++}
++inline bool worldCarriedInScreen(int game, int screen) {
++	for (const WorldCarriedIn &c : kWorldCarriedIns) if (c.game == game && c.screen && c.screen == screen) return true;
++	return false;
++}
+ // From 0338 values a row's script reads that a script of another place
+ // leaves (`var` at `value`), set as the export plays that row: the Last
+ // Crusade's pit's hole (room 19, 278, Walk) by the slab last broken open
+@@ -3545,7 +3592,9 @@ struct WorldAwayAnswer { short game, room; int object; short kind; int with; sho
+ // guard's capture plays its line in the reading room (180, as the export's
+ // start's slab, kWorldRowVars), then out onto the piazza.
+ static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive, 940, 44}, {0, 37, 486, kWorldVerbOpen, 0, 50}, {0, 37, 486, kWorldVerbPickUp, 0, 0},
+-	{3, 19, 278, kWorldVerbWalk, 0, 180}}; // (from 0338)
++	{3, 19, 278, kWorldVerbWalk, 0, 180}, // (from 0338)
++	{3, 179, 68, kWorldVerbOpen, 0, 75}, {3, 180, 68, kWorldVerbOpen, 0, 75}, {3, 181, 68, kWorldVerbOpen, 0, 75}, {3, 182, 68, kWorldVerbOpen, 0, 75}, {3, 183, 68, kWorldVerbOpen, 0, 75}, // (from 0340 the diary's page)
++	{3, 58, 718, kWorldVerbLook, 0, 78}}; // (from 0340 the knight's shield)
+ inline const WorldAwayAnswer *worldAwayAnswer(int game, int room, int object, int kind, int with) {
+ 	for (const WorldAwayAnswer &w : kWorldAwayAnswers) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.with == with) return &w;
+ 	return nullptr;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 9fea4281..86bc2848 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1695,6 +1695,8 @@ protected:
+ 	bool _scummverseAuditedZak = false; // (Zak McKracken DOS V1 English, likewise)
+ 	bool _scummverseNoEntryScript = false; // (Exporting a room without its entry script.)
+ 	Common::Array<int> *_scummverseStatesSet = nullptr; // (Exporting: the objects whose state a script sets.)
++	Common::Array<Common::String> *_scummverseDrawn = nullptr; // (From 0340, exporting: the strings a script draws in room _scummverseDrawnRoom, as drawString draws them, not the verbs.)
++	int _scummverseDrawnRoom = 0;
+ 	int32 _scummverseStepBudget = -1; // (Exporting: the script steps a pass's run has left, nested scripts' too; -1 none, 0 spent: see executeScript.)
+ 	void scummverseScriptError(const char *format, int a, int b = 0);
+ 	// (From 0284 the game whole as the export found it, put back before each
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c567ad8f..e216c0aa 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1969,7 +1969,15 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 	// (From 0317 the screens its things' own taps show, kWorldOwnTaps: their
+ 	// scenes as a close-up's, no places, nor among the rooms its things are
+ 	// listed for; one not exported is told, its older scene emptied.)
+-	for (const WorldOwnTap &t : kWorldOwnTaps) {
++	// (From 0340 the screens answers of things carried show,
++	// kWorldCarriedIns, likewise: the Last Crusade's diary's page.)
++	Common::Array<WorldOwnTap> screens(kWorldOwnTaps, ARRAYSIZE(kWorldOwnTaps));
++	for (const WorldCarriedIn &c : kWorldCarriedIns) {
++		bool twice = !c.screen;
++		for (const WorldOwnTap &s : screens) twice = twice || (s.game == c.game && s.screen == c.screen);
++		if (!twice) { WorldOwnTap s = {c.game, c.object, c.screen}; screens.push_back(s); }
++	}
++	for (const WorldOwnTap &t : screens) {
+ 		bool listed = t.game != gameIndex || !written;
+ 		for (int r : rooms) listed = listed || r == t.screen;
+ 		if (listed) continue;
+@@ -9562,7 +9570,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					_scummverseStepBudget = kRunSteps;
+ 					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person || alsoCarried ? 0 : v.need;
+ 					valueSet.also = worldValueAlso(v); valueSet.alsoValue = y;
+-					bool there = arrive(v.room, as ? 0 : (int)v.object) && getObjectIndex(on) > 0;
++					// (From 0340 one carried used in another place than it lies in,
++					// kWorldCarriedIns: that place arrived at, the thing carried.)
++					const bool usedIn = carriedThing && worldCarriedIn(gameIndex, v.room, v.object, v.kind);
++					// (Arrived at as at a thing of that place where not without one:
++					// the reading rooms, as their slabs are.)
++					bool there = usedIn ? arrive(v.room, 0) : arrive(v.room, as ? 0 : (int)v.object) && getObjectIndex(on) > 0;
++					for (Common::HashMap<int, int>::const_iterator p = placeOf.begin(); usedIn && !there && p != placeOf.end(); ++p)
++						if (placeIn(p->_key, v.room) == v.room) { putBack(); _rnd.setSeed(0x5C0BE + v.room); _scummverseStepBudget = kRunSteps; valueSet.var = v.reads; valueSet.value = x; there = arrive(v.room, p->_key); }
++					if (usedIn) valueSet = ValueSet();
+ 					valueSet = ValueSet();
+ 					// (One given to through a thing: the one standing under it, the
+ 					// nearest, as the answers of two find them.)
+@@ -9582,7 +9598,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (!there) { _scummverseStepBudget = -1; ++valuedMissed; continue; }
+ 					++valuedRuns;
+ 					const int shownRoom = here(v.room);
+-					if (!as) showAs(v.object, from);
++					if (!as && !usedIn) showAs(v.object, from);
+ 					if (heldThing && (revealed.contains((uint32)v.room << 16 | (uint16)v.object) || worldPairPicture(gameIndex, v.room, v.object, from) || worldInside(gameIndex, v.room, v.object)))
+ 						putClass(v.object, kObjectClassUntouchable, false); // (from 0327)
+ 					if (v.with) carry(v.with, ego);
+@@ -9604,7 +9620,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (as) {
+ 						const Common::Point at = _actors[under]->getRealPos();
+ 						ox = at.x + (at.x < _roomWidth / 2 ? 40 : -40); oy = at.y;
+-					} else getObjectXYPos(v.object, ox, oy, dir);
++					} else if (usedIn) { const Common::Point at = _actors[ego]->getRealPos(); ox = at.x; oy = at.y; } // (from 0340)
++					else getObjectXYPos(v.object, ox, oy, dir);
+ 					Actor *a = _actors[ego];
+ 					a->putActor(ox, oy, shownRoom);
+ 					if (as) a->adjustActorPos();
+@@ -9664,6 +9681,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (heldThing->held > 0 && heldThing->held < _numVariables) VAR(heldThing->held) = v.with;
+ 						if (heldThing->heldFirst) doSentence(heldThing->verb, v.with, on); else doSentence(heldThing->verb, on, v.with);
+ 					} else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
++					// (From 0340 what a screen it shows draws as text, kWorldCarriedIns'
++					// `screen`: the diary's page's note, its lines told over it.)
++					const WorldCarriedIn *paged = usedIn ? worldCarriedIn(gameIndex, v.room, v.object, v.kind) : nullptr;
++					Common::Array<Common::String> drawn;
++					if (paged && paged->screen) { _scummverseDrawn = &drawn; _scummverseDrawnRoom = paged->screen; }
+ 					ScummverseAnswer e;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					Common::String theirs, someone, anything;
+@@ -9788,6 +9810,30 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						}
+ 					}
+ 					heard(e);
++					_scummverseDrawn = nullptr;
++					if (paged && paged->screen && !drawn.empty()) {
++						Common::String page;
++						for (const Common::String &d : drawn) {
++							Common::String part;
++							for (uint c = 0; c < d.size(); ++c) { const byte b = d[c]; if (b >= 32 && b < 127 && b != '`') part += (char)b; else if (!part.empty() && part.lastChar() != ' ') part += ' '; }
++							part.trim();
++							if (part.empty()) continue;
++							if (!page.empty() && page.lastChar() != ' ') page += ' ';
++							page += part;
++						}
++						// (In lines of a sentence or more, as many as a line holds.)
++						while (!page.empty() && (int)e.lines.size() < Scummverse::PanelBridge::kMostLines) {
++							uint end = page.size();
++							for (uint c = 0; c + 1 < page.size() && c < 200; ++c) if (page[c] == '.' && page[c + 1] == ' ') end = c + 1;
++							if (end > 200) end = 200;
++							ScummverseAnswer::Line l;
++							l.speaker = 255; l.color = _string[1].color;
++							l.text = page.substr(0, end); l.text.trim();
++							e.lines.push_back(l);
++							page = end < page.size() ? page.substr(end) : Common::String();
++							page.trim();
++						}
++					}
+ 					// (Its lines as an answer of two's above: Monkey Island's one.)
+ 					if (ownLines) {
+ 						said(theirs, someone, anything);
+@@ -9846,7 +9892,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// what it sets, only its own place's things, not those of the room
+ 					// it plays in a while (the reading room's entry's), nor one its
+ 					// place's entry gives by its owner that the place gone to gives
+-					// (kWorldEntryOwned: the piazza's whip, which a player has by then).)
++					// (kWorldEntryOwned: the piazza's whip, which a player has by then;
++					// from 0340 so for any that goes on: the catacombs' manhole too).)
+ 					const bool awayGone = awayToo && awayToo->away && going;
+ 					for (int other : setBefore) {
+ 						if (other <= 0 || other == v.object || other == v.with || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= most) continue;
+@@ -9856,7 +9903,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 					for (int o = 1; o < (int)owned.size() && e.others.size() < most; ++o)
+ 						if (o != v.object && o != v.with && owned[o] != ego && getOwner(o) == ego && (placeOf.contains(o) || unlisted.contains(o)) && !ridden.contains(o) &&
+-							!(awayGone && worldStartThing(gameIndex, o) && worldStartThing(gameIndex, o)->entry == kWorldEntryOwned)) {
++							!(going && worldStartThing(gameIndex, o) && worldStartThing(gameIndex, o)->entry == kWorldEntryOwned)) {
+ 							e.others.push_back(placeIn(o, v.room)); e.others.push_back(o); e.others.push_back(ScummverseAnswer::kGiven);
+ 						}
+ 					// (From 0304 the one used put back here, one of kWorldPutBacks, as the
+diff --git a/engines/scumm/string.cpp b/engines/scumm/string.cpp
+index 292c6362..1f3d4b56 100644
+--- a/engines/scumm/string.cpp
++++ b/engines/scumm/string.cpp
+@@ -1231,6 +1231,7 @@ void ScummEngine::drawString(int a, const byte *msg) {
+ 	assert(_game.version < 7);
+ 
+ 	convertMessageToString(msg, buf, sizeof(buf));
++	if (_scummverseDrawn && a != 4 && _currentRoom == _scummverseDrawnRoom) _scummverseDrawn->push_back(Common::String((const char *)buf)); // (from 0340: see scummverseExportOwnAnswers)
+ 
+ 	if (_isRTL)
+ 		fakeBidiString(buf, false, sizeof(buf));
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 240581e3..faf3e74c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -211,7 +211,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside)
+ 			}
+ 		}
+ 	}
+@@ -443,7 +443,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+-	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside)
++	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's)
+ 	Common::Array<byte> data;
+ 	char error[128];
+ 	// (The one played must be there before the stage changes.)
+@@ -1497,6 +1497,10 @@ bool SandboxEngine::carriedAnswer(int item, int kind) {
+ 		bool carriedRow = false;
+ 		for (const WorldValueReader &v : kWorldValueReaders)
+ 			carriedRow = carriedRow || (v.game == c.game && v.room == c.room && v.object == c.id && v.kind == kind && !v.with && v.need == kWorldCarriedNeed);
++		// (From 0340 one its script answers by the place it is used in,
++		// kWorldCarriedIns, here: the Last Crusade's diary opened in a reading
++		// room, its page.)
++		if (!carriedRow && c.game == _game && worldCarriedIn(c.game, _room, c.id, kind)) { loadThings(c.game); return valueCarried(item, kind, 1, _room); }
+ 		if (!carriedRow) return false;
+ 		loadThings(c.game);
+ 		return valueCarried(item, kind, 1);
+@@ -1525,21 +1529,27 @@ bool SandboxEngine::carriedAnswer(int item, int kind) {
+ // pick-up leaves it in: its lines, the others it sets and gives, what it
+ // makes touchable or untouchable, the values and marks it leaves, what it
+ // hands on; not its own picture after, nor taken again. False: none so.
+-bool SandboxEngine::valueCarried(int item, int kind, int from) {
++bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+ 	if (item < 0 || item >= (int)_carried.size()) return false;
+ 	const Carried c = _carried[item];
++	// (From 0340 `usedIn`, the place it is used in, kWorldCarriedIns: its
++	// rows there; the screen its answer shows, shown first, its lines over
++	// it, back here at a tap.)
++	const int room = usedIn ? usedIn : c.room;
+ 	int valued[2], after, flags, four[4 * 64], count, lines, three[3 * 64];
+ 	bool dead = false;
+-	const WorldValueReader *reader = valueReader(c.game, c.room, c.id, kind, from, 0, valued, &dead);
++	const WorldValueReader *reader = valueReader(c.game, room, c.id, kind, from, 0, valued, &dead);
+ 	if (dead) return true;
+-	if (!reader || !PanelBridge::thingAnswer(c.game, c.room, c.id, kind, from, 0, after, flags, four, count, 64, lines, valued)) return false;
++	if (!reader || !PanelBridge::thingAnswer(c.game, room, c.id, kind, from, 0, after, flags, four, count, 64, lines, valued)) return false;
+ 	for (int k = 0; k < count; ++k) { three[3 * k] = four[4 * k]; three[3 * k + 1] = four[4 * k + 1]; three[3 * k + 2] = four[4 * k + 3] ? 2 : four[4 * k + 2]; }
+-	sayAnswer(c.game, c.room, c.id, kind, from, 0, lines, valued);
+-	othersAfter(c.game, three, count, c.room, c.id);
+-	touchesAfter(c.game, c.room, c.id, kind, from, 0, valued);
++	const WorldCarriedIn *in = usedIn ? worldCarriedIn(c.game, room, c.id, kind) : nullptr;
++	if (in && in->screen && keptValue(c.game, reader->reads)) screenShow(in->screen, c.id); // (at the value it reads set: the diary named)
++	sayAnswer(c.game, room, c.id, kind, from, 0, lines, valued);
++	othersAfter(c.game, three, count, room, c.id);
++	touchesAfter(c.game, room, c.id, kind, from, 0, valued);
+ 	valuesAfter(c.game, *reader, from, valued);
+ 	int hands[3 * 8];
+-	if (PanelBridge::answerHands(c.game, c.room, c.id, kind, from, 0, hands, 8, valued)) handsAfter(c.game, c.room, c.id, kind, from, 0, valued);
++	if (PanelBridge::answerHands(c.game, room, c.id, kind, from, 0, hands, 8, valued)) handsAfter(c.game, room, c.id, kind, from, 0, valued);
+ 	return true;
+ }
+ 
+@@ -4823,7 +4833,11 @@ const WorldValueReader *SandboxEngine::valueReader(int game, int room, int id, i
+ 		// carried too, wherever it was had: Day of the Tentacle's lighter.)
+ 		bool also = false;
+ 		for (const Carried &c : _carried) also = also || (c.game == game && c.id == worldValueAlsoCarried(v));
+-		if (v.need == kWorldCarriedNeed ? !isCarried(game, room, id) : worldValueAlsoCarried(v) ? !also :
++		// (From 0340 one used in another place than it lies in,
++		// kWorldCarriedIns: carried from wherever it was had.)
++		bool carriedHere = isCarried(game, room, id);
++		for (const Carried &c : _carried) carriedHere = carriedHere || (worldCarriedIn(game, room, id, kind) && c.game == game && c.id == id);
++		if (v.need == kWorldCarriedNeed ? !carriedHere : worldValueAlsoCarried(v) ? !also :
+ 			worldValueNeedsPerson(v) ? !personHere(game, room, v.need - kWorldPersonThing) : v.need && pictureIn(game, room, v.need) != 1) continue;
+ 		if (v.kids && !(v.kids & 1 << playedKid(game))) continue;
+ 		// (From 0288 filed under its kids where it has no `need`: worldValueNeed.)
+@@ -6286,6 +6300,8 @@ bool SandboxEngine::travel(int index) {
+ 	// kWorldDoorVerbs: the catacombs' torch, pulled, held fast by its mud
+ 	// until washed away.)
+ 	int walkKey[2] = {0, 0}, walkLines = 0;
++	bool walkElsewhere = false;
++	double walkX = 0, walkY = 0;
+ 	const int walkFrom = pictureIn(_game, _room, link.object), walkKind = worldDoorVerb(_game, _room, link.object);
+ 	const WorldValueReader *walked = !_touring.on || _touring.paused ? valueReader(_game, _room, link.object, walkKind, walkFrom, 0, walkKey) : nullptr;
+ 	if (walked) {
+@@ -6295,6 +6311,13 @@ bool SandboxEngine::travel(int index) {
+ 			sayAnswer(_game, _room, link.object, walkKind, walkFrom, 0, walkLines, walkKey);
+ 			valuesAfter(_game, *walked, walkFrom, walkKey);
+ 			return false;
++		} else if (place != link.target) {
++			// (From 0340 one that goes elsewhere than its map's way, there, at
++			// the spot its game leaves them: the catacombs' manhole once the
++			// knight's shield is seen, the boat chase and the flight played on,
++			// at Castle Brunwald's gate.)
++			link.target = place; link.arrival = 0;
++			walkElsewhere = true; walkX = gx; walkY = gy;
+ 		}
+ 	}
+ 	if (!installed(_game, link.target)) {
+@@ -6334,6 +6357,7 @@ bool SandboxEngine::travel(int index) {
+ 		if (ownWay) { doorValues(game, from, link.object); entryValues(game, link.target, from); arrivalTalk(); }
+ 		if (doorLines > 0) sayAnswer(game, from, link.object, kWorldVerbAct, doorFrom, 0, doorLines);
+ 		if (walked) { // (from 0338)
++			if (walkElsewhere && _player >= 0) { StageBridge::walkable(walkX, walkY); placePlayer(walkX, walkY); } // (from 0340)
+ 			if (walkLines > 0) sayAnswer(game, from, link.object, walkKind, walkFrom, 0, walkLines, walkKey);
+ 			valuesAfter(game, *walked, walkFrom, walkKey);
+ 		}
+@@ -11081,6 +11105,10 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ // pulled into room 60; the castle's brick pushed out from room 155, the
+ // whip's swing up onto the ledge above; each kept through saves and loads.
+ // Before, none of them was played.
++// From 0340 the diary opened in a reading room, its page shown as a screen,
++// its note told over it, the stained-glass window then read by it; the
++// knight's shield seen, the catacombs' manhole on to Castle Brunwald's gate;
++// each kept through saves and loads. Before, neither was played.
+ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 	Indy3Things c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -11317,6 +11345,45 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			check(saved() && keptValue(g, mud) == 1, "the torch washed not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0340 the diary's page: the diary taken at Indy's office (room 2);
++	// in reading room 180 its window (250) its line before; the diary opened
++	// carried, named (bit 1503), no page; opened again, its page shown as a
++	// screen (room 75), its note told over it (bit 1501 set), a tap back in
++	// the reading room; the window then just like it there (over the
++	// catacombs), very similar in 182; kept through a save and a load.)
++	if (installed(g, 2) && installed(g, 180) && installed(g, 182) && _closeUps.contains(g * 1024 + 75) &&
++		PanelBridge::valueAnswered(g, 180, 68, kWorldVerbOpen, 1, 0, kWorldCarriedNeed, 1) && PanelBridge::valueAnswered(g, 180, 250, kWorldVerbLook, 0, 0, 0, 1)) {
++		what = "the diary's page and the stained-glass window (rooms 2, 180, 182 and 75)";
++		++c.cases;
++		fresh();
++		auto opened = [&]() { const int d = carriedAt(2, 68); quiet(); if (d < 0) return false; useItem(d, kWorldVerbOpen); return true; };
++		bool ok = check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0, "the diary not taken at Indy's office") &&
++			check(enter(g, 180, 0, problem) && tap(kWorldVerbLook, 250) && spoke(180, 250, kWorldVerbLook, picture(250), 0, 0, 0), "the window before the page: not its line before it");
++		ok = ok && check(opened() && keptValue(g, 0x8000 + 1503) == 1 && _closeUp.index < 0 && _room == 180 && spoke(180, 68, kWorldVerbOpen, 1, 0, kWorldCarriedNeed, 0), "the diary opened the first time: not named, or a page shown");
++		ok = ok && check(opened() && _closeUp.screen == 75 && _room == 75 && keptValue(g, 0x8000 + 1501) == 1 && !_saying.empty(), "the diary opened again in the reading room: its page not shown, or its note not told") &&
++			check((screenTap(_width / 2, _height / 2), _game == g && _room == 180 && _closeUp.index < 0), "a tap on the page: not back in the reading room");
++		ok = ok && check(saved() && keptValue(g, 0x8000 + 1501) == 1 && enter(g, 180, 0, problem) && tap(kWorldVerbLook, 250) && spoke(180, 250, kWorldVerbLook, picture(250), 0, 0, 1), "the window over the catacombs once the page is seen: not just like it, or not kept through a save and a load") &&
++			check(enter(g, 182, 0, problem) && tap(kWorldVerbLook, 250) && spoke(182, 250, kWorldVerbLook, picture(250), 0, 0, 1) && !PanelBridge::valueAnswered(g, 182, 250, kWorldVerbLook, 0, 0, 0, 2), "the window elsewhere once the page is seen: not very similar");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0340 out of the catacombs: their lid (room 53, 681) opened, the
++	// manhole (679) climbed onto the piazza (room 15); the knight's tomb
++	// (room 58, 718) opened and looked at, its shield seen (bit 1511, kept;
++	// its lines), through a save and a load; the manhole climbed then, the
++	// boat chase and the flight to Austria played on, at Castle Brunwald's
++	// gate (room 12).)
++	if (installed(g, 53) && installed(g, 58) && installed(g, 15) && installed(g, 12) && PanelBridge::valueAnswered(g, 53, 679, kWorldVerbWalk, 0, 0, 0, 1) &&
++		PanelBridge::valueAnswered(g, 58, 718, kWorldVerbLook, 0, 0, 723, 0)) {
++		what = "the knight's shield and the way to Brunwald (rooms 58, 53, 15 and 12)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 53, 0, problem) && tap(kWorldVerbOpen, 681) && through(53, 679) && _room == 15, "the manhole climbed before the shield is seen: not onto the piazza");
++		ok = ok && check(enter(g, 58, 0, problem) && tap(kWorldVerbOpen, 718) && picture(723) == 1 && tap(kWorldVerbLook, 718) && keptValue(g, 0x8000 + 1511) == 1 &&
++			spoke(58, 718, kWorldVerbLook, picture(718), 0, 723, 0), "the knight's tomb opened and looked at: its shield not seen") &&
++			check(saved() && keptValue(g, 0x8000 + 1511) == 1, "the shield seen not kept through a save and a load");
++		ok = ok && check(enter(g, 53, 0, problem) && !there(681) && through(53, 679) && _game == g && _room == 12, "the manhole climbed once the shield is seen: not on to Castle Brunwald");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (From 0338 the castle's brick (room 13, 164) and the whip, on the ledge
+ 	// below (arrived at by room 155's window, at 162): as it starts, their
+ 	// line, the one played there still; the loose stone in the castle's room
+@@ -21850,7 +21917,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 986bfb65..ef3c23d8 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -404,7 +404,7 @@ private:
+ 	// 0307 a later game's too, where a row of kWorldCarriedNeed answers it
+ 	// carried by a value kept (Fate of Atlantis's kerosene lamp lit).
+ 	bool carriedAnswer(int item, int kind);
+-	bool valueCarried(int item, int kind, int from); // (from 0286: by a value kept, kWorldValueReaders)
++	bool valueCarried(int item, int kind, int from, int usedIn = 0); // (from 0286: by a value kept, kWorldValueReaders; from 0340 `usedIn` a place it is used in, kWorldCarriedIns)
+ 	bool pairPersonValued(const Pair &p); // (from 0286: the mansion's, given to one of its cast, by a value kept)
+ 	bool pairFilm(const Pair &p); // (from 0288: a film one of the cast here given a thing shows, kWorldCloseUps' `with`)
+ 	bool shownInOne(int game, int room, int id); // (from 0286: an oldest game's thing its pick-up takes from its picture 1, leaving 0)
+@@ -879,7 +879,8 @@ private:
+ 	// looked at; from 0333 the library's metal post and slabs into the pit
+ 	// or the catacombs, the whip and the catacombs' plug; from 0338 the
+ 	// catacombs' water and its ways, the guard's capture, the torch and the
+-	// bottle's water, the castle's brick and the whip). Counted; `failed`
++	// bottle's water, the castle's brick and the whip; from 0340 the diary's
++	// page and the window, the shield and the way to Brunwald). Counted; `failed`
+ 	// where one is not as its things file has it.)
+ 	struct Indy3Things { int cases = 0, played = 0, kept = 0, failed = 0; };
+ 	Indy3Things indy3ThingsPlayed();

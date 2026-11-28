@@ -13821,3 +13821,64 @@ descumm, nothing copied). Stacked on 0338 (written on 0334).
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0340 — the Last Crusade's Grail diary opened in the Venice library, its page shown, the stained-glass window read by it; the knight's shield and the way out of the catacombs on to Castle Brunwald (indy3 export version 35)
+
+Stacked on 0339 (written on 0338). The original's scripts were read with descumm; nothing was copied.
+
+- **What the original does.**
+  - **The diary's page.** The Grail diary (68) is opened while carried (its local script). The first time, it is named (bit 1503). In a reading room (room resource 18, rooms 179 to 183), its page shows (a cut-scene in room 75):
+    - Henry's drawing of the stained-glass window (838 to 841, by the catacombs' room, variable 121);
+    - his note: which pillar to follow and on which side (by 123 and 124: the slab, 122), and the Roman numerals;
+    - its entry sets bit 1501.
+
+    In its other rooms the diary shows other pages (69, 90, the Grail's: not here). Elsewhere it gives a line.
+  - **The window.** Each reading room's stained-glass window (250) is read by bit 1501. Before the page, the window gives its first line. After it, the window matches the diary's picture in the room over the catacombs and only resembles it in the others.
+  - **The shield.** The Grail knight's tomb (room 58, 718), opened (723 shown) and looked at, shows the shield (room 78, its local script 200), which sets bit 1511.
+  - **The way out.** The catacombs' manhole (room 53, 679), climbed once their lid is open (681), leads onto the piazza (room 15, at 179). With bit 1511 set, it plays the boat chase (global script 124, a cut-scene a player can skip) and the flight to Austria (84), and arrives at Castle Brunwald's gate (room 12, at 156).
+- **New engine, before.** A thing carried had no answer to a verb used on it in another place. The diary was never opened there: no page, and the window never read it. The manhole led onto the piazza for good. Brunwald was reached by the scene menu alone.
+- **Now.**
+  - **`kWorldCarriedIns`:** a thing carried whose verb its script answers by the place it is used in (a row of `kWorldCarriedNeed` there).
+    - The export arrives there (as at a thing of the place), carries the thing and plays the verb.
+    - Its `screen`, a room no place, is exported as a close-up's scene.
+    - The diary is opened in each reading room, reading bit 1503. The page is played on in room 75 (`kWorldAwayAnswers`), and its entry sets 1501.
+    - The text the page draws is filed as its lines (an engine hook: `drawString`'s strings while the export plays it, not the verbs), in lines of a sentence or more, told over the place.
+    - The new engine shows that screen (as The Dig's screens are shown), tells the note over it, and goes back at a tap.
+    - This uses the screen machinery of The Dig's Pen Ultimate and the Flying Pig (`screenShow`), not `kWorldCloseUps`. `kWorldCloseUps` is the mansion's: its keypads, films and views are exported only for the oldest games' things files.
+  - **The window:** a row of each reading room reading 1501.
+  - **The tomb's Look:** a row reading 1511 with 723 shown, played on in room 78. Its lines are said; the shield's screen is not shown.
+  - **The manhole:** a door's own walk reading 1511 (as 0338's pit's hole).
+    - With 1511 set, it goes elsewhere than its map's way, to room 12 at the spot the game leaves them. `travel` takes the answer's place and spot; before, only a way that goes the map's way was played so.
+    - The export plays on the boat chase and the flight as a player skips them.
+    - The piazza's whip, given by its entry, is not filed in an answer that goes on (from 0338 the capture's alone).
+  - Kept: bits 1503, 1501 and 1511.
+- **Results.**
+  - The Last Crusade's things file: 13412 answers, as 0338's; 219 by a value kept (was 181).
+  - Its scenes, characters and panel are as before, plus room 75's scene (the page).
+  - All 1140 other files of every game, the Last Crusade's included, are byte for byte as 0338's export (every game exported by each); two exports are identical.
+  - Room 78's scene is not exported. Neither is the boat chase's: none is shown.
+- **Not played.**
+  - **The boat chase and the flight:** played on as a player skips them, nothing of either shown; Kazim and Elsa's talk in it is not said.
+  - **The castle, beyond its gate:** Castle Brunwald's way in (room 12's door into room 22: the butler), its first keys and its guards (its talks, the uniform and the passes). Not played here; they need a talk engine of their own (`kWorldTalks` is the v4 to v6 games'). Investigated only as far as finding where the gate is reached.
+  - The diary's other pages; the shield's own screen; the random library (fixed, as 0338 says).
+- **Tests.**
+  - **"verbs" self-test:** "the Last Crusade's things" 10 of 10 (was 8 of 8), 10 kept through saves and loads.
+    - **Diary:** taken at the office; the window's first line; opened, named, no page; opened again, the page shown as a screen, the note told over it, 1501 set; a tap back in 180; the window matching the page in 180, through a save and a load, and resembling it in 182.
+    - **Way out:** the manhole onto the piazza; the tomb opened and looked at, 1511 set, through a save and a load; the manhole on to room 12.
+  - **`tools/test_sandbox_engine.py`:** the gate counts two cases more from indy3-v35. It passes on this output and fails each of seven altered outputs.
+  - **`test_panel`:** a new case; two counts updated; ASan/UBSan.
+  - **`test_world`** and **`test_stage`:** pass.
+  - **"doors", "all" and "tour" self-tests:** "doors" and "tour" as 0338's; "all" with 12 skipped (was 11: the page's screen).
+  - **Other "verbs" numbers:** every other line, the Last Crusade's records included, as 0338's.
+- **Mutations:** 8, all caught.
+  - 2 by `test_panel`: a page's screen dropped; the manhole reading another value.
+  - 3 through the export: the page's text not captured (the verbs case fails); the carried thing not played where it is used, and the shield not played on in room 78 (a case fewer: the python gate).
+  - 3 of the new engine's, through the "verbs" check: the page not shown; the diary not answered where it is used; the manhole's answer's own place not taken.
+- **Stacked in stack4** (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Its kept classes as 0338's (+ 21 and + 22 there); its version comment and kWorldKeptValues merged by hand after 0339. tools/test_sandbox_engine.py's tour check now leaves the page's screen (indy3-75.svw) out of the places, as The Dig's 79 and 17: the tour is 776 stops of 776 places with it (777 without). Verbs: the Last Crusade's things 10 of 10.
+- **Where built and checked:** on the live tree with 0338 applied (then stacked in stack4: see below). Not run: the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

@@ -3168,7 +3168,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch)
+		assert(rows == 10 + 45 + 5 + 8 + 12 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -3190,7 +3190,7 @@ int main() {
 		for (int g = 0; g < games; ++g) assert(g == indy3 || !worldEntryWithPlayed(g));
 		int slabs = 0, others = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != indy3 || v.room < 179 || v.room > 183) continue;
+			if (v.game != indy3 || v.room < 179 || v.room > 183 || v.object == 68 || v.object == 250) continue; // (from 0340 the diary's and the window's rows too: see below)
 			const bool slab = v.object >= 253 && v.object <= 261 && v.kind == kWorldVerbUse && v.with == 272 && worldValueAlsoCarried(v) == 68 && !v.reads &&
 				!v.bare && !v.later && !v.powered && !v.kids && !v.marks && worldValueNeed(v) == kWorldAlsoCarried + 68;
 			slabs += slab; others += !slab;
@@ -3300,6 +3300,50 @@ int main() {
 			if (v.game == indy3 && v.room == 51 && v.object == 669 && v.kind == kWorldVerbUse) assert(worldValueAlso(v) == wine);
 	}
 	std::puts("PASS: the Last Crusade's catacombs and castle in the catalog: the water level kept, turned as room 61 is left, read by its gap and by room 47's way down; the guard's captures counted, read by the pit's hole; the brick's swing within its place; the bottle's water and the torch's mud");
+	// (From 0340) The Last Crusade's diary's page and the way to Brunwald.
+	// A thing carried used in another place than it lies in
+	// (kWorldCarriedIns): each a row of kWorldCarriedNeed there, of no `with`,
+	// reading a value kept, its screen no place of its map: the diary (68)
+	// opened in each reading room (179 to 183) by its name (bit 1503), its
+	// page room 75, each window (250) looked at by the page seen (bit 1501);
+	// the knight's tomb (room 58, 718) looked at in its picture 1 (723),
+	// played a while in room 78 (kWorldAwayAnswers), reading the shield seen
+	// (bit 1511), which the catacombs' manhole's own walk (room 53, 679, a
+	// door of its map) reads; its export's version 35 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 35);
+		const int named = 0x8000 + 1503, seen = 0x8000 + 1501, shield = 0x8000 + 1511;
+		for (int var : {named, seen, shield}) assert(worldKeptValueAs(indy3, var, 1) == 1 && worldKeptValueAs(indy3, var, 2) == -1);
+		auto rows = [&](int room, int object, int kind, int need, int reads) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				n += v.game == indy3 && v.room == room && v.object == object && v.kind == kind && !v.with && v.need == need && v.reads == reads && !v.bare && !v.later && !v.powered && !v.kids && !v.marks;
+			return n;
+		};
+		int pages = 0;
+		for (const WorldCarriedIn &c : kWorldCarriedIns) {
+			assert(c.game >= 0 && c.game < games && worldCarriedIn(c.game, c.room, c.object, c.kind) == &c && !worldCarriedIn(c.game, c.room, c.object, c.kind + 1));
+			assert(!c.screen || (worldCarriedInScreen(c.game, c.screen) && !worldLinkFrom(c.game, c.screen, 0) && worldRoomKind(c.game, c.screen) < 0));
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) n += v.game == c.game && v.room == c.room && v.object == c.object && v.kind == c.kind && !v.with && v.need == kWorldCarriedNeed && v.reads;
+			assert(n == 1);
+			pages += c.game == indy3 && c.room >= 179 && c.room <= 183 && c.object == 68 && c.kind == kWorldVerbOpen && c.screen == 75;
+		}
+		assert(pages == 5 && (int)(sizeof(kWorldCarriedIns) / sizeof(kWorldCarriedIns[0])) == 5 && !worldCarriedInScreen(indy3, 78) && !worldCarriedIn(indy3, 2, 68, kWorldVerbOpen));
+		for (int room = 179; room <= 183; ++room) {
+			assert(rows(room, 68, kWorldVerbOpen, kWorldCarriedNeed, named) == 1 && rows(room, 250, kWorldVerbLook, 0, seen) == 1);
+			const WorldAwayAnswer *page = worldAwayAnswer(indy3, room, 68, kWorldVerbOpen, 0);
+			assert(page && page->away == 75);
+		}
+		const WorldAwayAnswer *tomb = worldAwayAnswer(indy3, 58, 718, kWorldVerbLook, 0);
+		assert(rows(58, 718, kWorldVerbLook, 723, shield) == 1 && tomb && tomb->away == 78 && rows(53, 679, kWorldVerbWalk, 0, shield) == 1);
+		assert(worldLinkFrom(indy3, 53, 679) && worldLinkFrom(indy3, 53, 679)->target == 15 && worldDoorVerb(indy3, 53, 679) == kWorldVerbWalk);
+	}
+	std::puts("PASS: the Last Crusade's diary's page and the way to Brunwald in the catalog: things carried used where they are, the diary's page a screen, the window by it, the shield seen read by the manhole");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
