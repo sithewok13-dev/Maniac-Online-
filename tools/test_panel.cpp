@@ -3513,6 +3513,63 @@ int main() {
 		assert(kWorldDraftHeard > kWorldClassValue + classes && kWorldDraftHeard >= kWorldSessionValue + (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])) && kWorldDraftHeard + 16 <= kWorldAlsoCarried && !worldSession(loom, kWorldDraftHeard) && worldExportVersion("loom") >= 29);
 	}
 	std::puts("PASS: Loom's sanctuary and its drafts heard in the catalog (the Elders' sanctuary tapped, by the egg's class kept, no door; the sanctuary arrived at with the egg, drawn as an actor; each draft heard a value read by the thing that teaches it)");
+	// (From 0339) Loom's waterspout and its notes known in the catalog: the
+	// way on (room 13, 323) and Twisting spun backwards on the waterspout
+	// (325) read by its class 24 kept (calm), no door now; the beach (12)
+	// arrived at with its boat there (322's class 24 kept as its negative),
+	// drawn as an actor in costume 19, a story place from the waterspout; the
+	// waterspout calm arrived at so, its entry live for the export's runs; three notes at the
+	// start, a fourth by Opening, Straw into Gold and Dyeing used, a fifth by
+	// the way on calm; each row of a draft used a draft spun on a thing of its
+	// map, once; its own values apart from every other's.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		int calm = 0, boat = 0;
+		for (int k = 0; k < classes; ++k) {
+			if (kWorldKeptClasses[k].game == loom && kWorldKeptClasses[k].object == 325 && kWorldKeptClasses[k].cls == 24) calm = kWorldClassValue + k;
+			if (kWorldKeptClasses[k].game == loom && kWorldKeptClasses[k].object == 322 && kWorldKeptClasses[k].cls == -24) boat = kWorldClassValue + k;
+		}
+		assert(loom >= 0 && calm && boat && worldKeptValue(loom, calm) && worldKeptValue(loom, boat) && worldKeptValueAs(loom, calm, 1) == 1 && worldKeptValueAs(loom, boat, 2) == -1);
+		int way = 0, untwist = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom || v.room != 13) continue;
+			way += v.object == 323 && v.kind == kWorldVerbWalk && v.reads == calm && !v.with && !v.need;
+			untwist += v.object == 325 && v.kind == kWorldVerbDraft + 4 + 16 && v.reads == calm && !v.with && !v.need;
+		}
+		assert(way == 1 && untwist == 1 && worldValueTap(loom, 13, 323) && !worldLinkFrom(loom, 13, 323) && worldLinkFrom(loom, 13, 324) && worldLiveEntry(loom, 13) && !worldLiveEntry(loom, 12));
+		const WorldValueArrival *beach = worldValueArrival(loom, 12), *spout = worldValueArrival(loom, 13);
+		assert(beach && beach->var == boat && beach->first == 1 && beach->last == 1 && !beach->need && !beach->wade);
+		assert(spout && spout->var == calm && spout->first == 1 && spout->last == 1 && !spout->need && !spout->wade);
+		const WorldActorThing *drawn = worldActorThing(loom, 12, 322);
+		assert(drawn && drawn->costume == 19 && drawn->x == 64 && drawn->y == 119 && drawn->facing == 270 && !drawn->anim && !drawn->openAnim);
+		int story = 0;
+		for (const WorldStoryPlace &p : kWorldStoryPlaces) story += p.game == loom && p.room == 12 && p.from == 13;
+		assert(story == 1 && worldNoWayBackInto(loom, 12) && worldNoWayBackInto(loom, 13) && !worldNoWayBackInto(loom, 15));
+		int start = 0, byDrafts = 0, byWay = 0;
+		for (const WorldNotesLearned &n : kWorldNotesLearned) {
+			if (n.game != loom) continue;
+			start += n.notes == 3 && !n.drafts && !n.room;
+			byDrafts += n.notes == 4 && n.drafts == (1 << kWorldDraftOpening | 1 << 1 | 1 << 2) && !n.room;
+			byWay += n.notes == 5 && !n.drafts && n.room == 13 && n.object == 323 && n.kind == kWorldVerbWalk && n.var == calm && n.value == 1;
+			assert(n.notes >= 1 && n.notes <= 8);
+		}
+		assert(start == 1 && byDrafts == 1 && byWay == 1 && worldNotesFirst(loom) == 3 && !worldNotesFirst(loom + 1));
+		int uses = 0;
+		for (uint i = 0; i < sizeof(kWorldDraftUses) / sizeof(kWorldDraftUses[0]); ++i) {
+			const WorldDraftUse &u = kWorldDraftUses[i];
+			assert(u.game == loom && u.kind >= kWorldVerbDraft && u.kind < kWorldVerbDraft + 32 && worldRoomKind(loom, u.room) >= 0 && worldDraftUse(loom, u.room, u.object, u.kind) == &u);
+			++uses;
+		}
+		assert(uses == 21 && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft));
+		assert(worldNotesValue(loom, kWorldNotesKnown) && worldNotesValue(loom, kWorldDraftUsed) && worldNotesValue(loom, kWorldDraftUsed + 15) && !worldNotesValue(loom, kWorldDraftUsed + 16) && !worldNotesValue(loom + 1, kWorldNotesKnown));
+		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
+		assert(worldExportVersion("loom") >= 30);
+	}
+	std::puts("PASS: Loom's waterspout and its notes known in the catalog (the way on and Twisting backwards by its class kept, no door; the beach with its boat, drawn; the waterspout calm; story places; notes by drafts used and by the way on)");
 	// (From 0313) A later game's value reader of one of its cast given to
 	// (Give, `with` the thing given, filed under kWorldPersonThing and their
 	// costume): only where they are given to through a thing of the place

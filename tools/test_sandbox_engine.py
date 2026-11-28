@@ -1540,6 +1540,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Loom\'s sanctuary or its drafts heard (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {sm.group(1)} of Loom\'s sanctuary and its drafts heard played as a player plays them (the Elders\' meeting tapped over its door, the egg after, '
               f'heard and hatched; Dyeing spun before and after it is heard), {sm.group(3)} kept')
+        # (From 0339) Loom's waterspout and its notes known, where its export
+        # is 0339's (loom-v30): the way on (room 13, 323) tapped while the
+        # waterspout twists, carried off to the beach (12) with the boat there,
+        # drawn, kept, and sailed back; Twisting spun backwards on it, calm,
+        # the way on to room 15, a fifth note known and told; at the start
+        # three notes, the fourth refused, then learned by Opening, Straw into
+        # Gold and Dyeing used (rooms 10, 62 and 6); through saves and loads.
+        # Before, the way on was a door from the start and every note known.
+        wm = re.search(r"selftest Loom's waterspout: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        spoutCases = 3 if exported_since(worlds, 'loom', 30) and all((worlds/f'loom-{room}.svw').exists() for room in (6, 10, 12, 13, 15, 62)) else 0
+        if not wm or wm.group(4) != '0' or wm.group(1) != wm.group(2) or int(wm.group(2)) < spoutCases or (spoutCases and int(wm.group(3)) < 3):
+            raise SystemExit('FAIL: Loom\'s waterspout or its notes known (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {wm.group(1)} of Loom\'s waterspout and its notes known played as a player plays them (carried off to the beach and back, calmed by Twisting backwards, '
+              f'on to room 15 and a fifth note; the fourth refused, then learned by three drafts used), {wm.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)
         zak33 = (worlds/'zak-v33.svx').exists()
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \

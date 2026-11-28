@@ -13678,3 +13678,146 @@ Stacked on 0337 (written on 0333, the Venice library; in stack4 its two kept cla
   Tentacle's files changed), the data suite (50 of 50, with the story
   differential against stock 2.9.1 now built) and test_bootstrap. Not
   tested on an iPhone.
+
+## Patch 0339 — Loom's waterspout as a player passes it (carried off to the beach until Twisting is spun backwards on it), and its notes known: three at the start, a fourth by Opening, Straw into Gold and Dyeing used, a fifth past the waterspout, in the new engine (loom export version 30)
+
+From 0334's "not done", against the original's scripts (read with
+descumm, nothing copied). Stacked on 0338 (written on 0334).
+- What the original does.
+  - The waterspout (room 13, 325) twists at the start (class 24 clear). Its
+    entry then animates it (local script 200) and starts local script 201,
+    which watches Bobbin's walk box: in box 2, where the way on (323, its
+    verb 55) walks him first, it plays global script 53. He is carried off
+    (a skippable cut-scene) to the beach (room 12, at 192, 120) with the
+    boat there (322's class 24 cleared). The beach's entry then puts actor 9
+    in costume 19 at 64, 119. The boat tapped (322's own script) sails back
+    to the waterspout, at 324, its class given again.
+  - Twisting spun backwards on the waterspout (its verb 66, local script
+    202) calms it: class 24 given, 326 drawn, its scripts stopped, Twisting
+    used (global script 34). The entry then draws it calm. Calm, the way on
+    tapped (verb 56, global script 54) leads to room 15 and calls global
+    script 29 with five: a fifth note.
+  - Notes known (variable 122): three at the start (room 1's local 211). A
+    note past them is refused (global script 10, script 11's line). A draft
+    spun to an end its scripts take sets its first variable's 0x4000
+    (global script 34). On Loom Island the answers that do so for Opening,
+    Straw into Gold and Dyeing each check the other two and, once all three
+    are used, call script 29 with four.
+  - Night Vision (room 4's owl holes, local script 200): a hole tapped twice
+    is looked in. While fewer than three owls are found (variable 195),
+    there is an owl; the fourth hole is empty. Its notes are heard only when
+    the owl tapped and three others hoot, which this edition never reaches.
+- What was wrong. 323 was a door to room 15 from the start: the waterspout
+  never needed calming and the beach was never shown. All eight notes were
+  playable from the start. The catalog said Night Vision is heard "once all
+  four are woken".
+- Now, in the catalog and the export:
+  - kWorldKeptClasses {2, 325, 24} (kWorldClassValue + 23: the waterspout
+    calm) and {2, 322, -24} (+ 24: the boat on the beach), kept.
+    kWorldValueReaders' rows: 323's tap and Twisting backwards (kind 52) on
+    325, each reading the calm value. 323 is no door now (NOT_DOORS; the map
+    edited by hand, Loom's links 93 to 92, rooms 39 to 40 with the beach).
+  - kWorldValueArrivals for the waterspout calm and for the beach with the
+    boat there; kWorldActorThings' boat (costume 19 at 64, 119, facing left).
+  - kWorldStoryPlaces {2, 12, 13}: the beach, from the waterspout. No door
+    leads into it, and there is no way back into either, as in the game. No
+    arrow back to the beach once its boat has left it (it would cover the
+    way on), and none back to the waterspout from room 15. world_maps.py has
+    it in STORY_PLACES, and in ANSWER_PLACES so that it is kept.
+  - kWorldLiveEntries {2, 13}: the export's runs with a value kept start
+    the waterspout's entry again, so its walk-box watcher runs. A run of an
+    arrival-shown thing that leaves its room after its cut-scene, with the
+    player off the screen's edge, is now played on until it settles (as one
+    leaving in a cut-scene was since 0312): the beach's boat.
+  - kWorldNotesLearned: three at the start; four once Opening, Straw into
+    Gold and Dyeing are used; five once 323's tap is answered with the
+    waterspout calm.
+  - kWorldDraftUses: 21 answers (room, thing, draft kind) that use their
+    draft. The export checks them: any run that sets a draft's 0x4000
+    without a row, or a row whose answer never does, is told
+    ("(kWorldDraftUses)"), and tools/export_worlds.py fails on it. The
+    egg's Opening is not one: its object script ends with the room as the
+    hatching leaves it.
+  - The new engine keeps its own values: kWorldNotesKnown (0x5910, notes
+    past the start's) and kWorldDraftUsed (0x5920 and the draft). They are
+    not export values, because the export plays every answer with every
+    note known.
+- In the new engine (engines/scummverse/sandbox.cpp):
+  - A note past those known is refused: "I don't know that note yet." (its
+    own words), and the notes played so far are let go.
+  - An answer listed in kWorldDraftUses marks its draft used. A row whose
+    drafts are all used, or whose answer is played with its value so,
+    teaches its notes, told as "A new note: f". When the answer goes to
+    another place, it is told once there.
+  - Saves keep both values. The verbs self-test's record replays, and its
+    panel check, play with every note known.
+- Results: Loom's things file has 3535 plain answers as before; 46 answers
+  with a value kept (was 40), 4 places arrived at with one (was 2), 33
+  answers of their things (was 31); loom-12.svw is new; loom-13.svw is
+  unchanged. Every other game's files are byte for byte 0334's (1132 files
+  in all, Zak's apart as tools/export_worlds.py does), and two Loom exports
+  are identical. The export tells no draft used without a row, and no row
+  unused.
+- Tests:
+  - The verbs self-test's new loomWaterspoutPlayed, 3 of 3:
+    1. 323 tapped while the waterspout twists: carried off to the beach,
+       the boat drawn, touchable and kept (through a save and a load),
+       sailed back, no arrow back offered.
+    2. With four notes known, Twisting spun backwards: calm, untouchable,
+       Twisting used. 323 then leads to room 15, a fifth note known and
+       told, no arrow back. Kept through a save and a load, the waterspout
+       calm on coming back, 323 to room 15 again.
+    3. At the start, three notes and the fourth refused. Opening on 296
+       (room 10) and Straw into Gold on 809 (room 62) teach nothing; Dyeing
+       on 207 (room 6) then teaches the fourth, told, and it plays. Kept
+       through a save and a load.
+  - Loom's 3535 records, Loom Island's four, the sanctuary's three and
+    every other line as 0334's (Loom's export).
+  - tools/test_sandbox_engine.py requires the three where Loom's export is
+    0339's (loom-v30) with rooms 6, 10, 12, 13, 15 and 62.
+  - test_panel (a new case: both classes, the two reader rows, the two
+    arrivals, the boat's costume, the story place, the notes rows, the
+    draft uses, the values' ranges, the version) and test_world (the story
+    place, 323 no door), with test_stage and test_talks, under ASan/UBSan.
+  - The whole verbs self-test on every game's export: exit 0, 0 failed,
+    every line as 0334's but the new one. Doors, all and tour on Loom's and
+    the mansion's exports pass: 165 doors (was 166: 323). Doors with no
+    way on: 2 (was 4: 323, and 324, because no arrow back into the
+    waterspout is offered now). One more place shown (the beach): 77.
+- Mutations, each caught:
+  - In the new engine: the note gate off (case 3); a draft used not marked
+    (case 2); the notes rows of an answer not read (case 2); the notes
+    values not kept by a load (case 2); the note told at once though its
+    answer goes (case 2); the replays without every note known (1120 of
+    3535 records); the beach no story place (case 1: the arrow over the way
+    on); the fourth note by two drafts (case 3).
+  - In the export: the waterspout's entry not live (the way on at 0 not
+    filed: no case runs, and the version-gated Python check fails); a run
+    off the edge not played on (the beach's boat not filed: case 1); a row
+    of kWorldDraftUses removed (the export tells it, so
+    tools/export_worlds.py fails; case 2 too).
+  - test_panel with the version not bumped.
+  - A second story place for the waterspout (from its shore) changed
+    nothing, as the beach's row already rules out a way back into it, so
+    it is not in the patch.
+- Not done (surveyed):
+  - In the game, any walk into box 2 while the waterspout twists carries
+    Bobbin off. Here only the way on's tap does.
+  - The later notes are not played: six (room 28's local script 200), seven
+    (room 46's 204) and eight (global script 104).
+  - The distaff still draws all eight notes alike (its game greys those not
+    known, global script 18).
+  - Bobbin's costume on the beach (17, wet) is not shown.
+  - Night Vision: never heard, as read (only three owls; its hoot needs
+    four). Not checked by play in the original.
+  - Healing (room 25, 447), Sleep (room 24, 432) and the later drafts are
+    in the book from the start, as before.
+- Stacked in stack4 (0334 to 0342 on the live tree through 0333): built at each step with test_panel, test_world, test_stage and test_talks passing (ASan/UBSan); at the end every game exported twice, identical (1138 files; every game's files but The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), and the verbs, doors and tour self-tests on it passing tools/test_sandbox_engine.py's checks of them. Its two kept classes are kWorldClassValue + 23 and + 24 (written as + 21 and + 22: 0338's are + 21 and + 22); merged after 0338 by hand: the version comment, kWorldKeptClasses, kWorldKeptValues, kWorldValueArrivals (its rows given 0338's `drawn` field), kWorldStoryPlaces (beside 0335's comment, The Dig's row gone), the door map's counts (Loom 40 rooms, 92 links; the Last Crusade 296); in tools/ export_worlds.py's lists beside 0338's, world_maps.py's STORY_PLACES and ANSWER_PLACES beside 0335's and 0338's, test_world beside 0338's. Verbs: Loom Island 4 of 4, the sanctuary 3 of 3, the waterspout 3 of 3.
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup, export_worlds.py itself. Not tested on an iPhone.
+- Integrated (0334 to 0342 stacked on 0333): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same (only The
+  Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the
+  Tentacle's files changed), the data suite (50 of 50, with the story
+  differential against stock 2.9.1 now built) and test_bootstrap. Not
+  tested on an iPhone.

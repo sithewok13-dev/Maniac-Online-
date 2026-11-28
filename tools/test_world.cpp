@@ -462,6 +462,11 @@ static void testMaps() {
 	}
 	const WorldLink *hole = worldLinkFrom(3, 19, 278);
 	assert(answerPlaces == 1 && answerDoors == 1 && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
+	// (From 0339 Loom's beach, from its waterspout: a story place, no way
+	// back into either; the way on no door.)
+	int loomStory = 0;
+	for (const WorldStoryPlace &p : kWorldStoryPlaces) loomStory += p.game == 2 && p.room == 12 && p.from == 13;
+	assert(loomStory == 1 && worldNoWayBackInto(2, 12) && worldNoWayBackInto(2, 13) && !worldNoWayBackInto(2, 15) && !worldLinkFrom(2, 13, 323) && worldLinkFrom(2, 13, 324));
 	for (int room = 179; room <= 183; ++room)
 		for (int slab = 253; slab <= 261; ++slab) assert(!worldLinkFrom(3, room, slab) && worldRoomKind(3, room) >= 0);
 	std::printf("PASS: door maps (%d rooms, %d doors, %d story areas, %d places only an answer reaches, %d doors out of them; every room reachable)\n", rooms, doors, areas, answerPlaces, answerDoors);

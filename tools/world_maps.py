@@ -79,6 +79,10 @@ STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33}),
                 # its door edited in by hand too); read with descumm, nothing copied.)
                 ('dig', 12): (9, {101: 9, 102: 9, 103: 9, 104: 9, 105: 14}), ('dig', 14): (12, {111: 12, 112: 12, 113: 12, 114: 12}),
                 ('dig', 15): (14, {119: 16, 120: 16})}
+# From 0339 Loom's beach (12; also ANSWER_PLACES', to be kept with no
+# door), reached from its waterspout (13), none of its own (its boat back an
+# answer).
+STORY_PLACES |= {('loom', 12): (13, {})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -97,6 +101,12 @@ TALKS = {('monkey', 61, 720)}
 # the egg there: the catalog's kWorldValueReaders); its own door (254, which
 # that meeting makes touchable) leads there as before.
 NOT_DOORS = {('monkey', 37, 486), ('loom', 8, 255)}
+# From 0339 Loom's waterspout's way on (room 13, 323): its tap, while the
+# waterspout twists, carries Bobbin off to the beach (12, global script 53),
+# and once Twisting is spun backwards on it leads to room 15 (global script
+# 54): two answers of a value kept (the catalog's kWorldValueReaders), no
+# door.
+NOT_DOORS |= {('loom', 13, 323)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
@@ -119,6 +129,9 @@ ANSWER_PLACES = {('indy3', 19)}
 # (15, at the library's door, 178). The analysis has none (its script's
 # rooms are a value's).
 ANSWER_DOORS = {('indy3', 19, 278): (15, 178)}
+# From 0339 Loom's beach (12), where the waterspout leaves Bobbin while it
+# twists (its boat back to the waterspout an answer too).
+ANSWER_PLACES |= {('loom', 12)}
 # From 0316 doors whose script takes the one played elsewhere by values kept
 # (catalog kWorldValueWays): the analysis's link from them to that place is
 # that way, played by the new engine from the catalog, not a door; their
