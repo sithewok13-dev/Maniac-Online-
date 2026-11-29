@@ -5304,7 +5304,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
-			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && worldKeptValue(v.game, also)); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug)
+			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond)
 			alsoRows += v.game == dott || v.game == 3 || sameId(kWorldGames[v.game].gameid, "loom"); // (from 0338 the Last Crusade's torch's too; from 0356 Loom's too)
 		}
 		int alsoTable = 0;
@@ -5515,7 +5515,7 @@ int main() {
 			if (v.game != dott) continue;
 			ink += v.room == 43 && v.object == 439 && v.kind == kWorldVerbUse && v.with == 347 && v.reads == 221 && !v.need;
 			mailbox += v.room == 7 && v.object == 24 && v.kind == kWorldVerbUse && v.with == 347 && v.reads == 221 && worldValueAlso(v) == 0x8000 + 37;
-			phone += v.room == 37 && v.object == 357 && v.kind == kWorldVerbPickUp && v.need == kWorldAlsoCarried + 352 && v.reads == 0x8000 + 38 && worldValueAlso(v) == 0x8000 + 39;
+			phone += v.room == 37 && v.object == 357 && v.kind == kWorldVerbPickUp && v.need == kWorldAlsoCarried + 352 && v.reads == 0x8000 + 38 && worldValueAlso(v) == kWorldBitsValue + 3; // (from 0409 bit 39 among bits 9 and 10)
 		}
 		assert(ink == 1 && mailbox == 1 && phone == 1);
 		for (int var : {221, 0x8000 + 37, 0x8000 + 38, 0x8000 + 39, 0x8000 + 331}) assert(worldKeptValue(dott, var));
@@ -5861,7 +5861,7 @@ int main() {
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
 		assert(dott >= 0 && worldExportVersion("tentacle") >= 51);
 		const WorldValueBits *bits = worldValueBits(dott, kWorldBitsValue + 1);
-		assert(bits && !worldValueBits(dott, kWorldBitsValue) && !worldValueBits(dott + 1, kWorldBitsValue + 1) && !worldValueBits(dott, kWorldBitsValue + 2) && !worldKeptValue(dott, kWorldBitsValue + 1));
+		assert(bits && !worldValueBits(dott, kWorldBitsValue) && !worldValueBits(dott + 1, kWorldBitsValue + 1) && !worldKeptValue(dott, kWorldBitsValue + 1)); // (from 0409 its third and fourth rows too: see below)
 		assert(bits->vars[0] == 0x8000 + 22 && bits->vars[1] == 0x8000 + 9 && bits->vars[2] == 0x8000 + 40 && !bits->vars[3]);
 		for (int k = 0; k < 3; ++k) assert(worldKeptValue(dott, bits->vars[k]));
 		int seen = 0;
@@ -5879,6 +5879,48 @@ int main() {
 		assert(plays == 1);
 	}
 	std::puts("PASS: from 0408 Day of the Tentacle's ending begun by the Chron-o-John's plug (bits 22, 9 and 40 at once) and global script 30 to room 32, Bernard played, in the catalog");
+	// (From 0409) Day of the Tentacle's ending from the other two orders in
+	// the catalog: the battery's reader (room 11's 64 with 114, by 215) also
+	// by kWorldValueBits' third row (bits 40 and 10, its values 1 to 3), the
+	// diamond's (room 37's 357 picked up, by bit 38) by its fourth (bits 39,
+	// 9 and 10, every value: bit 39 its first, so its records at 1 are as
+	// before), each bit kept, the rows read by none but those; global script
+	// 30's cut-scene leaving 219 at 0 (kWorldComesBackLeaves, the only row: a
+	// row of kWorldComesBacks, its value kept); the kids as one (costume 145,
+	// of its cast) in room 32 while bit 354 is set.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 52);
+		const WorldValueBits *last = worldValueBits(dott, kWorldBitsValue + 2), *ordered = worldValueBits(dott, kWorldBitsValue + 3);
+		assert(last && ordered && !worldValueBits(dott, kWorldBitsValue + 4) && !worldKeptValue(dott, kWorldBitsValue + 2) && !worldKeptValue(dott, kWorldBitsValue + 3));
+		assert(last->vars[0] == 0x8000 + 40 && last->vars[1] == 0x8000 + 10 && !last->vars[2]);
+		assert(ordered->vars[0] == 0x8000 + 39 && ordered->vars[1] == 0x8000 + 9 && ordered->vars[2] == 0x8000 + 10 && !ordered->vars[3]);
+		auto seenOf = [](const WorldValueBits *b) {
+			int seen = 0;
+			for (int k = 0; k < kWorldBitsValues; ++k) if (b->values[k]) { assert(!(seen & 1 << b->values[k])); seen |= 1 << b->values[k]; }
+			return seen;
+		};
+		assert(seenOf(last) == 0xE && seenOf(ordered) == 0xFE);
+		for (int k = 0; k < 3; ++k) assert(worldKeptValue(dott, ordered->vars[k]) && (k == 2 || worldKeptValue(dott, last->vars[k])));
+		int battery = 0, diamond = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			const int also = worldValueAlso(v);
+			battery += v.room == 11 && v.object == 64 && v.kind == kWorldVerbUse && v.with == 114 && v.reads == 215 && also == kWorldBitsValue + 2 && !v.need;
+			diamond += v.room == 37 && v.object == 357 && v.kind == kWorldVerbPickUp && v.reads == 0x8000 + 38 && also == kWorldBitsValue + 3 && v.need == kWorldAlsoCarried + 352;
+			others += (also == kWorldBitsValue + 2 || also == kWorldBitsValue + 3 || v.reads == kWorldBitsValue + 2 || v.reads == kWorldBitsValue + 3);
+		}
+		assert(battery == 1 && diamond == 1 && others == 2 && worldKeptValueAs(dott, 215, 6) == 6);
+		assert(sizeof(kWorldComesBackLeaves) / sizeof(kWorldComesBackLeaves[0]) == 1);
+		for (const WorldComesBackLeave &l : kWorldComesBackLeaves) assert(worldComesBack(l.game, l.script) && worldKeptValue(l.game, l.var) && (!l.value || worldKeptValueAs(l.game, l.var, l.value) == l.value));
+		assert(kWorldComesBackLeaves[0].game == dott && kWorldComesBackLeaves[0].script == 30 && kWorldComesBackLeaves[0].var == 219 && kWorldComesBackLeaves[0].value == 0);
+		int merged = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) merged += w.game == dott && w.room == 32 && w.costume == 145 && w.var == 0x8000 + 354 && !w.unless;
+		assert(merged == 1 && worldComesBack(dott, 30)->to == 32);
+	}
+	std::puts("PASS: from 0409 Day of the Tentacle's ending from the battery and the diamond last (kWorldValueBits as an `also`), its 219 cleared and the kids as one in room 32, in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

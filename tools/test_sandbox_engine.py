@@ -1837,10 +1837,16 @@ if __name__ == '__main__':
         # From 0408, its export of 0408's (tentacle-v51) with room 32 too, a
         # seventeenth: the plug again with bits 9 and 40 set (the battery and
         # the diamond), the ending begun (global script 30) to room 32, bit
-        # 354 set, kept through a save and a load.)
+        # 354 set, kept through a save and a load.
+        # From 0409, its export of 0409's (tentacle-v52), an eighteenth and a
+        # nineteenth: the battery last (room 11's 64 with 114, bits 40 and 10
+        # set) and the diamond last (room 37's telephone, bits 9 and 10 set,
+        # bit 40 left clear), each the ending to room 32; in each, and the
+        # seventeenth, 219 cleared and the kids as one (costume 145) there.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            19 if exported_since(worlds, 'tentacle', 52) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             17 if exported_since(worlds, 'tentacle', 51) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             16 if exported_since(worlds, 'tentacle', 50) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             15 if exported_since(worlds, 'tentacle', 49) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57)) else \
