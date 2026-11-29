@@ -202,6 +202,19 @@ CARRIED_USES = {('dig', 19, 155)}
 # "goes"), not a door. Room 33 and the cavern's view (24) behind it, reached
 # by no other door, are a story area of their own (AREA_NAMES).
 NOT_DOORS |= {('dig', 32, 255)}
+# From 0372 The Dig's tomb (room 88; read with descumm, nothing copied),
+# which the analysis left out (taller than a screen, or no scene of it yet:
+# build/foreign is gone): a scene, with the doors its scripts take, written
+# by hand. In from the pyramid's room's 589 (room 89; loadRoomWithEgo onto
+# the tomb's door, 579); on through 580 (its local script 2016 ends in room
+# 58, the tomb's inner room, which no other door reaches: no story area of
+# its own now). The tomb's door 579 back to 589 only once bit 95 is set and
+# it is open (its picture 1, the wreck's rod in the slot 588): an answer the
+# new engine plays as such (the catalog's kWorldValueReaders, its things
+# file's "goes"), not a door.
+HAND_ROOMS = {('dig', 88)}
+HAND_DOORS = {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}
+NOT_DOORS |= {('dig', 88, 579)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -416,6 +429,9 @@ def load(game):
         if kind not in TRAVEL or int(l.get('object') or 0) <= 0 or l.get('room') is None or l.get('target') is None:
             continue
         travel.append(dict(l, room=physical.get(int(l['room']), int(l['room'])), target=physical.get(int(l['target']), int(l['target']))))
+    have = {(int(l['room']), int(l['object'])) for l in travel}
+    travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
+               for (g, room, obj), (target, arrival) in sorted(HAND_DOORS.items()) if g == game and (room, obj) not in have]  # (from 0372)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in TALKS]  # (from 0298)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in CARRIED_USES]  # (from 0310)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in NOT_DOORS]  # (from 0316)
@@ -432,6 +448,7 @@ def load(game):
     # island or period it belongs to, plus everything reachable from the start.
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))
     joined |= {room for g, room in ANSWER_PLACES if g == game}  # (from 0333)
+    joined |= {room for g, room in HAND_ROOMS if g == game}  # (from 0372)
     for l in travel:
         joined |= {int(l['room']), int(l['target'])}
     # (From 0297 a story place's own doors only: STORY_PLACES.)
@@ -446,7 +463,9 @@ def load(game):
         info = rooms.get(str(room)) or {}
         kind = kinds.get(room)
         resource = int(info.get('physicalRoom') or room) if room >= 128 else room
-        if kind in KINDS and 0 < room < 1000 and exportable(game, info) and shown(game, room):
+        if (game, room) in HAND_ROOMS and shown(game, room):  # (from 0372)
+            visit[room] = (KINDS['scene'], room)
+        elif kind in KINDS and 0 < room < 1000 and exportable(game, info) and shown(game, room):
             visit[room] = (KINDS[kind], resource)
     exported = {}
     def shows(room, obj):

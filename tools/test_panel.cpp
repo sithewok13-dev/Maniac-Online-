@@ -2873,7 +2873,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -2973,10 +2973,11 @@ int main() {
 			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
 			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
 			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
+			if (v.room == 88 && v.object == 579) continue; // (from 0372 the tomb's door: see below)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's)
+		assert(rows == 5 + 1 + 2 + 1 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3026,7 +3027,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool nine = false, ten = false;
 		for (int i = 0; map && i < map->roomCount; ++i) { nine = nine || map->rooms[i].room == 9; ten = ten || map->rooms[i].room == 10; }
-		assert(map && nine && ten && map->roomCount == 63 + 3); // (from 0336 the pedestal's, the squares' and the canyon's)
+		assert(map && nine && ten && map->roomCount == 63 + 3 + 1); // (from 0336 the pedestal's, the squares' and the canyon's; from 0372 the tomb)
 		const int doors[4][3] = {{8, 77, 10}, {10, 82, 8}, {10, 83, 9}, {9, 80, 10}};
 		for (const auto &d : doors) {
 			const WorldLink *l = worldLinkFrom(dig, d[0], d[1]);
@@ -3047,7 +3048,7 @@ int main() {
 		int dig = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		const WorldMap *map = worldMap(dig);
-		assert(map && map->roomCount == 66 && map->linkCount == 155 - 1); // (from 0371 the water's gone)
+		assert(map && map->roomCount == 66 + 1 && map->linkCount == 155 - 1 + 2); // (from 0371 the water's gone; from 0372 the tomb and its two)
 		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
 		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
 		const WorldCompletion *w = worldCompletion(dig, 14, -1);
@@ -3281,6 +3282,35 @@ int main() {
 		assert(reads == 1 && area && !worldGoesOnAny(dig, 32, 255) && worldExportVersion("dig") >= 48);
 	}
 	std::puts("PASS: The Dig's water no door, its tap by the creature alive (the ride to room 33) in the catalog");
+	// (From 0372) The Dig's tomb (room 88) a place: in from the pyramid's
+	// room's 589 onto its door, on through 580 into its inner room (58), which
+	// is then no story area of its own; its door (579) no door, its tap read
+	// by bit 95 (kWorldValueReaders, kWorldKeptValues), the way back to 589
+	// its record's. Version 49 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldMap *map = worldMap(dig);
+		bool tomb = false, inner = false;
+		for (int i = 0; map && i < map->roomCount; ++i) tomb = tomb || (map->rooms[i].room == 88 && map->rooms[i].resource == 88 && map->rooms[i].kind == 0);
+		for (int i = 0; map && i < map->areaCount; ++i) inner = inner || map->areas[i].room == 58 || map->areas[i].room == 88;
+		const WorldLink *in = worldLinkFrom(dig, 89, 589), *on = worldLinkFrom(dig, 88, 580);
+		assert(tomb && !inner && in && in->target == 88 && in->arrival == 579 && on && on->target == 58 && !worldLinkFrom(dig, 88, 579));
+		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].target != 88 || (map->links[i].room == 89 && map->links[i].object == 589));
+		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].target != 58 || (map->links[i].room == 88 && map->links[i].object == 580));
+		int reads = 0;
+		bool kept = false;
+		for (const WorldKeptValue &k : kWorldKeptValues) kept = kept || (k.game == dig && k.var == 0x8000 + 95 && k.values[0] == 1 && !k.values[1]);
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig || v.room != 88) continue;
+			assert(v.object == 579 && v.kind == kWorldVerbAct && !v.with && !v.need && !v.bare && v.reads == 0x8000 + 95);
+			++reads;
+		}
+		assert(reads == 1 && kept && !worldGoesOnAny(dig, 88, 579) && worldExportVersion("dig") >= 49);
+	}
+	std::puts("PASS: The Dig's tomb a place, in by the pyramid's room and on to its inner room, its door's tap by bit 95 in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

@@ -18004,3 +18004,166 @@ Not tested on an iPhone.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0372 — The Dig: the tomb (room 88) a place, in from the pyramid's room and on to its inner room; the wreck's rod in its slot opening its door, the door's way back by bit 95 (dig export version 49)
+
+Stacked on 0371 (dig4/work). Every number was read with descumm from the
+user's copy; nothing was copied.
+
+### What was wrong
+Room 88, the tomb, was not in the door map, so it was not exported. The
+analysis had left it out, probably because it is taller than a screen;
+build/foreign is gone, so this could not be checked. Its ways in and out
+and its slot were unreachable:
+- **In:** room 89's 589 takes the one played onto the tomb's door, 579
+  (`loadRoomWithEgo(579, …)`).
+- **The slot (588):** the wreck's rod (156) used on it while the door is
+  in picture 0 runs local script 2011. It sets 579 to state 1 and gives it
+  class 134 (class 6 set). Actor 6 is only that script's animation and is
+  put away at its end.
+- **The door (579), its tap:** with bit 95 set and itself in state 1 it
+  goes back to 589 (`loadRoomWithEgo(589, 352, 81)`). Otherwise there are
+  only lines, and a cut-scene in state 0. Bit 95 is set by the tomb's own
+  cut-scenes: local 2001, the life crystals (661) used on 585, which
+  needs bit 159 from the walk-in ones (2003 → 2000, then 2002).
+- **On (580):** its tap jumps to local 2016, which ends in `loadRoom(58)`,
+  the tomb's inner room. Room 58 was a story area of its own ("Tomb"),
+  since no door reached it.
+
+### Now
+**common/scummverse_world_maps.inc, edited by hand** (build/foreign is
+gone):
+- the room `{88, 0, 88}` (67 rooms);
+- the links `{88, 580, 58, 0, 0}` and `{89, 589, 88, 579, 0}` (156
+  doors). There is no link out of 579.
+- room 58's story area is removed (3 areas): the sarcophagus chamber's
+  area reaches it now, through 46 → 89 → 88 → 58.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldKeptValues:** `{8, 0x8000 + 95, {1}}`.
+- **kWorldValueReaders:** `{8, 88, 579, kWorldVerbAct, …, 0x8000 + 95}`,
+  the tomb door's tap by bit 95.
+- **worldExportVersion:** The Dig 48 to 49.
+
+**tools/world_maps.py:**
+- `HAND_ROOMS = {('dig', 88)}`: a scene whenever the export has one,
+  whatever the analysis says of its size;
+- `HAND_DOORS`: 89's 589 into it (arriving at 579) and its 580 into 58,
+  added when the analysis has no link from them;
+- `NOT_DOORS |= {('dig', 88, 579)}`.
+
+**The export (engines/scumm):** unchanged. With room 88 in the map, it
+is exported (taller than a screen, as 0335 allows). Its records:
+- 588 with 156, from either picture: 579 in picture 1, 3 lines.
+- 579's reader runs at bit 95 = 1:
+  - from picture 0: one line, staying;
+  - from picture 1: no lines; it goes to room 89 at 352,81.
+- With bit 95 clear, the tomb's arrival plays its walk-in cut-scene
+  (local 2003 jumps to 2000, since the arrival puts the one played at
+  579, deep in the room). So no run of 579's verb is recorded at bit 95
+  = 0, and the plain runs record nothing for 579 to 583 either. The new
+  engine gives its own answer there (the one played stays).
+
+**engines/scummverse/sandbox.cpp:** only the verbs self-test changes.
+The door map and the reader row do the rest: room 89's 589 is a door
+into the tomb; 579 is no door, and the generic valued path plays its
+record's "goes".
+
+### Results
+- **The Dig's export:** only dig-88.svw (new), dig-things.svo and the
+  marker (dig-v49) change. Every other scene file is byte for byte the
+  same as 0371's.
+- **Two Dig exports** (with the mansion): byte-identical (diff -r).
+- **Every other game:** byte for byte the same as 0368's export (diff -r of the whole folder, Zak's run included), as 0371 left them.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary
+line now ends ", N tombs opened with the rod" (1). After 0371's lock case
+(the rod carried, in room 46):
+1. Through 887 into room 89, then through 589 into the tomb. 579 is in
+   picture 0 and is no door; its tap leaves the one played there.
+2. The rod is used on the slot (588). 579 is then in picture 1, and the
+   rod is kept.
+3. This is kept through a save and a load.
+4. Open, with bit 95 clear, 579's tap still leaves the one played in the
+   tomb.
+5. Its record by bit 95 at 1, from picture 1, goes to room 89. Bit 95 is
+   then set as the tomb's cut-scenes leave it (they are not played here).
+   The tap takes the one played to room 89 where the record puts them.
+6. This is kept through a save and a load (bit 95, 579's picture).
+7. Back in through 589, and on through 580 into room 58.
+
+The verbs run's other counts are as 0371's: the mansion's two "two
+things" failures in this partial worlds folder (2 failed) are the same
+as on 0371's binary, and "doors start shut" still has 2 shut, 2 opened
+and 2 kept.
+
+**tools/test_sandbox_engine.py:** at dig-v49 it wants rooms 58 and 88
+exported and 1 tomb. Its PASS line names it. The extracted Dig blocks
+were run on this verbs output and pass.
+
+**test_panel (ASan/UBSan):** all PASS.
+- New: "The Dig's tomb a place, in by the pyramid's room and on to its
+  inner room, its door's tap by bit 95 in the catalog". It checks room 88
+  as a scene; 589 into it at 579 and 580 into 58 as the only ways into
+  either; no link from 579; no story area for 58 or 88; the reader row and
+  its kept value; version 49.
+- The 0327 Dig reader count and three Dig room and door counts are
+  updated (+1 row, +1 room, +2 doors).
+
+**test_world:** passes. Every room is reachable; room 58 is reached through 88 now.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The tomb door's reader row dropped (sandbox only) | the verbs case: no way back to room 89 |
+| 89's 589 into the tomb dropped (sandbox only) | the verbs case: the tomb not reached |
+| The tomb's door a door again (sandbox only) | the verbs case: 579 a door |
+| The reader row dropped | test_panel |
+| Room 58 still a story area | test_panel |
+| The version not bumped | test_panel |
+| 580 into room 58 dropped | test_panel, and test_world (room 58 cannot be reached) |
+| The tomb's door a door | test_panel |
+| Bit 95's kept value dropped | test_panel |
+| 0 tombs in the summary | the Python check |
+
+After each sandbox mutation, the file was restored and every scummverse
+header was touched before the rebuild.
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported
+  twice), and on every other game once.
+- The Python checks were run on the verbs output only (their Dig blocks).
+- The data suite and the sandbox suite were not run, and neither was
+  test_world_visit.
+- The door map was edited by hand, not regenerated.
+- Both patches were checked with `git apply --check` on 0371's state (the
+  dig5 copies). They do not apply to the repository's engine/ until
+  0367 to 0371 have landed.
+- With a dig-v48 export, the new binary skips the tomb case (no room 88).
+  The v49 Python block then fails, so The Dig must be exported again after
+  this bump.
+
+### Not done
+- **Bit 95 in the new engine:** nothing sets it yet. The tomb's guardian
+  cut-scenes are not played: the walk-in ones (2003 → 2000 and 2002), and
+  the life crystals on 585 (2001, which needs bit 159). Until then, the
+  tomb's door does not lead back, and the one played leaves the tomb by
+  580 into room 58, or by the scene menu.
+- **Step 2, room 36's bones' drag as a state machine:** not started.
+  0367's tap still lays the bones. Its notes are unchanged from
+  dig2/work2/survey-0372.md:
+  - the input is local 2001, 2004 and 2006;
+  - the check is 2002;
+  - room 36 must be exported as a screen, with the bones drawn as actor
+    things.
+
+Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0379 to 0372 (0374 as 0371, and its chain's as 0371's). Its kWorldKeptValues row merged before 0328's (its comment kept). The door map's Dig counts merged with 0370's. dig export version 48 to 49. Found stacking and fixed here: the doors self-test (not run on its chain) failed on the tomb: arrived at from room 89's 589, with no way back but its door's tap, its arrow back was put by the scene's height, below the screen for a scene taller than it, and never drawn ("door dig-89 object 589: no way back from 88 (... arrow 1, drawn 0 ...)"; the live tree's doors run has 0 failed). backSign now keeps it within the screen (unchanged for every scene no taller than the screen). Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
