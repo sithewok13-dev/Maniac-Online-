@@ -1586,6 +1586,16 @@ if __name__ == '__main__':
         # exported, that case opening its light bridge as its game does.)
         if armCase and exported_since(worlds, 'dig', 45) and not (worlds/'dig-35.svw').exists():
             raise SystemExit('FAIL: The Dig\'s light bridge\'s controls not exported (export The Dig again: tools/export_worlds.py)')
+        # (From 0367, dig-v46: the other spires' controls (rooms 51, 59, 69
+        # and 76, insides) and the pool (room 32) and the museum (34)
+        # exported, that case opening each of their light bridges as its game
+        # does, and laying the pool creature's bones and reviving it.)
+        if armCase and exported_since(worlds, 'dig', 46) and not all((worlds/f'dig-{room}.svw').exists() for room in (51, 59, 69, 76, 32, 34)):
+            raise SystemExit('FAIL: The Dig\'s other spires\' controls, its pool or its museum not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 46):
+            dr = re.search(r"selftest The Dig's things: .*?; (\d+) failed; (\d+) other spires' light bridges opened at their controls, (\d+) revivals of the pool creature played", output)
+            if not dr or dr.group(2) != '4' or dr.group(3) != '1':
+                raise SystemExit('FAIL: The Dig\'s other spires\' light bridges not opened at their controls, or its pool creature not revived as its game does\n' + output[-2000:])
         # (From 0357, dig-v44: the nexus (room 23) and the map (room 77) with
         # its spires' places exported, that case coming back up to the canyon,
         # the hole kept dug, and out of the map by each spire.)
@@ -1628,6 +1638,7 @@ if __name__ == '__main__':
               (', the canyon\'s small hole dug, down into the nexus' if armCase and exported_since(worlds, 'dig', 43) else '') +
               (', back up to the canyon, the hole kept dug, the map\'s spires' if armCase and exported_since(worlds, 'dig', 44) else '') +
               (', the MU spire\'s light bridge opened at its controls' if armCase and exported_since(worlds, 'dig', 45) else '') +
+              (', the other four spires\' light bridges opened at their controls, the pool creature\'s bones laid and its revival played' if armCase and exported_since(worlds, 'dig', 46) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
@@ -2823,8 +2834,9 @@ if __name__ == '__main__':
         # Flying Pig's inside, room 17, a close-up its tap shows; from 0340 the
         # Last Crusade's Grail diary's page, room 75, the screen its Open shows
         # in a reading room, no place; from 0361 The Dig's MU spire's light
-        # bridge's controls, room 35, the close-up its tap shows.)
-        insides = {'dig-17.svw', 'dig-35.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # bridge's controls, room 35, the close-up its tap shows; from 0367 the
+        # other four spires' controls, rooms 51, 59, 69 and 76, likewise.)
+        insides = {'dig-17.svw', 'dig-35.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

@@ -149,6 +149,12 @@ def main():
         if bridges:
             print('\n'.join(bridges) + '\nFAIL: a light bridge not as its scripts open it (common/scummverse_world_catalog.h, kWorldLightBridges)')
             return 1
+        # (From 0367 a puzzle not as its check lays it, or its revival not as
+        # named, kWorldLaidPuzzles.)
+        laid = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldLaidPuzzles)' in line]
+        if laid:
+            print('\n'.join(laid) + '\nFAIL: a puzzle not as its check lays it (common/scummverse_world_catalog.h, kWorldLaidPuzzles)')
+            return 1
         return 0 if exported else 1
 
 

@@ -3176,6 +3176,51 @@ int main() {
 		assert(setting && count && seen && worldPlayerArrival(dig, b->room) && worldExportVersion("dig") >= 45);
 	}
 	std::puts("PASS: The Dig's MU spire's light bridge, its controls and its kept setting in the catalog");
+	// (From 0367) The Dig's other spires' light bridges (kWorldLightBridges):
+	// each its device's inside its controls (kWorldInsides), its light a way
+	// to the map, its setting a value kept (none for the cathedral's, which
+	// reads its nest); each controls' lamps for the other four bridges
+	// (kWorldBridgeLamps), every bridge on from the start (its preset). The
+	// pool creature's bones laid at their tap (kWorldLaidPuzzles), the dead
+	// creature's answers of two played from its picture 0 (kWorldPairPictures)
+	// and the crystals' revival played on (kWorldPlaysOn). Version 46 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const int rooms[5] = {31, 49, 56, 61, 75}, lights[5] = {252, 367, 394, 427, 511}, screens[5] = {35, 51, 59, 69, 76};
+		for (int k = 0; k < 5; ++k) {
+			const WorldLightBridge *b = worldLightBridge(dig, rooms[k]);
+			assert(b && b->light == lights[k] && b->screen == screens[k] && worldLightBridge(dig, screens[k]) == b && worldLightBridgeOf(dig, lights[k]) == b);
+			const WorldInside *in = worldInside(dig, b->room, b->device);
+			assert(in && in->screen == b->screen);
+			const WorldLink *l = worldLinkFrom(dig, b->room, b->light);
+			assert(l && l->target == 77);
+			bool kept = false;
+			for (const WorldKeptValue &v : kWorldKeptValues) kept = kept || (v.game == dig && b->setting && v.var == b->setting && v.values[0] == 1 && v.values[2] == 3);
+			assert(b->lens ? kept && b->count == 281 && !b->nest : !b->setting && b->nest == 512);
+			int lamps = 0;
+			for (const WorldBridgeLamp &m : kWorldBridgeLamps) {
+				if (m.game != dig || m.screen != b->screen) continue;
+				++lamps;
+				assert(m.light != b->light && m.lamp != b->lamp && worldLightBridgeOf(dig, m.light));
+			}
+			assert(lamps == 4);
+			int preset = 0;
+			for (const WorldPresetClass &p : kWorldPresetClassesOff) preset += p.game == dig && p.object == b->light && p.cls == 32;
+			assert(preset == 1);
+		}
+		int bridges = 0;
+		for (const WorldPresetVar &v : kWorldPresetVars) bridges += v.game == dig && v.var == 430 && v.value == 5;
+		assert(bridges == 1);
+		const WorldLaidPuzzle *p = worldLaidPuzzle(dig, 32, 256);
+		assert(p && p == worldLaidPuzzleShown(dig, 32, 257) && p->screen == 36 && p->var == 0x8000 + 129 && p->from == 1 && p->check == 2002 && p->pieces == 13 && p->firstPiece == 6);
+		assert(p->spots[0] == 289 && p->spots[7] == 296 && p->spots[8] == 310 && p->spots[12] == 314 && !worldLaidPuzzle(dig, 32, 257));
+		assert(worldPairPicture(dig, 32, 257, 0) && worldPlaysOn(dig, 32, 257, 661) && worldPlaysOn(dig, 32, 256, 661) && !worldPlaysOn(dig, 32, 257, 559));
+		assert(worldPlaysOnWith(dig, 661) && !worldPlaysOnWith(dig, 559) && !worldGoesOnAny(dig, 32, 257) && worldExportVersion("dig") >= 46);
+	}
+	std::puts("PASS: The Dig's other spires' light bridges, their controls' lamps, and the pool creature's bones and revival in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

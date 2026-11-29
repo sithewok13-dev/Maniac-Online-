@@ -17084,3 +17084,223 @@ nothing copied). Stacked on 0365 (written on 0362 as first made).
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0367 — The Dig: the other four spires' light bridges opened at their controls, every bridge still on in the open world; the pool creature's bones laid and its revival played (dig export version 46)
+
+Stacked on 0366 (written on 0361 as first made). Every number was read with descumm from
+the user's copy (and the index file's object table); nothing was copied.
+
+### What was wrong
+**The pool creature (room 32).** The open question from 0367's survey is
+settled: the dead creature (257) is *not* touchable at the game's real
+start. Its game starts it untouchable (the index's class data, class 32),
+with the loose bones (256) and the two sea creatures (826, 827). The export's
+preset state did not hide it. Only one script makes 257 touchable: the
+bones' screen's check (room 36, local script 2002). It works like this:
+- **The bones.** Global script 181, the creature's first arrival's scene,
+  leaves the loose bones touchable in their picture 1 (var441 0). Their tap
+  shows the bones' screen (room 36): thirteen bones (actors 6 to 18) dragged
+  onto their spots (289 to 296, 310 to 314), each turned to 180.
+- **The check.** 2002 counts the bones laid in var441. With all thirteen it
+  sets bit 129, makes 257 touchable and the bones untouchable (picture 0).
+  Otherwise 257 stays untouchable and the bones stay touchable (picture 1).
+- **The revival.** The life crystals (661) used on 257 start global script
+  180. It decrements the crystals' count (var280, script 19), shows the
+  creature's room (84) a while and plays 181. Without the canister (559,
+  class 17 of 257), the revival fails. It leaves:
+  - 257 untouchable;
+  - 256 touchable in its picture 1;
+  - 826 and 827 untouchable;
+  - bit 129 and var441 at 0.
+
+  With the canister, 180 plays the film and the full revival instead.
+
+None of that was played. The bones and the creature were never touchable in
+the export, and the crystals, from room 93, were in no place's scene, so no
+answer of two used them. Script 180 also ran past the pair loop's 600
+frames, and it left the room.
+
+**The other spires (rooms 49, 56, 61 and 75).** Each has its own strange
+device and its own controls room (51, 59, 69 and 76), as the MU spire has
+(31 and 35):
+- each device's tap is its global 182 with its own setting (343, 356, 348);
+- each switch is its own 2000 to 2002 with 185.
+
+The cathedral's (75) is different. Its device (510) shows its controls
+without 182, and it has no lens. Its switch (514) opens the light bridge
+(511) only while the nest (512) is untouchable, which the nest's tap
+leaves it (local script 2003). Each controls room's entry also lights a lamp
+for each of the other four bridges.
+
+The export drew all five bridges open (kWorldPresetClassesOff, var 430 at
+5). None of the four had a row, so each was a way from the start. Their
+lamps were drawn lit.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldLightBridges** gains `nest` (0 for the others) and four rows:
+  `{8, 49, 369, 368, 367, 51, 371, 376, 343, 281, 0}`,
+  `{8, 56, 392, 395, 394, 59, 410, 415, 356, 281, 0}`,
+  `{8, 61, 425, 426, 427, 69, 483, 488, 348, 281, 0}`,
+  `{8, 75, 510, 0, 511, 76, 514, 522, 0, 0, 512}`.
+- **worldLightBridgeOf** finds a row by its light.
+- **kWorldBridgeLamps** (new): each controls room's lamps for the other four
+  bridges, 16 rows (35: 282 to 285; 51: 377 to 380; 59: 416 to 419; 69: 489
+  to 492; 76: 518 to 521).
+- **kWorldInsides** gains each device and its controls: `{8, 49, 369, 51}`,
+  `{8, 56, 392, 59}`, `{8, 61, 425, 69}`, `{8, 75, 510, 76}`.
+- **kWorldKeptValues:** 343, 356 and 348, as 336.
+- **kWorldPresetClassesOff** and **kWorldPresetVars:** as first made, the five
+  bridges and var 430 were dropped (every bridge drawn shut). Stacked, by the
+  user's decision, they are kept as before: every bridge drawn on, every
+  spire reachable from the start; the controls still play, not needed.
+- **kWorldPlaysOn** (new): `{8, 32, 257, 661}`, `{8, 32, 256, 661}`. An answer
+  of two that stays in its place but plays a long cut-scene is played on
+  until its scripts end. **worldPlaysOnWith:** such a row's `with`.
+- **kWorldLaidPuzzles** (new): `{8, 32, 256, 1, 36, 0x8000 + 129, 257, 2002,
+  13, 6, {289..296, 310..314}}`. These are the bones, their screen, its check
+  and its pieces.
+- **kWorldPairPictures** gains `{8, 32, 257, 0}`.
+- **worldExportVersion:** The Dig 45 to 46.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **A puzzle's thing** starts as its place's first arrival leaves it:
+  touchable, in its picture `from`.
+- **The answers of two of the thing a puzzle shows** are played with the
+  puzzle laid: `var` 1, the thing gone.
+- **A kWorldPlaysOn answer of two:**
+  - it gets eight times the steps and up to 4800 frames, its cut-scenes
+    skipped as a player skips them;
+  - it is played on through another room shown a while and back.
+- **A kWorldPlaysOn `with`** (the crystals) is held by its name, as its
+  icon has it, from the room its game keeps it in (93).
+- **Light bridge check:** the cathedral's row (no lens) is skipped. The
+  other three are run as the MU spire's: 27 cases each.
+- **Puzzle check (new):**
+  - room 36's 2002 is run with every bone on its spot, then with one off;
+  - then 180, laid, is run in room 32 to its end;
+  - what it leaves is told, and a mismatch is warned.
+
+**engines/scummverse/sandbox.cpp:**
+- **bridgeInLine:** the lens in line with the setting. For the cathedral,
+  the nest untouchable.
+- **bridgeDevice** keeps no setting for a row without one.
+- **bridgeStep** lights every controls' lamps for the other bridges.
+- **layPuzzle:** the bones' tap lays them as 2002 leaves them laid. The
+  bones are gone (picture 0, untouchable) and the creature is touchable.
+  Room 36's drag is not played here.
+- **The "known touches" review** no longer lists the four spires' bright
+  lights made untouchable by a lens: they start so now.
+
+**tools/export_worlds.py:** fails on a puzzle not as its check lays it
+(kWorldLaidPuzzles).
+
+### Results
+- **Every other game's files:** byte for byte the same as 0361's export.
+  This includes the mansion with The Dig.
+- **The Dig:**
+  - New: `dig-51.svw`, `dig-59.svw`, `dig-69.svw` and `dig-76.svw`.
+  - Redrawn with their bridges shut: rooms 31, 49, 56, 61, 75, 77 and 91.
+  - Room 32 has the bones in their picture 1.
+- **The things file gains:**
+  - the bones' answers (touchable, picture 1);
+  - the crystals on the creature from picture 0: two lines, 257
+    untouchable, 256 back in picture 1, touchable;
+  - the crystals on the bones;
+  - 57 other records of the crystals used with things.
+- **The export's checks:** all four new insides show as named, and the three
+  lens bridges open as named. The revival leaves bit 129 at 0 and var441 at
+  0, 256 in picture 1 touchable, and 257, 826 and 827 untouchable.
+- **Two exports of The Dig** are byte-identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5,** 4 other bridges, 1 revival.
+After the MU spire, for each of rooms 49, 56 and 61:
+1. The bridge is on at first (stacked: the open world's).
+2. The device (tapped where nothing lies over it) shows its controls and
+   keeps its setting, (lens + count) mod 3. The count is one more.
+3. The lens is turned in line, and the switch goes on with its lamp lit.
+4. The light is a way, kept through a save and a load.
+5. The MU controls' lamp for it is lit.
+6. The light leads to the map.
+
+For the cathedral (75), the switch stays off with the nest touchable. The
+nest's tap leaves it untouchable, and then the switch opens the bridge.
+
+Then the pool:
+1. The museum's crystals give 661.
+2. The bones are shown in picture 1, and the creature is untouchable.
+3. The bones' tap lays them: the bones are gone and the creature is
+   touchable. This is kept through a save and a load.
+4. The crystals' record on the creature is there.
+5. Played, it leaves the creature untouchable, the bones back and the
+   crystals as the record leaves them.
+
+The summary line now ends "; N other spires' light bridges opened at their
+controls, N revivals of the pool creature played".
+
+**Older exports:** the new binary passes on 0361's export too (its new
+steps skipped).
+
+**Other checks:**
+- tools/test_sandbox_engine.py:
+  - at dig-v46 it wants rooms 51, 59, 69, 76, 32 and 34 exported;
+  - it wants 4 bridges and 1 revival;
+  - its PASS line names the new steps.
+  - Its Dig blocks pass on the verbs output.
+- test_panel (ASan/UBSan) gains "The Dig's other spires' light bridges,
+  their controls' lamps, and the pool creature's bones and revival in the
+  catalog".
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The cathedral's nest rule inverted | the verbs case |
+| The other lamps not lit | the verbs case |
+| The bones laid without the creature made touchable | the verbs case |
+| The bones' tap not laying them | the verbs case (and the Python check) |
+| The puzzle check's piece-off case not moved (re-exported) | export_worlds.py fails, "1 of 2 not as its check lays it" |
+| The revival not played on (re-exported) | the verbs case |
+| A lamp row dropped | test_panel |
+| A drawn-open preset restored (as first made; stacked, a preset dropped) | test_panel |
+| The version not bumped | test_panel |
+| The creature's kWorldPlaysOn row dropped | test_panel |
+| A bones' spot wrong | test_panel |
+| A spire's setting not kept | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **The bones' screen's drag (room 36)** is not played: a tap lays them all.
+- **The canister (559):** its class 17 on 257, which 180 reads for the full
+  revival (its film), is not kept. The crystals' record is the revival
+  without it.
+- **What each switch's 2000 also does** is not modelled:
+  - the canyon's beams it makes touchable (958 to 962);
+  - the scripts it starts (212, 236).
+- **The bridges' beams:** the bridges' actors are drawn by their rooms'
+  scripts and are not drawn here, open or shut.
+- **The engraved rods** (read, not modelled):
+  - The coloured rods (182, 213, 264, 447, 855) on the nexus's panels
+    (178, 179, 181, 184) only say lines (its 2021, 2022). Those panels' tap
+    shows their lock's screen (room 96).
+  - The Creator's engravings (room 50, 2001) read each rod.
+  - The wreck's rod (156) is a key:
+    - room 46's panel (888) opens its pyramid (886, its 2003);
+    - room 88's slot (588) opens the tomb's door (579, its 2011);
+    - room 89's pyramid (590) takes the one played on.
+- **The plates** were not traced.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0369 to 0367. worldPlaysOnWith added beside 0343's worldNamedAs where the export lists things pictured. By the user's decision the open world (the new engine) keeps The Dig's light bridges on, every spire reachable from the start; Story mode, the original game, is unaffected. So its presets (the five lights, var 430 at 5) are kept as before 0367, its bridges' rows and lamps kept; each bridge, the MU spire's (0361's) too, stays as its export draws it (on) until its controls are first used (its setting kept or its switch tapped), its lamp lit while it is, then plays as its scripts have it (bridgeStep); the verbs case expects each, the MU spire's too, on at first; the verbs case expecting each on at first; test_panel checks the presets kept; the spires' bright lights stay in the engine's and tools/test_sandbox_engine.py's cases the reviews found (18 of 18); tools/test_dig_bridges.py's checks pass on this export (bridge pixels 31: 2571, 49: 6623, 56: 3429, 61: 458, 75: 2124, 77: 1066, 91: 29772; walk boxes open; every spire and the hub reachable). The other four controls' rooms (dig-51, 59, 69, 76) are close-ups the tour leaves out. dig export version 45 to 46. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.
