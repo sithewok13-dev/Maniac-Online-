@@ -5093,6 +5093,23 @@ int main() {
 		assert(worldExportVersion("loom") >= 37);
 	}
 	std::puts("PASS: Loom's Fleece's cottage in the catalog (six bits read as one; the lamb by them; its walk boxes' own answers; its door by three, ending the visit; room 24 by her story)");
+	// (From 0412) Loom's meadow's flock dyed in the catalog: the export plays a
+	// click's camera pan to its end (no row), so the dye on the flock (room
+	// 24's 433, touchable by its arrival after Fleece's story) is recorded
+	// going to the dragon's lair; room 28 a place with its way on to room 30.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const WorldValueArrival *meadow = worldValueArrival(loom, 24);
+		const WorldKeptClass *flock = meadow ? worldKeptClass(loom, meadow->var) : nullptr;
+		assert(flock && flock->object == 433 && worldMap(loom) && worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 30);
+		assert(!worldShutDoor(loom, 28, 465) && !worldGoesOnAny(loom, 24, 433));
+		assert(worldExportVersion("loom") >= 38);
+	}
+	std::puts("PASS: Loom's meadow's flock dyed in the catalog (its arrival after Fleece's story; room 28's way on; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.

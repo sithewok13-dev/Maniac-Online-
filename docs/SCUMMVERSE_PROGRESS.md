@@ -23250,3 +23250,101 @@ Stacked on 0410 (written on 0410 as first made, itself on the live tree through 
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0412 — Loom's meadow's flock dyed in the new engine: a click's camera pan played to its end by the export, so Dyeing on the flock records the dragon taking Bobbin to her lair (room 28); the lair, the dark path and the Forge surveyed (loom export version 38)
+
+Stacked on 0411 (written on the live tree through 0403; loom6/work).
+
+From 0379's "not done" (global 70), against the original's scripts (read
+with descumm, nothing copied). Incremental on the live tree through 0403.
+- Survey, in story order, of where Loom's story next stops in the new engine
+  (details in this patch's survey notes):
+  - The meadow (room 24): its 433 is the flock (0379 named it the lamb's
+    ledge), touchable once Fleece's story (global 69) clears its class 24.
+    Dyeing on it (global script 70) has the dragon come for the flock
+    through rooms 24 and 27; unable to see it, she takes Bobbin, and global
+    74 puts him in her lair (room 28). Room 28's only way in in Loom's map
+    is room 30's, beyond it, so the story stopped here: a dead end. Fixed.
+  - The lair (room 28): the gold turned to straw (202 at 1), the dragon's
+    fire (Terror on her awake, or her snoring asleep) burning it, she flies
+    off (global 76, 202 at 2), and only then the way out (465) touchable.
+    In the new engine its answers are touches from its start, and 465 is a
+    door from the start: passable at once, not faithful. Not done.
+  - The dark path (room 65, not a place): 465's walk (global 72) leads
+    there until Night Vision on 828 (global 78); the new engine goes on to
+    room 30 directly. Passable. Not done.
+  - The Forge (room 34): 561's drafts and its tap start cut-scenes through
+    rooms 52 and 29 (global 85 and 112) that the export does not record.
+    Not surveyed further.
+- What was wrong.
+  - The export's settle (the frames after a click that chooses a thing,
+    before a draft or a second tap on it) never moved the camera. 433's
+    click pans it in a cut-scene (panCameraTo, then a wait for the camera),
+    so the pan never ended; the draft spun after it changed rooms, the room
+    change stopped that object script with its cut-scene still on the stack,
+    and the run never settled ("not settling"): Dyeing on the flock was not
+    recorded and did nothing in the new engine.
+- Now, in the export (engines/scumm/scummverse_world_export.inc): settle
+  moves the camera each frame as the game's loop does (Loom's runs only:
+  settle is its distaff's). Loom's things file changes in three places only
+  (a temporary listing of every answer filed, compared with and without the
+  change): 433's Dyeing from both pictures by room 24's arrival, going to
+  room 28 at 320,123; 433's second tap (its line, plain and by the
+  arrival); the sleeping dragon's (room 28, 468) second tap (its line).
+  Room 28's dragon's second taps (466, 467, 470 to 472) now reach global
+  75's cut-scene through room 79, filed "not recorded (a cut-scene)" (before
+  silent): no answer either way. The version is "loom-v38".
+- In the new engine: nothing new; an arrival's answer that goes is played as
+  before (0312).
+- Results.
+  - Loom's things file: 3644 plain answers (was 3643), 111 answers with a
+    value kept, 11 places arrived at with one, 481 answers of their things
+    (was 477); 3671 answers in all (was 3669); 140 runs of one thing
+    leaving the place (was 130: room 28's ten second taps).
+  - Every game exported here from the 0403 base as the baseline (Zak's
+    apart, as tools/export_worlds.py does), then twice from this patch:
+    the two identical (1240 files), and every file but loom-things.svo and
+    Loom's version markers byte for byte as the baseline's.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a sixth case, the meadow's
+    flock: room 24 come into with 433's touch kept (its arrival after
+    Fleece's story): shown, chosen; Dyeing spun on it: Bobbin in room 28;
+    kept through a save and a load; afresh, 433 not touchable. It runs only
+    where the things file records 433's Dyeing going to room 28. 6 of 6, 6
+    kept, 0 failed.
+  - tools/test_sandbox_engine.py requires 6 where Loom's export is 0412's
+    (loom-v38) with rooms 24 and 28 (5 for 0379's, as before).
+  - test_panel: a new catalog case (room 24's arrival by 433's kept touch,
+    room 28's way on to room 30, 465 no shut door, 433 no kWorldGoesOn row,
+    the version). test_panel, test_world, test_stage and test_talks pass
+    under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game
+    from a full export of the 0403 base made here): exit 0, every line as
+    the 0403 binary's on that base export but Loom's three: its records
+    3643 of 3671 (was 3642 of 3669: 433's second tap and the sleeping
+    dragon's answered, 433's two away in the plain scene), its touches' 84
+    records of things it starts untouchable answered once made touchable
+    (was 83) and the tower line (6 of 6, 6 kept, was 5 of 5).
+  - Doors on this worlds folder: every line as the 0403 binary's on the
+    base export (1887 tried, 1883 through, 1 elsewhere, 75 not shown here,
+    0 failed). Tour: 781 stops, 0 doors not reached, PASS.
+- Mutations, each caught:
+  - The camera not moved in settle (export too): the flock's case does not
+    run (5 of 5), and the version-gated Python check, wanting 6 for a
+    loom-v38 export with rooms 24 and 28, fails.
+  - An arrival's answer that goes played without its key (sandbox): "Dyeing
+    spun on the flock not taking Bobbin to the dragon's lair (room 28)"
+    (5 of 6, 1 failed).
+- Not done: room 28's dragon as its scripts play her (values 202 and 217.4,
+  465 shut until she flies off), the dark path (room 65), the Forge's
+  cut-scenes; see the survey.
+- Not run: the verbs self-test's final pass was made by the binary before
+  its summary line named the new case (the same logic; the mutation runs
+  used the final text and every other line was as before); the data suite
+  and tools/test_sandbox_engine.py itself (coordinator's).
+- Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0408 to 0412. loom export version 37 to 38. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
