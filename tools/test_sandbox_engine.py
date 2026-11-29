@@ -441,6 +441,38 @@ def check_given_through(worlds):
     return len(wanted)
 
 
+def check_boxing(worlds):
+    # (From 0364) The Last Crusade's boxing file (kWorldBoxings,
+    # "indy3-box.svd", "SVB1"), wherever its export is 0364's (indy3-v39):
+    # the one played's numbers as global 54 and script 35 set them, each
+    # kind's as global 62 sets it (1 to 6), the officer's as global 107 sets
+    # them inline (7), their rings (60's, 107's), where each stands and the
+    # opening punch (the guards' but kind 6's), as read with descumm.
+    path = worlds/'indy3-box.svd'
+    if not exported_since(worlds, 'indy3', 39) or not path.exists():
+        return 0
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    # (health 193, light and heavy 211 and 212, punch and block costs 215
+    # and 216, regen 217; a kind's 195, 197, 198, 199, 200, 203 to 210, the
+    # ring 222 and 223, where Indy and he stand, its flags.)
+    played = (1000, 20, 140, 30, 10, 10)
+    ring, spots, officer = (80, 240), (140, 172), ((130, 311), (198, 174))
+    kinds = {1: (800, 40, 10, 5, 50, 10, 30, 10, 8, 20, 10, 2, 40), 2: (1000, 40, 10, 20, 90, 75, 30, 10, 10, 50, 20, 3, 70),
+             3: (1000, 10, 10, 10, 100, 75, 20, 15, 7, 90, 30, 4, 20), 4: (1000, 40, 80, 20, 140, 5, 40, 10, 20, 20, 90, 4, 100),
+             5: (1000, 60, 10, 200, 600, 1, 30, 10, 100, 50, 60, 100, 100), 6: (0, 120, 1, 20, 500, 1, 30, 10, 10, 50, 1, 1, 50),
+             7: (400, 60, 10, 10, 30, 10, 60, 50, 2, 50, 10, 0, 90)}
+    wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
+    for kind, numbers in kinds.items():
+        (lo, hi), (at, them) = officer if kind == 7 else (ring, spots)
+        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7) else 1))
+    if data != b''.join(wanted):
+        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring) '
+                         '(export indy3 again: tools/export_worlds.py)')
+    return len(kinds)
+
+
 def check_herring(worlds):
     # (From 0292) Monkey Island's red herring (room 41, 378): its Pick up as
     # its game answers while the seagull is away, sent off by a step on the
@@ -850,6 +882,9 @@ if __name__ == '__main__':
         herring = check_herring(worlds)
         if herring:
             print(f'PASS: {herring} answers of the red herring\'s way recorded: picked up while the seagull is away, given to the troll (from 0292)')
+        boxers = check_boxing(worlds)
+        if boxers:
+            print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -1397,6 +1432,14 @@ if __name__ == '__main__':
         # was filed.)
         worn = guards and exported_since(worlds, 'indy3', 38) and all((worlds/f'indy3-{room}.svw').exists() for room in (27, 26, 34))
         indyCases += 1 if worn else 0
+        # (From 0364, its export of 0364's (indy3-v39), with its boxing file:
+        # the first guard's talk ended in a fight, its bout over his talk's
+        # place, let go as another place is entered; won, the guard beaten and
+        # a knock-out kept, caught no more; the second guard's lost, back where
+        # the catch began, not beaten; through a save and a load. Before, a
+        # fight was let go unplayed.)
+        boxed = guards and exported_since(worlds, 'indy3', 39) and (worlds/'indy3-box.svd').exists()
+        indyCases += 1 if boxed else 0
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1410,6 +1453,7 @@ if __name__ == '__main__':
         veniceSaid += '; the butler at Brunwald\'s door' if butler else ''
         veniceSaid += '; the castle\'s guards caught, talked past or a fight let go, a pass shown and the outfit read' if guards else ''
         veniceSaid += '; the uniform put on and the pass signed' if worn else ''
+        veniceSaid += '; a guard\'s fight won and lost' if boxed else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
               f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export

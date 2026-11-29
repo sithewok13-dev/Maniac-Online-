@@ -16593,3 +16593,174 @@ nothing copied).
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0364 — the Last Crusade's boxing, played a turn at a time by its own rules and numbers: a guard's fight won or lost in the new engine (indy3 export version 39)
+
+Stacked on 0363 (written on 0358 as first made). The original's scripts were read with descumm; nothing was copied.
+
+- **What the original does.**
+  - **The fight** is about twelve global scripts running at once in real time. Global 35 sets it up and starts:
+    - 36 (Indy's keys);
+    - 37 (the guard's turn), with 38 (his reaction) and 39 (his attack);
+    - 40 (a hit), with 42 and 43 (damage);
+    - 41, 44, 45 and 46 (the bars and the refills);
+    - 80 and 81 (won and lost).
+  - **The numbers.**
+    - Global 62 sets each kind of guard's numbers, run with the kind (1 to 6). Global 107 sets the officer's inline.
+    - Indy's come from 35 (211, 212, 215 to 217) and his health from 54 (193 = 1000).
+    - The guard's ring (222, 223 = 80, 240) and where both stand (140 and 172) come from 60.
+    - The floor plans give each guard his kind (variables 125 and 134 on): types 1 and 2 kinds 1 and 2; types 3 and 4 both kind 3; types 5, 6 and 7 kinds 2, 5 and 3.
+  - **Corrections to the survey** (re-read from the full listings):
+    - **Damage (42, 43).** Once the buffer would go below 0, the buffer is 0 and the *whole* amount comes off the health, not only what goes past 0.
+    - **The reaction (38)** is one draw, not two. With an attack under way he blocks at a draw of at most 203; otherwise at a draw of at most 198.
+    - **197** is the length of his attack's wind-up (39's `delayVariable`). 207 is still not read anywhere seen.
+    - **The two flagged branch pairs of 40.**
+      - The guard's punch: blocked (0x0D2), Indy takes the light charge (201); landed (0x0EC), the heavy one (202), and the hit count (218) clears.
+      - Indy's punch: blocked (0x10B), the guard takes the light charge (213) and 218 clears; landed (0x12A), the heavy one (214), and 218 goes up by 1.
+      - Only after a landed punch of Indy's does the draw against 210 stop the guard's attack (stopScript 39).
+    - **At rest the guard stands at 192 = 7**, the middle block, so a middle punch is always blocked.
+    - **Indy's keys (36).** A punch out of reach (more than 32 apart) is a step in. Closer than 32, every key is a step back.
+    - **37's start.** If 192 is not 0 (after the reaction to Indy's opening punch, or with the officer's opening attack), the guard attacks at once. 60 queues the opening punch for every kind but kind 6.
+  - **Won (80, then 60).**
+    - Bit 1440 + the guard's type is set.
+    - 52 runs with no argument: it only dresses Indy again by his outfit.
+    - 120 has Indy search the guard (money for some types). 125 gives the points.
+    - The guard is put out of the castle, and 183 goes up by 1. Global 74 folds 183 into 182 every half minute, up to 4. The guards' talks read 182.
+    - Indy is put back where he was caught.
+  - **Lost (81).** 81 chains 83: the death screen, then a restart or quit (`systemOps`). This is the game's end.
+  - **Indy's health (193) carries from fight to fight.** 54 sets it at the castle's start; 110 adds 250.
+
+- **New engine, before (0358).** A guard's talk that ended in a fight (115 at 1) let the fight go unplayed. Indy was put back where the catch began, with the message "A fight: not played here."
+
+- **Now.**
+  - **A new duel kind, boxing (`common/scummverse_duel`, portable):**
+    - `Duel::Boxing` and `Duel::Boxer` hold the numbers, each under the variable its scripts keep it in.
+    - The boxing file is "SVB1": `parseBoxing` and `writeBoxing`.
+    - `Duel::Bout` plays a bout a turn at a time.
+    - `DuelBridge` has `loadBoxing`, `boxer`, `boutStart`, `boutMoves`, `boutPlay`, `bout` and `boutEnd` for the engine, and `boxingBegin`, `boxingAdd` and `boxingWritten` for the export.
+  - **What a turn does.** It keeps the scripts' rules and draws, in the scripts' order. The draws are the game's own `getRandomNr` (0 to n, both included), seeded.
+    1. **Indy's move (36).** A block (high, middle, low) or a punch (three heights) costs him 10 or 30. A step back or in moves him 8 within the ring.
+    2. **On a punch:**
+       - the reaction (38);
+       - the hit (40): blocked when 192 = 191 − 3;
+       - then 80's check (won).
+    3. **The guard's attack begun a turn before (39) lands, within reach.**
+       - Blocked when Indy blocked at its height (light charge), else the heavy one. Either way both charges drop to 1.
+       - Then 81's check (lost).
+    4. **Otherwise the guard's turn (37).**
+       - He goes to rest.
+       - With `hitsBack` hits or more he steps back.
+       - Otherwise a draw under 208 begins his attack (39): out of reach a step in; within it a height by `random(1)` against Indy's move, costing him 204.
+    5. **One tick of the refills (44 to 46).**
+       - Each charge goes up by a quarter of its most.
+       - Each buffer goes up by its regen, up to its health.
+  - **The reduction** (these differ from the original's real time):
+    - The wind-up (197: 10 to 120 jiffies) is always one turn.
+    - Each turn has one draw of 37's attack and one refill tick. In the original, 37 draws every frame, the charges refill every 3 frames and the buffers every 60 jiffies.
+    - Indy's health starts each fight at 1000. It is not carried from fight to fight.
+  - **The export** writes "indy3-box.svd" (`kWorldBoxings`, `ScummEngine::scummverseExportBoxing`), from the things export's start:
+    - Kinds 1 to 6: global 62 run with each kind. The variables are first put at a value 62 never writes, so each one must be set.
+    - The officer's numbers, Indy's, the rings and the spots: the scripts' constant writes and `putActor`s.
+    - Each catch's kind and type are checked against its floor plan's entry. A mismatch is reported ("world boxing ... not as its script"), and `tools/export_worlds.py` fails on it.
+    - The officer's opening (variables 107 and 108, set by how his talk ends) is not in the file.
+  - **`kWorldCatches`** now has each guard's type, his kind and his fight's end (115 at 1).
+  - **Kept values:**
+    - the guards beaten (bits 1441 to 1445 and 1447);
+    - the knock-outs (182, `kWorldKeptCounts`, at most 4).
+  - **In the new engine** (`boutBegin`, `boutList`, `boutChoose`, `boutEnd`):
+    - **The fight begins** when a catch's talk ends at 115 = 1, over the corridor's close-up (room 132).
+    - **Indy's moves** are offered as script 36 has them:
+      - three blocks always;
+      - within reach, three punches and the step back;
+      - out of reach, the step in instead of the punches;
+      - closer than 32, only the step back.
+    - The opening punch is played first.
+    - After each turn, what it did and both healths are shown over the place, in the app's own words (no game text).
+    - **Won:**
+      - bit 1440 + the guard's type is kept and the knock-out is counted (182);
+      - that guard never catches Indy again (`catchHere`);
+      - Indy is put back where the catch began, as global 60 puts him.
+      - 52 changes nothing kept. 120's search and 125's points are not played: the new engine has no purse for the Last Crusade.
+    - **Lost (the coordinator's decision):** this replaces the original's game over. The original ends the game when Indy loses a fight (81 chains 83, the death, then a restart or quit). The new engine has no deaths. So a lost fight puts Indy back where the catch began, with the guard unbeaten, and his talk begins again on the next arrival.
+    - **Not kept:** a fight under way. Entering another place, or a load, lets it go, with nothing kept.
+
+- **Results.**
+  - "indy3-box.svd" is 269 bytes: Indy's numbers, kinds 1 to 6 and the officer, every number as the survey read it.
+  - The Last Crusade's other files (things, talks, ui) are byte for byte as 0358's. Only the marker is new: indy3-v39.
+  - Two exports of every game (1146 files each) are byte-identical. Every file the 0358 export also wrote (1143) is byte for byte as 0358's: every other game's and the Last Crusade's own.
+  - **A strategy check** (500 seeds each, from 1000 health), blocking at the wound-up height and otherwise punching high:
+    - the guards' kinds (1, 2 and 3) and the officer: always won;
+    - kind 4: won about two times in three;
+    - kind 5 (the type-6 guard's, whose talk is not played here): never won. Its regen of 100 a turn outruns Indy's punches in the turn form.
+
+- **Not done, honestly.**
+  - **The officer's talk** (room 140's entry: global 107, its menus 108, `Var[50]` 107). Room 140 is an instance of the template room 23. Its talk is a person's talk of a v3 game begun by an arrival, and it ends in a fight. As 0358 found, none of those pieces is built. So it is not filed, and his bout, whose numbers are exported, is never begun.
+  - **Pass 337.** It is given by that talk's choice 121, or by searching the officer after beating him (120 with actor 5, while he still holds it, owner 15). So it still cannot be carried.
+  - **The uniform taken off, and 406.** Unchanged from 0358. Indy's own clothes (403) have no answer, and the uniform 406 (room 27, owner 15) is not played.
+  - **Further:**
+    - the knock-outs are not read by the guards' talks file (it is played with 182 at 0);
+    - the type-6 guard (kind 5) never catches Indy;
+    - Indy's health is not carried from fight to fight;
+    - there is no money from a search, and no points.
+
+- **Tests.**
+  - **`test_duel`** (ASan/UBSan and TSan): three new cases.
+    - **The boxing file:** read and written; every cut, more bytes after the end, a duplicated kind, a percentage over 100, a spot outside the ring, both standing on the same spot, bad flags, and every flipped byte are refused or read valid.
+    - **Bouts by the rules:**
+      - every punch blocked by a guard who always blocks (the light charge, his block's cost, a refill tick);
+      - the charges at 1 and back by a quarter a tick;
+      - the middle punch blocked at rest, a high one landing;
+      - his step back at `hitsBack`, the punches out of reach becoming the step in, closer than 32 only the step back, a step at the ring's end undone, and a guard standing on Indy's left;
+      - his attack a turn on: blocked at its height for the light charge, else the heavy one;
+      - the heights drawn against each block;
+      - stepping back out of reach while he winds up;
+      - damage off the buffer, then the whole amount off the health;
+      - won at 0 and 0 even with a blocked punch, lost at 0 and 0 when his punch lands;
+      - the opening punch, and his attack at once at 37's start.
+      - Then a thousand bouts of random moves against every kind, turn for turn against a second transcription of the scripts written as they run (each draw where its script makes it): 863 won and 137 lost.
+    - **The bridge:** the same seed gives the same bout in threads; the bridge's bout matches the module's; the opening set by the caller; a damaged file read under a bout ends it; the file built as the export builds it gives the same bytes.
+  - **"verbs" self-test.** "The Last Crusade's things" is 15 of 15 (was 14 of 14), 15 kept, 0 failed. The new case:
+    - the first guard's talk ends in a fight, and its bout begins over room 132 with its opening punch, its moves as 36 offers them;
+    - the bout is let go when another place is entered;
+    - won, as a player taps the moves: back where the catch began, bit 1441 and 182 at 1 kept, and that guard does not catch Indy again;
+    - kept through a save and a load, then the second guard's catch;
+    - his bout lost: not beaten, the knock-outs as they were.
+    - 0352's two cases now lose the bout where they let the fight go.
+    - Every other "verbs" line is as 0358's, from the same worlds and the same seed, including the shared-draw counts.
+    - On 0358's worlds (indy3-v38, no boxing file), the new binary gives 14 of 14, 0 failed: with no boxing file a fight is let go unplayed, as before.
+  - **`tools/test_sandbox_engine.py`:**
+    - `check_boxing`, gated on indy3-v39: the boxing file byte for byte as the scripts set it;
+    - one Last Crusade case more.
+    - Not run whole (a coordinator test). `check_boxing` was run on this export (7) and on 0358's worlds (0, gated off).
+  - **`tools/export_worlds.py`** fails on a "world boxing ... not as its script" warning.
+  - **`test_panel`** (ASan/UBSan): a new case (`kWorldBoxings`, the catches' types, kinds and fight ends, the beaten bits, the knock-outs counted up to 4). `test_world` and `test_talks` pass as before.
+- **Mutations:** 20, all caught.
+  - **9 by `test_duel`:**
+    - the reaction's two thresholds swapped;
+    - only what goes past the buffer off the health (the survey's reading);
+    - the stopping draw turned around;
+    - each of the two flagged branch pairs swapped (light for heavy charge);
+    - the middle block's heights;
+    - no middle guard at rest;
+    - the flags not checked;
+    - no attack at 37's start.
+    - (The flags mutation was first missed: the test damaged the wrong byte. The test was fixed, and it is now caught.)
+  - **3 by `test_panel`:** a guard's kind; the knock-outs' most; a beaten bit of the wrong type.
+  - **3 through the export:**
+    - the opening punch for kind 6 too, and global 62 run with the next kind: `check_boxing` fails;
+    - the kinds read one guard off: 6 "world boxing" mismatches, so `export_worlds.py` fails.
+  - **5 through the "verbs" check:**
+    - won without the beaten bit;
+    - a beaten guard still catching;
+    - the bout not let go on entering a place;
+    - a lost bout taken as won;
+    - no bout begun at a fight.
+- **Where built and checked:** on 0358's tree (`indy3c/src`, the live tree at 0333 with 0338, 0340, 0349, 0352 and 0358), which these patches are made against. They do not apply to the live tree as it stands, which lacks 0352 and 0358.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. (Since run: "doors", "all", "tour" and "talk" on this build, each line as 0358's; see work2/survey-0370.md.)
+  - Not tested on an iPhone.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0366 to 0364 (its chain's 0346 as 0340, 0360 as 0358). Its kept values merged after 0352's. indy3 export version 38 to 39. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

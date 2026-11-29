@@ -2,6 +2,8 @@
 // (common/scummverse_duel.h, from 0298): the fight file read and written
 // (damaged ones refused), and fights against the master and pirates played
 // as their game's scripts play them, with rules made up here (no game text).
+// From 0364 boxing too: its file read and written, and bouts played as the
+// Last Crusade's scripts play them, a turn at a time (numbers made up here).
 // Build: c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined
 //   -Iengine tools/test_duel.cpp engine/common/scummverse_duel.cpp -lpthread
 // (and with -fsanitize=thread).
@@ -369,6 +371,327 @@ static void testBridge() {
 	std::puts("PASS: the engine's bridge: a file built as the export builds it, its lines, types and outcomes, its fight the module's");
 }
 
+// ---- Boxing (from 0364) ----
+
+static Boxing boxing() {
+	Boxing b;
+	b.health = 1000; b.punchLight = 20; b.punchHeavy = 140; b.punchCost = 30; b.blockCost = 10; b.regen = 10;
+	for (int k = 1; k <= 3; ++k) {
+		Boxer x;
+		x.kind = k; x.health = k == 3 ? 0 : 600 + 100 * k; x.windUp = 40; x.block = 10 * k; x.punchLight = 5 * k; x.punchHeavy = 50 * k; x.blockInAttack = 20 * k;
+		x.attackCost = 30; x.blockCost = 10 + k; x.regen = 8; x.other = 20; x.attack = 15 * k; x.hitsBack = k + 1; x.combo = 40;
+		x.ringLo = 80; x.ringHi = 240; x.playedX = 140; x.opponentX = 172; x.openingPunch = k != 3;
+		b.boxers.push_back(x);
+	}
+	return b;
+}
+
+// (A boxer made up for one rule: never attacking, always blocking, ...)
+static Boxer boxerOf(int block, int blockInAttack, int attack, int combo, int hitsBack) {
+	Boxer x = boxing().boxers[0];
+	x.kind = 9; x.block = block; x.blockInAttack = blockInAttack; x.attack = attack; x.combo = combo; x.hitsBack = hitsBack; x.openingPunch = false;
+	return x;
+}
+
+static void testBoxingFile() {
+	const Boxing b = boxing();
+	const std::vector<uint8_t> bytes = writeBoxing(b);
+	Boxing back;
+	std::string error;
+	CHECK(parseBoxing(bytes.data(), bytes.size(), back, error) && writeBoxing(back) == bytes);
+	CHECK(back.health == 1000 && back.punchHeavy == 140 && back.boxers.size() == 3 && back.boxer(2) && back.boxer(2)->punchHeavy == 100 && back.boxer(3)->health == 0 &&
+		!back.boxer(3)->openingPunch && back.boxer(1)->openingPunch && !back.boxer(4));
+	for (size_t n = 0; n < bytes.size(); ++n) {
+		std::vector<uint8_t> cut(bytes.begin(), bytes.begin() + n);
+		Boxing x;
+		CHECK(!parseBoxing(cut.empty() ? nullptr : cut.data(), cut.size(), x, error) && x.boxers.empty() && x.health == 0);
+	}
+	{
+		std::vector<uint8_t> more = bytes;
+		more.push_back(0);
+		Boxing x;
+		CHECK(!parseBoxing(more.data(), more.size(), x, error));
+		Data fight;
+		CHECK(!parse(bytes.data(), bytes.size(), fight, error)); // (not a fight file)
+	}
+	auto refused = [&](void (*damage)(Boxing &)) {
+		Boxing x = boxing();
+		damage(x);
+		const std::vector<uint8_t> w = writeBoxing(x);
+		Boxing y;
+		return !parseBoxing(w.data(), w.size(), y, error);
+	};
+	CHECK(refused([](Boxing &x) { x.boxers[1].kind = 1; }));
+	CHECK(refused([](Boxing &x) { x.boxers[0].block = 101; }));
+	CHECK(refused([](Boxing &x) { x.boxers[0].playedX = 60; }));
+	CHECK(refused([](Boxing &x) { x.boxers[0].opponentX = 140; }));
+	CHECK(refused([](Boxing &x) { x.boxers[2].ringHi = 84; }));
+	CHECK(refused([](Boxing &x) { x.health = 0; }));
+	CHECK(refused([](Boxing &x) { x.boxers.clear(); }));
+	CHECK(!refused([](Boxing &x) { x.boxers[0].playedX = x.boxers[0].opponentX = 0; }));
+	{
+		std::vector<uint8_t> w = bytes;
+		w[16 + 1 + 35] = 4; // (the first boxer's flags (after its kind and seventeen numbers): none but 1 and 2)
+		Boxing y;
+		CHECK(!parseBoxing(w.data(), w.size(), y, error));
+	}
+	for (size_t n = 4; n < bytes.size(); ++n) {
+		std::vector<uint8_t> w = bytes;
+		w[n] ^= 0xFF;
+		Boxing x;
+		if (parseBoxing(w.data(), w.size(), x, error)) CHECK(x.valid());
+	}
+	std::puts("PASS: the boxing file read and written, every cut and damaged one refused");
+}
+
+// (The scripts' rules again, written as they run, step by step, apart from
+// the module's: each draw where its script makes it.)
+struct Scripts {
+	Boxing u; Boxer x; Draws d;
+	int v193, v194, v195, v196, v213, v214, v201, v202, v218 = 0, v192, attack = 0, px, ox, side, result = 0;
+	bool first = true;
+	Scripts(const Boxing &b, const Boxer &k, int health, uint32_t seed) : u(b), x(k), d(seed) {
+		v193 = v194 = health; v195 = v196 = k.health; v213 = b.punchLight; v214 = b.punchHeavy; v201 = k.punchLight; v202 = k.punchHeavy;
+		v192 = k.openingAttack ? 1 : 0; px = k.playedX; ox = k.opponentX; side = ox > px ? 8 : -8;
+		if (k.openingPunch) turn(9);
+		else s37(0);
+		first = false;
+	}
+	void s37(int v191) {
+		const bool now = first && v192;
+		bool go = now;
+		if (!now) { v192 = 7; if (v218 >= x.hitsBack) { v218 = 0; ox = ring(ox - (-side)); } else go = d.upTo(100) < x.attack; }
+		if (go) s39(v191);
+	}
+	void s39(int v191) {
+		if (apart() > 32) { ox = ring(ox + (-side)); v192 = 7; return; }
+		const int l1 = d.upTo(1);
+		attack = v191 == 6 ? (l1 ? 11 : 10) : v191 == 7 ? (l1 ? 11 : 9) : v191 == 8 ? (l1 ? 9 : 10) : 9;
+		s43(x.attackCost); v192 = 12;
+	}
+	int apart() const { return side > 0 ? ox - px : px - ox; }
+	void s42(int n) { n = n ? n : 1; v194 -= n; if (v194 < 0) { v194 = 0; v193 -= n; } if (v193 < 0) v193 = 0; }
+	void s43(int n) { n = n ? n : 1; v196 -= n; if (v196 < 0) { v196 = 0; v195 -= n; } if (v195 < 0) v195 = 0; }
+	int ring(int at) const { if (at < x.ringLo) at += 8; if (at > x.ringHi) at -= 8; return at; }
+	void turn(int key) {
+		int v191 = key;
+		if (apart() > 32 && key >= 9 && key <= 11) v191 = 17;
+		if (apart() < 32) v191 = 16;
+		if (v191 == 16) px = ring(px - side);
+		else if (v191 == 17) px = ring(px + side);
+		else if (v191 <= 8) s42(u.blockCost);
+		else {
+			s42(u.punchCost);
+			const int r = d.upTo(100);
+			if (v192 >= 9 && v192 <= 12 ? r <= x.blockInAttack : r <= x.block) { v192 = v191 - 3; s43(x.blockCost); attack = 0; }
+			if (apart() <= 32) {
+				if (v192 == v191 - 3) { s43(v213); v218 = 0; } else { s43(v214); ++v218; if (d.upTo(100) > x.combo) attack = 0; }
+				v213 = v214 = 1;
+				if (!v195 && !v196) { result = 1; return; }
+			}
+		}
+		if (attack) {
+			const int height = attack;
+			v192 = 7; attack = 0;
+			if (apart() <= 32) {
+				if (v191 == height - 3) s42(v201); else { s42(v202); v218 = 0; }
+				v201 = v202 = 1;
+				if (!v193 && !v194) { result = 2; return; }
+			}
+		} else {
+			s37(v191);
+		}
+		auto up = [](int &v, int most) { if (v < most) v += most / 4 ? most / 4 : 1; if (v > most) v = most; };
+		up(v213, u.punchLight); up(v214, u.punchHeavy); up(v201, x.punchLight); up(v202, x.punchHeavy);
+		if (v196 < v195) v196 += x.regen;
+		if (v196 > v195) v196 = v195;
+		if (v194 < v193) v194 += u.regen;
+		if (v194 > v193) v194 = v193;
+	}
+	bool same(const Bout &b) const {
+		return b.playedHealth() == v193 && b.playedBuffer() == v194 && b.opponentHealth() == v195 && b.opponentBuffer() == v196 && b.winding() == attack &&
+			b.distance() == apart() && (int)b.result() == result;
+	}
+};
+
+static void testBoutRules() {
+	const Boxing u = boxing();
+	Bout b;
+	// (Always blocking, never attacking: every punch blocked at its height,
+	// the light charge dealt; his block's cost and the punch's; a tick.)
+	CHECK(b.start(u, boxerOf(100, 100, 0, 100, 99), 1000, 3) && !b.over() && b.turns() == 0 && b.distance() == 32);
+	CHECK(b.moves() == std::vector<int>({6, 7, 8, 9, 10, 11, 16}));
+	CHECK(b.play(Bout::kPunchLow) && b.round().reaction == 8 && !b.round().landed && b.round().dealt == 20 && b.round().attack == 0 && b.round().turn == 0);
+	CHECK(b.opponentBuffer() == 700 - 11 - 20 + 8 && b.playedBuffer() == 1000 - 30 + 10 && b.playedHealth() == 1000 && b.draws() == 3);
+	// (Both charges at 1, a quarter back each tick: 1 + 5, the heavy's 1 + 35.)
+	CHECK(b.play(Bout::kPunchHigh) && b.round().dealt == 6);
+	CHECK(b.play(Bout::kBlockHigh) && b.play(Bout::kBlockHigh) && b.play(Bout::kBlockHigh) && b.play(Bout::kPunchHigh) && b.round().dealt == 20);
+	CHECK(!b.play(Bout::kStepIn) && !b.play(0) && !b.play(12) && b.turns() == 6);
+	// (Never reacting but at a draw of 0; at rest he guards the middle: the
+	// middle punch blocked, the high one lands (the heavy charge); landed,
+	// the hits counted, and at `hitsBack` he steps back: out of reach, the
+	// punches are the step in.)
+	uint32_t seed = 1;
+	auto fresh = [&](const Boxer &x) {
+		for (;; ++seed) { Draws d(seed); if (d.upTo(100) > 0 && d.upTo(100) > 0 && d.upTo(100) > 0 && d.upTo(100) > 0) break; }
+		return b.start(u, x, 1000, seed);
+	};
+	CHECK(fresh(boxerOf(0, 0, 0, 100, 1)));
+	CHECK(b.play(Bout::kPunchMiddle) && !b.round().landed && b.round().reaction == 0 && b.round().dealt == 20);
+	CHECK(b.play(Bout::kPunchHigh) && b.round().landed && b.round().dealt == 36 && b.round().turn == Bout::kStepBack && b.distance() == 40 && b.opponentX() == 180);
+	CHECK(b.moves() == std::vector<int>({6, 7, 8, 17, 16}) && !b.play(Bout::kPunchHigh) && b.play(Bout::kStepIn) && b.distance() == 32 && b.playedX() == 148);
+	// (Closer than 32 only the step back; at the ring's end, a step undone.)
+	{
+		Boxer x = boxerOf(0, 0, 0, 100, 99);
+		x.playedX = 84; x.opponentX = 104;
+		CHECK(b.start(u, x, 1000, 1) && b.moves() == std::vector<int>({16}) && b.play(Bout::kStepBack) && b.playedX() == 84 && b.distance() == 20);
+		x.playedX = 200; x.opponentX = 176; // (he stands to the left)
+		CHECK(b.start(u, x, 1000, 1) && b.distance() == 24 && b.play(Bout::kStepBack) && b.playedX() == 208 && b.distance() == 32);
+	}
+	// (Always attacking: an attack begun is answered a turn on; blocked at
+	// its height, his light charge; else his heavy one.)
+	{
+		Boxer x = boxerOf(0, 0, 100, 100, 99);
+		bool blockedOnce = false, takenOnce = false;
+		for (uint32_t s = 1; s < 200 && !(blockedOnce && takenOnce); ++s) {
+			if (!b.start(u, x, 1000, s) || !b.winding() || !b.play(Bout::kBlockHigh) || !b.play(Bout::kBlockMiddle) || b.round().turn != 12) continue;
+			const int height = b.winding(), before = b.playedBuffer();
+			CHECK((height == 11 || height == 9) && b.stance() == 12);
+			const bool block = s % 2;
+			CHECK(b.play(block ? height - 3 : Bout::kBlockHigh) && b.round().attack == height);
+			// (His charges at 1 after the opening attack landed, two ticks since: 1 + 1 + 1, 1 + 12 + 12.)
+			if (block) { CHECK(b.round().blocked && b.round().taken == 3); blockedOnce = true; }
+			else if (height != 9) { CHECK(!b.round().blocked && b.round().taken == 25 && b.playedBuffer() == before - 10 - 25 + 10); takenOnce = true; }
+		}
+		CHECK(blockedOnce && takenOnce);
+		// (The height drawn against the one played's guard.)
+		std::set<int> heights[4];
+		for (uint32_t s = 1; s < 400; ++s)
+			for (int m = 0; m < 4; ++m)
+				if (b.start(u, x, 1000, s) && b.play(Bout::kBlockHigh) && b.play(m == 3 ? Bout::kStepBack : 6 + m) && b.round().turn == 12) heights[m].insert(b.winding());
+		CHECK(heights[0] == std::set<int>({10, 11}) && heights[1] == std::set<int>({9, 11}) && heights[2] == std::set<int>({9, 10}));
+		// (Stepped back while it winds: out of reach, it lands on nothing.)
+		CHECK(heights[3].empty());
+		bool missed = false;
+		for (uint32_t s = 1; s < 200 && !missed; ++s)
+			if (b.start(u, x, 1000, s) && b.winding() == 9 && b.play(Bout::kStepBack)) { CHECK(b.round().attack == 0 && b.round().taken == 0 && b.distance() == 40); missed = true; }
+		CHECK(missed);
+	}
+	// (Damage off the buffer, then all of it off the health; never below 0;
+	// health 0 and buffer 0: won at the next punch's hit, even blocked.)
+	{
+		Boxer x = boxerOf(100, 100, 0, 100, 99);
+		x.health = 10;
+		CHECK(b.start(u, x, 1000, 7) && b.play(Bout::kPunchHigh) && b.opponentBuffer() == 0 && b.opponentHealth() == 0 && b.result() == Bout::kWon && b.over() && b.moves().empty());
+		// (25: his block's 11 off the buffer, then the punch's 20 past it all
+		// off the health; the tick's regen within it.)
+		x.health = 25;
+		CHECK(b.start(u, x, 1000, 7) && b.play(Bout::kPunchHigh) && b.opponentHealth() == 5 && b.opponentBuffer() == 5 && !b.over());
+		CHECK(b.start(u, boxing().boxers[2], 1000, 7) && b.turns() == 0 && b.play(Bout::kBlockHigh) && !b.over() && b.play(Bout::kPunchHigh) && b.result() == Bout::kWon);
+	}
+	// (Lost: the one played at 0 and 0 as his attack lands.)
+	{
+		Boxer x = boxerOf(0, 0, 100, 100, 99);
+		bool lost = false;
+		for (uint32_t s = 1; s < 100 && !lost; ++s) {
+			if (!b.start(u, x, 30, s)) continue;
+			for (int t = 0; t < 60 && !b.over(); ++t) b.play(Bout::kPunchHigh);
+			lost = b.result() == Bout::kLost && b.playedHealth() == 0 && b.playedBuffer() == 0;
+		}
+		CHECK(lost);
+	}
+	// (The opening punch: played at its start; a reaction to it, or an
+	// opening attack, has his first turn attack at once.)
+	{
+		Boxer x = boxerOf(100, 100, 0, 100, 99);
+		x.openingPunch = true;
+		CHECK(b.start(u, x, 1000, 5) && b.turns() == 1 && b.round().move == 9 && b.round().reaction == 6 && b.round().turn == 12 && b.winding() == 9);
+		x.openingPunch = false; x.openingAttack = true;
+		CHECK(b.start(u, x, 1000, 5) && b.turns() == 0 && b.round().turn == 12 && b.winding() == 9 && b.draws() == 1);
+		CHECK(b.play(Bout::kBlockHigh) && b.round().blocked && b.round().taken == 5 && b.round().turn == 0 && !b.winding());
+	}
+	// (Every kind, a thousand bouts of random moves, turn for turn as the
+	// scripts run.)
+	int won = 0, lost = 0, mismatched = 0;
+	for (uint32_t s = 1; s <= 1000; ++s) {
+		const Boxer &x = u.boxers[s % 3];
+		Scripts ref(u, x, 400 + s % 600, s);
+		Draws moves(s * 7 + 1);
+		if (!b.start(u, x, 400 + s % 600, s) || !ref.same(b)) { ++mismatched; continue; }
+		for (int t = 0; t < 400 && !b.over(); ++t) {
+			const std::vector<int> m = b.moves();
+			const int move = m[moves.upTo((int)m.size() - 1)];
+			ref.turn(move);
+			if (!b.play(move) || !ref.same(b)) { if (!mismatched) std::printf("(seed %u turn %d move %d: %d %d %d %d %d %d against %d %d %d %d %d %d)\n", s, t, move, b.playedHealth(), b.playedBuffer(), b.opponentHealth(), b.opponentBuffer(), b.winding(), b.distance(), ref.v193, ref.v194, ref.v195, ref.v196, ref.attack, ref.apart()); ++mismatched; break; }
+		}
+		won += b.result() == Bout::kWon; lost += b.result() == Bout::kLost;
+	}
+	CHECK(!mismatched && won > 100 && lost > 0);
+	std::printf("PASS: bouts as the scripts play them (%d won, %d lost of 1000 random)\n", won, lost);
+}
+
+// (The same seed, the same bout, each in a thread of its own; the bridge's
+// the module's.)
+static void testBoutBridge() {
+	namespace B = Scummverse::DuelBridge;
+	const Boxing u = boxing();
+	auto play = [&](uint32_t seed, std::vector<int> &out) {
+		Bout b;
+		b.start(u, u.boxers[1], 1000, seed);
+		for (int t = 0; t < 200 && !b.over(); ++t) { b.play(b.moves()[t % b.moves().size()]); out.push_back(b.playedHealth() * 4096 + b.opponentHealth()); }
+	};
+	std::vector<int> a, c, d;
+	std::thread one([&]() { play(42, a); }), two([&]() { play(42, c); });
+	one.join(); two.join();
+	play(43, d);
+	CHECK(a == c && !a.empty() && a != d);
+	const std::vector<uint8_t> bytes = writeBoxing(u);
+	char error[64] = "";
+	B::clear();
+	CHECK(!B::boxingLoaded(3) && !B::boutStart(3, 1, 1000, 1, -1) && B::bout("result") == -1 && B::boxer(3, 1, "health") == -1);
+	CHECK(B::loadBoxing(3, bytes.data(), bytes.size(), error, sizeof(error)) && B::boxingLoaded(3) && !B::boxingLoaded(4));
+	CHECK(B::boxer(3, 0, "punchHeavy") == 140 && B::boxer(3, 2, "punchHeavy") == 100 && B::boxer(3, 1, "openingPunch") == 1 && B::boxer(3, 1, "nothing") == -1 && B::boxer(3, 5, "health") == -1);
+	Bout own;
+	own.start(u, u.boxers[0], 900, 11);
+	CHECK(B::boutStart(3, 1, 900, 11, -1) && B::bout("turns") == 1 && B::bout("move") == 9);
+	int moves[16];
+	for (int t = 0; t < 300 && !own.over(); ++t) {
+		const std::vector<int> m = own.moves();
+		const int n = B::boutMoves(moves, 16);
+		CHECK(n == (int)m.size() && std::equal(m.begin(), m.end(), moves));
+		const int move = m[t % m.size()];
+		CHECK(own.play(move) && B::boutPlay(move));
+		CHECK(B::bout("playedHealth") == own.playedHealth() && B::bout("opponentBuffer") == own.opponentBuffer() && B::bout("dealt") == own.round().dealt &&
+			B::bout("taken") == own.round().taken && B::bout("begun") == own.round().winding && B::bout("result") == (int)own.result());
+	}
+	CHECK(own.over() && !B::boutPlay(Bout::kStepBack) && B::boutMoves(moves, 16) == 0);
+	// (Its opening as the caller has it: none, an attack first.)
+	CHECK(B::boutStart(3, 1, 900, 11, 0) && B::bout("turns") == 0 && B::boutStart(3, 1, 900, 11, 2) && B::bout("begun") == 9 && B::bout("winding") == 9);
+	CHECK(!B::boutStart(3, 1, 900, 11, 4) && !B::boutStart(3, 1, 0, 11, -1) && B::bout("result") == -1);
+	// (Read again damaged under a bout: refused, none kept, the bout ended.)
+	std::vector<uint8_t> cut(bytes.begin(), bytes.end() - 1);
+	CHECK(B::boutStart(3, 2, 900, 1, -1) && !B::loadBoxing(3, cut.data(), cut.size(), error, sizeof(error)) && *error && !B::boxingLoaded(3) &&
+		B::bout("result") == -1 && B::boutMoves(moves, 16) == 0 && !B::boutPlay(Bout::kStepBack));
+	CHECK(B::loadBoxing(3, bytes.data(), bytes.size(), error, sizeof(error)) && B::boutStart(3, 2, 900, 1, -1));
+	B::boutEnd();
+	CHECK(B::bout("result") == -1 && B::boxingLoaded(3));
+	// (Built as the export builds it, the same bytes.)
+	const int played[6] = {1000, 20, 140, 30, 10, 10};
+	B::boxingBegin(played);
+	for (const Boxer &x : u.boxers) {
+		const int n[18] = {x.kind, x.health, x.windUp, x.block, x.punchLight, x.punchHeavy, x.blockInAttack, x.attackCost, x.blockCost, x.regen, x.other, x.attack,
+			x.hitsBack, x.combo, x.ringLo, x.ringHi, x.playedX, x.opponentX};
+		B::boxingAdd(n, (x.openingPunch ? 1 : 0) | (x.openingAttack ? 2 : 0));
+	}
+	std::vector<unsigned char> built(B::boxingWritten(nullptr, 0));
+	CHECK(!built.empty() && B::boxingWritten(built.data(), (int)built.size()) == (int)bytes.size() && std::equal(built.begin(), built.end(), bytes.begin()));
+	B::boxingBegin(nullptr);
+	CHECK(B::boxingWritten(nullptr, 0) == 0);
+	B::clear();
+	CHECK(!B::boxingLoaded(3));
+	std::puts("PASS: the boxing bridge: a file built as the export builds it, its bout the module's, in threads the same");
+}
+
 int main() {
 	testFile();
 	testBridge();
@@ -376,6 +699,9 @@ int main() {
 	testPirate();
 	testLearning();
 	testSeeds();
+	testBoxingFile();
+	testBoutRules();
+	testBoutBridge();
 	if (failures) { std::printf("%d failed\n", failures); return 1; }
 	std::puts("PASS: insult sword fighting");
 	return 0;

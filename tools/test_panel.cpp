@@ -2428,6 +2428,7 @@ int main() {
 		using namespace WorldCatalog;
 		for (const WorldKeptCount &k : kWorldKeptCounts) assert(worldKeptValue(k.game, k.var));
 		assert(worldKeptCount(0, 195) && !worldKeptCount(0, 236) && !worldKeptCount(10, 195));
+		assert(worldKeptCount(3, 182)); // (from 0364 the Last Crusade's knock-outs)
 		bool dig = false, idol = false;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			dig = dig || (v.game == 0 && v.room == 64 && v.object == 726 && v.kind == kWorldVerbUse && v.with == 410 && v.reads == 0x8000 + 86);
@@ -3695,6 +3696,48 @@ int main() {
 		assert(worldMap(ft)->linkCount == 95);
 	}
 	std::puts("PASS: from 0360 Full Throttle's cab by room 91's crane: a door of the map, its talk begun only through it");
+	// (From 0364) A game's boxing (kWorldBoxings): one row a game, its scripts
+	// and its kinds; where each stands as it begins apart, 32 apart for a
+	// guard; the guards beaten its bit and their type, the knock-outs a value
+	// kept only added to, at most 4. A catch's guard (kWorldCatches): his
+	// type his passed bit's (1450 and it), his kind one of the boxing's, his
+	// fight's end another than his passing one, each guard beaten a kept bit,
+	// none twice. The Last Crusade's: global 62 its kinds 1 to 6, 107 the
+	// officer, 35 the fight, 60 the catch, 54 the castle's start; the floors'
+	// kinds 1 and 2, 3 and 3, 2 and 3 (types 1, 2; 3, 4; 5, 7), each fight
+	// at 115 at 1; the type-6 guard's bit (1446) not kept; its export's
+	// version 39 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 39);
+		for (const WorldBoxing &b : kWorldBoxings) {
+			int rows = 0;
+			for (const WorldBoxing &o : kWorldBoxings) rows += o.game == b.game;
+			assert(b.game >= 0 && b.game < games && rows == 1 && worldBoxing(b.game) == &b && b.kinds >= 1 && b.kinds < 7 && b.setup > 0 && b.officerScript > 0 && b.fightScript > 0);
+			assert(b.opponentX - b.playedX == 32 && b.officerX != b.officerPlayedX && b.beaten >= 0x8000 && worldKeptValue(b.game, b.knockOuts) && worldKeptCount(b.game, b.knockOuts));
+			assert(worldKeptValueAs(b.game, b.knockOuts, 4) == 4 && worldKeptValueAs(b.game, b.knockOuts, 5) == 4);
+		}
+		const WorldBoxing *box = worldBoxing(indy3);
+		assert(box && box->setup == 62 && box->kinds == 6 && box->officerScript == 107 && box->fightScript == 35 && box->catchScript == 60 && box->startScript == 54);
+		assert(box->playedX == 140 && box->opponentX == 172 && box->officerX == 174 && box->officerPlayedX == 198 && box->beaten == 0x8000 + 1440 && box->knockOuts == 182);
+		assert(!worldBoxing(indy3 == 0 ? 1 : 0));
+		static const short types[] = {1, 2, 3, 4, 5, 7}, kinds[] = {1, 2, 3, 3, 2, 3};
+		int guards = 0;
+		for (const WorldCatch &c : kWorldCatches) {
+			const WorldBoxing *b = worldBoxing(c.game);
+			assert(b && c.passed == 0x8000 + 1450 + c.type && c.kind >= 1 && c.kind <= b->kinds && c.fights > 0 && c.fights != c.passes);
+			assert(worldKeptValue(c.game, b->beaten + c.type) && worldKeptValueAs(c.game, b->beaten + c.type, 1) == 1 && b->beaten + c.type != c.passed);
+			int twice = 0;
+			for (const WorldCatch &o : kWorldCatches) twice += o.game == c.game && o.type == c.type;
+			assert(twice == 1);
+			if (c.game == indy3) { assert(guards < 6 && c.type == types[guards] && c.kind == kinds[guards] && c.fights == 1); ++guards; }
+		}
+		assert(guards == 6 && !worldKeptValue(indy3, 0x8000 + 1446) && !worldKeptValue(indy3, 183));
+	}
+	std::puts("PASS: from 0364 a game's boxing and its guards' fights in the catalog (the Last Crusade's kinds, the guards beaten, the knock-outs)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
