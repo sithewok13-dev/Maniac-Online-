@@ -187,10 +187,11 @@ def main():
             return 1
         # (From 0367 a puzzle not as its check lays it, or its revival not as
         # named, kWorldLaidPuzzles; from 0368 its full revival too, with the
-        # canister's class.)
+        # canister's class; from 0405 its drag, its rules played against its
+        # scripts.)
         laid = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldLaidPuzzles)' in line]
         if laid:
-            print('\n'.join(laid) + '\nFAIL: a puzzle not as its check lays it, or its revivals not as named (common/scummverse_world_catalog.h, kWorldLaidPuzzles)')
+            print('\n'.join(laid) + '\nFAIL: a puzzle not as its check lays it, its revivals not as named, or its drag not as its rules play it (common/scummverse_world_catalog.h, kWorldLaidPuzzles)')
             return 1
         return 0 if exported else 1
 

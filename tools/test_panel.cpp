@@ -3435,6 +3435,68 @@ int main() {
 		assert(crystals == 1 && door == 1 && !others && kept && !worldLinkFrom(dig, 88, 585) && worldExportVersion("dig") >= 50);
 	}
 	std::puts("PASS: The Dig's tomb's guardian dealt with by the life crystals on his bones, read by bit 95, in the catalog");
+	// (From 0405) The Dig's bones' screen (room 36) shown by the pool's loose
+	// bones (kWorldInsides) and its drag played by its rules
+	// (kWorldLaidPuzzles: worldPiecesTap, worldPiecesTurn): each piece on its
+	// start turned as named until moved; one taken up at a tap on it (of them
+	// all the one whose feet are nearest), drawn at the tap, its spot freed;
+	// kept over an exit or a taken spot, put on a free spot, let go where
+	// nothing is; turned a quarter back by a right click; an exit tapped with
+	// none held leaves; the count right and the bones' picture by it; kept
+	// as values and read back the same, only its own read back. Version 51 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldLaidPuzzle *p = worldLaidPuzzle(dig, 32, 256);
+		assert(p && worldLaidPuzzleScreen(dig, 36) == p && !worldLaidPuzzleScreen(dig, 32) && worldInside(dig, 32, 256) && worldInside(dig, 32, 256)->screen == 36 && worldInsideScreen(dig, 36));
+		assert(p->costume == 121 && p->right == 180 && p->turn == -90 && p->count == 441 && p->exits[0] == 288 && p->exits[1] == 286 && p->exits[2] == 287 && p->exits[3] == 834);
+		for (int k = 0; k < p->pieces; ++k) {
+			assert(p->starts[k] == 297 + k && p->facings[k] % 90 == 0 && p->facings[k] >= 0 && p->facings[k] < 360);
+			for (int j = 0; j < p->pieces; ++j) assert(p->spots[j] != p->starts[k] && (j == k || p->spots[j] != p->spots[k]));
+			for (int exit : p->exits) assert(exit != p->spots[k] && exit != p->starts[k]);
+		}
+		assert(p->steps[0] == 4 && p->steps[1] == 6 && p->steps[2] == 9 && p->steps[3] == 11);
+		const int pictures[14] = {1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5};
+		for (int right = 0; right <= 13; ++right) assert(worldPiecesPicture(*p, right) == pictures[right]);
+		WorldPieces s = WorldPieces();
+		for (int k = 0; k < p->pieces; ++k) { s.spotX[k] = 20 + 20 * k; s.spotY[k] = 150; s.startX[k] = 20 + 20 * k; s.startY[k] = 40; }
+		int kept[16] = {};
+		worldPiecesSet(*p, s, kept);
+		for (int k = 0; k < p->pieces; ++k) assert(s.x[k] == s.startX[k] && s.y[k] == s.startY[k] && s.facing[k] == p->facings[k]);
+		assert(s.held == -1 && !s.taken && worldPiecesRight(*p, s) == 0 && !worldPiecesTurn(*p, s));
+		// (A tap reporting piece 1 nearer piece 2's feet takes piece 2.)
+		assert(worldPiecesTap(*p, s, 58, 41, 0, 1) == 1 && s.held == 2 && s.x[2] == 58 && s.y[2] == 41);
+		const int f = s.facing[2];
+		assert(worldPiecesTurn(*p, s) && s.facing[2] == (f + 270) % 360 && worldPiecesTurn(*p, s) && worldPiecesTurn(*p, s) && worldPiecesTurn(*p, s) && s.facing[2] == f);
+		for (int t = 0; t < 4 && s.facing[2] != 180; ++t) worldPiecesTurn(*p, s);
+		assert(s.facing[2] == 180 && worldPiecesTap(*p, s, 5, 5, 288, -1) == 0 && s.held == 2);
+		assert(worldPiecesTap(*p, s, 60, 155, p->spots[2], -1) == 2 && s.held == -1 && s.x[2] == 60 && s.y[2] == 150 && s.taken == 4 && worldPiecesRight(*p, s) == 1);
+		assert(worldPiecesTap(*p, s, 20, 40, 0, 0) == 1 && s.held == 0 && worldPiecesTap(*p, s, 60, 150, p->spots[2], -1) == 0 && s.held == 0);
+		assert(worldPiecesTap(*p, s, 200, 100, 0, -1) == 3 && s.held == -1 && s.x[0] == 200 && s.y[0] == 100 && s.taken == 4);
+		assert(worldPiecesTap(*p, s, 60, 150, 0, 2) == 1 && s.held == 2 && !s.taken && worldPiecesTap(*p, s, 60, 150, p->spots[2], -1) == 2 && s.taken == 4);
+		assert(worldPiecesTap(*p, s, 300, 100, 0, -1) == 0 && s.held == -1 && worldPiecesTap(*p, s, 300, 100, 287, -1) == 4);
+		worldPiecesTap(*p, s, 41, 40, 0, 1);
+		worldPiecesKept(*p, s, kept);
+		assert(kept[0] && kept[1] && !kept[3] && kept[13] == 4 && kept[14] == 2);
+		WorldPieces back = s;
+		for (int k = 0; k < p->pieces; ++k) back.x[k] = back.y[k] = back.facing[k] = -1;
+		worldPiecesSet(*p, back, kept);
+		for (int k = 0; k < p->pieces; ++k) assert(back.x[k] == s.x[k] && back.y[k] == s.y[k] && back.facing[k] == s.facing[k]);
+		assert(back.taken == s.taken && back.held == 1);
+		for (int k = 0; k < p->pieces; ++k) {
+			s.x[k] = s.spotX[k]; s.y[k] = s.spotY[k]; s.facing[k] = p->right;
+		}
+		assert(worldPiecesRight(*p, s) == p->pieces);
+		s.x[0] = s.y[0] = 2000; s.facing[0] = 270;
+		worldPiecesKept(*p, s, kept);
+		assert(kept[0] == 1 + 1023 + 1024 * (1023 + 1024 * 3) && kept[0] <= 0x400000);
+		for (int k = 0; k < 15; ++k) assert(worldPieceKept(*p, k) == kWorldPieceValue + k && worldPiecesValue(dig, worldPieceKept(*p, k)) && !worldKeptValue(dig, worldPieceKept(*p, k)));
+		assert(!worldPiecesValue(dig, kWorldPieceValue + 15) && !worldPiecesValue(dig, kWorldPieceValue - 1) && (dig == 0 || !worldPiecesValue(0, kWorldPieceValue)));
+		assert(worldExportVersion("dig") >= 51);
+	}
+	std::puts("PASS: The Dig's bones' screen and its drag's rules (taken up, turned, put on a spot, let go, left) in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,

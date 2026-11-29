@@ -22262,3 +22262,275 @@ Not tested on an iPhone.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0405 — The Dig: the pool creature's bones laid on their own screen, dragged and turned as its game plays them (dig export version 51)
+
+Stacked on 0404 (written on 0404 as first made, itself on the live tree through 0403; dig7/work). Every number was
+read with descumm from the user's copy, or with the engine's own calls in
+the export; nothing was copied.
+
+### What was wrong
+Since 0367 the pool's loose bones (room 32, 256) were laid by a single
+tap: the new engine set them as their check leaves them, all 13 on their
+spots at once. The puzzle itself, the bones' screen (room 36), was never
+shown or played.
+
+Player's path: The Dig in the new engine, at the pool (room 32), the loose
+bones tapped. Before, the bones vanished and the dead creature became
+touchable at once. In the original game, the tap loads room 36: 13 loose
+bones on a rock, each to be picked up, turned and put in its place on the
+creature's outline.
+
+The screen's scripts (read with descumm):
+- **Its entry:** local script 2005. With bit 136 clear it lays the bones
+  out (once): actors 6 to 18, costume 121, each in its own animation (the
+  actor's number). Each stands at the hotspot of 297 to 309 (untouchable
+  start markers, classes 20 and 32), turned as that object is turned. It
+  also starts 2003 (the 13 spots, 289 to 296 and 310 to 314, free: class
+  20 clear). Each later entry puts the bones back where the arrays
+  422, 423 and 424 keep them. The input script is 2001.
+- **2001, a left click, none held:** the actor under the pointer
+  (getActorFromPos), then 2007: of all 13 bones, the one whose feet are
+  nearest the pointer (the larger of across and down). It is picked up
+  (class 32 set, var205). 2006 frees the first spot where it stood, if
+  taken.
+- **2001, a left click, one held:** the first touchable object under the
+  pointer. A free spot (classes 20 and 24 clear): the bone is put at the
+  spot's hotspot, and the spot is taken (class 20). A taken spot or an
+  exit: nothing. No object: the bone is let go at the pointer. Then
+  2002.
+- **2001, a left click, none held, on an exit:** the exits are 288, 286,
+  287 and 834, the edges, class 24. The screen is left
+  (actorFollowCamera of the one played).
+- **2001, the other button:** 2004 turns the bone held a quarter back:
+  270, 180, 90, 0, 270.
+- **2002, the check:** var441 counts the bones on their own spots turned
+  to 180. With all 13 so, bit 129 is set, 257 is made touchable and 256
+  untouchable in picture 0. Otherwise 257 is untouchable and 256
+  touchable in picture 1.
+- **The exit script:** 256's picture by var441: 1 under 4, 2 under 6, 3
+  under 9, 4 under 11, else 5.
+- **Global script 180, the revival without the canister:** it clears bit
+  136, bit 129 and var441. The bones are laid out on their starts again
+  at the next entry.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldInsides:** `{8, 32, 256, 36}`. The loose bones' tap shows room
+  36, which is exported as a screen.
+- **kWorldLaidPuzzles:** the row gains the drag:
+  - the costume (121);
+  - the starts (297 to 309) and their facings;
+  - the exits (288, 286, 287, 834);
+  - the facing that is right (180) and a turn (-90);
+  - the exit's picture steps (4, 6, 9, 11) and the count (441).
+- **The rules, portable inline functions:**
+  - `worldPiecesTap`: 2001's left click, with 2006's and 2007's parts;
+  - `worldPiecesTurn`: 2004;
+  - `worldPiecesRight`: 2002's count;
+  - `worldPiecesPicture`: the exit script's picture.
+- **Kept values** (kWorldPieceValue, 0x7A00, `worldPieceKept`):
+  - one per bone: 0 while on its start, else its feet and facing packed;
+  - the spots taken, a bit each;
+  - the one held.
+  
+  `worldPiecesValue` tells a state's reader which values are these.
+- **worldExportVersion:** The Dig 50 to 51 ("dig-v51").
+
+**The export (engines/scumm):**
+- **Room 36:** exported as a screen (dig-36.svw). Its spots' and starts'
+  walk points are filed as their hotspots, where the game puts an actor
+  at them.
+- **The 13 bones:** each exported as a pose of costume 121 (its own
+  animation) in room 36's colours: "dig-c121-p6.svc" to "-p18.svc".
+  `scummverseExportGuest` and `scummverseWriteGuest` get `asDrawn` (see
+  scumm.h), so the feet stay where the game has them. Without it, each
+  bone was moved to stand on its own bottom.
+- **The things file:** room 36's 30 things are listed.
+- **A new check, after 0367's (tools/export_worlds.py fails on its
+  warning):**
+  1. Room 36 is entered as the game enters it the first time. Each bone
+     must be on its start, turned as the catalog names it, with the
+     starts untouchable.
+  2. 62 inputs go to the screen's own input script: the pointer set,
+     2001 run with the button. The same inputs go to the rules, given
+     what the game finds there (its findObject, and its getActorFromPos
+     with the bones drawn first).
+  3. After each, every bone's feet and facing, the one held and each
+     spot's class 20 are compared.
+  4. The inputs cover:
+     - a right click with none held;
+     - a bone taken up, kept over an exit, and let go off the spots;
+     - three taken up from the middle of where they are drawn (2007),
+       each let go at a point of its own;
+     - every bone taken up, turned to 180 and put on its own spot. One
+       is tried first on a taken spot, and one is taken off its spot and
+       put back.
+  5. Then var441 and bit 129 are checked: 257 touchable, 256
+     untouchable in picture 0.
+  6. The exit script is run with each count from 0 to 13, and 256's
+     picture compared.
+  7. A tap on an exit must leave for the pool.
+
+  Result: "62 inputs, 13 right, 0 wrong", "dragged as named".
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- **The loose bones' tap:** it shows the screen (the kWorldInsides
+  path). `piecesShow` puts the 13 bones on the stage as actors, seated
+  exactly at their feet and posed in their facing (270 left, 90 right,
+  180 front, 0 back).
+- **Laid once and tapped again:** the bones are back on their starts, as
+  180 leaves them. Laid, the bones are untouchable, so they can only be
+  tapped again after the revival without the canister.
+- **A tap there (`piecesTap`):** the first exit or spot whose rectangle
+  holds it, in the screen's order, and the bone drawn in front there,
+  go to `worldPiecesTap`. After a bone is put on a spot or let go, the
+  check (`piecesCheck`) sets 256's and 257's touch and 256's picture as
+  2002 does. An exit leaves (`piecesLeave`): 256's picture is set by the
+  count, and the one played is back at the pool.
+- **A right click** (two fingers on the iPhone, the original's other
+  button) turns the bone held (`piecesTurn`).
+- **The pointer moved** with a bone held: it follows, as 2000 moves it.
+- **Kept:** the state is kept as values, through saves and loads. The
+  state reader takes them back (`worldPiecesValue`, up to 0x400000).
+- **Where the screen is not exported** (an older export), 0367's tap
+  still lays the bones.
+
+### Results
+- **The Dig's export:**
+  - new: dig-36.svw, the 13 bones' files and the marker (dig-v51);
+  - changed: dig-things.svo only, with room 36's things listed (the
+    answers are the same: 1633 effects, 39 valued);
+  - every other Dig file is byte for byte the same as the 0404 baseline.
+- **Every other game's files:** byte for byte the same as a baseline export
+  made with a scratch null build of the unpatched 0404 tree (all 1060
+  files of the other games, the mansion and Zak included).
+- **Two full exports with the patched build:** byte-identical (diff -r, 1170 files).
+  The Dig's files are also byte for byte those of a third Dig export, made
+  by the final build after the export check gained its three taps away
+  from the bones' feet.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary
+line now ends ", N bones' screens played" (1). In 0367's case for the
+pool creature, "the bones tapped are laid" is replaced by play:
+1. The loose bones' tap shows their screen, each bone on its start,
+   turned as named.
+2. A right click with none held changes nothing.
+3. The first bone is taken up at a tap on it. A right click turns it a
+   quarter back. A tap on the exit keeps it held. A tap where nothing is
+   lets it go there.
+4. The exit leaves, with 256 in its picture of none right.
+5. After a save and a load, the bones' screen is shown again with that
+   bone where it was let go.
+6. Every bone is laid by taps and right clicks: taken up, turned to 180,
+   put on its spot. 257 is touchable and 256 untouchable.
+7. The exit leaves, with 256 in its picture of all right (5). This is
+   kept through a save and a load.
+8. 0367's crystals then play the revival as recorded (256 back in its
+   picture 1).
+9. For 0368's full revival, the bones are on their starts again and are
+   laid again on their screen.
+
+Verbs runs:
+- **On The Dig and the mansion only:** used for the mutations below.
+- **On every game:** passes (exit 0) with both the 0404 baseline binary
+  and this one, each on its own full export, run twice each with the
+  same results. 138 of the 140 "selftest" lines are byte for byte the
+  same. The other two:
+  - "The Dig's things": its new count, 1.
+  - "Full Throttle's ride": 4 won where it was 5. Its files are the same
+    (byte for byte), and the ride draws its fights from the sandbox's one
+    random generator, which every earlier case's frames draw on (the
+    cast strolling about). The Dig's case now plays more frames before
+    it. To check this, both binaries were built once more with the
+    generator reseeded as the ride's case begins (scratch only, not in the
+    patch). Each was run on its own full export, and their ride lines
+    were then byte for byte the same.
+  - The Dig's own-sentences line is unchanged (306 of 308): room 36's
+    things have no answers.
+
+**tools/test_sandbox_engine.py:**
+- At dig-v51 it wants room 36 and the 13 bones' files exported, and 1
+  bones' screen played.
+- Its PASS line names it.
+- The extracted Dig blocks were run on the verbs output and pass.
+
+**tools/export_worlds.py:** the kWorldLaidPuzzles failure now also names
+the drag.
+
+**test_panel (ASan/UBSan):** all PASS (118). New: "The Dig's bones'
+screen and its drag's rules (taken up, turned, put on a spot, let go,
+left) in the catalog". It checks:
+- the row's numbers and the inside;
+- the exit's pictures for every count;
+- the rules on made-up spots and starts: 2007's nearest, the four turns,
+  an exit and a taken spot while held, let go, put on a spot, a spot
+  freed when its bone is taken up, the screen left;
+- the kept values read back the same, the most a bone packs to, and
+  only its own 15 values taken as these;
+- version 51.
+
+**test_world and test_stage (ASan/UBSan):** pass. Their modules are
+unchanged; the catalog they read is not.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The bones not on their starts again once laid and tapped again (sandbox) | the verbs case: "the bones not on their starts again, or not laid again", exit 17 |
+| The bones' kept values not read back from a state (sandbox) | the verbs case: "the bone let go not kept where it was through a save and a load" |
+| A right click not turning the bone held (sandbox) | the verbs case: "the bone held not turned a quarter back by a right click" |
+| The check not making the dead creature touchable (sandbox) | the verbs case: "the bones not all laid ..., or the dead creature not touchable then" |
+| The exit leaving the bones in picture 1 whatever the count (sandbox) | the verbs case: "... the bones in their picture of all right" |
+| The bones' tap laying them as before (no screen) | the verbs case: "the loose bones' tap not showing their screen ..." |
+| A right click turning a quarter on (+90) | test_panel; the export: "4 not as its drag's rules play it", exit 1 |
+| A bone taken up off its spot not freeing it (2006) | test_panel; the export: "6 not as its drag's rules play it", exit 1 |
+| A start named turned otherwise (the last, 180 to 0) | the export: "7 not as its drag's rules play it", exit 1 |
+| The nearest bone not taken (2007) | test_panel |
+| A bone let go over an exit | test_panel |
+| The exit's picture steps wrong (9 to 8) | test_panel |
+| The bones' screen not the loose bones' inside | test_panel |
+| The version not bumped | test_panel |
+| 0 bones' screens in the summary | the Python check |
+
+### What was run, and what was not
+- A scratch null build of 0404 (the baseline) and of this patch were run:
+  every game exported with each, the patched one twice.
+- The verbs self-test was run on every game with each binary, twice. The
+  mutations were run on The Dig and the mansion only.
+- The Python checks were run on the verbs output only (their Dig blocks).
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_startup, test_world_visit, the doors and tour self-tests,
+  test_talks and test_duel (not touched).
+- Both patches were checked with `git apply --check` against the live
+  tree with 0404's patches applied first.
+
+### Not done
+- **What a phone has no way to show:** the original's "exit" text while
+  the pointer is over an edge. Nor is the click sound played as a bone
+  snaps onto a spot (sound 220).
+- **The held bone:** it is drawn at the tap (the pointer), level with
+  the others. The game lifts it by 50 with its elevation.
+- **Hit tests:** the bone under a tap is the one drawn in front at that
+  pixel, where the game tests strips of 8 columns and the rows each
+  actor covers. 2007's nearest-feet rule then decides, as in the game.
+- **Leaving with a bone held:** the original cannot leave its screen
+  while holding one. Left by the Worlds menu, the new engine keeps it
+  held for the next visit.
+- **Where the bones are drawn:** the bones' feet as exported
+  (`asDrawn`) are checked only by eye, in scratch screenshots of the
+  screen at the start, with one held, and laid. No test catches a bone
+  set on its own bottom again.
+- **The next dead ends in story order:** the nexus's door lock (room
+  23's panels, screen 96, its four dials and the drawn combination) and
+  the plates. They are not started. Notes are in
+  dig7/work2/survey-0411.md.
+- **The light bridges** stay on in the open world, as before. This is
+  deliberate.
+
+Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0411 to 0405 (0404 kept). Its `pieced` in the new engine's kept values later shares its line with 0411's kWorldEntryClears gate. Found stacking and done here: the tour's check (not run on its chain) counted its new dig-36.svw, the bones' screen and no place, as a place (784 for 783 stops); tools/test_sandbox_engine.py's close-up list now holds it, its comment so. dig export version 50 to 51. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
