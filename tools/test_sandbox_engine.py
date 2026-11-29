@@ -1583,6 +1583,14 @@ if __name__ == '__main__':
         # gardener (room 55's 613, the gate's talk, two choices more), not by
         # its name.
         largo46 = largo45 and exported_since(worlds, 'monkey2', 46) and all((worlds/f'monkey2-{room}.svw').exists() for room in (53, 54, 55, 56))
+        # (From 0380) where it is 0380's (monkey2-v47): Elaine's piece blown
+        # out of the garden as the one played chases it (into room 52) and
+        # taken by the bird from the view down from the tree (room 59: bit
+        # 43), not set by hand: at least once.
+        largo47 = largo46 and exported_since(worlds, 'monkey2', 47) and all((worlds/f'monkey2-{room}.svw').exists() for room in (52, 53, 58, 59))
+        blown = re.search(r"selftest Monkey Island 2's Largo's things: .*?taken by the bird, (\d+) times\)", output)
+        if largo47 and (not blown or int(blown.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s Elaine\'s piece of the map not blown away and taken by the bird as its game plays it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

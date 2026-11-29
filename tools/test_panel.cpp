@@ -3154,7 +3154,7 @@ int main() {
 		bool nexus = false;
 		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
 		int also = 0;
-		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0 && w.alsoValue; // (from 0380 not one at 0: see below)
 		assert(nexus && also == 1 && worldExportVersion("dig") >= 43);
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
@@ -4930,8 +4930,12 @@ int main() {
 		assert(kWorldChaseAnswer != kWorldArrivalAnswer && kWorldChaseAnswer != kWorldHolderAnswer && kWorldChaseAnswer > 0xFF00);
 		int chases = 0;
 		for (const WorldChase &w : kWorldChases) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.thing > 0 && w.thing < 0x4000 && w.need > 0 && w.need < 0x4000 && w.need != w.thing && w.costume > 0 && w.reach > 0);
-			assert(worldKeptValue(w.game, w.caught) && worldKeptValue(w.game, w.gone) && w.caught != w.gone && worldActorThing(w.game, w.room, w.thing));
+			// (From 0380 one that leaves, `goes`: no `need`, its thing a door
+			// of its place's into `goes`, by its `reads` kept; else as before.)
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.thing > 0 && w.thing < 0x4000 && w.need >= 0 && w.need < 0x4000 && w.need != w.thing && w.costume > 0 && w.reach > 0);
+			assert(w.goes ? !w.need && worldLinkFrom(w.game, w.room, w.thing) && worldLinkFrom(w.game, w.room, w.thing)->target == w.goes && w.reads && worldKeptValue(w.game, w.reads) && w.reads != w.caught :
+				w.need > 0 && !w.reads && worldActorThing(w.game, w.room, w.thing));
+			assert(worldKeptValue(w.game, w.caught) && worldKeptValue(w.game, w.gone) && w.caught != w.gone);
 			assert(w.fromX >= 0 && w.fromY >= 0 && w.x >= 0 && w.y >= 0 && (w.fromX - w.x >= w.reach || w.x - w.fromX >= w.reach || w.fromY - w.y >= w.reach || w.y - w.fromY >= w.reach));
 			chases += w.game == dott;
 		}
@@ -5477,5 +5481,37 @@ int main() {
 		assert(gone == 1 && dog == 1);
 	}
 	std::puts("PASS: from 0363 the gate's talk by 613 carried, the gardener gone, the dog picked up, in the catalog");
+	// (From 0380) Elaine's piece of the map blown out of the mansion's garden
+	// (room 53): a chase that ends by leaving its place (kWorldChases'
+	// `goes`), by bit 40 kept, caught by 41, through its way out (598) into
+	// room 52; the view down from the tree (room 59) by 42 while 43 is clear
+	// (kWorldValueArrivals' `also` at 0); 663's verb 20 there
+	// (kWorldVerbOwn, kWorldOwnVerbs) by 42, global script 46's cut-scene on
+	// to room 58 (kWorldComesBacks), leaving 43.
+	{
+		using namespace WorldCatalog;
+		const WorldChase *blown = nullptr;
+		for (const WorldChase &w : kWorldChases) if (w.game == 1 && w.goes) { assert(!blown); blown = &w; }
+		assert(blown && blown->room == 53 && blown->thing == 598 && blown->goes == 52 && blown->costume == 11 && blown->reads == 0x8000 + 40 && blown->caught == 0x8000 + 41 && blown->gone == 0x8000 + 43);
+		assert(blown->x < 70 && worldKeptValue(1, 0x8000 + 42) && worldExportVersion("monkey2") >= 47);
+		const WorldValueArrival *view = worldValueArrival(1, 59);
+		assert(view && view->var == 0x8000 + 42 && view->first == 1 && view->also == 0x8000 + 43 && !view->alsoValue);
+		// (An `also` at 0 is only this way: no other row's.)
+		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view);
+		assert(worldVerbAnswerKind(kWorldVerbOwn) == 0 && kWorldVerbOwn > kWorldVerbNote && kWorldVerbOwn < kWorldVerbDraft);
+		int own = 0, ownVerbs = 0, bird = 0;
+		for (const WorldOwnVerb &o : kWorldOwnVerbs) ownVerbs += o.kind == kWorldVerbOwn ? (o.game == 1 && o.verb == 20 ? 1 : 100) : 0;
+		for (const WorldVerb &v : kWorldVerbs) assert(v.kind != kWorldVerbOwn);
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.kind != kWorldVerbOwn) continue;
+			bool listed = false;
+			for (const WorldOwnVerb &o : kWorldOwnVerbs) listed = listed || (o.game == v.game && o.kind == kWorldVerbOwn);
+			assert(listed && !v.with);
+			own += v.game == 1 && v.room == 59 && v.object == 663 && v.reads == 0x8000 + 42;
+		}
+		for (const WorldComesBack &c : kWorldComesBacks) bird += c.game == 1 && c.script == 46 && c.var == 0x8000 + 43 && c.value == 1 && c.to == 58;
+		assert(own == 1 && ownVerbs == 1 && bird == 1);
+	}
+	std::puts("PASS: from 0380 Elaine's piece blown out of the garden, a chase that leaves, and taken by the bird by verb 20, in the catalog");
 	return 0;
 }

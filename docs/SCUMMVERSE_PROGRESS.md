@@ -18913,3 +18913,97 @@ original's scripts (read with descumm, nothing copied). Stacked on 0378.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0380 — Monkey Island 2's Elaine's piece of the map blown out of the mansion's garden and taken by the bird in the new engine: a chase that ends by leaving its place, a verb of its game's own (monkey2 export version 47)
+
+Stacked on 0379 (written on the live tree through 0355 with 0359 and 0363,
+the dog's piece given to Wally in its verbs case, rebased as first made),
+against the original's scripts (read with descumm, nothing copied).
+- What the original does. Bit 40 (Elaine's talk, room 56's local script
+  201) has room 53's entry start its local script 201: the piece (actor 11,
+  costume 11) at 160, 135, and (out of the easy mode, bit 567) its 202,
+  which walks it 50 pixels off whenever the one played comes within 40,
+  until he is left of x 70: its cut-scene then (bit 41) blows it off, walks
+  him to the way out (598) and starts that way's verb 11, into room 52,
+  whose entry starts global script 45 (bit 42; the piece carried through
+  rooms 52 and 45), the one played left by the bridge at 581, 108. Room
+  59 (the view down from the tree, room 58's 662) has its entry's local
+  script 200 make the piece in the tree (663) touchable by 42 while 43 is
+  clear; 663's verb 20 starts global script 46 (the bird: rooms 58, 59, 45),
+  bit 43, 663 untouchable, the one played back in room 58. (A player's way
+  to it is the fishing pole, 269, used on 663 from room 59: 663's verb 7,
+  global script 56, then 46. The pole is the fishing contest's, room 28,
+  a place not exported: not modelled.)
+- New engine, before. The piece was never there nor blown away; room 59's
+  663 untouchable; the verbs test set bit 43 by hand.
+- Now. kWorldChases' `goes` (the place a chase ends in, leaving its own:
+  caught once `caught` is set, played on until its scripts settle there,
+  the answer going there, 0283's way) and `reads` (a value kept it is
+  played with only: set once the one played stands at its start, its
+  entry's scripts run again; with it clear, never caught, else told): the
+  garden's row (thing 598, by 40, caught by 41, gone by 43, into 52). The
+  export plays it (caught at frame 43 with the one played at 56, 147; goes
+  to 52 at 581, 108; leaves 41 and 42); the new engine plays that answer
+  once the one played comes within 24 of 56, 147 there with 40 set and 41
+  clear, then goes. kWorldVerbOwn, a verb kind of a game's own scripts
+  none of its panel's is, by its number there (kWorldOwnVerbs: Monkey
+  Island 2's 20); the export plays a row of kWorldValueReaders of that kind
+  by that verb: room 59's 663 by 42; global script 46's cut-scene played on
+  to room 58 (kWorldComesBacks), the answer leaving 43, 663 untouchable,
+  going to room 58. kWorldValueArrivals' row of room 59 by 42 with its
+  `also` 43 at 0 (new: the new engine's arrival so only while 43 is clear;
+  the export arrives with it so, as by default). Bits 40, 41 and 42 kept.
+  (Bit 44, which 45 and 46 set, is their cut-scenes' own: not kept.)
+- Not done. Bit 40 (Elaine's talk, room 56) is set by hand in the test.
+  The piece is not drawn as it flies (as the teeth before they are caught).
+  Room 19 (Rapp Scallion) and his piece, asked for: not done. Read with
+  descumm, nothing copied: room 18's coffins (182 to 186) looked at open
+  (local 202) put the one played in room 19 at -20, 180 (his place kept in
+  vars 519 to 521); room 19's entry makes him costume 0 (nobody in view: the
+  export refuses its answers so, "out of view"), its verb and sentence
+  scripts 201 and 202 its own; any tap off its things, and many of its things'
+  answers, run global 98, back to room 18. The piece (200) and 197 start
+  untouchable (class 32 in the index): only the easy mode's 197 (bit 567)
+  is picked up there (98 with 4: bit 366, 200 carried). In the normal game
+  200 is given by Rapp's talk (room 19's local 203), which Ashes-2-Go on his
+  ashes begins (191's verb 39, global 99's cut-scene, the ashes 190 picked
+  up first by 98 with 2), on in turns with his stove (bits 582, 583, 586).
+  Modelling it wants: room 19 exported as a scene no place shows, its own
+  verb scripts as a session (kWorldSessions, but begun by its entry, not a
+  script of its own), its one played out of view allowed, the Ashes-2-Go
+  (the voodoo lady's) carried, a talk begun by a global script's cut-scene
+  (as kWorldScriptTalks, 0352), its gift of 200, then 200 carried
+  (kWorldLateCarried) and its Give to Wally (as 424's). Rapp's piece is
+  still carried by its name in the test.
+- Tests: the verbs self-test's Part II's end case (8 of 8): after the dog
+  got past the gardener, bit 40 set; the garden walked through as a player
+  walks: not blown before 40; walked to the chase's spot: bits 41 and 42,
+  the one played in room 52; room 58 entered, its 662 gone through: room
+  59, 663 touchable; 663's verb 20: bit 43, room 58; the view again: 663
+  untouchable; kept through a save and a load; then the dog on room 62's
+  maps by 43 as before (33 choices; the line now tells "taken by the bird,
+  1 times"). tools/test_sandbox_engine.py: with monkey2-v47 and rooms 52,
+  53, 58, 59, at least once (version-gated). test_panel (a new case; the
+  chase rows' checks for `goes`; the Dig's arrival `also` count not
+  counting one at 0), test_talks (ASan/UBSan, TSan), test_world,
+  test_startup (OK). Against work8's worlds, every other verbs line as
+  before. A full export (every game, 1140 files) twice: byte
+  for byte the same; against work8's, every file the same but
+  monkey2-things.svo and the version marker (monkey2-v47.svx for v46): every
+  other game, and Monkey Island 2's scenes, byte for byte.
+  Mutations (each built, exported, verbs self-test run): the new engine not
+  going on a chase's `goes`, and the arrival's `also` at 0 not read, each
+  caught by the verbs line; the chase row without `goes`, and the export
+  not playing kWorldVerbOwn by its number, each caught by the python check
+  (the case falls back to bit 43 by hand: "taken by the bird, 0 times");
+  global script 46's kWorldComesBacks row removed, and room 59's arrival
+  row removed, each caught by the verbs line.
+  Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0371 to 0380 (its chain's 0365 as 0363, and its base's 0371 test, folded into 0363, as 0363; since0371 as since0380). Its base's 0359 and 0365 patches are 0359's and 0363's as landed (every line they add is in the live tree). Its kWorldValueArrivals row given 0366's `at` (0). The export version's comment kept and carried on. Found stacking and fixed here: test_world and test_talks (built with -Werror -Wextra) stopped on Day of the Tentacle's row of kWorldChases, which left `goes` and `reads` to aggregate init; it gives them (0) now. monkey2 export version 46 to 47. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
