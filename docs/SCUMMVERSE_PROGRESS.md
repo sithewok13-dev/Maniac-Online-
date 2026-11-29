@@ -18779,3 +18779,137 @@ scripts (read with descumm, nothing copied). Stacked on 0377 (written on 0366 as
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0379 — Loom's Fleece's cottage as its game plays it: her greeting, story and talks by walks into its boxes, the lamb's tap read by six bits at once, the door to room 24 ending the visit, the lamb's ledge in room 24 after her story, in the new engine (loom export version 37)
+
+From 0378's "not done" (steps 1 to 3 of 0379's survey), against the
+original's scripts (read with descumm, nothing copied). Stacked on 0378.
+- What the original does (room 25, Fleece's cottage, and room 24).
+  - The entry starts local script 200 while bit 219.11 (the visit over) is
+    clear. 200 watches Bobbin's walk box: into box 4 (by the lamb) with
+    217.2 clear, Fleece's greeting (a cut-scene setting 217.2); into box 3
+    with 217.2 set and 217.3 clear, her story (global script 69); into box 2
+    with 217.2 and 217.3 set and 218.6 clear, her talk (local 204, its
+    first lines its own).
+  - The lamb (447) tapped reads, in turn, 219.11 (a line), 217.2 (else
+    nothing more), 217.3 (else 69), 218.6, 218.7, 218.8 (else local 204, 205,
+    206: each a cut-scene of her talk setting its bit); all set, a line.
+  - Global 69 sets 217.3, plays through rooms 55, 25 and 24 and, at its end,
+    sets 196 at 444 and clears class 24 (Loom's untouchable class) of room
+    24's 433, the lamb's ledge.
+  - The door (446) leads to room 24 at 430 as ever; with 217.2, 217.3 and
+    218.6 set (219.11 clear) through her farewell (local 208), which sets
+    219.11 (and 214.4).
+- What was wrong: none of it. The lamb's tap was its first line only, a walk
+  into those boxes did nothing, and the door never ended the visit; 433 was
+  never touchable.
+- Now, in the catalog and the export:
+  - kWorldValueBits (new): {game, vars[6], values[8]}, a value that is
+    several bits kept at once: kWorldBitsValue (0x5A00) and the row's index,
+    bit k set while vars[k] is. Not kept itself: the new engine's keptValue
+    and the export's keptRead read it from its bits, the export's keptWrite
+    writes them. A reader of it is played at 0 and each of `values` (those
+    the script comes to). Loom's row: 219.11, 217.2, 217.3, 218.6, 218.7,
+    218.8; values 2, 6, 14, 30, 62 and, the visit over, 15, 31, 63. Each bit
+    kept (kWorldKeptValues, at 1).
+  - kWorldValueReaders: the lamb's tap (kind 2) read by it.
+  - kWorldBoxAnswers: `own` and `from` (aggregate init leaves the
+    waterspout's row as it was). An own row's answer is the walk itself: the
+    export arrives with the value so, runs the entry again, puts the one
+    played in box `from` for two frames and then in the box, runs on (a
+    cut-scene showing another room skipped as a player skips it) until it is
+    settled back there ten frames on end (at most 3000), and files its
+    lines, pictures, touches and values left under its thing and kind by the
+    need kWorldBoxNeed (0xFFE0) and the box. One not settled, or changing and
+    leaving nothing, is told (tools/export_worlds.py now fails on
+    "(kWorldBoxAnswers)"). Loom's rows: box 4 at 0 (from 3), box 3 at 2
+    (from 4), box 2 at 6 (from 3), each 447's Walk.
+  - kWorldValueWays: 446 to room 24 at 430, needs 217.2, 217.3, 218.6 at 1,
+    setting 219.11. (Not 219.11 itself as a need: setting it again is the
+    same.) The link stays in the map (same target), so no map change.
+  - 196 kept (444); 433's class 24 kept as its touch (kWorldKeptClasses'
+    row of 433, its negative: 1 while touchable, kept value 1); room 24
+    arrived at with it so (kWorldValueArrivals), filing 433 touchable and its
+    answers.
+  - The version is "loom-v37".
+- In the new engine (engines/scummverse/sandbox.cpp): keptValue reads a
+  kWorldValueBits value from its bits; boxStep plays an own row's answer by
+  its own key (ownAnswer's new `keyed`), its values left kept as an
+  arrival's are.
+- Not followed: room 24's entry by 196 drawing 436 over 435 (the lamb gone
+  from the ledge): kWorldValueClasses would carry 433's class with 196, but
+  its rows are for classes answers read, not touches (tools/test_world.cpp
+  forbids class 24), so the arrival is by the ledge's kept touch and 196 is
+  only kept; bit 214.4 (208 sets it; read elsewhere); Fleece's actor coming
+  in with her greeting; the lamb's one-time first line (its class 3); global
+  70 (433's draft 34, through rooms 27 and 28, not settling: not recorded);
+  the box answer of box 2 is its own (204 with 1), the lamb's at 6 is 204
+  with 0. Loom has no talks file, so the export's check of kWorldValueWays
+  (in the talks export) does not run for Loom (0356's castle row neither);
+  the verbs self-test plays 446's.
+- Results.
+  - Loom's things file: 3643 plain answers, as before; 111 answers with a
+    value kept (was 90: the lamb's tap from both pictures at 0 and the eight
+    values, 18, and the three walks into boxes); 11 places arrived at with a
+    value (was 10), 477 answers of things shown by arrivals (was 425: 433's
+    26 kinds from both pictures). The walks: box 4 settles after 23 frames
+    (217.2 left), box 3 after 112 (10 lines, 433 touchable, 217.3, 196 and
+    433's touch left), box 2 after 174 (3 lines, 218.6).
+  - Of every game's files (Zak's exported apart, as tools/export_worlds.py
+    does), only loom-things.svo and the version markers differ from 0378's
+    full export. Two full exports are identical. The export's warnings are
+    as 0378's.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a fifth case, Fleece's
+    cottage: come into directly, none of its bits set; the door to room 24
+    and back, the visit not over, 433 there not touchable; a walk into box
+    4: the greeting (217.2 alone); into box 3: the story (217.3, 196 at
+    444, 433's touch kept); kept through a save and a load; room 24 then with 433 touchable;
+    boxes 4 and 3 again: nothing; box 2: her talk (218.6); the lamb tapped:
+    218.7, again 218.8, again nothing; kept through a save and a load; the
+    door: 219.11; kept, nothing played after. Afresh, the lamb tapped first:
+    the greeting on the way into box 4, tapped again her story. Room 24 come
+    into afresh: 433 untouchable; with its touch kept alone: touchable (its
+    arrival). 5 of 5, 5 kept, 0 failed.
+  - tools/test_sandbox_engine.py requires 5 where Loom's export is 0379's
+    (loom-v37) with rooms 24 and 25 (4 for 0378's, as before).
+  - test_panel: a new catalog case (the bits row, its vars kept, its values,
+    out of the other virtual values' ranges; the lamb's reader; the three own
+    box rows and the waterspout's still a tap's; 446's way; room 24's arrival
+    by 433's kept touch; 196 kept; the version); the castle-way case skips
+    room 25's row; the kept touches count 7 (433's). test_panel, test_world,
+    test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    build/worlds): exit (17) and every line as 0378's binary on 0378's
+    worlds but these: Loom's records 3642 of 3669 (was 3643; 26 more away:
+    433's answers filed by room 24's arrival, untouchable in the plain
+    scene) and the tower line (5 of 5, 5 kept).
+  - Doors and tour on this worlds folder pass, as 0378's: doors 1865 tried,
+    1863 through, 75 not shown here; tour 777 stops, 0 doors not reached, 0
+    failed.
+- Mutations, each caught:
+  (the Fleece case fails, or does not run and the Python check's count of
+  5 fails):
+  - The bits not read as one (keptValue): "a walk into box 4 not playing
+    Fleece's greeting".
+  - The box rows played as the lamb's tap (no own key): the same.
+  - 446's way dropped: "the door then not ending the visit".
+  - The export's walks into boxes skipped: the case does not run (4 of 4).
+  - The bits' values not played by the export: the case does not run.
+  - 433's touch not kept (export too): "the ledge touchable not kept
+    through a save and a load".
+  - Room 24's arrival dropped (export too): "room 24 come into with the
+    ledge's touch kept not showing it touchable".
+- The patches are incremental on 0378's state (loom4): they apply there
+  (git apply --check on copies); the repository's engine is at 0355, so
+  0366's and 0378's patches go first.
+- Not tested on an iPhone. Not run here (coordinator's): the data suite,
+  tools/test_sandbox_engine.py itself.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0376 to 0379 (0373 as 0378). Its kept class (its chain's 26) is 36 here, after 0377's 35; its chain's 21 to 25 are 23, 24, 25, 28 and 29, with all their uses. Its kWorldValueArrivals row given 0354's `also` and `alsoValue` and 0366's `at` (0). Found stacking and fixed here: test_world (built with -Werror -Wextra) stopped on the waterspout's row of kWorldBoxAnswers, which left `own` and `from` to aggregate init; the row gives them (0) now, its comment so. Its kWorldBoxAnswers check in tools/export_worlds.py merged with 0338's and 0344's. loom export version 36 to 37. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

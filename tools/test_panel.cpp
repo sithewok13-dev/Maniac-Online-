@@ -2417,7 +2417,7 @@ int main() {
 		};
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (!strcmp(kWorldGames[v.game].gameid, "maniac")) continue;
-			assert(!v.reads || worldKeptValue(v.game, v.reads) || worldCarriedValue(v.game, v.reads)); // (from 0347 things carried too)
+			assert(!v.reads || worldKeptValue(v.game, v.reads) || worldCarriedValue(v.game, v.reads) || worldValueBits(v.game, v.reads)); // (from 0347 things carried too; from 0379 several bits at once)
 			// (From 0311 one of its people as its `need` where kWorldCastActors
 			// names the actor its entries make them. From 0313 one of the cast
 			// given to through a thing of the place: see below.)
@@ -4087,7 +4087,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 36 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 37 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -4519,7 +4519,7 @@ int main() {
 			touches += worldKeptTouch(c, c.game == loom);
 			assert(!worldKeptTouch(c, false) && worldKeptTouch(c, true) == (c.cls == 24 || c.cls == -24));
 		}
-		assert(loom >= 0 && mi >= 0 && gone && touches == 6); // (from 0366 6: 422's and 419's too)
+		assert(loom >= 0 && mi >= 0 && gone && touches == 7); // (from 0366 6: 422's and 419's too; from 0379 7: 433's)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
 			assert(c.room >= 0 && (!c.room || c.game == loom));
@@ -4573,7 +4573,7 @@ int main() {
 		const int past = 0x8000 + 3451;
 		int entries = 0, ways = 0;
 		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == loom) { assert(e.var == past && e.value == 1 && (e.room == 26 || e.room == 45 || e.room == 46 || e.room == 47)); ++entries; }
-		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; }
+		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom && w.room != 25) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; } // (from 0379 room 25's apart)
 		assert(entries == 4 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
 	}
 	// (From 0366) Loom's shepherds in the catalog: 422's and 419's class 24
@@ -4631,6 +4631,60 @@ int main() {
 		assert(lead && worldKeptValue(loom, seen) && worldExportVersion("loom") >= 36);
 	}
 	std::puts("PASS: Loom's room 20 glassmakers in the catalog (no doors; Invisibility backwards on them by bit 216.15; Bobbin dressed as one there while it is set)");
+	// (From 0379) Loom's Fleece's cottage in the catalog: its six bits read as
+	// one value (not kept itself, of no other game, its bits each kept at 1),
+	// with the values its script comes to; the lamb's tap read by it; its
+	// walk boxes 4, 3 and 2 each its own answer at 0, 2 and 6, from a box
+	// beside it, filed apart from the tap's (kWorldBoxNeed), the waterspout's
+	// box still a tap's; its door still to room 24 at 430, by three bits
+	// setting 219.11 (not a need of its own); room 24 arrived at with 433's
+	// class 24 clear (kept, its touch), 196 kept.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int bitsVar = kWorldBitsValue;
+		const WorldValueBits *bits = worldValueBits(loom, bitsVar);
+		assert(loom >= 0 && bits && !worldValueBits(loom + 1, bitsVar) && !worldValueBits(loom, bitsVar + 1) && !worldValueBits(loom, bitsVar - 1) && !worldKeptValue(loom, bitsVar));
+		const int want[kWorldBitsMost] = {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496};
+		for (int k = 0; k < kWorldBitsMost; ++k) assert(bits->vars[k] == want[k] && worldKeptValue(loom, want[k]) && worldKeptValueAs(loom, want[k], 1) == 1 && worldKeptValueAs(loom, want[k], 2) == -1);
+		// (Its values: those its script comes to, each at most all six bits, the
+		// visit over only with greeting, story and first talk had.)
+		int values = 0;
+		for (short x : bits->values) if (x) { assert(x > 0 && x < 64 && (!(x & 1) || (x & 15) == 15)); ++values; }
+		assert(values == 8 && kWorldBitsValue >= kWorldDraftHeard + 16 && kWorldBitsValue + (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) <= kWorldAlsoCarried);
+		int lamb = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == loom && v.room == 25) { assert(v.object == 447 && v.kind == kWorldVerbLook && v.reads == bitsVar && !v.need && !worldValueAlso(v)); ++lamb; }
+		assert(lamb == 1);
+		const int boxValue[5] = {-1, -1, 6, 2, 0};
+		int boxes = 0;
+		for (int box = 0; box < 5; ++box) {
+			const WorldBoxAnswer *b = worldBoxAnswer(loom, 25, box);
+			assert(!b == (boxValue[box] < 0));
+			if (!b) continue;
+			assert(b->own == 1 && b->object == 447 && b->kind == kWorldVerbWalk && b->var == bitsVar && b->value == boxValue[box] && b->from != box && b->from >= 2 && b->from <= 4);
+			++boxes;
+		}
+		const WorldBoxAnswer *spout = worldBoxAnswer(loom, 13, 2);
+		assert(boxes == 3 && spout && !spout->own && kWorldBoxNeed + 15 < kWorldChaseAnswer && kWorldBoxNeed > kWorldCarriedNeed);
+		int doors = 0;
+		for (const WorldValueWay &w : kWorldValueWays)
+			if (w.game == loom && w.room == 25) {
+				assert(w.door == 446 && w.to == 24 && w.arrival == 430 && w.var == want[0] && w.value == 1 && w.needs[0] == want[1] && w.needs[1] == want[2] && w.needs[2] == want[3] && !w.needs[3]);
+				for (int k = 0; k < 3; ++k) assert(w.at[k] == 1 && w.needs[k] != w.var);
+				++doors;
+			}
+		assert(doors == 1 && worldValueWayDoor(loom, 25, 446) && worldLinkFrom(loom, 25, 446) && worldLinkFrom(loom, 25, 446)->target == 24);
+		const WorldValueArrival *meadow = worldValueArrival(loom, 24);
+		const WorldKeptClass *ledge = meadow ? worldKeptClass(loom, meadow->var) : nullptr;
+		int ledges = 0;
+		for (const WorldKeptClass &c : kWorldKeptClasses) ledges += c.game == loom && c.object == 433;
+		assert(ledge && ledge->object == 433 && ledge->cls == -24 && worldKeptTouch(*ledge, true) && ledges == 1 && meadow->first == 1 && meadow->last == 1 && !worldArrivalNeed(*meadow) && worldKeptValue(loom, meadow->var));
+		assert(worldKeptValue(loom, 196) && worldKeptValueAs(loom, 196, 444) == 444);
+		assert(worldExportVersion("loom") >= 37);
+	}
+	std::puts("PASS: Loom's Fleece's cottage in the catalog (six bits read as one; the lamb by them; its walk boxes' own answers; its door by three, ending the visit; room 24 by her story)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
@@ -5302,7 +5356,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 36 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 37 && &kWorldKeptClasses[32] == rope);
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
