@@ -3331,6 +3331,29 @@ int main() {
 		assert(reads == 1 && kept && !worldGoesOnAny(dig, 88, 579) && worldExportVersion("dig") >= 49);
 	}
 	std::puts("PASS: The Dig's tomb a place, in by the pyramid's room and on to its inner room, its door's tap by bit 95 in the catalog");
+	// (From 0392) One of a game's cast its game keeps at home
+	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
+	// (20), one of the mansion's cast there, a place of its map; nobody twice,
+	// nor one who is a thing of a place too (kWorldCastThings).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int maniac = -1, homes = 0;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "maniac")) maniac = g;
+		for (const WorldCastHome &h : kWorldCastHomes) {
+			assert(h.game >= 0 && h.game < games);
+			bool cast = false, placed = false;
+			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == h.game && c.room == h.room && c.guest.costume == h.costume);
+			const WorldMap *map = worldMap(h.game);
+			for (int r = 0; map && r < map->roomCount; ++r) placed = placed || map->rooms[r].room == h.room;
+			assert(cast && placed);
+			for (const WorldCastThing &t : kWorldCastThings) assert(t.game != h.game || t.costume != h.costume);
+			for (const WorldCastHome &o : kWorldCastHomes) assert(&o == &h || o.game != h.game || o.costume != h.costume);
+			homes += h.game == maniac && h.costume == 14 && h.room == 20;
+		}
+		assert(maniac == 10 && homes == 1 && sizeof(kWorldCastHomes) / sizeof(kWorldCastHomes[0]) == 1);
+	}
+	std::puts("PASS: the mansion's Green Tentacle kept at home in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

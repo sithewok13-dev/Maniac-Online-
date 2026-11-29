@@ -2976,6 +2976,28 @@ if __name__ == '__main__':
                 print("PASS: the endings' ways kept open: with everyone out the Purple Meteor in the lab while the meteor lies there (met nowhere else; the book contract's film "
                       "given there; gone once it is taken); the Green Tentacle refusing the book contract and the kid's own, kept; a state of before 0288 with the lab's switch "
                       "off letting the meteor be taken")
+        # (From 0392) Each of the three endings walked as a player walks it,
+        # from the front yard: no place come to but through the mansion's
+        # doors, no thing carried but picked up where it lies or given by what
+        # it is used on, every code tapped on its keypad, the package, the mail,
+        # Dr Fred and the Meteor Police waited for (the paint blotch's door to
+        # the arcade's wires, the dungeon's outer door before its inner one);
+        # twice, the second with everyone out, as a launch has them: the Green
+        # Tentacle at home (kWorldCastHomes) for the piano's tape on his stereo
+        # (before, hardly ever there: the Edsel's way lost). A step stuck is
+        # named.
+        if mansion >= 51 and (worlds/'maniac-1.svw').exists():
+            there = lambda *rooms: all((worlds/f'maniac-{r}.svw').exists() and (worlds/f'maniac-{r}.svw').stat().st_size > 0 for r in rooms)
+            walked = re.findall(r"selftest endings walked( with everyone out)?: the Meteor Police's (\d+) \((\d+) of 9 steps[^)]*\), the book contract's (\d+) \((\d+) of 5 "
+                                r"steps[^)]*\), the Edsel's (\d+) \((\d+) of 8 steps", output)
+            want = [(out, '1', '9', '1', '5', '1', '8') for out in ('', ' with everyone out')]
+            if there(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 29, 30, 31, 36, 38, 42, 46, 48, 51) and walked != want:
+                stuck = re.findall(r"selftest endings walked[^:]*:.*", output)
+                raise SystemExit('FAIL: the endings not reached walked as a player walks them (through the mansion\'s doors, things picked up where they lie; with '
+                                 'everyone out the Green Tentacle at home)\n' + '\n'.join(stuck) + '\n' + output[-2000:])
+            if walked == want:
+                print("PASS: the three endings walked as a player walks them from the front yard, through the mansion's doors, things picked up where they lie, codes "
+                      "tapped, the mail and the Meteor Police waited for; with everyone out too, the Green Tentacle at home for the piano's tape")
         # (From 0287) The way up to the lab, as the original's scripts keep it
         # (its export version 48): the dungeon's inner door locked (its keypad,
         # its code none before Dr Fred has played Meteor Mess), the arcade's

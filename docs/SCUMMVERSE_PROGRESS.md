@@ -20346,3 +20346,117 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0392 — the mansion's three endings walked as a player walks them in the new engine, and the Green Tentacle kept at home with everyone out (no export change; mansion export version 51)
+
+Stacked on 0391 (written on the tree as committed through 0368 as first made, mm1/work). Rooms, objects, scripts and
+values were read with descumm from the user's copy (Maniac Mansion DOS V1);
+nothing was copied. The classic engine's playthrough
+(tools/test_playthrough_engine.py) was the reference.
+
+### The survey
+Maniac Mansion has three endings, all started by global script 63 (Dr
+Fred and the kids at the front door, which the talk show replaces for the
+book):
+- the Meteor Police take the meteor (script 43 sets 162 to 3), then the
+  lab's switch plays Dr Fred's film (script 126) and the ending;
+- the book contract (101 at 1, only if Wendy retyped the manuscript: 160
+  at 2) is given to the Purple Meteor (script 118 sets 101 to 4, which
+  gives script 124's talk show);
+- the Edsel is launched with the meteor in its trunk (script 130 with 162
+  at 2).
+
+No other script starts 63. The kid's own record contract (101 at 2) gets a
+line from the Green Tentacle and nothing from the Purple Meteor. That is
+how the original plays it too, so it is not a lost ending.
+
+0286 to 0291 played all three endings in the verbs self-test, but that
+test put the one played in a place with `enter`, and things in their
+hands with `carry`. It never showed whether a player could walk each
+route. This patch adds a check that does, run once as the verbs check has
+the mansion and once with everyone out, which is how a launch starts. The
+one played reaches each place only through the doors of the mansion's
+map, by the shortest way that is open, and goes through each door as a
+tap would. The hall's secret door needs its gargoyle pushed first. A
+thing is carried only if it is picked up where it lies, or given by what
+it is used on: the safe's envelope, the quarter, the stamps, the cassette
+out of the recorder, the demo tape, the contracts. Every code is tapped
+on its keypad. The package, the mail, Dr Fred's game and the Meteor
+Police are waited for.
+
+The survey found two steps that the old routes skipped. Both are puzzles
+the original has, not faults in the engine:
+- the door from the plant room (27) to the arcade's wires (15, door 102)
+  is inside the paint blotch (101). The paint remover (room 14, 200) has
+  to be used on the blotch first;
+- the dungeon's inner door (163) is inside its outer door (160). The
+  pool's glowing key and the two padlocks are needed on the book's and the
+  Edsel's routes as well, not only on the Meteor Police's.
+
+It also found one real dead end. With everyone out (the default), the
+Green Tentacle was hardly ever in his room. The piano's tape played on his
+stereo needs him there, so nobody heard it. Without his demo tape there
+was no reply for him, no friend, and so no way for the Edsel's route past
+the Purple Tentacle. The other ways past him are the badge, which only
+comes after the Meteor Police have taken the meteor, and Wendy's book
+contract.
+
+### What changed
+- Catalog `kWorldCastHomes` (common/scummverse_world_catalog.h): one of a
+  game's cast that the game keeps at home, by costume and room. Its one row
+  is the mansion's Green Tentacle (costume 14) in room 20. In the original,
+  global script 108 puts him there at the start. Only room 12's entry and
+  exit (while he bars its way) and the walks up to the lab take him
+  anywhere else, and the new engine plays none of those.
+- In the new engine, castThingPosted puts him first on the stage in his
+  room, wherever the wanderers had him, and castThingAway keeps him off
+  every other stage. This is the same thing 0291 does for the Purple
+  Meteor in the lab.
+- 0287's "lab more" check expected him to be met away from his room. It
+  now sends him elsewhere through the wanderers and checks that he is not
+  met there, that he is in his room all the same, and that his contract
+  is given to him there.
+- No exported file changes. The mansion's export version stays 51, and
+  every other game's export is unchanged.
+
+### Tests
+- Verbs self-test, new lines "endings walked" and "endings walked with
+  everyone out". On each line: the Meteor Police's route (9 steps), the
+  book contract's (5) and the Edsel's (8), all reached. When a route
+  stops, the line names the step: a door not gone through (room and
+  object), a thing not picked up, a code, a film or a wait. 0287's "lab
+  more" line was reworded.
+- tools/test_sandbox_engine.py: a check gated on the mansion's export
+  version 51 for both walked lines, which prints any stuck step.
+- tools/test_panel.cpp: a new case for kWorldCastHomes. The Green
+  Tentacle's row is in the mansion's cast there, the room is in its map,
+  nobody is listed twice, and nobody is also in kWorldCastThings.
+  ASan/UBSan, 83 PASS lines.
+- Mutations: three of test_panel's (the room, the costume, a doubled row),
+  all caught. Four of the engine's:
+  - his posting at home removed: caught by the Edsel's walked route with
+    everyone out and by "lab more";
+  - keeping him off other stages removed: caught by "lab more";
+  - the Purple Meteor's posting in the lab removed: caught by the walked
+    book route with everyone out and by "endings more";
+  - door 102 refused while the flashlight lights the way: caught only by
+    the walked routes, since the old routes teleport.
+- The verbs output is the same as before apart from the new and reworded
+  lines, except one count that depends on the random sequence: the number
+  of Monkey Island sword fights, which comes after the mansion's checks.
+  The wander (wanderers on), follow, cast, talk, moves, walk, all and
+  doors self-tests give output identical to the 0368 binary.
+- All games were exported twice with the new binary. The two exports are
+  byte-identical, and both match build/worlds byte for byte.
+- Not run (the coordinator's): the data suite, tools/test_sandbox_engine.py
+  itself, test_startup, test_playthrough_engine.
+- Not done: the Edsel launched empty (the original plays its flight with
+  no ending); a launch with the trunk open (the original shuts it and
+  goes on); the quarter used up; the Green Tentacle barring room 12.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0398 to 0392. No export change (maniac stays 51). Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
