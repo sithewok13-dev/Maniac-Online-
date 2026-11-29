@@ -846,7 +846,10 @@ int main() {
 			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && (worldTalkChoices(t.game) || worldTalkIcons(t.game)) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
 			assert(!worldTalkChoices(t.game) || !worldTalkIcons(t.game)); // (from 0318: one way of choosing)
 			// (From 0318 one of its cast talked to, as its thing: a game of icons'.)
-			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || (worldTalkIcons(t.game) && t.costume && t.object == kWorldPersonThing + t.costume));
+			// (From 0397 a game's of verb menus too whose Talk to one of its cast
+			// is its place's talk script, kWorldTalkPeople: Fate of Atlantis's.)
+			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
+			assert(!worldTalkPerson(t.game) || (worldTalkChoices(t.game) && !worldTalkIcons(t.game)));
 			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.)
 			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && (t.reads || (worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer)) && worldArrivalTalkRow(t.game, t.room) == &t)); // (from 0370 none read by a cannon's)
@@ -865,6 +868,7 @@ int main() {
 			// (A person's: of its game's cast in that place.)
 			bool cast = !t.costume;
 			for (const WorldCastGuest &g : kWorldCast) cast = cast || (g.game == t.game && g.room == t.room && g.guest.costume == t.costume);
+			for (const WorldCastWhile &w : kWorldCastWhiles) cast = cast || (w.game == t.game && w.room == t.room && w.costume == t.costume); // (from 0397 there by kWorldCastWhiles: Sophia in the temple)
 			assert(cast);
 			int same = 0;
 			for (const WorldTalk &o : kWorldTalks) same += o.game == t.game && o.room == t.room && o.kind == t.kind && o.costume == t.costume && (t.costume || o.object == t.object);

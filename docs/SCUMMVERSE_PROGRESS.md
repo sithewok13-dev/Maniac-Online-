@@ -21124,3 +21124,179 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0397 — Fate of Atlantis's Tikal past its kerosene lamp in the new engine: Sternhart's title asked, learned from the parrot, everyone let into the temple; Sophia there, asked to keep him busy; the tomb opened, he gone for good (atlantis export version 36)
+
+Stacked on 0396 (written on the live tree through 0368 as first made, atl2/work).
+
+From 0311's "not done" (Sophia at Tikal and her talk, bit 167; bit 174;
+Sternhart's own talk), against the original's scripts on the DOS floppy
+edition (read with descumm, nothing copied).
+- What the original does (rooms 76 and 77). Its verb script, global 4,
+  takes a Talk to an actor of class 141 into variable 176 and starts the
+  script variable 164 names; each place's entry sets 164 (room 76's local
+  209, room 77's 202), which chains the talk of whoever 176 is. The talks'
+  menus are verbs 120 to 128, the choice in variable 165 (global 82 sets the
+  talk's verb script, 17; 68 clears the menu; 83 ends it). Sophia is actor
+  2, dressed by its start (global 1) in costume 28, talk colour 13; the
+  entries of 76 and 77 put her beside Indy. The cast's Sophia is costume 12
+  (her New York look). Sternhart's talk (room 76, local 211) asks the title
+  of the Lost Dialogue of Plato. Without bit 165 he offers three wrong
+  titles at random and "I don't know"; each answer leaves the one guessed
+  in 212 (1 to 8) and ends the talk. Room 76's entry clears 212 each time.
+  The parrot (actor 7, costume 72; local 213, with bit 150) asked of it
+  with 212 at 1 says the right one and sets bit 165. With 165 his menu
+  offers it (choice 124): bit 184, he walks everyone in, loadRoom 77. In
+  the temple Sophia's talk (room 77's local 203) offers to keep him busy
+  (choice 122) only while he is in the room; its local 205 sets bit 167, and
+  room 76's entry puts him in only while 167 is clear. The nose pulled the
+  first time (bit 178) starts room 77's local 200: Sternhart takes the disk
+  (1055) and goes in for good (bit 174), and neither entry puts him in
+  again.
+- New engine, before. No talk of Atlantis's was exported (no row of
+  kWorldTalks, no kWorldTalkChoices). The export's talks could reach one of
+  the cast only in a game of icons (Sam & Max's). Sophia stood only in New
+  York. 167, 174 and 184 were kept by nothing. With the wanderers off, the
+  lamp was never had.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp):
+  - kWorldTalkChoices {4, 165, 120, 128}. New kWorldTalkPeople {4, 176,
+    164}: a game of verb menus whose Talk to one of its cast is its place's
+    talk script with the actor in `with`. The export finds the person and
+    begins the talk as for a game of icons.
+  - kWorldTalks: Sternhart (76, costume 62, by 165), the parrot (76, 72, by
+    212) and Sophia (77, 12, by 184 and 174). kWorldTalkBegins: 149 for
+    both of room 76's, 150 for the parrot's. The export's check that the
+    person is there now writes those values first, as the runs do.
+  - kWorldKeptValues: 165, 167, 174, 184, and 212 at 1 to 8.
+    WorldKeptValue's `values` is now eight long (was five). Zeros are
+    skipped, so every other row reads as before. Two rows of one variable
+    would put it twice in a step's leaves, which the talks file refuses.
+  - kWorldEntryValues {4, 76, 212, 0}. The talks export writes a value it
+    reads again once arrived, where the place's entry sets it (else the
+    parrot's talk always saw 212 at 0).
+  - kWorldCastActors {4, 12, 2, 13}. New worldTalkSpeakerCostume: in the
+    talks export only (lines and who is talked to), an actor whose costume
+    is none of the cast's is the cast's costume of kWorldCastActors' row for
+    that actor. kWorldSpeakers was not used: it would have filed every Give
+    to Sophia anew, in 14 places, and moved room 97's Gives to the trapped
+    Sophia (1255) off that thing.
+  - kWorldCastWhiles, `var` 0 now meaning always (castWhilesPosted): Sophia
+    in 76 and 77; Sternhart in 77 by 184 unless 174. The talks export puts
+    out of the place one of these rows' actors (kWorldCastActors) whose
+    values do not have them there. Sophia's menu is then without choice 122
+    before he lets them in.
+  - kWorldCastGones {4, 62, 167, 76} and {4, 62, 174, 0}.
+  - kWorldValueReaders: the nose's Pull (77, 1054) by 174. New
+    kWorldValueRevealeds {4, 77, 1054}: the export plays such a row with its
+    thing touchable, as the head's answer leaves it. Its game refuses it
+    untouchable: nothing said, nothing recorded.
+- Results. New atlantis-talks.svq: 3 talks, 243 menus, 719 choices, 738
+  runs, 103133 bytes, 1 entry value checked, no mismatch.
+  - Sternhart's: 2 openings, 232 menus. With 165 the right title leaves 184
+    and goes to room 77 (63,90). Wrong guesses leave 212 at 1 to 8.
+  - The parrot's: 9 openings. With 212 at 1, choice 124 leaves 165.
+  - Sophia's: 4 openings, 2 menus. 122 only with 184 set and 174 clear; it
+    leaves 167.
+  - Things file: 4 answers by a value kept more, 26: the nose's Pull at 174
+    0 and 1, from its two pictures. At 0 it leaves 174.
+  - Things file: 8 more plain answers, 6461: the nose's verbs from its
+    picture 1. 0307 counted 16 for the nose (both pictures), 0311's file had
+    8; why they come back with this change was not traced.
+  - Everything else in the things file is byte for byte as before, scenes,
+    characters and verb panel included.
+  - Every other game's files byte for byte as before (see Tests).
+  - Two exports identical.
+- Surveyed, not done. Sophia's own talk in room 76 (local 210) and
+  Sternhart's in the temple (77's local 204) are not rows. 167 is kept as
+  set: the original clears it about 30 frames after the one played comes
+  back into the temple (205 started again with 470), or when Sophia is
+  talked to (202), and he walks back. His talk's questions asked (bits 156 to
+  166, 179, 183) are no own values: each talk with him begins as his first.
+  The orichalcum beads (933, counted in 229 by its verb 250 with the number
+  given: the temple's shiny bead 1063 is shown by the nose only with beads
+  carried, and adds one through 77's local 207). Iceland's eel figurine
+  (room 26, 277) is freed by a bead (26's local 200 takes one) and needs that
+  count. The Azores' Costa (room 19) is given it. None of this is modelled:
+  a counted thing whose name its count changes. Nothing past the Azores
+  (the three paths) was reached. 0307's other items stand.
+- Tests.
+  - A new verbs self-test line, "Fate of Atlantis's keeper kept busy", 3 of
+    3, 63 lines said in its talks, 2 kept:
+    - Sophia, Sternhart and the parrot on room 76's stage.
+    - His talk to the title, "I don't know": 212 at 1, over there.
+    - The parrot: 165.
+    - Through a save and a load.
+    - His talk again: the right title offered and chosen: 184, room 77,
+      he and Sophia there.
+    - Sophia's 122: 167. He is off 76's stage, and the lamp is taken there.
+    - Through a save and a load.
+    - The lamp lit, the spiral loosened and set, the nose pulled: the tomb
+      open, 174, he gone from 77 and 76 through a save and a load.
+    - The temple before he lets them in: he is not there, and Sophia does
+      not offer to keep him busy.
+    - The parrot before a title is guessed: nothing, and the title is not
+      offered.
+  - tools/test_sandbox_engine.py checks it, gated on atlantis-v36 (rooms
+    76 and 77, characters 12, 62 and 72, the talks file).
+  - test_panel: a new case (the choices, kWorldTalkPeople, the rows,
+    begins, entry value, values, whiles, gones, cast actor and speaker
+    costumes, the nose's row, version 36). 0311's case now counts 8 Atlantis
+    readers. 0353's case allows Atlantis's room-76 gone. 0332's counts 6
+    talk begins. 0342's allows `var` 0.
+  - test_talks: a person's row of a game of kWorldTalkPeople, and a person
+    there by kWorldCastWhiles. test_panel and test_talks pass (ASan/UBSan).
+  - Every other verbs line is as before, against build/worlds and the base
+    binary, but Fate of Atlantis's:
+    - one thing 3724 of 3767 (was 3716 of 3759);
+    - speakers 40 not here (was 34);
+    - touches 102 (was 97);
+    - unanswered 1595 records (was 1593);
+    - the sword fights' random draws (41, 23 won; was 48, 32), as the draws
+      before them go.
+  - The python checks of the worlds alone (check_things, check_arrivals,
+    check_given_through, check_boxing, check_herring, check_lit_people,
+    check_cycles) pass on the new worlds.
+  - Exports. Every game was exported from nothing twice with the new binary
+    (1160 files each, the mansion's included). The two are byte-identical.
+    Against the base binary's (1159, byte for byte build/worlds) every file
+    is the same but atlantis-things.svo, the new atlantis-talks.svq and the
+    markers.
+  - Mutations, 14 caught. Each was built, Atlantis exported, and the verbs
+    self-test run on its worlds:
+    - kWorldTalkPeople's `with` wrong: by the verbs line, the python check
+      and test_panel.
+    - Sophia's temple row by a bit: by the export's talks warnings
+      (tools/export_worlds.py fails) and test_panel.
+    - castWhilesPosted reading `var` 0 as a value: by the verbs line
+      ("Sophia ... not on the stage").
+    - Each of the two gones left out: by the verbs line.
+    - 167 not kept, 212's entry row moved, the export's writing again after
+      arrival left out, the parrot's row reading nothing: by the verbs line
+      and the python check.
+    - The export's putting out of one not there by their values left out: by
+      the verbs line (Sophia offering 122 before he lets them in).
+    - The talks' person found by worldSpeakerCostume: by the export's
+      warnings.
+    - kWorldValueRevealeds on the wrong thing: by the python check (0 cases).
+    - The version left at 35: by test_panel.
+    - Sternhart's begin moved: by the export's warnings and test_panel.
+    The python check was also run on the verbs output as it is (passing) and
+    changed seven ways (a failure, fewer cases, fewer played, fewer lines,
+    fewer kept, no cases, no line). Each change was caught. With no cases it
+    passes on a v35 export.
+  - test_talks also under TSan; test_world and test_stage (ASan/UBSan) pass.
+  - The doors and cast self-tests on the new worlds: line for line as with
+    build/worlds and the base binary, both passing.
+  - Not run: the data suite, test_sandbox_engine.py whole (the coordinator's),
+    and the self-tests all, wander, talk, follow, moves, camera and tour on
+    the new worlds (Sophia now stands in rooms 76 and 77).
+- Merging: kWorldValueReaders, kWorldKeptValues, kWorldCastWhiles,
+  kWorldCastGones, kWorldTalks, kWorldTalkBegins and kWorldEntryValues gain
+  rows at their ends. No kWorldClassValue number moves.
+- Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0387 to 0397 (Fate of Atlantis's 0387, not the live one). atlantis export version 35 to 36. WorldKeptValue's values eight (after 0385's seven). kWorldTalkBegins' count 11 (8 with 0384's); its rows that are not arrivals checked beside 0383's and 0384's. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

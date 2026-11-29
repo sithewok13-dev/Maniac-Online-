@@ -4436,7 +4436,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 7 && worldExportVersion("atlantis") >= 35);
+		assert(rows == 8 /* (from 0397 the nose's Pull by 174) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -4682,7 +4682,7 @@ int main() {
 		assert(loom >= 0 && mi >= 0 && gone && touches == 7); // (from 0366 6: 422's and 419's too; from 0379 7: 433's)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
-			assert(c.room >= 0 && (!c.room || c.game == loom));
+			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76))); // (from 0397 Fate of Atlantis's Sternhart kept busy)
 			castGone += c.game == loom && (c.costume == 73 || c.costume == 79) && c.var == gone && c.room == 18;
 		}
 		assert(castGone == 2);
@@ -5321,7 +5321,7 @@ int main() {
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(b.game == 1 && b.room == 19 && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case)
 			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
-			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
+			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72))); continue; } // (from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
@@ -5331,7 +5331,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 8); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 11); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -5368,7 +5368,7 @@ int main() {
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (const WorldCastWhile &w : kWorldCastWhiles) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && (worldKeptValue(w.game, w.var) || worldCarriedValue(w.game, w.var)) && (!w.unless || worldKeptValue(w.game, w.unless)));
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && (!w.var /* (from 0397 there always) */ || worldKeptValue(w.game, w.var) || worldCarriedValue(w.game, w.var)) && (!w.unless || worldKeptValue(w.game, w.unless)));
 			bool cast = false;
 			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == w.game && c.guest.costume == w.costume);
 			assert(cast);
@@ -5967,5 +5967,73 @@ int main() {
 		assert(worldExportVersion("ft") == kWorldExportVersion + 16);
 	}
 	std::puts("PASS: from 0389 Full Throttle's road ridden in the catalog: its rows, ends and results, at version 41");
+	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
+	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
+	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast
+	// in room 76 or there by kWorldCastWhiles: Sternhart by 165 (begun with
+	// 149), the parrot by 212 (begun with 149 and 150, 212 cleared by room 76's
+	// entry, kWorldEntryValues), Sophia in the temple by 184 and 174; Sophia
+	// there always at Tikal, Sternhart in the temple by 184 unless 174, gone
+	// from room 76 by 167 and for good by 174; Sophia's actor 2 the cast's 12
+	// in its talks (worldTalkSpeakerCostume), not in its things'
+	// (worldSpeakerCostume: 28 as before); the elephant's nose pulled by 174 (its
+	// tomb opened, Sternhart taking the disk); every value kept, 212 at its eight; its export's version 36
+	// on. No other game has a row of kWorldTalkPeople.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 36);
+		const WorldTalkChoices *how = worldTalkChoices(atlantis);
+		const WorldTalkPerson *people = worldTalkPerson(atlantis);
+		assert(how && how->choice == 165 && how->first == 120 && how->last == 128 && people && people->with == 176 && people->script == 164 && !worldTalkIcons(atlantis));
+		assert(sizeof(kWorldTalkPeople) / sizeof(kWorldTalkPeople[0]) == 1);
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) assert(g == atlantis || !worldTalkPerson(g));
+		auto talkOf = [&](int room, int costume) {
+			const WorldTalk *found = nullptr;
+			for (const WorldTalk &t : kWorldTalks) if (t.game == atlantis && t.room == room && t.object == kWorldPersonThing + costume && t.kind == kWorldVerbTalk && t.costume == costume) found = &t;
+			return found;
+		};
+		const WorldTalk *sternhart = talkOf(76, 62), *parrot = talkOf(76, 72), *sophia = talkOf(77, 12);
+		assert(sternhart && sternhart->reads == 0x8000 + 165 && !sternhart->also[0] && !sternhart->gives);
+		assert(parrot && parrot->reads == 212 && !parrot->also[0] && sophia && sophia->reads == 0x8000 + 184 && sophia->also[0] == 0x8000 + 174 && !sophia->also[1]);
+		int rows = 0;
+		for (const WorldTalk &t : kWorldTalks) rows += t.game == atlantis;
+		assert(rows == 3);
+		int begins = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.game != atlantis) continue;
+			++begins;
+			assert(b.room == 76 && b.value == 1 && !b.x && !b.y && (b.var == 0x8000 + 149 || (b.var == 0x8000 + 150 && b.object == kWorldPersonThing + 72)));
+		}
+		assert(begins == 3);
+		int entries = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == atlantis) { ++entries; assert(e.room == 76 && e.var == 212 && e.value == 0); }
+		assert(entries == 1);
+		const short title[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+		for (short v : title) assert(worldKeptValueAs(atlantis, 212, v) == v);
+		assert(worldKeptValueAs(atlantis, 212, 9) == -1);
+		for (int bit : {165, 167, 174, 184}) assert(worldKeptValue(atlantis, 0x8000 + bit) && worldKeptValueAs(atlantis, 0x8000 + bit, 1) == 1 && worldKeptValueAs(atlantis, 0x8000 + bit, 2) == -1);
+		int along = 0, inside = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) {
+			if (w.game != atlantis) continue;
+			along += w.costume == 12 && !w.var && !w.unless && (w.room == 76 || w.room == 77);
+			inside += w.costume == 62 && w.room == 77 && w.var == 0x8000 + 184 && w.unless == 0x8000 + 174;
+		}
+		assert(along == 2 && inside == 1);
+		int busy = 0, gone = 0;
+		for (const WorldCastGone &c : kWorldCastGones) {
+			busy += c.game == atlantis && c.costume == 62 && c.var == 0x8000 + 167 && c.room == 76;
+			gone += c.game == atlantis && c.costume == 62 && c.var == 0x8000 + 174 && !c.room;
+		}
+		assert(busy == 1 && gone == 1);
+		const WorldCastActor *her = worldCastActor(atlantis, 12);
+		assert(her && her->actor == 2 && her->color == 13 && worldTalkSpeakerCostume(atlantis, 2, 28) == 12 && worldSpeakerCostume(atlantis, 2, 28) == 28);
+		assert(worldTalkSpeakerCostume(atlantis, 11, 62) == 62 && worldTalkSpeakerCostume(atlantis, 2, 0) == 0 && worldTalkSpeakerCostume(1, 6, 16) == 16);
+		int nose = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			nose += v.game == atlantis && v.room == 77 && v.object == 1054 && v.kind == kWorldVerbPull && !v.with && !v.need && v.reads == 0x8000 + 174;
+		assert(nose == 1);
+	}
+	std::puts("PASS: from 0397 Fate of Atlantis's Tikal past the lamp in the catalog (Sternhart's, the parrot's and Sophia's talks, Sophia along, Sternhart busy and gone with the tomb opened)");
 	return 0;
 }
