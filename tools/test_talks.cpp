@@ -396,6 +396,13 @@ int main() {
 		assert(Bridge::givenName(1, 540, text, sizeof(text)) && !strcmp(text, "saw") && Bridge::givenName(1, 540, named, 3) && !strcmp(named, "sa"));
 		assert(!Bridge::givenName(1, 541, named, sizeof(named)) && !*named && !Bridge::givenName(0, 540, named, sizeof(named)) && !Bridge::givenName(1, 0, named, sizeof(named)));
 		assert(!Bridge::givenName(1, 540, named, 0) && !Bridge::givenName(1, 540, nullptr, 4));
+		// (From 0387 the room that step gives it as of, where asked: the
+		// saw's, 48; none (0) of another thing, nor into no name.)
+		int givenRoom = -1;
+		assert(Bridge::givenName(1, 540, text, sizeof(text), &givenRoom) && givenRoom == 48 && !strcmp(text, "saw"));
+		assert(!Bridge::givenName(1, 541, text, sizeof(text), &givenRoom) && givenRoom == 0);
+		givenRoom = -1;
+		assert(!Bridge::givenName(1, 540, nullptr, 4, &givenRoom) && givenRoom == 0);
 		int kind, costume, reads;
 		assert(Bridge::talk(1, 2, room, object, kind, costume, reads) && reads == 0x8000 + 367 && Bridge::talk(1, 3, room, object, kind, costume, reads) && reads == 0x8000 + 74 && !Bridge::talk(1, 4, room, object, kind, costume, reads));
 		assert(!Bridge::begin(1, 0, 1, 0) && !Bridge::active());

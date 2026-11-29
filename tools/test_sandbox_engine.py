@@ -3198,6 +3198,20 @@ if __name__ == '__main__':
                 print(f"PASS: {two.group(1)} of {two.group(2)} answers of {title}'s two things as its own sentences give them (Use with what it is used on, Give to someone: "
                       f"{two.group(7)} usual answers, {two.group(8)} given to someone, {two.group(9)} using up, {two.group(10)} with both carried; not tried: {two.group(4)} with a thing carried that has no picture to carry, "
                       f"{two.group(5)} away there, {two.group(6)} with nobody there)" + (f"; {more.group(1)} given where the cast puts them, {more.group(2)} setting another past its second picture" if more else ""))
+        # (From 0387) of Monkey Island 2's, those whose first only a step of
+        # its talks gives (its voodoo doll, pins and Ashes-2-Go, Rapp
+        # Scallion's key and his piece of the map), wherever its export is
+        # 0383's or later (monkey2-v50, his key's records): each carried as
+        # that step names it, as a player carries it once the talk gives it,
+        # and three in four of them played. Before, the verbs self-test asked
+        # for them by no name and could not carry them: his key's 767 records
+        # (and the doll's, the pins' and the Ashes-2-Go's) never tried.
+        talkFirsts = re.search(r"selftest Monkey Island 2 two things by what its talks give: (\d+) records of two things whose first a step of its talks gives \(of (\d+) things\), (\d+) of them played, (\d+) not carried by the name its step gives it", output)
+        if exported_since(worlds, 'monkey2', 50) and (worlds/'monkey2-things.svo').exists() and (worlds/'monkey2-talks.svq').exists():
+            if not talkFirsts or talkFirsts.group(4) != '0' or int(talkFirsts.group(2)) < 5 or int(talkFirsts.group(1)) < 1000 or 4 * int(talkFirsts.group(3)) < 3 * int(talkFirsts.group(1)):
+                raise SystemExit('FAIL: Monkey Island 2\'s two things whose first only its talks give not carried as their steps name them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+            print(f"PASS: {talkFirsts.group(3)} of {talkFirsts.group(1)} answers of Monkey Island 2's two things whose first a step of its talks gives ({talkFirsts.group(2)} things) as its own sentences give them, "
+                  f"each carried as that step names it (from 0387)")
         # (From 0269) the two things of the games whose box's things are held
         # as the pointer (Sam & Max's box, The Dig's grid, Full Throttle's
         # skull, The Curse of Monkey Island's chest): each record of a thing

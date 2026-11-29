@@ -19641,3 +19641,118 @@ Stacked on 0385 (written on 0377 as first made). The original's scripts were rea
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0387 — Monkey Island 2's things only its talks give carried by the verbs self-test as their steps name them: Rapp Scallion's key, the voodoo doll, the pins and the Ashes-2-Go used with things (no export change; monkey2 stays at version 51)
+
+From 0387, on the stacked tree (0368 plus 0369 to 0386). This fixes the one check of
+tools/test_sandbox_engine.py that fails on that tree: Monkey Island 2's two things,
+9168 of 12308 played, under its three in four. Read with descumm, nothing copied.
+- What the original does. Rapp Scallion's key (198) belongs to room 19. His talk (room
+  19's local script 203) gives it, with pickupObject. Nothing in the game takes it back:
+  no script sets its owner again. The only other script that touches it is the debug
+  jump of global 1, which hands it over too. Its own verb 7 (Use) acts only on room 6's
+  door, objects 30 and 27, unlocking it. With anything else it says one line of its own.
+  So once his talk is over the key stays carried for good, and a player can use it with
+  any thing. The export's 767 records of the key used with things (0383,
+  kWorldLateCarried) are the original's own answers. They are right to be exported and
+  right to be played.
+- In the new engine. A player does get and carry the key. The talk's step gives it
+  through TalksBridge::stepGive, named as the talks file names it, and carry() takes it
+  by that name (0316's byName). The verbs self-test's Part II end case already plays
+  this: his talk, then a way through it to the key, then the key carried.
+- Why the self-test could not carry it (two causes, the same for every thing that only
+  a talk gives):
+  1. The self-test's records of two did not count the key as carryable at all. For a
+     thing of kWorldLateCarried it looks for a record of one thing, or a pick-up row of
+     kWorldValueReaders, and the key has neither. The export carries it from where its
+     place has it. Its 767 records were counted "away" and never tried.
+  2. A thing that is carryable is asked for by no name (carry(…, "", 0)). A thing that
+     only a talk gives has no picture in any exported place and no icon in the things
+     file. Its name is in the talks file, and byName only takes a name the caller
+     passes. So carry() refused it, and its records were counted "with one carried
+     that has no picture to carry":
+     - the voodoo doll (117), 746 records;
+     - the Ashes-2-Go (229), 741 records;
+     - his piece of the map (200), 4 records.
+     The doll was also asked for as of the talk's room (21), while the talk gives it as
+     of room 13.
+  This is why giving the key its carried-value room (the stacker's try) still left
+  almost every record untried. With the room fixed, carry() still refused the key,
+  because nothing gave it a name.
+- Now.
+  - TalksBridge::givenName gets an optional room: the room the step gives the thing as
+    of.
+  - carry(): one asked for by no name, which a step of its talks gives as of that room,
+    is carried by the name that step gives it. This is how the talk itself carries it.
+  - The self-test's carryable things:
+    - what a kWorldTalks row gives is now carried as of the room its step gives it as
+      of, where its talks file has one (before: the talk's room);
+    - a thing of kWorldLateCarried with none of the old sources, given by a step of its
+      talks, is carried from that step's room.
+    The key (room 19) and the pins (118, given as of no room, 0: 745 records, never
+    tried since 0342) now come in this way.
+  - A new verbs line: "<game> two things by what its talks give": the records whose
+    first thing a step of its talks gives, how many things, how many played, and how
+    many not carried by the name the step gives.
+  The export is untouched: no catalog row and no export code changed. monkey2's version
+  stays 51.
+- Tests:
+  - The verbs self-test passes. Monkey Island 2's two things: 12204 of 12308 played (was
+    9168). 104 not tried: 16 with one carried that has no picture to carry, 63 away, 2
+    nobody there. All 16 are records of a thing used on the pins carried, filed as of
+    room 13; see Not done. Rapp's key: 762 of its records played. The new line:
+    Monkey Island 2, 4530 records of 9 things, 4496 played, 0 not carried; Day of the
+    Tentacle, 455 of 1 thing, 452 played, 0 not carried.
+  - Other games' verbs lines, on the same worlds, are the same as before except:
+    - The Secret of Monkey Island's two things: 6023 of 6148 (was 6017; 0 not carried
+      for want of a picture, was 6).
+    - Day of the Tentacle's two things: 7416 of 7511 (was 7401).
+    - Monkey Island's sword fighting: its count of fights changes with the random draws
+      the earlier records use (16 comebacks, as checked).
+  - tools/test_sandbox_engine.py: a new check, wherever monkey2's export is 0383's or
+    later (monkey2-v50). It needs that line with 0 not carried, at least 5 things, at
+    least 1000 records, and three in four of them played. Its three-in-four two-things
+    check is kept as it was. Its verbs, doors and tour checks were run on saved outputs
+    by a copy of stack7's x/check.py, which runs that script's own check blocks: see
+    below.
+  - test_talks has a new case for givenName's room: the saw's 48, none of another
+    thing, none into no name.
+  - A full export (every game, 1153 files) twice with this tree's null build (its
+    export code unchanged): byte for byte the same. Both are also byte for byte
+    stack7's export of the 0386 tree (stack7/wA): every game as before, Monkey Island 2
+    included, its marker still monkey2-v51.svx.
+  - On it, the verbs, doors and tour self-tests pass. The doors and tour lines are the
+    same as stack7's. tools/test_sandbox_engine.py's checks of the verbs, doors and
+    tour outputs pass, the new one included ("4496 of 4530 ... (9 things)").
+  - test_panel (101 passes) and test_talks under ASan/UBSan; test_talks under TSan too.
+  - Mutations, each built and its verbs self-test run on the export, then checked by
+    test_sandbox_engine.py's verbs block. All four are caught:
+    - carry() by its step's name removed: 9168 of 12308, 2998 not carried. Caught by
+      the old three-in-four check and by the new one.
+    - The kWorldLateCarried thing from its step's room removed: 10682 of 12308, the
+      key's and pins' 1514 not carried. Caught by the new check only (the old one
+      passes).
+    - kWorldTalks' gives as of the talk's room again: 11458, the doll's 746 not
+      carried. Caught by the new check only.
+    - givenName's room not handed back: 10668, 1492 not carried. Caught by the new
+      check, and by test_talks (its new case).
+    - The not-carried count left uncounted on a failed carry is not caught on its own.
+      On this tree nothing reaches that branch, so the mutant behaves the same; the
+      not-carried count still counts the uncarryable ones.
+  - Not run: tools/test_sandbox_engine.py itself and the data suite (the
+    coordinator's); its other checks.
+- Not done:
+  - The pins: their talk (the voodoo lady's, room 21) gives them as of no room (0),
+    while the export files the records that use something on them as of room 13. Its
+    placeOf comes from 0342's kWorldLateCarried. Those 16 records are still not tried,
+    and in play the lookup by the carried pins' room (0) would likely not find them
+    either (not played to confirm).
+  - The library and Rapp's ghost (mi2f's survey) not begun.
+  - Not tested on an iPhone.
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
