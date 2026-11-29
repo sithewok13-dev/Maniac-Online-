@@ -5158,6 +5158,7 @@ int main() {
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
+			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
 			if (worldTalkBoxes(b.game, b.room) && worldTalkBoxes(b.game, b.room)->aimer) { assert(t && !t->reads && !e && worldKeptValue(b.game, b.var)); continue; } // (from 0370 a cannon's: see there)
@@ -5166,7 +5167,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 4); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 5); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -5513,5 +5514,27 @@ int main() {
 		assert(own == 1 && ownVerbs == 1 && bird == 1);
 	}
 	std::puts("PASS: from 0380 Elaine's piece blown out of the garden, a chase that leaves, and taken by the bird by verb 20, in the catalog");
+	// (From 0381) Elaine's talk (room 56): an arrival talk by bit 210 begun
+	// only while 40 is clear (kWorldTalkBegins), its choices drawn at random
+	// (kWorldTalkDrawsTable: told apart by its score, variable 311; its music,
+	// local script 208, not the talk's). A row of that table is a talk's, its
+	// score a variable (not a bit), its loop a script.
+	{
+		using namespace WorldCatalog;
+		int drawn = 0;
+		for (const WorldTalkDraws &d : kWorldTalkDrawsTable) {
+			bool talked = false;
+			for (const WorldTalk &t : kWorldTalks) talked = talked || (t.game == d.game && t.room == d.room && t.object == d.object);
+			assert(talked && d.score > 0 && d.score < 0x8000 && d.loop > 0 && worldTalkDraws(d.game, d.room, d.object) == &d);
+			++drawn;
+		}
+		const WorldTalk *elaine = worldArrivalTalkRow(1, 56);
+		const WorldTalkBegin *begins = worldTalkBegin(1, 56, kWorldArrivalAnswer);
+		assert(drawn == 1 && elaine && elaine->reads == 0x8000 + 210 && !elaine->gives && worldKeptValue(1, 0x8000 + 210) && worldKeptValue(1, 0x8000 + 40));
+		assert(begins && begins->var == 0x8000 + 40 && begins->value == 0 && !begins->x && !begins->y);
+		const WorldTalkDraws *d = worldTalkDraws(1, 56, kWorldArrivalAnswer);
+		assert(d && d->score == 311 && d->loop == 208 && !worldTalkDraws(1, 53, kWorldArrivalAnswer) && worldExportVersion("monkey2") >= 48);
+	}
+	std::puts("PASS: from 0381 Elaine's talk, an arrival talk of choices drawn at random, in the catalog");
 	return 0;
 }

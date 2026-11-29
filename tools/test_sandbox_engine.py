@@ -1588,9 +1588,18 @@ if __name__ == '__main__':
         # taken by the bird from the view down from the tree (room 59: bit
         # 43), not set by hand: at least once.
         largo47 = largo46 and exported_since(worlds, 'monkey2', 47) and all((worlds/f'monkey2-{room}.svw').exists() for room in (52, 53, 58, 59))
-        blown = re.search(r"selftest Monkey Island 2's Largo's things: .*?taken by the bird, (\d+) times\)", output)
+        blown = re.search(r"selftest Monkey Island 2's Largo's things: .*?taken by the bird, (\d+) times[;)]", output)
         if largo47 and (not blown or int(blown.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s Elaine\'s piece of the map not blown away and taken by the bird as its game plays it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0381) where it is 0381's (monkey2-v48): Elaine's talk (room
+        # 56, begun on arriving there by bit 210; its choices drawn at random)
+        # left by its last choice, then played again to bit 40 by a way
+        # through its menus, not set by hand: at least once, a choice more at
+        # least.
+        largo48 = largo47 and exported_since(worlds, 'monkey2', 48)
+        elaine = re.search(r"selftest Monkey Island 2's Largo's things: .*?her talk played to it, (\d+) times\)", output)
+        if largo48 and (not elaine or int(elaine.group(1)) < 1 or not ml or int(ml.group(3)) < 34):
+            raise SystemExit('FAIL: Monkey Island 2\'s Elaine\'s talk not played to bit 40 as its game plays it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

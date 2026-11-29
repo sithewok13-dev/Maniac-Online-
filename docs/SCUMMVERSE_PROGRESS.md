@@ -19007,3 +19007,80 @@ against the original's scripts (read with descumm, nothing copied).
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0381 — Monkey Island 2's Elaine's talk in the new engine: an arrival talk whose choices its scripts draw at random, played to bit 40 (monkey2 export version 48)
+
+Stacked on 0380 (mi2b/work). Only the survey's first step (mi2b/work2's
+doc-0375.md): the scene machinery for rooms 28 and 19, the fishing contest,
+the pole on 663 and Rapp Scallion's piece are not done.
+- What the original does (read with descumm, nothing copied). Room 56's
+  entry starts its local script 200 (unless global 139 runs) and its 208
+  (the mansion's music, a loop while the room is there, not
+  freeze-resistant). 200: with bit 210 (the gardener gone, 0363) and 40
+  clear, Elaine (actor 2) at 649 and her talk, local 201, begun at once;
+  with 40 she is out. 201 keeps a score (variable 311, 25 on the first
+  meeting, bit 39) and shows four choices (120 to 123): three lines drawn
+  at random by 202 (one of each of three kinds, none twice: bits 211 on),
+  each adding its worth (from -25 to 8) to the score; 123 leaves. At 50 or
+  more: bits 40 and 517, her piece of the map dropped as she leaves; below
+  0 by a bad line: she sends the one played off. Every end leaves by the
+  room's door (648's verb: room 55, at 612).
+- New engine, before. No talk in room 56: the verbs test set bit 40 by
+  hand before 0380's chase.
+- Export, before this patch, with only a kWorldTalks row: the talk never
+  ended with 210 clear (208 runs on: busy), and with 210 its menus, told
+  apart by everything (the lines drawn, the bits of those used), passed
+  4096 (more than a file holds).
+- Now. kWorldTalks' arrival row of room 56 by 210, and kWorldTalkBegins'
+  row (40 at 0: begun only while 40 is clear, as 200 reads it). New
+  kWorldTalkDrawsTable {game, room, object, score, loop}: a talk whose
+  scripts draw its choices at random, its menus told apart by its score
+  alone (not by the lines drawn or the bits of those used), each menu as
+  the first way to it draws it, its choices played on from there; its
+  place's `loop` (a local script of the place that runs as long as the
+  place is there) not counted as the talk's. Elaine's: {1, 56, arrival,
+  311, 208}: 51 menus a way of beginning. The new engine plays it as any
+  arrival talk: after the gate's talk (0363) puts the one played in room
+  56, it begins at once. A reduction: a menu at one score always shows the
+  lines its first way drew (the game draws anew each time), and each talk
+  begins at 25 (the game keeps the score from one meeting to the next).
+  The export's things file is unchanged (byte for byte), only the talks
+  file and the version marker.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 38 choices, was
+  33): after the gate's talk, Elaine's talk begun on arriving in room 56;
+  its last choice: bit 40 clear, the one played in room 55; the garden not
+  blown before 40 (0380); room 56 from room 55 again: her talk again, a way
+  through its menus to a step leaving 40 (found by a search of its file
+  through TalksBridge, as a player finds one) taken, 40 set, room 55; room
+  56 again with 40: no talk; out, into the garden, then 0380's chase and
+  the bird as before (the line tells "her talk played to it, 1 times").
+  The hand-set bit 40 is gone where the export is 0381's.
+  tools/test_sandbox_engine.py: with monkey2-v48, at least once and at
+  least 34 choices (version-gated; 0380's regex taking the new line).
+  test_panel (a new case: the table's rows each a talk's, its score a
+  variable, its loop a script; room 56's arrival row by 210, its begins
+  row 40 at 0; 0332's case of kWorldTalkBegins leaving Elaine's row to it,
+  4 rows). Against 0380's worlds, every other verbs line as before.
+  A full export (every game, 1140 files) twice: byte for byte the same;
+  against 0380's (mi2b/wfa), every file the same but monkey2-talks.svq and
+  the version marker (monkey2-v48.svx for v47): every other game, and
+  Monkey Island 2's things file and scenes, byte for byte.
+  Mutations (each built, exported, verbs self-test run): the place's loop
+  counted as the talk's (a talk that never ends), menus told apart by
+  everything (more than a file holds), menus told apart by their texts too
+  (the same), and the table's row removed (never ends), each caught by
+  tools/export_worlds.py; kWorldTalkBegins' row removed, caught by the
+  verbs line (room 56 with 40: her talk again); room 56's kWorldTalks row
+  removed, caught by the python check (the case falls back to bit 40 by
+  hand: "her talk played to it, 0 times").
+- Not done: the scene machinery for rooms no place shows (rooms 28 and 19),
+  the fishing contest and the pole (269), the pole on 663, Rapp Scallion's
+  piece (still carried by its name in the test). Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0375 to 0381 (0371 as 0380). kWorldTalkBegins' count 5 here (after 0370's). monkey2 export version 47 to 48. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
