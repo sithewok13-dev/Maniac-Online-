@@ -63,7 +63,7 @@ def main():
         for name in exported + guests + markers + panels + things + fights + talks:
             shutil.copy2(docs/'worlds'/name, a.out/name)
         for line in log.splitlines():
-            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:
+            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:
                 print(line.strip())
         print(f'{len(exported)} scenes, {len(guests)} characters, {len(panels)} verb panels exported to {a.out} in {time.time() - started:.0f}s')
         # (From 0250: a timed event's first wait (kWorldTimed) not as the
@@ -102,6 +102,12 @@ def main():
         tieds = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldTieds' in line and 'not as its script' in line]
         if tieds:
             print('\n'.join(tieds) + '\nFAIL: a place tied up in not as its scripts have it (common/scummverse_world_catalog.h, kWorldTieds)')
+            return 1
+        # (From 0388: a road's handler (kWorldRoads) not as INSANE's, run
+        # headless by the export.)
+        road = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world road' in line and "not as INSANE's" in line]
+        if road:
+            print('\n'.join(road) + "\nFAIL: the road's fights not as INSANE's (common/scummverse_duel.cpp, Duel::roadFrame)")
             return 1
         # (From 0302: a conversation (kWorldTalks), its money (kWorldMoneys) or
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)

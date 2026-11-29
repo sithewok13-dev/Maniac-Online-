@@ -692,6 +692,243 @@ static void testBoutBridge() {
 	std::puts("PASS: the boxing bridge: a file built as the export builds it, its bout the module's, in threads the same");
 }
 
+// From 0388 the road's fights (Full Throttle's INSANE): its numbers as
+// initvars and its tables have them.
+static Road road() {
+	Road r;
+	r.limit = 80; r.probability = 5; r.playedX = 100; r.enemyX = 250;
+	const int w[9][3] = {{20, 80, 135}, {300, 40, 125}, {25, 80, 130}, {40, 40, 125}, {15, 80, 120}, {10, 80, 104}, {10, 40, 104}, {5, 50, 104}, {10, 40, 104}};
+	for (int i = 0; i < 9; ++i) { RoadWeapon &x = i < 8 ? r.weapons[i] : r.bare; x.damage = w[i][0]; x.least = w[i][1]; x.most = w[i][2]; }
+	const int e[9][2] = {{160, 2}, {250, 3}, {120, 6}, {60, 6}, {100, 0}, {250, 1}, {900, 5}, {60, 7}, {900, 6}};
+	for (int i = 0; i < 9; ++i) { r.enemies[i].limit = e[i][0]; r.enemies[i].weapon = e[i][1]; }
+	return r;
+}
+
+static void testRoadFile() {
+	const Road r = road();
+	CHECK(r.valid());
+	const std::vector<uint8_t> bytes = writeRoad(r);
+	CHECK(bytes.size() == 93);
+	Road back;
+	std::string why;
+	CHECK(parseRoad(bytes.data(), bytes.size(), back, why) && writeRoad(back) == bytes && back.weapon(-1).most == 104 && back.weapon(1).damage == 300);
+	for (size_t n = 0; n < bytes.size(); ++n) CHECK(!parseRoad(bytes.data(), n, back, why));
+	std::vector<uint8_t> more = bytes;
+	more.push_back(0);
+	CHECK(!parseRoad(more.data(), more.size(), back, why) && why == "more after its end");
+	auto refused = [&](void (*change)(Road &)) { Road x = road(); change(x); const std::vector<uint8_t> b = writeRoad(x); Road y; std::string e; return !x.valid() && !parseRoad(b.data(), b.size(), y, e); };
+	CHECK(refused([](Road &x) { x.limit = 0; }));
+	CHECK(refused([](Road &x) { x.probability = 1; }));
+	CHECK(refused([](Road &x) { x.enemyX = x.playedX; }));
+	CHECK(refused([](Road &x) { x.weapons[2].least = 131; }));
+	CHECK(refused([](Road &x) { x.bare.damage = 0; }));
+	CHECK(refused([](Road &x) { x.enemies[4].weapon = 8; }));
+	CHECK(refused([](Road &x) { x.enemies[8].limit = 0; }));
+	int flips = 0;
+	for (size_t n = 0; n < bytes.size(); ++n)
+		for (int bit = 0; bit < 8; ++bit) {
+			std::vector<uint8_t> b = bytes;
+			b[n] ^= 1 << bit;
+			Road y;
+			if (parseRoad(b.data(), b.size(), y, why)) { CHECK(y.valid() && writeRoad(y) == b); ++flips; }
+		}
+	CHECK(flips > 0 && flips < (int)bytes.size() * 8);
+	std::puts("PASS: the road file read and written, every cut and damaged one refused");
+}
+
+// A draw of a list given, each draw's bound kept.
+struct Given { std::vector<int> values; size_t at = 0; std::vector<int> asked; };
+static int given(void *g, int n) {
+	Given *q = (Given *)g;
+	q->asked.push_back(n);
+	const int v = q->at < q->values.size() ? q->values[q->at++] : 0;
+	return v > n ? n : v;
+}
+
+static void testRoadFrames() {
+	const Road r = road();
+	int v[9][9] = {};
+	RoadActors a;
+	a.ownX = 250; a.otherX = 150; a.ownWeapon = 2; a.otherWeapon = 6;
+	RoadFrame f;
+	Given g;
+	// A first frame: no block runs (each count at its draw), its counts up.
+	CHECK(roadFrame(r, 0, v, a, f, given, &g) && g.asked.empty() && f.buttons == 0 && f.cursorX == 0 && !f.swingBlock && v[0][1] == 1 && v[0][3] == 1 && v[0][5] == 1);
+	// Then each: its mood (30 more hurt: away but on a 1), its way, its swing.
+	a.ownDamage = 40; a.otherDamage = 10; a.otherKicking = true;
+	g = Given(); g.values = {0, 3, 2, 1, 0, 4};
+	CHECK(roadFrame(r, 0, v, a, f, given, &g));
+	CHECK((g.asked == std::vector<int>{4, 9, 4, 4, 9, 4}) && v[0][0] == 0 && v[0][2] == 3 && v[0][4] == 2 && v[0][6] == 2 && f.buttons == 1 && f.swingBlock);
+	CHECK(f.cursorX == 101); // (away: within the hand's 104 of him, he to its left)
+	// Wanting a fight: into its own reach (the mace's 80 to 130).
+	int w[9][9] = {};
+	for (int k = 1; k < 7; k += 2) w[0][k] = 1;
+	a.ownDamage = a.otherDamage = 0; a.otherKicking = false; a.ownX = 300; a.otherX = 100;
+	g = Given(); g.values = {0, 0, 0, 0};
+	w[0][0] = 1;
+	CHECK(roadFrame(r, 0, w, a, f, given, &g) && w[0][0] == 1 && f.cursorX == -160); // (its edge past 280 after its way's -101)
+	a.ownX = 250; w[0][1] = w[0][3] = w[0][5] = 1; w[0][2] = w[0][4] = w[0][6] = 0;
+	g = Given(); g.values = {0, 0, 0, 0};
+	CHECK(roadFrame(r, 0, w, a, f, given, &g) && f.cursorX == -101 && f.buttons == 0); // (150 apart: past the mace's 130, toward)
+	a.ownX = 200; w[0][3] = 1; w[0][4] = 0;
+	g = Given();
+	CHECK(roadFrame(r, 0, w, a, f, given, &g) && f.cursorX == 0); // (100 apart: within it)
+	a.ownX = 150; w[0][1] = w[0][3] = 1; w[0][2] = w[0][4] = 0;
+	g = Given();
+	CHECK(roadFrame(r, 0, w, a, f, given, &g) && f.cursorX == 101); // (closer than 80: back)
+	// Not 30 more hurt: 0 keeps its mood, 1 to 4 want a fight again.
+	for (int n = 0; n < 5; ++n) {
+		int x[9][9] = {};
+		x[n][1] = 1;
+		g = Given();
+		roadFrame(r, n, x, a, f, given, &g);
+		CHECK(x[n][0] == (n ? 1 : 0));
+	}
+	// Enemy 1 writes enemy 0's swing draws, its own count never cleared.
+	int y[9][9] = {};
+	y[1][5] = 3;
+	g = Given(); g.values = {0, 3};
+	roadFrame(r, 1, y, a, f, given, &g);
+	CHECK(y[1][5] == 4 && y[0][5] == 0 && y[0][6] == 1 && y[1][6] == 0);
+	// Enemy 2's swing back at the other's reach or past it; 0's within it.
+	a.ownX = 250; a.otherX = 100; a.otherKicking = true; a.otherWeapon = 6; // (150 apart: past the hand's 104)
+	for (int n : {0, 2}) {
+		int x[9][9] = {};
+		x[n][5] = 1;
+		g = Given(); g.values = {0, 0};
+		roadFrame(r, n, x, a, f, given, &g);
+		CHECK(f.buttons == (n == 2 ? 1 : 0) && g.asked.size() == (n == 2 ? 2u : 1u));
+	}
+	// Enemy 3 keeping away swings only on its own swing.
+	a.ownX = 200; a.otherX = 150;
+	for (bool own : {false, true}) {
+		int x[9][9] = {};
+		x[3][5] = 1;
+		a.ownKicking = own;
+		g = Given(); g.values = {1, 0};
+		roadFrame(r, 3, x, a, f, given, &g);
+		CHECK(f.buttons == (own ? 1 : 0) && g.asked.front() == 4);
+	}
+	// A weapon of -1 swings for its weapon; the special handlers not played.
+	a.ownWeapon = -1;
+	int z[9][9] = {};
+	g = Given();
+	CHECK(roadFrame(r, 4, z, a, f, given, &g) && f.buttons == 2);
+	for (int n : {-1, 5, 6, 7, 8, 9}) CHECK(!roadFrame(r, n, z, a, f, given, &g));
+	std::puts("PASS: the road's handlers a frame at a time, as INSANE has them");
+}
+
+static void testBrawlRules() {
+	const Road r = road();
+	Brawl b;
+	CHECK(!b.start(r, 5, 0, 1) && !b.start(r, -1, 0, 1) && b.weapons().empty() && !b.play(6));
+	CHECK(b.start(r, 0, 0, 1) && (b.weapons() == std::vector<int>{5, 6}) && !b.play(0) && b.turns() == 0);
+	CHECK(b.start(r, 0, 1 | 8, 1) && (b.weapons() == std::vector<int>{0, 3, 5, 6}));
+	// A swing goes to its weapon's reach and lands; then the enemy's frames
+	// up to its swing's block.
+	CHECK(b.play(3) && b.distance() >= 0 && b.round().dealt == 40 && b.enemyDamage() == 40 && b.round().frames >= 2 && b.round().frames <= 64);
+	// Every brawl ends; won, the weapon taken once (the 2x4 of enemy 1).
+	int won = 0, lost = 0, taken = 0;
+	for (uint32_t seed = 1; seed <= 1000; ++seed) {
+		const int enemy = (int)(seed % 5);
+		Brawl t;
+		t.start(r, enemy, seed & 0xF, seed);
+		int damage = 0;
+		for (int k = 0; k < 400 && !t.over(); ++k) {
+			const std::vector<int> ws = t.weapons();
+			t.play(ws[(seed + k) % ws.size()]);
+			CHECK(t.enemyDamage() >= damage && t.playedDamage() >= 0);
+			damage = t.enemyDamage();
+		}
+		CHECK(t.over());
+		if (t.result() == Brawl::kWon) {
+			++won;
+			CHECK(t.enemyDamage() >= r.enemies[enemy].limit && t.playedDamage() < r.limit);
+			const int wpn = r.enemies[enemy].weapon;
+			const bool had = (seed & 0xF) >> wpn & 1;
+			CHECK(t.round().weaponTaken == (wpn <= 3 && !had) && (t.carried() >> wpn & 1) == (wpn <= 3 || wpn >= 5 || had ? 1u : 0u));
+			taken += t.round().weaponTaken;
+		} else {
+			++lost;
+			CHECK(t.result() == Brawl::kLost && t.playedDamage() >= r.limit && t.enemyDamage() < r.enemies[enemy].limit && !t.round().weaponTaken);
+		}
+	}
+	CHECK(won > 0 && lost > 0 && taken > 0);
+	std::printf("road brawls: %d won, %d lost, %d weapons taken\n", won, lost, taken);
+	// The chainsaw's 300 ends any of them at a swing within its reach.
+	Brawl c;
+	c.start(r, 1, 2, 9);
+	CHECK(c.play(1) && c.result() == Brawl::kWon && c.round().weaponTaken && (c.carried() & 8));
+	// Of the other weapons none is taken (postCase10 lifts only those four):
+	// an enemy of the wrench's, beaten, leaves it.
+	Road wrench = road();
+	wrench.enemies[0].weapon = 4;
+	Brawl d;
+	d.start(wrench, 0, 2, 9);
+	CHECK(d.play(1) && d.result() == Brawl::kWon && !d.round().weaponTaken && !(d.carried() & 16));
+	std::puts("PASS: the road's fights a turn at a time by their rules");
+}
+
+static void testBrawlBridge() {
+	namespace B = Scummverse::DuelBridge;
+	const Road r = road();
+	auto play = [&](uint32_t seed, std::vector<int> &out) {
+		Brawl t;
+		t.start(r, 2, 0, seed);
+		for (int k = 0; k < 300 && !t.over(); ++k) { t.play(k % 2 ? 5 : 6); out.push_back(t.playedDamage() * 4096 + t.enemyDamage()); }
+	};
+	std::vector<int> a, c, d;
+	std::thread one([&]() { play(42, a); }), two([&]() { play(42, c); });
+	one.join(); two.join();
+	play(43, d);
+	CHECK(a == c && !a.empty() && a != d);
+	const std::vector<uint8_t> bytes = writeRoad(r);
+	char error[64] = "";
+	B::clear();
+	CHECK(!B::roadLoaded(7) && !B::brawlStart(7, 0, 0, 1) && B::brawl("result") == -1 && B::road(7, "limit", 0) == -1);
+	CHECK(B::loadRoad(7, bytes.data(), bytes.size(), error, sizeof(error)) && B::roadLoaded(7) && !B::roadLoaded(3));
+	CHECK(B::road(7, "limit", 0) == 80 && B::road(7, "most", -1) == 104 && B::road(7, "damage", 1) == 300 && B::road(7, "enemyLimit", 8) == 900 &&
+		B::road(7, "enemyWeapon", 4) == 0 && B::road(7, "nothing", 0) == -1 && B::road(7, "enemyLimit", 9) == -1);
+	Brawl own;
+	own.start(r, 4, 1, 11);
+	CHECK(B::brawlStart(7, 4, 1, 11) && B::brawl("turns") == 0 && B::brawl("carried") == 0x61);
+	int ws[8];
+	for (int k = 0; k < 300 && !own.over(); ++k) {
+		const std::vector<int> w = own.weapons();
+		CHECK(B::brawlWeapons(ws, 8) == (int)w.size() && std::equal(w.begin(), w.end(), ws));
+		const int pick = w[k % w.size()];
+		CHECK(own.play(pick) && B::brawlPlay(pick));
+		CHECK(B::brawl("playedDamage") == own.playedDamage() && B::brawl("enemyDamage") == own.enemyDamage() && B::brawl("frames") == own.round().frames &&
+			B::brawl("weapon") == pick && B::brawl("distance") == own.distance());
+	}
+	CHECK(B::brawl("result") == (own.result() == Brawl::kWon ? B::kBoutWon : B::kBoutLost) && !B::brawlPlay(6));
+	// A damaged file read under a brawl ends it; the export's bytes are the module's.
+	CHECK(B::brawlStart(7, 0, 0, 3) && !B::loadRoad(7, bytes.data(), 10, error, sizeof(error)) && B::brawl("result") == -1 && !B::roadLoaded(7));
+	int played[4] = {80, 5, 100, 250}, weapons[27], enemies[18];
+	for (int i = 0; i < 9; ++i) { const RoadWeapon &x = r.weapon(i < 8 ? i : -1); weapons[i * 3] = x.damage; weapons[i * 3 + 1] = x.least; weapons[i * 3 + 2] = x.most; }
+	for (int i = 0; i < 9; ++i) { enemies[i * 2] = r.enemies[i].limit; enemies[i * 2 + 1] = r.enemies[i].weapon; }
+	unsigned char out[128];
+	CHECK(B::roadWritten(played, weapons, enemies, out, sizeof(out)) == 93 && std::equal(bytes.begin(), bytes.end(), out));
+	enemies[0] = 0;
+	CHECK(B::roadWritten(played, weapons, enemies, out, sizeof(out)) == 0);
+	// A frame for the export's check is the module's.
+	B::loadRoad(7, bytes.data(), bytes.size(), error, sizeof(error));
+	int v[9][9] = {}, u[9][9] = {};
+	v[0][1] = u[0][1] = v[0][3] = u[0][3] = v[0][5] = u[0][5] = 1;
+	const int actors[8] = {40, 0, 250, 150, 2, 6, 0, 1};
+	int got[2] = {0, 0};
+	Given g1, g2;
+	g1.values = g2.values = {0, 3, 2, 1, 0, 4};
+	RoadActors x;
+	x.ownDamage = 40; x.ownX = 250; x.otherX = 150; x.ownWeapon = 2; x.otherWeapon = 6; x.otherKicking = true;
+	RoadFrame f;
+	CHECK(B::roadFrameOf(7, 0, v, actors, got, given, &g1) && roadFrame(r, 0, u, x, f, given, &g2) && got[0] == f.buttons && got[1] == f.cursorX &&
+		std::equal(&v[0][0], &v[0][0] + 81, &u[0][0]));
+	CHECK(!B::roadFrameOf(7, 5, v, actors, got, given, &g1) && !B::roadFrameOf(3, 0, v, actors, got, given, &g1));
+	B::clear();
+	std::puts("PASS: the road bridge: a file built as the export builds it, its fight the module's, in threads the same");
+}
+
 int main() {
 	testFile();
 	testBridge();
@@ -702,6 +939,10 @@ int main() {
 	testBoxingFile();
 	testBoutRules();
 	testBoutBridge();
+	testRoadFile();
+	testRoadFrames();
+	testBrawlRules();
+	testBrawlBridge();
 	if (failures) { std::printf("%d failed\n", failures); return 1; }
 	std::puts("PASS: insult sword fighting");
 	return 0;

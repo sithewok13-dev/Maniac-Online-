@@ -441,6 +441,31 @@ def check_given_through(worlds):
     return len(wanted)
 
 
+def check_road(worlds):
+    # (From 0388) Full Throttle's road file (kWorldRoads, "ft-road.svd",
+    # "SVR1"), wherever its export is 0388's (ft-v40): Ben's damage limit,
+    # the handlers' probability and where each stands as a fight begins,
+    # each weapon's damage and reach (INV_CHAIN to INV_DUST, then -1) and
+    # each enemy's limit and weapon, as INSANE's initvars and tables have
+    # them.
+    path = worlds/'ft-road.svd'
+    if not exported_since(worlds, 'ft', 40):
+        return 0
+    if not path.exists():
+        raise SystemExit('FAIL: Full Throttle exported at version 40 or later without its road file (tools/export_worlds.py)')
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    weapons = ((20, 80, 135), (300, 40, 125), (25, 80, 130), (40, 40, 125), (15, 80, 120), (10, 80, 104), (10, 40, 104), (5, 50, 104), (10, 40, 104))
+    enemies = ((160, 2), (250, 3), (120, 6), (60, 6), (100, 0), (250, 1), (900, 5), (60, 7), (900, 6))
+    wanted = b'SVR1' + struct.pack('<4H', 80, 5, 100, 250) + b''.join(struct.pack('<3H', *w) for w in weapons) + \
+        b''.join(struct.pack('<HB', limit, weapon + 1) for limit, weapon in enemies)
+    if data != wanted:
+        raise SystemExit("FAIL: Full Throttle's road not as INSANE has it (initvars' enemies, weaponDamage, weaponMinRange, weaponMaxRange) "
+                         '(export ft again: tools/export_worlds.py)')
+    return len(enemies)
+
+
 def check_boxing(worlds):
     # (From 0364) The Last Crusade's boxing file (kWorldBoxings,
     # "indy3-box.svd", "SVB1"), wherever its export is 0364's (indy3-v39):
@@ -1265,6 +1290,9 @@ if __name__ == '__main__':
         tied = check_tied(worlds)
         if tied:
             print(f'PASS: the Last Crusade\'s room 25 after the capture: its door by its lock, its fireplace by Henry found taking everything, {tied} answers (from 0377)')
+        roads = check_road(worlds)
+        if roads:
+            print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -2198,6 +2226,16 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Full Throttle\'s records of two things with its keys held not all played through its own controls\n' + output[-2000:])
         print(f'PASS: {fo.group(1)} of Full Throttle\'s opening played as a player plays it (the bartender\'s keys, the bike ridden to Mo\'s garage' + (', Mo\'s talk' if ftCases > 2 else '') + (', the crane cab, the forks and the torch brought to Mo' if ftCases > 3 else '') + f'), {fo.group(3)} lines said in turn, {fo.group(4)} kept' +
               (f'; {fp.group(1)} of {fp.group(2)} records of two things through its own controls' if ftCases else ''))
+        # (From 0388) Full Throttle's road fights by its road file, where its
+        # export is 0388's (ft-v40): the five general enemies fought to an
+        # end by their rules and the chainsaw's swing, none failed. An older
+        # export has no road file: the line with 0 of 0 and 0 failed.
+        fr = re.search(r"selftest Full Throttle's road fights: (\d+) of (\d+) played by its road file .*?, (\d+) won, (\d+) lost, (\d+) weapons taken; (\d+) failed", output)
+        roadCases = 6 if exported_since(worlds, 'ft', 40) and (worlds/'ft-road.svd').exists() else 0
+        if not fr or fr.group(6) != '0' or fr.group(1) != fr.group(2) or int(fr.group(2)) != roadCases or (roadCases and int(fr.group(3)) + int(fr.group(4)) != 5):
+            raise SystemExit("FAIL: Full Throttle's road fights not played by its road file (export Full Throttle again: tools/export_worlds.py)\n" + output[-2000:])
+        if roadCases:
+            print(f"PASS: {fr.group(1)} of Full Throttle's road fights played by its road file: {fr.group(3)} won, {fr.group(4)} lost, {fr.group(5)} weapons taken (from 0388)")
         # (From 0344) The Curse of Monkey Island's things as a player plays
         # them, where its export is 0344's (comi-v33): the Voodoo Lady's pin
         # (room 30, 707) taken with its coin's hand through the cut-scene its

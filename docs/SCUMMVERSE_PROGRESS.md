@@ -19756,3 +19756,196 @@ tools/test_sandbox_engine.py that fails on that tree: Monkey Island 2's two thin
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0388 — Full Throttle's bike fights by INSANE's own rules and numbers, played a turn at a time in the new engine's duel module; the road ride itself surveyed (ft export version 40)
+
+Stacked on 0387 (written on the live tree through 0368 as first made, ft3/work). INSANE (engines/scumm/insane) was read in ScummVM's own source; the road's scripts were read with descumm from the user's copy. Nothing was copied.
+
+### What the original does
+- **The road** is global 82. It loads room 13 and fills array 233:
+  - `[0]` the mode;
+  - `[50]` to `[55]` the weapons carried (objects 98 to 101, 571 and 553 owned by Ben);
+  - `[320]` to `[328]` the road's places: 130, 45, 43, 47, 144, 20 and 12;
+  - the bits 179 to 187 and 182 to 184 (which enemies are gone).
+  - Then it hands the array to INSANE (`startVideo` with var 233).
+  - Afterwards it writes the results back:
+    - the bits;
+    - the chain, the chainsaw, the mace and the 2x4 picked up (or let go) by `[50]` to `[53]`;
+    - the trophy 249 picked up by bit 181.
+  - Then it branches on `[1]` (the room) and `[3]`:
+    - 130 to 296 (bit 288 by `[3]`);
+    - 45 to 128;
+    - 43 to 119;
+    - 47 to 120, then 130;
+    - 144 by `[3]` to 307, 308 or 309;
+    - 20 to 81;
+    - 12 to 72.
+- **Who calls it:**
+  - room 6's local 2001, through 64 and 79 (the opening ride, mode 5);
+  - room 12's 96, through 78 (`[12,12]`, mode 1, the highway);
+  - rooms 43 (through 117), 45, 130, 144 and 48 (modes 2, 3 and 6).
+  - Script 87, which fixes the bike, goes on through 111, 88 and 115 to Melonweed's street (room 20). It is not itself a ride.
+- **The modes** (INSANE's `runScene`):
+  - 1 is the highway (minedriv.san). Enemies come one after another (`chooseEnemy`), and Ben turns off where the films' IACT marks allow (`mineChooseRoad`: `_roadBranch`, `_roadStop`, `_carIsBroken`). That writes `[1]` and `[3]`.
+  - 2 and 3 are the rides to the vista and the ranch.
+  - 4 is the first battle (the demo's).
+  - 5 is the opening.
+  - 6 is the mine road.
+  - 10 is the credits.
+- **A fight** (scenes 3, 13, 21 and 25):
+  - **The two actors.** Ben's damage limit is 80 (60 in the demo). Each enemy has its own limit (initvars' `init_enemyStruct`).
+  - **A hit** deals the striker's weapon's damage (`weaponDamage`). It lands only within that weapon's least and most reach (`weaponMinRange`, `weaponMaxRange`; `calcEnemyDamage`, `calcBenDamage`).
+  - **No dodge.** INSANE's `actor1StateFlags`, as ScummVM has it, is true for every state, so a hit in reach always lands.
+  - **The enemy** is steered each frame by its handler (`enemy0handler` to `enemy8handler`) with `probability` 5. See "Now" for the five general ones.
+  - **Won** (`postCase10`): Ben lifts the enemy's weapon if he lacks it (the chain, the chainsaw, the mace, the 2x4), then rides on.
+  - **Lost** (`postCase8`): Ben is knocked off and rides on with his damage at 0, the enemy not beaten. On the road a lost fight is no game over.
+  - **The other four** (the chainsaw's Vulture, the nitro's, the cavefish and Father Torque) are ended by INSANE's own scenes. Father Torque meets Ben first: `chooseEnemy` takes him while his `occurrences` (`[337]`) is 0, and his encounter writes `[1]` = 12.
+
+### What was wrong
+The new engine played none of this:
+- The export passes every film over, INSANE among them. A ride through 82 ends wherever 82 left `[1]` before the film (43 for the highway).
+- No fight was played, and no weapon was won.
+- No number of INSANE's was in any file.
+
+### Now
+**common/scummverse_duel (portable): a road kind:**
+- **`Duel::Road`** holds:
+  - Ben's limit, the probability, and where each stands as a fight begins (100 and 250);
+  - each weapon's damage, least and most reach (INV_CHAIN to INV_DUST, then a weapon of -1);
+  - each enemy's limit and weapon.
+- **The road file** is "SVR1", 93 bytes: `parseRoad` and `writeRoad`.
+- **`Duel::roadFrame`** is one frame of enemies 0 to 4's handlers, transcribed with each one's quirks:
+  - 0 keeps its mood unless it is 30 more hurt; 1 to 4 want a fight again;
+  - 1 writes its swing's two draws to enemy 0's variables;
+  - 2's counter-swing comes at Ben's reach or past it;
+  - 3 keeping away swings only on its own swing, a draw of at most 1 in 5;
+  - the edges at 10, 280 and 310.
+  - The taunts (scene props, only when `field_54` is 0) are not drawn.
+- **`Duel::Brawl`** is the fight a turn at a time:
+  1. Ben picks a weapon he carries (the hand and the boot always). He goes to its reach and swings, and the hit lands as `calcEnemyDamage` has it. At the enemy's limit: won.
+  2. Then the enemy's handler runs frame by frame, Ben swinging, until its swing block has run (at most 64 frames). The enemy moves 8 a frame by its cursorX. A swing lands as `calcBenDamage` has it, and a 2 takes up its weapon. At Ben's limit: lost.
+  - **Won:** the weapon is taken as `postCase10` takes it.
+  - **Lost:** none is taken.
+- **`DuelBridge`** gains:
+  - `loadRoad`, `roadLoaded` and `road` (numbers by name);
+  - `brawlStart`, `brawlWeapons`, `brawlPlay`, `brawl` and `brawlEnd`;
+  - `roadWritten`, for the export;
+  - `roadFrameOf`, for the export's check.
+  - `clear` lets the road go too.
+
+**The export (engines/scumm):**
+- **`ScummEngine::scummverseExportRoad`** writes "ft-road.svd" (`kWorldRoads`), after the talks.
+  - It makes an Insane for this alone (a SCUMMVERSE export makes none).
+  - It reads the numbers from INSANE itself (`Insane::scummverseRoadNumbers`): initvars, the three weapon tables, `_enemy[]`.
+- **Each of the five general handlers is then run headless** (`Insane::scummverseRoadCheck`): 8 seeds of 400 frames each, against `Duel::roadFrame`, draw for draw.
+  - INSANE's own `enemyNhandler` draws from the engine's `_rnd`; the module's frame draws from a second RandomSource seeded the same.
+  - Each frame's actors are drawn from the seed: both damages, both places, both weapons (-1 to 7), both swinging.
+  - After each frame the buttons, the cursorX, all 81 `_enHdlVar` and the draws' state must agree. A frame that does not is reported ("SCUMMVERSE world road: ... not as INSANE's"), and `tools/export_worlds.py` fails on it.
+  - The engine's draws are put back as they were, and no script runs, so nothing else exported changes.
+- **`kWorldRoads`** `{7, 82, 233, 5, 8, 400}`: Full Throttle, global 82, array 233, five handlers, 8 seeds, 400 frames.
+- **Version:** Full Throttle's export version goes from 39 to 40 ("ft-v40").
+
+**The new engine (engines/scummverse):** `roadLoad` reads the road file as `boxingLoad` reads a boxing file.
+
+### Not done, honestly
+- **The ride.** Nothing in the new engine yet begins a brawl, and the road's places are still reached as before. For the ride to be played, an answer that runs global 82 would need:
+  - a road row recording 82's branch for each `[1]`/`[3]` the mode can write;
+  - the encounters in `chooseEnemy`'s order: Father Torque first, to room 12; then draws among the enemies not gone;
+  - each brawl played over room 13 with the weapons carried;
+  - the results written back as 82 writes them: the weapon objects 98 to 101 carried, bits 179 to 187 and 182 to 184 kept;
+  - the choice of where to turn off (the films' IACT marks, which this patch does not read).
+  - That is the next patch's mechanism.
+- **The four special handlers** (5 to 8) are exported but not played.
+- **The real time is reduced:**
+  - the moves between swings are one step to the weapon's reach;
+  - the enemy moves 8 a frame, a stand-in for its speed;
+  - a turn is one pass of its swing block.
+- **A lost fight:** the original knocks Ben off and lets him ride on, damage 0, the enemy unbeaten. The brawl ends lost with nothing taken. Riding on is the ride's, which is not played yet.
+
+### Results
+- **"ft-road.svd"** is 93 bytes (97 compressed):
+  - Ben 80, probability 5, at 100 and 250;
+  - weapons (damage, least, most): chain 20/80/135, chainsaw 300/40/125, mace 25/80/130, 2x4 40/40/125, wrench 15/80/120, boot 10/80/104, hand 10/40/104, dust 5/50/104, none 10/40/104;
+  - enemies (limit, weapon): 160 mace, 250 2x4, 120 hand, 60 hand, 100 chain, 250 chainsaw, 900 boot, 60 dust, 900 hand.
+- **The headless check:** 5 handlers × 8 seeds × 400 frames, every frame as INSANE's.
+- **Exports:**
+  - Two exports of every game (1160 files each) are byte for byte the same.
+  - All 1146 files that live build/worlds also has are byte for byte the same as there.
+  - New are only "ft-road.svd", Full Throttle's marker ft-v40.svx, and the .try markers, which build/worlds keeps none of.
+  - No export warning is about the road.
+
+### Tests
+- **`test_duel`** (ASan/UBSan and TSan): four new cases.
+  - **The road file:** read and written; every cut, more after its end, each kind of bad number, and every flipped byte are refused or read valid.
+  - **The handlers a frame at a time:**
+    - a first frame runs no block;
+    - the mood, the way and the swing with the draws given, each draw's bound checked;
+    - toward, away and still by reach;
+    - the edge;
+    - 0 keeping its mood and 1 to 4 not;
+    - 1 writing enemy 0's draws;
+    - 2's reversed counter;
+    - 3's own swing;
+    - a weapon of -1;
+    - 5 to 8 not played.
+  - **Brawls:**
+    - the weapons offered;
+    - the swing to reach;
+    - a thousand random brawls against the five, each ended by its rules: 853 won, 147 lost, 220 weapons taken;
+    - the chainsaw at a swing;
+    - an enemy of the wrench's leaving it.
+  - **The bridge:**
+    - the same seed the same brawl in threads;
+    - the bridge's brawl the module's;
+    - a damaged file read under a brawl ends it;
+    - the export's bytes the module's;
+    - `roadFrameOf` the module's frame.
+- **"verbs" self-test:** a new line, "Full Throttle's road fights", 6 of 6, 0 failed.
+  - Each general enemy is fought with the weapon of the most damage carried (only the hand and the boot): 4 won, 1 lost, 2 weapons taken.
+  - A weapon not carried is refused.
+  - The chainsaw ends a fight at its first swing.
+  - On the live worlds (ft-v39, no road file): 0 of 0, 0 failed.
+  - Every other line is the same on both worlds folders with this binary, but one count. "Revealed"'s "8 of 8 its exports play from 0281 so" is 7 of 7 on the live worlds, as that case counts only a game whose marker is the binary's version (ft-v39 there, 40 here).
+- **`tools/test_sandbox_engine.py`:**
+  - `check_road`, gated on ft-v40: the file byte for byte as INSANE's tables. It was run on this export (9 enemies) and on the live worlds (0, gated off).
+  - The verbs line: 6 of 6 wanted on ft-v40 with the file, 0 of 0 otherwise.
+  - Not run whole (a coordinator test).
+- **`tools/export_worlds.py`** fails on a "world road ... not as INSANE's" warning.
+- **`test_panel`** (ASan/UBSan): a new case (`kWorldRoads`: one row, Full Throttle's alone, 82 and 233, five handlers; Full Throttle at version 40). `test_world` and `test_stage` pass.
+
+### Mutations
+13, all caught.
+
+| Mutation | Caught by |
+|---|---|
+| Enemy 0 regaining its mood as 1 to 4 do | the export's headless check (8 warnings and the summary: export_worlds.py fails); test_duel |
+| Enemy 1 writing its own swing draws | test_duel |
+| Enemy 2's counter-swing as the others' | test_duel |
+| Enemy 3 swinging on Ben's swing | test_duel |
+| The counter-swing's draw 1 in p, not 2p | test_duel |
+| Every weapon taken when won | test_duel (first missed: every general enemy's other weapon is the hand, always carried; the wrench case was added) |
+| Lost only past the limit | test_duel |
+| More after a road file's end read | test_duel |
+| Ben not going to his weapon's reach | test_duel |
+| The enemies' handler numbers exported as their weapons | check_road (the road file refused and not written) |
+| The version back at 39 | test_panel |
+| Four handlers checked, not five | test_panel |
+| The road row on another game | test_panel |
+
+### What was run, and what was not
+- **Run** with a scratch null build of the live tree (0356 to 0368 applied) with this patch:
+  - test_duel (ASan/UBSan, TSan), test_panel, test_world and test_stage;
+  - two exports of every game;
+  - the verbs self-test on this export and on the live worlds.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole;
+  - `test_startup`;
+  - the other self-tests.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Number kept. Its rows, checks and test_panel case merged after 0369's to 0387's. ft export version 39 to 40. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

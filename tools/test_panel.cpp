@@ -5723,5 +5723,27 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 51);
 	}
 	std::puts("PASS: from 0384 the voodoo lady's talk by her jar, giving the Ashes-2-Go, in the catalog");
+	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
+	// Throttle's alone, its road global 82 with array 233, the five general
+	// handlers (enemy0handler to enemy4handler) checked headless over seeds
+	// and frames; Full Throttle at version 40.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		int rows = 0;
+		for (const WorldRoad &r : kWorldRoads) {
+			int same = 0;
+			for (const WorldRoad &o : kWorldRoads) same += o.game == r.game;
+			assert(r.game >= 0 && r.game < games && same == 1 && worldRoad(r.game) == &r);
+			++rows;
+		}
+		const WorldRoad *road = worldRoad(ft);
+		assert(rows == 1 && road && road->script == 82 && road->array == 233 && road->handlers == 5 && road->seeds >= 4 && road->frames >= 100);
+		for (int g = 0; g < games; ++g) assert(g == ft || !worldRoad(g));
+		assert(worldExportVersion("ft") == kWorldExportVersion + 15);
+	}
+	std::puts("PASS: from 0388 Full Throttle's road fights in the catalog, at version 40");
 	return 0;
 }
