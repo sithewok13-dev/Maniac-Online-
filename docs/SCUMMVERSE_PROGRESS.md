@@ -21300,3 +21300,130 @@ edition (read with descumm, nothing copied).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0398 — Fate of Atlantis's Sternhart kept busy no longer as the original ends it: the temple come back into, or Sophia talked to there (atlantis export version 37)
+
+Stacked on 0397 (written on 0397 as first made, itself on the live tree through 0368; atl3/work).
+
+From 0397's "not done" (bit 167 kept as set) and the survey for 0398,
+against the original's scripts on the DOS floppy edition (read with
+descumm, nothing copied). Only the first of the survey's three steps is
+done; the beads were traced, not built (see Surveyed, not done).
+- What the original does (room 77, the temple). Sophia's choice 122 starts
+  room 77's local 205. It sets bit 167, puts her and Sternhart side by
+  side, and counts frames up to 500. It also ends at once once variable 176
+  (the one talked to, global 4) is set. Then it clears 167 and walks him
+  back to 67,120. Room 77's talk script (202, through 164) waits for 205
+  before the talk goes on, so any talk there ends his being kept busy.
+  Leaving the temple stops 205 with 167 still set; room 76's entry then
+  leaves him out. On coming back (the entry's second branch, bit 166 set by
+  the first), with the disk (1055) still in picture 0, 167 set and 174
+  clear, the entry starts 205 again with 470: about 30 frames later 167 is
+  clear again.
+- New engine, before. 167 was kept as set once Sophia had been asked: he
+  stayed off room 76's stage until the tomb took him, whatever was done.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp):
+  - kWorldEntryValues {4, 77, 0x8000 + 167, 0}. Coming back into the
+    temple by one of its game's ways clears 167, as before only for an
+    arrival (not a load, not the tour). The original clears it only while
+    the disk is unmoved, but once the tomb is open 174 has him gone whatever
+    167 holds, so the row clears it every time.
+  - The export's check of kWorldEntryValues arrives a second time where the
+    first arrival leaves the value unset, as a player comes back. The
+    temple's first entry (bit 166) is played otherwise. Every other row
+    passes on the first arrival, as before.
+  - New kWorldTalkClears {4, 77, 0x8000 + 167, 205}: a value kept that a
+    talk begun in its place clears at once. The new engine erases it as such
+    a talk begins (dialogBegin), before its values are read. The export
+    checks the row: it arrives twice, starts the script as choice 122 does
+    and sees 167 set. It then sets 176 to the cast actor of the place's row
+    (Sophia, actor 2) and sees 167 cleared and 205 over. A mismatch fails
+    tools/export_worlds.py. Its debug line: "1 values a talk clears as
+    their scripts clear them".
+- Results. atlantis-talks.svq and atlantis-things.svo byte for byte as
+  0397's (3 talks, 243 menus, 719 choices, 738 runs; the talks export now
+  checks 2 entry values, was 1; no mismatch). Only the marker moves to v37.
+- Surveyed, not done (the beads, steps 2 and 3 of the survey):
+  - The count's only writer is verb 250 of the beads (933, in room 68): it
+    adds its argument to 229, names the thing by count ("1 bead", "N
+    beads", or "... in box" with class 146), carries it, or at 0 gives it
+    to 14. The one other writer is room 31's local 212 (229 less one).
+  - Every call that adds beads was found with a byte search of
+    ATLANTIS.001 for startObject(933, 250), and every write to 229 with
+    descumm.
+    - Room 77's local 207 (+1, the shiny bead 1063, shown by the nose's Pull
+      only while 229 is above 0).
+    - Room 50's local 213 (+2, the bones) and 216 (+1, the detector's bead).
+    - Room 51's local 201 (+2).
+    - Room 53's 714 (+1, "another").
+    - Room 60's gold box 830 (+1 on path 1, else +2).
+    - Room 73's clay jar 999 (+1, not on path 3).
+    - Room 36's dish 409 (Var[424], up to 119 in all).
+    - Room 97's local 202.
+    - Room 23's 204 and global 152 take Var[444], which global 84 sets to
+      -1.
+  - So no first bead comes before the three paths. The path is chosen in
+    Indy's office (room 1's local 208, variable 238), and the earliest beads
+    are the Thera dig's jar (73) and the gold box (60). Before the paths,
+    Tikal's bead needs one already, Iceland's figurine (room 26's local 200,
+    a bead used on it at 229 above 0, then 201, state 3) takes one, and
+    Costa (room 19's local 207) is offered a bead only while 229 is above 0.
+    The figurine and the bead are, with the magazine, his three offers.
+  - What the beads would need. A row of kWorldMoneys {4, 229, 68, 933,
+    250} fits the count and its naming: the talks export already names a
+    money's thing by its verb at 1 and at a marker count. But a money moves
+    only through talks today; the beads move through things answers. Those
+    answers would need to file what they add (the things export) and the
+    new engine would need to add it (valuesAfter). The nose's Pull would
+    also need to read 229. With the money row, Sophia's temple talk and the
+    parrot's (both read 229 == 0) would be told apart by money. None of
+    this is built.
+- Tests.
+  - The verbs self-test's "Fate of Atlantis's keeper kept busy" line has a
+    fourth case, 4 of 4, 69 lines said in its talks (was 63), 3 kept (was 2):
+    - Sophia asked to keep him busy (167).
+    - Talked to again: 167 cleared as her talk begins, 122 offered again.
+    - Asked again: he off room 76's stage.
+    - Through a save and a load, the temple shown otherwise than by a way:
+      167 still set.
+    - Come back into by its way: 167 cleared, he back on room 76's stage.
+    - Through a save and a load.
+  - tools/test_sandbox_engine.py wants 4 cases (and 3 kept) where the export
+    is atlantis-v37, 3 (and 2) where it is v36.
+  - test_panel: a new case for the temple's entry row, kWorldTalkClears'
+    one row (a value kept, a game of kWorldTalkPeople, Sophia's row there
+    with actor 2) and version 37. 0397's case now counts 2 Atlantis entry
+    values. test_panel passes (ASan/UBSan).
+  - The verbs self-test with the new worlds was run against build/worlds' other
+    games, and against 0397's binary and worlds. Every line is as before
+    except that one. The python checks of that block pass on it. Against
+    0397's worlds (v36) they want 3 cases, and pass on 0397's output. 0397's
+    output against the new worlds fails them.
+  - Exports. Every game was exported from nothing twice with the new binary
+    (1160 files each, the mansion's included). The two are byte-identical.
+    Against 0397's (atl2's export of every game) every file is the same but
+    the markers (atlantis-v37 for v36).
+  - Mutations, 7 caught. Each was built, Atlantis was exported, and the
+    verbs self-test was run on its worlds:
+    - The temple's entry row setting 167 to 1, or on room 78: by the
+      export's talks warnings (tools/export_worlds.py fails), the verbs
+      line, the python check and test_panel.
+    - kWorldTalkClears' script 204: by the export's warnings and test_panel.
+    - kWorldTalkClears on room 76: by the verbs line ("Sophia talked to
+      again: bit 167 not cleared"), the python check and test_panel.
+    - The new engine's clearing on any room but its row's: by the verbs line
+      and the python check.
+    - The version left at 36: by test_panel.
+    - The export's check wanting 167 still set after 176: by the export's
+      warnings (the check itself sees the clearing).
+  - Not run: the data suite, test_sandbox_engine.py whole (the
+    coordinator's), and the self-tests other than verbs.
+- Merging: kWorldEntryValues gains a row at its end; kWorldTalkClears is
+  new (after kWorldTalkPeople). No kWorldClassValue number moves.
+- Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0395 to 0398 (0387 as 0397). atlantis export version 36 to 37. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

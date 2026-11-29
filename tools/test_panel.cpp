@@ -6007,8 +6007,8 @@ int main() {
 		}
 		assert(begins == 3);
 		int entries = 0;
-		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == atlantis) { ++entries; assert(e.room == 76 && e.var == 212 && e.value == 0); }
-		assert(entries == 1);
+		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == atlantis) { ++entries; assert(((e.room == 76 && e.var == 212) || (e.room == 77 && e.var == 0x8000 + 167)) && e.value == 0); } // (from 0398 two: the temple's 167)
+		assert(entries == 2);
 		const short title[8] = {1, 2, 3, 4, 5, 6, 7, 8};
 		for (short v : title) assert(worldKeptValueAs(atlantis, 212, v) == v);
 		assert(worldKeptValueAs(atlantis, 212, 9) == -1);
@@ -6035,5 +6035,30 @@ int main() {
 		assert(nose == 1);
 	}
 	std::puts("PASS: from 0397 Fate of Atlantis's Tikal past the lamp in the catalog (Sternhart's, the parrot's and Sophia's talks, Sophia along, Sternhart busy and gone with the tomb opened)");
+	// (From 0398) Fate of Atlantis's Sternhart kept busy (bit 167) no longer
+	// as its game ends it: the temple (room 77) come back into, its entry
+	// clearing 167 (kWorldEntryValues), and a talk begun there, room 77's
+	// local 205 ending then (kWorldTalkClears, its talks' `with` 176 by
+	// kWorldTalkPeople); 167 still a value kept, and the temple's row still
+	// Sophia's; no other game has a row of kWorldTalkClears; its export's
+	// version 37 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 37);
+		int temple = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) temple += e.game == atlantis && e.room == 77 && e.var == 0x8000 + 167 && e.value == 0;
+		assert(temple == 1);
+		int clears = 0;
+		for (const WorldTalkClear &w : kWorldTalkClears) {
+			assert(w.game == atlantis && worldTalkPerson(w.game) && worldKeptValue(w.game, w.var));
+			clears += w.room == 77 && w.var == 0x8000 + 167 && w.script == 205;
+		}
+		assert(clears == 1 && sizeof(kWorldTalkClears) / sizeof(kWorldTalkClears[0]) == 1);
+		int sophia = 0;
+		for (const WorldTalk &t : kWorldTalks) sophia += t.game == atlantis && t.room == 77 && t.object == kWorldPersonThing + 12 && worldCastActor(atlantis, t.costume) && worldCastActor(atlantis, t.costume)->actor == 2;
+		assert(sophia == 1);
+	}
+	std::puts("PASS: from 0398 Fate of Atlantis's Sternhart kept busy no longer, the temple come back into or Sophia talked to there, in the catalog");
 	return 0;
 }

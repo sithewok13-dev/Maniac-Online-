@@ -2396,14 +2396,18 @@ if __name__ == '__main__':
         # taken; the tomb opened, its nose pulled (bit 174: he takes the disk),
         # gone for good; the temple before he lets them in, the parrot before a title is
         # guessed; through saves and loads. Before, Sophia was never at Tikal
-        # and none of its talks was played.
+        # and none of its talks was played. (From 0398, its export 0398's
+        # (atlantis-v37): kept busy no longer, Sophia talked to again in the
+        # temple (167 cleared as her talk begins) or the temple come back into
+        # by its way (its entry clearing it), he back before it; through saves
+        # and loads: four cases.)
         kb = re.search(r"selftest Fate of Atlantis's keeper kept busy: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talks, (\d+) kept through saves and loads; (\d+) failed", output)
-        busyCases = 3 if exported_since(worlds, 'atlantis', 36) and all((worlds/f'atlantis-{room}.svw').exists() for room in (76, 77)) and \
+        busyCases = (4 if exported_since(worlds, 'atlantis', 37) else 3) if exported_since(worlds, 'atlantis', 36) and all((worlds/f'atlantis-{room}.svw').exists() for room in (76, 77)) and \
             all((worlds/f'atlantis-c{costume}.svc').exists() for costume in (12, 62, 72)) and (worlds/'atlantis-talks.svq').exists() else 0
-        if not kb or kb.group(5) != '0' or kb.group(1) != kb.group(2) or int(kb.group(2)) < busyCases or (busyCases and (int(kb.group(3)) < 20 or int(kb.group(4)) < 2)):
+        if not kb or kb.group(5) != '0' or kb.group(1) != kb.group(2) or int(kb.group(2)) < busyCases or (busyCases and (int(kb.group(3)) < 20 or int(kb.group(4)) < busyCases - 1)):
             raise SystemExit('FAIL: Fate of Atlantis\'s keeper kept busy (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {kb.group(1)} of Fate of Atlantis\'s Tikal past the lamp played as a player plays it (Sternhart\'s title by the parrot, the temple let in; '
-              f'Sophia keeping him busy, the lamp; the tomb opened, he gone), {kb.group(3)} lines said in its talks, {kb.group(4)} kept')
+              f'Sophia keeping him busy, the lamp; kept busy no longer, talked to again or the temple come back into; the tomb opened, he gone), {kb.group(3)} lines said in its talks, {kb.group(4)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the
