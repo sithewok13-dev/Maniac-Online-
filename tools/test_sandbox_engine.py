@@ -1723,9 +1723,25 @@ if __name__ == '__main__':
         # could be played past it.)
         comiTalk = exported_since(worlds, 'comi', 34) and (worlds/'comi-9.svw').exists() and (worlds/'comi-talks.svq').exists() and (worlds/'comi-talks.svq').stat().st_size > 0
         comiCases += 1 if comiTalk else 0
+        # (From 0370, where its export is 0370's (comi-v35) with room 10: the
+        # cannon Wally leaves (289) by its hand, its aiming (room 10, its talks
+        # file's arrival): its four ships' boxes fired at, one twice (missed),
+        # the fourth hit back on the deck with bit 159 set, kept through a save
+        # and a load, no aiming after. Before, room 10 was a place of nothing
+        # but its way back.)
+        comiCannon = comiTalk and exported_since(worlds, 'comi', 35) and (worlds/'comi-10.svw').exists()
+        comiCases += 1 if comiCannon else 0
+        # (With room 11 too, outside the hull by the gunport (278): the debris
+        # untouchable before, touchable after; the gaff on it, the cutlass and
+        # the skeleton's arm carried, kept; its way back. With room 12 too,
+        # Part I's end: the cutlass on the cannon's rope, cut (282's class 6,
+        # kept), the cannon's hand then into room 12.)
+        comiHull = comiCannon and (worlds/'comi-11.svw').exists()
+        comiEnd = comiHull and (worlds/'comi-12.svw').exists()
+        comiCases += (1 if comiHull else 0) + (1 if comiEnd else 0)
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit

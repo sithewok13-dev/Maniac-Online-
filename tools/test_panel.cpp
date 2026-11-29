@@ -4395,7 +4395,9 @@ int main() {
 		auto linkOf = [](int game, int room, int door) { return worldLinkFrom(game, room, door); };
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.object != kWorldArrivalAnswer) continue;
-			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && t.reads && (worldKeptValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)) && worldTalkChoices(t.game)); // (from 0363 by things carried too)
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && worldTalkChoices(t.game)); // (from 0369 by things carried too)
+			// (From 0370 none read only by a cannon's, kWorldTalkBoxesTable's `aimer`.)
+			assert(t.reads ? worldKeptValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads) : worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer);
 			assert(inMap(t.game, t.room) && worldArrivalTalkRow(t.game, t.room) == &t && worldArrivalTalk(t.game, t.room) && !worldArrivalTalk(t.game, t.room + 1000));
 		}
 		for (const WorldTalkElsewhere &e : kWorldTalksElsewhere) {
@@ -4767,12 +4769,13 @@ int main() {
 			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
+			if (worldTalkBoxes(b.game, b.room) && worldTalkBoxes(b.game, b.room)->aimer) { assert(t && !t->reads && !e && worldKeptValue(b.game, b.var)); continue; } // (from 0370 a cannon's: see there)
 			assert(b.object == kWorldArrivalAnswer && t && t->reads && worldKeptValue(b.game, t->reads) && worldKeptValue(b.game, b.var) && worldKeptValueAs(b.game, b.var, b.value) == b.value);
 			assert(e && e->least >= 1 && worldTalkBegin(b.game, b.room, b.object) == &b && !worldTalkBegin(b.game, b.room + 1, b.object));
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 3); // (from 0346 3: Dr. Fred's two)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 4); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -4860,10 +4863,10 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int comi = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") >= 34 && worldExportVersion("comi") == kWorldExportVersion + 9);
+		assert(comi >= 0 && worldExportVersion("comi") >= 34 && worldExportVersion("comi") >= kWorldExportVersion + 9); // (from 0370 a later one too)
 		int rows = 0;
 		for (const WorldTalk &t : kWorldTalks) {
-			if (t.game != comi) continue;
+			if (t.game != comi || t.object == kWorldArrivalAnswer) continue; // (from 0370 its cannon's arrival: see there)
 			++rows;
 			assert(t.room == 9 && t.object == 277 && t.kind == kWorldVerbTalk && t.costume == 25 && t.reads == 0x8000 + 495 && t.also[0] == 0x8000 + 117 && !t.also[1] && !t.gives);
 			assert(worldKeptValue(comi, t.reads) && worldKeptValue(comi, t.also[0]));
@@ -4885,17 +4888,94 @@ int main() {
 		int resumes = 0;
 		for (const WorldTalkResume &r : kWorldTalkResumes) resumes += r.game == comi;
 		assert(resumes == 1 && (int)(sizeof(kWorldTalkResumes) / sizeof(kWorldTalkResumes[0])) == 1 && worldTalkResumes(comi) && !worldTalkResumes(comi - 1));
-		assert(worldTalkShown(comi, 9, 280) && worldTalkShown(comi, 9, 288) && !worldTalkShown(comi, 9, 277) && !worldTalkShown(comi, 9, 289));
+		assert(worldTalkShown(comi, 9, 280) && worldTalkShown(comi, 9, 288) && !worldTalkShown(comi, 9, 277) && worldTalkShown(comi, 9, 289) == (worldExportVersion("comi") >= 35)); // (from 0370 the cannon he leaves too)
 		int hookRows = 0, gaffRows = 0, late = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != comi || v.room != 9) continue;
+			if (v.game != comi || v.room != 9 || v.object == 282 || v.object == 289) continue; // (from 0370 the rope and the cannon: see there)
 			assert(!v.reads && !v.need && !v.later && !v.kids && !v.marks && (worldTalkShown(comi, 9, v.object) || v.object == 279));
 			hookRows += v.object == 280 && !v.with; gaffRows += (v.object == 280 && v.with == 279) || (v.object == 279 && v.with == 280);
 		}
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 280 || l.thing == 281);
+		assert(sizeof(kWorldTalkShowns) / sizeof(kWorldTalkShowns[0]) == 3); // (from 0370 3: the cannon)
 		assert(hookRows == 2 && gaffRows == 2 && late == 2);
 	}
 	std::puts("PASS: from 0369 The Curse of Monkey Island's small pirate's talk in the catalog (its row, menus, asked-once bits, scratch, phase, saved states, what its end shows, the gaff)");
+	// (From 0370) The Curse of Monkey Island's cannon on LeChuck's ship (room
+	// 10): a talk begun by arriving (no value read), only while bit 159 is
+	// clear (kWorldTalkBegins), its controls a cannon (kWorldTalkBoxesTable's
+	// `aimer`, actor 3, turned by 234 and 235): its four buttons the ships'
+	// walk boxes 1, 4, 2 and 3, each its own label and aim, the aims within
+	// the ranges its scripts turn it in (140 to 520 by 10; 0 to 15); no way
+	// out of its own, nothing held, its menus told apart by 496 and array
+	// 467; bit 159 kept; its export version 35 on; Full Throttle's cab's row
+	// no cannon.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") >= 35 && worldExportVersion("comi") == kWorldExportVersion + 10);
+		const WorldTalkBoxes *b = worldTalkBoxes(comi, 10);
+		assert(b && !worldTalkBoxes(comi, 9) && b->verbScript == 2004 && b->aimer == 3 && b->aimVars[0] == 234 && b->aimVars[1] == 235 && !b->leave && !b->leaveLabel);
+		assert(!b->held && !b->dogVar && !b->footBit && !b->meat && !b->timer && b->state[0] == 496 && !b->state[1] && b->stacks[0] == 467 && !b->stacks[1]);
+		assert(b->busyFirst == 2008 && b->busyLast >= 2012 && b->busyAlso[0] == 2006 && b->busyAlso[1] == 2017);
+		static const short kBoxes[] = {1, 4, 2, 3};
+		int buttons = 0;
+		for (int k = 0; k < kWorldTalkBoxesMost && b->boxes[k]; ++k) {
+			assert(k < 4 && b->boxes[k] == kBoxes[k] && b->labels[k] && *b->labels[k]);
+			assert(b->aims[k][0] >= 140 && b->aims[k][0] <= 520 && b->aims[k][0] % 10 == 0 && b->aims[k][1] >= 0 && b->aims[k][1] <= 15);
+			for (int j = 0; j < k; ++j) assert(std::strcmp(b->labels[j], b->labels[k]) && (b->aims[j][0] != b->aims[k][0] || b->aims[j][1] != b->aims[k][1]));
+			++buttons;
+		}
+		assert(buttons == 4);
+		const WorldTalk *t = worldArrivalTalkRow(comi, 10);
+		assert(t && t->kind == kWorldVerbWalk && !t->reads && !t->gives && !t->also[0] && !worldArrivalTalk(comi, 9) && !worldTalkDoor(comi, 10));
+		const WorldTalkBegin *begins = worldTalkBegin(comi, 10, kWorldArrivalAnswer);
+		assert(begins && begins->var == 0x8000 + 159 && begins->value == 0 && !begins->x && !begins->y && worldKeptValue(comi, 0x8000 + 159));
+		const WorldTalkBoxes *cab = worldTalkBoxes(7, 28);
+		assert(cab && !cab->aimer && cab->leave == 192 && cab->held == 409);
+	}
+	std::puts("PASS: from 0370 The Curse of Monkey Island's cannon in the catalog (begun by arriving while bit 159 is clear, its four ships' boxes fired at by their aims, no way out of its own, bit 159 kept)");
+	// (From 0370) The Curse of Monkey Island outside the hull and Part I's
+	// end: room 11 in its door map (a place), by room 9's gunport (278) and
+	// back by its 333; arrived at with bit 159 set (kWorldValueArrivals);
+	// the gaff on the debris (334) by 159, the cutlass and the skeleton's arm
+	// carried late; the cutlass on the cannon's rope (282) by its class 6,
+	// kept as its negative (kWorldClassValue + 32), bit 168 kept; the cannon
+	// (289) a door gone through by the hand, by the rope and 159 (its second
+	// value), a thing his talk shows.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") >= 35);
+		const WorldMap *map = worldMap(comi);
+		int hull = 0;
+		for (int i = 0; map && i < map->roomCount; ++i) hull += map->rooms[i].room == 11;
+		assert(hull == 1);
+		const WorldLink *out = worldLinkFrom(comi, 9, 278), *back = worldLinkFrom(comi, 11, 333);
+		assert(out && out->target == 11 && out->arrival == 333 && back && back->target == 9 && back->arrival == 278 && worldLinkFrom(comi, 9, 289) && worldLinkFrom(comi, 9, 289)->target == 10);
+		int arrivals = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) arrivals += w.game == comi && w.room == 11 && w.var == 0x8000 + 159 && w.first == 1 && w.last == 1 && !w.need && !w.at;
+		assert(arrivals == 1);
+		static const int kRows[][5] = {{11, 334, kWorldVerbUse, 281, 0x8000 + 159}, {9, 282, kWorldVerbUse, 335, kWorldClassValue + 32}, {9, 289, kWorldVerbHand, 0, kWorldClassValue + 32}};
+		for (const int *r : kRows) {
+			int rows = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == comi && v.room == r[0] && v.object == r[1] && v.kind == r[2] && v.with == r[3] && v.reads == r[4] && !v.need && !v.later && !v.kids && !v.marks;
+			assert(rows == 1 && worldKeptValue(comi, r[4]));
+		}
+		int also = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
+		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
+		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 33 && &kWorldKeptClasses[32] == rope);
+		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
+		assert(late == 2);
+	}
+	std::puts("PASS: from 0370 The Curse of Monkey Island outside the hull and Part I's end in the catalog (room 11 by the gunport, its debris by 159, the gaff on it; the rope cut with the cutlass, kept; the cannon's hand by the rope and 159)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

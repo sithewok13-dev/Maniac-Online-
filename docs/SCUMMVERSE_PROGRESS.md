@@ -17629,3 +17629,213 @@ Not tested on an iPhone.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0370 — The Curse of Monkey Island's cannon aimed and fired, outside the hull by the gunport, the rope cut and the ship sunk into room 12 (comi export version 35)
+
+Stacked on 0369 (written on the live tree through 0368, with 0369 rebased onto it, as
+first made). Every number was read with descumm from the user's copy;
+nothing was copied. It follows S/comi/work4/survey-0382.md, steps 1 to 3;
+step 3's porthole and step 4 are not done (see the end).
+
+### What was wrong
+- **The cannon Wally leaves (room 9, 289) led into a dead place.** Room 10,
+  its aiming, was a scene with nothing but its way back. In the original:
+  - its hand (rope tied, bit 159 clear) loads room 10, whose entry takes the
+    pointer and hands the cannon to it: local script 2007 turns it by the
+    pointer (variable 234, 140 to 520 by 10; 235, 0 to 15), the button fires
+    it (verb script 2004, local 2008);
+  - the shot falls where those two send it, into one of room 10's walk
+    boxes: four of them are ships' (1, 4, 2 and 3; array 467's 0 to 3), each
+    hit once (2012), else a miss (2011); each shot a line of the crew's by
+    496, its count to 10 (2011, 2017);
+  - the four hit, global script 132 sets bit 159 and puts the one played
+    back on the deck, walked to the gunport (278).
+- **Outside the hull (room 11) was in no map.** The gunport's verb 9 (global
+  133) puts the one played there; its 333 (global 134) back by 278. Its entry
+  (local 2004) makes the debris (334) and the floating skull (337)
+  touchable only once 159 is set; the gaff (281) on the debris (local 2010)
+  fetches the cutlass (335) and the skeleton's arm (336).
+- **Part I could not end.** The cutlass on the cannon's rope (282, local
+  script 2016) cuts it (its class 6 cleared, bit 168); the cannon's hand with
+  the rope cut is global 131: the ship sunk (its film) and room 12 at its
+  middle.
+- **The Curse's export had lost its index file's arrays.** Its coin's export
+  begins its game afresh (kWorldCoins' `start`: every variable cleared), so
+  the variables naming the arrays its index file makes (AARY: 142 of them,
+  467 and 468 among them) were 0 when its talks were played. Every shot read
+  no box (468) and filed no hit (467): played as is, room 10 was eleven
+  menus of misses.
+
+### Now
+**engines/scumm/scummverse_world_export.inc** (the talks export):
+- **A cannon's controls (kWorldTalkBoxesTable's new `aimer`).** Each button
+  is a walk box its shot falls in, fired at as a player fires there:
+  - the pointer held left or right of the screen's middle until the cannon's
+    left to right (`aimVars[0]`) is at the button's aim, at the height that
+    turns it as high (`aimVars[1]`: the pointer's height by 30);
+  - held until the cannon is still (three frames as it was: it stops a pixel
+    short of its aim; one not so in 600 frames is told, and
+    tools/export_worlds.py fails);
+  - the button pressed for that turn of its verb script (VAR_LEFTBTN_DOWN),
+    the pointer back on the middle at that height.
+- Its menus are up with the player's hold taken (its entry takes it), told
+  apart by `state` and `stacks` as the crane's (496 and array 467), no
+  `leave` of its own (its game has none but the end), nothing set aside.
+- **Saved states (0369's kWorldTalkResumes) for a cannon's arrival too:** its
+  runs go on from them, its arrival not played again.
+- **Its game's index arrays named again** (from scummverseIndexArrays, as
+  ScummEngine_v8::readArrayFromIndexFile made them: engines/scumm/script_v8.cpp,
+  scumm.h), only where a variable is 0 and its array still made, and only
+  for a cannon's talk: Wally's talk, and every other game's, as before.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalkBoxesTable:** The Curse's cannon, room 10: verb script 2004,
+  its four ships' boxes 1, 4, 2 and 3 ("Fire low on the left", "Fire low on
+  the right", "Fire high in the middle", "Fire high on the right": our
+  labels), aimed at 230/4, 470/1, 290/6 and 400/7; busy 2008 to 2015, 2006
+  and 2017; its state 496 and array 467; its aimer actor 3, turned by 234
+  and 235. Full Throttle's cab's row is the same, its new fields 0.
+- **kWorldTalks:** room 10's arrival, no value read.
+  **kWorldTalkBegins:** begun only while bit 159 is clear.
+- **kWorldKeptValues:** bit 159, the rope cut (kWorldClassValue + 32) and
+  bit 168. **kWorldKeptClasses:** 282's class 6, kept as its negative.
+- **kWorldValueReaders:**
+  - the gaff on the debris (room 11, 334) by 159;
+  - the cutlass on the rope (room 9, 282) by the rope cut;
+  - the cannon (289) by the hand, by the rope and, its second value
+    (kWorldValueAlsos), 159. **kWorldDoorVerbs:** the cannon, a door gone
+    through by the hand. **kWorldTalkShowns:** it too (Wally's talk shows it).
+- **kWorldValueArrivals:** room 11 with 159 set.
+- **kWorldLateCarried:** the cutlass and the arm.
+- **worldExportVersion:** The Curse 34 to 35.
+
+**common/scummverse_world_maps.inc** (edited by hand to match
+tools/world_maps.py's new HAND_DOORS; build/foreign is gone): room 11, a
+place; 9's 278 into it at 333, 11's 333 back at 278 (53 rooms, 145 doors).
+
+**engines/scummverse/sandbox.cpp:** nothing new plays them. The cannon's
+menu is a talk's, as the crane's; the cannon's hand uses travel()'s answer
+of a door's own verb (0338): into room 10 as its map has it while the rope
+is tied (those answers leave nothing, so are not filed), into room 12 where
+its things file has it with the rope cut. The new self-test cases below.
+
+### Results
+- **The Curse's talks file:** 2 talks, 2029 menus (the cannon's 101), 9477
+  choices (404), 11090 runs (405, all but its first gone on from saved
+  states). Wally's talk's part as before. Each of the cannon's 32 ways to its
+  fourth hit ends in room 9 with bit 159 set.
+- **Its things file:** 3720 answers (was 3688) and 37 of values kept (was 14):
+  room 11's things; the gaff on the debris giving the cutlass and the arm
+  (with 2 lines at 159 set); room 11 arrived at with 159 set (the debris and
+  the skull touchable); the cutlass on the rope (282's class and bit 168
+  left); the cannon's hand into room 12 with the rope cut.
+- **Room 11's scene (comi-11.svw)** is new. The Curse's other files are byte
+  for byte as 0369's rebased export, the marker aside (comi-v35).
+- **Two exports of The Curse** (one of every game, one of The Curse alone,
+  the final binary): every file identical.
+- **Every other game:** every file as build/worlds (the live export), 1145
+  files; The Curse's differ.
+- **Export time** (the machine shared): The Curse alone 309 s (0369's
+  rebased, 365 s, earlier the same day); every game 787 s.
+
+### Tests
+**Verbs self-test, "The Curse of Monkey Island's things": 5 of 5** (was 2 of
+2), three new cases after Wally's talk:
+- **The cannon's aiming:** the gunport first (the debris and the skull not
+  touchable while 159 is clear); the cannon's hand into room 10, a menu of
+  its four buttons; three ships hit, one fired at again (a miss: the same
+  menu), the fourth: back on the deck, bit 159 set; kept through a save and
+  a load; its hand again: room 10, no aiming.
+- **Outside the hull:** the debris and the skull touchable, the gaff held
+  from the chest and tapped on the debris, the cutlass and the arm carried,
+  kept through a save and a load, back by 333.
+- **Part I's end:** the cutlass held and tapped on the rope: cut (282's class,
+  bit 168), kept through a save and a load; the cannon's hand into room 12.
+
+**Other lines of the verbs self-test,** against the rebased 0369's binary on
+its export:
+- The Curse's two things: 801 of 884 (was 806 of 876). The 8 new records
+  (room 11's portholes with the ramrod) are played. 13 records of room 21
+  (578, 581) are not tried: someone of its cast stands over them there now
+  (personAt). The self-test's draws come in another order with the new
+  records before them; so too Monkey Island's sword fights, 33 (was 32), 5
+  of 5 steps still. tools/test_sandbox_engine.py's checks of both pass.
+- The Curse's records of one thing: 2830 of 2836 of 495 things (was 2806
+  of 2812 of 491), room 11's added; 6 away, as before.
+- Every other line the same. Exit 0 both.
+
+**tools/test_sandbox_engine.py:** with comi-v35 and room 10 the cannon's
+case; with room 11 too the hull's; with room 12 too Part I's end. On the
+final output: as is, passed; a case fewer, failed; one failed, failed. A
+case fewer with a worlds folder of room 10 alone (the first export, no room
+11): passed.
+
+**Unit tests:**
+- **test_panel** (ASan/UBSan), two new cases: the cannon (its row, its
+  aims within its scripts' ranges, its arrival, its begin by 159, bit 159
+  kept, the cab's row no cannon, version 35); outside the hull and Part I's
+  end (room 11 and its two doors, its arrival, the three rows, the second
+  value, the rope's class at index 32, the door verb, the cutlass and the
+  arm). Loosened: arrival talks may read no value where theirs is a cannon's;
+  kWorldTalkBegins has 4 rows; 0369's case allows a later version, the
+  cannon shown, the rope's and the cannon's rows.
+- **test_talks** (ASan/UBSan, TSan): the arrival rule loosened the same way.
+- test_world and test_stage pass (ASan/UBSan).
+
+### Mutations
+Each was caught. The re-exported ones (The Curse alone, each with its
+verbs self-test and the Python check of its block):
+
+| Mutation | Caught by |
+|---|---|
+| The index arrays not named again (re-exported) | the verbs case (2 of 3: the fourth hit never back on the deck; every shot a miss); the Python check |
+| The fourth ship's aim one turn low, 400/5 (re-exported) | the same: that ship never hit |
+| Room 11's arrival with 159 not a row (re-exported) | the hull's case (3 of 4: the debris not touchable); the Python check |
+| The cutlass on the rope not a row (re-exported) | Part I's end's case (4 of 5: the rope not cut); the Python check |
+| The version back at 34 | test_panel |
+| An aim off its scripts' steps (235 for 230) | test_panel |
+| The cannon's begin by 159 removed | test_panel |
+| The gunport's link removed, the maps' count left | test_panel (ASan: past the links) |
+| Both room 11 links removed, the count put back | test_panel |
+| The rope's class kept as itself, not its negative | test_panel |
+| Room 11's arrival row removed | test_panel |
+| The cannon's door verb removed | test_panel |
+
+Rebuilt from the restored source after them: the same source as the patch
+(the binary differs only in its build's date).
+
+### What was run, and what was not
+- Run with a scratch null build of the live tree with 0369 rebased and this
+  patch: exports of The Curse alone and of every game, the verbs self-test
+  on them, the Python check of The Curse's block on that output, the unit
+  tests above.
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_startup, the doors and tour self-tests.
+
+### Not done
+- **The porthole (room 12, 342)** is still a plain door into Part II
+  (room 14). In the original its hand opens it, and its verb 25 (local
+  script 2005, global 141) takes the ring (344) and leaves; no kind of the
+  new engine's plays verb 25. The ring is not taken.
+- **The hook and the ramrod both carried** still cannot be combined (step 4).
+- **The cannon's hand once its four are hit** leads into room 10 as a place
+  (no aiming). The original plays a while in the cannon on the deck (local
+  2010): no answer is filed for it.
+- **Global 131 takes the cutlass and the gaff;** the new engine keeps them
+  (the export's run of the hand carries neither).
+- **Hits are not kept** between visits: leaving room 10 is only by its end,
+  as in the original, but a talk begun again begins at no hit.
+- **Murray (the floating skull)** outside the hull: his own scripts there
+  (2006, 2009, global 113) are not played; the skull is only made touchable.
+- **The cannon's end** puts the one played where 132 first puts them
+  (349, 369), not at the gunport it walks them to.
+
+Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0382 to 0370 (its 0363 as 0369). Its kept class stays 32, the first after 0368's 31; the count test_panel checks moves with the later ones' classes (34 at 0373, 37 at 0379). comi export version 34 to 35. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
