@@ -1,0 +1,61 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 146184ab..08a3eafc 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3223,14 +3223,21 @@ bool SandboxEngine::bridgeSwitch(int id) {
+ // open only while the switch is on and the lens in line (the lens turned
+ // out of line, script 185 shuts it, the switch off); not while touring.)
+ void SandboxEngine::bridgeStep() {
++	// (From 0390 a bridge open now: as an answer or its controls left it,
++	// else (0) as exported, the open world's on. Before, the other controls'
++	// lamps below read only the first, so every one of them was drawn off
++	// while those bridges were on as exported.)
++	auto openNow = [&](const WorldLightBridge &o) {
++		const int touch = touchOf(_game, o.room, o.light);
++		int picture, answers;
++		return touch ? touch == kTouchedTouchable : PanelBridge::gameThing(_game, o.room, o.light, picture, answers) && !(answers & PanelBridge::kThingAway);
++	};
+ 	// (From 0368 each beam over the canyon touchable for good once its bridge
+ 	// is open: from the start in the open world, its bridges on.)
+ 	if (_game >= 0 && !_touring.on)
+ 		for (const WorldLightBridge &o : kWorldLightBridges)
+ 			if (o.game == _game && o.beam) {
+-				const int touch = touchOf(_game, o.room, o.light);
+-				int picture, answers;
+-				if (touch ? touch != kTouchedTouchable : !PanelBridge::gameThing(_game, o.room, o.light, picture, answers) || (answers & PanelBridge::kThingAway)) continue; // (0: as exported)
++				if (!openNow(o)) continue;
+ 				const int k = thingKey(_game, o.beamRoom, o.beam);
+ 				if (!_touched.contains(k) || _touched[k] != kTouchedTouchable) { _touched[k] = kTouchedTouchable; _dirty = true; }
+ 			}
+@@ -3238,7 +3245,7 @@ void SandboxEngine::bridgeStep() {
+ 	// kWorldBridgeLamps: lit while that bridge is open.)
+ 	if (_game >= 0 && !_touring.on && _closeUp.index < 0)
+ 		for (const WorldBridgeLamp &l : kWorldBridgeLamps)
+-			if (const WorldLightBridge *o = l.game == _game ? worldLightBridgeOf(_game, l.light) : nullptr) _pictures[thingKey(_game, l.screen, l.lamp)] = touchOf(_game, o->room, o->light) == kTouchedTouchable ? 1 : 0;
++			if (const WorldLightBridge *o = l.game == _game ? worldLightBridgeOf(_game, l.light) : nullptr) _pictures[thingKey(_game, l.screen, l.lamp)] = openNow(*o) ? 1 : 0;
+ 	const WorldLightBridge *b = _game >= 0 && !_touring.on && _closeUp.index < 0 ? worldLightBridge(_game, _room) : nullptr;
+ 	if (!b || b->room != _room) return;
+ 	// (From 0367 the open world's bridge on, as its export draws it
+@@ -3246,10 +3253,7 @@ void SandboxEngine::bridgeStep() {
+ 	// setting kept or its switch tapped; then as its scripts have it, below.
+ 	// Story mode is the original's.)
+ 	if (!(b->setting && keptValue(_game, b->setting)) && !_pictures.contains(thingKey(_game, b->screen, b->sw))) {
+-		const int touch = touchOf(_game, b->room, b->light);
+-		int picture, answers;
+-		const bool lit = touch ? touch == kTouchedTouchable : PanelBridge::gameThing(_game, b->room, b->light, picture, answers) && !(answers & PanelBridge::kThingAway); // (0: as exported)
+-		_pictures[thingKey(_game, b->screen, b->lamp)] = lit ? 1 : 0;
++		_pictures[thingKey(_game, b->screen, b->lamp)] = openNow(*b) ? 1 : 0;
+ 		return;
+ 	}
+ 	const bool on = pictureIn(_game, b->screen, b->sw) == 1;
+@@ -15649,6 +15653,10 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										int muLamp = 0;
+ 										for (const WorldBridgeLamp &l : kWorldBridgeLamps) if (l.game == g && l.screen == mu->screen && l.light == b.light) muLamp = l.lamp;
+ 										good = check(shownAsPlayed(b.room) && way(), "a spire's light bridge not on before its controls are used (the open world's)");
++										// (From 0390 the MU spire's controls' lamp for it lit while it is on
++										// as exported, its controls not yet used: before, drawn off.)
++										step(1);
++										good = good && check(muLamp && pictureIn(g, mu->screen, muLamp) == 1, "the MU spire's controls' lamp for another spire's bridge not lit while it is on as exported (the open world's)");
+ 										if (b.lens) {
+ 											const int count = keptValue(g, b.count), lens = pictureIn(g, b.room, b.lens);
+ 											good = good && check(atControls() && keptValue(g, b.setting) == 1 + (lens + count) % 3 && keptValue(g, b.count) == count + 1,

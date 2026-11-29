@@ -20128,3 +20128,54 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0390 — The Dig's light bridges' controls: the other spires' lamps lit while their bridges are on in the open world (review of 0356 to 0368)
+
+Stacked on 0389 (written on the live tree through 0368 as first made, review1/work).
+
+From an independent review of 0356 to 0368 (Loom, The Dig, the Last
+Crusade, Monkey Island 2, Full Throttle). Engine only; no catalog or export
+change, so no export version moves.
+
+- What was wrong.
+  - 0367 draws each controls screen's lamps for the other spires' bridges
+    (kWorldBridgeLamps) from their bridge's touch: lit only where an answer
+    or the controls had made the light touchable (touchOf at
+    kTouchedTouchable).
+  - 0368 then kept every bridge on in the open world, as its export draws
+    it, until its controls are used (the user's decision). The beams over
+    the canyon and each controls' own lamp were made to read a bridge with
+    no touch of its own (touchOf 0) as exported. The other lamps were not.
+  - So in a fresh open world every bridge is a way to the map and each
+    controls' own lamp is lit, but every other lamp on every controls screen
+    (20 of them, rooms 35, 51, 59, 69 and 76) was drawn off, telling the
+    player those bridges were shut. Before 0367 the export drew them lit.
+  - Player's path: The Dig in the open world, the MU spire (room 31), its
+    strange device tapped: the controls (room 35) show the lamps of the map
+    room's, the tomb's, the planetarium's and the cathedral's bridges off,
+    though each of those bridges is on and a way to the map.
+  - Confirmed with a scratch build on the live worlds: every bridge a door,
+    touchOf 0, its own lamp at 1, every kWorldBridgeLamps lamp at 0.
+- What changed (engines/scummverse/sandbox.cpp, bridgeStep).
+  - One rule for "the bridge is open now": its touch where it has one, else
+    as exported (shown and not away). The beams, the other controls' lamps
+    and the own lamp all read it. The beams and the own lamp are as before.
+- Tests.
+  - The verbs self-test's Dig case: for each other spire, once its bridge is
+    found on before its controls are used, the MU spire's controls' lamp for
+    it must be lit (picture 1). A failure stops that spire's count, so
+    tools/test_sandbox_engine.py's "4 other spires' light bridges" check
+    fails too.
+  - Mutation: the new check with the old lamp rule: "the MU spire's
+    controls' lamp for another spire's bridge not lit while it is on as
+    exported", 1 failed, 0 bridges counted, exit 17.
+  - With the fix, on the live worlds: the verbs self-test passes (exit 0).
+    Every "selftest" line (129) is byte for byte the same as the unpatched
+    binary's, The Dig's "0 failed; 4 ... 1 ... 5 ... 1".
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_startup, the doors and tour self-tests. Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0399 to 0390. No export version moves. Engine only: its change to docs/SCUMMVERSE_PROGRESS.md is this entry, so 0390-root.patch is empty. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
