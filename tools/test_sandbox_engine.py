@@ -2130,6 +2130,25 @@ if __name__ == '__main__':
         if laterCases:
             print(f'PASS: {slater.group(1)} of Sam & Max\'s later things played as a player plays them (the psychic repairman\'s tool, the mammoth\'s hair, the loose end), '
                   f'{slater.group(3)} choices tapped, {slater.group(4)} lines said in turn, {slater.group(5)} kept; {sheld.group(1)} of {sheld.group(2)} of its records of two tried, {sheld.group(3)} not, each for its reason')
+        # (From 0402) Sam & Max's World of Fish, as a player plays it, where its
+        # export is 0402's (samnmax-v38): the repairman's tool got through his
+        # talk; Max on the big fish (room 35), Sam not on it, its lines as
+        # recorded; the tool on its bolt, the bolt's class kept as taken; the
+        # fish used alone, Sam on it, kept through a save and a load; Max on
+        # the fish again, its lines in turn, the fish dropped and the one played
+        # taken on to the deck (room 32) where its record leaves them; and the
+        # vortex and the tar slide (rooms 36 and 60) shown, a thing of each
+        # looked at, its lines as recorded. Before, the bolt's class and Sam on
+        # the fish were not kept, the fish was played from a picture it is
+        # never in, and the two places answered nothing.
+        sfish = re.search(r"selftest Sam & Max's World of Fish: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        fishCases = 3 if exported_since(worlds, 'samnmax', 38) and (worlds/'samnmax-talks.svq').exists() and all((worlds/f'samnmax-{room}.svw').exists() for room in (30, 32, 35, 36, 60)) else 0
+        if (fishCases and not sfish) or (sfish and (sfish.group(5) != '0' or sfish.group(1) != sfish.group(2) or int(sfish.group(2)) < fishCases or
+                (fishCases and (int(sfish.group(3)) < 15 or int(sfish.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s World of Fish as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if fishCases:
+            print(f'PASS: {sfish.group(1)} of Sam & Max\'s World of Fish played as a player plays it (Max on the big fish, the tool on its bolt, Sam on it, on to the deck; '
+                  f'the vortex and the tar slide looked at), {sfish.group(3)} lines said in turn, {sfish.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

@@ -2871,7 +2871,7 @@ int main() {
 		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
 		int boxRows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == snm) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); }
+			if (v.game == snm && v.room != 35) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below)
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
@@ -2900,6 +2900,47 @@ int main() {
 		assert(worldExportVersion("samnmax") >= 37);
 	}
 	std::puts("PASS: from 0401 Sam & Max's later talks in the catalog (the psychic repairman's tool, the bouncer's pamphlets, room 61's)");
+	// (From 0402) Sam & Max's World of Fish in the catalog: the bolt (325)
+	// kept by its class 6 taken (its game starts it with it) and the big fish
+	// (324) by its class 18 (Sam on it), as kWorldClassValue + 38 and + 39, the
+	// two rows last (no other's index moved), each a value kept of 1; the
+	// tool (298) on the bolt and on the fish reading the bolt's, the fish used
+	// alone reading Sam on it (and the bolt's, kWorldValueAlsos), Max (35) on
+	// the fish reading both; the vortex, the jungle inn and the tar slide
+	// (rooms 36, 51, 60) arrived at as a player arrives; none of another
+	// game; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = worldGameCount();
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		assert(classes == 40);
+		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
+		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
+		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
+		assert(worldKeptClassValue(bolt, false) == 1 && worldKeptClassValue(bolt, true) == 0 && worldKeptClassValue(fish, true) == 1);
+		int kept = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues)
+			if (k.game == snm && (k.var == kWorldClassValue + 38 || k.var == kWorldClassValue + 39)) { assert(k.values[0] == 1 && !k.values[1]); ++kept; }
+		assert(kept == 2);
+		static const int rows[][4] = {{325, 298, kWorldClassValue + 38, 0}, {324, 298, kWorldClassValue + 38, kWorldClassValue + 39},
+			{324, 0, kWorldClassValue + 39, kWorldClassValue + 38}, {324, 35, kWorldClassValue + 38, kWorldClassValue + 39}};
+		bool found[4] = {false, false, false, false};
+		for (const WorldValueReader &v : kWorldValueReaders)
+			for (int k = 0; k < 4; ++k) {
+				if (v.room != 35 || v.object != rows[k][0] || v.with != rows[k][1] || v.kind != kWorldVerbUse || v.reads < kWorldClassValue + 38 || v.reads > kWorldClassValue + 39) continue;
+				assert(v.game == snm && !found[k] && v.reads == rows[k][2] && worldValueAlso(v) == rows[k][3] && !v.need && !v.later && !v.kids && !v.marks);
+				found[k] = true;
+			}
+		assert(found[0] && found[1] && found[2] && found[3]);
+		for (int room : {36, 51, 60}) assert(worldPlayerArrival(snm, room));
+		assert(!worldPlayerArrival(snm, 35) && !worldPlayerArrival(snm, 32));
+		for (int g = 0; g < games; ++g) if (g != snm) for (int room : {36, 51, 60}) assert(!worldPlayerArrival(g, room) || sameId(kWorldGames[g].gameid, "dig"));
+		assert(worldExportVersion("samnmax") >= 38);
+	}
+	std::puts("PASS: from 0402 Sam & Max's World of Fish in the catalog (the bolt's class, Sam on the big fish, Max on it; the vortex, the jungle inn and the tar slide)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
@@ -4248,7 +4289,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 38 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 40 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -5555,7 +5596,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 38 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 40 && &kWorldKeptClasses[32] == rope);
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);

@@ -21893,3 +21893,111 @@ alone), against the original's scripts (read with descumm, nothing copied).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0402 — Sam & Max's World of Fish: the bolt loosened and Sam on the big fish kept, Max on the fish dropping it and on to the deck; the vortex and the tar slide arrived at (samnmax export version 38)
+
+Stacked on 0401 (written on 0401 as first made, itself on the live tree through 0368; snm3/work).
+
+From 0401's survey (its steps 1 and 2; Sam & Max's talks of rooms 53 to 57
+and the dinosaur park's tooth left for later), against the original's
+scripts (read with descumm, nothing copied).
+- What was wrong, traced.
+  - The World of Fish (room 35). The repairman's tool (298) used on the bolt
+    (325: its verb 3), or on the big fish (324), which hands it to the bolt,
+    takes the bolt's class 6, which its game starts it with. Max (35) used on
+    the fish reads more than the bolt: its verb 3 runs local script 205 (Max's
+    lines) unless Sam is on the fish (the fish's class 18), and only then 206,
+    which with the bolt loosened goes on to 202: the fish dropped, a cut-scene
+    of some 1200 frames (with a travel map save, global script 24), then the
+    ball of twine (27), whose entry by bit 54 takes them on to the deck (room
+    32, its local script 200). Sam gets on the fish by the fish's Use alone
+    (local script 203, class 18 given, its line by the bolt's class) and off
+    by it again (204); while he is on it its verb script (207) has any other
+    tap take him off first. None of these classes was kept, so Max on the
+    fish was always 205's lines; and the fish is found in its picture 1, while
+    Sam & Max's answers of two by a value kept were all played from picture 0,
+    filed under a picture the new engine never asks from (the survey's step 1
+    named the bolt's class only, and as a class given: it is one taken, and
+    Sam on the fish is the second value Max's answer reads).
+  - Rooms 36, 51 and 60 (the vortex, the jungle inn, the tar slide). Traced
+    with a debug line in the export's arrival: each entry has the camera
+    follow the one played (actorFollowCamera(VAR_EGO)), who was still in the
+    room the export began in (7), so the engine went back to room 7 and the
+    place was never arrived at: none of its things answered.
+- Catalog (common/scummverse_world_catalog.h), rows of Sam & Max only:
+  kWorldKeptClasses {6, 325, -6} (the bolt loosened, kWorldClassValue + 38)
+  and {6, 324, 18} (Sam on the fish, + 39), appended last so no other index
+  moves; kWorldKeptValues for both; kWorldValueReaders of room 35: the tool on
+  the bolt and on the fish (+ 38), the fish used alone (+ 39) and Max on the
+  fish (+ 38), with kWorldValueAlsos for the last two and the tool on the fish
+  (+ 39, and for the fish alone + 38); kWorldPlayerArrivals {6, 36}, {6, 51},
+  {6, 60}; samnmax 12 -> 13 (export version 38).
+- Export (engines/scumm/scummverse_world_export.inc), Sam & Max's part of
+  scummverseExportThings only:
+  - an arrival at a place of kWorldPlayerArrivals puts the one played and
+    Max in it first, where they stand (the other games' part already does);
+  - its answers of two by a value kept are played from the picture their
+    thing is found in (0 or 1), not always 0; also a Use alone (no `with`,
+    its sentence of Use with nothing held), and a row reading a second value
+    (kWorldValueAlsos), each at each value of both, filed under the two
+    (worldValueKey); such a run is played on for at most 2400 frames (every
+    other run 600, as before).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h): nothing new to play
+  them (a later game's answers by values kept, and one that goes, are played
+  as before). The verbs self-test's replays of Sam & Max's records of one and
+  of two leave out a record a row of kWorldValueReaders of room 35 answers
+  (as they leave out its box's): it is the new line's; and a new line, "Sam &
+  Max's World of Fish".
+- Results: Sam & Max's things file: answers of one 1560 (was 1498: rooms 36
+  and 60 now answer, 92 records there), answers of two 730 (was 700), answers
+  by a value kept 22 (was 8); Max on the fish with Sam on it and the bolt
+  loosened: its nine lines, the fish in its picture 0, going to room 32.
+  Every other file of Sam & Max's byte for byte as 0401's (its talks, its
+  scenes); two full exports byte for byte the same, every other game's every
+  file byte for byte as build/worlds.
+  Not done: room 51 is arrived at now but its two things that are not doors
+  (478, 479) still answer nothing (each sentence ends with no line heard;
+  the cause not found); Sam taken off the fish by another tap (207) is not
+  played (the new engine keeps him on it until the fish is used again);
+  rooms 53, 54, 55 and 57's talks and the dinosaur park's tooth (0401's
+  survey) not started.
+- Tests: the verbs self-test's new line "Sam & Max's World of Fish" (3 of
+  3: the repairman's tool got through his talk; Max held and tapped on the
+  fish, its lines as recorded, no going; the tool on the bolt, its line, the
+  bolt's class kept, the bolt untouchable; the fish tapped with the use
+  pointer, Sam's line, Sam on it kept, through a save and a load; Max on the
+  fish again, its nine lines in turn, the fish dropped, the one played taken
+  to the deck where its record leaves them, Max and the tool kept; a thing of
+  the vortex and of the tar slide looked at, its lines as recorded), 17 lines
+  said in turn; Sam & Max's records of two 643 of 648 (the same 5 away), of
+  one 1548 of 1558 (the same 10 away); 0401's line 3 of 3.
+  tools/test_sandbox_engine.py's check, gated on samnmax-v38 and the places:
+  run on the output as it is (passes), on samnmax-v37's worlds with 0401's
+  output and with this one (passes, nothing asked).
+  tools/test_panel.cpp: a new case (the two classes and their indexes, their
+  values, the four readers and their second values, the three arrivals, the
+  version); 0324's case counts its box's readers only. test_panel, test_talks,
+  test_world and test_stage pass (ASan/UBSan).
+  Python check on the output changed six ways (fewer played, fewer cases,
+  fewer lines, none kept, a failure, no line): each caught.
+  Mutations caught 10 of 11: of the export's 5 (no arrival as a player:
+  the places' cases gone, 1 of 1; played from picture 0, no second value
+  played, the 600-frame cap kept: the fish's case gone, 2 of 2; no Use
+  alone played: the case fails, Sam not on the fish) each by the python
+  check; of the new engine's 2, the records of one not leaving out the
+  fish's Use alone fails the verbs self-test; the records of two not leaving
+  out room 35's readers passed (657 of 662): left in, as the guard against a
+  value kept by the replay before (an earlier run had two of them fail when
+  the fish's Use alone had left Sam on it); of the catalog's 4 (the bolt's
+  class as given, no tar slide arrival, the version, the fish alone's second
+  value) each by test_panel.
+  Every other game's every file byte for byte as build/worlds (zak-van.svv
+  is not written by this export; the .try counters and old version markers
+  aside); Sam & Max's export in the opposite order byte for byte the same.
+  The data suite, test_startup and tools/test_sandbox_engine.py were not run
+  here (the coordinator's). Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0401 to 0402 (0386 as 0401). Its kept classes (its chain's 32 and 33) are 38 and 39 here, after 0400's 37, with all their uses (test_panel's kWorldKeptClasses[38] and [39], its count 40). Its kWorldValueAlsos rows after 0375's and 0396's. samnmax export version 37 to 38. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
