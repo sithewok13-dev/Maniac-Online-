@@ -4236,7 +4236,9 @@ int main() {
 		int carried = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.need != kWorldCarriedNeed) continue;
-			assert(v.game >= 0 && v.game < games && !worldHome(v.game) && !v.with && v.object > 0 && v.object < kWorldPersonThing && v.reads && worldKeptValue(v.game, v.reads) && !v.kids && !v.marks && !v.later && !v.bare);
+			// (From 0391 a `with` too: another thing carried, used with it, both
+			// carried: Day of the Tentacle's sweater and hamster.)
+			assert(v.game >= 0 && v.game < games && !worldHome(v.game) && (!v.with || (v.with > 0 && v.with < kWorldPersonThing && v.with != v.object && v.kind == kWorldVerbUse)) && v.object > 0 && v.object < kWorldPersonThing && v.reads && worldKeptValue(v.game, v.reads) && !v.kids && !v.marks && !v.later && !v.bare);
 			assert(worldValueNeed(v) == kWorldCarriedNeed && !worldValueNeedsPerson(v));
 			carried += sameId(kWorldGames[v.game].gameid, "atlantis"); // (from 0331 Day of the Tentacle's kite's string too)
 		}
@@ -4975,7 +4977,7 @@ int main() {
 			assert(c.var ? worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to) : c.script > 0 && !c.value && !c.via); // (from 0365 a `to` too)
 			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
-		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));
+		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 23) && !worldComesBack(dott + 1, 21)); // (from 0391 23, not 22: the vacuum's invention comes back)
 		int with4 = 0, with5 = 0;
 		for (const WorldValueWith &w : kWorldValuesWith) {
 			assert(w.game >= 0 && w.game < games && worldKeptValue(w.game, w.var) && !worldKeptValue(w.game, w.also) && w.also != w.var && w.from != w.value &&
@@ -5509,6 +5511,42 @@ int main() {
 		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott);
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
+	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
+	// the catalog: 220 kept at 1, 2 and 4 and bit 190, read by the sweater's
+	// pick up in room 58 (shown there in its picture 2 by 220 at 2, a
+	// picture past 1, carried only by that row); the sweater used with the
+	// hamster, both carried (kWorldCarriedNeed and a `with`), by 219 and bit
+	// 190; the flier used with the suggestion box by 216, global script 22
+	// coming back with bit 14 (kept).
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 50);
+		int dried = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == dott && k.var == 220) { ++dried; assert(k.values[0] == 1 && k.values[1] == 2 && k.values[2] == 4 && !k.values[3]); }
+		assert(dried == 1 && worldKeptValue(dott, 0x8000 + 190) && worldKeptValue(dott, 0x8000 + 14));
+		int pick = 0, warm = 0, flier = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			pick += v.room == 58 && v.object == 613 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == 220;
+			if (v.room == 58 && v.object == 613 && v.kind == kWorldVerbUse && v.with == 429 && v.need == kWorldCarriedNeed && v.reads == 219) { ++warm; assert(worldValueAlso(v) == 0x8000 + 190); }
+			flier += v.room == 13 && v.object == 81 && v.kind == kWorldVerbUse && v.with == 301 && !v.need && v.reads == 216 && !worldValueAlso(v);
+		}
+		assert(pick == 1 && warm == 1 && flier == 1);
+		const WorldValueArrival *dryer = nullptr;
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == dott && w.room == 58) { assert(!dryer); dryer = &w; }
+		assert(dryer && dryer->var == 220 && dryer->first == 2 && dryer->last == 2 && !dryer->need);
+		assert(worldPastPicture(dott, 58, 613) == 2 && !worldPastPicture(dott, 58, 610));
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == 613;
+		assert(late == 1);
+		const WorldComesBack *vacuum = worldComesBack(dott, 22);
+		assert(vacuum && vacuum->var == 0x8000 + 14 && vacuum->value == 1 && !vacuum->to && !vacuum->via && !vacuum->keeps);
+		// (No other game's row of two carried, which its export files from 0 now.)
+		for (const WorldValueReader &v : kWorldValueReaders) assert(!(v.need == kWorldCarriedNeed && v.with) || (v.game == dott && v.room == 58 && v.object == 613));
+	}
+	std::puts("PASS: from 0391 Day of the Tentacle's sweater by 220 and bit 190, two things carried, and the vacuum's invention, in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

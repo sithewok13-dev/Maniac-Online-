@@ -20179,3 +20179,170 @@ change, so no export version moves.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0391 — Day of the Tentacle's sweater, two things carried used together by a value kept, and the vacuum's invention, in the new engine (tentacle export version 50)
+
+This picks up 0385's "not done", steps 1 and 2 of its survey (the second
+only in part: global script 19, the kumquat tree's fall, is not done). Stacked on 0390
+(written on the live tree through 0368 with 0385 applied as first made, dott3/work; its tree dott2/src). The numbers were
+read with descumm from the user's copy; nothing was copied.
+
+### What the original does
+- **The sweater (220, bit 190):**
+  - **Room 33 (the present's laundry).** The sweater (room 32's 275) used
+    with the dryer (289) sets 220 at 1 and makes the future's sweater
+    (room 58, 613) touchable. The quarters (room 31's 267) used with the
+    dryer while 220 is 1 start global script 54, "later that day": 220 at
+    2, bit 190, and bits 20 and 21. It stays in room 33.
+  - **Room 58 (the future's laundry).** Its entry's local script 203 shows
+    the sweater in picture 2 while 220 is 2. The sweater lies inside the
+    dryer's door (610), so it is seen only once the door is open. Picked up
+    while 220 is 2, the sweater's verb 13 runs local script 200: 220 at 4,
+    and the sweater carried.
+  - **The sweater used with the hamster (429).** 613's verb 13 answers. At
+    219 3 with bit 190 set it starts global script 84: 219 at 4, and the
+    sweater given away (owner 0). Both things are carried.
+- **The vacuum's invention (global script 22).** The flier (room 34, 301)
+  used with the suggestion box (room 13, 81) while 216 is not 5 starts it.
+  The flier is used up at once. Its cut-scene shows the future's lab (room
+  53) and comes back to room 13. It sets bit 14, the shop vac (540) in
+  picture 1 and touchable, and the hatch (547) touchable.
+
+### Before
+- 220 and bit 190 were not kept, and nothing read them. The sweater was
+  never carried, so the test set 219 at 4 itself.
+- A row of kWorldCarriedNeed could not have a `with`. The export played
+  such a row from picture 1, but the new engine looks up two things carried
+  from picture 0. The row's first thing was never "used up".
+- The flier with the suggestion box had a plain record only: its lines and
+  the flier used up. The run stopped when the cut-scene left the room. The
+  test showed the vac and made the hatch touchable itself.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldKeptValues:** 220 at 1, 2 and 4; bits 190 and 14.
+- **kWorldValueReaders:**
+  - the sweater's Pick up in room 58, by 220;
+  - the sweater used with the hamster, by 219: need kWorldCarriedNeed and
+    `with` 429, two things carried;
+  - the flier used with the suggestion box (room 13, 81 with 301), by 216.
+- **kWorldValueAlsos:** the sweater with the hamster, by bit 190 too.
+- **kWorldValueArrivals:** room 58 at 220 2 (the sweater in picture 2).
+- **kWorldPastPictures:** room 58's 613, picture 2.
+- **kWorldLateCarried:** the sweater (taken only by its reader).
+- **kWorldComesBacks:** global script 22, bit 14, back in the place.
+- tentacle export version 49 to 50.
+
+**The export (engines/scumm/scummverse_world_export.inc):**
+- A row of kWorldCarriedNeed with a `with` is played from picture 0, as
+  answers of two carried are filed and as the new engine asks for them.
+- Such a row's answer records its first thing gone (firstGone) when the run
+  leaves it carried by nobody. Before, no row had a `with`, so every other
+  game's export is unchanged.
+
+**The new engine (engines/scummverse/sandbox.cpp):** no change to play. The
+existing lookups find the new rows: the arrival, the reader from picture 2,
+two things carried (pairOwn and valueReader), and the first used up.
+
+### Results
+- Day of the Tentacle's things file is the only file that changed (with the
+  new marker). Its talks file is unchanged. It records:
+  - the sweater's Pick up from pictures 0, 1 and 2 at each value of 220:
+    taken at 2, with 220 at 4 left;
+  - room 58's arrival at 220 2: 613 in picture 2;
+  - the sweater with the hamster at each 219 and bit 190: at 3 with 190,
+    the sweater used up and 219 at 4 left;
+  - the flier with the suggestion box at 216 0, 2, 4 and 6: the vac in
+    picture 1 and touchable in room 53, and bit 14 left. At 5 it gives
+    Hoagie's other line.
+  - the sweater carried, used with the things of every place (25 more
+    records of two).
+- Two full exports of every game: identical, 1147 files.
+- Every other game's files are byte for byte as 0385's export.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 16 of 16** (was 15).
+It needs the rows and tentacle-v50. The fifteenth case's chain is now played
+further; on a v50 export it counts as two cases. Steps 1 to 4 are as in 0385
+(the hamster picked up, frozen, had from the future, thawed). Then:
+1. The test sets 220 at 2, bit 190 and the sweater touchable, as the
+   present's dryer and global script 54 leave them. The sweater and the
+   quarters are never carried in the export: the guest's bits 57 and 58,
+   and global script 50's cut-scene.
+2. Room 58: the sweater in picture 2, not seen. The dryer (610) opened: the
+   sweater seen. Picked up: 220 at 4, carried.
+3. The hamster used with the sweater, both carried: 219 at 4, the sweater
+   gone, the hamster still carried. **The test no longer sets 219.**
+4. The flier picked up (room 34) and used with the suggestion box (room
+   13): bit 14, the flier gone, back in room 13. Room 53's vac is in picture
+   1 and touchable. **The test no longer shows the vac or touches the
+   hatch.**
+5. The rest as in 0385, from the hamster's first run in the generator to
+   the Chron-o-John's plug.
+
+On a v49 export the new binary plays the 0385 chain as before: 15 of 15.
+
+The rest of the verbs self-test on Day of the Tentacle and the mansion:
+- 0 failed; its records as before, plus the new ones;
+- Day of the Tentacle's records of two: 7426 of 7536 played (was 7401 of
+  7511), 110 not tried as before;
+- the binary's other lines are as before (its exit, 17, is the same as
+  0385's on 0385's export).
+
+**tools/test_sandbox_engine.py:** wants 16 cases at tentacle-v50, with
+rooms 13, 34 and 58 exported too. Its Day of the Tentacle block was run on
+this output: 16, PASS. On 0385's export and output: 15, PASS. 0385's output
+against this export: FAIL, as it should.
+
+**test_panel (ASan/UBSan):** gains "from 0391 Day of the Tentacle's sweater
+by 220 and bit 190, two things carried, and the vacuum's invention, in the
+catalog". 0307's check of kWorldCarriedNeed rows now allows a `with` (Use,
+another thing). 0319's check names global script 23, not 22, as one that
+does not come back. test_world and test_stage pass under ASan/UBSan.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| Two carried played from picture 1 again (re-exported) | the Python check (15 of 15, 16 wanted: the row not found) |
+| firstGone not set (re-exported) | the verbs case (the sweater still carried) |
+| The sweater's kWorldLateCarried row dropped (re-exported: not played) | the Python check (15 of 15) |
+| Global script 22's kWorldComesBacks row dropped (re-exported: not filed) | the Python check (15 of 15) |
+| Room 58's kWorldValueArrivals row dropped | the verbs case (the sweater not in picture 2) |
+| The new engine's valueReader refusing a carried row with a `with` | the verbs case (the hamster not warmed) |
+| Bit 190 not kept | test_panel |
+| The sweater's `also` row dropped | test_panel |
+| 613's picture past 1 dropped | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run. It exported Day of the Tentacle and the
+  mansion, then every game twice.
+- The verbs self-test was run on Day of the Tentacle and the mansion.
+- The Python checks were run on that output: the Day of the Tentacle
+  block only.
+- The coordinator's checks were not run: tools/test_sandbox_engine.py
+  whole, test_startup and the data suite.
+
+### Not done
+- **The present's side of the sweater.** Rooms 33 and 31's readers by 220
+  (the sweater and the quarters used with the dryer, global script 54) are
+  not filed. The sweater (275) is taken only once the guest is gone (bits
+  57 and 58, room 32's local script 202). The quarters (267) are given by
+  global script 50's cut-scene. Neither is carried in the export, so the
+  test sets 220 at 2 and bit 190.
+- **Global script 19 (the kumquat tree's fall).** George Washington's talk
+  (global script 15) starts it in one branch: choice 121 while bit 12 is
+  set. It goes through rooms 11 and 57 and shows the plug (600, picture 1,
+  touchable). It wants a talk row with a comes-back to room 57. The test
+  still shows the plug itself.
+- **Dr. Fred into his lab** (the rope, 379 with 378, the pulley, 402 with
+  bit 35 and global script 64) and **the ending** (a third value in
+  worldValueKey; global script 30): not started.
+- The dryer's own stop on the first entry (room 58's local script 202, by
+  bit 21) is not played: the arrival is filed with bit 21 clear.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Number kept; taken from dott3/work's patch on dott2/src, which holds it (its base 0385's tree as stack7 imported it). The version line merged with 0380's to 0385's monkey2 counts. tentacle export version 49 to 50. test_panel's check of kWorldCarriedNeed rows takes its `with` (and, from 0393, Zak's rows). Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
