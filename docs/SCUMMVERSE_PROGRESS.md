@@ -23076,3 +23076,100 @@ Not tested on an iPhone.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0410 — the Last Crusade's room 77 as its scripts play it: its gate shut while Henry is along, the motorcycle's ride to the airport or toward Berlin by who has the Grail diary, and Henry following from room 25's fireplace (indy3 export version 46)
+
+Stacked on 0409 (written on the live tree through 0403; indy3j/work; 0386's survey of room 77 and the escape followed). The original's scripts were read with descumm; nothing was copied, and no game text is in the patch. The lines are recorded from the user's data at export time, as every answer's are.
+
+- **What the original does (room 77, out of room 25's fireplace by 848).**
+  - **Henry along.** Arrived through 848 with bit 1487 set (Henry found), room 77's local 200 puts Henry (actor 2) in, walks him up and starts global 56, his following.
+  - **The gate's two ways (845, 846, event A).** With 1487 set, local 201 says a line, walks Indy back and says another: they go nowhere. Without it, they lead to room 12 (by 155 and 154).
+  - **The motorcycle (847, events 4 and 8: Turn on and Use, one script).**
+    - Without 1487: a line.
+    - With it: a cut-scene of lines, then by the diary's owner. With the diary (68) owned by 14 (given to Henry's captor), `loadRoom(185)`. Otherwise `loadRoomWithEgo(522, 35, 36, 112)`, into room 35, the airport.
+    - Room 185 is an instance of the template room 72 (global 118's `PseudoRoom(72, 57, ...)`: 185 to 192), the road with its checkpoints. No place exports it.
+  - **Who has the diary.** Henry's captor's talk (global 104) gives it owner 14: shown to him (`Var[114]` at 68), or searched for when talked past. Shown the old book (136) instead, the old book goes (owner 0) and Indy keeps the diary.
+  - **Room 35's entry,** the first time (bit 1494, set by global 118 at the start), clears `Var[116]` to `Var[189]`, the castle's values.
+- **New engine, before (0403).**
+  - Room 77's three ways were plain doors of its map: 845 and 846 to room 12, 847 to room 35, whatever was kept. Henry stayed in room 25.
+  - Nothing kept who had the diary.
+- **Now.**
+  - **`kWorldThingOwners` (new, 1 row) and `kWorldThingOwned` (0x6400).** A thing's owner read as a value kept: 1 while its owner is the row's `owner`. It is listed in `kWorldKeptValues` like any other. The export reads it with `getOwner`. It writes 1 as that owner and 0 as the one played's (one owned otherwise is left alone). These go into its three readers and writers of values kept.
+    - The row: the diary, 68, by owner 14. Henry's captor's talk now files it at 1 at each step that gives the diary away (each one taking 68). The new engine keeps it as any value a step leaves.
+  - **`kWorldValueReaders` (4 rows):** 845's and 846's Walk by 1487; 847's Use and Turn on by 1487. **`kWorldValueAlsos` (2 rows):** 847's two by the diary's owner too.
+  - **`kWorldDoorVerbs`:** 847's way is its Use. Walking to it plays the Use row's answer, as 0338's torch plays its Pull.
+  - **`kWorldValueAways` (new, 2 rows).** These are answers by a value kept whose script loads a room no place exports (`to`, without the one played).
+    - The export files them as going there, at 0,0, facing front. Before, such a run was left out ("leaving the place or running on"). The door's map then took the one played to room 35 at that value.
+    - The new engine refuses it as a way not installed.
+    - The rows: 847's Use and Turn on, into room 185.
+  - **`kWorldRowCarries`' `costume` (new field).** This is the costume its cast knows the row's actor by: 7, Henry's, as `kWorldCaptures` has him.
+    - Where the row's answer takes things, that one follows the one played from then on (`valuesAfter`: `follow`, `bringFollowers`). The script brings Henry along only with 1487, and only then does it take the eight things.
+    - So, out of room 25's fireplace with Henry found, Henry comes into room 77 beside Indy and on wherever Indy goes, the airport included.
+- **Results.**
+  - Room 77's answers by a value kept, 24 of them, each from 845's, 846's and 847's pictures 0 and 1:
+    - the gate at 1487 = 0 to room 12, with no line; at 1, a line, going nowhere;
+    - the motorcycle at 1487 = 0, a line, either owner;
+    - the motorcycle at 1487 = 1, diary not taken: to room 35, one line;
+    - the motorcycle at 1487 = 1, diary taken: to room 185, three lines.
+  - Into room 35, the ride's record also leaves the pit's count (132, a count kept) at its delta to 0, because room 35's entry clears the castle's values the first time (see above). It is the one value of those the export's run had set. In the new engine this count only lowers 132, held at 0. Nothing reads it past the castle.
+  - Henry's captor's talk: the diary's owner left at 1 at the 5 steps taking the diary, at none taking the old book (6 steps touching either).
+  - The Last Crusade's things file has 374 answers by a value kept (was 350), and its talks file is 30 bytes longer.
+  - Its marker is indy3-v46. Its export's other files are byte for byte 0403's.
+  - The summary line "indy3 ... answers with a value kept" reads 355 (was 331), with "2 leaving the place or running on" as before. The talks summary is 489728 bytes (was 489698). The export's other summaries and warnings are as 0403's.
+  - Every other game's files are byte for byte as 0403's.
+  - Two exports of every game (1168 files each) are byte-identical.
+- **Not done, honestly.**
+  - **The road (room 185, template room 72)** and the checkpoints after it, toward Berlin. With the diary taken, the motorcycle stays in room 77: "That way isn't installed yet."
+  - **Henry's walk-in** (local 200 puts him at 227,36 and walks him to 177,57). He is brought beside Indy as anyone following is.
+  - **Room 77's palette loop** (local 202) and 848 to 850's pictures as local 200 draws them again.
+  - **The zeppelin** (rooms 38 and 39) and the biplane, past room 35.
+  - **Room 35's entry clearing the castle's values** (116 to 189) is filed only as far as its export's run had them set (132); the outfit (180), the cell (181) and the knock-outs (182) are not let go there.
+  - **Not carried from 0386's list:** 365's class 24, room 25's walk boxes, and the tied pair's costume 78.
+  - **A diary never carried.** The new engine reads the owner kept, 0 till the captor's talk gives it away, so a diary never picked up rides to the airport, as the original would (its owner not 14).
+  - **The uniform** (0358): still not taken off. It does not block room 77: the fireplace takes it with the rest.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 24 of 24 (was 23 of 23), 24 kept, 0 failed.
+    - Every other "verbs" line is as 0403's, from the same worlds and seed. The run passes.
+    - The new case keeps its random draws apart (the seed and the stroll clock put back after it). Without that, Full Throttle's ride line after it read 4 won and 7 lost, not 5 and 8.
+    - New case, after 0377's room 25 case:
+      - the ride filed to room 35 at the diary not taken and to 185 at taken;
+      - without 1487: the gate on to room 12; the motorcycle used, its line, still in room 77;
+      - with 1487: room 25's statue pushed and the fireplace walked into with the pass carried: in room 77, Henry following and on stage;
+      - the gate refused with its line, Henry there still;
+      - the motorcycle used: in room 35, Henry following and on stage;
+      - with the diary's owner kept 1: the motorcycle walked to (its Use, by `kWorldDoorVerbs`), going nowhere, in room 77 still;
+      - the owner and 1487 kept through a save and a load.
+    - 0375's captor's case also checks the diary's owner, where the export files it: 0 with the old book shown, 1 once talked past.
+  - **`tools/test_sandbox_engine.py`.** New `check_room77`, gated on indy3-v46:
+    - the 24 answers exactly as above (goes, leaves, things taken, a line said);
+    - each captor's step taking the diary leaving its owner at 1, none other.
+
+    It gives 30 on this export and 0 on 0403's (gated off). `check_captor` (9), `check_capture` (6), `check_tied` (10), `check_henry` (374, was 350), `check_alarm` (16), `check_officer` (38) and `check_boxing` (7) pass. Not run whole (a coordinator test).
+  - **`test_panel`** (ASan/UBSan) passes.
+    - A new catalog case covers the owner row and its range (apart from the class, carried, session and also-carried values), room 77's four rows and two alsos, the door verb, and the row carried's costume against the capture's.
+    - 0333's count of the Last Crusade's value readers is 4 more.
+  - **"doors" self-test:** passes, with one door fewer gone through than build/null's binary (copied, as built at the time) on the same worlds (1882 of 1887, 4 short, was 1883 and 3). That door is the motorcycle, refused without Henry as its script refuses it. There is also one arrival fewer at a place with no way on (87, was 88): the airport by it.
+  - **`test_world` and `test_stage`** (ASan/UBSan) pass. The catalog is touched; their modules are not.
+- **Mutations:** 11 run. 9 were caught, and 2 are equivalent.
+  - **4 by `test_panel`:**
+    - the owner 15;
+    - the door verb row dropped;
+    - the row carried's costume 0;
+    - 847's Turn on also dropped.
+  - **Through the export,** by `check_room77`:
+    - the away rows' place not filed (185 left out);
+    - the value readers' write of the owner inverted;
+    - the talks export's read of the owner always 0 (the captor's steps not leaving it).
+  - **2 equivalent.** Leaving `away` out of `going` changes nothing, because that run is "going" already: room 72's entry runs on. The first of the three writers (0326's presets) does not play these rows.
+  - **Of the new engine's, through the "verbs" check:**
+    - Henry not brought along: "Henry not following into room 77" (23 of 24).
+    - The away answer gone through by its door's map while its place is not installed: "gone elsewhere than to room 185" (23 of 24).
+- **Where built and checked:** on the live tree through 0403 (copied at the start), which these patches are made against.
+  - Against my own full export of the base (1168 files), only the Last Crusade's things file, its talks file and its marker (v45 to v46) differ.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, `test_talks` (not touched), the tour self-test, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0407 to 0410. Its kWorldKeptValues row (kWorldThingOwned + 68, 0x6400 apart from every other value of no row: kWorldAlsoCarried's 0x6000, kWorldCarriedValue's 0x6800, 0405's kWorldPieceValue 0x7A00) after 0408's ending's row. Its kWorldRowCarries' new `costume` given to 0415's row too (0). indy3 export version 45 to 46. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

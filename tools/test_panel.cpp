@@ -3731,7 +3731,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 + 2 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467; from 0377 room 25's door and fireplace)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 + 2 + 4 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467; from 0377 room 25's door and fireplace; from 0410 room 77's gate, twice, and motorcycle, twice)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -4511,6 +4511,41 @@ int main() {
 		assert(!worldTiedRefuse(indy3, 77) && !worldTiedRefuse(indy3 == 0 ? 1 : 0, 25));
 	}
 	std::puts("PASS: from 0386 the Last Crusade's lines while tied up in the catalog (recorded from its scripts under their own need: too far, freed, refused on Henry and on a thing)");
+	// (From 0410) Room 77's ways by Henry found (bit 1487): its gate's two
+	// (845, 846) walked, the motorcycle (847) used, its way (kWorldDoorVerbs)
+	// on to room 35, and turned on, each read by 1487, the motorcycle's two by
+	// the diary's owner too (kWorldValueAlsos); the diary (68) by owner 14, a
+	// value kept of its own range (kWorldThingOwners), no other game's; the
+	// fireplace's row bringing Henry along by the capture's costume; its
+	// export's version 46 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 46);
+		const int owned = kWorldThingOwned + 68, found = 0x8000 + 1487;
+		const WorldThingOwner *o = worldThingOwner(indy3, owned);
+		assert(o && o->object == 68 && o->owner == 14 && (int)(sizeof(kWorldThingOwners) / sizeof(kWorldThingOwners[0])) == 1);
+		assert(!worldThingOwner(indy3, owned + 1) && !worldThingOwner(indy3 == 0 ? 1 : 0, owned) && !worldThingOwner(indy3, kWorldThingPicture + 68));
+		assert(worldKeptValue(indy3, owned) && worldKeptValueAs(indy3, owned, 1) == 1 && !worldKeptStart(indy3, owned) && !worldKeptClass(indy3, owned) && !worldCarriedValue(indy3, owned) && !worldPictureValue(indy3, owned));
+		assert(kWorldThingOwned + 0x3FF < kWorldCarriedValue && kWorldThingOwned > kWorldAlsoCarried + 0xFF && kWorldThingOwned > kWorldSessionValue + 0xFF);
+		int walks = 0, rides = 0, alsos = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != indy3 || v.room != 77) continue;
+			assert(v.reads == found && !v.with && !v.need && !v.later && !v.marks);
+			walks += (v.object == 845 || v.object == 846) && v.kind == kWorldVerbWalk;
+			rides += v.object == 847 && (v.kind == kWorldVerbUse || v.kind == kWorldVerbTurnOn);
+		}
+		for (const WorldValueAlso &a : kWorldValueAlsos)
+			if (a.game == indy3 && a.room == 77) { assert(a.object == 847 && a.reads == found && a.also == owned && !a.with); ++alsos; }
+		assert(walks == 2 && rides == 2 && alsos == 2);
+		assert(worldDoorVerb(indy3, 77, 847) == kWorldVerbUse && worldDoorVerb(indy3, 77, 845) == kWorldVerbWalk && worldLinkFrom(indy3, 77, 847) && worldLinkFrom(indy3, 77, 847)->target == 35);
+		const WorldRowCarried *r = worldRowCarried(indy3, 25, 363, kWorldVerbWalk);
+		const WorldCapture *c = worldCapture(indy3, kWorldScriptTalk + 7);
+		assert(r && c && r->costume == c->costume && r->actor == c->actor);
+	}
+	std::puts("PASS: from 0410 the Last Crusade's room 77 in the catalog (its gate and motorcycle by Henry found, the ride by the diary's owner, Henry brought along from the fireplace)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

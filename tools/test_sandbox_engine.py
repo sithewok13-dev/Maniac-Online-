@@ -911,6 +911,52 @@ def check_tied(worlds):
     return played + said
 
 
+def check_room77(worlds):
+    # (From 0410) The Last Crusade's room 77, out of room 25's fireplace,
+    # wherever its export is 0410's (indy3-v46), as its scripts have it
+    # (read with descumm): its gate's two ways (845, 846) walked, at bit 1487
+    # (Henry found) 0 on to room 12, at 1 a line, going nowhere (its local
+    # 201); the motorcycle (847) used and turned on, by 1487 and the diary's
+    # owner (kWorldThingOwned + 68, 1 while Henry's captor has it: the value
+    # read times 256), at 1487 0 a line, going nowhere, at 1 to room 35 with
+    # the diary not taken and to room 185 (the road's template room 72) with
+    # it taken; none of them taking or leaving anything. And Henry's
+    # captor's talk (global 104) leaving the diary's owner at 1 at each step
+    # taking the diary, at none taking the old book (136) alone. Before,
+    # all three ways went through whatever, and nothing read who had the
+    # diary.
+    things, talks = worlds/'indy3-things.svo', worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 46) or not things.exists() or not talks.exists() or not all((worlds/f'indy3-{room}.svw').exists() for room in (77, 12, 35, 31)):
+        return 0
+    owned = 0x6400 + 68
+    by = {}
+    for room, obj, kind, frm, with_, value, goes, leaves, took, need, lines in valued_answers(things, takes=True):
+        if room == 77:
+            by[(obj, kind, frm, with_, value)] = (goes, sorted(leaves), took, lines > 0)
+    want = {}
+    for frm in (0, 1):
+        for gate in (845, 846):
+            want[(gate, 1, frm, 0, 0)] = (12, [], [], False)
+            want[(gate, 1, frm, 0, 1)] = (0, [], [], True)
+        for kind in (8, 11):  # (Use, Turn on)
+            for also in (0, 1):
+                want[(847, kind, frm, 0, also << 8)] = (0, [], [], True)
+            # (Into room 35 its entry clears the castle's values, 116 to 189,
+            # the first time (bit 1494): the pit's count, 132, kept as a count,
+            # filed as it leaves it.)
+            want[(847, kind, frm, 0, 1)] = (35, [132], [], True)
+            want[(847, kind, frm, 0, 1 | 1 << 8)] = (185, [], [], True)
+    if {key: (goes, sorted(leaves), took, said) for key, (goes, leaves, took, said) in by.items()} != want:
+        raise SystemExit(f'FAIL: the Last Crusade\'s room 77 not as its scripts have it: {sorted(by.items())}, not {sorted(want.items())} (export indy3 again: tools/export_worlds.py)')
+    steps = talk_steps(talks, 31, 0x6C00 + 7, 1, taken=True)
+    if not steps:
+        raise SystemExit('FAIL: the Last Crusade\'s captor\'s talk (room 31) not filed (export indy3 again: tools/export_worlds.py)')
+    owners = [(sorted(took), dict(leaves).get(owned)) for leaves, _, took in steps[1] if took or owned in dict(leaves)]
+    if not owners or any((took == [68]) != (left == 1) or left not in (None, 1) for took, left in owners):
+        raise SystemExit(f'FAIL: the Last Crusade\'s captor\'s talk not leaving the diary\'s owner as global 104 gives it ({owners}) (export indy3 again: tools/export_worlds.py)')
+    return len(by) + len(owners)
+
+
 def check_herring(worlds):
     # (From 0292) Monkey Island's red herring (room 41, 378): its Pick up as
     # its game answers while the seagull is away, sent off by a step on the
@@ -1341,6 +1387,9 @@ if __name__ == '__main__':
         tied = check_tied(worlds)
         if tied:
             print(f'PASS: the Last Crusade\'s room 25 after the capture: its door by its lock, its fireplace by Henry found taking everything, {tied} answers (from 0377)')
+        room77 = check_room77(worlds)
+        if room77:
+            print(f'PASS: the Last Crusade\'s room 77 by Henry found and the diary\'s owner: its gate and motorcycle, the diary given to Henry\'s captor, {room77} answers and steps (from 0410)')
         roads = check_road(worlds)
         if roads:
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")
