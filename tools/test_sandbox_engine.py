@@ -863,9 +863,13 @@ if __name__ == '__main__':
         d = re.search(r'selftest doors: (\d+) tried, (\d+) through .*?(\d+) elsewhere, (\d+) short.*?(\d+) with no spot a tap finds them, (\d+) from as near', output)
         # (Some doors only from as near as the walk allows, not most; from 0194
         # every door a tap finds walked to: one in a hundred short at most.)
-        # (From 0204 none elsewhere: each door to its own place.)
+        # (From 0204 none elsewhere: each door to its own place. From 0356 but
+        # Loom's castle's way in, room 43's 639, a way by a value kept: to room
+        # 45, not its map's 44, once the doors before it have come into rooms
+        # 45 to 47, as in the game.)
+        castle = 1 if exported_since(worlds, 'loom', 33) and (worlds/'loom-43.svw').exists() else 0
         if not d or (int(d.group(2)) + int(d.group(3))) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
-                or int(d.group(4)) * 100 > int(d.group(1)) or d.group(3) != '0':
+                or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])
         # (The mansion's doors open as one goes through, where its game opens
         # them; the door back stands open.)
@@ -1688,6 +1692,16 @@ if __name__ == '__main__':
         crystalCases = 2 if exported_since(worlds, 'loom', 32) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 18, 20)) else 0
         if not cm or cm.group(4) != '0' or cm.group(1) != cm.group(2) or int(cm.group(2)) < crystalCases or (crystalCases and int(cm.group(3)) < 2):
             raise SystemExit('FAIL: Loom\'s Crystalgard (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0356) Loom's sphere's visions and glass tower, where its export
+        # is 0356's (loom-v33): the sphere's visions in turn by their count;
+        # room 22's top from room 17, its chalice told of, filled and emptied;
+        # its middle from room 16; the castle's way in (room 43) to room 44,
+        # then to 45 once room 47 is come into; through saves and loads.
+        tm = re.search(r"selftest Loom's glass tower: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        towerCases = 3 if exported_since(worlds, 'loom', 33) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 18, 20, 22, 43, 44, 45, 46, 47)) else 0
+        if not tm or tm.group(4) != '0' or tm.group(1) != tm.group(2) or int(tm.group(2)) < towerCases or (towerCases and int(tm.group(3)) < 3):
+            raise SystemExit('FAIL: Loom\'s sphere\'s visions or its glass tower (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {tm.group(1)} of Loom\'s sphere\'s visions and glass tower played as a player plays them, {tm.group(3)} kept')
         print(f'PASS: {cm.group(1)} of Loom\'s Crystalgard played as a player plays them (a draft on the talk, the two gone; the upper hall, its sphere, Terror heard), {cm.group(3)} kept')
         print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)

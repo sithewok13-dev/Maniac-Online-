@@ -15767,3 +15767,132 @@ Not tested on an iPhone.
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50, the story differential against stock 2.9.1 among
   them) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0356 — Loom's sphere's visions in turn, the glassmakers' tower by where one comes in (its chalice told of, filled and emptied), and the castle's way in once one has been past it, in the new engine (loom export version 33)
+
+From 0353's "not done" and a survey of rooms 16, 17, 22 and 23 and of what
+lies past Crystalgard, against the original's scripts (read with descumm,
+nothing copied). Stacked on 0355 (written on 0353 as first made).
+- What the original does.
+  - The sphere (room 18's 370, global script 65) counts its visions
+    (variable 198): the first (Terror heard), the second, the third, then
+    the first again.
+  - Room 22, the glassmakers' tower, has three levels by variable 113, set
+    by the way in:
+    - From room 17 (353; local script 210): the top, with the chalice (405),
+      the bell (403) and the way back (400).
+    - From room 16 or 18 (348; local 211, which turns 18's 368 so): the
+      middle, with its ways to them (401, 402).
+    - Otherwise its bottom (212), the crystal (404).
+  - The chalice:
+    - Tapped twice the first time (bit 3514 clear) it tells its story
+      (global script 108, room 56); after that, its line.
+    - Emptying spun on it full (bit 3509) empties it, and backwards fills it
+      empty (local script 214: drawn 406 or 407, Emptying used). Each is
+      refused otherwise.
+  - Rooms 16 and 17: the workers (350) and the graves (357, 358) answer
+    their drafts in place. Room 16's workers toggle bit 216.15, which room
+    20's entry reads.
+  - Room 23's shepherds (422 to 425) are untouchable until its own scripts
+    (local 202 to 208) raise them.
+  - The castle's way in (room 43, 639) leads to room 44, and to room 45 once
+    bit 215.11 is set. The entries of rooms 26, 45, 46, 47 and 49 set it
+    each time (with bit 218.3 too, a cut-scene, global script 96).
+- What was wrong.
+  - The sphere showed its first vision each time.
+  - Room 22 was shown only at its bottom: the chalice and the bell were
+    never there.
+  - The castle's way in led to room 44 for good.
+- Now, in the catalog and the export:
+  - kWorldValueReaders and kWorldValueAlsos:
+    - The sphere's second tap by 198 and by 113 (its upper hall).
+    - The chalice's second tap by 3514, and its Emptying and backwards by
+      3509, each by 113 (its top) too.
+    - kWorldKeptValues 198, 3509 and 3514; 113 now also 353 and 348.
+  - kWorldEntriesFrom, three rows for room 22 (17: 353; 16 and 18: 348),
+    `opens` and `shuts` 0. Several rows may now share one value: the place
+    is at the value of the row whose `from` it is, else 0. Two
+    kWorldValueArrivals rows, one per value.
+  - kWorldDraftUses: the chalice's Emptying and backwards.
+  - kWorldEntryValues: bit 215.11 (0x8000 + 3451) set by rooms 26, 45, 46
+    and 47 (49 is no place here). kWorldValueWays: 639 to room 45 at 655
+    while it is set. world_maps.py's VALUED_WAYS has it.
+  - The export's runs with a value kept, of a tap or a second tap only:
+    - The drafts taught as heard start out of the book (but the one it
+      reads), so Terror in the first vision is filed. A draft's runs keep
+      them in it, as its game spins only drafts in the book.
+    - A second tap is played on until it is back, a cut-scene or not (the
+      sphere's visions).
+- In the new engine (engines/scummverse/sandbox.cpp): a place entered with
+  several kWorldEntriesFrom rows of one value lets go of the touches of
+  every other value's arrival, then shows its own.
+- Results.
+  - Loom's things file has 3535 plain answers as before; 74 answers with a
+    value kept (was 56), 201 answers of things shown by arrivals (was 89).
+  - Every other game's files are byte for byte 0353's (1132 files in all,
+    Zak's apart as tools/export_worlds.py does); two Loom exports are
+    identical, and the export tells nothing amiss.
+- Tests:
+  - The verbs self-test's new loomGlassTowerPlayed, 3 of 3:
+    1. Their talk overheard, then up by room 20's bell. The sphere tapped
+       twice four times: its count 1, 2, 0 and 1 after, Terror heard the
+       first time, kept through a save and a load.
+    2. From room 17's way, room 22's top: the chalice and the bell, not the
+       crystal. The chalice tapped twice tells its story; Emptying on it
+       empty is refused; backwards fills it, Emptying used; kept through a
+       save and a load; Emptying then empties it. From room 16's way: the
+       middle, neither the chalice and bell nor the crystal.
+    3. The castle's way in leads to room 44 at first. Room 47 come into by
+       its way from room 46 sets bit 215.11. The way in then leads to room
+       45, kept through a save and a load.
+  - Every other line is as 0353's (Loom's export).
+  - tools/test_sandbox_engine.py requires the three where Loom's export is
+    0356's (loom-v33) with rooms 16, 17, 18, 20, 22 and 43 to 47.
+  - test_panel: a new catalog case. Earlier checks widened: a room's later
+    arrivals may share a value, room 22's entry rows, Loom's second-value
+    readers, 23 draft uses, kWorldValueWays leading to a map place.
+  - test_world, test_stage and test_talks, all under ASan/UBSan.
+  - The whole verbs self-test on every game's export: exit 0, 0 failed,
+    every line as 0353's but the new one.
+  - Doors, all and tour on Loom's and the mansion's exports pass. One door
+    now goes "elsewhere" (160 through of 162, was 161): the castle's way in
+    leads to room 45, as the check's earlier doors have come into rooms 45
+    to 47 by then, as in the game.
+- Mutations, each caught:
+  - The sphere's reader, or its count's kept value, off (no case runs, and
+    the version-gated Python check fails).
+  - A room 22 row of the same value erasing it (case 2).
+  - A chalice draft use off (the export tells it).
+  - The valued taps' heard drafts left in the book (case 1: Terror).
+  - The valued second tap not played on (no case runs).
+  - The chalice not by its level (case 2, and the export tells it).
+  - The entries not setting bit 215.11 (case 3).
+  - The castle's way by another value (case 3).
+  - Letting another level's touches only go, rather than making them
+    untouchable, changed nothing (they are untouchable as exported), so it
+    is not in the patch.
+- Not done (surveyed):
+  - Room 22's doors are not by its level: all three stay doors at every
+    level, as before. The export files a place's doors apart from its
+    arrivals' things, and a place entered directly would be left at its
+    bottom with no door.
+  - Loom has no talks, so the export's checks of kWorldEntryValues and
+    kWorldValueWays (part of its talks pass) don't run for it; the
+    self-test plays both.
+  - Room 16's workers and bit 216.15 (room 20's entry), and room 23's
+    shepherds rising (local scripts 202 to 208, the camouflage by
+    Invisibility) are not played.
+  - Past Crystalgard:
+    - Fleece's cottage door (room 25, 446) waits on the lamb's Healing
+      (bits 217.2, 217.3, 218.6, 219.11).
+    - The castle's later cut-scene (218.3, global script 96) and room 50's
+      way (721, bit 220.3, global script 89) are the story's later turns.
+    - None of these is played.
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  whole, test_startup, export_worlds.py itself. Not tested on an iPhone.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0357 to 0356. Its kWorldKeptValues, kWorldValueAlsos, kWorldValueWays and kWorldEntryValues rows merged by hand after 0343's to 0355's; its kWorldValueArrivals rows given 0338's `drawn` and 0354's `also` (0). test_panel's ways check merged with 0349's (the Last Crusade's too) and its count of kWorldValueAlsos' rows counts Loom's on both sides (0355 counted only Day of the Tentacle's and the Last Crusade's in the table). tools/test_sandbox_engine.py's doors check allows its one door elsewhere (the castle's way in, as above), which it failed before. The export's check of ways by values kept (0338's, for games no talks file checks) skips a game with no walk verb of its own: Loom's walk is a tap, so it told the castle's way as not there and tools/export_worlds.py failed; the verbs self-test plays that way instead. loom export version 32 to 33. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

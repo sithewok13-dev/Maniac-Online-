@@ -156,6 +156,9 @@ ANSWER_PLACES |= {('loom', 12)}
 # the map's town (85, 872), with the trials done, the crew and the ship or
 # the ghost ship not yet seen sailing (their own link the harbour street, 33).
 VALUED_WAYS = {('monkey', 35, 458, 83), ('monkey', 38, 494, 83), ('monkey', 85, 872, 83)}
+# From 0356 Loom's castle's way in (room 43, 639) to room 45 once bit 215.11
+# is set (its link to 44 stays).
+VALUED_WAYS |= {('loom', 43, 639, 45)}
 # From 0300 no door out of the thing a game's sentence gives to by its own
 # entry (catalog kWorldGivesThrough: 80, its people's objects among them):
 # the analysis's link from that entry is where giving one thing takes the
