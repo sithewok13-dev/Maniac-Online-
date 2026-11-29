@@ -1754,6 +1754,15 @@ if __name__ == '__main__':
         book = re.search(r"selftest Monkey Island 2's Largo's things: .*?a book checked out by the librarian's talk, (\d+) times[;)]", output)
         if largo52 and (not book or int(book.group(1)) < 1 or not ml or int(ml.group(3)) < 65):
             raise SystemExit('FAIL: Monkey Island 2\'s library book not checked out by the librarian\'s talk as its game checks it out (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0407) where it is 0407's (monkey2-v53): that card written down
+        # as a player writes it, at the card catalog (room 30's 301): its
+        # close-up (rooms 31 and 32) played by a way through its talk to her
+        # recipes' number in 333 (not by hand): at least once, choices more
+        # at least.
+        largo53 = largo52 and exported_since(worlds, 'monkey2', 53)
+        card = re.search(r"selftest Monkey Island 2's Largo's things: .*?a card written down at the card catalog, (\d+) times[;)]", output)
+        if largo53 and (not card or int(card.group(1)) < 1 or not ml or int(ml.group(3)) < 68):
+            raise SystemExit('FAIL: Monkey Island 2\'s card catalog not played as its game plays it, no card written down there (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

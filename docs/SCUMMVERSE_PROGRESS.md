@@ -22628,3 +22628,106 @@ ghost continued). Read with descumm, nothing copied.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0407 — Monkey Island 2's card catalog played in the new engine: its close-up (rooms 31 and 32) a talk of its own, its drawers and cards tapped where its scripts read the pointer, a card written down into 333 as its game writes it, so the librarian's talk gives the book in play (monkey2 export version 53)
+
+Stacked on 0406 (written on 0406 as first made, itself on the live tree through 0403; mi2i/work).
+
+From 0407, incremental on 0406 (mi2h's, not landed) over the live tree through 0403. Read with
+descumm, nothing copied.
+- What the original does. The card catalog is room 30's 301: its Use (and Look) loadRoom 31, a
+  close-up of twelve drawers (307 to 318). Room 31's verb script (its local 200) takes a click: on
+  a drawer, variable 329 = the drawer (0 to 11) and loadRoom 32; elsewhere the library again
+  (actorFollowCamera). Room 32's entry turns on its verbs 120 ("another drawer": room 31 again)
+  and 121 (the library again) and makes local 200 the verb script: a click in the room runs its
+  local 204, which finds the card under the pointer (variable 106, 1 to 20; the card shown, 160,
+  drawn raised, so its own spot and the tabs it covers differ), then local 205 shows that card (or
+  puts it back if it was the one shown): its line, the card's heading and book, global script 63
+  naming 325 by its number, 329 * 20 + the card (1 to 240); a book's card (325's class 9) turns
+  verb 122 on ("I'll have to remember that"), whose click (any verb's first puts the card back)
+  runs local 206: the number written into the newest of 330 to 333 (older ones shifted down),
+  its card thing (321 to 324) picked up, owned by 14 (no one's carried: the cards are names, not
+  things in the inventory) and named by global 63. Room 32's arrows (345 to 349) go to the
+  drawers beside.
+- Before. No catalog in the new engine: 0406's self-test wrote 333 at 150 by hand, so in play
+  the librarian's talk never had a card to ask for (her book, and the voodoo lady's Ashes-2-Go
+  after it, dead ends).
+- Now (catalog). New kWorldTalkTaps {game, room, object, kind, rooms, verbScript, first, last,
+  thingLabel, leave, leaveLabel, spotScript, spotVar, spots, spotLabel, state}: a talk of a thing
+  whose game shows a close-up of rooms of its own read by its verb script under the pointer.
+  Monkey Island 2's {1, 30, 301, Use, {31, 32}, 200, 307, 318, "Drawer", 999, "Back to the
+  library", 204, 106, 20, "Card", {329, 160}}, with kWorldTalks' row {1, 30, 301, Use, reading
+  and giving nothing} (its game's last row, so its other talks export as before) and
+  kWorldTalksElsewhere's {1, 30, 301, Use, 0, {31, 32}}. Labels are ours (no text of its game).
+  Talks::kMostChoices 32, was 16 (a drawer's twenty cards and its verbs; a file of before read
+  as before). monkey2 export version 52 to 53.
+- Now (export). scummverseExportTalks plays such a talk as any thing's talk, with: its menus up
+  in either room with its verb script, the hold given, nothing running; its menus told apart by
+  the room alone in its first room and by `state` (329, 160) and which of its talk verbs (120 to
+  128) are shown in its second (as kWorldTalkBoxesTable's by their state); its choices in its
+  first room each of `first` to `last` touchable there (tapped at its middle, as findObject finds
+  it) and `leave`, a spot of no thing; in its second each spot its own `spotScript` finds under
+  the pointer (the export runs local 204 at points of the screen, every other pixel, by the card
+  shown, and taps each card at its hit nearest the middle of its hits: numbered
+  kWorldTalkTapSpot (1000) and its count), then its verbs shown as any talk's (122's text with
+  the card's name as its game shows it, 0406's coded choices); a tap a click in the room as a
+  player's (runInputScript, the pointer put back). Its close-up's menus take the hold as its
+  verb script's own (else a tap back into the library never ends the talk). A step's pictures
+  and touches are those of the talk's place only (none of rooms 31 and 32). The file: one talk,
+  253 menus (room 31; per drawer, no card and each card shown), 4240 choices, 8482 runs; a step
+  of 122 leaves 333 at the card's number (207 of them, one per book card); 333=150 by drawer 8
+  (314), its card 10 (1010), then 122. Monkey Island 2's thirteen other talks byte for byte as
+  0406 wrote them (parsed and written again without the new one: the same bytes).
+- New engine. Use on the catalog begins that talk (as any thing's talk by its verb): drawers,
+  cards (each card's line shown, by no one), its verbs; "I'll have to remember that" leaves 333
+  at the card's number, kept (its kept value 150 since 0406), and the librarian's talk (0406)
+  asks for that card by the book's name and gives 302 with 334 at 150.
+- Reduction. Each card written is recorded as the first (from a queue empty): the queue's
+  shifting (an older card into 332 and its card 323) and the other cards (330 to 332) are not
+  modelled; a second card written replaces the first in 333 (writing her recipes' card again
+  brings it back, so no dead end). The librarian's talk has ways of beginning only by 333 at 0
+  and 150 (kWorldKeptValues): a card of another book written, her talk is as with none. Room 32's
+  arrows to the drawers beside not offered (another drawer by verb 120 and room 31). Look on the
+  catalog is its record as before (Use only). Returning books (her Give, local 205), her other
+  books (303 to 305) and other books' numbers (54, 37, 147, 192, read by rooms 28, 43 and 44 and
+  global 107) not done.
+- Tests: the verbs self-test's Part II's end case: the card catalog used in room 30, a way
+  through its talk (found in its file) to the step leaving 333 at 150 taken (drawer, card, 122),
+  back in the library with 333 at 150 (and, in that drawer, a card of no book shown a
+  menu of its own, put back by a tap again: the card shown told apart), then 0406's librarian as before (8 of 8, 68 choices, was
+  65); the line adds "a card written down at the card catalog, N times". By hand only from an
+  export without the catalog's talk. tools/test_sandbox_engine.py: with monkey2-v53, at least
+  once and at least 68 choices (version-gated). test_panel: 0406's case counts room 30's talks
+  but the catalog's; a new case (the catalog's row, its game's last; its kWorldTalksElsewhere
+  row; kWorldTalkTaps' one row and worldTalkTaps by game, room, thing and verb; its spots
+  numbered past its things; a menu fits kMostChoices 32; version 53); 118 passes, ASan/UBSan.
+  test_talks under ASan/UBSan and TSan (its limits by kMostChoices: passing).
+  Base: the live tree through 0403 plus 0406 built in a scratch null build; its full export
+  (every game, one at a time with the mansion, 11 of 11 exit 0, 1156 files) byte for byte
+  mi2h's export with 0406 (its hashes the same). Two full exports with this patch's binary:
+  every game, 11 of 11 exit 0, 1156 files each, byte for byte the same; against the baseline
+  every file the same but monkey2-talks.svq and the version marker (monkey2-v53.svx for v52):
+  every other game, and Monkey Island 2's scenes and things file, byte for byte. The verbs
+  self-test on that export passes (rc 0); against the baseline binary on the baseline export,
+  every selftest line the same (140 of 140) but Monkey Island 2's Largo's things (above) and Full
+  Throttle's ride's random encounters (5 won, 1 lost, was 4 won, 2 lost: its draws shifted by the
+  checks before it, as 0406 saw). tools/test_sandbox_engine.py's verbs block (run on the saved
+  output by mi2g's check.py) passes; on the baseline binary's output with this export it fails
+  (that binary, its choices at most 16, refuses the new talks file: Monkey Island 2's talks
+  gone), on the baseline export it passes (version-gated).
+  Mutations (each built; the export ones with Monkey Island 2 exported again): the close-up's
+  menu up not taking the hold (its talk never ends: the export fails, the verbs line 0 times
+  and the python check fail); the way found to 334 for 333 (the verbs self-test fails, rc 17);
+  by test_panel: the state's 160, the elsewhere row's room 32, kMostChoices back to 16. Not
+  caught: 160 dropped from the second room's state (near-equivalent: the cards shown differ by
+  the tabs they leave tappable, 251 of 253 menus still apart, the way to 150 the same).
+- Not done: the queue of four cards and her other cards and books, returning books, other books'
+  numbers, Look on the catalog, the arrows; Rapp Scallion's ghost drawn in room 18 (costume 136
+  not in the cast, a draw during an answer's record: survey-0394), the next dead ends. Not run:
+  tools/test_sandbox_engine.py itself, the data suite, test_world, test_stage (their files
+  untouched). Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0413 to 0407 (0405 as 0406). monkey2 export version 52 to 53. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

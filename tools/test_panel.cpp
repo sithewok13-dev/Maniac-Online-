@@ -16,6 +16,7 @@
 #include "common/scummverse_panel_engine.h"
 #include "common/scummverse_world.h"
 #include "common/scummverse_world_catalog.h"
+#include "common/scummverse_talks_engine.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -6066,13 +6067,13 @@ int main() {
 	// read by the newest card written down at the card catalog (333, kept at
 	// her recipes' number, 150), giving book 302 (the book the voodoo lady's
 	// talk by her jar reads, as of room 30), leaving 334 (kept at 150, the
-	// value that talk is begun by); no other talk of room 30; Monkey Island 2
-	// at version 52.
+	// value that talk is begun by); no other talk of room 30 (from 0407 but
+	// the card catalog's, 301: see below); Monkey Island 2 at version 52.
 	{
 		using namespace WorldCatalog;
 		const WorldTalk *her = nullptr;
 		int rows = 0;
-		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 30) { her = &t; ++rows; }
+		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 30 && t.object != 301) { her = &t; ++rows; }
 		assert(rows == 1 && her->object == 296 && her->kind == kWorldVerbTalk && her->costume == 8 && her->reads == 333 && her->gives == 302);
 		for (int a = 0; a < kWorldTalkAlso; ++a) assert(!her->also[a]);
 		const WorldKeptValue *card = nullptr, *out = nullptr;
@@ -6091,6 +6092,36 @@ int main() {
 		assert(cast && worldExportVersion("monkey2") >= 52);
 	}
 	std::puts("PASS: from 0406 the librarian's talk, checking out the book by a card written down, in the catalog");
+	// (From 0407) The card catalog (room 30's 301, Use): a talk of its own,
+	// reading nothing, giving nothing (its card's thing is held by 14, none
+	// of the one played's), its game's last talk (its export's other talks
+	// as before); played in rooms 31 and 32 too (kWorldTalksElsewhere); its
+	// close-up (kWorldTalkTaps): room 31's drawers 307 to 318 and a spot of
+	// none, room 32's twenty cards found by its local script 204 into 106,
+	// told apart by 329 and 160, its spots numbered past every thing of its
+	// game's (kWorldTalkTapSpot) and its leave none of its things; found by
+	// its row alone; a menu holds its drawer's cards and verbs (kMostChoices
+	// 32); Monkey Island 2 at version 53.
+	{
+		using namespace WorldCatalog;
+		const WorldTalk *cat = nullptr;
+		int rows = 0, last = -1, at = 0;
+		for (const WorldTalk &t : kWorldTalks) { if (t.game == 1 && t.room == 30 && t.object == 301) { cat = &t; ++rows; } if (t.game == 1) last = at; ++at; }
+		assert(rows == 1 && cat->kind == kWorldVerbUse && !cat->costume && !cat->reads && !cat->gives && &kWorldTalks[last] == cat);
+		for (int a = 0; a < kWorldTalkAlso; ++a) assert(!cat->also[a]);
+		const WorldTalkElsewhere *e = worldTalkElsewhere(1, 30, 301, kWorldVerbUse);
+		assert(e && e->rooms[0] == 31 && e->rooms[1] == 32 && !e->least);
+		assert(sizeof(kWorldTalkTapsTable) / sizeof(kWorldTalkTapsTable[0]) == 1);
+		const WorldTalkTaps *taps = worldTalkTaps(1, 30, 301, kWorldVerbUse);
+		assert(taps == &kWorldTalkTapsTable[0] && !worldTalkTaps(1, 30, 301, kWorldVerbLook) && !worldTalkTaps(1, 30, 296, kWorldVerbUse) && !worldTalkTaps(0, 30, 301, kWorldVerbUse));
+		assert(taps->rooms[0] == e->rooms[0] && taps->rooms[1] == e->rooms[1] && taps->verbScript == 200 && taps->first == 307 && taps->last == 318);
+		assert(taps->spotScript == 204 && taps->spotVar == 106 && taps->spots == 20 && taps->state[0] == 329 && taps->state[1] == 160);
+		assert(taps->leave > taps->last && taps->leave < kWorldTalkTapSpot && kWorldTalkTapSpot > 999 && taps->thingLabel[0] && taps->leaveLabel[0] && taps->spotLabel[0]);
+		const WorldTalkChoices *how = worldTalkChoices(1);
+		assert(how && how->first == 120 && how->last >= 122 && taps->spots + (how->last - how->first + 1) <= Scummverse::Talks::kMostChoices);
+		assert(Scummverse::Talks::kMostChoices == 32 && worldExportVersion("monkey2") >= 53);
+	}
+	std::puts("PASS: from 0407 the card catalog's close-up, a card written down, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds
