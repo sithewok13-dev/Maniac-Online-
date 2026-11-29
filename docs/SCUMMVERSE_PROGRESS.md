@@ -18295,3 +18295,93 @@ Stacked on 0372 (written on 0364 as first made). The original's scripts were rea
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0374 — the Last Crusade's Henry in the new engine: his cell drawn at random and kept, the three cells' doors locked by their bits and turned by the key, Henry found as his cell is left, the guards' passes let go and the knock-outs at 4 (indy3 export version 41)
+
+Stacked on 0373. The original's scripts were read with descumm; nothing was copied. This patch covers steps 1 to 3 of 0374's survey. Henry's cut-scene (global 72) and room 25's 363 (steps 4 and 5) are not done.
+
+- **What the original does.**
+  - **Henry's cell is drawn at random.** Room 22's entry starts global 54, the castle chapter's start, while bit 1493 is set. Global 54 sets `Var[181]` to `getRandomNr(2) + 164` and puts Henry (actor 2) in that room.
+  - **The three cells.** Rooms 164 to 166 are instances of the template room 33, and their door is 500. Their corridors, rooms 131 to 129, are instances of 21, and their door is 311.
+    - Each cell is locked by bit `1437 + N`, where N is the cell's number (164 is 0). Room 33's entry sets 101 to the room less 164, and room 21's entry sets 105 to its cell's number.
+    - Open on either side while the bit is clear gives a line.
+    - The key (359) used with either side starts global 116, which turns the bit. Set, the door is opened; cleared, it is shut.
+  - **Walking out of a cell (500's event A, from its picture 1).**
+    - In Henry's cell (`Var[181]` is the room), it clears bits 1450 to 1457 (the guards' passes), sets 183 to 4 and sets bit 1487 (Henry found).
+    - In any cell, it then loads the corridor.
+    - Global 74 adds 183 to the knock-outs (182, at most 4) every half a minute.
+  - **Room 21's entry** sets 1487 whenever Henry is not in room 181. This is how the original notices him gone after global 72.
+- **New engine, before (0373).**
+  - 181 was not kept, and the cells' doors went through unlocked.
+  - The key did nothing with them, and bit 1487 was never set.
+- **Now.**
+  - **New table `kWorldKeptDraws`.** It holds a value kept that its game draws at random: `first`, `count`, the room where it is drawn, and an actor put in the room drawn.
+    - The new engine draws it (`SandboxEngine::keptDraw`, from `enter`) as the one played arrives at that room or at a place a row of `kWorldValueReaders` reads it. It draws only while the value is kept 0, and keeps it from then on.
+    - The draws come from a random source of its own (`_draws`), so that `_random`'s shared draws stay as they were.
+    - The export plays each row with each value the table lists (164, 165, 166 and 0) and puts Henry (actor 2) in that room, as global 54 does.
+    - A drawn value is never filed as an answer or a talk leaves it. The butler's opening, whose arrival runs global 54, would otherwise have filed the export's own draw (181 at 165).
+  - **New table `kWorldDoorLocks`** (room, door, value, key). It has six rows, both sides of each cell, by bits 1437 to 1439. The bits are kept.
+    - `travel` refuses such a door while its value is 0. It says the Open answer filed at 0, or tells the player the door is locked when none is filed. On the tour's way, the door is gone through.
+    - The doors self-test unlocks such a door first, as its key leaves it.
+    - **Checked by the export.** The key used with the door must leave the bit at 1 when it was 0 and at 0 when it was 1, and Open at 0 must say a line and leave the bit alone. Otherwise a warning "not as its script has it (kWorldDoorLocks)" is given, which `tools/export_worlds.py` now fails on.
+  - **`kWorldValueReaders`: 15 new rows, 5 for each cell.**
+    - Open and the key's Use on both doors, each by the cell's bit.
+    - The cell's own door's Walk, by 181.
+  - **`kWorldRowVars`: 18 new rows, 6 for each cell.** They set the guards' passes kept (1451 to 1455 and 1457) as that Walk is played, so that leaving Henry's cell is filed as clearing them.
+  - **New table `kWorldKeptLaters`** (183 into 182). A value that is not kept but that its game adds to a kept count a while later. What an answer adds to it is filed as added to the count, as the new engine adds it at once. Leaving Henry's cell therefore leaves 182 at +4.
+  - **Kept:** 181 (164 to 166), bits 1437 to 1439, and bit 1487.
+- **Results.**
+  - The Last Crusade's things file has 296 answers by a value kept (was 242). Every one of the 6 locks is as its script has it.
+  - In Henry's cell, leaving by the door leaves 1487 at 1, the six passes at 0 and 182 at +4. In another's cell, it leaves nothing. Every case goes to the cell's own corridor.
+  - Its talks file is byte for byte as 0373's. Its marker is indy3-v41.
+  - Two exports of every game (1146 files each) are byte-identical.
+  - Against 0373's export, only the Last Crusade's things file and its marker (indy3-v41) differ. Every other game's files are byte for byte the same, and so is every other export summary but the one that counts answers by a value kept, plus the locks' new line.
+- **Not done, honestly.**
+  - **The key's first source.** 359 lies in every template-24 room (142 and on) in its picture 0, and no script draws it. Where the original first shows it is not traced. The self-test gives it as it lies in room 142.
+  - **Henry's cut-scene** (global 72, started by Open in his cell's room while 467 has class 10) and room 31's 466 are not played. Henry is found by walking out of his cell, as 500's event A does without 72.
+  - **Henry drawn in his cell.** The scenes are exported as the export's own start left them. Room 21's 1487 for Henry gone, and room 22's way out while he is in his cell, are not filed.
+  - **Steps 4 and 5.** Room 25's 363 with 1487 set (the things taken, 180 at 403, out to room 77) and the escape from room 77 on are not done. Taking things from the one played needs a new kind of answer.
+  - The points (125) are not kept.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 19 of 19 (was 18 of 18), 19 kept, 0 failed. The new case runs before 0358's uniform case:
+    - The key is carried. The corridor's door (131, 311) is refused while locked, and its line is said.
+    - The key is used with it (1437 kept). Indy goes through into 164, and Henry's cell is drawn there (164 to 166).
+    - At 165, leaving changes nothing. Arriving again does not draw the cell again.
+    - At 164, leaving finds Henry (1487), lets the first floor's passes go and puts the knock-outs at 4.
+    - All of it is kept through a save and a load, and the key used again locks the door.
+  - **Every other "verbs" line, and every "doors" and "talk" line,** is as 0373's from the same worlds and seed.
+  - **`tools/test_sandbox_engine.py`.**
+    - New `valued_answers`, a reader of the things file's answers by a value kept ("SVOB"/"SVOC"). It reads every game's file to its end.
+    - New `check_henry`, gated on indy3-v41: the locks, the leaving of each cell at each value of 181, and 181 left by no answer and no step of the butler's talk. It passes on this export and gives 0 on 0373's.
+    - The verbs case count is one more on v41.
+    - Not run whole (a coordinator test).
+  - **`tools/export_worlds.py`** fails on a lock warning.
+  - **`test_panel`** (ASan/UBSan): a new case (the draw, the locks, the rows, the row values, 1487, the later count). 0338's row-values count and the value readers' count are updated. `test_world` and `test_talks` pass.
+- **Mutations:** 13 run, and all 13 were caught.
+  - **5 by `test_panel`:**
+    - the draw's first room;
+    - a lock's bit;
+    - the later count's target;
+    - a cell's Walk reading 1487 instead of 181;
+    - a row value on 1456 instead of 1457.
+  - **4 through the export:**
+    - 183 not added to 182: `check_henry` fails, and so does the verbs case;
+    - Henry not put in the room drawn (1487 filed in others' cells): `check_henry` fails, and so does the verbs case;
+    - the drawn value not skipped in talks (the butler's step leaves 181): `check_henry` fails;
+    - a lock's bit wrong: the export's lock warning, which `export_worlds.py` fails on.
+  - **4 of the new engine's, through the "verbs" check:**
+    - the lock ignored;
+    - no draw at a place whose rows read 181;
+    - the locked line not said;
+    - the cell drawn again on each arrival. This was first missed (the redraw happened to land as before); the case now checks that 181 is kept as drawn on arriving again, and it is caught.
+- **Where built and checked:** on 0373's tree (`indy3e/src`), which these patches are made against.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0377 to 0374 (0370 as 0373). Its rows put after 0373's as they stand here. indy3 export version 40 to 41. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

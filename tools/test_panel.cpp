@@ -3418,7 +3418,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -3533,10 +3533,11 @@ int main() {
 		assert(capture && capture->away == 180);
 		int rowVars = 0;
 		for (const WorldRowVar &r : kWorldRowVars) {
+			if (r.room != 19) continue; // (from 0374 the cells' own: see below)
 			assert(reads(r.room, r.object, r.kind, 0, captures) == 1 && r.game == indy3);
 			rowVars += (r.var == 133 && r.value == 180) || (r.var == 119 && r.value == 253) || (r.var == 0x8000 + 1495 && !r.value);
 		}
-		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3);
+		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3 + 18); // (from 0374 six a cell)
 		int ledges = 0;
 		for (const WorldLedge &l : kWorldLedges) {
 			ledges += l.game == indy3 && l.room == 13 && l.object == 164 && l.kind == kWorldVerbUse && l.with == 202;
@@ -3999,6 +4000,55 @@ int main() {
 		assert(late == 3);
 	}
 	std::puts("PASS: from 0373 the Last Crusade's officer in the catalog (his talk over room 140, who opens his fight, his catch in place, his own bit, his search), its uniforms off and on, the hook's key, pass 337 stamped");
+	// (From 0374) The Last Crusade's cells (rooms 164 to 166, of the
+	// template room 33; their corridors 131 to 129, of 21): Henry's cell a
+	// value drawn (181, kWorldKeptDraws: 164 and the two after it, in room 22,
+	// where global 54 draws it, Henry, actor 2, put there), kept at 164 to
+	// 166 only, never at 0's neighbours; each cell's door and its corridor's
+	// locked by bit 1437 + its number (kWorldDoorLocks, kept, the key 359),
+	// none else locked; their rows (kWorldValueReaders): Open and the key's
+	// Use on both by that bit, the cell's own door walked out of by Henry's
+	// cell, the guards' passes set as it is played (kWorldRowVars, six a
+	// cell); Henry found (bit 1487) kept; the fights won since (183, not
+	// kept) added to the knock-outs (182, a count kept: kWorldKeptLaters);
+	// its export's version 41 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 41);
+		const WorldKeptDraw *d = worldKeptDraw(indy3, 181);
+		assert(d && d->first == 164 && d->count == 3 && d->room == 22 && d->actor == 2 && !worldKeptDraw(indy3, 180) && !worldKeptDraw(indy3 == 0 ? 1 : 0, 181));
+		assert((int)(sizeof(kWorldKeptDraws) / sizeof(kWorldKeptDraws[0])) == 1 && worldKeptValue(indy3, 181) && !worldKeptStart(indy3, 181) && !worldKeptCount(indy3, 181));
+		for (int v = 164; v <= 166; ++v) assert(worldKeptValueAs(indy3, 181, v) == v);
+		assert(worldKeptValueAs(indy3, 181, 0) == 0 && worldKeptValueAs(indy3, 181, 163) == -1 && worldKeptValueAs(indy3, 181, 167) == -1 && worldKeptValueAs(indy3, 181, 1) == -1);
+		const int found = 0x8000 + 1487;
+		assert(worldKeptValue(indy3, found) && worldKeptValueAs(indy3, found, 1) == 1 && !worldKeptValue(indy3, 183) && worldKeptCount(indy3, 182));
+		assert((int)(sizeof(kWorldKeptLaters) / sizeof(kWorldKeptLaters[0])) == 1 && kWorldKeptLaters[0].game == indy3 && kWorldKeptLaters[0].var == 183 && kWorldKeptLaters[0].count == 182);
+		int locks = 0;
+		for (const WorldDoorLock &l : kWorldDoorLocks) {
+			assert(l.game == indy3 && l.key == 359 && worldKeptValue(indy3, l.var) && worldKeptValueAs(indy3, l.var, 1) == 1 && worldDoorLock(indy3, l.room, l.door) == &l);
+			const int n = l.door == 500 ? l.room - 164 : 131 - l.room;
+			assert(n >= 0 && n < 3 && l.var == 0x8000 + 1437 + n && (l.door == 500 || l.door == 311));
+			++locks;
+		}
+		assert(locks == 6 && !worldDoorLock(indy3, 164, 501) && !worldDoorLock(indy3, 132, 311) && !worldDoorLock(indy3 == 0 ? 1 : 0, 164, 500));
+		for (int n = 0; n < 3; ++n) {
+			const int cell = 164 + n, corridor = 131 - n, bit = 0x8000 + 1437 + n;
+			int opens = 0, keys = 0, walks = 0, passes = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) {
+				if (v.game != indy3 || !((v.room == cell && v.object == 500) || (v.room == corridor && v.object == 311))) continue;
+				opens += v.kind == kWorldVerbOpen && !v.with && !v.need && v.reads == bit;
+				keys += v.kind == kWorldVerbUse && v.with == 359 && !v.need && v.reads == bit;
+				walks += v.room == cell && v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == 181;
+			}
+			for (const WorldRowVar &r : kWorldRowVars)
+				if (r.game == indy3 && r.room == cell) { assert(r.object == 500 && r.kind == kWorldVerbWalk && r.value == 1 && worldKeptValue(indy3, r.var) && r.var >= 0x8000 + 1451 && r.var <= 0x8000 + 1457 && r.var != 0x8000 + 1456); ++passes; }
+			assert(opens == 2 && keys == 2 && walks == 1 && passes == 6);
+		}
+	}
+	std::puts("PASS: from 0374 the Last Crusade's cells in the catalog (Henry's cell drawn, their doors locked by their bits and the key, Henry found and the guards' passes let go as his is left)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

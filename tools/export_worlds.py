@@ -84,6 +84,12 @@ def main():
         if boxing:
             print('\n'.join(boxing) + '\nFAIL: boxing not as its scripts set it (common/scummverse_world_catalog.h, kWorldBoxings)')
             return 1
+        # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
+        # it, told by the export.)
+        locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]
+        if locks:
+            print('\n'.join(locks) + '\nFAIL: a door\'s lock not as its script has it (common/scummverse_world_catalog.h, kWorldDoorLocks)')
+            return 1
         # (From 0302: a conversation (kWorldTalks), its money (kWorldMoneys) or
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)
         # not as its scripts play it, told by the export: an unbounded talk, a
