@@ -4839,7 +4839,7 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int comi = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") >= 33 && worldExportVersion("comi") == kWorldExportVersion + 8);
+		assert(comi >= 0 && worldExportVersion("comi") >= 33 && worldExportVersion("comi") >= kWorldExportVersion + 8); // (from 0369 34)
 		const WorldComesBack *pin = worldComesBack(comi, 223);
 		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
 		int rows = 0, unvalued = 0;
@@ -4847,6 +4847,55 @@ int main() {
 		assert(rows == 1 && unvalued == 3); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
+	// (From 0369) The Curse of Monkey Island's small pirate's talk (room 9,
+	// 277): its row (its parrot's Talk, Wally's costume, begun by bits 495 and
+	// 117, both kept), its menus its verbs 500 to 539 into 255, its
+	// asked-once bits, its scratch, its phase (bit 182: the insults' values
+	// forgotten), recorded from saved states (its game alone), its touches;
+	// the hook and Wally its talk shows (their rows of kWorldValueReaders, of
+	// no value), the hook and the gaff carried late, the gaff's two rows; its
+	// export version 34 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") >= 34 && worldExportVersion("comi") == kWorldExportVersion + 9);
+		int rows = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != comi) continue;
+			++rows;
+			assert(t.room == 9 && t.object == 277 && t.kind == kWorldVerbTalk && t.costume == 25 && t.reads == 0x8000 + 495 && t.also[0] == 0x8000 + 117 && !t.also[1] && !t.gives);
+			assert(worldKeptValue(comi, t.reads) && worldKeptValue(comi, t.also[0]));
+		}
+		assert(rows == 1 && worldTalks(comi));
+		const WorldTalkChoices *how = worldTalkChoices(comi);
+		assert(how && how->choice == 255 && how->first == 500 && how->last == 515 && worldTalkTouches(comi));
+		int once = 0;
+		for (const WorldTalkOnce &o : kWorldTalkOnces) if (o.game == comi) { ++once; assert(o.var > 0x8000 && o.var != 0x8000 + 182 && o.var != 0x8000 + 111 && o.var != 0x8000 + 114); }
+		assert(once == 6 && worldTalkOnce(comi, 0x8000 + 115) && worldTalkOnce(comi, 0x8000 + 197) && !worldTalkOnce(comi, 0x8000 + 187));
+		assert(worldTalkScratch(comi, 14) && worldTalkScratch(comi, 235) && worldTalkScratch(comi, 598) && !worldTalkScratch(comi, 494) && !worldTalkScratch(comi, 497) && !worldTalkScratch(comi + 1, 235));
+		int phases = 0;
+		for (const WorldTalkPhase &p : kWorldTalkPhases) {
+			assert(p.game >= 0 && p.game < games && p.when[0]);
+			for (int k = 0; k < kWorldTalkForgets; ++k) for (int w = 0; w < kWorldTalkWhens; ++w) assert(!p.forgets[k] || p.forgets[k] != p.when[w]);
+			phases += p.game == comi && p.room == 9 && p.object == 277 && p.when[0] == 0x8000 + 182 && p.forgets[0] == 494 && p.forgets[1] == 497;
+		}
+		assert(phases == 1);
+		int resumes = 0;
+		for (const WorldTalkResume &r : kWorldTalkResumes) resumes += r.game == comi;
+		assert(resumes == 1 && (int)(sizeof(kWorldTalkResumes) / sizeof(kWorldTalkResumes[0])) == 1 && worldTalkResumes(comi) && !worldTalkResumes(comi - 1));
+		assert(worldTalkShown(comi, 9, 280) && worldTalkShown(comi, 9, 288) && !worldTalkShown(comi, 9, 277) && !worldTalkShown(comi, 9, 289));
+		int hookRows = 0, gaffRows = 0, late = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != comi || v.room != 9) continue;
+			assert(!v.reads && !v.need && !v.later && !v.kids && !v.marks && (worldTalkShown(comi, 9, v.object) || v.object == 279));
+			hookRows += v.object == 280 && !v.with; gaffRows += (v.object == 280 && v.with == 279) || (v.object == 279 && v.with == 280);
+		}
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 280 || l.thing == 281);
+		assert(hookRows == 2 && gaffRows == 2 && late == 2);
+	}
+	std::puts("PASS: from 0369 The Curse of Monkey Island's small pirate's talk in the catalog (its row, menus, asked-once bits, scratch, phase, saved states, what its end shows, the gaff)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

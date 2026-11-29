@@ -1714,9 +1714,18 @@ if __name__ == '__main__':
         # the export dropped that answer and the pin was never carried.
         cm = re.search(r"selftest The Curse of Monkey Island's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         comiCases = 1 if exported_since(worlds, 'comi', 33) and (worlds/'comi-30.svw').exists() else 0
+        # (From 0369, where its export is 0369's (comi-v34) with its talks file:
+        # the small pirate's talk on LeChuck's ship (room 9, 277) talked to with
+        # its coin's parrot, his choices tapped to its end; Wally, his hook and
+        # the cannon he leaves shown, the small pirate gone, kept so through a
+        # save and a load; the hook taken, used on the ramrod lying there: the
+        # gaff carried. Before, his talk was one line and nothing of the ship
+        # could be played past it.)
+        comiTalk = exported_since(worlds, 'comi', 34) and (worlds/'comi-9.svw').exists() and (worlds/'comi-talks.svq').exists() and (worlds/'comi-talks.svq').stat().st_size > 0
+        comiCases += 1 if comiTalk else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows)' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit

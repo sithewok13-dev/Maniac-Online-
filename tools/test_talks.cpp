@@ -1061,7 +1061,7 @@ int main() {
 			assert(w.room != 23);
 		}
 		assert(rows == 2 && mo == 1 && cab == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
-		assert(worldExportVersion("ft") >= 36 && !worldTalks(8) && !worldTalks(9));
+		assert(worldExportVersion("ft") >= 36 && !worldTalks(8) && worldTalks(9) == (worldExportVersion("comi") >= 34)); // (from 0369 The Curse's small pirate's)
 	}
 	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");
 	// ---- From 0355 a talk of a place's buttons (Full Throttle's crane cab,

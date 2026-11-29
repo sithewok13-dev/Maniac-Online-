@@ -17451,3 +17451,181 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0369 — The Curse of Monkey Island's small pirate's talk on LeChuck's ship, recorded from saved states; Wally, his hook and the cannon after it, the gaff made (comi export version 34)
+
+Stacked on 0368 (written on the live tree through 0355 as first made). Every number was read
+with descumm from the user's copy; nothing was copied. It follows 0344's
+survey, and replaces the earlier drafts of 0355 that did not fit.
+
+### What was wrong
+- **Part I stopped at its start.** The small pirate on LeChuck's ship
+  (room 9, 277) is Wally in disguise. His talk is local script 2004, and its
+  end, local script 2009:
+  - shows Wally (288), his hook (280) and the cannon he leaves (289);
+  - takes the small pirate (277) and the other cannon (276) away.
+- **No later game's talk was exported.** In the new engine his talk was one
+  line, and nothing of the ship could be played past it.
+- **His talk is deep.** Faithfully told apart, by its insults' counters
+  (494, 497) and its parts' bits, it has 1928 menus.
+  - Played as every talk is played (each choice from the conversation's
+    start), it ran 25 minutes and went past the file's limits.
+  - Split by parts it could not be: only three places start it (fresh;
+    bit 495, his insults again; 495 and 117, his talk of the map again).
+
+### Now
+**The talks export** (engines/scumm/scummverse_world_export.inc):
+- **Saved states (kWorldTalkResumes, its game alone).**
+  - At each menu, the whole game is kept as a save keeps it, in memory,
+    with the run's steps and its random draws there.
+  - A run to one of its choices goes on from that state instead of being
+    played from the start.
+  - A state is let go once its menu's choices are played.
+  - Switched on for Monkey Island, Monkey Island 2 and Day of the Tentacle
+    as a check, their talks files came out byte for byte as before. They are
+    not switched on: their files stay as they are.
+- **A version 8 game's verb menus too.** Its choices are tapped as a player
+  taps them, through its verb script (0350's way). Its menu texts lose
+  their translation tags. A catalog bit (0x8000 + n) is read and written as
+  a version 8 game numbers it (0x80000000 + n), in the talks export and in
+  the things export's values kept.
+- **Phases (kWorldTalkPhases).** Once bit 182 is set (Wally found out), the
+  insults' 494, 497, 114 and 185 tell menus apart no more.
+  - That none of them is read while the phase is on is checked as every
+    run plays. The scripts' reads are watched in its frames, through a hook
+    in ScummEngine_v8::readVar (engines/scumm/script_v8.cpp, scumm.h), which
+    is null otherwise. One read so is told.
+  - Each run that comes to a menu so merged also has each of that menu's
+    choices played again from there: its step and the menu it leads to must
+    be as recorded.
+  - Either mismatch fails tools/export_worlds.py.
+  - Without the phase the talk has more than 4096 menus.
+- **Scratch (kWorldTalkScratches).** Three variables tell menus apart no
+  more: 14 (the last speaker), 235 (a loop's count) and 598 (a measured
+  width).
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalks:** `{9, 9, 277, Talk, 25, bit 495, 0, {bit 117}}`, both
+  bits kept.
+- **kWorldTalkChoices:** `{9, 255, 500, 515}`. Its verb script takes a click
+  into 255. This talk's menus use 500 to 507.
+- **kWorldTalkOnces:** the asked-once bits 115, 119, 186, 189, 193 and 197,
+  kept. The talk's other bits swap in another choice or lead on, so they
+  stay values of the talk.
+- **kWorldTalkTouches:** The Curse.
+- **kWorldTalkShowns (new):** things a talk makes touchable, whose rows of
+  kWorldValueReaders the things export plays with them touchable: the hook
+  and Wally.
+- **kWorldValueReaders:**
+  - the hook's hand and look;
+  - Wally's look, parrot and hand;
+  - the hook used on the ramrod lying there (279), and the ramrod on the
+    hook. Either way the gaff (281) is given and the two are used up.
+- **kWorldLateCarried:** the hook and the gaff.
+- **worldExportVersion:** The Curse 33 to 34.
+
+**engines/scummverse/sandbox.cpp:**
+- Nothing new plays the talk: its menus are shown and tapped as any game's.
+- A thing's record whose talk's opening says another line (the greeting
+  is drawn at random, each export its own draws) is checked against that
+  talk's line.
+- The new self-test case below.
+
+### Results
+- **The Curse's talks file (new):** 1928 menus, 9073 choices, four ways of
+  beginning. Its export:
+  - 10217 runs, all but 4 gone on from saved states;
+  - 216 menus come back to with asked questions set, 1122 choices taken on
+    from them;
+  - 3 menus checked past the phase.
+- **Its things file:** answers for the hook, Wally and the gaff. Its other
+  files are byte for byte as live's, the marker aside (comi-v34).
+- **Two exports of The Curse** are identical.
+- **Every other game:** every file of every other game is byte for byte as
+  the live binary's export of the same games (1139 files).
+- **Export time,** measured with the final build, the debug code removed,
+  the machine shared:
+
+  | | Live | 0369 |
+  |---|---|---|
+  | The Curse alone | 179 s | 419 s |
+  | Every game | 701 s | 915 s |
+
+  About 4 minutes more for The Curse, as approved.
+- **Peak memory:** about 146 MB for the prototype's export of The Curse.
+  Not measured again on the final build.
+- **The final binary's export** of every game: every file as the build's
+  before, but The Curse's three.
+  Every game took 728 s on another run, the machine's load changing (701 s
+  live).
+
+### Tests
+**Verbs self-test, "The Curse of Monkey Island's things": 2 of 2** (was 1
+of 1). The new case, in room 9:
+- the small pirate talked to with the coin's parrot;
+- the choices 500, 501, 505, 504 and 507 tapped as a player taps them;
+- at its end: Wally, his hook and the cannon shown, the small pirate gone,
+  bit 495 kept;
+- kept through a save and a load;
+- the hook taken with the hand, used on the ramrod lying there: the gaff
+  carried, the hook and the ramrod used up, kept through a save and a load.
+
+**Other lines of the verbs self-test,** against the live binary's on live's
+export:
+- The Curse's two things: 806 of 876 (was 806 of 856). The 20 new records
+  with the hook or the gaff held are not tried: neither is carried as its
+  game starts.
+- Every other line is the same. Exit 0 both.
+
+**tools/test_sandbox_engine.py:**
+- With comi-v34, room 9 and its talks file, it wants that case too.
+- Run on the verbs output: as is, passed; a case fewer, failed; one failed,
+  failed.
+- With the live comi-v33 export, one case: passed.
+
+**Unit tests:**
+- **test_panel** (ASan/UBSan) has a new case: the talk's row, its menus,
+  asked-once bits, scratch, phase, saved states, what its end shows, the
+  gaff's rows, version 34. 0344's case now allows a later version.
+- **test_talks** (ASan/UBSan, TSan) now expects The Curse to have talks.
+- test_world and test_stage pass.
+
+### Mutations
+| Mutation | Result |
+|---|---|
+| Saved states off for The Curse (re-exported, 931 s) | the same talks file, byte for byte: not a mutation that should be caught, the check that they change nothing |
+| Bit 111 (his questions') forgotten too (re-exported) | caught: its warning, "forgotten value read", which tools/export_worlds.py's check catches. It passed before the read watch was added: the step check alone looks one step ahead |
+| The hook not among kWorldTalkShowns (re-exported) | caught: the export stopped, no case run (the verbs line 0 of 0), and test_panel |
+| A saved state's random draws not put back (re-exported) | not caught: the same talks file. This talk's runs draw nothing between a menu and its choice, so this part of the saved state is not needed for it |
+| The version not bumped | test_panel |
+| The talk's row removed | test_panel |
+| The saved states switched on for another game | test_panel |
+
+### What was run, and what was not
+- Run with a scratch null build of the live tree, with this patch:
+  - The Curse's exports (two) and every game's;
+  - the verbs self-test on every game's export.
+- The Python checks were run on that output alone.
+- The data suite, the sandbox suite and test_startup were not run.
+
+### Not done
+- **The cannon (289) leads to room 10,** its aiming game, which has no
+  answers. Room 11, outside the hull, where the gaff fetches the cutlass,
+  is not exported. So Part I stops at the gaff.
+- **Across conversations:** a talk begun again begins by bits 495 and 117.
+  - Its insults' counters and its parts' other bits are counted within a
+    conversation as the game counts them, but start again from 0 in the
+    next one.
+  - The original keeps them.
+- **The hook and the ramrod both carried** can't be combined. Only one
+  used on the other where it lies is played.
+
+Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0363 to 0369 (MI2's 0363, the gardener, kept where it is meant). Its rows merged after 0359's to 0368's. comi export version 33 to 34. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
