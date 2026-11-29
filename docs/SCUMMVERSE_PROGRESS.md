@@ -22731,3 +22731,171 @@ descumm, nothing copied.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0408 — Day of the Tentacle's ending begun in the new engine: the Chron-o-John's plug read by bits 22, 9 and 40 at once, global script 30 played on to room 32 with Bernard played (tentacle export version 51)
+
+Stacked on 0407 (written on the live tree through 0403; dott4/work).
+
+From 0408. This picks up 0385's and 0391's "not done": the ending (global
+script 30). Written on the live tree through 0403. The numbers were read
+with descumm from the user's copy; nothing was copied.
+
+### What the original does
+- **The plug (room 57, 600 with 594).** Room 57's local script 200 reads
+  bit 22 (the generator charged) and the cord hooked up (room 53's 545 in
+  picture 1). With both it starts global script 9 with 593.
+- **Global script 9 (593).** It sets bit 10 (the Chron-o-John plugged in).
+  Then, only while bit 40 (the diamond) and bit 9 (the battery) are both
+  set, it starts global script 30 and stops itself.
+- **Global script 30, the ending.** A long cut-scene with an override:
+  - the lab (room 69), then rooms 36, 87, 34 and 31, then
+    loadRoomWithEgo into room 32;
+  - at its end VAR_EGO is 1 (Bernard, kWorldPlayedIn's player of room
+    32), actors 2 to 12 are put out of view (room 0), bit 354 is set and
+    219 is cleared, among many states of other rooms.
+
+### Before
+- The plug's reader read bit 22 alone (with 545's picture as its `also`).
+  The export played it with bits 9 and 40 clear, so global script 30 never
+  ran and the ending was never filed.
+- A worldValueKey holds two values; the plug wants four.
+- A run that left another kid played was told as gone where the new engine
+  cannot follow ("someone else played", whyNot 1, and kWorldPlayedIn's
+  check, 3). So even played, the ending would not have been filed.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueBits:** a second row (Day of the Tentacle's): bits 22, 9
+  and 40 as one value (bit 0 the generator charged), at every one of 1 to
+  7. Each bit is already kept.
+- **kWorldValueReaders, kWorldValueAlsos:** the plug's row reads
+  kWorldBitsValue + 1 now, not bit 22. With 9 and 40 clear its value is 1,
+  as before, so the old records' keys are unchanged.
+- **kWorldKeptValues:** bit 354 (set only by global script 30's end).
+- **kWorldComesBacks:**
+  - a new field, `plays` (0: the one played still): the player its
+    cut-scene leaves played at `to`. Every existing row gets 0.
+  - a new row: global script 30, bit 354 at 1, `to` 32, `plays` 1.
+- tentacle export version 50 to 51.
+
+**The export (engines/scumm/scummverse_world_export.inc):**
+- In a valued run's comes-back loop, a row with `plays` settles on that
+  player once VAR_EGO is it, not on the one the run began with.
+- Settled so, the run goes on as that player's (ego and `a`), and
+  `handedTo` lets whyNot take a place of that player (kWorldPlayedIn). The
+  answer is then filed as going to room 32, where Bernard stands.
+- `handedTo` is cleared at each comes-back check and after the readers'
+  loop. No other row has `plays`, so every other game's export is
+  unchanged.
+
+**The new engine (engines/scummverse/sandbox.cpp):** no change to play.
+keptValue already reads a kWorldValueBits value from its bits. The plug's
+record at 7 takes the lead to room 32 as any answer's way. The new engine
+plays its own lead throughout, so who the game leaves played does not
+matter there.
+
+### Results
+- Day of the Tentacle's things file is the only file that changed (with the
+  new marker). Its talks file is unchanged.
+- The plug is played at each of the bits' eight values with 545 at 0 and
+  1. At 7 with 545 in picture 1, global script 30's cut-scene comes to room
+  32 after 1125 frames and is filed as going there, with bits 10 and 354
+  left. No export warning.
+- Two full exports of every game: identical, 1168 files.
+- Every other game's files are byte for byte as the base export's (0403's
+  tree, built here).
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 17 of 17** (was
+16). It needs the rows and tentacle-v51 (and room 32).
+- The sixteenth case's chain is as before, up to the plug.
+- Before the plug, the test keeps what is kept, the pictures and the
+  touches. The plug is then played as before: bit 10, 219 still 7.
+- The seventeenth case starts from that point again with bits 9 and 40
+  set. The test sets them as the battery and the diamond leave them; each
+  is played as a player plays it in a case of its own above. The plug is
+  used with 594: bit 10, bit 354, and the lead in room 32. After a save
+  and a load, bits 10, 354, 9 and 40 are kept and the lead is still in
+  room 32.
+
+On a v50 export, the new binary plays 16 of 16 as before.
+
+The rest of the verbs self-test on Day of the Tentacle and the mansion:
+- 0 failed, and the binary's exit (17) is the same as the base's on the
+  base export.
+- Every other line is as the base's. The exceptions are three Day of the
+  Tentacle count lines: its records (4185 of 4446, 261 away; was 4177 of
+  4419, 242 away), its touches (208 records of things it starts
+  untouchable; was 200) and its unanswered (7 of 10, 3 away; was 7 of 7).
+  The plug's eight new values account for these.
+
+**tools/test_sandbox_engine.py:** wants 17 cases at tentacle-v51 with room
+32 exported too. Its Day of the Tentacle block was run on this output: 17,
+PASS. On the base export and output: 16, PASS.
+
+**test_panel (ASan/UBSan):** gains "from 0408 Day of the Tentacle's ending
+begun by the Chron-o-John's plug (bits 22, 9 and 40 at once) and global
+script 30 to room 32, Bernard played, in the catalog". Two older checks
+were changed:
+- 0385's plug row reads kWorldBitsValue + 1.
+- 0322's `also` check allows a reader by several bits at once.
+
+test_world, test_stage and test_talks pass under ASan/UBSan.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| Bit 354 not kept | test_panel |
+| The ending's `plays` 0 | test_panel |
+| The ending's `to` 29 | test_panel |
+| The plug's reader back to bit 22 | test_panel |
+| Bit 40 dropped from the bits row | test_panel |
+| The bits row's value 7 dropped | test_panel |
+| whyNot not taking the handed player's place (re-exported) | the Python check (16 of 16, 17 wanted: the plug's record at 7 not filed) |
+| The run not going on as the handed player (re-exported) | the Python check (16 of 16) |
+| The comes-back loop settling on the one it began with (re-exported) | the Python check (16 of 16) |
+
+The 0403 binary's output on this export fails the Python check (16 of 16,
+17 wanted), as it should.
+
+### What was run, and what was not
+- A scratch null build was run. It exported every game for a base, then
+  Day of the Tentacle and the mansion, then every game twice. (A first
+  second export was spoiled: the shared disk filled, then that run was
+  killed partway. It was run again, and that run is the one compared.)
+- The verbs self-test was run on Day of the Tentacle and the mansion.
+- The Python check was run on that output: the Day of the Tentacle block
+  only.
+- The coordinator's checks were not run: tools/test_sandbox_engine.py
+  whole, test_startup and the data suite.
+
+### Not done
+- **219 cleared by the ending.** It is not filed. The export plays every
+  run of the plug from 219 at 0, so the record leaves 219 as it is (7 in
+  the new engine).
+- **The other two orders.** In those, Hoagie's battery (room 11's 64 with
+  114, by 215) or Bernard's diamond (global script 8) comes last. Each
+  starts global script 30 from global script 9 (50 or 216) with the other
+  two bits set. Neither reader reads them, so the ending starts only when
+  the plug is last. Each wants an `also` of a bits row (40 with 10, or 9
+  with 10): the export's `also` loop would have to take a kWorldValueBits
+  value.
+- **The finale itself.** Room 32 after global script 30 (the kids as one,
+  costume 145, and the tentacles) is not played on.
+- **Global script 19** (the kumquat tree's fall, from George Washington's
+  talk, global script 15, choice 121 with bit 12) is still shown by the
+  test (600 in picture 1, touchable). Surveyed:
+  - it goes through rooms 11 and 57 and ends in room 11, with bit 12
+    cleared and bits 188 and 177 set;
+  - global script 15 reads many bits (222, 223, 188, 11, 224, 263, 335,
+    264 to 266, and var 216 and 263);
+  - its talk row wants care with its menus' count.
+- **Dr. Fred into his lab** and **the present's sweater and quarters**:
+  as surveyed in survey-0396.
+
+Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0406 to 0408. The version line (monkey2's and tentacle's on one line) merged word by word with 0406's and 0407's monkey2 counts and history; its comment after theirs. tentacle export version 50 to 51. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

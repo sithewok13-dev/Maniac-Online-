@@ -1833,10 +1833,15 @@ if __name__ == '__main__':
         # sixteenth: that chain with the sweater picked up from the future's
         # dryer by 220 and used with the hamster, both carried (global script
         # 84, 219 no longer set at 4 by the test), and the flier used with the
-        # suggestion box (global script 22, the vac no longer shown by it).)
+        # suggestion box (global script 22, the vac no longer shown by it).
+        # From 0408, its export of 0408's (tentacle-v51) with room 32 too, a
+        # seventeenth: the plug again with bits 9 and 40 set (the battery and
+        # the diamond), the ending begun (global script 30) to room 32, bit
+        # 354 set, kept through a save and a load.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            17 if exported_since(worlds, 'tentacle', 51) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             16 if exported_since(worlds, 'tentacle', 50) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             15 if exported_since(worlds, 'tentacle', 49) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57)) else \
             14 if exported_since(worlds, 'tentacle', 47) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 33, 34, 37, 42, 43)) else \
