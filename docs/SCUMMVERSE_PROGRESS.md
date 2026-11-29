@@ -23491,3 +23491,136 @@ nothing copied). Incremental on 0412 (itself on the live tree through 0403).
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0414 — Loom's dragon asleep kept (come into so, the straw burnt as she snores) and its dark path (room 65): the lair's way out to it, Night Vision there to the woods, then the way out to the woods, in the new engine (loom export version 40)
+
+Stacked on 0413 (written on 0413 as first made, on 0412 as first made, itself on the live tree through 0403; loom8/work).
+
+From 0413's "not done", against the original's scripts (read with descumm,
+nothing copied). Incremental on 0413 (on 0412, on the live tree through
+0403).
+- What the original does.
+  - The dragon asleep is bit 217.4: Sleep on her awake (room 28's local 210)
+    sets it, Sleep backwards on her asleep (209) and her snoring's fire
+    (212) clear it. The lair's entry reads it: asleep, 468 and 469 for her
+    (466 and 467 untouchable), 471 untouchable with the gold there (474 with
+    the straw), and her snoring (212) started again. Straw into Gold
+    backwards on the gold while she sleeps (local 200) leaves 474
+    untouchable and says nothing; her snoring then (212, by 202 at 1) burns
+    the straw on her fourth snore (211, then global 76).
+  - The lair's way out (465; its walk, global 72): to the dark path (room
+    65, at 827) while 828 lacks class 24, else to the woods (room 30, at
+    507). Room 65 is dark all over (its local 200 draws its two ends by
+    Bobbin's walk box). 827 (global 77) leads back to the lair at 465. Night
+    Vision on 828 (global 78, a cut-scene) gives 828 class 24 and ends in
+    room 30.
+- What was wrong.
+  - 217.4 was not kept: the dragon was shown awake on coming in; the straw
+    turned while she slept was filed as with her awake, and her snoring
+    never burnt it.
+  - 465 led straight to the woods; room 65 was no place (its export came
+    out one color, "blank room"), so Night Vision was never needed.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: 217.4 (0x8000 + 3476) and 828's class
+    (kWorldClassValue + 40, kWorldKeptClasses' new row {828, 24}: its touch,
+    as Loom's class 24 rows are).
+  - kWorldValueArrivals: room 28 with 217.4 at 1, after 202's rows (told
+    apart by its `var`).
+  - kWorldValueAlsos: Straw into Gold backwards on 470 and 472, and Sleep
+    backwards on 468, read by 217.4 too; kWorldLiveEntries: room 28 (its
+    entry run again in those runs: her snoring); kWorldDraftUses: 469's
+    Sleep backwards (shown with her asleep).
+  - kWorldDarkPlaces (new): a room its game draws dark all over, a place all
+    the same: Loom's 65; kWorldPresetStates: 65's near end (830) drawn as
+    Bobbin comes in.
+  - kWorldValueWays: 465 to room 30 at 507 by 828's class at 1. (Night
+    Vision needs no kWorldComesBacks row: global 78 ends in room 30 outside
+    its cut-scene, an answer that goes there, 0283's; a mutation dropping
+    such a row left the things file byte for byte the same.)
+  - The version is "loom-v40".
+- The door map: room 65 a place, 465 to it at 827 and 827 back to 465
+  (engine/common/scummverse_world_maps.inc edited by hand, build/foreign
+  being gone; tools/world_maps.py records them: HAND_ROOMS, HAND_DOORS,
+  VALUED_WAYS).
+- In the export (engines/scumm/scummverse_world_export.inc): a room of
+  kWorldDarkPlaces is exported though one color.
+- In the new engine: nothing new for play (the value alsos, arrivals, value
+  ways and kept touches play as before). The verbs self-test's check of
+  each record now reads the picture of a thing whose answer has already
+  taken the one played elsewhere where it lies (828's Night Vision from its
+  picture 1).
+- Results.
+  - Loom's things file: 3700 plain answers (was 3644: room 65's), 155
+    answers with a value kept (was 145), 14 places arrived at with one (was
+    13), 761 answers of their things so (was 649); 3755 in all (was 3699).
+    470's Straw into Gold backwards with her asleep: no lines, 465
+    touchable, the dragon and the piles not, 202 left at 2 and 217.4 at 0;
+    Sleep on her leaves 217.4 at 1; Sleep backwards (468, 469) leaves it at
+    0; the arrival asleep: 466, 467 and 471 untouchable, 468 and 469
+    touchable. 828's Night Vision goes to room 30 at 620,46, 828 made
+    untouchable. 0413's records otherwise as they were. The export's
+    warnings as 0413's.
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does): the two identical (1238 files), and every
+    file but loom-things.svo, the new loom-65.svw and Loom's version
+    markers byte for byte as this patch's base's full export (0413's, made
+    afresh as the baseline).
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has two more cases (9 of 9, 9
+    kept, 0 failed): the dragon asleep (Sleep on her, kept through a save and
+    a load and shown so; Straw into Gold backwards on the gold then: 202 at
+    2, 217.4 clear, 465 open; afresh, come into with her asleep, shown so,
+    Sleep backwards waking her), and the dark path (with her gone, 465 to
+    room 65; Night Vision on 828 to room 30, 828's class kept, through a save
+    and a load; 465 to room 30 then; 65's 827 back to the lair). 0413's lair
+    case walks out by 465 only where its way's room is exported.
+  - tools/test_sandbox_engine.py requires 9 where Loom's export is 0414's
+    (loom-v40) with rooms 28 and 30 (7 for 0413's, as before).
+  - test_panel: a new catalog case (217.4 kept, its arrival after 202's,
+    the three value alsos, room 28 a live entry, 469's draft use, 828's
+    class row and value, room 65 a dark and staged place of the map, its
+    two doors, 465's value way, no comes-back row of 78, the version);
+    0412's and 0413's cases take 465 to room 65; the kept classes' counts
+    41 (were 40), Loom's touches 8 (7), its draft uses 35 (34). test_panel,
+    test_world, test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    this patch's base export): exit 0, PASS, every line as 0413's but Loom's
+    tower line (9 of 9, was 7 of 7), Loom's records (3727 of 3755, was 3671
+    of 3699), Loom's touches (292 of 292, was 290), the goes line (20 of 29,
+    was 18 of 27) and two of chance: Full Throttle's ride (5 lost, was 9)
+    and Monkey Island's sword fights (39 fights, 21 won; was 44, 23).
+    This binary on the base's own export: exit 0, PASS, Loom's tower line 7
+    of 7 (the two new cases do not run there; 0413's lair case does not walk
+    out by 465 where room 65 is not exported), every other line as 0413's
+    binary's but those two of chance again (4 lost; 22 fights, 9 won): they
+    follow Loom's checks played before them.
+  - tools/test_sandbox_engine.py's own checks of the verbs, doors and tour
+    outputs (run on them as saved, through a harness): passed. Doors: 1887
+    tried, 1883 through, 1 elsewhere, 76 not shown here, 0 failed (was
+    1886, 1882: 65's 827). Tour: 782 stops (was 781), 0 doors not reached,
+    0 failed.
+- Mutations, each caught:
+  - The asleep value ignored by the new engine's value readers (sandbox):
+    "Straw into Gold backwards on the gold with the dragon asleep not filed
+    so: her snoring not burning the straw" (8 of 9).
+  - 465's value way ignored (sandbox): "the lair's way out with Night
+    Vision spun not leading to the woods" (8 of 9).
+  - kWorldDarkPlaces ignored by the export (room 65 "blank room" again): the
+    verbs self-test fails (Loom's records 3671 of 3755, room 65's not
+    played; goes 18 of 29; 8 of 8 cases, where tools/test_sandbox_engine.py
+    wants 9 of a loom-v40 export).
+  - (Dropping a kWorldComesBacks row of global 78 in the export was tried
+    first: the things file came out byte for byte the same, so no such row
+    was kept.)
+- Not done: the Forge (room 34) and what follows: see loom8/work/survey-0418.md.
+  Straw into Gold forwards on the straw while she sleeps (202 at 1 with
+  217.4, which her snoring ends at once) is not filed apart.
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs, doors and tour outputs were run
+  on this patch's saved outputs).
+- Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0418 to 0414 (0410 as 0413, 0408 as 0412). Its kept class (40) the first after the live tree's 39; no other patch here adds one, so its uses and test_panel's count stand. The door map's Loom counts (41 rooms, 89 links) merged with 0411's Last Crusade room count (111); its tools/world_maps.py rows after 0411's. loom export version 39 to 40. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

@@ -231,6 +231,17 @@ HAND_ROOMS = {('dig', 88)}
 HAND_PSEUDO_ROOMS = {('indy3', 185): 72}
 HAND_DOORS = {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}
 NOT_DOORS |= {('dig', 88, 579)}
+# From 0414 Loom's dark path (room 65; read with descumm, nothing copied),
+# which the analysis left out (drawn dark all over: catalog kWorldDarkPlaces):
+# the dragon's lair's way out (room 28, 465: its walk, global script 72,
+# puts Bobbin there at 827 while 828 lacks class 24) and 827's way back (its
+# tap, global script 77, back in the lair by 465). 465 to the woods (30)
+# once Night Vision is spun on 828 (global script 78) is catalog
+# kWorldValueWays'. engine/common/scummverse_world_maps.inc was edited by
+# hand to match (build/foreign is gone).
+HAND_ROOMS |= {('loom', 65)}
+HAND_DOORS |= {('loom', 28, 465): (65, 827), ('loom', 65, 827): (28, 465)}
+VALUED_WAYS |= {('loom', 28, 465, 30)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -472,8 +483,8 @@ def load(game):
     story = {room: doors for (g, room), (_from, doors) in STORY_PLACES.items() if g == game}
     travel = [l for l in travel if int(l['room']) not in story and int(l['target']) not in story] + \
         [{'room': room, 'object': obj, 'target': target, 'kind': 'door'} for room, doors in sorted(story.items()) for obj, target in sorted(doors.items())]
-    # (Only rooms the export has a scene of (Loom's 65 and Full Throttle's 13
-    # come out blank), and doors their scenes show (those with no rectangle
+    # (Only rooms the export has a scene of (Full Throttle's 13 comes out
+    # blank; Loom's 65, dark all over, a hand room from 0414), and doors their scenes show (those with no rectangle
     # are not exported), as for Zak's below.)
     visit = {}
     for room in joined:

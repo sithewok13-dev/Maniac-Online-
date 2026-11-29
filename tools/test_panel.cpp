@@ -2917,7 +2917,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 40);
+		assert(classes == 41); // (from 0414 41: Loom's 828 after them)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -4389,7 +4389,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 40 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 41 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -4868,7 +4868,7 @@ int main() {
 			assert(u.game == loom && u.kind >= kWorldVerbDraft && u.kind < kWorldVerbDraft + 32 && worldRoomKind(loom, u.room) >= 0 && worldDraftUse(loom, u.room, u.object, u.kind) == &u);
 			++uses;
 		}
-		assert(uses == 34 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight; from 0413 34, the straw's three)
+		assert(uses == 35 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight; from 0413 34, the straw's three; from 0414 35, 469's Sleep backwards)
 		assert(worldNotesValue(loom, kWorldNotesKnown) && worldNotesValue(loom, kWorldDraftUsed) && worldNotesValue(loom, kWorldDraftUsed + 15) && !worldNotesValue(loom, kWorldDraftUsed + 16) && !worldNotesValue(loom + 1, kWorldNotesKnown));
 		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
 		assert(worldExportVersion("loom") >= 30);
@@ -4927,7 +4927,7 @@ int main() {
 			touches += worldKeptTouch(c, c.game == loom);
 			assert(!worldKeptTouch(c, false) && worldKeptTouch(c, true) == (c.cls == 24 || c.cls == -24));
 		}
-		assert(loom >= 0 && mi >= 0 && gone && touches == 7); // (from 0366 6: 422's and 419's too; from 0379 7: 433's)
+		assert(loom >= 0 && mi >= 0 && gone && touches == 8); // (from 0366 6: 422's and 419's too; from 0379 7: 433's; from 0414 8: 828's)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
 			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76))); // (from 0397 Fate of Atlantis's Sternhart kept busy)
@@ -4981,7 +4981,7 @@ int main() {
 		const int past = 0x8000 + 3451;
 		int entries = 0, ways = 0;
 		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == loom) { assert(e.var == past && e.value == 1 && (e.room == 26 || e.room == 45 || e.room == 46 || e.room == 47)); ++entries; }
-		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom && w.room != 25) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; } // (from 0379 room 25's apart)
+		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom && w.room != 25 && w.room != 28) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; } // (from 0379 room 25's apart; from 0414 room 28's)
 		assert(entries == 4 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
 	}
 	// (From 0366) Loom's shepherds in the catalog: 422's and 419's class 24
@@ -5002,7 +5002,7 @@ int main() {
 		assert(first && first->var == open && first->first == 1 && !first->at && !worldArrivalNeed(*first));
 		const WorldValueArrival *second = first + 1;
 		assert(second < kWorldValueArrivals + sizeof(kWorldValueArrivals) / sizeof(kWorldValueArrivals[0]) && second->game == loom && second->room == 23 && second->var == out && second->first == 1 && second->at == 422 && worldArrivalNeed(*second) == out);
-		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && !worldArrivalNeed(w));
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476))); // (from 0414 the dragon asleep's)
 		int walks = 0;
 		for (const WorldWalkPast &p : kWorldWalkPasts) {
 			assert(p.game == loom && p.room == 23 && p.var == out && p.unless == open && p.unlessValue == 1);
@@ -5105,7 +5105,7 @@ int main() {
 		assert(loom >= 0);
 		const WorldValueArrival *meadow = worldValueArrival(loom, 24);
 		const WorldKeptClass *flock = meadow ? worldKeptClass(loom, meadow->var) : nullptr;
-		assert(flock && flock->object == 433 && worldMap(loom) && worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 30);
+		assert(flock && flock->object == 433 && worldMap(loom) && worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 65); // (from 0414 the dark path, 65; 30 by kWorldValueWays)
 		assert(!worldGoesOnAny(loom, 24, 433)); // (from 0413 465 shut: below)
 		assert(worldExportVersion("loom") >= 38);
 	}
@@ -5126,7 +5126,7 @@ int main() {
 		assert(worldKeptValue(loom, 202) && worldKeptValueAs(loom, 202, 1) == 1 && worldKeptValueAs(loom, 202, 2) == 2 && worldKeptValueAs(loom, 202, 3) == -1 && !worldKeptValue(loom + 1, 202));
 		int arrivals = 0, readers = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals)
-			if (w.game == loom && w.room == 28) { ++arrivals; assert(w.var == 202 && w.first == w.last && (w.first == 1 || w.first == 2) && !w.need && !w.at && !w.also && !worldArrivalNeed(w)); }
+			if (w.game == loom && w.room == 28 && w.var == 202) { ++arrivals; assert(w.first == w.last && (w.first == 1 || w.first == 2) && !w.need && !w.at && !w.also && !worldArrivalNeed(w)); } // (from 0414 202's only: the dragon asleep's below)
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != loom || v.room != 28) continue;
 			++readers;
@@ -5146,10 +5146,58 @@ int main() {
 		assert(way && way->thing == 466 && way->kind == kWorldVerbDraft + 8 && way->var == 202 && way->value == 1 && way->opens == 202 && way->openValue == 2);
 		assert(meadowWay && !meadowWay->opens && !meadowWay->openValue);
 		assert(worldShutDoorOpened(loom, 28, 202, 2) == way && !worldShutDoorOpened(loom, 28, 202, 1) && !worldShutDoorOpened(loom, 23, meadowWay->var, 1) && !worldShutDoorOpened(loom + 1, 28, 202, 2));
-		assert(worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 30);
+		assert(worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 65); // (from 0414 the dark path)
 		assert(worldExportVersion("loom") >= 39);
 	}
 	std::puts("PASS: Loom's dragon's lair in the catalog (202 kept; its arrivals; the gold's, the straw's and the dragon's answers by it; her flight; the way out shut until she is gone; the version)");
+	// (From 0414) Loom's dragon asleep and its dark path in the catalog: bit
+	// 217.4 kept, room 28 arrived at with it after 202's rows (told apart by
+	// its `var`), the gold's Straw into Gold backwards and her Sleep backwards
+	// read by it too, the lair's entry run again in their runs (her snoring),
+	// 469's Sleep backwards a draft used; room 65 a place of the map, dark all
+	// over, its near end drawn, 465 to it at 827 and 827 back to 465, 828's
+	// class 24 kept (kWorldClassValue + 40), 465 to room 30 at 507 by it,
+	// global 78 (Night Vision on 828) no row of kWorldComesBacks; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int asleep = 0x8000 + 3476;
+		assert(worldKeptValue(loom, asleep) && worldKeptValueAs(loom, asleep, 1) == 1 && worldKeptValueAs(loom, asleep, 2) == -1 && !worldKeptValue(loom + 1, asleep));
+		int rows = 0, sleeping = -1, of202 = -1;
+		for (const WorldValueArrival &w : kWorldValueArrivals) {
+			if (w.game != loom || w.room != 28) continue;
+			if (w.var == 202 && of202 < 0) of202 = rows;
+			if (w.var == asleep) { sleeping = rows; assert(w.first == 1 && w.last == 1 && !w.need && !w.also && !w.at && worldArrivalNeed(w) == asleep); }
+			++rows;
+		}
+		assert(rows == 3 && sleeping == 2 && of202 == 0 && worldValueArrival(loom, 28)->var == 202);
+		int alsos = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom || v.room != 28 || !worldValueAlso(v)) continue;
+			++alsos;
+			assert(worldValueAlso(v) == asleep && v.reads == 202 && (((v.object == 470 || v.object == 472) && v.kind == kWorldVerbDraft + 1 + 16) || (v.object == 468 && v.kind == kWorldVerbDraft + 5 + 16)));
+		}
+		assert(alsos == 3 && worldLiveEntry(loom, 28) && !worldLiveEntry(loom, 27) && worldDraftUse(loom, 28, 469, kWorldVerbDraft + 5 + 16));
+		assert(worldValueKey(0, 1) == 256 && worldValueKey(2, 0) == 2);
+		const WorldKeptClass *night = worldKeptClass(loom, kWorldClassValue + 40);
+		assert(night && night->game == loom && night->object == 828 && night->cls == 24 && worldKeptTouch(*night, true) && worldKeptValue(loom, kWorldClassValue + 40));
+		assert(worldDarkPlace(loom, 65) && !worldDarkPlace(loom, 28) && !worldDarkPlace(loom + 1, 65) && worldStagedRoom(loom, 65) && worldRoomKind(loom, 65) >= 0);
+		const WorldLink *out = worldLinkFrom(loom, 28, 465), *back = worldLinkFrom(loom, 65, 827);
+		assert(out && out->target == 65 && out->arrival == 827 && back && back->target == 28 && back->arrival == 465 && !worldLinkFrom(loom, 65, 828));
+		int ways = 0;
+		for (const WorldValueWay &w : kWorldValueWays) {
+			if (w.game != loom || w.room != 28) continue;
+			++ways;
+			assert(w.door == 465 && w.to == 30 && w.arrival == 507 && w.var == kWorldClassValue + 40 && w.value == 1 && w.needs[0] == w.var && w.at[0] == 1 && !w.needs[1]);
+		}
+		assert(ways == 1 && worldValueWayDoor(loom, 28, 465) && worldShutDoor(loom, 28, 465));
+		assert(!worldComesBack(loom, 78) && !worldComesBack(loom, 77) && !worldComesBack(loom, 72)); // (78 ends outside its cut-scene: an answer that goes there)
+		assert(worldExportVersion("loom") >= 40);
+	}
+	std::puts("PASS: Loom's dragon asleep and its dark path in the catalog (bit 217.4 kept, its arrival and readers; room 65 a dark place, its doors; 828's class kept, 465 to the woods by it; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
@@ -5835,7 +5883,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 40 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 41 && &kWorldKeptClasses[32] == rope); // (from 0414 41)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
