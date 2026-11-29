@@ -2425,6 +2425,24 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {ap.group(1)} of Fate of Atlantis\'s path chosen as a player chooses it (the Lost Dialogue carried into Indy\'s office, Sophia\'s talk; '
               f'the Thera dig\'s jar\'s bead by the path), {ap.group(3)} lines said in its talk, {ap.group(4)} beads had, {ap.group(5)} kept')
+        # (From 0400) Where Fate of Atlantis's Lost Dialogue lies, where its
+        # export is 0400's (atlantis-v39): Costa's door (room 19, 209) opened
+        # with the figurine (277) but without Sophia's word of a trade (bit
+        # 137): no trade offered; with her word the trade, the figurine given:
+        # one of bits 217 to 219 kept, picked by chance (each picked in some
+        # try), 233 kept, out in Barnett College's hall (room 2); his door
+        # again: no menu. Then by 217 the urn (room 4, 68) taken once its case
+        # is open, used on the dusty chest (room 5, 83): the Lost Dialogue
+        # (937) given, Indy's office's talk begun with it; by 219 nothing
+        # given. Through saves and loads: four cases.
+        ld = re.search(r"selftest Fate of Atlantis's Lost Dialogue: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talks, picked (\d+), (\d+) and (\d+) times \(217 to 219\), (\d+) kept through saves and loads; (\d+) failed", output)
+        lostCases = 4 if exported_since(worlds, 'atlantis', 39) and all((worlds/f'atlantis-{room}.svw').exists() for room in (1, 2, 4, 5, 19)) and \
+            (worlds/'atlantis-talks.svq').exists() else 0
+        if not ld or ld.group(8) != '0' or ld.group(1) != ld.group(2) or int(ld.group(2)) < lostCases or \
+                (lostCases and (int(ld.group(3)) < 40 or min(int(ld.group(k)) for k in (4, 5, 6)) < 1 or int(ld.group(7)) < 2)):
+            raise SystemExit('FAIL: Fate of Atlantis\'s Lost Dialogue (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {ld.group(1)} of where Fate of Atlantis\'s Lost Dialogue lies played as a player plays it (Costa\'s talk, the figurine given, a place picked by chance; '
+              f'the urn on the dusty chest giving it there only), {ld.group(3)} lines said in its talks, picked {ld.group(4)}, {ld.group(5)} and {ld.group(6)} times, {ld.group(7)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the

@@ -21570,3 +21570,174 @@ jar. The gold box, Iceland's figurine and Costa are not (see Not done).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0400 — Fate of Atlantis's Lost Dialogue: Costa's talk on the Azores tells where it lies, picked by chance; Barnett College's dusty chest gives it there (atlantis export version 39)
+
+Stacked on 0399 (written on 0399 as first made, itself on the live tree through 0368; atl5/work).
+
+From 0399's "Not done" (the Lost Dialogue, 937, never had), against the
+original's scripts on the DOS floppy edition (read with descumm, nothing
+copied). Goal 1 is done for one of the game's three places; the rest are
+surveyed (scratchpad/atl5/work/survey-0403.md). The gold box, the nose's Pull and Iceland
+are not done.
+- What the original does.
+  - Costa (room 19). His door (209) opened by Indy plays local 204, which
+    chains his talk, 207, while 233 is 0 (once it is set he only sends Indy
+    away). The trade (choice 124) is offered only with bit 137, which Sophia's
+    own talk with him sets (local 209, played as Sophia). His menu then
+    offers the figurine (277) while Indy owns it. Given (120), it is taken.
+    A number 0 to 2 at random sets one of bits 217 to 219, and 233 is set to
+    the hint he gives (1 to 5). Then the game takes Indy to Barnett
+    College's hall (room 2).
+  - Barnett College gives the Lost Dialogue where that bit says, each in a
+    cut-scene that clears bit 210:
+    - 217: room 4's urn (68) is taken once its case (65) is open (its class
+      6 cleared; room 4's local 202). It is then used on room 5's dusty chest
+      (83, made touchable by pushing the big crate, 86). With 217, room 5's
+      local 203 gives 937 and takes the urn. Else there is only a line.
+    - 218: room 6's bookcase (95, its five screws out) or room 7's book
+      (133, shown by local 204).
+    - 219: room 3's furnace (52) with the wax cat (112): local 205.
+- New engine, before. Costa had no talk, none of 137, 217 to 219 or 233 was
+  kept, no Barnett answer gave 937, and 937 was carried only by the
+  self-test.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp and .h; tools/export_worlds.py):
+  - Costa's talk:
+    - kWorldTalks gains Costa's row (room 19, 209, Open), read by bit 137 and
+      also by the figurine carried and by 233.
+    - kWorldCarriedValues gains the figurine (room 26, 277):
+      kWorldCarriedValue + 11.
+    - kWorldKeptValues gains 137, 217, 218, 219 and 233 (1 to 5).
+  - The pick by chance:
+    - New kWorldTalkChances {4, {217, 218, 219}}: values a script sets one of
+      by chance.
+    - The new engine (dialogDoes): where a talk's step leaves any of them
+      set, it picks one of them itself, each as likely, and clears the
+      others, whatever the export's run left. It draws from a RandomSource
+      of its own (_chance), not _random.
+    - The talks export checks that each such step leaves exactly one of them
+      set. A mismatch is a "world talks ... not as its scripts have it"
+      warning, so tools/export_worlds.py fails.
+  - The chest:
+    - kWorldKeptClasses gains {4, 65, -6} (kWorldClassValue + 37, kept 1:
+      the case open).
+    - kWorldValueReaders gains six rows. The case's Open and Close and the
+      urn's Open, Close and Pick up read 65's class. The urn used on the
+      chest reads 217.
+    - kWorldLateCarried gains the urn.
+    - kWorldValueRevealeds gains the chest: its rows are played touchable,
+      as the crate's answer leaves it.
+    - New kWorldHandsOns {4, 5, 83, 68}: the export plays the chest's Use
+      with the urn, as the urn's own Use hands it on. Played the urn's way,
+      the game's sentence script answered with its default line. Why was not
+      traced.
+    - New kWorldGivenFroms {4, 68, 937}: a thing given from a room no place
+      exports. The export names it from its code there and lists it as
+      unlisted, so the chest's record gives it (and the things file has its
+      icon by name). Unnamed, it warns "(kWorldGivenFroms)", which
+      tools/export_worlds.py now fails on.
+  - kWorldValueAlsos is unchanged. The chest's own class 6 and picture 1,
+    which its Use also leaves, are not kept, so using the urn before Costa
+    has told of the chest does not spoil it as it does in the original.
+- Results. The export changes only atlantis-talks.svq, atlantis-things.svo
+  and the marker (v39). Every other file of every game is byte for byte as
+  0399's.
+  - Talks: 5 talks (was 4), 338 menus (264), 1026 choices (774), 3700 runs
+    (1590), 2 told apart by money (Costa's bead offer, by 229), no mismatch.
+  - Costa's talk: 26 openings, 74 menus. The figurine's step leaves 218 or
+    219 (as the export's seed has it), 233 at 1, takes 277 and goes to room
+    2.
+  - Things: 56 answers with a value kept (was 32). The chest's by 217 gives
+    937 and takes the urn. The icon "937" is added (by name).
+  - Two exports of every game from nothing were byte-identical (see Tests).
+- Tests.
+  - The verbs self-test has a new line, "Fate of Atlantis's Lost Dialogue",
+    4 of 4:
+    - Costa's door opened with the figurine but without 137: his menu, no
+      trade.
+    - With 137: the trade and the figurine given, each try a talk from
+      nothing, until each of 217, 218 and 219 has been picked. In the run:
+      3, 5 and 1 times in 9 tries, 233 kept, 277 gone, out in the hall.
+      Through a save and a load, then his door again: no menu, nothing
+      changed.
+    - With 217: the urn is refused while its case is shut, taken once it is
+      opened. The crate is pushed and the urn used on the chest: 937 carried,
+      the urn gone. Through a save and a load, then Indy's office: 0399's
+      talk begins.
+    - With 219 instead: no 937, the urn kept.
+  - tools/test_sandbox_engine.py wants 4 cases (40 lines or more, each place
+    picked, 2 kept) where the export is atlantis-v39, and none before.
+  - test_panel: a new case for Costa's row, the figurine's row, the values
+    kept, the one chance group, the case's kept class, the six rows, the
+    chest revealed, kWorldHandsOns, kWorldLateCarried, kWorldGivenFroms and
+    version 39. 0307's and 0398's cases are updated (15 Atlantis value
+    readers, 5 Atlantis talks). test_panel passes (ASan/UBSan).
+  - The verbs self-test with the new Atlantis files and build/worlds'
+    others, against 0399's binary with 0399's Atlantis files and the same
+    others:
+    - Every line is as 0399's, but the new one and these:
+      - Atlantis's records: 3729 of 3774, was 3724 of 3767 (the new rows).
+      - Two things: 2673 of 2689, was 2678 of 2694.
+      - Speakers: 8 and 36, was 10 and 40.
+      - Unanswered: 23, was 24.
+      - Touches: 229 records, was 222.
+      - The Curse of Monkey Island's two things (25 "where no tap finds it"
+        gone) and Monkey Island's sword fights (28 fights, was 27). These
+        follow Atlantis's checks and draw from _random after them.
+    - Both runs end "sandbox selftest failed" with these build/worlds (the
+      Last Crusade's line, 4 of 5, among others): so does 0399's binary, so
+      it is not 0400's.
+  - Mutations, 7 caught. Each was built, Atlantis was exported, and the
+    verbs self-test was run on its worlds (the python check, and test_panel
+    for the catalog):
+    - Costa's row read by bit 138: the verbs line (no trade), the python
+      check and test_panel.
+    - 233 put in the chance group: the export's warnings (202 steps "not one
+      of them set", so tools/export_worlds.py fails), the verbs line, the
+      python check and test_panel.
+    - The new engine's pick left out (the export's 218 or 219 kept): the
+      verbs line ("one of the three places never picked") and the python
+      check.
+    - kWorldGivenFroms on 938: the verbs line (937 not given), the python
+      check and test_panel.
+    - The export's chest-first Use left out (kWorldHandsOns): the verbs line
+      and the python check.
+    - The case's kept class with its sign flipped: the verbs line (the urn
+      taken with its case shut), the python check and test_panel.
+    - The version left at 38: test_panel.
+    - The chest's row of kWorldValueRevealeds moved to another thing: only
+      test_panel failed; the verbs line still passes, the chest-first Use
+      answering all the same. Without the row, the verbs self-test's
+      Atlantis records line plays 3708 of 3767 (57 away), against 0399's
+      3724 of 3767. So the row was kept, and the exports and runs above are
+      with it.
+  - Not run: the data suite, test_sandbox_engine.py whole (the
+    coordinator's), the self-tests other than verbs, and test_talks (no talk
+    code changed).
+- Not done (see scratchpad/atl5/work/survey-0403.md):
+  - Bit 137 needs Sophia played (room 19's local 203 switches to her through
+    global 80; her talk, 209, sets it). The new engine never plays her, so
+    the trade is reached only by the self-test.
+  - The figurine needs a bead in Iceland (room 26's local 200), and no first
+    bead is had before the paths.
+  - 218 (room 6's screws, five classes at once; room 7's book after local
+    204) and 219 (the wax cat from room 7's statues, for which the export
+    records no answer) give nothing yet. Two of the three picks are still
+    dead ends.
+  - Room 2's stairway opened by 233 was not checked.
+  - The gold box, the nose's Pull and the other bead answers: as 0399 left
+    them.
+- Merging:
+  - kWorldTalks, kWorldCarriedValues, kWorldKeptClasses (+ 37),
+    kWorldLateCarried and kWorldValueRevealeds gain rows at their ends.
+  - kWorldKeptValues and kWorldValueReaders gain rows among Atlantis's.
+  - kWorldTalkChances, kWorldGivenFroms and kWorldHandsOns are new.
+  - No existing kWorldClassValue number moves. The new carried value is
+    kWorldCarriedValue + 11.
+- Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0403 to 0400 (its chain's as 0397 to 0399). Its kept class (its chain's 32) is 37 here, the first after 0379's 36, with all its uses (its + 33, none of Fate of Atlantis's, is 38, 0402's bolt); its figurine's row of kWorldCarriedValues (its chain's 8) is 11. test_panel's count of kWorldKeptClasses is this stack's (38 here, 40 from 0402). Its tools/export_worlds.py change was written on the live file; applied here as written. _chance beside 0374's _draws. atlantis export version 38 to 39. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

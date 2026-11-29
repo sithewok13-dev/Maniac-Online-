@@ -4223,7 +4223,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 37 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 38 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -4436,7 +4436,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 9 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 15 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -5530,7 +5530,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 37 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 38 && &kWorldKeptClasses[32] == rope);
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
@@ -6003,7 +6003,7 @@ int main() {
 		assert(parrot && parrot->reads == 212 && !parrot->also[0] && sophia && sophia->reads == 0x8000 + 184 && sophia->also[0] == 0x8000 + 174 && !sophia->also[1]);
 		int rows = 0;
 		for (const WorldTalk &t : kWorldTalks) rows += t.game == atlantis;
-		assert(rows == 4); // (from 0399 the office's arrival too: see the end)
+		assert(rows == 5); // (from 0399 the office's arrival too; from 0400 Costa's door: see the end)
 		int begins = 0;
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.game != atlantis || b.room == 1) continue; // (from 0399 the office's: see the end)
@@ -6111,5 +6111,57 @@ int main() {
 		assert(jar == 1 && box == 0);
 	}
 	std::puts("PASS: from 0399 Fate of Atlantis's path chosen in Indy's office (the Lost Dialogue carried, Sophia's talk, 238 kept) and its beads, a money the jar adds to, in the catalog");
+	// (From 0400) Where Fate of Atlantis's Lost Dialogue lies: Costa's talk
+	// (room 19) by his door's Open (209), read by Sophia's word of a trade
+	// (bit 137, kept) and also by the figurine carried (277, the next row of
+	// kWorldCarriedValues, room 26) and 233 (kept 1 to 5); bits 217 to 219
+	// kept, the one group of kWorldTalkChances (no other game has one, no
+	// value in two); Barnett College's rows: the case of room 4 (65, its
+	// class 6 kept as cleared, the next kWorldKeptClasses row, + 37), its
+	// Open and Close and the urn's (68) by it, the urn's Pick up by it, the
+	// urn on the dusty chest (room 5, 83) by 217, played the chest's way
+	// (kWorldHandsOns, its only row), the chest revealed for it; the urn
+	// carried late; the Lost Dialogue given from room 68 (kWorldGivenFroms,
+	// its only row); its export's version 39 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 39);
+		const WorldTalk *costa = nullptr;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == atlantis && t.room == 19) { assert(!costa); costa = &t; }
+		assert(costa && costa->object == 209 && costa->kind == kWorldVerbOpen && !costa->costume && !costa->gives && costa->reads == 0x8000 + 137);
+		assert(costa->also[0] == kWorldCarriedValue + 11 && costa->also[1] == 233 && !costa->also[2]);
+		const WorldCarriedValue *figurine = worldCarriedValue(atlantis, costa->also[0]);
+		assert(figurine && figurine == &kWorldCarriedValues[11] && figurine->things[0] == 277 && figurine->rooms[0] == 26 && !figurine->things[1]);
+		assert(worldKeptValue(atlantis, 0x8000 + 137) && worldKeptValue(atlantis, 233) && worldKeptValueAs(atlantis, 233, 5) == 5 && worldKeptValueAs(atlantis, 233, 6) == -1);
+		const WorldTalkChance *lies = worldTalkChance(atlantis, 0x8000 + 218);
+		assert(lies && sizeof(kWorldTalkChances) / sizeof(kWorldTalkChances[0]) == 1 && worldTalkChance(atlantis, 0x8000 + 217) == lies && worldTalkChance(atlantis, 0x8000 + 219) == lies);
+		assert(!worldTalkChance(atlantis, 233) && !worldTalkChance(atlantis, 0) && !worldTalkChance(1, 0x8000 + 217));
+		for (int k = 0; k < kWorldTalkChanceMost; ++k) {
+			assert(!lies->vars[k] == (k == 3));
+			if (lies->vars[k]) assert(worldKeptValue(atlantis, lies->vars[k]) && worldKeptValueAs(atlantis, lies->vars[k], 1) == 1);
+		}
+		const WorldKeptClass *kase = worldKeptClass(atlantis, kWorldClassValue + 37);
+		assert(kase && kase->object == 65 && kase->cls == -6 && worldKeptValue(atlantis, kWorldClassValue + 37) && !worldKeptClass(atlantis, kWorldClassValue + 38));
+		int caseRows = 0, chest = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != atlantis || (v.room != 4 && v.room != 5)) continue;
+			if (v.room == 4) {
+				++caseRows;
+				assert(v.reads == kWorldClassValue + 37 && !v.with && !v.need && ((v.object == 65 && (v.kind == kWorldVerbOpen || v.kind == kWorldVerbClose)) ||
+					(v.object == 68 && (v.kind == kWorldVerbOpen || v.kind == kWorldVerbClose || v.kind == kWorldVerbPickUp))));
+			} else {
+				++chest;
+				assert(v.object == 83 && v.kind == kWorldVerbUse && v.with == 68 && v.reads == 0x8000 + 217 && !v.need && !worldValueAlso(v));
+			}
+		}
+		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && (v.room == 3 || v.room == 6 || v.room == 7);
+		assert(caseRows == 5 && chest == 1 && !others);
+		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 1);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 68;
+		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 1 && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
+	}
+	std::puts("PASS: from 0400 where Fate of Atlantis's Lost Dialogue lies (Costa's talk, picked by chance, 217 to 219 kept) and Barnett College's urn on the dusty chest giving it, in the catalog");
 	return 0;
 }
