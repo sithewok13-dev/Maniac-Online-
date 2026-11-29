@@ -929,6 +929,174 @@ static void testBrawlBridge() {
 	std::puts("PASS: the road bridge: a file built as the export builds it, its fight the module's, in threads the same");
 }
 
+
+// From 0389 the road ridden.
+static Ride ride() {
+	Ride r;
+	RideRow a;
+	a.room = 43; a.object = 215; a.first = 43; a.second = 45;
+	RideEnd e;
+	e.end = 0; e.room = 130; e.x = 0; e.y = 0; e.facing = 2;
+	a.ends.push_back(e);
+	e.end = 4; e.room = 45; e.x = 9; e.y = 119;
+	RideLeave l;
+	l.var = 0x8000 + 288; l.value = 1;
+	e.leaves.push_back(l);
+	a.ends.push_back(e);
+	e = RideEnd(); e.end = 9; e.room = 12; e.x = 156; e.y = 101; e.facing = 2; e.chained = 1;
+	a.ends.push_back(e);
+	RideRow b;
+	b.room = 12; b.object = 96; b.first = 12; b.second = 12;
+	r.rows.push_back(a); r.rows.push_back(b);
+	r.names.push_back(std::make_pair(98, std::string("a chain")));
+	return r;
+}
+
+static void testRideFile() {
+	const Ride r = ride();
+	CHECK(r.valid());
+	const std::vector<uint8_t> bytes = writeRide(r);
+	Ride back;
+	std::string why;
+	CHECK(parseRide(bytes.data(), bytes.size(), back, why) && writeRide(back) == bytes && back.rows.size() == 2 && back.rows[0].ends[1].leaves[0].var == 0x8000 + 288 &&
+		back.rows[0].ends[2].chained == 1 && back.rows[0].ends[0].chained == -1 && back.names[0].second == "a chain");
+	for (size_t n = 0; n < bytes.size(); ++n) CHECK(!parseRide(bytes.data(), n, back, why));
+	std::vector<uint8_t> more = bytes;
+	more.push_back(0);
+	CHECK(!parseRide(more.data(), more.size(), back, why) && why == "more after its end");
+	auto refused = [&](void (*change)(Ride &)) { Ride x = ride(); change(x); const std::vector<uint8_t> b = writeRide(x); Ride y; std::string e; return !x.valid() && !parseRide(b.data(), b.size(), y, e); };
+	CHECK(refused([](Ride &x) { x.rows.clear(); }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[1].end = 0; })); // (an end twice)
+	CHECK(refused([](Ride &x) { std::swap(x.rows[0].ends[0], x.rows[0].ends[1]); })); // (out of order)
+	CHECK(refused([](Ride &x) { x.rows[0].ends[2].chained = 2; }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[0].facing = 4; }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[0].room = 0; }));
+	CHECK(refused([](Ride &x) { x.rows[1].first = 0; }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[1].leaves[0].var = 0; }));
+	CHECK(refused([](Ride &x) { x.names[0].second.clear(); }));
+	int flips = 0;
+	for (size_t n = 0; n < bytes.size(); ++n)
+		for (int bit = 0; bit < 8; ++bit) {
+			std::vector<uint8_t> b = bytes;
+			b[n] ^= 1 << bit;
+			Ride y;
+			if (parseRide(b.data(), b.size(), y, why)) { CHECK(y.valid() && writeRide(y) == b); ++flips; }
+		}
+	CHECK(flips > 0 && flips < (int)bytes.size() * 8);
+	std::puts("PASS: the ride file read and written, every cut and damaged one refused");
+}
+
+static void testChooseEnemy() {
+	int occ[9] = {}, empty[9] = {};
+	RoadMet m;
+	Given q;
+	// (Father Torque first, while never met: no draw.)
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 8 && m.tail == 1 && m.list[1] == 8 && q.asked.empty());
+	CHECK(chooseEnemy(occ, empty, true, m, &given, &q) == 8 && empty[8] == 1);
+	for (int &o : occ) o = 1;
+	empty[8] = 0;
+	// (Each draw of 0 to 10, 9 for 6 and 10 for 7.)
+	m = RoadMet(); q = Given(); q.values = {3};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 3 && q.asked == std::vector<int>({10}) && m.tail == 1 && m.list[1] == 3);
+	m = RoadMet(); q = Given(); q.values = {9};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 6);
+	m = RoadMet(); q = Given(); q.values = {10};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 7);
+	// (One met, or gone, drawn again.)
+	m = RoadMet(); m.tail = 1; m.list[1] = 3; q = Given(); q.values = {3, 4};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 4 && q.asked.size() == 2 && m.tail == 2 && m.list[2] == 4);
+	m = RoadMet(); empty[5] = 1; q = Given(); q.values = {5, 2};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 2 && q.asked.size() == 2);
+	empty[5] = 0;
+	// (Thirteen draws met, then the first not met, 0.)
+	m = RoadMet(); m.tail = 1; m.list[1] = 3; q = Given(); q.values = std::vector<int>(20, 3);
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 0 && q.asked.size() == 13);
+	// (The gone ones let go by their number, as INSANE's index: enemy 0
+	// gone lets go of the list's first, 3, which is drawn then.)
+	m = RoadMet(); m.tail = 2; m.list[1] = 3; m.list[2] = 4; empty[0] = 1; q = Given(); q.values = {3};
+	CHECK(chooseEnemy(occ, empty, false, m, &given, &q) == 3 && m.tail == 2 && m.list[1] == 4 && m.list[2] == 3);
+	empty[0] = 0;
+	// (Fewer than four not gone: none.)
+	int most[9] = {1, 1, 1, 1, 1, 1, 0, 0, 0};
+	m = RoadMet(); q = Given();
+	CHECK(chooseEnemy(occ, most, false, m, &given, &q) == -1);
+	// (Seeded: never one in the list before it but by the thirteen, the
+	// list bounded by those not gone less 4.)
+	Draws d(77);
+	struct D { static int of(void *x, int n) { return ((Draws *)x)->upTo(n); } };
+	m = RoadMet();
+	int seen[9] = {};
+	for (int k = 0; k < 2000; ++k) {
+		const RoadMet was = m;
+		const int e = chooseEnemy(occ, empty, false, m, &D::of, &d);
+		CHECK(e >= 0 && e < 9 && m.tail <= 4);
+		bool before = false;
+		for (int i = 1; i <= was.tail; ++i) before = before || was.list[i] == e;
+		CHECK(!before);
+		++seen[e];
+	}
+	for (int k = 0; k < 9; ++k) CHECK(seen[k] > 0);
+	std::puts("PASS: who is met next as INSANE's chooseEnemy draws it");
+}
+
+static void testRideBridge() {
+	using namespace Scummverse;
+	DuelBridge::clear();
+	const std::vector<uint8_t> bytes = writeRide(ride());
+	char error[64];
+	CHECK(!DuelBridge::loadRide(7, bytes.data(), 3, error, sizeof(error)) && !DuelBridge::rideLoaded(7));
+	CHECK(DuelBridge::loadRide(7, bytes.data(), bytes.size(), error, sizeof(error)) && DuelBridge::rideLoaded(7) && DuelBridge::rideRows(7) == 2);
+	CHECK(DuelBridge::ride(7, 0, -1, "ends") == 3 && DuelBridge::ride(7, 0, 1, "room") == 45 && DuelBridge::ride(7, 0, 1, "y") == 119 && DuelBridge::ride(7, 0, 2, "chained") == 1);
+	CHECK(DuelBridge::ride(7, 0, 3, "room") == -1 && DuelBridge::ride(7, 2, -1, "room") == -1 && DuelBridge::ride(7, 0, -1, "nothing") == -1);
+	int var = 0, value = 0;
+	CHECK(DuelBridge::rideLeave(7, 0, 1, 0, var, value) && var == 0x8000 + 288 && value == 1 && !DuelBridge::rideLeave(7, 0, 0, 0, var, value));
+	CHECK(DuelBridge::rideRowAt(7, 12, 96) == 1 && DuelBridge::rideRowAt(7, 12, 0) == -1 && DuelBridge::rideRowAt(7, 43, 216) == -1);
+	char name[16];
+	CHECK(DuelBridge::rideName(7, 98, name, sizeof(name)) && std::string(name) == "a chain" && !DuelBridge::rideName(7, 99, name, sizeof(name)));
+	// (Who is met: the game's own list; the same seed the same once let go.)
+	int occ[9] = {}, empty[9] = {};
+	CHECK(DuelBridge::rideEnemy(7, occ, empty, false, 5) == 8);
+	for (int &o : occ) o = 1;
+	std::vector<int> first, again;
+	for (int k = 0; k < 12; ++k) first.push_back(DuelBridge::rideEnemy(7, occ, empty, false, 100 + k));
+	int met[12];
+	CHECK(DuelBridge::rideMet(7, met, 12) >= 1 && DuelBridge::rideMet(7, met, 12) <= 4);
+	DuelBridge::rideMetClear(7);
+	CHECK(DuelBridge::rideMet(7, met, 12) == 0);
+	const int never[9] = {};
+	DuelBridge::rideEnemy(7, never, empty, false, 5);
+	for (int k = 0; k < 12; ++k) again.push_back(DuelBridge::rideEnemy(7, occ, empty, false, 100 + k));
+	CHECK(first == again);
+	// (The export's builder writes the module's bytes.)
+	const Ride r = ride();
+	DuelBridge::rideBegin();
+	for (const RideRow &row : r.rows) {
+		DuelBridge::rideRow(row.room, row.object, row.first, row.second);
+		for (const RideEnd &e : row.ends) { DuelBridge::rideEnd(e.end, e.room, e.x, e.y, e.facing, e.chained); for (const RideLeave &l : e.leaves) DuelBridge::rideLeaveAdd(l.var, l.value); }
+	}
+	for (const auto &n : r.names) DuelBridge::rideNameAdd(n.first, n.second.c_str());
+	std::vector<uint8_t> out(DuelBridge::rideWritten(nullptr, 0));
+	CHECK(!out.empty() && DuelBridge::rideWritten(out.data(), out.size()) == (int)out.size() && out == bytes);
+	DuelBridge::rideBegin();
+	CHECK(DuelBridge::rideWritten(nullptr, 0) == 0); // (no rows: not a whole file)
+	// (The special enemies by a handler of the general ones, else refused.)
+	const std::vector<uint8_t> roadBytes = writeRoad(road());
+	CHECK(DuelBridge::loadRoad(7, roadBytes.data(), roadBytes.size(), error, sizeof(error)));
+	CHECK(!DuelBridge::brawlStart(7, 5, 0, 9) && !DuelBridge::brawlStart(7, 8, 0, 9, 0) && !DuelBridge::brawlStart(7, 6, 0, 9, 5));
+	CHECK(DuelBridge::brawlStart(7, 5, 1u << 1, 9, 0) && DuelBridge::brawlPlay(1) && DuelBridge::brawl("result") == DuelBridge::kBoutWon && DuelBridge::brawl("weaponTaken") == 0);
+	// (The nitro's Vulture, 900 past any weapon carried here, by the first
+	// Rottwheeler's handler: it swings, he is beaten.)
+	CHECK(DuelBridge::brawlStart(7, 6, 0, 9, 0));
+	for (int t = 0; t < 500 && DuelBridge::brawl("result") == DuelBridge::kBoutOn; ++t) DuelBridge::brawlPlay(6);
+	CHECK(DuelBridge::brawl("result") == DuelBridge::kBoutLost && DuelBridge::brawl("playedDamage") >= 80);
+	CHECK(DuelBridge::brawlStart(7, 7, 0, 9, 0));
+	for (int t = 0; t < 500 && DuelBridge::brawl("result") == DuelBridge::kBoutOn; ++t) DuelBridge::brawlPlay(6);
+	CHECK(DuelBridge::brawl("result") != DuelBridge::kBoutOn && DuelBridge::brawl("weaponTaken") == 0);
+	DuelBridge::clear();
+	CHECK(!DuelBridge::rideLoaded(7) && DuelBridge::rideMet(7, met, 12) == 0);
+	std::puts("PASS: the ride's bridge: its file, who is met, the export's bytes, the special enemies' stand-in");
+}
+
 int main() {
 	testFile();
 	testBridge();
@@ -943,6 +1111,9 @@ int main() {
 	testRoadFrames();
 	testBrawlRules();
 	testBrawlBridge();
+	testRideFile();
+	testChooseEnemy();
+	testRideBridge();
 	if (failures) { std::printf("%d failed\n", failures); return 1; }
 	std::puts("PASS: insult sword fighting");
 	return 0;

@@ -466,6 +466,57 @@ def check_road(worlds):
     return len(enemies)
 
 
+def check_ride(worlds):
+    # (From 0389) Full Throttle's ride file (kWorldRoadRides, "ft-ride.svd",
+    # "SVRR"), wherever its export is 0389's (ft-v41): its six ways onto the
+    # road, each with 82's two arguments, each ended as global 82's own code
+    # plays it on from its film: from the game's start (bits 179 to 181
+    # clear) only the highway's and the ranch road's stops (ends 0 and 2,
+    # room 130), the vista's ride's end (4, room 45) and Father Torque's
+    # meeting (9, room 12), each at a place exported, the ranch road's
+    # stop (its [3] 45) with bit 288 set by 82's branch, the highway's not;
+    # the four weapons it gives named.
+    path = worlds/'ft-ride.svd'
+    if not exported_since(worlds, 'ft', 41):
+        return 0
+    if not path.exists():
+        raise SystemExit('FAIL: Full Throttle exported at version 41 or later without its ride file (tools/export_worlds.py)')
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] != b'SVRR':
+        raise SystemExit("FAIL: Full Throttle's ride file not a ride file")
+    p, rows, read = 5, [], data[4]
+    for _ in range(read):
+        room, obj, first, second, count = struct.unpack_from('<HHBBB', data, p)
+        p += 7
+        ends = []
+        for _ in range(count):
+            end, eroom, x, y, facing, chained, leaves = struct.unpack_from('<BHHHBBB', data, p)
+            marks = {struct.unpack_from('<Hh', data, p + 10 + 4 * k) for k in range(leaves)}
+            p += 10 + 4 * leaves
+            ends.append((end, eroom, marks))
+        rows.append(((room, obj, first, second), ends))
+    names = {}
+    for _ in range(data[p]):
+        thing, length = struct.unpack_from('<HB', data, p + 1)
+        names[thing] = data[p + 4:p + 4 + length]
+        p += 3 + length
+    if p + 1 != len(data):
+        raise SystemExit("FAIL: Full Throttle's ride file: bytes left over")
+    wanted = [(43, 215, 43, 45), (43, 216, 43, 45), (130, 544, 130, 43), (130, 556, 130, 45), (45, 233, 45, 43), (12, 96, 12, 12)]
+    if [r for r, _ in rows] != wanted:
+        raise SystemExit(f"FAIL: Full Throttle's ride file's rows {[r for r, _ in rows]}, not its ways onto the road")
+    for row, ends in rows:
+        if [e[0] for e in ends] != [0, 2, 4, 9] or [e[1] for e in ends] != [130, 130, 45, 12] or \
+                any(not (worlds/f'ft-{e[1]}.svw').exists() for e in ends) or (0x8000 + 288, 1) in ends[0][2] or (0x8000 + 288, 1) not in ends[1][2]:
+            raise SystemExit(f"FAIL: Full Throttle's ride from room {row[0]} ({row[1]}) ends {ends}, not as global 82 plays them on "
+                             '(export ft again: tools/export_worlds.py)')
+    if sorted(names) != [98, 99, 100, 101] or any(not n for n in names.values()):
+        raise SystemExit("FAIL: Full Throttle's ride file: the weapons it gives not named")
+    return sum(len(ends) for _, ends in rows)
+
+
 def check_boxing(worlds):
     # (From 0364) The Last Crusade's boxing file (kWorldBoxings,
     # "indy3-box.svd", "SVB1"), wherever its export is 0364's (indy3-v39):
@@ -1293,6 +1344,9 @@ if __name__ == '__main__':
         roads = check_road(worlds)
         if roads:
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")
+        rides = check_ride(worlds)
+        if rides:
+            print(f"PASS: Full Throttle's road ridden as global 82 plays it on: 6 ways onto it, {rides} ends, the weapons named (from 0389)")
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -2236,6 +2290,16 @@ if __name__ == '__main__':
             raise SystemExit("FAIL: Full Throttle's road fights not played by its road file (export Full Throttle again: tools/export_worlds.py)\n" + output[-2000:])
         if roadCases:
             print(f"PASS: {fr.group(1)} of Full Throttle's road fights played by its road file: {fr.group(3)} won, {fr.group(4)} lost, {fr.group(5)} weapons taken (from 0388)")
+        # (From 0389) Full Throttle's road ridden by its ride file, where its
+        # export is 0389's (ft-v41): from the cafe Father Torque met first,
+        # the highway's fights ridden on, one lost, one won with its weapon,
+        # a turn-off, all kept; none failed. An older export: 0 of 0.
+        fv = re.search(r"selftest Full Throttle's ride: (\d+) of (\d+) played by its ride file .*?, (\d+) met, (\d+) won, (\d+) lost, (\d+) kept; (\d+) failed", output)
+        rideCases = 4 if exported_since(worlds, 'ft', 41) and (worlds/'ft-ride.svd').exists() else 0
+        if not fv or fv.group(7) != '0' or fv.group(1) != fv.group(2) or int(fv.group(2)) != rideCases or (rideCases and (fv.group(3) != '1' or fv.group(6) != '1' or not int(fv.group(4)) or not int(fv.group(5)))):
+            raise SystemExit("FAIL: Full Throttle's road not ridden by its ride file (export Full Throttle again: tools/export_worlds.py)\n" + output[-2000:])
+        if rideCases:
+            print(f"PASS: {fv.group(1)} of Full Throttle's ride played by its ride file: Father Torque met first, {fv.group(4)} won, {fv.group(5)} lost, a turn-off, kept (from 0389)")
         # (From 0344) The Curse of Monkey Island's things as a player plays
         # them, where its export is 0344's (comi-v33): the Voodoo Lady's pin
         # (room 30, 707) taken with its coin's hand through the cut-scene its

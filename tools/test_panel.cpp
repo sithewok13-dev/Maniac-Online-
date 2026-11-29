@@ -5742,8 +5742,57 @@ int main() {
 		const WorldRoad *road = worldRoad(ft);
 		assert(rows == 1 && road && road->script == 82 && road->array == 233 && road->handlers == 5 && road->seeds >= 4 && road->frames >= 100);
 		for (int g = 0; g < games; ++g) assert(g == ft || !worldRoad(g));
-		assert(worldExportVersion("ft") == kWorldExportVersion + 15);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 15); // (from 0389 a later version)
 	}
 	std::puts("PASS: from 0388 Full Throttle's road fights in the catalog, at version 40");
+	// (From 0389) The road ridden (kWorldRoadRides, kWorldRoadEnds,
+	// kWorldRoadResults): Full Throttle's alone, each row a game's with a
+	// road, its thing once, its arguments 82's callers' (room 43's two ways
+	// out and 45's [43,45] and [45,43]; room 130's two; room 12's bike by its
+	// mouth, the highway); ten ends, each pair as INSANE writes it, Father
+	// Torque's alone `met` (room 12), the gates within [4] to [6] and never
+	// both set and clear; the results' slots each once, the four weapons and
+	// three gone ones both ways, the wrench, the dust and Torque gone read
+	// only; the meetings kept apart from every value kept; Full Throttle at
+	// version 41.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		int rows = 0, highway = 0;
+		for (const WorldRoadRide &r : kWorldRoadRides) {
+			int same = 0;
+			for (const WorldRoadRide &o : kWorldRoadRides) same += o.game == r.game && o.room == r.room && o.object == r.object;
+			assert(r.game == ft && worldRoad(r.game) && same == 1 && r.object > 0 && worldRoadRideAt(r.game, r.room, r.object, r.kind ? (int)r.kind : (int)kWorldVerbWalk) == &r);
+			assert(r.first == r.room || (r.room == 12 && r.first == 12));
+			assert(r.second == 43 || r.second == 45 || (r.first == 12 && r.second == 12));
+			highway += r.room == 12 && r.object == 96 && r.kind == kWorldVerbTalk;
+			++rows;
+		}
+		assert(rows == 6 && highway == 1 && !worldRoadRideAt(ft, 12, 96, kWorldVerbLook) && worldRoadRideAt(ft, 43, 215, kWorldVerbLook));
+		const int pairs[10][2] = {{130, 43}, {144, 43}, {130, 45}, {144, 45}, {45, -1}, {43, -1}, {130, 43}, {130, 45}, {144, 130}, {12, -1}};
+		assert(worldRoadEndCount(ft) == 10);
+		for (int g = 0; g < games; ++g) assert(g == ft || (!worldRoadEndCount(g) && !worldRoadEnd(g, 0)));
+		for (int n = 0; n < 10; ++n) {
+			const WorldRoadEnd *e = worldRoadEnd(ft, n);
+			assert(e && e->first == pairs[n][0] && e->third == pairs[n][1] && e->met == (n == 9) && !(e->set & e->clear) && !(e->set & ~7) && !(e->clear & ~7));
+		}
+		assert(!worldRoadEnd(ft, 10) && worldRoadEnd(ft, 6)->set == 5 && worldRoadEnd(ft, 0)->clear == 1 && worldRoadEnd(ft, 1)->set == 2);
+		int results = 0, both = 0;
+		for (const WorldRoadResult &x : kWorldRoadResults) {
+			int same = 0;
+			for (const WorldRoadResult &o : kWorldRoadResults) same += o.game == x.game && o.slot == x.slot;
+			assert(x.game == ft && same == 1 && x.in && worldRoadResult(ft, x.slot) == &x && worldRoadThing(ft, x.thing) == x.out);
+			both += x.out;
+			++results;
+		}
+		assert(results == 10 && both == 7 && worldRoadResult(ft, 50)->thing == 98 && worldRoadResult(ft, 53)->thing == 101 && worldRoadResult(ft, 339)->thing == 0x8000 + 184 &&
+			worldRoadResult(ft, 340)->thing == 0x8000 + 183 && worldRoadResult(ft, 56)->thing == 0x8000 + 182 && !worldRoadResult(ft, 58)->out && !worldRoadResult(ft, 54)->out);
+		assert(worldRoadWeaponSlot(0) == 50 && worldRoadWeaponSlot(3) == 53 && worldRoadWeaponSlot(4) == 54 && worldRoadWeaponSlot(7) == 55 && worldRoadWeaponSlot(5) == -1 && worldRoadWeaponSlot(6) == -1);
+		for (const WorldKeptValue &k : kWorldKeptValues) assert(k.var < kWorldRoadMet || k.var > kWorldRoadMet + 8);
+		assert(worldExportVersion("ft") == kWorldExportVersion + 16);
+	}
+	std::puts("PASS: from 0389 Full Throttle's road ridden in the catalog: its rows, ends and results, at version 41");
 	return 0;
 }

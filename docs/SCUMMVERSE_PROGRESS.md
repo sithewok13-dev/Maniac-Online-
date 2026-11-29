@@ -19949,3 +19949,182 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0389 — Full Throttle's road ridden in the new engine: its ways on, its encounters in INSANE's order (Father Torque first), each fight over the road, the results written back as global 82 writes them, a lost fight ridden on, the turn-off chosen (ft export version 41)
+
+Stacked on 0388 (written on the live tree through 0368 with 0388 as first made, ft4/work). The road's scripts were read with descumm from the user's copy, and INSANE in ScummVM's own source. Nothing was copied.
+
+### What was wrong
+0388 played the bike fights but nothing began one:
+- A way onto the road (room 43's way out, room 130's two, room 45's, room 12's bike) answered as before. The export passes INSANE over, so each ride ended wherever global 82 left `[1]` before its film: the cafe's always at the vista (room 45). Room 43's ways out had no answer at all.
+- Nobody was met, no weapon was won, and nothing of a ride was kept.
+
+### The survey's INSANE writes, read again
+0388's survey was right about the branch, but some of the writes it listed were wrong:
+- **The highway's plain turn-off** is `_roadStop` (insane_ben.cpp 313: `[1]` 130, `[3]` 43). iactScene1's mark 7 sets it, but only with `[4]` clear. The write at insane_iact.cpp 371 is a different one: mineChooseRoad's mark 8, only with `[4]` and `[6]` both set.
+- **144 with 43** is `_carIsBroken` (insane_ben.cpp 321), set by mark 25, only with `[5]`. The write at insane_scenes.cpp 1441 is the limo's crash (scene 16) and gives 144 with 130, not 144 with 43.
+- **The ranch road's writes** (scene 6: insane_ben.cpp 350 and 358, insane_iact.cpp 462) have `[3]` 45.
+- **The vista's end** (`[1]` 45, insane.cpp 1042 and insane_scenes.cpp 1180) happens only with `[4]` clear. **The chase's** (`[1]` 43, 1053 and 1210) happens only with `[5]`.
+- **The encounters.** `chooseEnemy` runs only in scene 1, the highway's film. Modes 2 and 3 reach it through their branches (the tomine films, then minedriv).
+  - Father Torque can be drawn again while he is not gone. A draw of 8 is him.
+  - After 13 draws, the fallback takes the first enemy not met, and does not check whether it is gone.
+  - `removeEmptyEnemies` lets go of the met list's entries by INSANE's enemy index, not by the number held in the list.
+- **Father Torque's end.** It does not ride again: 72 settles in room 12. Global 78 rides the highway again only from the bike's mouth (room 12, 96).
+
+### Now
+**common/scummverse_duel (portable):**
+- **`Duel::Ride`** is the ride file, "SVRR" (`parseRide`, `writeRide`). It holds each way onto the road (the place, the thing that starts it, 82's two arguments) and each end 82's own code reached. An end is its index in kWorldRoadEnds, the place, where the one played stood and faced, the row it begins again (-1 for none) and the values it left changed. Last come the names of the things a ride gives.
+- **`Duel::chooseEnemy`** is INSANE's own, quirks and all:
+  - Torque while he has never been met;
+  - otherwise a draw of 0 to 10 (9 counts as 6, 10 as 7), of those not gone and not in the met list, retried up to 13 times;
+  - then the first not met, gone or not, with the list cleared once every enemy is in it;
+  - the list's first entry let go while the list holds at least as many as the number not gone, less 4;
+  - none (-1) when fewer than four are not gone (INSANE's assert).
+- **`Brawl::start`** takes the handler to play. The ride uses this for enemies 5 to 7; see "Not done".
+- **`DuelBridge`** gains:
+  - the ride file: `loadRide`, `rideLoaded`, `rideRows`, `ride`, `rideLeave`, `rideRowAt`, `rideName`;
+  - the met list: `rideEnemy`, `rideMet`, `rideMetClear`. The list is kept per game while the app runs, as INSANE keeps it. It is never saved, and `clear` lets it go.
+  - the export's builder: `rideBegin`, `rideRow`, `rideEnd`, `rideLeaveAdd`, `rideNameAdd`, `rideWritten`.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldRoadRides:** six ways onto the road:
+  - room 43's 215 and 216 (`[43,45]`);
+  - room 130's 544 (`[130,43]`) and 556 (`[130,45]`);
+  - room 45's 233 (`[45,43]`);
+  - room 12's 96, by its mouth (`[12,12]`, the highway).
+- **kWorldRoadEnds:** the ten ends INSANE can write, each with the `[4]` to `[6]` it needs set or clear. The last is Father Torque's meeting (`met`, `[1]` 12).
+- **kWorldRoadResults:** the slots 82 fills and gives back:
+  - 98 to 101 (slots 50 to 53) both ways;
+  - 571 and 553 (54 and 55) read only;
+  - bits 182, 184 and 183 (slots 56, 339 and 340) both ways;
+  - bit 236 (slot 58) read only.
+- **kWorldRoadMet** (0x7E00 + enemy): the meetings, kept as values of no row, 0 to 30000.
+- **kWorldRoadMarks:** bit 288, which an end records although nothing keeps it.
+- **Version:** Full Throttle's export goes from 15 to 16 ("ft-v41").
+
+**engines/scumm (the export):**
+- **`scummverseExportRide`** writes "ft-ride.svd" after the talks, from the game's start. For each row and each end:
+  1. It arrives at the row's place and starts global 82 with the row's arguments.
+  2. At the film (`scummverseRideFilm`, called where the export passes a film over), it writes the end's `[1]` and `[3]`. An end that 82's own filling of `[4]` to `[6]` does not let be reached is not one of the row's.
+  3. It plays on, skipping cut-scenes as a player does, until the one played settles in an exported place. That place and spot are the end. A place where the one played is not in view is recorded at 0,0, meaning the place's own way in. This is room 130, where 296 shows the bike as actor 5.
+  4. A second film would end the run as a ride begun again (`chained`). None does here.
+- **The results are checked against 82's own code** with ten patterns of the result rows: all, none, and each bit of a row's number set and clear, so no two rows can be swapped unseen. Each `in` thing must be read into its slot, and each `out` slot must be given back or let go.
+- **The weapons** are named in their own room (82 gives them by owner alone).
+- **Failures:** a row with no end that settles, a result not as 82 has it, or a thing left unnamed is warned about ("SCUMMVERSE world ride: ... not as its scripts have it"), and `tools/export_worlds.py` fails on it.
+- Every other game exports byte for byte the same, as do Full Throttle's other files.
+
+**engines/scummverse (the new engine):**
+- **The way on.** A way onto the road reached with its verb begins the ride over the place. 82's array is filled from what is kept: the weapons carried, who is gone and the meetings.
+- **The encounter.** It is drawn by `rideEnemy`.
+  - Father Torque's meeting ends the ride at his recorded end: room 12 the first time.
+  - Anyone else is fought as 0388's brawl. The menu lists the weapons carried, each turn is told, and both damages are shown, all in the app's own words.
+  - Won: the enemy's weapon is taken as postCase10 takes it. 5 to 7 are made gone.
+  - Lost: knocked down, the ride goes on and nothing is taken.
+- **The menu** then offers "Ride on" (the next encounter) and the row's turn-offs, each by its place's name.
+- **A turn-off is written back as 82 writes it:**
+  - 98 to 101 carried or let go (a weapon is carried by its exported name);
+  - bits 182 to 184 kept;
+  - the meetings kept;
+  - the end's kept values;
+  - then its place, at its spot.
+- **Let go:** entering a place, or a load, lets a ride go with nothing kept. A load keeps the meetings and bits (within their ranges).
+- The verbs check's own-answers line passes a ride's way on over: its answer is replaced by the ride, which ftRidePlayed plays.
+
+### Not done, honestly
+- **The real time is a menu.**
+  - The turn-offs are listed, not taken at the films' IACT marks.
+  - Encounters come one at a time as the player rides on.
+  - Each mode's ends are those INSANE can reach from the game's start: with bits 179 to 181 clear, ends 0, 2, 4 and 9.
+- **Enemies 5 to 7** (the chainsaw's Vulture, the nitro's and the cavefish) are fought by the first Rottwheeler's handler, at their own limits and with their own weapons. Their own handlers and scenes (insane_enemy.cpp 898 to 1340) are not played. Won, they are made gone, as their end states 113, 97 and 103 make them: `[339]`, `[340]`, `[56]`. The chainsaw is taken by the weapon rule. The nitro Vulture's `[7]` (bit 185) is not set.
+- **Father Torque** is not fought. His meeting ends the ride.
+- **249** is picked up by 82 only with bit 181 set. Nothing here sets 181, and this is not checked.
+- **Ends 0 and 2 both lead to room 130.** They differ only in bit 288, which the file records but nothing keeps.
+- **Not rows:** the mine road (room 48, `[48,48]`, mode 6, and its cave end, 47), room 144's rides (begun by global scripts not played here), and the opening (79, still 0343's).
+
+### Tests
+- **`test_duel`** (ASan/UBSan and TSan): three new cases.
+  - The ride file: every cut, more after its end, nine kinds of bad numbers and every flipped byte are refused or read valid.
+  - `chooseEnemy`:
+    - Torque first, without a draw;
+    - Torque gone;
+    - the draw's 9 and 10;
+    - one met or gone, drawn again;
+    - the 13 draws, then the first not met;
+    - the gone let go by index;
+    - none with fewer than four not gone;
+    - 2000 seeded picks, never one already in the list, with the list bounded.
+  - The bridge:
+    - its file;
+    - the met list the same for the same seeds once let go;
+    - the builder's bytes the module's;
+    - enemies 5 to 7 by handler 0 (refused without it; the nitro Vulture beats Ben);
+    - `clear`.
+- **`test_panel`** (ASan/UBSan): a new case covering the rows, the ten ends' pairs and gates, the results' slots, the meetings kept apart from every value kept, and Full Throttle at version 41. 0388's version assert is now "at least 40".
+- **"verbs" self-test:** a new line, "Full Throttle's ride", 4 of 4, 0 failed.
+  1. From the cafe's way out, Father Torque is met first and the ride ends at room 12.
+  2. The bike there is ridden: the encounters are fought and ridden on (6 won, 15 lost), one fight is lost and ridden on, and one is won with its weapon taken.
+  3. The first turn-off: room 130, the weapon carried, every meeting counted.
+  4. All of it is kept through a save and a load.
+  - On the live worlds (ft-v40, no ride file): 0 of 0. Every other line passes on both.
+- **`tools/test_sandbox_engine.py`:**
+  - `check_ride`, gated on ft-v41:
+    - the six rows in order;
+    - each row's ends 0, 2, 4 and 9 at rooms 130, 130, 45 and 12, each exported;
+    - bit 288 set by the ranch road's stop only;
+    - the four weapons named.
+  - It returned 24 on this export and 0 on the live worlds.
+  - The verbs line wants 4 of 4 (1 met, 1 kept) on ft-v41 with the file, otherwise 0 of 0.
+  - Not run whole (a coordinator test).
+- **`tools/export_worlds.py`** fails on a "world ride ... not as its scripts have it" warning.
+
+### Results
+- **"ft-ride.svd":** 354 bytes. 6 rows, 24 ends; the results checked by ten patterns, all as 82 has them.
+- **Two exports of every game** (1161 files each), made with this patch's binary before its last three changes (the results' patterns, bit 288's mark, the verbs fix), are byte for byte the same.
+- **Against 0388's export of every game:** all 1160 files the two have in common are byte for byte the same. New are "ft-ride.svd" and the ft-v41 marker and try file, in place of ft-v40's.
+- **The final binary.** Its export of every game is byte for byte the same as those, except "ft-ride.svd", which grew by the marks (322 to 354 bytes). A second export of Full Throttle with it is byte for byte the same.
+
+### Mutations
+21, all caught.
+
+| Mutation | Caught by |
+|---|---|
+| Torque not first | test_duel |
+| A draw of 9 for 5, not 6 | test_duel |
+| One met not drawn again | test_duel |
+| 20 draws, not 13 | test_duel |
+| The gone let go by the list's number, not INSANE's index | test_duel |
+| The met list bounded one later | test_duel |
+| More after a ride file's end read | test_duel |
+| An end's order not checked | test_duel |
+| The brawl's handler its enemy's, not the one given | test_duel |
+| Torque gone not made so | test_duel |
+| A ride file's "none" for a chained row not read | test_duel |
+| The export's gates ignored | check_ride |
+| The export's `[3]` not the end's | check_ride (first missed: ends 0 and 2 settle alike; bit 288 recorded, kWorldRoadMarks) |
+| Slots 50 and 51 swapped in kWorldRoadResults | the export's check (9 warnings: export_worlds.py fails); test_panel |
+| The version back at 40 | test_panel |
+| Room 45's row gone | test_panel |
+| The limo's end 144 and 43 | test_panel |
+| The meetings among the values kept | test_panel |
+| The meetings not kept at a turn-off | verbs (MEETINGS) |
+| A lost fight ending the ride | verbs (LOSTENDS) |
+| A weapon won not carried | verbs (WEAPONS) |
+
+### What was run, and what was not
+- **Run** with a scratch null build of the live tree (0356 to 0368) with 0388 and this patch:
+  - test_duel (ASan/UBSan, TSan), test_panel;
+  - three exports of every game and two more of Full Throttle;
+  - the verbs self-test on this export and on the live worlds.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole;
+  - `test_startup`;
+  - the other self-tests;
+  - test_world and test_stage, whose sources this patch does not touch.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0392 to 0389. ft export version 40 to 41. kWorldRoadMet (0x7E00 to 0x7E08) apart from every other value of no row (kWorldTiedNeed's 0x7FE0, kWorldCarriedNeed's 0x7FF0, kWorldThingPicture's 0x7000 up). Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
