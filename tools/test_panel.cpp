@@ -2769,8 +2769,10 @@ int main() {
 	{
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		// (From 0396 an oldest game's too, by an `entry` of its bit variables:
+		// Zak's peanuts.)
 		for (const WorldStartThing &s : kWorldStartThings) {
-			assert(s.game >= 0 && s.game < games && !worldHome(s.game) && s.object > 0 && s.room > 0 && worldStartThing(s.game, s.object) == &s && !worldStartThing(s.game + 1, s.object));
+			assert(s.game >= 0 && s.game < games && (!worldHome(s.game) || s.entry >= 0x8000) && s.object > 0 && s.room > 0 && worldStartThing(s.game, s.object) == &s && !worldStartThing(s.game + 1, s.object));
 			const WorldMap *map = worldMap(s.game);
 			assert(map);
 			// (From 0310 a row of after 0308 may lie in a place whose scene
@@ -2779,6 +2781,7 @@ int main() {
 			// place one of its game's places, its value a variable.)
 			bool place = false;
 			for (int i = 0; i < map->roomCount; ++i) place = place || map->rooms[i].room == s.room || map->rooms[i].resource == s.room;
+			place = place || (worldHome(s.game) && worldRidePlayed(s.game, s.room)); // (from 0396: Zak's cabin, a ride's inside played)
 			// (From 0333 or one it gives by its owner, kWorldEntryOwned.)
 			assert(s.entry ? place && (s.entry > 0 || s.entry == kWorldEntryOwned) && !s.before0308 : !s.before0308 || !place);
 			assert(worldStartGivenValue(s.game, kWorldStartGiven) && worldStartGivenValue(s.game, kWorldStartGivenRows) && !worldStartGivenValue(s.game, kWorldStartGivenRows + 1));
@@ -2837,7 +2840,7 @@ int main() {
 		const WorldStartThing *pass = snm >= 0 ? worldStartThing(snm, 151) : nullptr;
 		assert(pass && pass->room == 16 && pass->entry == 0x8000 + 32 && !pass->before0308 && worldStartBit(snm, 151) == 1 && !worldStartThing(snm + 1, 151));
 		for (const WorldStartThing &s : kWorldStartThings) entries += s.entry != 0;
-		assert(entries == 2 && !worldStartThing(snm, 35)->entry); // (from 0333 the Last Crusade's whip too)
+		assert(entries == 3 && !worldStartThing(snm, 35)->entry); // (from 0333 the Last Crusade's whip too; from 0396 Zak's peanuts)
 		assert(worldKeeper(snm) == 14);
 		for (int g = 0; g < games; ++g) assert(g == snm || !worldKeeper(g));
 		const WorldOverlay *snmOverlay = worldOverlay(snm), *dig = nullptr;
@@ -3426,6 +3429,39 @@ int main() {
 		assert(played == 1 && worldExportVersion("zak") >= 36);
 	}
 	std::puts("PASS: the plane's cabin played on the way (Zak's room 11 only; never the Shuttle Bug's cockpit)");
+	// (From 0396) The cabin's stewardess and its peanuts: Zak's bathroom box
+	// (room 11, box 1) switched by its door (246), the only such row; the
+	// stewardess (actor 9) stood at the galley's 262 by bit 1575 alone; the
+	// cushion, the galley, the bins and the tank answered by 248 (the bins
+	// by 101 too, the tank by 1575 too), each of those values kept; the
+	// galley turned on by its food (262 bare, else its need); the peanuts
+	// (51) given by the cabin's entry, its bit 1475 plus Zak's 1 (a V2 bit
+	// variable), Zak's only start row; Zak's export of version 37 or later.
+	{
+		using namespace Scummverse::WorldCatalog;
+		const int zak = 11;
+		int boxes = 0, stands = 0, starts = 0, readers = 0, bins = 0;
+		for (const WorldDoorBox &d : kWorldDoorBoxes) { ++boxes; assert(d.game == zak && d.room == 11 && d.box == 1 && d.door == 246); }
+		assert(boxes == 1 && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
+		for (const WorldValueStand &w : kWorldValueStands) { ++stands; assert(w.game == zak && w.room == 11 && w.var == 0x8000 + 1575 && w.value == 1 && w.actor == 9 && w.at == 262); }
+		assert(stands == 1 && worldValueStand(zak, 11, 0x8000 + 1575, 1) && !worldValueStand(zak, 11, 0x8000 + 1575, 0) && !worldValueStand(zak, 11, 248, 1));
+		for (const WorldStartThing &st : kWorldStartThings) if (st.game == zak) { ++starts; assert(st.room == 11 && st.object == 51 && st.entry == 0x8000 + 1475 + 1 && !st.before0308); }
+		assert(starts == 1 && worldStartRows(zak) == 1 && worldStartBit(zak, 51) == 0);
+		for (int var : {248, 0x8000 + 1575, 101}) assert(worldKeptValue(zak, var));
+		bool cooks = false, line = false;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.room != 11) continue;
+			++readers;
+			assert(v.reads == 248 && !v.later && !v.kids && !v.marks);
+			const int also = worldValueAlso(v);
+			if (v.object >= 249 && v.object <= 254) { ++bins; assert(v.kind == kWorldVerbOpen && also == 101); }
+			else if (v.object == 50) assert(v.kind == kWorldVerbPickUp && also == 0x8000 + 1575);
+			else assert(!also && (v.object == 48 || v.object == 260));
+			if (v.object == 260 && v.kind == kWorldVerbTurnOn) { if (v.bare == 262 && !v.need) cooks = true; else if (v.need == 262 && !v.bare) line = cooks; }
+		}
+		assert(readers == 15 && bins == 6 && cooks && line && worldExportVersion("zak") >= 37);
+	}
+	std::puts("PASS: the plane's cabin's stewardess and its peanuts in the catalog (the bathroom's box by its door, her stand at the galley, the values she leaves, the peanuts by the cabin's entry)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
@@ -5106,7 +5142,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
-			assert(!worldHome(v.game) && !v.marks && !v.kids && v.reads && also != v.reads && worldKeptValue(v.game, v.reads) && worldKeptValue(v.game, also));
+			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && worldKeptValue(v.game, v.reads) && worldKeptValue(v.game, also)); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's)
 			alsoRows += v.game == dott || v.game == 3 || sameId(kWorldGames[v.game].gameid, "loom"); // (from 0338 the Last Crusade's torch's too; from 0356 Loom's too)
 		}
 		int alsoTable = 0;

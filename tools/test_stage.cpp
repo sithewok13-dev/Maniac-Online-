@@ -154,6 +154,33 @@ int main() {
 	assert(kept.size() == 2 && kept[1].scaleTop == 50 && kept[1].scaleBottom == 60);
 	std::puts("PASS: boxes (inside, closest, nearest box, meeting, flat ones, scales, switched off, placeholder)");
 
+	// (From 0396) A box switched off and on again at run time (Scene::boxOn,
+	// as a place's door switches it: Zak's bathroom): off, the boxes on
+	// either side of it apart (no walk from one to the other); on again,
+	// joined; asked as it is, or for a box the scene has not, nothing done;
+	// loading the scene again has it as loaded. boxesOf leaves out those of
+	// its list as it leaves out those switched off there.
+	{
+		const std::vector<World::SourceBox> row = {box(0, 100, 99, 140), box(100, 100, 139, 140), box(140, 100, 300, 140)};
+		const std::vector<uint8_t> data = sceneBytes(320, 200, std::vector<uint8_t>(320 * 200, 1), row);
+		Scene doors;
+		std::string problem;
+		assert(doors.load(data.data(), data.size(), 1.2, 320, 320, 200, problem));
+		assert(doors.boxOnNow(1) && doors.groupAt({50, 120}) == doors.groupAt({200, 120}) && doors.boxes().size() == 3);
+		doors.boxOn(1, false);
+		assert(!doors.boxOnNow(1) && doors.boxOnNow(0) && doors.boxOnNow(2) && doors.boxes().size() == 2 && doors.groupAt({50, 120}) != doors.groupAt({200, 120}));
+		doors.boxOn(1, false); doors.boxOn(7, false); doors.boxOn(-1, true);
+		assert(doors.boxes().size() == 2 && !doors.boxOnNow(1) && !doors.boxOnNow(7) && !doors.boxOnNow(-1));
+		doors.boxOn(1, true);
+		assert(doors.boxOnNow(1) && doors.boxes().size() == 3 && doors.groupAt({50, 120}) == doors.groupAt({200, 120}));
+		doors.boxOn(1, false);
+		assert(doors.load(data.data(), data.size(), 1.2, 320, 320, 200, problem) && doors.boxOnNow(1) && doors.boxes().size() == 3);
+		World::SourceScene three;
+		three.boxes = row;
+		assert(boxesOf(three, std::vector<int>{1}).size() == 2 && boxesOf(three, std::vector<int>{1})[1].source == 2 && boxesOf(three, std::vector<int>()).size() == 3);
+	}
+	std::puts("PASS: a box switched off and on at run time (its sides apart, then joined; as loaded again)");
+
 	// Paths: across meeting boxes and up into the next, every point in a
 	// box, ending where asked (moved into the boxes); a box nobody can reach
 	// leaves them as near as they get through the boxes they can; no boxes,

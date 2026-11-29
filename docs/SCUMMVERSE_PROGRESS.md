@@ -20913,3 +20913,214 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0396 — Zak McKracken: the plane's stewardess played as her scripts play her (the cushion, the lighter, the oxygen tank), the peanuts given boarding, the bathroom shut with its door, the squirrel fed (zak export version 37)
+
+Stacked on 0395 (written on 0368 + 0393 + 0394 + 0395 as first made; zak4/work). Every number was read with descumm from the user's
+copy (scripts 33, 36, 104, 105, 106, 116 and 121, and the code of rooms 11's and 12's things);
+nothing was copied.
+
+### What was wrong
+1. **The stewardess never got busy.** Var[248] is set only while script 106 is running. That
+   script is the call button's (245) chain: the sink clogged and overflowing, the call button
+   pushed, the food cooking (script 36). The export played 245's Push as one answer, with 106
+   run to its end at once. Nothing kept 242's clog (state 4) or 262's food (state 8 clear). So the
+   cushion (48, through 259's code), the lighter under it (49), the galley (260) and the oxygen
+   tank (50, which needs her within 4 of the galley) only ever answered with script 105.
+2. **No peanuts.** The original gives the peanuts (51) in the cabin's entry, global script 121.
+   The first time someone boards (bit 1475 plus Zak's 1 clear), the boarding cut-scene (104) and
+   her round (116) pick them up for him. The same happens when the cut-scene is skipped. 0395
+   tried a kWorldStartThings row, but rows with an `entry` were exported only for the later
+   games, and 51 lies in no place.
+3. **The bathroom was walkable with its door shut.** Box 1 has flags 0x40 as the cabin is
+   exported. Its door's code sets them: 246's code to 0 on opening, 248's to 0x40 on shutting.
+   The stage dropped only 0x80 boxes, and only when a scene was loaded.
+4. **Seattle's squirrel (room 12, 268) was given to by nobody.** Room 12 cannot be arrived at
+   without a thing, so the Give targets loop skipped it.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- kWorldKeptValues: Zak's 248, bit 1575 (0x8000 + 1575, set only while 106 stands her at the
+  galley) and 101 (bins opened, 1 to 5).
+- kWorldValueReaders, 15 rows for room 11, all reading 248:
+  - 48: Pick up and Pull.
+  - 260: Open, Close, Turn off, and 22 used with it.
+  - 260's Turn on, two rows: one with `bare` 262 (its food in: cooked), one with `need` 262 (no
+    food: her line).
+  - Bins 249 to 254: Open, with `also` 101.
+  - 50: Pick up, with `also` bit 1575.
+- New kWorldValueStands {11, 11, 0x8000 + 1575, 1, 9, 262}. While a value is so, one of the cast
+  stands at a thing's walk-to point (the stewardess at 262).
+- New kWorldDoorBoxes {11, 11, 1, 246}. A box is walkable only while its door is in picture 1.
+- kWorldStartThings: {11, 11, 51, false, 0x8000 + 1476}, an oldest game's row whose `entry` is
+  a V2 bit variable.
+- worldExportVersion: Zak 36 to 37.
+
+**engines/scumm/scummverse_world_export.inc (scummverseExportOwnAnswers):**
+- **Bit variables:** keptRead and keptWrite read and write an oldest game's bit variables (bit n
+  of variable n / 16, as setBitVar sets them). V2's readVar has no bits.
+- **Values after the arrival:** in the value readers' runs, an oldest game's values are written
+  again once there, because the cabin's entry clears 248 and bit 1575 as a player boards. The
+  cast of kWorldValueStands is stood at its thing. A row's `bare` is shown in picture 0.
+- **The peanuts:** an oldest game's row with an `entry` bit is played from the game put back. The
+  cabin is arrived at as a player boards. Checked:
+  - nobody's at the start, the bit clear;
+  - his once there, the bit set;
+  - not given again when arrived at with the bit set (written as each try of the arrival begins).
+
+  The peanuts are then named (the things file's icon) and carried in the answers of two, from
+  room 11. A mismatch is told and fails tools/export_worlds.py.
+- **Give through a thing:** an oldest game's place that no arrival without a thing reaches is
+  arrived at at its first thing, as its runs are (Seattle).
+
+**common/scummverse_stage.cpp/.h, scummverse_stage_engine.h:**
+- Scene::boxOn and boxOnNow: a box (the scene's own number) walkable or not from now, with the
+  links found again. A load resets it.
+- boxesOf takes a list of boxes left out.
+- StageBridge::boxOn and boxOnNow.
+
+**engines/scummverse/sandbox.cpp and sandbox.h:**
+- **The door boxes:** doorBoxStep runs each tick and on boarding.
+- **What the cabin's scripts do in their time** (cabinStep, cabinCall, cabinNoticed, cabinUsed):
+  - **The sink:** a thing used up on it clogs it. The clog is kept (0x5A00, read back on load).
+    Clogged and running, it overflows after 600 ticks (265 shown and touchable).
+  - **The call button:** pushed or used with her at rest, it starts 106 as its steps go. Her
+    walk is a column every 4 ticks. 106's steps:
+    1. To the door. She waits while the sign (248) is on.
+    2. The one played is sent from the bathroom to their seat, and the door is opened.
+    3. The sink is turned off.
+    4. Overflowing: busy (248 at 1), in, locked (248 on, 246 shut), the overflow and the clog
+       gone, the toilet paper put back where it was used up.
+    5. 26 seconds there. The tank tried meanwhile ends this wait early (262's code: 103 at 26).
+    6. Out, the door shut, 248 at 0.
+    7. To the galley. With the mess (241) there: busy, bit 1575 set, 10800 ticks, then 241
+       cleared. Else the cooking is stopped, and food left in is taken back.
+    8. Her round's end shuts the bins and hides what they showed.
+  - **Turn on with the food in:** the record cooks it at once. Here it takes 36's 600 ticks (the
+    light, 261, on), then 262 and 241 are shown, and the light goes off at 900.
+  - **Leaving:** entering any place lets her go (248, 1575 and the sign off), as the cabin's exit
+    script does.
+- **The flight held:** the flight is also held while she is busy or the food cooks, as 263's
+  landing waits for 248 and 36.
+- **The peanuts:** carried the first time the cabin is shown, as any `entry` row (startCarried).
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change. Answers go from 8825 to 8976.
+  Answers by a value go from 13 to 196, 183 of them in room 11:
+  - the cushion with 248 at 1: taken, the lighter shown and touchable;
+  - the lighter (49): answered, and taken;
+  - 22 in the galley opened: 262 in picture 0, 22 used up;
+  - Turn on with it: 262, 241 shown;
+  - the sixth bin: the tank shown;
+  - the tank with 248 and 1575 at 1: taken. With 1575 at 0: her line.
+- **The peanuts:** have an icon and 60 answers of two.
+- **Room 12:** the squirrel given the peanuts: they are used up, 268 is in picture 0 and
+  untouchable, and 269 and 270 are cleared.
+- **Two Zak exports** (with the mansion) are byte-identical. Against 0395's, only zak-things.svo
+  and the marker differ.
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends "; 1 of 1 of its
+stewardess played as its scripts play her; 1 of 1 of the peanuts given to Seattle's squirrel".
+
+The stewardess case:
+1. Boarded at a gate as a player boards: the peanuts are carried, and the bathroom's box is off.
+2. Up from the seat, 246 opened: the box is on.
+3. The paper taken and used with the sink (clogged). The sink turned on: it overflows at 600.
+4. 245 pushed: she comes, turns the sink off, and is busy in the bathroom. She is locked in, the
+   overflow is cleaned and the paper is back.
+5. 22 put in the galley opened, then the galley turned on: it cooks in its time.
+6. The cushion and the lighter taken.
+7. She reaches the galley with the mess there: busy, at it.
+8. The six bins opened: the sixth shows the tank, which is taken.
+9. Her stand ends: the bins are shut.
+10. Seated: the plane lands, with the cushion, the lighter and the tank still carried.
+
+The squirrel case: the peanuts given to 268 through the panel's pair: its line, the peanuts
+used up, the squirrel gone and untouchable.
+
+**0395's cabin case:** now opens the bathroom's door first (its box is shut until then); it
+still passes. Record replays: 6006 of 6632 singles (as 0395), and 1356 of 1776 pairs (0395: 1354
+of 1718; the peanuts' pairs). The whole verbs self-test passes on the final Zak export (exit 0).
+
+**tools/test_sandbox_engine.py:**
+- At zak-v37 it wants both new parts:
+  - the stewardess, 1 of 1, where the cabin, an airport and room 2 are exported;
+  - the squirrel, 1 of 1, where room 12 is.
+- Run with a small harness on this verbs output: PASS. On 0395's v36 output: PASS (the parts are
+  version-gated).
+
+**test_panel (ASan/UBSan):**
+- New check: "the plane's cabin's stewardess and its peanuts in the catalog". It covers the door
+  box, the stand, the 15 rows and their values, the galley's two Turn on rows, the one start row,
+  and version 37.
+- Three older checks now allow an oldest game's start row by a bit `entry` (in the cabin, a ride's
+  inside), three `entry` rows, and Zak's `also` rows.
+- All 86 checks pass.
+
+**test_stage (ASan/UBSan, -Wall -Wextra -Werror):**
+- New check: a box switched off and on at run time. Its sides are apart while it is off and
+  joined again when it is on. Asking for the state it is already in, or for a box the scene
+  lacks, does nothing. A load puts it back as loaded. boxesOf leaves out its list.
+- All 25 pass.
+
+### Mutations
+Each one was caught by the test named. "Re-exported" means a fresh Zak export with the mutated
+binary.
+
+| Mutation | Caught by |
+|---|---|
+| doorBoxStep does nothing (the bathroom walkable with its door shut) | the verbs case |
+| cabinCall never takes the call button (its record's instant 106 instead) | the verbs case |
+| Her stand at the galley without bit 1575 | the verbs case (she not at the galley) |
+| The galley's cooking not started in its time (the record's at once) | the verbs case |
+| cabinUsed never clogs the sink | the verbs case |
+| The export not writing the values again after the arrival (re-exported) | the verbs case and the Python check |
+| The export's peanuts row skipped (re-exported) | the verbs case (no peanuts, no squirrel) and the Python check |
+| The Give arrival at a place's first thing removed (re-exported; 0 of 0 squirrel) | the Python check |
+| The stewardess not stood at 262 (re-exported; the tank refused) | the verbs case and the Python check |
+| Scene::boxOn not finding the links again | test_stage |
+| Zak's version not bumped | test_panel |
+| The door box row on another box | test_panel |
+| "0 of 1", "0 of 0" or no stewardess part at zak-v37 | the Python check |
+
+Not covered by a mutation: the flight held while she is busy (rideStep). In the case the one
+played is up the whole time, which holds the flight already.
+
+### Exports
+- **Zak:** two exports with the mansion (26 s each) are byte-identical. Against 0395's own,
+  only zak-things.svo and zak-v37.svx differ.
+- **Every other game** (mansion, Monkey Island, Monkey Island 2, Loom, the Last Crusade, Fate of
+  Atlantis, Day of the Tentacle, Sam & Max, Full Throttle, The Dig, the Curse) was exported with
+  the final binary in 567 s, 1027 files. Every file is byte for byte the same as 0395's own final
+  export (scratchpad/zak3/w-all).
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- test_playthrough_zak: the classic engine is not changed.
+
+### Not done
+- **Not modelled:**
+  - her first round's cut-scene with Zak (bit 1555, her lines);
+  - the food she takes back given back to him (22 stays used up);
+  - her unlocking for one who comes into the bathroom.
+- **Her walk is a stand-in:** she is not drawn walking, and her walk takes a column every 4 ticks.
+- **The bins:** each bin's contents are filed by how many were opened before it, not kept bin by
+  bin. Opened again after the sixth, a bin shows the tank again. The tank is drawn at its one
+  place in the scene, not at the bin that showed it.
+- **Seattle's tree (267):** used with a class 2 thing, it starts script 33 (the way into room 272)
+  only with 147 set, which the squirrel's Give sets. 267 has no answers in this export, and the
+  Give's 147 is not kept (a plain answer of two). It needs a row of kWorldValueReaders for the
+  Give, rows for 267 by 147, and 267 made touchable.
+
+### Applying
+- engine.patch and root.patch apply with `git apply --check` to 0395's trees: the 0368 files with
+  0393, 0394 and 0395 applied, copied from scratchpad/zak3.
+- Like 0395's, they do not apply to the live tree, which has moved on.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0405 to 0396 (its chain's as 0393 to 0395). zak export version 36 to 37. Its kWorldValueAlsos rows put before 0375's; its old bit write after 0385's picture value and before 0379's bits; its cabinUsed after 0391's pairTalk; Zak's sink's clog kept beside 0389's ride values. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
