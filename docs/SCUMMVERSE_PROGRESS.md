@@ -20777,3 +20777,139 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0395 — Zak McKracken: the plane's cabin played on the way (its answers exported, the one played up from the seat, the flight held; zak export version 36)
+
+Stacked on 0394 (written on 0394, itself on 0393 and 0368, as first made; zak3/work). Every number was read with descumm
+from the user's copy; nothing was copied. What is still missing for the cushion, the lighter,
+the oxygen tank and the peanuts is in scratchpad/zak3/work/survey-0404.md. That survey also
+corrects zak2/work/survey-0402.md on the cushion.
+
+### What was wrong
+1. **The export never played the plane's cabin (room 11).** Every run skipped the insides of
+   rides (worldRideScene): `run`, the pre-pass that finds the places that must be arrived at as
+   a player, and the plain runs' loop. Its things had no answers.
+2. **The new engine ignored every tap during a flight** (`tap` returned while
+   `_riding.phase > kRideBoarded`). The flight also landed after its 600 ticks whatever the one
+   played was doing, so nothing in the cabin could be touched or taken.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- New `worldRidePlayed(game, room)`. It is true for the plane's cabin, which is the inside of a
+  kWorldRidePlane ride (Zak's room 11). It is false for the Shuttle Bug's cockpit (room 30) and
+  every other place.
+- worldExportVersion: Zak 35 to 36.
+
+**engines/scumm/scummverse_world_export.inc:**
+- The cabin is now let through at `run`, at the "places no run arrived at" pre-pass, and at the
+  plain runs' loop.
+- The pre-pass finds that the cabin can only be arrived at as a player arrives (`playerPlaces`).
+  The flight's clock, 241's 28800-tick wait, is a wait of the game's own clock, so it is kept.
+  Arrived at as anyone else, every wait passes, the plane lands in Seattle (room 144) and
+  nothing is recorded.
+- The people loop and the later games' unlisted-names loop are unchanged. The people loop still
+  skips the cabin, and the unlisted-names loop never runs for Zak.
+
+**engines/scummverse/sandbox.cpp and sandbox.h:**
+- **Taps aboard:** `tap` takes taps while `cabinPlayed()` holds: aboard the plane, with its
+  cabin shown.
+- **Standing up:** `cabinStand` gets the one played up from their seat. It runs after the tap is
+  read into the scene, as the camera was when the tap was made. Their fit to the seat is undone
+  (the seated pose, the size that seatAboard gave them). They are put at (68, 52) in Zak's units,
+  where his game's own standing-up takes him, and the camera follows them; cabinPan does not pan
+  while they are up. The record's answer then plays as anywhere else (act, effectOf).
+- **Sitting again:** `cabinSit` sits them again as they were boarded when they use the seat
+  (255, Use), as Zak's seat does in the original.
+- **The flight held:** `rideStep` holds the flight at its last tick while the one played is up.
+  The game's own landing (263's code) likewise waits for Zak to be seated.
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change. The records go from 8346 to 8825;
+  475 of them are filed under room 11. The toilet paper's (47) Pick up takes it. The other things
+  answer as their scripts do with the stewardess at rest (Var[248] 0): mostly their lines, and
+  for the cushion, the galley and the tank, script 105, which sends her over. 49 (the lighter)
+  and 50 (the tank) start untouchable or hidden, so they have no answers.
+- **What can be had in play:** of the five things the patch aims at, only the toilet paper. Its
+  record says it is taken, and it is carried once taken there aboard.
+- **Still missing:**
+  - The cushion, the lighter and the tank need the stewardess busy (Var[248]). Only a timed chain
+    makes her busy: the sink clogged and overflowing, the call button pushed, food cooking in the
+    galley. That chain uses states (242's state 4, 262's state 8) that no record keeps, and the
+    tank also needs her within 4 of the galley.
+  - The peanuts (51) need the export's entry-given path, which runs only for the later games.
+  - All of this is in zak3/work/survey-0404.md.
+- **The bathroom:** its walk box is walkable from the start in the exported scene. The original
+  makes box 1 walkable only once 246 is opened, and the stage cannot switch a box at run time.
+- **Two Zak exports** (with the mansion) are byte-identical.
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends "; N of M of the plane's
+cabin played aboard" (1 of 1). The case:
+1. Boarded at Zak's first installed gate, the flight under way, inside the cabin.
+2. The panel's Pick up and a tap on the toilet paper: the one played is up, walks to it, and it
+   is carried.
+3. The flight's 600 ticks and 120 more pass: the plane does not land while they are up.
+4. The seat is used: they are seated, and the plane lands at the stop it was bound for, the
+   paper still carried.
+
+The record replays enter the cabin as the ride's inside (`_enteringInside` for Zak's block).
+Their counts are unchanged except for the pairs: 6006 of 6632 single records (626 away), and
+1354 of 1718 pairs (0394: 1350 of 1714). The cabin's own 475 records are not replayed one by
+one: the cabin is not "installed" as a place.
+
+The whole verbs self-test passes on the final Zak export (PASS, exit 0).
+
+**tools/test_sandbox_engine.py:**
+- At zak-v36, with zak-11.svw and an airport (rooms 141 to 149) exported, it wants 1 of 1. Its
+  PASS line names the cabin.
+- Run with a small harness on this verbs output: PASS.
+- "0 of 1", "0 of 0" and no cabin part in the summary all fail.
+- 0394's zak-v35 verbs output still passes, because the cabin part is version-gated.
+
+**test_panel (ASan/UBSan):**
+- New check: "the plane's cabin played on the way". Zak's room 11 is the only place
+  worldRidePlayed holds for (never the cockpit, room 30), and Zak's version is 36 or later.
+- All 85 checks pass.
+
+### Mutations
+Each one was caught by the test named. "Re-exported" means a fresh Zak export with the mutated
+binary.
+
+| Mutation | Caught by |
+|---|---|
+| `tap` still refuses every tap while riding | the verbs case (not up) |
+| cabinStand before the tap is read into the scene (the camera moved first: the tap lands elsewhere) | the verbs case |
+| The flight not held while they are up | the verbs case (not held) |
+| cabinSit never sits | the verbs case (not seated) |
+| `run` still skipping the cabin (re-exported) | the Python check (0 of 0) |
+| The pre-pass still skipping the cabin (re-exported; never arrived at as a player) | the Python check (0 of 0) |
+| worldRidePlayed true for the cockpit too | test_panel |
+| Zak's version not bumped | test_panel |
+| "0 of 1", "0 of 0", or no cabin part in the summary | the Python check |
+
+### Exports
+- Every other game (mansion, Monkey Island, Monkey Island 2, Loom, the Last Crusade, Fate of
+  Atlantis, Day of the Tentacle, Sam & Max, Full Throttle, The Dig, the Curse) was exported with
+  the final binary in 622 s, 1027 files.
+- Every file is byte for byte the same as 0394's own final export (scratchpad/zak2/w-all).
+- Against build/worlds, 8 differ: comi-, dig-, indy3-, loom-, monkey2- and tentacle-things.svo,
+  and indy3- and monkey2-talks.svq. build/worlds was exported again at 07:30 from a live tree
+  that has since moved past 0368 (patches up to 0386 are now in patches/). 0394's export differs
+  from it in the same 8 files.
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- test_playthrough_zak: the classic engine is not changed.
+
+### Applying
+- engine.patch and root.patch apply with `git apply --check` to 0394's trees: the 0368 files
+  with 0393 and 0394 applied, copied from scratchpad/zak2.
+- They do not apply to the current live engine/ or repo root, which have moved on (0394's own
+  patch no longer applies there either). All three Zak patches need rebasing onto 0386.
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0404 to 0395 (0397 as 0393, 0402 as 0394). zak export version 35 to 36. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

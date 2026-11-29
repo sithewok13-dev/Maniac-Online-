@@ -3410,6 +3410,22 @@ int main() {
 		assert(wants);
 	}
 	std::puts("PASS: Zak's Give in the catalog (to a thing of class 4 by its entry 19; never the mansion's)");
+	// (From 0395) The plane's cabin played on the way: Zak's room 11, the
+	// plane's inside, played (worldRidePlayed), the Shuttle Bug's cockpit
+	// (room 30) and every other place not; Zak's export of version 36 or
+	// later.
+	{
+		using namespace Scummverse::WorldCatalog;
+		int zak = -1, played = 0;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+		assert(zak == 11);
+		const WorldRideScene *plane = worldRideInside(zak, kWorldRidePlane), *van = worldRideInside(zak, kWorldRideVan);
+		assert(plane && plane->room == 11 && worldRidePlayed(zak, 11) && van && van->room == 30 && !worldRidePlayed(zak, 30));
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g)
+			for (int r = 0; r < 256; ++r) played += worldRidePlayed(g, r);
+		assert(played == 1 && worldExportVersion("zak") >= 36);
+	}
+	std::puts("PASS: the plane's cabin played on the way (Zak's room 11 only; never the Shuttle Bug's cockpit)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
