@@ -2941,6 +2941,18 @@ int main() {
 		assert(worldExportVersion("samnmax") >= 38);
 	}
 	std::puts("PASS: from 0402 Sam & Max's World of Fish in the catalog (the bolt's class, Sam on the big fish, Max on it; the vortex, the jungle inn and the tar slide)");
+	// (From 0403) Sam & Max's jungle inn (room 51), arrived at as a player
+	// arrives (0402's row), its volcano and sign used from where its game's
+	// walk takes the one played: its export's own version, 39 on, nothing
+	// else of its catalog's (the export's change), the arrival still a row.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0 && worldPlayerArrival(snm, 51) && worldExportVersion("samnmax") == kWorldExportVersion + 14);
+	}
+	std::puts("PASS: from 0403 Sam & Max's jungle inn's things in the catalog (its arrival a row, export version 39)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

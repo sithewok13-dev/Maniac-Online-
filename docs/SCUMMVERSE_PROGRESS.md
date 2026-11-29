@@ -22001,3 +22001,96 @@ scripts (read with descumm, nothing copied).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0403 — Sam & Max's jungle inn: its volcano and its sign answer, used from where its game's walk takes the one played (samnmax export version 39)
+
+Stacked on 0402 (written on 0402 as first made, itself on the live tree through 0368; snm4/work).
+
+From 0402's "not done" (room 51 arrived at, but its two things that are not
+doors answering nothing), against the original's scripts (read with descumm,
+nothing copied).
+- What was wrong, traced. Sam & Max's things export (scummverseExportThings)
+  puts the one played at a thing's walk-to spot and then runs the game's
+  sentence. The jungle inn's volcano (room 51, 478) and its sign (479) have no
+  walk-to spot ((0, 0) in their code's header). The one played was put there,
+  in a corner of the place's floor where a walk makes no way. The sentence
+  script (global script 50) walks them to the thing
+  (walkActorToObj, which goes to its picture's spot, getObjectXYPos) and waits
+  on the walk. Traced with a debug line in the run: every run of both waited
+  out its 600 frames with the one played walking on the spot at (7, 4), no line
+  said. A player taps the thing from the floor and gets there.
+- Export (engines/scumm/scummverse_world_export.inc), Sam & Max's part of
+  scummverseExportThings only. A thing whose walk-to spot is (0, 0) is used from
+  where its game's walk takes the one played (getObjectXYPos, in the picture
+  it is played from). This holds for runs of one thing and of two. A thing
+  with a spot of its own is unchanged.
+- Catalog (common/scummverse_world_catalog.h): samnmax 13 -> 14 (export version
+  39); nothing else.
+- New engine (engines/scummverse/sandbox.cpp): nothing new to play them. The
+  verbs self-test's "Sam & Max's World of Fish" line looks at each of the
+  jungle inn's things that answer a look with lines (each its own case), where
+  0402 took only the first, and none answered.
+- Results. Sam & Max's things file:
+  - answers of one 1576 (was 1560; room 51's 16 new: 478 and 479, each of
+    the four verbs from both pictures);
+  - answers of two 734 (was 730; the four new are the two things').
+  Three other things have no walk-to spot of their own and now start where
+  the game's walk takes the one played: rooms 7's 71, 43's 392 and 44's 408,
+  12 answers in all. Their lines are as before. The pictures they leave
+  others in differ, because those answers end with a looping machine still
+  running (room 7's local 211, 43's 202, 44's 201) and its pictures are read
+  a few frames earlier, the walk no longer spent stuck. No other answer
+  changed. Every other file of Sam & Max's is byte for byte as 0402's (the
+  version marker aside).
+- Not done (exact findings in snm4/work/survey-0404.md):
+  - Room 53's talks. Tried as rows: 267 passes the arrival check; 266's strip
+    has more than eight icons (room 54's blocker); 265 is hidden by local 220,
+    a costume cull keyed on the camera.
+  - Room 55's talk. Its person is there only once 482 has class 6, which takes
+    a chain through room 56's 529 (local 204, bit 94) and room 55's arrival
+    cut-scene 201. 529 answers nothing yet.
+  - The tooth (a timed mini-game).
+  - Sam taken off the big fish by another tap (verb script 207).
+- Tests.
+  - The verbs self-test's line "Sam & Max's World of Fish": 5 of 5, 20 lines
+    said in turn (0402: 3 of 3, 17). The volcano and the sign are each looked
+    at through the look pointer, their lines as recorded.
+  - Sam & Max's records of one: 1564 of 1574 (0402's 10 away). Records of two:
+    647 of 652 (0402's 5 away). The other lines are as 0402's.
+  - tools/test_sandbox_engine.py's check, gated on samnmax-v39 and room 51's
+    place, asks two more cases and at least 18 lines.
+    - On this export (every game's files from one full export of this
+      binary): the verbs self-test passes, and so does the check.
+    - On 0402's full export (samnmax-v38) with this binary: 3 of 3; the check
+      passes and asks nothing more.
+  - tools/test_panel.cpp: a new case (room 51's arrival still a row, version
+    39). test_panel, test_talks, test_world and test_stage pass (ASan/UBSan).
+  - Mutations, 6 of 7 caught:
+    - the export using the walk-to spot always: the self-test gives 3 of 3,
+      caught by the python check;
+    - the self-test taking only room 51's first thing (4 of 4): caught by the
+      python check;
+    - the catalog's version left at 13: caught by test_panel;
+    - the log edited three ways (4 of 4, 4 of 5, 17 lines): each caught by
+      the python check;
+    - not caught: two things' runs at the walk-to spot. Room 51's four
+      answers of two go and the records of two drop to 643 of 648, but no
+      check counts them.
+    - The mutants' verbs runs also failed in other games, The Dig and the
+      Last Crusade. They took those games from build/worlds, which the
+      coordinator had since re-exported with later patches, so these
+      failures are not the mutations'.
+  - Exports:
+    - two full exports byte for byte the same;
+    - every other game's every file byte for byte as 0402's full export
+      (snm3's);
+    - against build/worlds as it is now, eight files of other games differ,
+      from the coordinator's later patches, not this one.
+  - Not run here (the coordinator's): the data suite, test_startup and
+    tools/test_sandbox_engine.py itself (its Sam & Max part was run on these
+    logs as 0402 did). Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0404 to 0403 (0401 as 0402). samnmax export version 38 to 39. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

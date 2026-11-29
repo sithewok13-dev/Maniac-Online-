@@ -1,0 +1,109 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8f509e21..7b6b6310 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -526,6 +526,9 @@ static const int kWorldExportVersion = 25;
+ // its big fish kept, Max on the fish read by both and on to the deck; the
+ // vortex, the jungle inn and the tar slide arrived at as a player arrives):
+ // "samnmax-v38".
++// From 0403 Sam & Max's again (the jungle inn's volcano and sign, room 51,
++// which have no walk-to spot of their own, used from where its game's walk
++// takes the one played): "samnmax-v39".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -533,7 +536,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+-		same(gameid, "samnmax") ? 13 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402)
++		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0438a108..e87b112c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4217,6 +4217,24 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				if (!now && changed && o != self) reveal((uint32)placeOf[o] << 16 | (uint16)o); // (from 0281)
+ 			}
+ 		};
++		// (From 0403 where the one played stands to use a thing: its walk-to
++		// spot; one without (0, 0) where its game's own walk takes them, the
++		// spot of its picture (getObjectXYPos, as walkActorToObj walks to), as
++		// a player taps it from the floor. Sam & Max's jungle inn (room 51):
++		// its volcano (478) and its sign (479) have none, and the one played,
++		// put at (0, 0), a corner of its floor where a walk makes no way, never
++		// got there, its sentence script (global script 50) waiting on the
++		// walk; read with descumm, nothing copied. Before, neither answered.
++		// Three others have none either (rooms 7's 71, 43's 392, 44's 408):
++		// their lines as before, the pictures their machines leave others in
++		// as a run ends taken a few frames earlier.)
++		auto spotOf = [&](int at, int obj) {
++			Common::Point p(_objs[at].walk_x, _objs[at].walk_y);
++			if (p.x || p.y) return p;
++			int x = 0, y = 0, dir = 0;
++			getObjectXYPos(obj, x, y, dir);
++			return Common::Point(x, y);
++		};
+ 		// (One run: the verb on the thing from that picture.)
+ 		auto run = [&](int room, int obj, int from, int kind) {
+ 			const int verb = verbOf(kind);
+@@ -4237,8 +4255,9 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (revealed.contains((uint32)room << 16 | (uint16)obj)) putClass(obj, kObjectClassUntouchable, false); // (from 0281)
+ 			putState(obj, from);
+ 			Actor *a = _actors[ego];
+-			a->putActor(_objs[at].walk_x, _objs[at].walk_y, room);
+-			if (with && !_actors[with]->isInCurrentRoom()) _actors[with]->putActor(_objs[at].walk_x + 32, _objs[at].walk_y, room);
++			const Common::Point spot = spotOf(at, obj); // (from 0403)
++			a->putActor(spot.x, spot.y, room);
++			if (with && !_actors[with]->isInCurrentRoom()) _actors[with]->putActor(spot.x + 32, spot.y, room);
+ 			for (int k = 1; k < _numActors; ++k) costumes[k] = _actors[k]->isInCurrentRoom() ? _actors[k]->_costume : 0;
+ 			const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 			const Common::Array<bool> was = untouchables(); // (from 0267: see touches)
+@@ -4719,8 +4738,9 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				if (with && t.actor != with && !_actors[with]->isInCurrentRoom()) { _actors[with]->putActor(a->getRealPos().x + 32, a->getRealPos().y, t.room); _actors[with]->adjustActorPos(); }
+ 			} else {
+ 				putState(t.id, t.from);
+-				a->putActor(_objs[at].walk_x, _objs[at].walk_y, t.room);
+-				if (with && !_actors[with]->isInCurrentRoom()) _actors[with]->putActor(_objs[at].walk_x + 32, _objs[at].walk_y, t.room);
++				const Common::Point spot = spotOf(at, t.id); // (from 0403)
++				a->putActor(spot.x, spot.y, t.room);
++				if (with && !_actors[with]->isInCurrentRoom()) _actors[with]->putActor(spot.x + 32, spot.y, t.room);
+ 			}
+ 			for (int k = 1; k < _numActors; ++k) costumes[k] = _actors[k]->isInCurrentRoom() ? _actors[k]->_costume : 0;
+ 			if (heldThing->held > 0 && heldThing->held < _numVariables) VAR(heldThing->held) = first;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0be710d0..2553e6e1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -14946,18 +14946,23 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && fishFailed(pictureIn(g, 35, fish) == 0 && maxOnce() && carriedCount(0, tool) == 1, "the fish not dropped (its picture 0), or Max or the tool not kept");
+ 		if (ok) { ++c.fishPlayed; ++c.fishKept; }
+ 	}
+-	// (The three places that answered nothing: a thing of each looked at.)
++	// (The three places that answered nothing: a thing of each looked at.
++	// From 0403 each of the jungle inn's (room 51: its volcano and its sign,
++	// 478 and 479, which its export of 0403 plays from where its game's walk
++	// takes the one played): before, neither answered, and the place was
++	// left out here.)
+ 	const int placesOf[3] = {36, 51, 60};
+-	for (int pn = 0; pn < 3; ++pn) {
++	for (int pn = 0, seen = 0; pn < 3; ++pn) {
+ 		const int room = placesOf[pn];
+ 		int id = -1, after, flags, others[4 * 64], count, lines = 0;
+-		for (int k = 0; k < PanelBridge::effectCount(g) && id < 0; ++k) {
++		for (int k = 0, n = 0; k < PanelBridge::effectCount(g) && id < 0; ++k) {
+ 			int r, o, kind, from, w = 0;
+ 			if (PanelBridge::effectAt(g, k, r, o, kind, from, &w) && r == room && kind == kWorldVerbLook && !from && !w && o < kWorldPersonThing &&
+-				PanelBridge::thingAnswer(g, room, o, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines) && lines && !count && after == 0 && !valuedNow(g, room, o, kWorldVerbLook, 0, 0)) id = o;
++				PanelBridge::thingAnswer(g, room, o, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines) && lines && !count && after == 0 && !valuedNow(g, room, o, kWorldVerbLook, 0, 0) && n++ == seen) id = o;
+ 		}
++		if (room == 51 && id >= 0) { ++seen; --pn; } else seen = 0; // (from 0403: its next thing, until none)
+ 		if (!installed(g, room) || id < 0) continue;
+-		what = room == 36 ? "the vortex (room 36) looked at" : room == 51 ? "the jungle inn (room 51) looked at" : "the tar slide (room 60) looked at";
++		what = room == 36 ? "the vortex (room 36) looked at" : room == 51 ? (id == 478 ? "the jungle inn's volcano (room 51, 478) looked at" : id == 479 ? "the jungle inn's sign (room 51, 479) looked at" : "the jungle inn (room 51) looked at") : "the tar slide (room 60) looked at";
+ 		++c.fishCases;
+ 		fresh();
+ 		bool ok = fishFailed(shownAsPlayed(room) && thingIn(id) >= 0 && pictureIn(g, room, id) == 0, "the place not shown, or its thing not there in its picture 0");
