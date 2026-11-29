@@ -4198,6 +4198,26 @@ int main() {
 		for (int n = 0; n < kWorldRowCarriedMost; ++n) assert(r->things[n] == c->takes[n]);
 	}
 	std::puts("PASS: from 0377 the Last Crusade's room 25 in the catalog (its door locked by the capture, Henry put there; tied up, rocked to the suit of armor and freed; the fireplace's way out by Henry found, everything carried then taken)");
+	// (From 0386) The lines said while tied up the game's own, recorded by its
+	// export under kWorldTiedNeed (no other need of a value reader's: not a
+	// thing carried's, an arrival's or a person's), four kinds; room 25's refusals from its
+	// local 201 (verb in 59, the thing in 60), on Henry (the capture's actor)
+	// and on the statue (362, a thing of room 25 but the suit); its export's
+	// version 45 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 45 && kWorldTiedLines == 4 && kWorldTiedTooFar == 0 && kWorldTiedRefusedThing == 3);
+		assert(kWorldTiedNeed != kWorldCarriedNeed && kWorldTiedNeed != kWorldArrivalAnswer && kWorldTiedNeed < kWorldPersonThing && kWorldTiedNeed < 0xFFFF);
+		for (const WorldValueReader &v : kWorldValueReaders) assert(v.need != kWorldTiedNeed);
+		const WorldTied *t = worldTied(indy3, 25);
+		const WorldTiedRefuse *r = worldTiedRefuse(indy3, 25);
+		assert(t && r && (int)(sizeof(kWorldTiedRefuses) / sizeof(kWorldTiedRefuses[0])) == 1 && r->refuse == 201 && r->objectVar == 60 && r->refused == 362 && r->refused != t->thing && r->objectVar != t->verbVar);
+		assert(!worldTiedRefuse(indy3, 77) && !worldTiedRefuse(indy3 == 0 ? 1 : 0, 25));
+	}
+	std::puts("PASS: from 0386 the Last Crusade's lines while tied up in the catalog (recorded from its scripts under their own need: too far, freed, refused on Henry and on a thing)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

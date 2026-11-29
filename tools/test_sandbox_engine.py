@@ -562,7 +562,8 @@ def valued_answers(path, takes=False):
     goes to (0: none), {variable: value it leaves}); none from an older
     file. Their lines are counted, not read. (From 0377 `takes`: each with
     the things it takes from the one played too, a list in the order filed:
-    an other's byte 128 alone.)"""
+    an other's byte 128 alone; from 0386 then its `need` and how many lines
+    it says.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -652,15 +653,15 @@ def valued_answers(path, takes=False):
         skip(4 * w * h)
     found = []
     for _ in range(take('<H')):
-        room, obj, kind, frm, with_, _need, value = take('<HHBBHHH')
-        goes, _lines = effect()
+        room, obj, kind, frm, with_, need, value = take('<HHBBHHH')
+        goes, lines = effect()
         leaves = dict(take('<HH') for _ in range(take('<B')))
         for _ in range(take('<B')):
             _lo, _hi, _room, step, _picture, _touch = take('<HHHHBB')
             if twelfth and not step:
                 take('<HH')
                 text()
-        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken),) if takes else ()))
+        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken), need, lines) if takes else ()))
     if at[0] != len(data):
         raise SystemExit(f'FAIL: {path.name}: {len(data) - at[0]} bytes left over past its answers with a value kept')
     return found
@@ -802,9 +803,22 @@ def check_tied(worlds):
     lock, found = 0x5000 + 35, 0x8000 + 1487
     stripped = [403, 405, 406, 337, 520, 402, 359, 357]
     by = {}
-    for room, obj, kind, frm, with_, value, goes, leaves, took in valued_answers(things, takes=True):
-        if room == 25:
+    tied, said = {}, 0
+    for room, obj, kind, frm, with_, value, goes, leaves, took, need, lines in valued_answers(things, takes=True):
+        if room == 25 and need == 0x7FE0:
+            tied[(obj, kind, frm, with_, value)] = (goes, leaves, took, lines)
+        elif room == 25:
             by[(obj, kind, frm, with_, value)] = (goes, leaves, took)
+    # (From 0386, its export of 0386's (indy3-v45): the lines said while tied
+    # up its game's own, recorded from its scripts (kWorldTiedNeed): the suit
+    # of armor (365) used, too far (0), freeing them (1), refused on Henry (2)
+    # and on another thing (3), each saying a line, going nowhere and leaving
+    # nothing.)
+    if exported_since(worlds, 'indy3', 45):
+        lines = {value: tied.get((365, 8, 0, 0, value)) for value in range(4)}
+        if any(not got or got[0] or got[1] or got[2] or got[3] < 1 for got in lines.values()) or len(tied) != 4:
+            raise SystemExit(f'FAIL: the Last Crusade\'s room 25 tied up: its lines not recorded from its scripts ({lines}) (export indy3 again: tools/export_worlds.py)')
+        said = len(tied)
     door = {value: by.get((361, OPEN, 0, 0, value)) for value in (0, 1)}
     if any(d is None or d[0] or lock in d[1] or d[2] for d in door.values()):
         raise SystemExit(f'FAIL: the Last Crusade\'s room 25\'s door not opened by its lock as its script has it ({door}) (export indy3 again: tools/export_worlds.py)')
@@ -818,7 +832,7 @@ def check_tied(worlds):
             played += 1
     if any(took for key, (_, _, took) in by.items() if key[0] != 363):
         raise SystemExit('FAIL: the Last Crusade\'s room 25: something taken by an answer but the fireplace\'s (export indy3 again: tools/export_worlds.py)')
-    return played
+    return played + said
 
 
 def check_herring(worlds):

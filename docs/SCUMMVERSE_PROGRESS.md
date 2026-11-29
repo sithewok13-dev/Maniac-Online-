@@ -19562,3 +19562,82 @@ Not tested on an iPhone.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0386 — the Last Crusade's room 25 tied up says its game's own lines, recorded by the export from its scripts (indy3 export version 45); room 77 and the escape surveyed
+
+Stacked on 0385 (written on 0377 as first made). The original's scripts were read with descumm; nothing was copied, and no game text is in the patch. The lines are recorded from the user's data at export time, as every answer's are.
+
+- **What was wrong (0377).** While tied up in room 25, the new engine said lines of its own: "too far", "tied up" and nothing when freed. The original says its own lines there:
+  - local 204 at a spot too far from the suit of armor;
+  - local 203 as they are freed (Henry's line);
+  - local 201 for any other verb: one line on Indy or Henry, another on anything else.
+- **Now.**
+  - **`kWorldTiedNeed` (new need, 0x7FE0) and `WorldTiedLine`.** The four lines are filed as answers of the row's `thing` (365) used, from picture 0, keyed by that need and the line's kind:
+    - 0: too far;
+    - 1: freed;
+    - 2: refused on the one tied with them;
+    - 3: refused on another thing.
+
+    The things file's format is unchanged.
+  - **`kWorldTiedRefuses` (new, 1 row).** Room 25's `refuse` script is local 201. Its thing variable is 60 (the verb is the row's `verbVar`, 59). The refused thing it is played on is the statue (362).
+  - **Export.** The tied check from 0377 now records the lines its runs say:
+    - 204 at the first spot too far (373) and at 397;
+    - 201 with Use on Henry (the capture's actor) and on 362.
+
+    201 says its line and lets it go at once, because its scripts 15 and 16 stop it. That line is read from the text it leaves, as the one played's. All four must say a line, else the export warns "its lines not as its scripts have them (kWorldTieds)", which `tools/export_worlds.py` already fails on.
+  - **New engine.**
+    - `tiedSay` says the filed line through `sayAnswer`, with its speaker (Henry's when freed). An older export with no such answers says nothing.
+    - The "Free!" notice is gone. The one left is the notice when the game would end (back where the capture left them), where the original has no line.
+- **Results.**
+  - New summary line: "indy3 room 25 tied up: 4 lines as its scripts say them (kWorldTiedNeed)".
+  - The rest of the tied, capture and lock lines are as 0377's.
+  - The Last Crusade's things file has 4 answers more (350 by a value kept). Its marker is indy3-v45.
+  - Every other game's files are byte for byte as 0377's.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" stays 23 of 23, 23 kept, 0 failed. The 0377 case now also checks each tied line said is the filed one:
+    - the statue (refused on a thing);
+    - Henry used (refused on him, new);
+    - the suit from 181 (too far);
+    - the suit at 397 (freed).
+  - **`tools/test_sandbox_engine.py`.**
+    - `valued_answers(takes=True)` now also gives each answer's need and line count.
+    - `check_tied` on indy3-v45 requires the four under `kWorldTiedNeed`, each saying a line, going nowhere and leaving and taking nothing. It gives 10 on this export (was 6). `check_capture` and `check_henry` (350) pass.
+  - **`test_panel`** (ASan/UBSan): a new case passes (the need apart from the others, the refuse row).
+- **Not done (survey for the next round).**
+  - **Room 77** (entry, locals 200 to 202, objects 845 to 850):
+    - Its entry starts local 202, a palette loop.
+    - Arrived through 848 (`VAR_WALKTO_OBJ`), local 200 runs: 848 to 850 go to state 0. With bit 1487 set, Henry (actor 2) is put in at 227,36 and walked to 177,57, global 56 (Henry following) starts, and Indy says a line. Then 848 to 850 are drawn again.
+    - Arrived any other way, it sets 848 and 850 to state 1.
+    - 845 and 846 (the castle's front, event A): with 1487 set, local 201 says a line, walks Indy to 40,44 or 439,70 and says another, a refusal. Without it, they lead to room 12 (by 155 at 160,164, or 154 at 90,164).
+    - 850 (a stone, events 1, 6 and 7) has a line.
+    - Proposed: a row bringing Henry along by 1487 (`follow` his cast key once arrived through 848, as global 56); `kWorldValueReaders` rows for 845's and 846's Walk by 1487 (filed refusals, which `travel` already plays as "going nowhere"); and an export check that local 200 leaves actor 2 at 177,57 with 56 running.
+  - **The escape (847, the motorcycle, events 4 and 8).**
+    - Without 1487: a line.
+    - With it: a cut-scene whose lines depend on the diary's owner. With the diary (68) owned by 14, it ends in `loadRoom(185)`. Otherwise `loadRoomWithEgo(522, 35, 36, 112)`, into room 35, the airport.
+    - The diary is taken by the captor's talk (0375/0376). Who owns it then (14?) must be read from global 104 before the row can be keyed: a value for "68 owned by 14", as `kWorldCarriedValues` reads ownership.
+    - The zeppelin (rooms 38 and 39) and the biplane are past room 35 and were not surveyed.
+  - **365's class 24 and room 25's box flags.**
+    - Local 203 gives 365 class 24 and draws 367. Room 25's entry runs 205 (box flags 3, 4, 7 to 10) while 367 is state 1, and its tied branch sets 1, 2, 3 and 7 to 4.
+    - Proposed: keep 365's class 24 as `kWorldKeptClasses`' 37 (27 on its chain), set by the freeing. Show room 25's walk boxes as 205 leaves them by 367's picture, with a `kWorldPresetBoxes`-like row keyed by a kept picture. That needs the scene's boxes, which the export writes as its start has them.
+  - **The tied pair's costume (78).**
+    - It is not among the exported characters (indy3-c*.svc).
+    - Exporting it is cheap: add 78 to the costumes written.
+    - Showing it means dressing the one played in another game costume while tied and hiding Henry. `StageBridge::dress` exists, but nothing dresses the one played by a value kept yet.
+- **Mutations:** 3 run, and all 3 were caught.
+  - **By `test_panel`:** the refused thing 365, not 362.
+  - **Through the export:** the refusal on a thing not played. The export warns (3 of 4 lines), which `export_worlds.py` fails on. `check_tied` fails, and the "verbs" case too (22 of 23).
+  - **Through the "verbs" check:** the two refusals' lines swapped (22 of 23).
+- **Where built and checked:** on 0377's tree (`indy3i`, its files of 0377 kept in `indy3i/base89`), which these patches are made against.
+  - Two exports of every game (1146 files each) are byte-identical.
+  - Against 0377's export, only the Last Crusade's things file and its marker (indy3-v45) differ.
+  - The "verbs" run passes, every line as 0377's but the Last Crusade's (its text only).
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0393 to 0386 (its mentions of 0389 as 0377); taken from indy3i/work2, its base indy3i/base89 checked the same as 0377's source tree. kWorldTiedNeed (0x7FE0) apart from kWorldCarriedNeed (0x7FF0) and 0379's kWorldBoxNeed (0xFFE0). The class it proposes keeping would be 37 here. indy3 export version 44 to 45. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
