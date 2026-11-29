@@ -22534,3 +22534,97 @@ Not tested on an iPhone.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0406 — Monkey Island 2's library book checked out by the librarian's talk in the new engine: her library card issued, a card written down asked for by its book's name, book 302 given with its number kept for the voodoo lady (monkey2 export version 52)
+
+Stacked on 0405 (written on the live tree through 0403; mi2h/work).
+
+From 0406, on the live tree through 0403 (mi2f's survey-0394 of the library and Rapp Scallion's
+ghost continued). Read with descumm, nothing copied.
+- What the original does. The librarian (room 30's 296, actor 8, costume 8): her Talk starts
+  room 30's local script 200. The first time (bit 48) she is greeted; then, without her library
+  card (306 still hers, owner 15), she asks for one and issues a temporary card after her
+  questions (name, address, occupation: variables 464 to 466), 306 picked up. Then "what book":
+  one choice for each card written down at the card catalog (variables 330 to 333, choice 120 + k
+  for 330 + k), each named by its card's thing (variables 160 to 163, 321 to 324, set by room 30's
+  entry). Choosing one: local 203 takes the first of the books 302 to 305 still hers (none: her
+  line); a number already out (334 to 337), or Governor Phatt's (variable 493, 147), is her line;
+  else her walk to the shelf (local 206, an override), the book picked up, global script 63
+  naming it by the number, the number into 334 + (book - 302), the card's variable set to 0 and its
+  card hers again. The card catalog (room 32, its drawers' room 31) is a close-up its verb script
+  plays by where the pointer is: drawer by drawer (variable 329), a card's number is
+  329 * 20 + the card (variable 160); its "I'll have to remember that" (local 206) writes it to
+  333 when the four are empty (newer ones shifting the older down), picks its card (324 for 333)
+  up, has it owned by 14 and names it by global 63 with the number. The voodoo lady's talk by her
+  jar (0384) gives the Ashes-2-Go only with a book of her recipes' number, 150 (global 107's
+  variable 495), carried.
+- Before. No talk of the librarian's: her Talk was its record. The verbs self-test carried book
+  302 by a name of its own ("Library book"); 334, which 0384's kWorldTalkBegins row of her jar
+  reads, was not kept, so the new engine never read it.
+- Now (catalog). kWorldTalks' row {1, 30, 296, Talk, costume 8, reads 333, gives 302}; 333 and 334
+  kept at 150 (kWorldKeptValues). New kWorldTalkNames {game, var, object, from, owner, script}: a
+  value a talk reads that its game writes as it names a thing by it; the talks export, writing the
+  value, holds the thing as its game holds it (a room's thing's new name is let go as that room is
+  left: ScummEngine's script.cpp nukes it) and plays the script with the thing and the value.
+  Monkey Island 2's {1, 333, 324, 32, 14, 63}. In a game with such rows (Monkey Island 2 only) the
+  talks export reads a choice whose text has a code of its game's (a thing's name, a number) as
+  its game shows it (convertMessageToString, as 0369 does for a version 8 game); before, the
+  code's argument bytes were read as text, a 0 among them ending the choice there ("Do you have
+  '" and nothing more). Monkey Island 2's other talks' choices with such codes are read so too
+  (its talks file changes as a whole). The Last Crusade's and Fate of Atlantis's talks have such
+  choices too: left as before (converting them changes their talks files; not looked at).
+  monkey2 export version 51 to 52.
+- New engine. Her talk is begun by Talk on her as any person's (costume 8); 334 kept, so the jar's
+  0384 row now holds: her talk by the jar only with 334 at 150.
+- Reduction. The card catalog (rooms 31 and 32) is not played: the test writes 333 at 150 by
+  hand, as the catalog writes a first card (her recipes' book). Its close-up by the pointer, the
+  four cards' shifting and other numbers are not modelled; the card's thing (324) is not carried.
+  Each talk is her first meeting (bit 48 clear), her questions answered as the way found answers
+  them.
+- Bit 43 (asked to look at, from 0359/0363). Settled since 0380 and 0382: the verbs case sets it
+  by play, the bird by 663's verb 20 (0380) or the fishing contest's pole used on 663 (0382), not by
+  hand; this run's line tells "taken by the bird, 1 times" and the pole once. The dog's piece
+  (700) then comes from room 62's maps by 43 as 0359 made it. Nothing to change.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 65 choices, was 56): before the
+  voodoo lady's jar, 333 at 150 by hand, the library entered, the librarian talked to, a way
+  through her talk to 302 (found in its file) taken: her card (306) issued, 302 carried, 334 at
+  150, 333 at 0, the card's choice asked by the name of the book given ("the card asked for not by
+  the name of the book given" otherwise); then 0384's jar and 0383's Rapp Scallion as before. The
+  line adds "a book checked out by the librarian's talk, N times". tools/test_sandbox_engine.py:
+  with monkey2-v52, at least once and at least 65 choices (version-gated). test_panel: 0384's case
+  now wants 334 kept; a new case (her row, its two kept values, kWorldTalkNames' one row and
+  worldTalkNames by game, her costume in the cast, version 52); 117 passes, ASan/UBSan.
+  test_talks under ASan/UBSan and TSan (untouched, passing).
+  Base: the live tree through 0403 built in a scratch null build (its binary byte for byte
+  stack8's). The disk filled during my own full baseline export: 813 of its first 814 files
+  were byte for byte stack8's export of the same binary (stack8/wA, the 814th cut short by the
+  full disk), so stack8/wA's hashes are the baseline. Two full exports with this patch's binary
+  (every game, one at a time with the mansion, 11 of 11 exit 0, 1156 files each): byte for byte
+  the same; against the baseline every file the same but monkey2-talks.svq and the version marker
+  (monkey2-v52.svx for v51): every other game, and Monkey Island 2's things file and scenes, byte
+  for byte.
+  The verbs self-test on that export passes (rc 0); against the baseline binary on the baseline
+  export, every selftest line the same (140 of 140) but Monkey Island 2's Largo's things (above)
+  and Full Throttle's ride's random encounters (1 met, 4 won, 2 lost, was 5 won, 8 lost: the same
+  four steps passing, its random draws shifted by the checks before it, as 0359 saw with Monkey
+  Island's sword fights). tools/test_sandbox_engine.py's verbs block (run on the saved output by
+  mi2g's check.py) passes; on the baseline's output with this export it fails the new check, on
+  the baseline export it passes (version-gated).
+  Mutations (each built; the export ones with Monkey Island 2 exported again), all caught by the
+  verbs line and the python check: the card's 333 not written before her talk (no way through it
+  as found), the card not held before its naming (its name let go: "the card asked for not by the
+  name of the book given"), the choice text's codes not converted (cut at the name: "a choice of
+  the way found not there"); by test_panel: her kWorldTalks row removed, 334 not kept,
+  kWorldTalkNames' owner changed.
+- Not done: the card catalog (rooms 31 and 32, no place exports them; the door map would need
+  them by hand, build/foreign being gone) and its pointer-driven close-up; her talk's other cards
+  (330 to 332) and books (303 to 305); returning books (her Give, local 205); bit 567's easy game;
+  Rapp Scallion's ghost drawn in room 18 (costume 136 not in the cast: a hand edit of
+  scummverse_world_cast.inc and a draw during an answer's record, as survey-0394 says); the Last
+  Crusade's and Fate of Atlantis's coded choices. Not run: tools/test_sandbox_engine.py itself,
+  the data suite, test_world, test_stage (their files untouched). Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0405 to 0406. Its comment and count on the version line kept apart from 0404's and 0405's Dig ones. monkey2 export version 51 to 52. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

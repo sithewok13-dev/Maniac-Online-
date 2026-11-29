@@ -6054,7 +6054,7 @@ int main() {
 			met += b.game == 1 && b.room == 21 && b.object == 219 && b.var == 0x8000 + 62 && b.value == 1;
 			numbered += b.game == 1 && b.room == 21 && b.object == 219 && b.var == 334 && b.value == 150;
 		}
-		assert(met == 1 && numbered == 1 && worldKeptValue(1, 0x8000 + 62) && !worldKeptValue(1, 334) && !worldTalkBegin(1, 21, kWorldArrivalAnswer));
+		assert(met == 1 && numbered == 1 && worldKeptValue(1, 0x8000 + 62) && worldKeptValue(1, 334) && !worldTalkBegin(1, 21, kWorldArrivalAnswer)); // (from 0406 334 kept: the librarian's talk leaves it)
 		for (int v : {0x8000 + 550, 0x8000 + 549, 0x8000 + 554, 0x8000 + 551}) assert(worldKeptValue(1, v) && !worldKeptStart(1, v));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && l.thing == 229;
@@ -6062,6 +6062,35 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 51);
 	}
 	std::puts("PASS: from 0384 the voodoo lady's talk by her jar, giving the Ashes-2-Go, in the catalog");
+	// (From 0406) The librarian's talk (room 30, 296: Talk, her costume 8):
+	// read by the newest card written down at the card catalog (333, kept at
+	// her recipes' number, 150), giving book 302 (the book the voodoo lady's
+	// talk by her jar reads, as of room 30), leaving 334 (kept at 150, the
+	// value that talk is begun by); no other talk of room 30; Monkey Island 2
+	// at version 52.
+	{
+		using namespace WorldCatalog;
+		const WorldTalk *her = nullptr;
+		int rows = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 30) { her = &t; ++rows; }
+		assert(rows == 1 && her->object == 296 && her->kind == kWorldVerbTalk && her->costume == 8 && her->reads == 333 && her->gives == 302);
+		for (int a = 0; a < kWorldTalkAlso; ++a) assert(!her->also[a]);
+		const WorldKeptValue *card = nullptr, *out = nullptr;
+		for (const WorldKeptValue &k : kWorldKeptValues) { if (k.game == 1 && k.var == 333) card = &k; if (k.game == 1 && k.var == 334) out = &k; }
+		assert(card && card->values[0] == 150 && !card->values[1] && out && out->values[0] == 150 && !out->values[1]);
+		assert(!worldKeptStart(1, 333) && !worldKeptStart(1, 334) && !worldKeptValue(1, 330) && worldCarriedRoom(1, 302) == 30);
+		bool cast = false;
+		for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == 1 && c.room == 30 && c.guest.costume == her->costume);
+		// (The card named by the book's number as the catalog names it,
+		// kWorldTalkNames: one row, the value her talk reads, its card 324 of
+		// room 32 held by 14, global script 63; no other game's.)
+		assert(sizeof(kWorldTalkNames) / sizeof(kWorldTalkNames[0]) == 1);
+		const WorldTalkName &named = kWorldTalkNames[0];
+		assert(named.game == 1 && named.var == her->reads && named.object == 324 && named.from == 32 && named.owner == 14 && named.script == 63);
+		assert(worldTalkNames(1) && !worldTalkNames(0) && !worldTalkNames(3) && !worldTalkNames(4));
+		assert(cast && worldExportVersion("monkey2") >= 52);
+	}
+	std::puts("PASS: from 0406 the librarian's talk, checking out the book by a card written down, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds

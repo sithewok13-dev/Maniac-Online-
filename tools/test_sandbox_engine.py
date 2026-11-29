@@ -1744,6 +1744,16 @@ if __name__ == '__main__':
         jar = re.search(r"selftest Monkey Island 2's Largo's things: .*?the Ashes-2-Go got by the voodoo lady's talk by her jar, (\d+) times[;)]", output)
         if largo51 and (not jar or int(jar.group(1)) < 1 or not ml or int(ml.group(3)) < 56):
             raise SystemExit('FAIL: Monkey Island 2\'s Ashes-2-Go not got by the voodoo lady\'s talk as its game gives it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0406) where it is 0406's (monkey2-v52): the book of the library
+        # the voodoo lady's talk by her jar reads checked out as a player
+        # checks it out (not carried by a name of the test's own): a card
+        # written down (by hand: the card catalog not played), the librarian
+        # talked to, a way through her talk to book 302: at least once,
+        # choices more at least.
+        largo52 = largo51 and exported_since(worlds, 'monkey2', 52)
+        book = re.search(r"selftest Monkey Island 2's Largo's things: .*?a book checked out by the librarian's talk, (\d+) times[;)]", output)
+        if largo52 and (not book or int(book.group(1)) < 1 or not ml or int(ml.group(3)) < 65):
+            raise SystemExit('FAIL: Monkey Island 2\'s library book not checked out by the librarian\'s talk as its game checks it out (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
