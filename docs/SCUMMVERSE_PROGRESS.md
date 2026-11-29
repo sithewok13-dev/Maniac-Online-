@@ -18662,3 +18662,120 @@ Stacked on 0376. The original's scripts were read with descumm; nothing was copi
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0378 — Loom's glassmakers in room 20 as its game plays them: no doors, Bobbin dressed as one while room 16's spell holds, Invisibility backwards on them undoing it and sending him down to room 18, in the new engine (loom export version 36)
+
+From 0366's "not done" (step 1 of 0378's survey), against the original's
+scripts (read with descumm, nothing copied). Stacked on 0377 (written on 0366 as first made).
+- What the original does (room 20, the glassmakers' workshop over room 18).
+  - The entry (while bit 215.11, set only by the story, is clear) dresses
+    Bobbin as a glassmaker (costume 88, its colour 15 drawn as 2) while bit
+    216.15 is set: room 16's workers' Invisibility (0362).
+  - The two glassmakers (390 and 391): their tap says a line; Invisibility
+    spun backwards on them (local script 206) puts Bobbin back in his own
+    costume and clears 216.15, then chains 207: the two see him, talk (by
+    variable 200), and send him down (global scripts 58 and 59: room 18).
+    207 sets bit 217.0, by which the entry starts their chatter (local 210).
+    Their other drafts are cut-scenes that leave everything as it was.
+- What was wrong.
+  - 390 and 391 were doors to room 18 (tools/world_maps.py's analysis found
+    the backwards draft leaving there), so a tap on them took Bobbin down at
+    once and none of their answers was filed.
+  - Bobbin was never dressed as a glassmaker.
+- Now, in the catalog and the export:
+  - tools/world_maps.py: NOT_DOORS has ('loom', 20, 390) and (20, 391).
+    build/foreign is gone, so engine/common/scummverse_world_maps.inc was
+    edited by hand to match: the two links dropped, Loom's link count 90 to
+    88.
+  - kWorldValueReaders: Invisibility backwards (kind 55) on 390 and 391, read
+    by bit 216.15 (kept since 0362). The export files each from both
+    pictures with the bit set and clear: their nine lines, going to room 18
+    (184, 103), and with it set, leaving it cleared.
+  - kWorldLeadDresses (new): {game, room, lead, var, value, costume}, a
+    game's lead (kWorldLeads' costume) dressed in another costume of its game
+    in a place while a value kept is `value`. Loom's row: room 20, Bobbin
+    (1), 216.15 at 1, costume 88. worldLeadDress(game, room, lead) finds it.
+    The export writes each row's costume as a guest's ("loom-c88.svc").
+  - The version is "loom-v36".
+- In the new engine (engines/scummverse/sandbox.cpp): dressPoses also
+  dresses the one played, where they are their game's lead and a
+  kWorldLeadDresses row of the place says so by its value now, in that
+  costume's art (walking as ever; not stopped as a posed one is), and puts
+  their own art back once it no longer says so. Entering a place starts
+  undressed (as before, _dressed is cleared).
+- Not followed: the colour remap of costume 88 (drawn in its own colours);
+  the entry's 215.11; bit 217.0 and the chatter (210), which change nothing
+  else; the original keeps Bobbin in costume 88 past room 20 (variable 119)
+  until a later entry resets it (room 18's does), so in practice room 20
+  only, as here.
+- Results.
+  - Loom's things file: 3643 plain answers (was 3535: 390's and 391's 27
+    kinds from both pictures, but kind 55's) and 90 answers with a value kept
+    (was 82: the backwards draft on each, from both pictures, with the bit
+    set and clear). 10 places arrived at with a value, 425 answers of things
+    shown by arrivals, as before.
+  - Of every game's files (Zak's exported apart, as tools/export_worlds.py
+    does), only loom-things.svo, the new loom-c88.svc and the version
+    markers differ from 0362's full export (0366 changed only Loom's things
+    file and markers). Two full exports are identical. The Loom export's
+    warnings are as 0366's, with one more line telling costume 88 written.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a fourth case, room 20's
+    glassmakers: come into directly, 390 and 391 shown, no doors, Bobbin
+    himself; one tapped: still there; Invisibility on room 16's workers: the
+    bit set, Bobbin himself there; room 20 again: dressed as a glassmaker,
+    one tapped, still there and dressed; kept through a save and a load;
+    Invisibility backwards on one: the bit cleared, himself, in room 18;
+    kept through a save and a load, room 20 again with him himself;
+    backwards again undisguised: room 18. 4 of 4, 4 kept, 0 failed.
+  - tools/test_sandbox_engine.py requires 4 where Loom's export is 0378's
+    (loom-v36) with rooms 16, 17, 18, 20, 22, 23 and 24 and loom-c88.svc (3
+    for 0366's, as before).
+  - test_panel: a new catalog case (the two readers by 216.15, room 16's
+    still two, 390 and 391 no links, 388 and 389 still; the one dress row,
+    room 20 only, the lead only, a kept value; the version). test_panel,
+    test_world, test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    build/worlds): exit and the overall count of failures (107) as 0366's
+    binary on 0366's worlds; every line is as before but these: Loom's
+    records 3642 of 3643 (was 3534 of 3535; the same one away), the tower
+    line (4 of 4), Monkey Island's sword fights (37, was 44: random) and
+    The Curse of Monkey Island's two things, 802 of 856 (was 806; 4 more
+    "not tried, where no tap finds it", none failed). Both of the last two
+    follow the two links dropped from Loom's map: 0366's binary on these
+    worlds gives 806 and 44, and this binary with the two links put back
+    gives 806 and 44 too, so the other draws of the random number (people
+    placed in the way of a tap), not this patch's logic. The overall 107 is
+    build/worlds' own (as with 0366's binary).
+  - Doors and tour on this worlds folder pass. Doors: 1865 tried (was
+    1867: 390 and 391), 1863 through, 75 not shown here, as before. Tour:
+    777 stops, 0 doors not reached, 0 failed.
+- Mutations, each caught (the glassmakers' case fails, or does not run and
+  the Python check's count of 4 fails):
+  - Bobbin never dressed: "not dressed as a glassmaker in room 20 with the
+    bit set".
+  - Dressed whatever the bit: "room 20 not showing its glassmakers, no
+    doors, Bobbin himself".
+  - Dressed in every place (the row's room ignored): "Bobbin dressed there"
+    (room 16).
+  - Costume 88 not written by the export: "not dressed as a glassmaker".
+  - 390 and 391 still doors: "room 20 not showing its glassmakers, no
+    doors".
+  - The two readers dropped (export too): the case does not run (3 of 3),
+    and the version-gated Python check, wanting 4, fails.
+- Not done (surveyed in 0378's survey, read with descumm, nothing copied):
+  - Fleece's cottage (room 25) and its lamb (447): the reader of several bits
+    at once (447's tap reads 219.11, 217.2, 217.3, 218.6, 218.7 and 218.8 in
+    turn; door 446's event 37 reads 219.11, 217.2, 217.3 and 218.6), the
+    greeting setting 217.2, and global script 69 (sets 217.3; a cut-scene
+    through rooms 55, 25 and 24). Not started.
+- Not tested on an iPhone. Not run here (coordinator's): the data suite,
+  tools/test_sandbox_engine.py itself.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0373 to 0378 (its chain's 0357 as 0356, 0364 as 0362, 0368 as 0366). The door map's Loom count 88. loom export version 35 to 36. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

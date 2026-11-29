@@ -4608,6 +4608,29 @@ int main() {
 		assert(worldExportVersion("loom") >= 35);
 	}
 	std::puts("PASS: Loom's shepherds in the catalog (422's and 419's class kept; room 23's two arrivals, the way open first, the shepherds out at one under their own need; walked past each way; the way shut until Terror)");
+	// (From 0378) Loom's room 20 glassmakers in the catalog: 390 and 391 no
+	// doors, their Invisibility backwards read by bit 216.15 (room 16's
+	// workers' two still); Bobbin dressed as one (costume 88) in room 20 only,
+	// while the bit is set, the lead only.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int seen = 0x8000 + 3471;
+		int glass = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == loom && v.room == 20 && v.object != 386) { assert((v.object == 390 || v.object == 391) && v.kind == kWorldVerbDraft + 7 + 16 && v.reads == seen && !v.need && !worldValueAlso(v)); ++glass; }
+		assert(loom >= 0 && glass == 2 && !worldLinkFrom(loom, 20, 390) && !worldLinkFrom(loom, 20, 391) && worldLinkFrom(loom, 20, 388) && worldLinkFrom(loom, 20, 389));
+		const WorldLeadDress *dress = worldLeadDress(loom, 20, 1);
+		int dresses = 0;
+		for (const WorldLeadDress &d : kWorldLeadDresses) dresses += d.game == loom;
+		assert(dress && dress->var == seen && dress->value == 1 && dress->costume == 88 && dresses == 1 && !worldLeadDress(loom, 16, 1) && !worldLeadDress(loom, 20, 88) && !worldLeadDress(loom + 1, 20, 1));
+		bool lead = false;
+		for (const WorldLead &l : kWorldLeads) lead = lead || (l.game == loom && l.costume == dress->lead);
+		assert(lead && worldKeptValue(loom, seen) && worldExportVersion("loom") >= 36);
+	}
+	std::puts("PASS: Loom's room 20 glassmakers in the catalog (no doors; Invisibility backwards on them by bit 216.15; Bobbin dressed as one there while it is set)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.

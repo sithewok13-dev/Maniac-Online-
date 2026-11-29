@@ -112,6 +112,12 @@ NOT_DOORS |= {('loom', 13, 323)}
 # overheard (local script 205); only once they are gone do they lead on (the
 # catalog's kWorldValueReaders, by 372's class kept).
 NOT_DOORS |= {('loom', 18, 367), ('loom', 18, 368)}
+# From 0378 Loom's glassmakers in room 20 (390, 391): their tap says a line;
+# Invisibility spun backwards on them (local scripts 206 and 207) undoes
+# Bobbin's disguise, and they see him and send him down to room 18 (global
+# scripts 58 and 59): an answer of a value kept (the catalog's
+# kWorldValueReaders, by bit 216.15), no door.
+NOT_DOORS |= {('loom', 20, 390), ('loom', 20, 391)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
