@@ -1733,6 +1733,16 @@ if __name__ == '__main__':
         if not tm or tm.group(4) != '0' or tm.group(1) != tm.group(2) or int(tm.group(2)) < towerCases or (towerCases and int(tm.group(3)) < 3):
             raise SystemExit('FAIL: Loom\'s sphere\'s visions or its glass tower (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {tm.group(1)} of Loom\'s sphere\'s visions and glass tower played as a player plays them, {tm.group(3)} kept')
+        # (From 0362) Loom's tower's doors by its level and its workers, where
+        # its export is 0362's (loom-v34): room 22 come into directly at its
+        # top with its way back, from room 17 its top, from room 16 its middle,
+        # each level's doors only; Invisibility on room 16's workers kept,
+        # refused again, undone backwards; through saves and loads.
+        lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
+        if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < 2):
+            raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
         print(f'PASS: {cm.group(1)} of Loom\'s Crystalgard played as a player plays them (a draft on the talk, the two gone; the upper hall, its sphere, Terror heard), {cm.group(3)} kept')
         print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)

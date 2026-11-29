@@ -4078,6 +4078,23 @@ int main() {
 		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; }
 		assert(entries == 4 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
 	}
+	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
+	// levels, every door of it its levels' (its arrivals file them), room 18's
+	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0 && worldEntryLevels(loom, 22) && !worldEntryLevels(loom, 18) && !worldEntryLevels(loom, 13) && !worldEntryLevels(loom + 1, 22));
+		assert(worldEntryFromDoor(loom, 22, 400) && worldEntryFromDoor(loom, 22, 401) && worldEntryFromDoor(loom, 22, 402) && !worldEntryFromDoor(loom, 22, 0) && !worldEntryFromDoor(loom, 18, 367));
+		const int seen = 0x8000 + 3471;
+		int workers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == loom && v.room == 16) { assert(v.object == 350 && v.reads == seen && (v.kind == kWorldVerbDraft + 7 || v.kind == kWorldVerbDraft + 7 + 16) && !worldValueAlso(v)); ++workers; }
+		assert(workers == 2 && worldKeptValue(loom, seen) && worldExportVersion("loom") >= 34);
+	}
+	std::puts("PASS: Loom's tower and workers in the catalog (room 22 a place of levels, its doors theirs; room 16's workers by bit 216.15)");
 	std::puts("PASS: Loom's sphere's visions and glass tower in the catalog (the sphere by its count and its hall; room 22's levels by where one came from; its chalice by its story and its being full; the castle's way in by where one has been)");
 	std::puts("PASS: Loom's Crystalgard in the catalog (372's class kept as its touch; the two gone from room 18 only; its upper hall by where one came from, its bell and the furnace's door, arrived at first; Terror heard)");
 	std::puts("PASS: Loom's sixth note, its waterspout's walk box and room 18 in the catalog (the straw's three rows; box 2 while it twists; 372's class kept, read by its second tap and both ways on, the arrival)");

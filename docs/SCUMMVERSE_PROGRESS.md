@@ -16399,3 +16399,135 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0362 — Loom's glass tower's doors by its level (its arrivals filing them, a tower come into directly at its top with its way back) and room 16's workers' Invisibility kept, in the new engine (loom export version 34)
+
+From 0356's "not done", against the original's scripts (read with descumm,
+nothing copied). Stacked on 0361 (written on 0356 as first made).
+- What the original does.
+  - Room 22, the glassmakers' tower, has three levels by variable 113:
+    - The top (353, from room 17): its way back (400).
+    - The middle (348, from rooms 16 and 18): its ways to them (401, 402).
+    - The bottom: the crystal (404), no way out of its own.
+    Each level's entry (local scripts 210 to 212) makes the other levels'
+    ways untouchable.
+  - Room 16's workers (350; local script 204): Invisibility spun on them
+    makes Bobbin look like a glassmaker to them (bit 216.15, 0x8000 + 3471:
+    its line said). Backwards undoes it. Spun again, each is refused as
+    done. Room 20's entry reads the bit (costume 88).
+- What was wrong.
+  - Room 22's three ways were doors at every level. The export filed a
+    place's doors apart from its arrivals' things, so an arrival never
+    changed one.
+  - A tower come into by no way of its game (the menu, a test) was at no
+    level, so it had no way out.
+  - The workers' spell played, but it was never kept.
+- Now, in the catalog and the export:
+  - worldEntryLevels(game, room): a place of levels. It has
+    kWorldEntriesFrom rows with `prev` 0 and no `opens` (Loom's room 22
+    only). worldEntryFromDoor now also counts every door of such a place,
+    so the doors checks leave those doors to the level check. It no longer
+    matches door 0.
+  - The export's arrival runs of such a place file each of its doors too,
+    whether or not the run changed it: touchable or not, picture only
+    (kScummverseTouchOnly). Every level's arrival leaves every door as that
+    level has it.
+  - kWorldValueReaders: Invisibility (kind 39) and backwards (55) on 350,
+    read by bit 216.15. kWorldKeptValues has the bit.
+  - The version is "loom-v34".
+- In the new engine (engines/scummverse/sandbox.cpp): a place of levels
+  entered at none of its levels is set to its first row's value. Loom's
+  room 22 then shows its top, with its way back to room 17. The tour is the
+  exception: it leaves every place as it finds it, so it shows room 22 as
+  before. (The tour check caught this: its stop set 113 and drew the top's
+  things, a place left changed.)
+- Results.
+  - Loom's things file has 3535 plain answers, as before. It has 82 answers
+    with a value kept (was 74): the workers' two drafts, each from both
+    picture states and both bit values. It has 201 answers of things shown
+    by arrivals, as before. Room 22's three arrivals now each file its
+    doors (400 to 402).
+  - Of every game's files (Zak's exported apart, as
+    tools/export_worlds.py does), only loom-things.svo and the version
+    markers differ from 0356's. Two Loom exports are identical. The export
+    reports no problems: its warnings are as 0356's.
+- Tests:
+  - The verbs self-test's new loomLevelsPlayed, 2 of 2:
+    1. Room 22 come into directly: at its top, 400 a door, 401 and 402 not.
+       From room 17's way: the same. From room 16's way: the middle, 401
+       and 402 doors, 400 not. Kept through a save and a load. 401 leads to
+       room 16.
+    2. Invisibility on the workers: the bit set. Again: refused, still set.
+       Kept through a save and a load. Backwards: cleared.
+  - tools/test_sandbox_engine.py requires both where Loom's export is
+    0362's (loom-v34) with rooms 16, 17 and 22.
+  - test_panel: a new catalog case (the place of levels, its doors, the
+    workers' readers, the version). test_world, test_stage, test_talks and
+    test_panel pass under ASan/UBSan.
+  - The whole verbs self-test on every game's export: exit 0, 0 failed.
+    Every line is as 0356's but these:
+    - The new line.
+    - Loom's records: 3534 of 3535, 1 away (was 0). That one is room 22's
+      crystal (404) at its bottom. The record check enters room 22
+      directly, which now shows the top, where the crystal is not there.
+      Not a failure, as for any thing a place's state takes away.
+    - Monkey Island's sword fighting: 33 fights (was 63). Its fights are
+      random, and Loom's cases before it draw differently now.
+  - Doors, all and tour on Loom's and the mansion's exports pass.
+    - Doors: 160 tried (was 162), 158 through, 3 not shown here (was 1).
+      Room 22's ways to rooms 16 and 18 are not doors at its top, where the
+      check now comes into it. Its level check (above) plays them.
+    - Doors with no way on: 3 arrived at (was 4). Room 22 come into
+      directly has its way back now.
+    - All and tour: as 0356's.
+- Mutations, each caught:
+  - The levels' arrivals without their doors (case 1).
+  - Their doors filed only where the run changed them (case 1).
+  - A place of levels come into otherwise left at no level (case 1).
+  - The workers read by no bit (case 2 does not run; the version-gated
+    Python check needs both cases).
+- Not done (surveyed):
+  - Room 22's bottom (the crystal, 404) is reached only by the story (no
+    way of the game sets it). The new engine never shows it, as before.
+  - Room 23's shepherds (read with descumm, nothing copied):
+    - Until its way to the meadow (419, to room 24) is opened, the
+      entry locks the walk boxes past them (4 and 14). It starts local
+      script 201, which waits for Bobbin to walk left past x 125 and then
+      chains 202.
+    - 202 brings the shepherds out (actors 2, 4 and 5, costumes 64 and 92)
+      and makes 422 touchable. From then on the entry puts them straight
+      there (local 208).
+    - Terror on a shepherd (422 to 425, event 49, local 210) turns Bobbin
+      into a wolf. They flee, 421 becomes untouchable and 419 touchable.
+    - In the new engine 419 is a door from the start: it is not
+      touchable as its game starts it, but no answer of a thing there at the
+      start opens it (startShut). So the gate is open, and the shepherds
+      neither come out nor answer.
+    - Playing it needs two things that do not exist yet. One is a value set
+      by walking past a point (not a walk box: kWorldBoxAnswers can't
+      express it). The other is a door shut at the start whose opener is
+      the answer of a thing shown only by an arrival. startShut,
+      startOpener and the doors check's "madeThere" would need to accept it.
+      The kept classes of 422 and 419 (class 24, as 372's) and two arrivals
+      would carry the rest.
+  - The lamb and Fleece's cottage (room 25): its door (446) waits on the
+    lamb's Healing. That needs several bits set at once: 217.2 (set only by
+    the cottage greeting), 217.3, 218.6, 218.7 and 218.8. Door 446's local
+    208 sets 219.11. There is no catalog form for a reader of several bits
+    together, so none of it is played.
+  - Room 20's reaction: the disguise (costume 88) when bit 216.15 is set,
+    and local 207 (the glassmakers reacting without it), are not played.
+    The bit is kept for when they are.
+  - The castle (rooms 43 to 50): Cob (641) and the beast (642) answer as
+    exported. The sphere (640), the cage (643), the orb (650), Mandible
+    (653, room 44) and the distaff (656, room 45) are untouchable story
+    states, so nothing more falls out there without the story's turns
+    (bit 218.3, global script 96; room 50's way 721, bit 220.3, global 89).
+- Not run here (coordinator's): the data suite, tools/test_sandbox_engine.py
+  itself.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0364 to 0362. Its arrivals' door line put before 0338's `drawn` one. A comment's quoted game line replaced by a description, here and in the catalog. loom export version 33 to 34. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.
