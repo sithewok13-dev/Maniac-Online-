@@ -1660,9 +1660,24 @@ if __name__ == '__main__':
         # never played, and the pile and the torch were doors.)
         if ftCases and exported_since(worlds, 'ft', 37) and all((worlds/f'ft-{room}.svw').exists() for room in (28, 91, 18)):
             ftCases = 4
+        # (From 0365, where its export is 0365's (ft-v39) and Todd's place is
+        # exported too (room 23), the fourth puts the dog in car 11 as a player
+        # does: the meat taken from his fridge, held and tapped on the car,
+        # a thing of the yard now (392 at 11, bit 99), as the cab then reads
+        # it; and its things' line counts the cars among its things.)
+        ftCars = ftCases == 4 and exported_since(worlds, 'ft', 39) and (worlds/'ft-23.svw').exists()
+        # (From 0365, where room 76 is exported too (and rooms 26 and 20), a
+        # fifth: the gas tower's siphon, the gas brought to Mo (bit 71), the
+        # torch brought third, the bike fixed (bit 85). Before, room 76 was no
+        # place and the bike was never fixed.)
+        if ftCars and all((worlds/f'ft-{room}.svw').exists() for room in (76, 26, 20)):
+            ftCases = 5
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+        ft_things = re.search(r"selftest Full Throttle: (\d+) of (\d+) records of (\d+) things", output)
+        if ftCars and (not ft_things or int(ft_things.group(3)) < 155 or 'the dog put in car 11 by the meat' not in output):
+            raise SystemExit('FAIL: Full Throttle\'s cars not things of the yard, or the dog not put in a car by the meat (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
         fp = re.search(r"selftest Full Throttle two things: (\d+) of (\d+) records of two things through its own controls", output)
         if ftCases and (not fp or fp.group(1) != fp.group(2) or int(fp.group(2)) < 27):
             raise SystemExit('FAIL: Full Throttle\'s records of two things with its keys held not all played through its own controls\n' + output[-2000:])

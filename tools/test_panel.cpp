@@ -3485,7 +3485,7 @@ int main() {
 			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
 			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
 			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
-			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167); // (from 0355 the parts pile and the torch: below)
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76; // (from 0355 the parts pile and the torch, from 0365 the cars and the gas tower: below)
 			assert(!worldLinkFrom(ft, v.room, v.object));
 		}
 		assert(hand == 1 && used == 1 && ridden == 1 && !others);
@@ -3644,7 +3644,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != ft) continue;
 			pile += v.room == 91 && v.object == 456 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 101 && worldValueAlso(v) == 0x8000 + 280;
-			torch += v.room == 25 && v.object == 167 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 73 && !worldValueAlso(v);
+			torch += v.room == 25 && v.object == 167 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 71 && worldValueAlso(v) == 0x8000 + 72; // (from 0365 by the gas and the forks brought)
 		}
 		assert(pile == 1 && torch == 1);
 		assert(!worldLinkFrom(ft, 91, 456) && !worldLinkFrom(ft, 25, 167) && worldLinkFrom(ft, 91, 462) && worldLinkFrom(ft, 28, 192));
@@ -3693,7 +3693,7 @@ int main() {
 		const WorldTalkDoor *d = worldTalkDoor(ft, 28);
 		assert(d && d->from == 91 && d->door == 460 && worldArrivalTalk(ft, 28) && !worldTalkDoor(ft, 91) && !worldTalkDoor(ft + 1, 28));
 		for (const WorldTalkDoor &t : kWorldTalkDoors) { const WorldLink *l = worldLinkFrom(t.game, t.from, t.door); assert(l && l->target == t.room && worldArrivalTalk(t.game, t.room)); }
-		assert(worldMap(ft)->linkCount == 95);
+		assert(worldMap(ft)->linkCount >= 95);
 	}
 	std::puts("PASS: from 0360 Full Throttle's cab by room 91's crane: a door of the map, its talk begun only through it");
 	// (From 0364) A game's boxing (kWorldBoxings): one row a game, its scripts
@@ -3738,6 +3738,72 @@ int main() {
 		assert(guards == 6 && !worldKeptValue(indy3, 0x8000 + 1446) && !worldKeptValue(indy3, 183));
 	}
 	std::puts("PASS: from 0364 a game's boxing and its guards' fights in the catalog (the Last Crusade's kinds, the guards beaten, the knock-outs)");
+	// (From 0365) The things a place has no object for but an actor its
+	// scripts take as one (kWorldActorObjects): each of a game whose scripts
+	// take numbers below 30 as actors, its actor's number such, drawn as
+	// kWorldActorThings draws one (a row of its own there at a spot inside
+	// its rectangle), once a place. Full Throttle's cars 11 and 13 of the
+	// yard (room 28), the meat used on each read by the dog's car (392) and
+	// bit 99 kept; no other of its cars (10, 12: the meat not taken to them).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 39);
+		int cars = 0;
+		for (const WorldActorObject &a : kWorldActorObjects) {
+			assert(a.game >= 0 && a.game < games && sameId(kWorldGames[a.game].gameid, "ft") && a.actor > 0 && a.actor < 30 && a.width > 0 && a.height > 0);
+			assert(worldActorObject(a.game, a.room, a.actor) == &a && !worldLinkFrom(a.game, a.room, a.actor));
+			const WorldActorThing *t = worldActorThing(a.game, a.room, a.actor);
+			assert(t && t->costume > 0 && t->x >= a.x && t->x < a.x + a.width && t->y > a.y && t->y <= a.y + a.height);
+			cars += a.game == ft && a.room == 28;
+			int meat = 0;
+			for (const WorldValueReader &v : kWorldValueReaders) meat += v.game == a.game && v.room == a.room && v.object == a.actor && v.kind == kWorldVerbUse && v.with == 155 && v.reads == 392;
+			assert(meat == 1);
+		}
+		assert(cars == 2 && worldActorObject(ft, 28, 11) && worldActorObject(ft, 28, 13) && !worldActorObject(ft, 28, 10) && !worldActorObject(ft, 28, 12));
+		assert(worldKeptValue(ft, 0x8000 + 99) && worldKeptValueAs(ft, 392, 11) == 11 && worldKeptValueAs(ft, 392, 13) == 13);
+	}
+	std::puts("PASS: from 0365 Full Throttle's cars as things of the yard (actors 11 and 13), the meat used on each read by the dog's car");
+	// (From 0365) Full Throttle's gas tower and the bike fixed: room 76 a
+	// place of its map, by room 26's gate (175) and back (396); its ladder by
+	// the hand reading 29 (the cops gone), the cops' global 261 coming back
+	// leaving 29, its timed check (262) put in box 13 (kWorldTimedSpots); the
+	// hose and the can used on the cap; the cap talked into from its picture 2
+	// (kWorldPastPictures) with the can set (399, its `need`), by the forks
+	// and also the torch brought; the torch by the gas, also the forks; the
+	// parts' cut-scenes, 86 and 87, and 257 coming back, played on, not
+	// skipped (87 leaving 85 in room 20, 257 71 in room 18).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 39);
+		const WorldMap *map = worldMap(ft);
+		bool tower = false;
+		for (int i = 0; map && i < map->roomCount; ++i) tower = tower || map->rooms[i].room == 76;
+		const WorldLink *gate = worldLinkFrom(ft, 26, 175), *back = worldLinkFrom(ft, 76, 396);
+		assert(tower && gate && gate->target == 76 && gate->arrival == 396 && back && back->target == 26 && back->arrival == 175 && map->linkCount == 97);
+		const WorldTimedSpot *spot = worldTimedSpot(ft, 262);
+		assert(spot && spot->room == 76 && spot->box == 13 && !worldTimedSpot(ft, 261) && !worldTimedSpot(ft + 1, 262));
+		assert(worldPastPicture(ft, 76, 400) == 2);
+		int ladder = 0, hose = 0, can = 0, siphon = 0, torch = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft) continue;
+			ladder += v.room == 76 && v.object == 397 && v.kind == kWorldVerbHand && v.reads == 0x8000 + 29;
+			hose += v.room == 76 && v.object == 400 && v.kind == kWorldVerbUse && v.with == 109;
+			can += v.room == 76 && v.object == 400 && v.kind == kWorldVerbUse && v.with == 108;
+			siphon += v.room == 76 && v.object == 400 && v.kind == kWorldVerbTalk && v.need == 399 && v.reads == 0x8000 + 72 && worldValueAlso(v) == 0x8000 + 73;
+			torch += v.room == 25 && v.object == 167 && v.kind == kWorldVerbHand && v.reads == 0x8000 + 71 && worldValueAlso(v) == 0x8000 + 72;
+		}
+		assert(ladder == 1 && hose == 1 && can == 1 && siphon == 1 && torch == 1);
+		const WorldComesBack *cops = worldComesBack(ft, 261), *gas = worldComesBack(ft, 257), *bike = worldComesBack(ft, 87), *part = worldComesBack(ft, 86);
+		assert(cops && cops->var == 0x8000 + 29 && cops->value == 1 && gas && gas->var == 0x8000 + 71 && gas->to == 18 && bike && bike->var == 0x8000 + 85 && bike->to == 20 && part && !part->var && part->to == 18);
+		for (int bit : {29, 33, 71, 85}) assert(worldKeptValue(ft, 0x8000 + bit));
+	}
+	std::puts("PASS: from 0365 Full Throttle's gas tower and the bike fixed in the catalog (room 76, its ladder, cap, hose and can, the parts' cut-scenes played on)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -4377,7 +4443,7 @@ int main() {
 			// (From 0343 or leaving none, `var` and `value` 0; from 0344 then a
 			// script and nothing else, an answer of one thing's.)
 			assert(c.game >= 0 && c.game < games && !worldHome(c.game));
-			assert(c.var ? worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to) : c.script > 0 && !c.value && !c.to && !c.via);
+			assert(c.var ? worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to) : c.script > 0 && !c.value && !c.via); // (from 0365 a `to` too)
 			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
 		assert(worldComesBack(dott, 21) && worldComesBack(dott, 21)->value == 4 && worldComesBack(dott, 28) && worldComesBack(dott, 28)->value == 5 && !worldComesBack(dott, 22) && !worldComesBack(dott + 1, 21));
@@ -4667,7 +4733,7 @@ int main() {
 		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
 		int rows = 0, unvalued = 0;
 		for (const WorldComesBack &c : kWorldComesBacks) { rows += c.game == comi; unvalued += !c.var; }
-		assert(rows == 1 && unvalued == 2); // (and 0343's Full Throttle's)
+		assert(rows == 1 && unvalued == 3); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the

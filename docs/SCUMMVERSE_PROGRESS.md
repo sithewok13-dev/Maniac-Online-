@@ -16764,3 +16764,193 @@ Stacked on 0363 (written on 0358 as first made). The original's scripts were rea
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0365 — Full Throttle's chain played through: the cars as things the meat is used on, the gas tower (room 76) and its siphon, the bike fixed (ft export version 39)
+
+Stacked on 0364 (written on the live tree through 0355 with 0360 applied,
+as first made).
+Every number was read with descumm from the user's copy. Nothing was copied.
+
+### What was wrong
+- **The meat had nothing to be used on.** The junkyard's cars are actors 10
+  to 13 (room 28; local scripts 2014 and 2013 put them there) with no object
+  of their own. The game's own sentence script (global 28) takes a number
+  below 30 as an actor and runs that actor's script (array 263's: the car's
+  2023). The new engine has things only for a place's objects, so the dog
+  was never put in a car by play (0355's verbs case wrote 392 itself).
+- **The gas tower (room 76) was no place.** It is taller than the screen,
+  which exports only from 0335, and the map had no door to it. Its chain was
+  never played:
+  1. **The ladder** by the hand (397, global 252: bit 33). After ten seconds
+     global 262 checks whether the one played hides in walk box 13. If so,
+     the cops come and go (261: bit 29, the gas cap 400 and the sled 398
+     touchable); else they catch them (256, out to room 20).
+  2. **The hose** (109) used on the cap: local 2008, the cap in its picture 2.
+  3. **The gas can** (108) used on it: local 2005, the can set by it (399).
+  4. **The cap talked into:** the siphon (local 2010, the can's class 149).
+     Then local 2006 has the cops see the one played, and global 257, then
+     93, have the gas brought to Mo (86 with 108: bit 71).
+- **The bike was never fixed.** Global 86 counts the parts brought (bits
+  71, 72, 73) and with all three goes on to global 87, which fixes the bike
+  (bit 85) and ends on the street by Mo's (room 20). Two things blocked it:
+  - 86 does this only when not skipped (its VAR_OVERRIDE), and the export
+    skipped every cut-scene, so the count was passed over.
+  - 87's own skipping passes over bit 85.
+  - 86 and 87 are now played on through the rooms they show as comes-backs
+    (kWorldComesBacks), which are not skipped.
+  - A table of cut-scenes watched instead of skipped was tried first. It
+    proved redundant once the comes-backs were in: with it taken out, Full
+    Throttle's files are byte for byte the same, so this patch has none.
+
+### Now
+**engines/scumm (export only; nothing changes while a player plays):**
+- **object.cpp, resetRoomObjects:** while exporting, kWorldActorObjects'
+  actors are put among the place's objects (`scummverseActorObjects`). Each
+  is an object of no image and no code of its own (both looked for at the
+  room's start, which holds neither), owned by the room, in its state 1,
+  within its rectangle.
+- **script.cpp:** two guards and a hook, each only while exporting.
+  - `getVerbEntrypoint` gives no entry for an object with no VERB block,
+    instead of asserting.
+  - `getObjectXYPos` gives such an object's walk-to spot.
+  - `runScript` calls `scummverseTimedSpot`, which puts the one played in a
+    kWorldTimedSpots box as that script starts.
+  Neither guard can be reached in another game's export: any that reached
+  them before would have stopped there.
+- **scummverse_world_export.inc:** `scummverseActorObjects` and
+  `scummverseTimedSpot`.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldActorObjects (new):** cars 11 and 13 of room 28 (the two the meat
+  is taken to on foot).
+  - Each is filed by its actor's number within the rectangle its costume
+    draws in (0, 82, 71 by 30; 41, 116, 84 by 30).
+  - Each is drawn by a kWorldActorThings row (costumes 117 and 119 at 25, 86
+    and 79, 120).
+- **kWorldTimedSpots (new):** global 262 with box 13 of room 76.
+- **kWorldValueReaders:**
+  - the meat used on each car, by 392;
+  - the tower's ladder by the hand, by 29;
+  - the hose and the gas can used on the cap, by 29;
+  - the cap talked into with the can set (`need` 399), by 72, also 73
+    (kWorldValueAlsos);
+  - the torch now by 71, also 72, so a third part fixes the bike.
+- **kWorldPastPictures:** the cap's picture 2.
+- **kWorldComesBacks:**
+  - 261, leaving 29;
+  - 86, leaving no value: played on, not skipped, so its count of the
+    parts is read;
+  - 87, leaving 85, to room 20;
+  - 257, leaving 71, to room 18.
+- **kWorldKeptValues:** bits 99, 29, 33, 71 and 85.
+- **worldExportVersion:** Full Throttle 38 to 39.
+
+**The door map** (tools/world_maps.py's HAND_DOORS; and
+common/scummverse_world_maps.inc edited by hand to match, since
+build/foreign is gone):
+- room 76 is a place of the map;
+- room 26's gate (175) leads to it by 396, and 396 back to 175;
+- 51 rooms, 97 links.
+
+**engines/scummverse/sandbox.cpp:**
+- **Case 4 now puts the dog in car 11 by play:**
+  1. Todd's fridge (room 23, 162) opened by the hand, the meat (155) taken;
+  2. the yard entered on foot by 462, the cars things there;
+  3. the meat held from the skull and tapped on car 11: 392 at 11, bit 99,
+     the meat used up;
+  4. then the cab by the crane, as 0355 and 0360 play it.
+- **Case 5 (new), the gas tower and the bike:**
+  1. the hose and the gas can taken in Mo's garage;
+  2. the tower entered by its gate;
+  3. the ladder by the hand: the cops come and go (29), the cap touchable;
+  4. the hose held on the cap (its picture 2), the can held on it (399
+     shown);
+  5. the cap talked into: the gas brought to Mo (71, at her garage's door),
+     kept through a save and a load;
+  6. the forks' bit 72 set as case 4 leaves it;
+  7. the torch by the hand, the third part: the bike fixed (85), out on the
+     street (room 20).
+
+### What falls out, and what does not
+- **The bike fixed** is recorded with the gas third (the siphon by 72 and
+  73) and with the torch third (by 71 and 72).
+  - With the forks third it is not: the parts pile's row reads 101 and 280
+    already, and a row reads at most two values.
+- **The gas tower's gate** is passable at once: its lock (178, picked by
+  0343's records) is not read by the door.
+- **Mo's visit counter** (variable 234) is still not read (0350: her talk by
+  it is more than a file holds).
+- **Beyond the bike:** global 87 goes on to 111, the ride out of town (the
+  road's fights, INSANE), which is not played.
+
+### Results
+- **Two exports of every game** with this patch's binary are byte for byte
+  the same (1153 files each).
+- **Every other game** is byte for byte as the live build/worlds, which the
+  coordinator exported with 0355. Only the .try markers differ, and
+  build/worlds keeps none.
+- **Full Throttle's files that change:** ft-28.svw (the cars as things),
+  ft-76.svw (new), ft-things.svo and the version marker (v39). Its talks
+  file is unchanged.
+- **The export binary:** the two exports came from a build that still had
+  the watched-cut-scenes table. The final build's Full Throttle export is
+  byte for byte the same, and that table could only touch Full Throttle's
+  scripts.
+- **The things file:**
+  - the cars' records (look, kick, talk, hand; the meat by 392: 392 at the
+    car, bit 99, the meat used up);
+  - the ladder by 29 (the cops' 13 lines, 400 and 398 touchable, bit 33);
+  - the hose (picture 2) and the can (399 shown) used on the cap;
+  - the siphon from picture 2: the gas brought (71, room 18), with 72 and
+    73 the bike fixed (85, room 20);
+  - the torch likewise.
+- **The verbs self-test:** PASS, exit 0, on the full export.
+
+### Tests
+- **The verbs self-test, "Full Throttle's opening": 5 of 5**, 0 failed.
+- **"Full Throttle": 1193 of 1234 records of 156 things** (the cars and room
+  76's).
+- **tools/test_panel.cpp** (ASan/UBSan):
+  - the cars' rows (actors below 30, each drawn inside its rectangle, the
+    meat's row by 392);
+  - the gas tower's rows, timed spot, watched cut-scenes, past picture and
+    comes-backs;
+  - room 76 a place, the gate's doors, 97 links;
+  - version 39.
+  - 0355's torch row now reads 71, also 72, and 0344's count of comes-backs
+    of no value counts Full Throttle's 86 too.
+- **tools/test_talks.cpp** (ASan/UBSan, TSan): passes unchanged.
+- **tools/test_sandbox_engine.py:**
+  - on ft-v39 with room 23: Full Throttle's things at least 155 and the dog
+    put in a car by the meat;
+  - with rooms 76, 26 and 20 too: 5 cases.
+- test_world and test_stage pass.
+
+### Mutations
+Each was caught.
+
+| Mutation | Caught by |
+|---|---|
+| The version back at 38 | test_panel |
+| The cars not put among the yard's objects | the verbs case (4 of 5: the yard's cars not things); the python check |
+| The timed spot's hook removed | the verbs case (4 of 5: the ladder's cops not come and gone); the python check |
+| 257's comes-back removed | test_panel; the verbs case (case 5 not filed: 4 of 4); the python check |
+| The cap's picture 2 not played from | test_panel; the verbs case (4 of 4); the python check |
+
+The watched-cut-scenes table was mutated away as well: nothing caught it.
+That run showed the table to be redundant, so it was removed (see above).
+
+### What was run, and what was not
+- **Run** with a scratch null build of the stack through 0355, with 0360
+  and this patch.
+- **Not run:** tools/test_sandbox_engine.py as a whole, test_startup and the
+  data suite.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0367 to 0365 (0361 as 0360). Its scumm.h members after 0364's. The door map's Full Throttle count 97. ft export version 38 to 39. Found stacking and fixed here: with its comes-backs of 86 and 257, Full Throttle's export told 11 runs as "not back" (86 from room 25's 167 and room 91's 456 ending in Mo's garage, room 18, or, with the third part, in 87's room 20; 257 from room 76's 400 in 87's room 20), so tools/export_worlds.py failed (ft2's own exports warned the same 11). Now 86's row ends in room 18 (`to`, allowed on a row of no value: test_panel), and a comes-back whose cut-scene runs another row's script with a `to` ends there instead (kWorldComesBacks, the export's play-on). Full Throttle's files are byte for byte as before (only the check changed). built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

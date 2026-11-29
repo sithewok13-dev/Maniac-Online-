@@ -141,6 +141,11 @@ NOT_DOORS |= {('ft', 91, 456), ('ft', 25, 167)}
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 HAND_DOORS = {('ft', 91, 460): (28, 192)}
+# From 0365 so too its gas tower's gate (room 26, 175: its verb 11 loads room
+# 76 by 396 once its lock is picked) and 396's way back to it (its verb 11,
+# while the cops are not after the one played: bits 33 and 29), room 76
+# exported from 0365 (taller than the screen: from 0335).
+HAND_DOORS |= {('ft', 26, 175): (76, 396), ('ft', 76, 396): (26, 175)}
 # From 0333 places only an answer takes the one played to, kept with no door
 # of their own (the new engine offers the way back it came by): the Last
 # Crusade's pit under the library's slabs (19; its hole overhead plays the
