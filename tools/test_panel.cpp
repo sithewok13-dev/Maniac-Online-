@@ -3135,6 +3135,24 @@ int main() {
 		assert(nexus && also == 1 && worldExportVersion("dig") >= 43);
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
+	// (From 0357) The nexus's way up into the canyon (kWorldGoesOn, room 23,
+	// 174: no door of its map), the map's (room 77) spires each a way into
+	// its place with its way back; Day of the Tentacle's export one past
+	// 0332's (Oozo's shreds' answers), The Dig's 44 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(worldGoesOn(dig, 23, 174, 0) && !worldLinkFrom(dig, 23, 174) && worldGoesOnAny(dig, 23, 174));
+		const int spires[5][3] = {{523, 56, 394}, {524, 75, 511}, {526, 49, 367}, {527, 31, 252}, {528, 61, 427}};
+		for (const auto &sp : spires) {
+			const WorldLink *l = worldLinkFrom(dig, 77, sp[0]);
+			assert(l && l->target == sp[1] && l->arrival == sp[2] && worldLinkFrom(dig, sp[1], sp[2]) && worldLinkFrom(dig, sp[1], sp[2])->target == 77);
+		}
+		assert(worldExportVersion("tentacle") >= 48 && worldExportVersion("dig") >= 44);
+	}
+	std::puts("PASS: The Dig's nexus's way up and its map's spires, and Day of the Tentacle's export with Oozo's shreds' answers, in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

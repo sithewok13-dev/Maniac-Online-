@@ -15896,3 +15896,119 @@ nothing copied). Stacked on 0355 (written on 0353 as first made).
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0357 — Every game's pictures asked for between its answers played; The Dig's nexus's way back up to the canyon and its map's spires (dig export version 44, tentacle 48)
+
+Stacked on 0356 (written on 0354 as first made). Every number was read with descumm from the user's
+copy; nothing was copied.
+
+### What was wrong
+- **The pictures asked for between the answers.** 0345's export fix plays
+  the pictures asked for between a game's answers of one and its answers
+  of two. It was gated to The Dig (kWorldAskedBetween).
+  - Ungated, the fix only adds records. Day of the Tentacle gains eight:
+    Oozo's shreds (room 26, 191), one for each of eight kinds from picture
+    0.
+  - The game keeps 191 untouchable in picture 0, so these records are
+    filed but not reached in play. Once Oozo is popped, the shreds are
+    played from their picture 1, as before.
+- **The canyon's return.** The nexus's way up (room 23, 174) takes the one
+  played back to the canyon (`loadRoomWithEgo` to the hole), and the
+  canyon's entry then plays a cut-scene (2010). As a one-thing answer
+  leaving in a cut-scene it was never recorded, so the nexus had no way
+  back up.
+- **The map (room 77).** Its spires were already ways into their places.
+  Nothing played them.
+
+### Now
+**engines/scumm/scummverse_world_export.inc:** the answers of two's reveal
+loop starts where the one-thing loop ended, for every game. kWorldAskedBetween
+is kept only for playing on from the picture an answer of two leaves its
+target in, still The Dig's.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldGoesOn** gains `{8, 23, 174, 0}`, the nexus's way up.
+- **worldExportVersion:** Day of the Tentacle 44 to 45 as first made (47 to 48 stacked), The Dig 43 to 44.
+
+**engines/scummverse/sandbox.cpp:**
+- **Day of the Tentacle's verbs case**, after Oozo is popped, with an
+  export of this version:
+  - checks the eight records of 191 from picture 0;
+  - plays each of those eight kinds on the shreds (picture 1) as a player
+    plays them, walking up first, its first line said as recorded.
+- Its summary line ends "; N answers of Oozo's shreds played".
+- **The Dig's case** goes on from the nexus as in Tests.
+
+### Results
+- **Every other game's files:** byte for byte the same as with the 0337
+  binary, but Day of the Tentacle's things file and its version marker:
+  the eight records.
+- **The Dig:** two exports are identical. The things file gains the
+  nexus's way up, going to the canyon.
+
+### Tests
+**Verbs self-test:**
+- **"The Dig's things": 5 of 5.** After the nexus:
+  1. Its way up (174) takes the one played to the canyon.
+  2. The hole is shown dug (picture 1), touchable, and kept through a save
+     and a load.
+  3. Its tap goes down into the nexus again.
+  4. Then on the map (room 77), each spire (523, 524, 526, 527, 528) leads
+     into its place (56, 75, 49, 31, 61).
+- **"Day of the Tentacle's things": 11 of 11**, 8 answers of Oozo's shreds
+  played.
+- **Older exports:** the new binary passes on 0354's export too.
+
+**Other checks:**
+- tools/test_sandbox_engine.py:
+  - at tentacle-v48 (v45 as first made) it wants the 8 shreds' answers played;
+  - at dig-v44 it wants rooms 23, 77 and the spires' places exported, and
+    its PASS line names the new steps.
+  - Its Dig blocks pass, and the Day of the Tentacle regex matches.
+- test_panel (ASan/UBSan) gains "The Dig's nexus's way up and its map's
+  spires, and Day of the Tentacle's export with Oozo's shreds' answers, in
+  the catalog".
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The fix gated again (re-exported) | Day of the Tentacle's verbs case |
+| A spire's link changed | The Dig's verbs case, and test_panel |
+| The nexus's way up dropped | test_panel |
+| Day of the Tentacle's version not bumped | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done (read with descumm, not modelled)
+- **The lens and the bright light (room 31).** Global script 185 makes the
+  light bridge (252, its way to the map's spire 527) touchable only when:
+  - the bridge controls' switch (room 35, 275) is on;
+  - the lens's picture (253) equals the device's setting, var336, which
+    the strange device's tap (250) sets from var222 before loading room 35.
+
+  Otherwise it makes the light untouchable. Room 35 is no place or screen
+  here, and no kept value carries the switch or the setting, so the
+  original's opening is not modelled. The map is reached here only by
+  entering it.
+- **The pool creature (room 32).** The life crystals (661, given by the
+  museum's crystals) used on the dead creature (257) play global script
+  180 (a crystal used up, script 19), which revives it. Its other use, with
+  559, sets class 145 first. Both 257 and the loose bones (256) start
+  untouchable, and what the entry needs to show them (bitvar129, var441's
+  steps) was not traced.
+- **The map's Crystal Form (525),** whose way into room 91 depends on its
+  state (five targets), is left as its door map has it.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0358 to 0357 (The Dig's 0340 and 0342 of its chain as 0336 and 0337). Its Day of the Tentacle bump re-set: export version 47 to 48 ("tentacle-v48"; on its chain 44 to 45), test_panel and tools/test_sandbox_engine.py checking 48. dig export version 43 to 44. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

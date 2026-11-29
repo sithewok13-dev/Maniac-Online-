@@ -1251,6 +1251,13 @@ if __name__ == '__main__':
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)
         if dottCases >= 11 and exported_since(worlds, 'tentacle', 44) and (worlds/'tentacle-talks.svq').exists() and (not dts or int(dts.group(1)) < 5):
             raise SystemExit('FAIL: Day of the Tentacle\'s kite\'s session\'s clock and talks not as its game plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0357, its export of 0357's (tentacle-v48): Oozo's shreds' (room
+        # 26, 191) eight answers from its picture 0, filed now that the
+        # pictures asked for between its answers of one and of two are played,
+        # and each kind played from its picture 1 once he is popped.)
+        dsh = re.search(r"selftest Day of the Tentacle's things: .*?; (\d+) answers of Oozo's shreds played", output)
+        if dottCases >= 5 and exported_since(worlds, 'tentacle', 48) and (not dsh or int(dsh.group(1)) != 8):
+            raise SystemExit('FAIL: Day of the Tentacle\'s Oozo\'s shreds\' answers not filed or not played (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the kids' own things into the records that use
         # them: its records of two tried but one in fifty at most, and the
         # three things they make touchable, the dentures, Oozo's box and his
@@ -1514,6 +1521,11 @@ if __name__ == '__main__':
         # wreck (rooms 18 and 19), the grave's and the ramp's clearings (20
         # and 21) exported, that case taking the wreck's things and the jaw
         # bone there.)
+        # (From 0357, dig-v44: the nexus (room 23) and the map (room 77) with
+        # its spires' places exported, that case coming back up to the canyon,
+        # the hole kept dug, and out of the map by each spire.)
+        if armCase and exported_since(worlds, 'dig', 44) and not all((worlds/f'dig-{room}.svw').exists() for room in (23, 77, 31, 49, 56, 61, 75)):
+            raise SystemExit('FAIL: The Dig\'s nexus, map or its spires\' places not exported (export The Dig again: tools/export_worlds.py)')
         # (From 0354, dig-v43: the canyon (room 15) and the nexus (room 23)
         # exported, that case going down the canyon's small hole into it.)
         if armCase and exported_since(worlds, 'dig', 43) and not all((worlds/f'dig-{room}.svw').exists() for room in (15, 23)):
@@ -1549,6 +1561,7 @@ if __name__ == '__main__':
               (', the digger taken on to Cocytus, the wreck\'s and the grave\'s things taken' if armCase and exported_since(worlds, 'dig', 41) else '') +
               (', the device pointing at the mound, the bracelet, the tusk and the first engraved rods taken' if armCase and exported_since(worlds, 'dig', 42) else '') +
               (', the canyon\'s small hole dug, down into the nexus' if armCase and exported_since(worlds, 'dig', 43) else '') +
+              (', back up to the canyon, the hole kept dug, the map\'s spires' if armCase and exported_since(worlds, 'dig', 44) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
