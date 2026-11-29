@@ -473,11 +473,12 @@ def check_boxing(worlds):
     return len(kinds)
 
 
-def talk_steps(path, room, obj, kind):
+def talk_steps(path, room, obj, kind, taken=False):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h) talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
-    (variable, value) and the things it gives (room, object); None, none."""
+    (variable, value) and the things it gives (room, object); None, none.
+    (From 0375 with `taken`, each step the things it takes too, third.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -501,12 +502,13 @@ def talk_steps(path, room, obj, kind):
         for _ in range(count):
             given.append(struct.unpack_from('<HH', data, p))
             p = text(p + 4)
+        took = list(struct.unpack_from(f'<{data[p]}H', data, p + 1))
         p += 1 + 2 * data[p]  # (taken)
         p += 1 + 3 * data[p]  # (pictures)
         p += 2 + 7  # (its next menu, its way)
         if version >= 4:
             p += 1 + 3 * data[p]  # (touches)
-        return p, (leaves, given)
+        return p, ((leaves, given, took) if taken else (leaves, given))
     talks, p = data[p], p + 1
     for _ in range(talks):
         troom, tobj, tkind, _costume, reads = struct.unpack_from('<HHBHH', data, p)
@@ -693,6 +695,60 @@ def check_henry(worlds):
     if any(181 in leaves for *_, leaves in answers) or (butler and any(var == 181 for leaves, _ in butler[1] for var, _ in leaves)):
         raise SystemExit('FAIL: the Last Crusade\'s Henry\'s cell (181) left by an answer or the butler\'s talk, not drawn by the new engine (export indy3 again: tools/export_worlds.py)')
     return len(answers)
+
+
+def check_alarm(worlds):
+    # (From 0375) The Last Crusade's alarm by Henry's cell (room 31's 467,
+    # its class 10 kept as kWorldClassValue + 34: 0 armed, as its game starts
+    # it), wherever its export is 0375's (indy3-v42), as room 31's 466 has it
+    # (read with descumm): a pass (337, 520) used with 466 while it is
+    # stamped or signed (its class 10: kWorldClassValue + 26, + 23, the
+    # row's second value) and the alarm armed lets it go (467 given class 10)
+    # and takes the pass's class 10; otherwise it leaves neither; 466's and
+    # 467's Look filed at both. Before, none of them was filed by it.
+    things = worlds/'indy3-things.svo'
+    if not exported_since(worlds, 'indy3', 42) or not things.exists() or not (worlds/'indy3-31.svw').exists():
+        return 0
+    alarm = 0x5000 + 34
+    by = {}
+    for room, obj, kind, frm, with_, value, goes, leaves in valued_answers(things):
+        if room == 31:
+            by.setdefault((obj, kind, with_, value), []).append(leaves)
+    for obj in (466, 467):
+        if not by.get((obj, 2, 0, 0)) or not by.get((obj, 2, 0, 1)):
+            raise SystemExit(f'FAIL: the Last Crusade\'s room 31\'s {obj} looked at not filed by its alarm (export indy3 again: tools/export_worlds.py)')
+    played = 0
+    for pass_, own in ((337, 0x5000 + 26), (520, 0x5000 + 27)):
+        for value, want in ((0, {}), (1, {}), (256, {own: 0, alarm: 1}), (257, {})):
+            found = by.get((466, 8, pass_, value))
+            if not found or any(leaves != want for leaves in found):
+                raise SystemExit(f'FAIL: the Last Crusade\'s alarm\'s 466 used with {pass_} at {value:#x}: leaves {found}, not {want} as room 31\'s 466 has it '
+                                 '(export indy3 again: tools/export_worlds.py)')
+            played += len(found)
+    return played
+
+
+def check_captor(worlds):
+    # (From 0375) The Last Crusade's talk of the one who catches Indy and
+    # Henry (global 104, over room 31: kWorldScriptTalks' eighth,
+    # kWorldScriptTalk + 7, Walk), wherever its export is 0375's
+    # (indy3-v42), as global 104 plays it (read with descumm): reading
+    # nothing; its ends 115 at 1 (the fight, taking nothing) and 2 (talked
+    # past: each step so takes the diary, 68, but the old book shown, 136,
+    # which takes that alone). Before, it was not filed.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 42) or not talks.exists() or not (worlds/'indy3-31.svw').exists():
+        return 0
+    found = talk_steps(talks, 31, 0x6C00 + 7, 1, taken=True)
+    if not found:
+        raise SystemExit('FAIL: the Last Crusade\'s captor\'s talk (room 31) not filed (export indy3 again: tools/export_worlds.py)')
+    reads, steps = found
+    ends = [(dict(leaves).get(115), sorted(took)) for leaves, _, took in steps if dict(leaves).get(115)]
+    fights = [took for end, took in ends if end == 1]
+    past = [took for end, took in ends if end == 2]
+    if reads or fights != [[]] or not past or any(took not in ([68], [136]) for took in past) or past.count([136]) != 1 or len(past) < 5:
+        raise SystemExit(f'FAIL: the Last Crusade\'s captor\'s talk not as global 104 plays it (reads {reads}, ends {ends}) (export indy3 again: tools/export_worlds.py)')
+    return len(steps)
 
 
 def check_herring(worlds):
@@ -1113,6 +1169,12 @@ if __name__ == '__main__':
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
+        alarm = check_alarm(worlds)
+        captor = check_captor(worlds)
+        if captor:
+            print(f'PASS: the Last Crusade\'s captor\'s talk as global 104 plays it: {captor} steps, the fight, the diary or the old book taken (from 0375)')
+        if alarm:
+            print(f'PASS: the Last Crusade\'s alarm by Henry\'s cell as room 31\'s 466 lets it go: {alarm} answers of a pass used with it (from 0375)')
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -1683,8 +1745,16 @@ if __name__ == '__main__':
         # it is arrived at, its door refused while locked and unlocked with
         # the key, another's cell left with nothing found, Henry's left with
         # him found, the guards' passes let go and the knock-outs at 4; through
-        # a save and a load; locked again. Before, none of them was played.)
-        indyCases += 1 if guards and exported_since(worlds, 'indy3', 41) and all((worlds/f'indy3-{room}.svw').exists() for room in (142, 131, 164)) else 0
+        # a save and a load; locked again. Before, none of them was played.
+        # From 0375 its key picked up in room 162, where its game shows it.)
+        indyCases += 1 if guards and exported_since(worlds, 'indy3', 41) and all((worlds/f'indy3-{room}.svw').exists() for room in (162, 131, 164)) else 0
+        # (From 0375, its export of 0375's (indy3-v42): the alarm by Henry's
+        # cell let go with the pass (520) signed, not unsigned; through a save
+        # and a load.)
+        indyCases += 1 if exported_since(worlds, 'indy3', 42) and all((worlds/f'indy3-{room}.svw').exists() for room in (31, 34)) else 0
+        # (And Henry's captor's talk over room 31, begun itself: the old book
+        # shown taken, the fight, the diary taken once talked past.)
+        indyCases += 1 if exported_since(worlds, 'indy3', 42) and all((worlds/f'indy3-{room}.svw').exists() for room in (31, 2, 7)) else 0
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its

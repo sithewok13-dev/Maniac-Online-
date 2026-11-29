@@ -18385,3 +18385,77 @@ Stacked on 0373. The original's scripts were read with descumm; nothing was copi
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0375 — the Last Crusade's key picked up where its game shows it, the alarm by Henry's cell kept and let go with a pass, and Henry's captor's talk (indy3 export version 42)
+
+Stacked on 0374. The original's scripts were read with descumm; nothing was copied. This patch covers steps 1 to 3 of 0375's survey. Steps 4 to 6 (the capture, room 25's 363, room 77) are not done.
+
+- **What the original does.**
+  - **The key (359)** is a thing of the template room 24, inside its 358. Room 24's entry puts 358 in its picture 1 only in room 162, so the key shows (and is picked up) only there. Every other instance (142 and on) hides it.
+  - **The alarm by Henry's cell** is room 31's 467. Its game starts it without class 10: armed.
+    - Room 31's 466 used with a thing of classes 12 and 10 while 467 lacks class 10 gives 467 class 10 and takes the thing's class 10. It also puts 468 in its picture 0, gives points and plays a short cut-scene. Only the passes (337, 520) have class 12. Their class 10 is "stamped" or "signed" (0352).
+    - Otherwise 466 says a line. 466's and 467's Look read 467's class. Room 31's entry starts its local 200 only while armed.
+    - While armed, Open on the cell's door in Henry's cell (room 33's 500, room 21's 311) starts global 72.
+  - **Henry's captor.** 72 walks Indy and Henry into room 31 and chains 85. 85 puts actor 6 (costume 11, talk colour 11, as global 118 dresses him) at 80,106 and Indy at 140,106. Then it begins global 104 and waits on 115.
+    - Choices 120 to 122: his line, the diary (68) taken, 115 at 2.
+    - Choice 124 (show): the cancel or the diary (each: the diary taken, 2), or the old book (136: taken alone, 2).
+    - Choice 125: 115 at 1, a fight (85 chains 83).
+    - At 2, 85 has them caught, everything taken and both put in room 25 (not done here).
+- **New engine, before (0374).**
+  - The verbs case gave the key as it lies, hidden, in room 142. 0374's doc said its first source was not traced.
+  - 467's class was not kept, and 466 was answered as from the game's start only.
+  - 104's talk was not filed.
+- **Now.**
+  - **The key:** the 0374 case enters room 162, finds the key there and picks it up as a player does. No export change was needed. 0374's line "its first source not traced" is wrong: it is room 162.
+  - **`kWorldKeptClasses`:** 467's class 10 (kept as `kWorldClassValue + 34`, 1 once let go), with its row of `kWorldKeptValues`.
+  - **`kWorldValueReaders`: 4 new rows.** 466's Use with 337 and with 520, and 466's and 467's Look, all by the alarm. Two new rows of `kWorldValueAlsos` read the pass's own class 10 too (`kWorldClassValue + 26`, `+ 27`).
+  - **`kWorldScriptTalks`: an eighth row,** global 104 over room 31 (actor 6, costume 11, colour 11; end 115). Its show menu carries the diary (of room 2) and the old book (of room 7). Its row of `kWorldTalks` reads nothing.
+    - test_panel's contract for script talks now allows a talk that reads nothing, with its one script at 0.
+    - No catch begins it yet, so in play the talk is filed but not begun. What begins it in the original (72, then 85) is step 4.
+- **Results.**
+  - The Last Crusade's things file has 320 answers by a value kept (was 296). Used with 466 while armed, a pass stamped or signed lets the alarm go and loses its class 10. Every other value leaves nothing.
+  - The talks file has a ninth talk with 9 steps, appended. The first eight are byte for byte as 0374's.
+  - Its marker is indy3-v42.
+  - Two exports of every game (1146 files each) are byte-identical.
+  - Against 0374's export, only the Last Crusade's things file, its talks file and its marker (indy3-v42) differ. Every other game's files are byte for byte the same, and so is every other export summary but the count of answers by a value kept and the talks' line.
+  - No warning is "not as its script".
+- **Not done, honestly.**
+  - **Step 4, the capture.** Open on Henry's cell's door while armed (global 72) does not begin the captor's talk. Its ends are not played: the fight (83), and being caught (everything taken, 180 at 403, bits 1430 and 1431, room 25).
+  - The Open rows of the cells' doors still read only the lock's bit, not the alarm.
+  - **Step 5:** room 25's 363 (the same strip, then room 77) is not done.
+  - **Step 6:** room 77 (the map) is not done.
+  - 466's points, its cut-scene and 468's picture are not checked beyond what the export files.
+  - The two-things self-test line of the Last Crusade counts 2 more records "not tried" (108, was 106). These are the passes used with 466, now answered by a value kept.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 21 of 21 (was 19 of 19), 21 kept, 0 failed. Every other "verbs" line is as 0374's from the same seed.
+    - 0374's case now picks the key up in room 162.
+    - New: the alarm. 467 is armed at first, and its Look says so. The pass (520) used unsigned does nothing. Signed, it lets the alarm go and loses its class 10, and 467's Look says so. All of it is kept through a save and a load.
+    - New: the captor's talk, begun itself over room 31 with the diary and the old book carried. The old book shown is taken alone. The fight takes nothing. Talked past (120), the diary is taken. All of it is kept through a save and a load.
+  - **`tools/test_sandbox_engine.py`.**
+    - New `check_alarm`, gated on indy3-v42: 466's Use with each pass at each value of the alarm and the pass's class, and 466's and 467's Look.
+    - New `check_captor`, gated on indy3-v42: the talk reads nothing; one fight end that takes nothing; its talked-past ends each take the diary, but one takes the old book alone.
+    - `talk_steps` can give the things each step takes.
+    - Both checks pass on this export and give 0 on 0374's.
+    - The verbs case count is one more on v42 (two new cases), and 0374's now needs room 162.
+    - Not run whole (a coordinator test).
+  - **`test_panel`** (ASan/UBSan): a new case for the alarm class, its rows and alsos, and the captor's talk row. The value readers' count is updated. It passes.
+- **Mutations:** 6 run, and all 6 were caught.
+  - **3 by `test_panel`:**
+    - 467's class kept as its negative;
+    - the 520 row's also reading 337's class;
+    - the captor's costume.
+  - **2 through the export:**
+    - 520's row of `kWorldValueAlsos` dropped: `check_alarm` fails;
+    - the old book not among the talk's things: `check_captor` fails.
+  - **1 of the new engine's, through the "verbs" check:** a row's second value read as 0. Two cases fail (19 of 21 played).
+- **Where built and checked:** on 0374's tree (`indy3f/src`), which these patches are made against.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0380 to 0375. Its kept class (its chain's 25) is 34 here, with all its uses (tools/test_sandbox_engine.py's 0x5000 + 34; the passes' 22 and 23 as 26 and 27); test_panel's count of kWorldKeptClasses is this stack's (35 here, 36 from 0377, 37 from 0379). kWorldScriptTalks' captor's row is the eighth (7) here too. indy3 export version 41 to 42. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
