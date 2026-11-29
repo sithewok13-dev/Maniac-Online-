@@ -21427,3 +21427,146 @@ done; the beads were traced, not built (see Surveyed, not done).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0399 — Fate of Atlantis's path chosen in Indy's office, and its beads a money the Thera dig's jar adds to (atlantis export version 38)
+
+Stacked on 0398 (written on 0398 as first made, itself on the live tree through 0368; atl4/work).
+
+From 0398's "Surveyed, not done" and the survey for 0399, against the
+original's scripts on the DOS floppy edition (read with descumm, nothing
+copied). Steps 1 and 2 of the survey are done, and of step 3 the Thera dig's
+jar. The gold box, Iceland's figurine and Costa are not (see Not done).
+- What the original does (Indy's office, room 1). The office's entry starts
+  the path talk when Indy comes in from the hall (224 at 2) with Marcus met
+  (bit 77), New York done (211), the Lost Dialogue (937) owned and bit 210
+  clear. It puts Sophia (actor 2) in and chains local 208.
+  - 208 shows its own menu of the three paths only while 238 is 0. The
+    opening (room 10's entry, the first time, bit 79) leaves 238 at 3, the
+    team's, so in play 208 plays its cut-scene instead.
+  - Then global 119 shows a card: it saves, room 83 loads the save back, and
+    the game goes on. Then 209 sets 210 and asks on, menu after menu, with
+    the cursor hidden between them. One of its menus changes the path
+    (asked again: 238 at 1, the fists', or 2, the wits'); otherwise it
+    stays the team's. 212 walks Indy out to the hall (room 2).
+  - With 210 set, the entry plays 210 instead: lines only, no menu.
+  - The survey took 208's menu for the choice; that menu is never shown
+    after the opening.
+- Where Indy gets 937 (traced). Costa's talk on the Azores (room 19's local
+  207) chooses by chance where the Lost Dialogue lies (bits 217 to 219).
+  Barnett College then gives it, in a cut-scene each: room 3's local 205,
+  room 5's local 203, room 6's 95 and room 7's 133. The new engine plays
+  none of these yet (their answers have no record), so 937 is carried only by
+  the self-test. The talk is in place for when it is.
+- New engine, before. The office had no talk, 238 was not kept, the beads
+  were not a money, and no bead was ever had.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp and .h):
+  - The path talk:
+    - kWorldTalks has room 1's arrival, read by 937 carried (a new row of
+      kWorldCarriedValues, of room 68) and also by bit 210, now kept. Its
+      kWorldTalksElsewhere row has least 1: no talk without 937.
+    - kWorldTalkBegins gains three rows (211 and 77 at 1, 224 at 2), none of
+      them kept. The export writes them. The new engine's arrivalTalk now
+      checks only the rows whose value is kept, and checks every such row,
+      not just the first. Day of the Tentacle's one row is kept: as before.
+    - kWorldKeptValues gains 238 {1, 2}, and kWorldKeptStarts gains {4, 238,
+      3}: kept 0 the team's (the opening's), 2 the fists', 1 the wits'.
+    - kWorldTalkReloads gains Atlantis, so 119's card is loaded back at
+      once.
+    - New kWorldTalkCursors {4, 1}: a talk in that place is over only once
+      the cursor is shown too (the export's handedBack). Before, the talk
+      ended in the frames between 208's cut-scene and 209's menus.
+    - kWorldCastWhiles gains {4, 1, 12, 937 carried, unless 238}: Sophia is in
+      the office while 937 is carried, but not on the fists' or the wits'
+      path.
+  - The beads:
+    - kWorldMoneys gains {4, 229, 68, 933, 250}. The talks export names it
+      "1 bead" / "N beads" by 933's verb 250 and explores every Atlantis
+      talk at no money and at plenty. None is told apart by money (the
+      survey expected Sophia's temple talk and the parrot's to be).
+    - The things export's kWorldValueReaders runs now file the money's
+      change as a leave of 229: what it holds after less what it held
+      before, 16 bits. The money's thing is left out of what the run gives.
+    - SandboxEngine::valuesAfter adds a leave of the money (signed 16 bits)
+      to what is carried, held within 0 to the most an int holds. It then
+      shows the thing by its count (moneyShown), as a talk's step does.
+    - 229 is never a value kept as well, so a talk's step counts it once.
+  - The first bead: kWorldValueReaders gains {4, 73, 999, Pick up, reads
+    238}, the Thera dig's clay jar. Its record has one bead on the fists'
+    and the wits' paths, none on the team's (its script: 933's verb 250 with
+    1 unless 238 is 3).
+- Results. The export changes only atlantis-talks.svq, atlantis-things.svo
+  and the marker (v38). Every other file of every game is byte for byte as
+  0398's.
+  - Talks: 4 talks (was 3), 264 menus (243), 774 choices (719), 1590 runs
+    (738, doubled by the money), no mismatch. The office's talk has 2
+    openings and 21 menus.
+  - Things: 32 answers with a value kept (26): the jar's 6.
+  - Two exports of every game from nothing were byte-identical.
+- Tests.
+  - The verbs self-test has a new line, "Fate of Atlantis's path", 6 of 6:
+    - The office without 937: no talk, Sophia not there.
+    - With it carried, the fists' path: Sophia there, the talk begun, its
+      choices taken to 238 kept 2, bit 210 set, Indy out in the hall. After
+      a save and a load, the office again: no menu, Sophia not there.
+    - The same for the team's path (238 kept 0, Sophia there after).
+    - The jar picked up on the fists', the wits' and the team's paths: 1, 1
+      and 0 beads, 933 carried by its count or not. Through a save and a
+      load.
+  - tools/test_sandbox_engine.py wants 6 cases (40 lines or more, 2 beads)
+    where the export is atlantis-v38, and none before.
+  - test_panel: a new case for the office's rows, the cursor table (no
+    other game has one), 238's start, the beads' money (never kept) and the
+    jar's row, with version 38. Older cases are updated for the new rows
+    (Atlantis's 4 talks, 9 value readers, 9 talk begins, the arrival rule
+    for begins whose values are not kept). test_panel passes (ASan/UBSan).
+  - The verbs self-test with the new worlds (build/worlds' other games):
+    every line is as 0398's run but the new one, 6 of 6, 87 lines said in
+    its talk, 2 beads had, 5 kept. With 0398's worlds (v37) every line is
+    as before and the new line has 0 of 0. The python checks of the Atlantis
+    block pass on both. 0398's output against the new worlds fails them.
+  - Mutations, 9 caught. Each was built, Atlantis was exported, and the
+    verbs self-test was run on its worlds:
+    - The office's talk read by another carried value: the export's
+      warning ("a talk with no way of beginning", tools/export_worlds.py
+      fails) and test_panel.
+    - kWorldTalkCursors on room 77: the verbs line (no menu on arriving),
+      the python check and test_panel.
+    - The new engine's arrivalTalk checking rows whose value is not kept:
+      the verbs line and the python check.
+    - valuesAfter not showing the beads: the verbs line (the jar's beads)
+      and the python check.
+    - The export not filing the money's leave: the verbs line and the
+      python check.
+    - kWorldKeptStarts without 238: the verbs line (the path not kept as
+      chosen), the python check and test_panel.
+    - Sophia's office row of another costume: the verbs line, the python
+      check and test_panel.
+    - kWorldTalkReloads without Atlantis: the export's warning ("a talk that
+      leaves its place", room 83), the verbs line, the python check and
+      test_panel.
+    - The version left at 37: test_panel.
+  - Not run: the data suite, test_sandbox_engine.py whole (the
+    coordinator's), and the self-tests other than verbs.
+- Not done:
+  - The gold box (room 60, 830). Its Pick up gives beads (one on the
+    fists' path, else two) only while it has class 8, which no exported
+    answer gives it. Its record is the "can't reach" line, so it has no row.
+  - The nose's Pull at Tikal (it reads 229).
+  - Iceland's figurine (room 26). A bead used on 277 starts local 200;
+    local 201 then steps 209 from 1 to 3 over several entries.
+  - Costa (room 19's local 207 offers by 277, 229 and bit 119).
+  - Answers outside kWorldValueReaders that add or take beads (room 50's,
+    51's, 53's, 36's, 97's and the takers) still file no money.
+- Merging: rows are added at the ends of kWorldCarriedValues, kWorldTalks,
+  kWorldTalksElsewhere, kWorldTalkBegins, kWorldCastWhiles and
+  kWorldMoneys. kWorldKeptValues and kWorldValueReaders gain rows among
+  Atlantis's. kWorldTalkCursors is new (after kWorldTalkReloads). No
+  kWorldClassValue number moves. The new row of kWorldCarriedValues is
+  kWorldCarriedValue + 10.
+- Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0400 to 0399 (its chain's as 0397 and 0398). Its Lost Dialogue's row of kWorldCarriedValues (its chain's 7) is 10 here, after 0383's 7 and 0384's 8 and 9, with all its uses (kWorldCarriedValue + 10). Its kWorldKeptStarts row after 0383's. kWorldTalkBegins' count 14. atlantis export version 37 to 38. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

@@ -4436,7 +4436,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 8 /* (from 0397 the nose's Pull by 174) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 9 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -5326,12 +5326,17 @@ int main() {
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
 			if (worldTalkBoxes(b.game, b.room) && worldTalkBoxes(b.game, b.room)->aimer) { assert(t && !t->reads && !e && worldKeptValue(b.game, b.var)); continue; } // (from 0370 a cannon's: see there)
-			assert(b.object == kWorldArrivalAnswer && t && t->reads && worldKeptValue(b.game, t->reads) && worldKeptValue(b.game, b.var) && worldKeptValueAs(b.game, b.var, b.value) == b.value);
-			assert(e && e->least >= 1 && worldTalkBegin(b.game, b.room, b.object) == &b && !worldTalkBegin(b.game, b.room + 1, b.object));
+			// (From 0399 a row whose value is not kept, its game's story before,
+			// the export's only: Fate of Atlantis's office, its three; its talk
+			// by things carried, the Lost Dialogue.)
+			const bool kept = worldKeptValue(b.game, b.var);
+			assert(b.object == kWorldArrivalAnswer && t && t->reads && (worldKeptValue(b.game, t->reads) || (b.game == 4 && worldCarriedValue(b.game, t->reads))) &&
+				(kept ? worldKeptValueAs(b.game, b.var, b.value) == b.value : b.game == 4 && b.room == 1));
+			assert(e && e->least >= 1 && worldTalkBegin(b.game, b.room, b.object) && (worldTalkBegin(b.game, b.room, b.object) == &b || b.game == 4) && !worldTalkBegin(b.game, b.room + 1, b.object));
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 11); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 14); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -5998,10 +6003,10 @@ int main() {
 		assert(parrot && parrot->reads == 212 && !parrot->also[0] && sophia && sophia->reads == 0x8000 + 184 && sophia->also[0] == 0x8000 + 174 && !sophia->also[1]);
 		int rows = 0;
 		for (const WorldTalk &t : kWorldTalks) rows += t.game == atlantis;
-		assert(rows == 3);
+		assert(rows == 4); // (from 0399 the office's arrival too: see the end)
 		int begins = 0;
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
-			if (b.game != atlantis) continue;
+			if (b.game != atlantis || b.room == 1) continue; // (from 0399 the office's: see the end)
 			++begins;
 			assert(b.room == 76 && b.value == 1 && !b.x && !b.y && (b.var == 0x8000 + 149 || (b.var == 0x8000 + 150 && b.object == kWorldPersonThing + 72)));
 		}
@@ -6060,5 +6065,51 @@ int main() {
 		assert(sophia == 1);
 	}
 	std::puts("PASS: from 0398 Fate of Atlantis's Sternhart kept busy no longer, the temple come back into or Sophia talked to there, in the catalog");
+	// (From 0399) Fate of Atlantis's path chosen in Indy's office: room 1's
+	// arrival a talk by the Lost Dialogue carried (937, kWorldCarriedValues'
+	// row of room 68), its least 1, also by bit 210 (kept), begun with New
+	// York done (bit 211), Marcus met (77) and come in from the hall (224 at
+	// 2), none of them kept (the export's only); its place's talk over only
+	// with the cursor shown (kWorldTalkCursors) and its card loaded back at
+	// once (kWorldTalkReloads); Sophia there while it is carried but on a path
+	// not the team's; 238 kept as its start's opening leaves it (3: kept 0),
+	// the fists' 2 and the wits' 1; its beads its money (229, 933, verb 250),
+	// never a value kept too; the jar's row by 238; its export's version 38
+	// on. No other game has a row of kWorldTalkCursors.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 38);
+		const WorldTalk *office = worldArrivalTalkRow(atlantis, 1);
+		const WorldCarriedValue *dialogue = office ? worldCarriedValue(atlantis, office->reads) : nullptr;
+		assert(office && office->kind == kWorldVerbWalk && !office->costume && !office->gives && office->also[0] == 0x8000 + 210 && !office->also[1]);
+		assert(dialogue && dialogue->things[0] == 937 && dialogue->rooms[0] == 68 && !dialogue->things[1] && worldCarriedRoom(atlantis, 937) == 68);
+		const WorldTalkElsewhere *e = worldTalkElsewhere(atlantis, 1, kWorldArrivalAnswer, kWorldVerbWalk);
+		assert(e && e->least == 1 && !e->rooms[0] && worldKeptValue(atlantis, 0x8000 + 210) && worldKeptValueAs(atlantis, 0x8000 + 210, 1) == 1);
+		int begins = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.game != atlantis || b.room != 1) continue;
+			++begins;
+			assert(b.object == kWorldArrivalAnswer && !worldKeptValue(atlantis, b.var) && !b.x && !b.y &&
+				((b.var == 0x8000 + 211 && b.value == 1) || (b.var == 0x8000 + 77 && b.value == 1) || (b.var == 224 && b.value == 2)));
+		}
+		assert(begins == 3 && worldTalkCursor(atlantis, 1) && !worldTalkCursor(atlantis, 77) && worldTalkReloads(atlantis) && worldTalkReloads(5));
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) for (int room = 0; room < 256; ++room) assert(g == atlantis || !worldTalkCursor(g, room));
+		int office12 = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) office12 += w.game == atlantis && w.room == 1 && w.costume == 12 && w.var == office->reads && w.unless == 238;
+		assert(office12 == 1);
+		assert(worldKeptValue(atlantis, 238) && worldKeptStart(atlantis, 238) == 3 && worldKeptValueAs(atlantis, 238, 1) == 1 && worldKeptValueAs(atlantis, 238, 2) == 2 && worldKeptValueAs(atlantis, 238, 3) == -1);
+		const WorldMoney *beads = worldMoney(atlantis);
+		assert(beads && beads->var == 229 && beads->room == 68 && beads->object == 933 && beads->names == 250 && worldMoneyValue(atlantis, 229) && !worldKeptValue(atlantis, 229));
+		const WorldMoney *eight = worldMoney(1);
+		assert(eight && eight->var == 305 && !worldKeptValue(1, 305) && sizeof(kWorldMoneys) / sizeof(kWorldMoneys[0]) == 2);
+		int jar = 0, box = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			jar += v.game == atlantis && v.room == 73 && v.object == 999 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == 238 && !worldValueAlso(v);
+			box += v.game == atlantis && v.object == 830;
+		}
+		assert(jar == 1 && box == 0);
+	}
+	std::puts("PASS: from 0399 Fate of Atlantis's path chosen in Indy's office (the Lost Dialogue carried, Sophia's talk, 238 kept) and its beads, a money the jar adds to, in the catalog");
 	return 0;
 }

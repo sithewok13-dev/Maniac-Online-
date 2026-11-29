@@ -2408,6 +2408,23 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s keeper kept busy (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {kb.group(1)} of Fate of Atlantis\'s Tikal past the lamp played as a player plays it (Sternhart\'s title by the parrot, the temple let in; '
               f'Sophia keeping him busy, the lamp; kept busy no longer, talked to again or the temple come back into; the tomb opened, he gone), {kb.group(3)} lines said in its talks, {kb.group(4)} kept')
+        # (From 0399) Fate of Atlantis's path chosen in Indy's office, where
+        # its export is 0399's (atlantis-v38): without the Lost Dialogue (937)
+        # no talk; with it carried Sophia there and the talk begun on arriving
+        # (room 1's local 208, global 119, 209's menus), the fists' path (238
+        # kept 2) or the team's (kept 0, its opening's) chosen, bit 210 set,
+        # out in the hall (room 2); the office again: no menu, Sophia there on
+        # the team's path only. The Thera dig's jar (room 73, 999) picked up:
+        # a bead (229, kWorldMoneys) on the fists' and the wits' paths, none on
+        # the team's. Through saves and loads: six cases.
+        ap = re.search(r"selftest Fate of Atlantis's path: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talk, (\d+) beads had, (\d+) kept through saves and loads; (\d+) failed", output)
+        pathCases = 6 if exported_since(worlds, 'atlantis', 38) and all((worlds/f'atlantis-{room}.svw').exists() for room in (1, 2, 73)) and \
+            (worlds/'atlantis-c12.svc').exists() and (worlds/'atlantis-talks.svq').exists() else 0
+        if not ap or ap.group(6) != '0' or ap.group(1) != ap.group(2) or int(ap.group(2)) < pathCases or \
+                (pathCases and (int(ap.group(3)) < 40 or int(ap.group(4)) != 2 or int(ap.group(5)) < pathCases - 1)):
+            raise SystemExit('FAIL: Fate of Atlantis\'s path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {ap.group(1)} of Fate of Atlantis\'s path chosen as a player chooses it (the Lost Dialogue carried into Indy\'s office, Sophia\'s talk; '
+              f'the Thera dig\'s jar\'s bead by the path), {ap.group(3)} lines said in its talk, {ap.group(4)} beads had, {ap.group(5)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the
