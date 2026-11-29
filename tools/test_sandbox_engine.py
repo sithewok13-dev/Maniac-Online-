@@ -2252,6 +2252,13 @@ if __name__ == '__main__':
             dt = re.search(r"selftest The Dig's things: .*?, (\d+) tombs opened with the rod", output)
             if not dt or dt.group(1) != '1':
                 raise SystemExit('FAIL: The Dig\'s tomb not opened with the wreck\'s rod in its slot, or its door not leading back once bit 95 is set\n' + output[-2000:])
+        # (From 0404, dig-v50: bit 95 set by play, as its game sets it, the
+        # life crystals used on the tomb's guardian's bones (585), before its
+        # door leads back.)
+        if armCase and exported_since(worlds, 'dig', 50):
+            dgd = re.search(r"selftest The Dig's things: .*?, (\d+) tomb guardians dealt with by the life crystals", output)
+            if not dgd or dgd.group(1) != '1':
+                raise SystemExit('FAIL: The Dig\'s tomb\'s guardian not dealt with by the life crystals on his bones (bit 95 not set as its game sets it)\n' + output[-2000:])
         # (From 0357, dig-v44: the nexus (room 23) and the map (room 77) with
         # its spires' places exported, that case coming back up to the canyon,
         # the hole kept dug, and out of the map by each spire.)
@@ -2298,6 +2305,7 @@ if __name__ == '__main__':
               (', the beams over the canyon touchable, the full revival with the canister played' if armCase and exported_since(worlds, 'dig', 47) else '') +
               (', the ride to the cave, the wreck rod\'s lock' if armCase and exported_since(worlds, 'dig', 48) else '') +
               (', the tomb opened with the rod' if armCase and exported_since(worlds, 'dig', 49) else '') +
+              (', the tomb\'s guardian dealt with by the life crystals' if armCase and exported_since(worlds, 'dig', 50) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage

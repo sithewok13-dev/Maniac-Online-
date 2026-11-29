@@ -3076,11 +3076,11 @@ int main() {
 			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
 			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
 			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
-			if (v.room == 88 && v.object == 579) continue; // (from 0372 the tomb's door: see below)
+			if (v.room == 88 && (v.object == 579 || v.object == 585)) continue; // (from 0372 the tomb's door; from 0404 its guardian's bones: see below)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2 + 1 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door)
+		assert(rows == 5 + 1 + 2 + 1 + 1 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3407,13 +3407,34 @@ int main() {
 		bool kept = false;
 		for (const WorldKeptValue &k : kWorldKeptValues) kept = kept || (k.game == dig && k.var == 0x8000 + 95 && k.values[0] == 1 && !k.values[1]);
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != dig || v.room != 88) continue;
+			if (v.game != dig || v.room != 88 || v.object == 585) continue; // (from 0404 the guardian's bones too: below)
 			assert(v.object == 579 && v.kind == kWorldVerbAct && !v.with && !v.need && !v.bare && v.reads == 0x8000 + 95);
 			++reads;
 		}
 		assert(reads == 1 && kept && !worldGoesOnAny(dig, 88, 579) && worldExportVersion("dig") >= 49);
 	}
 	std::puts("PASS: The Dig's tomb a place, in by the pyramid's room and on to its inner room, its door's tap by bit 95 in the catalog");
+	// (From 0404) The Dig's tomb's guardian dealt with as its game deals with
+	// him: the life crystals (661) used on his bones (585) read by bit 95, the
+	// bit the tomb's door reads (kWorldValueReaders), its only other row of
+	// the tomb; bit 95 kept; nothing else in the tomb reads it. Version 50 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		int crystals = 0, door = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig) continue;
+			if (v.room == 88 && v.object == 585) { assert(v.kind == kWorldVerbUse && v.with == 661 && !v.need && !v.bare && !v.powered && !v.later && !v.kids && !v.marks && v.reads == 0x8000 + 95); ++crystals; }
+			else if (v.room == 88) { assert(v.object == 579); ++door; }
+			else others += v.reads == 0x8000 + 95;
+		}
+		bool kept = false;
+		for (const WorldKeptValue &k : kWorldKeptValues) kept = kept || (k.game == dig && k.var == 0x8000 + 95 && k.values[0] == 1);
+		assert(crystals == 1 && door == 1 && !others && kept && !worldLinkFrom(dig, 88, 585) && worldExportVersion("dig") >= 50);
+	}
+	std::puts("PASS: The Dig's tomb's guardian dealt with by the life crystals on his bones, read by bit 95, in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,

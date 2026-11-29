@@ -22094,3 +22094,171 @@ nothing copied).
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0404 — The Dig: the tomb's guardian dealt with as its game deals with him, the life crystals used on his bones setting bit 95 by play (dig export version 50)
+
+Stacked on 0403 (written on the live tree through 0403; dig6/work). Every number was read with descumm from the
+user's copy; nothing was copied.
+
+### What was wrong
+0372 made the tomb (room 88) a place and its door (579) lead back to room
+89 by bit 95, but nothing in the new engine set bit 95. Its verbs case set
+it itself (`_kept[...] = 1`). For a player the tomb's door never led back:
+the only ways out were 580, into room 58, or the scene menu.
+
+Player's path: The Dig in the new engine, into the tomb by room 89's 589,
+the wreck's rod used on the slot (588): the door opens (picture 1). Then
+the life crystals (661) are used on the guardian's bones (585). In the
+original game that is what deals with the guardian. Here it gave the plain
+"two things" line, bit 95 stayed clear, and the open door's tap still left
+the one played in the tomb.
+
+The tomb's scripts (read with descumm):
+- **Its entry, bit 95 clear:** it starts local 2003. That script watches
+  the one played (walk box < 2 and y < 440, outside a cut-scene: var219,
+  the cut-scene level, at 0).
+- **The first time (bit 159 clear):** 2003 jumps to 2000, the guardian's
+  walk-in. 2000 ends with bit 159 set, 584 touchable, 586 untouchable and
+  587 in picture 0.
+- **After that:** 2003 jumps to 2002, which pushes the one played back.
+- **585's verb D with 661, bit 159 set:** global script 19 (the crystal
+  count, var280) and local 2001. 2001 does this:
+  - bit 95 set;
+  - 581 and 582 in their picture 1, and 585 in its picture 0;
+  - 584 and 585 untouchable, and 583 touchable;
+  - the guardian's actors (12, 13) put away.
+- **Bit 159 clear:** that verb is only a walk.
+
+Survey 0384 proposed keeping bit 159 and reading the crystals' row by it.
+That is not needed. The export already plays 2000 on every arrival in the
+tomb (with bit 95 clear the walk-in is skipped as a player skips it). So
+its scene, and every run there, is after 2000, with bit 159 set. A player
+too always has 2000 behind them by the time they can use anything there.
+Reading the row by bit 95, the bit that 2001 sets, plays it as the game
+does:
+- **Clear:** 2001's answer.
+- **Set:** the guardian gone, and the bones untouchable.
+
+There is no kept bit 159, no new arrival row and no hold on 2003 or var219.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders:** `{8, 88, 585, kWorldVerbUse, 661, 0, 0, 0,
+  0x8000 + 95, 0, 0, 0}`, the life crystals on the guardian's bones, by
+  bit 95. 579's row comment says its bit is now set by play.
+- **worldExportVersion:** The Dig 49 to 50 ("dig-v50").
+
+**The export (engines/scumm):** unchanged. The new row is played from
+585's pictures 0 and 1, at bit 95 = 0 and 1. Its records:
+- **Bit 95 = 0, from either picture:**
+  - 2 lines;
+  - leaves bit 95 = 1;
+  - 581 and 582 in picture 1, 583 touchable, 584 untouchable;
+  - 585 in picture 0, untouchable.
+  - The crystals are not used up (secondGone 0). Global script 19 takes
+    one off var280's count, which no run sets, as with 0367's crystals on
+    the pool creature.
+- **Bit 95 = 1:** nothing is recorded (only the walk). The new engine has
+  585 untouchable then anyway.
+
+**engines/scummverse/sandbox.cpp, sandbox.h:** only the verbs self-test
+changes. The generic valued path plays the record: bit 95 is kept from its
+`leaves`, the others' pictures and touches as recorded. The tomb door's
+0372 reader then takes the one played back.
+
+### Results
+- **The Dig's export:** only dig-things.svo and the marker (dig-v50)
+  change. Every scene file is byte for byte the same as the 0403 baseline.
+- **Every other game's files:** byte for byte the same as a baseline
+  export made with a scratch null build of the unpatched 0403 tree (diff
+  -r of the whole folder, 1156 files, Zak's run included).
+- **Two full exports with the patched build** (every game, the mansion
+  included): byte-identical (diff -r), with one exception. In the second
+  run the disk filled for a moment, and The Curse's things file was not
+  written ("cannot write cache"). The Curse was exported again by the
+  same binary, with the mansion (162 files), and every one of its files
+  was byte for byte the first run's.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary
+line now ends ", N tomb guardians dealt with by the life crystals" (1).
+In 0372's tomb case, the `_kept` write is replaced by this:
+1. The crystals' record by bit 95 clear is checked to be there.
+2. If no crystals are carried, the museum's 265 is tapped for them, then
+   the case goes back into the tomb by room 89's 589.
+3. Before the crystals: the guardian (584) and his bones (585) are
+   touchable, 583 is not, and bit 95 is clear.
+4. The crystals are used on 585, as a player drags them there:
+   - bit 95 is set;
+   - 581 and 582 are in picture 1, and 585 in picture 0;
+   - 584 and 585 are untouchable, and 583 touchable;
+   - the crystals are as the record leaves them.
+5. This is kept through a save and a load.
+6. Then 0372's steps as before: the open door's tap takes the one played
+   back to room 89 where its record has them.
+
+Verbs runs:
+- **On The Dig and the mansion only:** 2 failed. These are the mansion's
+  two "two things" failures in a partial worlds folder, as 0372 found
+  there.
+- **On every game:** passes (exit 0) with both the 0403 baseline binary
+  and this one, each on its own full export, with 0 failed anywhere.
+  138 of the 140 "selftest" lines are byte for byte the same. The other
+  two are The Dig's:
+  - "The Dig's things": its new count, 1.
+  - The Dig's own-sentences line: 306 of 308 records, 2 away (it was
+    306 of 307, 1 away). The new record from 585's picture 0 has no thing
+    to tap: 585 is only in its picture 0 after the crystals, and then it
+    is untouchable.
+
+**tools/test_sandbox_engine.py:** at dig-v50 it wants 1 tomb guardian
+dealt with. Its PASS line names it. The extracted Dig blocks were run on
+the verbs output and pass.
+
+**test_panel (ASan/UBSan):** all PASS.
+- New: "The Dig's tomb's guardian dealt with by the life crystals on his
+  bones, read by bit 95, in the catalog". It checks the 585 row (Use with
+  661, nothing else, reading bit 95), the door's row as the tomb's only
+  other one, no other Dig row reading bit 95, bit 95 kept, 585 no door,
+  and version 50.
+- 0327's Dig reader count is +1, and 0372's tomb block leaves 585's row to
+  the new block.
+
+**test_world and test_stage (ASan/UBSan):** pass. Their modules are
+unchanged; the catalog they read is not.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The 585 row dropped (sandbox only, on the v50 export) | the verbs case: "the life crystals used on the guardian's bones (585) not setting bit 95", 0 guardians, The Dig 1 failed, exit 17 |
+| The 585 row dropped | test_panel (the 0327 count) |
+| The row reading bit 159, the survey's proposal | test_panel: no kept value 159 |
+| The version not bumped | test_panel |
+| 0 guardians in the summary | the Python check |
+
+### What was run, and what was not
+- A scratch null build of 0403 (baseline) and of this patch were run:
+  every game exported with each, the patched one twice.
+- The verbs self-test was run with both binaries on their full exports.
+- The Python checks were run on the verbs output only (their Dig blocks).
+- The data suite, tools/test_sandbox_engine.py as a whole, test_startup,
+  test_world_visit, and the doors and tour self-tests were not run. Nor
+  were test_talks and test_duel: they were not touched.
+- Both patches were checked with `git apply --check` against the live
+  tree (engine/ and the repository root through 0403).
+
+### Not done
+- **The crystals' count (var280):** global scripts 18, 19 and 20 keep it,
+  and the new engine does not. A crystal is carried as one thing, and the
+  record does not use it up, as in 0367's pool revival.
+- **Step 2, room 36's bones' drag as a state machine:** not started. The
+  notes in dig2/work2/survey-0372.md still stand.
+- **The light bridges:** they stay on in the open world, as before. This
+  is deliberate.
+
+Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Number kept. dig export version 49 to 50. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

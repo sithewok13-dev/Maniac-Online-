@@ -1,0 +1,119 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 7b6b6310..3f02d599 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -335,7 +335,9 @@ static const int kWorldExportVersion = 25;
+ // water no door, kWorldValueReaders): "dig-v48"; from 0372 The Dig's
+ // again (the tomb, room 88, exported: its slot used with the wreck's rod,
+ // its door's tap by bit 95, kWorldValueReaders, kWorldKeptValues):
+-// "dig-v49".
++// "dig-v49"; from 0404 The Dig's again (the life crystals used on the
++// tomb's guardian's bones, room 88's 585, by bit 95: kWorldValueReaders):
++// "dig-v50".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -534,7 +536,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+-		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
++		same(gameid, "dig") ? 25 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -3463,13 +3465,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{8, 32, 255, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 31, 0, 0, 0},
+ 	// (From 0372 the tomb's door (room 88, 579; its verb 3), by bit 95, which
+ 	// the tomb's own cut-scenes set (its local scripts 2001, the life crystals
+-	// on 585, and the walk-in ones before it, 2000 and 2002; not played by the
+-	// new engine): with it set and the door in its picture 1 (opened by the
++	// on 585, and the walk-in ones before it, 2000 and 2002; from 0404 the
++	// crystals' played by the new engine, below): with it set and the door in its picture 1 (opened by the
+ 	// wreck's rod in the slot beside it, 588, local script 2011), back to the
+ 	// pyramid's room's 589 (room 89); otherwise lines, the one played still
+ 	// in the tomb. Not a door (tools/world_maps.py's NOT_DOORS). Read with
+ 	// descumm, nothing copied.)
+ 	{8, 88, 579, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 95, 0, 0, 0},
++	// (From 0404 the tomb's guardian dealt with as its game deals with him:
++	// the life crystals (661) used on his bones (585; its verb D), by bit 95.
++	// Clear, its local script 2001 (the guardian's first walk-in, 2000, has
++	// set bit 159 as every arrival plays it): bit 95 set, 581 and 582 in
++	// their picture 1, 585 in its picture 0, 584 and 585 untouchable, 583
++	// touchable, a crystal used up (global script 19). Set, the guardian is
++	// gone and the bones untouchable. Read with descumm, nothing copied.)
++	{8, 88, 585, kWorldVerbUse, 661, 0, 0, 0, 0x8000 + 95, 0, 0, 0},
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2553e6e1..c7d8771a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -16419,10 +16419,17 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 									// slot (588; local script 2011, read with descumm, nothing
+ 									// copied) opens it (its picture 1), the rod kept; kept through a
+ 									// save and a load. Open, its tap by bit 95 (kWorldValueReaders):
+-									// clear, still lines there; set, as the tomb's own cut-scenes
+-									// leave it (not played here: set as they set it), back to room
+-									// 89 where its record has the one played, kept so. Then in again
+-									// and on through 580 into the tomb's inner room, 58.)
++									// clear, still lines there; set, back to room 89 where its
++									// record has the one played, kept so. Then in again and on
++									// through 580 into the tomb's inner room, 58. From 0404 bit 95
++									// set by play, as its game sets it: the life crystals (661,
++									// from the museum's 265 where none is carried) used on the
++									// guardian's bones (585), played as its record by bit 95 clear
++									// has it (its local script 2001): bit 95 set, 581 and 582 in
++									// their picture 1, 585 in its picture 0, the guardian (584) and
++									// his bones untouchable, 583 touchable, the crystals as the
++									// record leaves them; kept through a save and a load. Before,
++									// the case set bit 95 itself.)
+ 									if (good && installed(g, 88) && installed(g, 58)) {
+ 										const int bit95 = 0x8000 + 95, guarded[2] = {0, 1};
+ 										auto stays = [&](int id) { const int o = thingIn(id); return o >= 0 && !isDoor(o) && tapIt(id) && _game == g && _room == 88; };
+@@ -16432,7 +16439,19 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										good = good && check(saved() && _room == 88 && pictureIn(g, 88, 579) == 1, "the tomb's door not kept open through a save and a load");
+ 										good = good && check(!keptValue(g, bit95) && stays(579), "the tomb's open door taking the one played away before bit 95 is set");
+ 										good = good && check(PanelBridge::answerGoes(g, 88, 579, kWorldVerbAct, 1, 0, tr, tx, ty, tf, guarded) && tr == 89, "the tomb's open door with bit 95 set not recorded going back to room 89");
+-										_kept[g * 65536 + bit95] = 1;
++										const int unguarded[2] = {0, 0};
++										int gAfter, gFlags, gOthers[4 * 64], gCount, gLines;
++										auto crystals = [&]() { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == 661; return n; };
++										good = good && check(PanelBridge::valueAnswered(g, 88, 585, kWorldVerbUse, pictureIn(g, 88, 585), 661, 0, 0) && PanelBridge::thingAnswer(g, 88, 585, kWorldVerbUse, pictureIn(g, 88, 585), 661, gAfter, gFlags, gOthers, gCount, 64, gLines, unguarded),
++											"the life crystals on the tomb's guardian's bones (585) not recorded by bit 95 clear");
++										if (good && !crystals()) good = check(shownAsPlayed(34) && tapIt(265) && crystals() == 1 && shownAsPlayed(89) && throughDoor(589, 88), "the museum's glowing crystals not giving the life crystals for the tomb, or the tomb not come back into");
++										const int held = crystals();
++										good = good && check(_room == 88 && there(585) && there(584) && !there(583) && !keptValue(g, bit95), "the tomb's guardian (584) and his bones (585) not touchable, or 583 touchable, before the life crystals");
++										good = good && check(useOnClear(661, 585) && _room == 88 && keptValue(g, bit95) == 1, "the life crystals used on the guardian's bones (585) not setting bit 95 as its record leaves it");
++										good = good && check(pictureIn(g, 88, 581) == 1 && pictureIn(g, 88, 582) == 1 && pictureIn(g, 88, 585) == 0 && !there(585) && !there(584) && there(583) && crystals() == ((gFlags & 4) ? held - 1 : held),
++											"the life crystals on the guardian's bones not leaving the tomb as recorded (581 and 582 in their picture 1, 585 in its picture 0, 584 and 585 untouchable, 583 touchable, the crystals)");
++										good = good && check(saved() && _room == 88 && keptValue(g, bit95) == 1 && pictureIn(g, 88, 581) == 1 && pictureIn(g, 88, 585) == 0 && !there(585) && !there(584) && there(583), "the tomb's guardian not kept dealt with through a save and a load");
++										if (good) ++c.guardians;
+ 										double rx = 0, ry = 0;
+ 										good = good && check(tapIt(579), "the tomb's open door not touchable");
+ 										StageBridge::position(_player, rx, ry);
+@@ -27927,8 +27946,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 163495bb..9ab049fa 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1032,7 +1032,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
