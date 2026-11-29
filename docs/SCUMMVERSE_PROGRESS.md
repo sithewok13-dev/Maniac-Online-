@@ -16012,3 +16012,55 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0358 — the Last Crusade's uniform put on and its pass signed at the stamping machine, as a player does them in the new engine (indy3 export version 38)
+
+Stacked on 0357 (written on 0352 as first made). The original's scripts were read with descumm; nothing was copied.
+
+- **What the original does.**
+  - **The uniform.** Room 27's uniform (405) is picked up. Used, its event 8 runs global 52 with 405: Indy's own clothes (403) are given back to him, the uniform is worn (its owner 14), and the outfit (180) is set to 405.
+  - **The stamping machine.** Room 26's machine (395) is used with a pass. Its event 8 reads the pass's class 12 (a pass) and class 10 (done already) and the ink (116). With ink, it stamps: class 10 set. 520 is also given class 6 and costs more ink.
+  - **The pass 337.** "Room 23" is not a room but a template resource: castle rooms 133 to 163 are its instances. 337 is not drawn in any of them. The officer of room 140 holds it (owner 15), and his talk (global 107 begun by the room's entry, 108 his menus, `Var[50]` 107) hands it over. That talk can end in a fight (115 at 1: global 35's boxing).
+- **New engine, before (0352).** No answer at the things export's start recorded the outfit or a pass's class. So the uniform was never worn and no pass was ever signed, except by setting kept values by hand.
+- **Now.**
+  - **Two rows of `kWorldValueReaders`:**
+    - room 27's 405, Use, carried (`kWorldCarriedNeed`), by the outfit (180);
+    - room 26's 395 used with 520, by its class 10 (`kWorldClassValue` + 23).
+  - **What the export files from them:**
+    - **The uniform** in Indy's own clothes: 180 left at 6 (405), 403 carried. In the uniform 406: 180 at 6, 406 carried.
+    - **The pass unsigned:** its class 10 left set. Signed already: a line.
+    - The machine's ink (116) is what the export's start leaves there: some, so the stamp is played. It is not kept.
+  - **The new engine: Use alone on a thing carried.** It is answered as its game's script answers it wherever such a row is (only the uniform's), instead of waiting for a second thing (`useItem`, `carriedAnswer`).
+- **Results.**
+  - The Last Crusade's things file now has 225 answers by a value kept (was 219). Its talks file is byte for byte as 0352's.
+  - Two exports are byte-identical. Every other game's files (1143) are byte for byte as 0352's.
+- **Not done, honestly.**
+  - **337.** It is reachable only through the officer's talk in room 140, which is not filed. That talk is a Talk to one of the cast (actor 5, costume 86, its script named by variable 50) begun by its room's entry. One of its ends is a fight, after which global 107 runs the boxing, which the export cannot end. Filing it needs a talk end that stops at a fight (as 0352's script talks stop at 115) for an arrival or a person's talk, and a person's talk for a v3 game. Neither is built. So 337 still cannot be carried, and no guard lets Indy past by a pass.
+  - **The ink is not kept.** The machine stamps as often as it is used. The original's ink (116, 300 from the castle's start) runs out. 116 is also used by other chapters' scripts (it is zeroed and reset at the castle's start), so writing it at the export's start would change their answers.
+  - **The uniform once worn:**
+    - it stays carried (the original makes it worn, owner 14);
+    - Indy's own clothes (403), given back, have no answer of their own. Their Use is never played by the export: 403 is carried only by the uniform's answer, which the late-carried list does not take. So the uniform cannot be taken off again.
+  - **The uniform 406** (room 27, its owner 15) is not played.
+  - **Further into the castle** (its keys, Henry's room): nothing falls out here. Every way on goes past a guard's fight, the officer's talk, or both.
+  - **"Use" with a second thing on the uniform:** two of the export's records (405 with 202, with 676) can no longer be played, as Use alone answers it now. "Indiana Jones and the Last Crusade two things" is 6643 of 6749 (was 6645).
+- **Tests.**
+  - **"verbs" self-test:** "the Last Crusade's things" 14 of 14 (was 13 of 13), 14 kept. The new case:
+    - the uniform picked up in room 27 and used: 180 at 6, Indy's own clothes carried;
+    - kept through a save and a load, and the first floor's guard's talk begun in it;
+    - the pass of room 34 used with the machine in room 26: signed, kept through a save and a load.
+  - **Other "verbs" lines:** every other line as 0352's from the same worlds, but three:
+    - the Last Crusade's two-things line (see above);
+    - two counts that move with the self-test's shared random draws: The Curse of Monkey Island's two things (798 of 848, was 791) and Monkey Island's sword fights (29, 19 won; was 23, 9). Each also moves with 0352's indy3 case disabled, so they follow from the Use change, not from the new case.
+  - **"doors", "all", "tour" and "talk" self-tests:** as 0352's.
+  - **`tools/test_sandbox_engine.py`:** one case more from indy3-v38 (rooms 27, 26 and 34). It passes on this output and on 0352's worlds and output, and fails eight altered outputs.
+  - **`test_panel`:** a new case (the two rows); the Last Crusade's reader rows' count updated; ASan/UBSan. `test_talks` as before.
+- **Mutations:** 3, all caught.
+  - 2 by `test_panel`: the uniform read by another value; the machine read by the other pass's class.
+  - 1 through the "verbs" check: Use alone not answered (the uniform never put on).
+- **Where built and checked:** on 0352's tree (the live tree at 0333 with 0338, 0340, 0349 and 0352), which these patches are made against. Not run: the data suite, `test_startup`, `test_world_setup`, the keep and resume self-tests. Not tested on an iPhone.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0360 to 0358 (its chain's 0346 as 0340). Its chain's kept classes 20 to 23 are 21, 22, 26 and 27 here: the pass's class is kWorldClassValue + 27 with its comment and test. indy3 export version 37 to 38. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

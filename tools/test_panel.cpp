@@ -3260,7 +3260,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -3633,6 +3633,28 @@ int main() {
 		assert(shop && links == 94);
 	}
 	std::puts("PASS: from 0355 Full Throttle's crane cab and what it leads to in the catalog: the dog's car and the cab's bits kept, the parts pile's forks and the torch by the hand, neither a door");
+	// (From 0358) The Last Crusade's uniform put on and its pass signed, by
+	// the values kept they leave (kWorldValueReaders): the uniform (room 27,
+	// 405) used alone once carried (a row of kWorldCarriedNeed) by the outfit
+	// (180); the pass of room 34 (520) used with the stamping machine (room
+	// 26, 395) by its class 10 (kWorldClassValue + 27); each once, none
+	// with another value; its export's version 38 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 38);
+		int uniform = 0, stamp = 0, aloneUses = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			uniform += v.game == indy3 && v.room == 27 && v.object == 405 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == 180;
+			stamp += v.game == indy3 && v.room == 26 && v.object == 395 && v.kind == kWorldVerbUse && v.with == 520 && !v.need && v.reads == kWorldClassValue + 27;
+			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed;
+			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
+		}
+		assert(uniform == 1 && stamp == 1 && aloneUses == 1 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520);
+	}
+	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

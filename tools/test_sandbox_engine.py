@@ -1381,6 +1381,13 @@ if __name__ == '__main__':
         # floors had no guards.)
         guards = exported_since(worlds, 'indy3', 37) and (worlds/'indy3-talks.svq').exists() and all((worlds/f'indy3-{room}.svw').exists() for room in (22, 20, 132))
         indyCases += (1 if guards else 0) + (1 if guards and (worlds/'indy3-34.svw').exists() else 0)
+        # (From 0358, its export of 0358's (indy3-v38): the uniform of room 27
+        # picked up and put on (the outfit kept, Indy's own clothes carried),
+        # a guard's talk begun in it; the pass of room 34 signed at the
+        # stamping machine (room 26); through saves and loads. Before, neither
+        # was filed.)
+        worn = guards and exported_since(worlds, 'indy3', 38) and all((worlds/f'indy3-{room}.svw').exists() for room in (27, 26, 34))
+        indyCases += 1 if worn else 0
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1393,6 +1400,7 @@ if __name__ == '__main__':
         veniceSaid += '; the diary\'s page and the window by it, the knight\'s shield and the way to Brunwald' if page else ''
         veniceSaid += '; the butler at Brunwald\'s door' if butler else ''
         veniceSaid += '; the castle\'s guards caught, talked past or a fight let go, a pass shown and the outfit read' if guards else ''
+        veniceSaid += '; the uniform put on and the pass signed' if worn else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
               f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export
