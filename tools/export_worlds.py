@@ -90,6 +90,13 @@ def main():
         if locks:
             print('\n'.join(locks) + '\nFAIL: a door\'s lock not as its script has it (common/scummverse_world_catalog.h, kWorldDoorLocks)')
             return 1
+        # (From 0376: a capture (kWorldCaptures) not as its script has it, or
+        # not checked at all where its game's export is 0376's, told by the
+        # export.)
+        captures = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldCaptures' in line and 'not as its script' in line]
+        if captures:
+            print('\n'.join(captures) + '\nFAIL: a capture not as its script has it (common/scummverse_world_catalog.h, kWorldCaptures)')
+            return 1
         # (From 0302: a conversation (kWorldTalks), its money (kWorldMoneys) or
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)
         # not as its scripts play it, told by the export: an unbounded talk, a

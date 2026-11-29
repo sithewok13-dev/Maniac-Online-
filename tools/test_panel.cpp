@@ -4090,6 +4090,41 @@ int main() {
 		for (const WorldCatch &k : kWorldCatches) assert(k.talk != kWorldScriptTalk + 7);
 	}
 	std::puts("PASS: from 0375 the Last Crusade's alarm by Henry's cell in the catalog (467's class 10 kept, let go by a pass stamped or signed used with 466), his captor's talk (global 104 over room 31)");
+	// (From 0376) The Last Crusade's capture: each cell's door (room 164 to
+	// 166's 500, their corridors' 311) a locked door's (kWorldDoorLocks), its
+	// catch while the cell is Henry's (181 at the cell's room) and the alarm
+	// armed (kWorldClassValue + 34), Henry found as it begins (bit 1487); its
+	// talk the captor's (kWorldScriptTalk + 7), shown as a screen (room 31),
+	// caught by no guard; its capture at his talk's end 2 (115: talked past),
+	// global 85: eight things taken, 180 at 403 (Indy's own clothes, kept 0),
+	// bits 1430 and 1431 (kept), in room 25 at 177,103; its export's version
+	// 43 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 43);
+		const int talk = kWorldScriptTalk + 7, alarm = kWorldClassValue + 34;
+		int doors = 0;
+		for (const WorldDoorCatch &d : kWorldDoorCatches) {
+			const WorldDoorLock *l = worldDoorLock(d.game, d.room, d.door);
+			assert(d.game == indy3 && l && d.talk == talk && d.armed == alarm && d.var == 181 && d.sets == 0x8000 + 1487 && worldKeptValue(indy3, d.sets) && worldKeptValue(indy3, d.armed));
+			assert(l->var == 0x8000 + 1437 + d.value - 164 && (d.door == 500 ? d.room == d.value : d.door == 311 && d.room == 295 - d.value));
+			assert(worldDoorCatch(d.game, d.room, d.door) == &d);
+			++doors;
+		}
+		assert(doors == 6 && !worldDoorCatch(indy3, 31, 466) && worldCatchScreen(indy3, 31) && !worldCatchScreen(indy3, 25));
+		for (const WorldCatch &k : kWorldCatches) assert(k.talk != talk);
+		const WorldCapture *c = worldCapture(indy3, talk);
+		assert((int)(sizeof(kWorldCaptures) / sizeof(kWorldCaptures[0])) == 1 && c && c->end == 2 && c->script == 85 && c->room == 25 && c->x == 177 && c->y == 103);
+		const int takes[kWorldCaptureTakes] = {403, 405, 406, 337, 520, 402, 359, 357};
+		for (int t = 0; t < kWorldCaptureTakes; ++t) assert(c->takes[t] == takes[t]);
+		assert(c->sets[0] == 180 && c->to[0] == 403 && (c->to[0] ^ worldKeptStart(indy3, 180)) == 0);
+		for (int v = 1; v < kWorldCaptureSets; ++v) assert(c->sets[v] == 0x8000 + 1429 + v && c->to[v] == 1 && worldKeptValue(indy3, c->sets[v]) && worldKeptValueAs(indy3, c->sets[v], 1) == 1);
+		assert(!worldCapture(indy3, kWorldScriptTalk + 6) && !worldCapture(0, talk));
+	}
+	std::puts("PASS: from 0376 the Last Crusade's capture in the catalog (Henry's cell's doors left with the alarm armed, his captor's talk begun; caught: eight things taken, his own clothes, bits 1430 and 1431, room 25)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

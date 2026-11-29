@@ -18459,3 +18459,93 @@ Stacked on 0374. The original's scripts were read with descumm; nothing was copi
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0376 — the Last Crusade's capture: Henry's cell left with the alarm armed begins his captor's talk, and talked past, everything is taken and they are put in room 25 (indy3 export version 43)
+
+Stacked on 0375. The original's scripts were read with descumm; nothing was copied. This patch covers steps 1 and 2 of 0376's survey. Steps 3 to 5 are not done: an answer kind for things taken, room 25's 363, and room 77.
+
+- **What the original does.**
+  - **The trigger.** Open on a cell's door starts global 72 when all of these hold:
+    - the door is room 33's 500 (in the cell) or room 21's 311 (in the corridor);
+    - the cell is unlocked (bit 1437 + n);
+    - the cell is Henry's (`Var[181]` is the cell's room; for 311, `Var[102]`, the corridor's cell);
+    - the alarm is armed (467 without class 10).
+
+    72 walks Indy and Henry into room 31, sets bit 1487 (Henry found) and chains 85. 85 begins the captor's talk (global 104) and waits on 115.
+  - **115 at 1 (the fight)** chains 83 with 3. 83 is the original's game over.
+  - **115 at 2 (talked past)** does the capture:
+    - owners of 403, 405, 406, 337, 520, 402, 359 and 357 set to none;
+    - 180 = 403 (Indy's own clothes);
+    - 361 given class 6 and picture 0;
+    - bits 1430 and 1431 set;
+    - Indy and Henry put in room 25 at 177,103.
+- **New engine, before (0375).** The captor's talk was filed but never begun in play. Leaving Henry's cell while the alarm was armed did nothing.
+- **Now.**
+  - **`kWorldDoorCatches` (new, 6 rows).** Each cell's door and its corridor's door (rooms 164 to 166's 500, 129 to 131's 311). Each row carries:
+    - the value that must match (181 at the cell's room);
+    - the value that must be 0 (the alarm, `kWorldClassValue + 34`);
+    - the talk (`kWorldScriptTalk + 7`);
+    - the value set as the catch begins (bit 1487).
+  - **`travel`.** Right after the locked-door refusal, such a door is not gone through. `doorCatchBegin` begins the talk instead, over room 31 shown as a screen, the way `catchBegin` begins a guard's catch. Henry's cell not yet drawn (181 at 0) begins nothing. `worldCatchScreen` now counts room 31 as a catch's screen.
+  - **`kWorldCaptures` (new, 1 row): the capture at the talk's end 2.** `captured`:
+    - lets the screen go;
+    - takes the eight things (none carried from then on);
+    - sets 180 at 403 (kept 0, by `kWorldKeptStarts`) and bits 1430 and 1431;
+    - puts the one played in room 25 at 177,103;
+    - saves.
+
+    Any other end (1, the fight) is played as a lost catch: back in the cell, nothing taken. This replaces the original's game over.
+  - **`kWorldKeptValues`:** bits 1430 and 1431 (Indy and Henry tied up), so they are kept through a save.
+  - **Export check.** `scummverseExportOwnAnswers` checks each capture against its script:
+    - from the game's start, the eight things are given to the one played;
+    - 85 is run, 104 is stopped once begun and 115 is set at 2;
+    - it is played on until it is over in room 25;
+    - then the eight must be owned by none, the values set, and Indy at 177,103.
+
+    On this export it agrees after 18 frames. A mismatch warns "not as its script has it", and `tools/export_worlds.py` now fails on that warning.
+  - **0374's cell case.** It now lets the alarm go first: armed, leaving Henry's cell is the capture.
+- **Results.**
+  - Besides its marker (indy3-v43), the Last Crusade's export is byte for byte 0375's. Every other game's files are byte for byte the same.
+  - The new summary line: "capture by 85's end 2 as its script has it, in room 25 at 177,103".
+  - No warning is "not as its script".
+- **Not done, honestly.**
+  - **Step 3:** an answer kind for things taken.
+  - **Step 4:** room 25's 363 (the same strip, then room 77 by bit 1487). The capture's things are a catalog row, not filed in an answer.
+  - **Step 5:** room 77.
+  - Not played:
+    - 361's class 6 and picture 0;
+    - Henry put in room 25 with Indy;
+    - room 25 itself (tied to the chairs: its verb script 200, by bit 1430).
+  - The cells' Open rows still read only the lock's bit. The capture is decided by the engine, not by an answer.
+  - Henry's cell is drawn only when a cell is arrived at. The corridor's door, gone through before any cell is entered, begins no catch.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 22 of 22 (was 21 of 21), 22 kept, 0 failed. Every other "verbs" line is as 0375's from the same seed.
+    - New case: the diary, the key and the pass carried, the uniform 406 worn. Henry's cell left with the alarm let go: no catch. Armed: the captor's talk, Henry found. The fight: back in the cell, nothing taken. The corridor's door: begun again. Talked past: in room 25 near 177,103, with the diary, the key and the pass taken, his own clothes, and 1430 and 1431 set. All of it is kept through a save and a load.
+  - **`tools/test_sandbox_engine.py`.**
+    - New `check_capture`, gated on indy3-v43: the captor's talk has the capture's end (115 at 2) and the fight's (1), and rooms 25, 31, 164 and 131 are exported. It passes on this export (6 steps) and gives 0 on 0375's.
+    - The verbs case count is one more on v43.
+    - Not run whole (a coordinator test).
+  - **`tools/export_worlds.py`:** fails on a `kWorldCaptures` warning "not as its script".
+  - **`test_panel`** (ASan/UBSan): a new case for the door catches and the capture row. It passes.
+- **Mutations:** 6 run, and all 6 were caught.
+  - **2 by `test_panel`:**
+    - the capture's last thing 358, not 357;
+    - a door catch's alarm read as `kWorldClassValue + 33`.
+  - **2 through the export, which warns "not as its script" (`tools/export_worlds.py` fails on it):**
+    - the capture's third value bit 1432, not 1431 (the "verbs" case fails too);
+    - its spot 177,113, not 177,103.
+  - **2 of the new engine's, through the "verbs" check (21 of 22 played):**
+    - the door catch never begun from `travel`;
+    - the key not taken by the capture.
+- **Where built and checked:** on 0375's tree (`indy3g/src`), which these patches are made against.
+  - Two exports of every game (1146 files each) are byte-identical. Against 0375's export, only the Last Crusade's marker differs (indy3-v43), and the export's summaries add only the capture's line.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0383 to 0376. indy3 export version 42 to 43. Found stacking and fixed here: the doors self-test (not run on its chain) went to the captor's catch (room 31) through Henry's cell's doors (room 165's 500 and its corridor 130's 311, Henry's cell drawn 165 there, the alarm armed): 3 elsewhere, tools/test_sandbox_engine.py allowing 1 (Loom's castle). It now lets the alarm go first (`armed` at 1), as it unlocks the cells (0374); the catch itself is the verbs case's. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
