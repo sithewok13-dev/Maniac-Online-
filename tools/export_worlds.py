@@ -97,6 +97,12 @@ def main():
         if captures:
             print('\n'.join(captures) + '\nFAIL: a capture not as its script has it (common/scummverse_world_catalog.h, kWorldCaptures)')
             return 1
+        # (From 0377: a place tied up in (kWorldTieds) not as its scripts have
+        # it, told by the export.)
+        tieds = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldTieds' in line and 'not as its script' in line]
+        if tieds:
+            print('\n'.join(tieds) + '\nFAIL: a place tied up in not as its scripts have it (common/scummverse_world_catalog.h, kWorldTieds)')
+            return 1
         # (From 0302: a conversation (kWorldTalks), its money (kWorldMoneys) or
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)
         # not as its scripts play it, told by the export: an unbounded talk, a

@@ -18549,3 +18549,116 @@ Stacked on 0375. The original's scripts were read with descumm; nothing was copi
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0377 — the Last Crusade's room 25 after the capture: tied up with Henry, the chairs rocked to the suit of armor and freed, the door locked; an answer that takes things from the one played, and the fireplace's way out to room 77 (indy3 export version 44)
+
+Stacked on 0376. The original's scripts were read with descumm; nothing was copied. This patch covers steps 1 and 2 of the plan: room 25 tied up, and the answer kind for things taken with room 25's 363. Room 77 (step 3) and the escape (step 4) are not done.
+
+- **What the original does.**
+  - **The capture (global 85, end 2)** also gives room 25's door (361) class 6 and shuts it. It puts Henry (actor 2) at 177,103 with Indy. He wears the tied pair's costume (78), and Indy's is put out of sight.
+  - **361's Open (event 1)** opens it (global 26) only while it is without class 6. Otherwise it says a line. Nothing takes the class again.
+  - **Room 25 tied up.** While bit 1430 is set, room 25's entry makes local 200 its verb script.
+    - 200 and 201 take Push and Pull (verbs 6 and 7) on Indy or Henry. Local 202 rocks the chairs 4 across, Pull to the right for Indy, held between 137 and 477.
+    - Any verb but 9, 10 and 12 on the suit of armor (365) runs local 204:
+      - at 397, local 203 frees them: it clears 1430 and 1431, draws 367, puts Indy at 420,103 and Henry at 377,103, then walks them to 410,107 and 375,107;
+      - from 389 to 405, else, it chains global 83, the original's game over;
+      - anywhere else, a line.
+    - Any other verb gets a line.
+  - **The fireplace (363, event A, only while 364 shows its picture 1).**
+    - With bit 1487 (Henry found), Henry is walked up to Indy (it waits until he is near), and the eight things 85 takes are owned by none. The outfit 180 is set to 403.
+    - Either way, it goes out through 848 into room 77.
+- **New engine, before (0376).**
+  - After the capture, Indy stood free in room 25. He could walk and use every verb, and its door led out.
+  - Henry stood wherever room 25's cast put him.
+  - No answer could take a thing from the one played, so the fireplace was a plain door to room 77.
+- **Now.**
+  - **`kWorldCaptures` (2 fields more, 1 set more).**
+    - `shut` (361) is left in its picture 0.
+    - The door's class 6 is kept as `kWorldKeptClasses`' 35, set at 1.
+    - `actor` (2) and `costume` (7): the export checks the actor beside Indy at 177,103, and the new engine shows Henry, by his cast's costume, beside the one played.
+  - **`kWorldDoorLocks`: `locked` (new).** A door can be locked while its value is 1, with no key. Room 25's 361 is one, by that class. `travel` refuses it then and says its Open answer. The export checks that Open says a line at 1 and opens at 0, leaving the lock alone either way.
+  - **`kWorldTieds` (new, 1 row): room 25 tied up while 1430 is kept.**
+    - No walking, and no door.
+    - Look and What is work as ever.
+    - Push or Pull on Henry rocks both 4 across (Pull to the right), between 137 and 477. Henry stands 16 to the right of the one played; the original draws them as one figure.
+    - Any other verb but Walk on the suit of armor:
+      - at 397, freed: 1430 and 1431 let go, 367 in its picture 1, the one played at 410,107 and Henry at 375;
+      - from 389 to 405, as a catch lost: back where the capture left them (177), instead of the original's game over;
+      - anywhere else, "too far".
+    - Anything else is refused. Henry does not stroll while tied.
+    - The one played's spot comes from where they stand (the 4-across grid from 137), so a save keeps it. `enter` and `placePlayer` put Henry beside them again.
+    - Lines here are the new engine's own, not the game's.
+  - **The answer kind for things taken.** In "SVOA" (and so "SVOB"/"SVOC"), an other's byte 128 alone, in room 0 with picture 0, is a thing the answer takes from the one played. It is read into `ThingEffect::takes`, never among the others. `PanelBridge::answerTakes` returns them, and `valuesAfter` (every answer by a value kept) stops carrying them. A file with one in a place, in a picture, of thing 0 or listed twice is refused whole.
+  - **`kWorldRowCarries` (new, 1 row).** It gives the things carried by the one played as a row of `kWorldValueReaders` is played, and an actor put beside them: the fireplace's Walk, the eight things, Henry (actor 2), whom 363 walks up. The export files what it takes of them as taken. Only these things count: another that a script owns to none is not filed, so no other answer changes.
+  - **`kWorldValueReaders` (2 rows):**
+    - 361's Open by its lock;
+    - 363's Walk by bit 1487, with 364 in its picture 1.
+  - **Export checks.**
+    - The capture now also checks 361 shut, its class and Henry at 177,103.
+    - A new tied-up check runs from that capture:
+      - 202 with Pull and Push from 177, and past both ends;
+      - 204 at each spot from 373 to 413: freed only at 397, ended from 389 to 405, unchanged elsewhere.
+    - A mismatch warns "not as its script has it (kWorldTieds)", and `tools/export_worlds.py` now fails on that warning.
+- **Results.**
+  - New summary lines:
+    - "indy3 7 doors' locks as their scripts have them" (was 6);
+    - "room 25 tied up as its scripts have it: rocked 4 across from 137 to 477, freed at 397, ended from 389 to 405 (11 spots)".
+  - The capture still agrees after 18 frames.
+  - The Last Crusade's things file has 346 answers by a value kept (was 339). The fireplace from either picture at 1487 = 1 goes to 77, takes the eight things in order and leaves 180 at Indy's own. At 0 it goes to 77 and takes nothing.
+  - Besides its marker (indy3-v44) and its things file, the Last Crusade's export is byte for byte 0376's. Every other game's files are byte for byte the same.
+- **Not done, honestly.**
+  - **Step 3, room 77** (Henry walked in by local 200 and following, 845 and 846 refused with him along, 850). The fireplace goes there, and that is all.
+  - **Step 4, the escape** (the motorcycle 847 by bit 1487 and the diary's owner, to room 35 or 185; the zeppelin; the biplane).
+  - The tied pair's own costume (78) is not exported. Indy and Henry stand side by side.
+  - 365's class 24 (given by 203) and room 25's walk boxes as 203 and 205 change them are not kept.
+  - The lines said while tied are the new engine's own, not the game's.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 23 of 23 (was 22 of 22), 23 kept, 0 failed. Every other "verbs" line is as 0376's from the same worlds and seed. The run passes.
+    - New case, after 0376's. The pass is carried, then the capture's end is played (`catchOver`). The case checks:
+      - tied in room 25 at 177 with Henry 16 to the right, 361 shut and locked, the pass taken;
+      - the statue pushed while tied: refused;
+      - Henry pushed once and pulled twice: at 173, then 181;
+      - the suit from 181: too far;
+      - rocked to 393 and the suit used: back at 177;
+      - rocked to 397 and the suit pushed: freed (1430 and 1431 let go, 367 shown, at 410, Henry at 375), kept through a save and a load;
+      - the door: still refused;
+      - with the pass carried and bit 1487 kept, the statue pushed and the fireplace walked into: in room 77, the pass taken, 180 kept 0, kept through a save and a load;
+      - with 1487 let go: in room 77, the pass carried still.
+  - **`tools/test_sandbox_engine.py`.**
+    - `valued_answers` takes `takes=True` to read the things taken too.
+    - New `check_tied`, gated on indy3-v44, checks:
+      - 361's Open at 0 and 1, leaving the lock alone and taking nothing;
+      - 363's Walk from either picture at 1487 = 1 (to 77, 180 at 0, the eight things in order) and at 0 (to 77, nothing);
+      - nothing else in room 25 taking anything.
+
+      It passes on this export (6 answers) and gives 0 on 0376's. `check_capture`, `check_captor`, `check_henry` (346) and `check_alarm` pass on this export.
+    - The verbs case count is one more on v44.
+    - Not run whole (a coordinator test).
+  - **`tools/export_worlds.py`:** fails on a `kWorldTieds` warning "not as its script".
+  - **`test_panel`** (ASan/UBSan) passes.
+    - A new "SVOB" case: an answer's things taken are read in order and come through `answerTakes` by their key only. One in a place, in a picture, of thing 0 or listed twice is refused whole.
+    - A new catalog case: the lock, the capture's new fields, Henry in room 25's cast, the tied row on its grid, and the row carried matching the capture's things.
+    - Earlier counts updated: `kWorldKeptClasses` 36 (27 on its chain), the Last Crusade's value readers 2 more. 0374's lock loop skips the new keyless lock, and 0376's capture-sets loop stops at its third.
+- **Mutations:** 7 run, and all 7 were caught.
+  - **3 by `test_panel`:**
+    - the row carried's last thing 358;
+    - a taken thing in a place accepted by the reader;
+    - room 25's lock at 0.
+  - **2 through the export:**
+    - the end's last spot 409: the export warns "tied up not as its script", which `export_worlds.py` fails on;
+    - the row carried's 357 as 358: `check_tied` fails (seven things taken).
+  - **2 of the new engine's, through the "verbs" check (22 of 23 played):**
+    - Push and Pull swapped;
+    - the things taken not taken by `valuesAfter`.
+  - Two exports of every game (1146 files each) are byte-identical. Against 0376's export, only the Last Crusade's things file and its marker differ. Every other summary line is the same but the value answers' count and the locks' and tied lines.
+- **Where built and checked:** on 0376's tree (`indy3h/src`), which these patches are made against.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0389 to 0377. Its kept class (its chain's 26) is 35 here, with all its uses; test_panel's count 36 (37 from 0379). indy3 export version 43 to 44. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

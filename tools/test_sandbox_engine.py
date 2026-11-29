@@ -554,13 +554,15 @@ def check_officer(worlds):
     return len(steps)
 
 
-def valued_answers(path):
+def valued_answers(path, takes=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
     Panel::parseThings reads them): a list of (room, object, verb kind, the
     picture played from, the thing with it, the value read, the place it
     goes to (0: none), {variable: value it leaves}); none from an older
-    file. Their lines are counted, not read."""
+    file. Their lines are counted, not read. (From 0377 `takes`: each with
+    the things it takes from the one played too, a list in the order filed:
+    an other's byte 128 alone.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -568,6 +570,7 @@ def valued_answers(path):
         return []
     twelfth = data[:4] == b'SVOC'
     at = [4]
+    taken = []
 
     def take(fmt):
         v = struct.unpack_from(fmt, data, at[0])
@@ -583,8 +586,13 @@ def valued_answers(path):
     def effect():
         take('<BB')  # (its picture after, flags)
         goes = 0
+        taken.clear()
         for _ in range(take('<B')):
             room, _obj, _picture = take('<HHB')
+            if data[at[0]] == 128:
+                take('<B')
+                taken.append(_obj)
+                continue
             if data[at[0]] in (32, 64):
                 goes = room if take('<B') == 32 else goes
                 continue
@@ -652,7 +660,7 @@ def valued_answers(path):
             if twelfth and not step:
                 take('<HH')
                 text()
-        found.append((room, obj, kind, frm, with_, value, goes, leaves))
+        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken),) if takes else ()))
     if at[0] != len(data):
         raise SystemExit(f'FAIL: {path.name}: {len(data) - at[0]} bytes left over past its answers with a value kept')
     return found
@@ -771,6 +779,46 @@ def check_capture(worlds):
     if reads or ends != [1, 2]:
         raise SystemExit(f'FAIL: the Last Crusade\'s captor\'s talk without the capture\'s end (115 at 2) and the fight\'s (1) (reads {reads}, ends {ends}) (export indy3 again: tools/export_worlds.py)')
     return sum(1 for leaves, _, _ in steps if dict(leaves).get(115) == 2)
+
+
+def check_tied(worlds):
+    # (From 0377) The Last Crusade's room 25 after the capture (kWorldTieds,
+    # kWorldDoorLocks, kWorldRowCarries), wherever its export is 0377's
+    # (indy3-v44), as room 25's scripts have them (read with descumm): its
+    # door (361) opened by Open while it is without class 6 (its lock,
+    # kWorldClassValue + 35, at 0), refused with a line while it has it (at
+    # 1, as the capture leaves it), leaving the lock alone either way; its
+    # fireplace (363) walked into while its back (364) is open, at bit 1487
+    # (Henry found) and from either picture, out to room 77, at 1 taking
+    # each of the eight things the capture takes (403, 405, 406, 337, 520,
+    # 402, 359, 357, in that order) and leaving the outfit (180) at Indy's
+    # own (kept 0), at 0 taking and leaving nothing. Room 25 tied up itself is
+    # checked by its export against its scripts (failing
+    # tools/export_worlds.py otherwise). Before, none of them was filed, and
+    # an answer took nothing from the one played.
+    things = worlds/'indy3-things.svo'
+    if not exported_since(worlds, 'indy3', 44) or not things.exists() or not all((worlds/f'indy3-{room}.svw').exists() for room in (25, 77)):
+        return 0
+    lock, found = 0x5000 + 35, 0x8000 + 1487
+    stripped = [403, 405, 406, 337, 520, 402, 359, 357]
+    by = {}
+    for room, obj, kind, frm, with_, value, goes, leaves, took in valued_answers(things, takes=True):
+        if room == 25:
+            by[(obj, kind, frm, with_, value)] = (goes, leaves, took)
+    door = {value: by.get((361, OPEN, 0, 0, value)) for value in (0, 1)}
+    if any(d is None or d[0] or lock in d[1] or d[2] for d in door.values()):
+        raise SystemExit(f'FAIL: the Last Crusade\'s room 25\'s door not opened by its lock as its script has it ({door}) (export indy3 again: tools/export_worlds.py)')
+    played = 2
+    for frm in (0, 1):
+        for value, want in ((0, (77, {}, [])), (1, (77, {180: 0}, stripped))):
+            got = by.get((363, 1, frm, 0, value))
+            if got != want:
+                raise SystemExit(f'FAIL: the Last Crusade\'s room 25\'s fireplace walked into from {frm} at {value}: {got}, not {want} as its 363 has it '
+                                 '(export indy3 again: tools/export_worlds.py)')
+            played += 1
+    if any(took for key, (_, _, took) in by.items() if key[0] != 363):
+        raise SystemExit('FAIL: the Last Crusade\'s room 25: something taken by an answer but the fireplace\'s (export indy3 again: tools/export_worlds.py)')
+    return played
 
 
 def check_herring(worlds):
@@ -1200,6 +1248,9 @@ if __name__ == '__main__':
         capture = check_capture(worlds)
         if capture:
             print(f'PASS: the Last Crusade\'s capture as Henry\'s cell is left with the alarm armed: his captor\'s talk, {capture} steps ending in the capture (from 0376)')
+        tied = check_tied(worlds)
+        if tied:
+            print(f'PASS: the Last Crusade\'s room 25 after the capture: its door by its lock, its fireplace by Henry found taking everything, {tied} answers (from 0377)')
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -1785,6 +1836,11 @@ if __name__ == '__main__':
         # talk), the fight (back in the cell), talked past (the things taken,
         # room 25); through a save and a load.)
         indyCases += 1 if exported_since(worlds, 'indy3', 43) and all((worlds/f'indy3-{room}.svw').exists() for room in (2, 162, 34, 164, 131, 31, 25)) else 0
+        # (From 0377, its export of 0377's (indy3-v44): room 25 tied up after
+        # the capture, Henry beside, its door locked; rocked, the suit of armor
+        # too far, the end (back), freed; out by the fireplace with Henry found
+        # (the pass taken) and not (kept); through a save and a load.)
+        indyCases += 1 if exported_since(worlds, 'indy3', 44) and all((worlds/f'indy3-{room}.svw').exists() for room in (34, 25, 77)) else 0
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its

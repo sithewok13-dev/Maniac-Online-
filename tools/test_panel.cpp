@@ -1380,6 +1380,26 @@ int main() {
 			goesValued.others.pop_back();
 			std::vector<uint8_t> halfValued = eleventh({goesValued});
 			assert(!parseThings(halfValued.data(), halfValued.size(), things, error) && error == "bad effect" && things.valued.empty() && things.effects.empty());
+			// (From 0377 in an "SVOB" too: the things an answer takes from the
+			// one played (an other's byte 128 alone, room 0, picture 0), read
+			// into the answer in order, through the bridge by its key only; in
+			// a place, in a picture or twice: refused whole.)
+			Valued takesValued = played;
+			takesValued.others = {{20, 209, 3, 2}, {0, 403, 0, 128}, {0, 359, 0, 128}};
+			std::vector<uint8_t> takingValued = eleventh({takesValued});
+			assert(parseThings(takingValued.data(), takingValued.size(), things, error) && things.valued.size() == 1 && things.valued[0].answer.others.size() == 1 &&
+				things.valued[0].answer.takes == std::vector<int>({403, 359}) && !things.valued[0].answer.goes);
+			assert(PanelBridge::loadThings(6, takingValued.data(), takingValued.size(), problem, sizeof(problem)));
+			int takes12[4] = {0, 0, 0, 0};
+			assert(PanelBridge::answerTakes(6, 20, 205, kTurnOn, 0, 0, takes12, 4, key11) == 2 && takes12[0] == 403 && takes12[1] == 359);
+			assert(PanelBridge::answerTakes(6, 20, 205, kTurnOn, 0, 0, takes12, 1, key11) == 1 && !PanelBridge::answerTakes(6, 20, 205, kTurnOn, 0, 0, takes12, 4));
+			assert(PanelBridge::thingAnswer(6, 20, 205, kTurnOn, 0, 0, after9, flags9, others4, count9, 4, lines9, key11) && count9 == 1 && others4[1] == 209);
+			PanelBridge::clearThings();
+			for (const std::vector<Other> &bad : {std::vector<Other>{{20, 209, 3, 2}, {20, 403, 0, 128}}, std::vector<Other>{{0, 403, 1, 128}}, std::vector<Other>{{0, 403, 0, 128}, {0, 403, 0, 128}}, std::vector<Other>{{0, 0, 0, 128}}}) {
+				takesValued.others = bad;
+				std::vector<uint8_t> refused = eleventh({takesValued});
+				assert(!parseThings(refused.data(), refused.size(), things, error) && error == "bad effect" && things.valued.empty());
+			}
 			// (From 0286, "SVOC": all SVOB has, a later step of object 0 a line,
 			// then where the one played's feet must be for it (x0, x1) and the
 			// line. 205 turned on with 25: its later steps 300 (209 in its
@@ -3418,7 +3438,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 + 2 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467; from 0377 room 25's door and fireplace)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -4030,6 +4050,7 @@ int main() {
 		assert((int)(sizeof(kWorldKeptLaters) / sizeof(kWorldKeptLaters[0])) == 1 && kWorldKeptLaters[0].game == indy3 && kWorldKeptLaters[0].var == 183 && kWorldKeptLaters[0].count == 182);
 		int locks = 0;
 		for (const WorldDoorLock &l : kWorldDoorLocks) {
+			if (l.locked) continue; // (from 0377 room 25's door, below)
 			assert(l.game == indy3 && l.key == 359 && worldKeptValue(indy3, l.var) && worldKeptValueAs(indy3, l.var, 1) == 1 && worldDoorLock(indy3, l.room, l.door) == &l);
 			const int n = l.door == 500 ? l.room - 164 : 131 - l.room;
 			assert(n >= 0 && n < 3 && l.var == 0x8000 + 1437 + n && (l.door == 500 || l.door == 311));
@@ -4066,7 +4087,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 35 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 36 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -4121,10 +4142,57 @@ int main() {
 		const int takes[kWorldCaptureTakes] = {403, 405, 406, 337, 520, 402, 359, 357};
 		for (int t = 0; t < kWorldCaptureTakes; ++t) assert(c->takes[t] == takes[t]);
 		assert(c->sets[0] == 180 && c->to[0] == 403 && (c->to[0] ^ worldKeptStart(indy3, 180)) == 0);
-		for (int v = 1; v < kWorldCaptureSets; ++v) assert(c->sets[v] == 0x8000 + 1429 + v && c->to[v] == 1 && worldKeptValue(indy3, c->sets[v]) && worldKeptValueAs(indy3, c->sets[v], 1) == 1);
+		for (int v = 1; v < 3; ++v) assert(c->sets[v] == 0x8000 + 1429 + v && c->to[v] == 1 && worldKeptValue(indy3, c->sets[v]) && worldKeptValueAs(indy3, c->sets[v], 1) == 1);
 		assert(!worldCapture(indy3, kWorldScriptTalk + 6) && !worldCapture(0, talk));
 	}
 	std::puts("PASS: from 0376 the Last Crusade's capture in the catalog (Henry's cell's doors left with the alarm armed, his captor's talk begun; caught: eight things taken, his own clothes, bits 1430 and 1431, room 25)");
+	// (From 0377) The Last Crusade's room 25 after the capture: its door (361)
+	// shut and given class 6 by it (kWorldKeptClasses' 35, kept), a lock at 1
+	// with no key (kWorldDoorLocks' `locked`), its Open read by it; Henry
+	// (actor 2) put there with Indy, shown by his cast's costume (7), which
+	// room 25's cast has; tied up there (kWorldTieds) by the capture's bits
+	// 1430 and 1431, Henry the one rocked with, 4 across from 137 to 477, the
+	// capture's spot on that grid, the suit of armor (365) at 397 freeing them
+	// (367 shown, at 410 and 375, row 107), from 389 to 405 the end, its
+	// rocking and its fire local scripts (202, 204); the fireplace (363) walked
+	// into by bit 1487 while its back (364) is open, carrying the capture's
+	// eight things (kWorldRowCarries) with Henry beside; its export's version
+	// 44 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 44);
+		const int lock = kWorldClassValue + 35;
+		const WorldKeptClass *k = worldKeptClass(indy3, lock);
+		assert(k && k->object == 361 && k->cls == 6 && worldKeptValue(indy3, lock) && worldKeptValueAs(indy3, lock, 1) == 1 && !worldKeptStart(indy3, lock));
+		const WorldDoorLock *l = worldDoorLock(indy3, 25, 361);
+		assert(l && l->var == lock && !l->key && l->locked == 1 && !worldDoorLock(indy3, 25, 363));
+		int locked = 0, opens = 0, walks = 0;
+		for (const WorldDoorLock &d : kWorldDoorLocks) locked += d.locked != 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			opens += v.game == indy3 && v.room == 25 && v.object == 361 && v.kind == kWorldVerbOpen && !v.with && !v.need && v.reads == lock;
+			walks += v.game == indy3 && v.room == 25 && v.object == 363 && v.kind == kWorldVerbWalk && !v.with && v.need == 364 && v.reads == 0x8000 + 1487;
+		}
+		assert(locked == 1 && opens == 1 && walks == 1);
+		const WorldCapture *c = worldCapture(indy3, kWorldScriptTalk + 7);
+		assert(c && c->sets[3] == lock && c->to[3] == 1 && c->shut == 361 && c->actor == 2 && c->costume == 7);
+		bool cast = false;
+		for (const WorldCastGuest &g : kWorldCast) cast = cast || (g.game == indy3 && g.room == c->room && g.guest.costume == c->costume);
+		assert(cast);
+		const WorldTied *t = worldTied(indy3, 25);
+		assert((int)(sizeof(kWorldTieds) / sizeof(kWorldTieds[0])) == 1 && t && t->bit == c->sets[1] && t->also == c->sets[2] && t->costume == c->costume && t->y == c->y);
+		assert(t->step == 4 && t->least == 137 && t->most == 477 && t->least < c->x && c->x < t->most && (c->x - t->least) % t->step == 0 && t->verbVar == 59);
+		for (int x : {t->freeX, t->burnFirst, t->burnLast}) assert((x - t->least) % t->step == 0 && x > c->x && x < t->most);
+		assert(t->burnFirst < t->freeX && t->freeX < t->burnLast && t->freeX == 397 && t->burnFirst == 389 && t->burnLast == 405);
+		assert(t->thing == 365 && t->shows == 367 && t->rock == 202 && t->fire == 204 && t->freedX == 410 && t->otherX == 375 && t->freedY == 107);
+		assert(!worldTied(indy3, 31) && !worldTied(indy3 == 0 ? 1 : 0, 25));
+		const WorldRowCarried *r = worldRowCarried(indy3, 25, 363, kWorldVerbWalk);
+		assert((int)(sizeof(kWorldRowCarries) / sizeof(kWorldRowCarries[0])) == 1 && r && r->actor == c->actor && !worldRowCarried(indy3, 25, 363, kWorldVerbOpen) && !worldRowCarried(indy3, 25, 361, kWorldVerbWalk));
+		for (int n = 0; n < kWorldRowCarriedMost; ++n) assert(r->things[n] == c->takes[n]);
+	}
+	std::puts("PASS: from 0377 the Last Crusade's room 25 in the catalog (its door locked by the capture, Henry put there; tied up, rocked to the suit of armor and freed; the fireplace's way out by Henry found, everything carried then taken)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -5211,7 +5279,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 35 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 36 && &kWorldKeptClasses[32] == rope);
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
