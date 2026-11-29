@@ -5163,6 +5163,7 @@ int main() {
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(b.game == 1 && b.room == 19 && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case)
+			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
 			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
@@ -5173,7 +5174,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 6); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 8); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -5628,5 +5629,42 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 50);
 	}
 	std::puts("PASS: from 0383 the ways out of Rapp Scallion's coffin, his talk and his piece, in the catalog");
+	// (From 0384) The voodoo lady's talk by her jar picked up (room 21, 219):
+	// by bit 550 (its first pick up only), his ashes (190, filed in room 18 as
+	// global script 98 hands them over) and a book of the library (302, room
+	// 30) carried, kWorldCarriedValues, and her arrival's 509, 341 and 259;
+	// begun with 62 set and the book numbered as her recipes' (334 at 150),
+	// kWorldTalkBegins; giving the Ashes-2-Go (229, carried late); the values
+	// it leaves kept; her shop's talks given back to its game's verb script
+	// (4, kWorldPlaceVerbs).
+	{
+		using namespace WorldCatalog;
+		const WorldTalk *jar = nullptr;
+		int jars = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 21 && t.object == 219) { jar = &t; ++jars; }
+		assert(jars == 1 && jar->kind == kWorldVerbPickUp && !jar->costume && jar->reads == 0x8000 + 550 && jar->gives == 229 && worldKeptValue(1, jar->reads));
+		const WorldCarriedValue *ashes = worldCarriedValue(1, jar->also[0]), *book = worldCarriedValue(1, jar->also[1]);
+		assert(ashes && ashes->things[0] == 190 && ashes->rooms[0] == 18 && !ashes->things[1] && worldCarriedRoom(1, 190) == 18);
+		assert(book && book->things[0] == 302 && book->rooms[0] == 30 && !book->things[1] && worldCarriedRoom(1, 302) == 30);
+		assert(jar->also[0] == kWorldCarriedValue + 8 && jar->also[1] == kWorldCarriedValue + 9 && jar->also[2] == 0x8000 + 509 && jar->also[3] == 0x8000 + 341 && jar->also[4] == 0x8000 + 259 && !jar->also[5]);
+		const WorldTalk *arrival = worldArrivalTalkRow(1, 21);
+		for (int k = 2; k < 5; ++k) {
+			bool hers = false;
+			for (int a = 0; a < kWorldTalkAlso; ++a) hers = hers || arrival->also[a] == jar->also[k];
+			assert(hers && worldKeptValue(1, jar->also[k]));
+		}
+		int met = 0, numbered = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			met += b.game == 1 && b.room == 21 && b.object == 219 && b.var == 0x8000 + 62 && b.value == 1;
+			numbered += b.game == 1 && b.room == 21 && b.object == 219 && b.var == 334 && b.value == 150;
+		}
+		assert(met == 1 && numbered == 1 && worldKeptValue(1, 0x8000 + 62) && !worldKeptValue(1, 334) && !worldTalkBegin(1, 21, kWorldArrivalAnswer));
+		for (int v : {0x8000 + 550, 0x8000 + 549, 0x8000 + 554, 0x8000 + 551}) assert(worldKeptValue(1, v) && !worldKeptStart(1, v));
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && l.thing == 229;
+		assert(late == 1 && worldPlaceVerbs(1, 21) == 4 && worldPlaceVerbs(5, 29) == 207 && worldPlaceVerbs(1, 19) < 0);
+		assert(worldExportVersion("monkey2") >= 51);
+	}
+	std::puts("PASS: from 0384 the voodoo lady's talk by her jar, giving the Ashes-2-Go, in the catalog");
 	return 0;
 }

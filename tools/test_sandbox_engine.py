@@ -1622,6 +1622,15 @@ if __name__ == '__main__':
         rapp = re.search(r"selftest Monkey Island 2's Largo's things: .*?out of Rapp Scallion's coffin, his talk played to his piece, (\d+) times[;)]", output)
         if largo50 and (not rapp or int(rapp.group(1)) < 1 or not ml or int(ml.group(3)) < 51):
             raise SystemExit('FAIL: Monkey Island 2\'s ways out of Rapp Scallion\'s coffin, his talk or his piece not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0384) where it is 0384's (monkey2-v51): the Ashes-2-Go got as
+        # a player gets it (not by a name of the test's own): the voodoo lady's
+        # jar (room 21) picked up with his ashes and a book of the library
+        # carried, a way through her talk to it: at least once, choices more
+        # at least.
+        largo51 = largo50 and exported_since(worlds, 'monkey2', 51) and (worlds/'monkey2-30.svw').exists()
+        jar = re.search(r"selftest Monkey Island 2's Largo's things: .*?the Ashes-2-Go got by the voodoo lady's talk by her jar, (\d+) times[;)]", output)
+        if largo51 and (not jar or int(jar.group(1)) < 1 or not ml or int(ml.group(3)) < 56):
+            raise SystemExit('FAIL: Monkey Island 2\'s Ashes-2-Go not got by the voodoo lady\'s talk as its game gives it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

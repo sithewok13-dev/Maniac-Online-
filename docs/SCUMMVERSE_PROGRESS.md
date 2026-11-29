@@ -19275,3 +19275,93 @@ way of step 4 (see below). Read with descumm, nothing copied.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0384 — Monkey Island 2's Ashes-2-Go given by the voodoo lady's talk by her jar (room 21), not carried by a name (monkey2 export version 51)
+
+Stacked on 0383 (mi2e/work). Step 1 of the three asked (the Ashes-2-Go); his
+ghost drawn in room 18 and the rest of Part II not begun (see Not done).
+Read with descumm, nothing copied.
+- What the original does. The Ashes-2-Go (229) is a thing of room 21 with
+  no pick up of its own: only her talk (room 21's local script 205) gives
+  it. Her jar (219): its verb 9 starts room 21's local 210, which, with bit
+  550 clear (its first time), sets it and chains 205 at the jar (with 550
+  set, a line). There her four choices: two set 549 and, with Rapp's ashes
+  (190) carried, go on to her taking them (owner 0, bit 554) and, with bit
+  553, to 229 (pickupObject, bit 551); the other two back to her menu or
+  out. 553 is worked out as 205 starts: one of the library's books (302 to
+  305, each checked out by the librarian's talk, room 30's local 200, its
+  number written in variable 334 on, global 63 naming it) carried whose
+  number is her recipes' (variable 495, 150 from global 107). Her talk on
+  arriving offers the jar's choice again only with 550 set (and, with 554,
+  229 once 553 is so): not played here. Her talk's end sets the verb script
+  to 4 (global), the shop's entry's being 215, which only chains to 4.
+- Before. Her jar's pick up was a record of one thing (her first meeting's
+  line, as from the game's start); the Ashes-2-Go was never given by the
+  export, the test carried it by a name of its own ("ashes tin").
+- Now. A kWorldTalks row: room 21's 219 by Pick up, reading 550, giving
+  229, by two new rows of kWorldCarriedValues (190, filed in room 18 as
+  0383's kWorldGoesOn gives it there; 302, room 30) and her arrival's 509,
+  341 and 259. Two kWorldTalkBegins rows of it: bit 62 at 1 (she has been
+  met) and 334 at 150 (the first book checked out numbered as her
+  recipes'). Bits 550, 549, 554 and 551 kept (kWorldKeptValues). A
+  kWorldPlaceVerbs row {1, 21, 4}: a talk there given back to 4 is over
+  (before, that talk by the jar never ended in the export). The new
+  engine's dialogBegin begins a thing's own talk only with each kept value
+  of its kWorldTalkBegins rows so (else its plain answer, its record): the
+  jar's once 62 is set (her arrival's talk sets it); Dr. Fred's rows (223,
+  256) are of values not kept: as before.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 56 choices, was
+  55): after his ashes are picked up inside the coffin, a book of the
+  library carried by a name of the test's own (its librarian not played),
+  her shop walked into from the swamp by its door (her talk on arriving:
+  62, let go), the jar picked up: her talk, a way through it to 229 (found
+  in its file) taken: 229 carried, 190 taken, bits 550, 554 and 551; then
+  0383's steps with that 229 (his talk to his key, the stove, his piece).
+  229 is carried by a name only with an export before 0384's (no such
+  talk). The line adds "the Ashes-2-Go got by the voodoo lady's talk by her
+  jar, N times". tools/test_sandbox_engine.py: with monkey2-v51 (and room
+  30 exported) at least once, at least 56 choices (version-gated).
+  test_panel: a new case (the jar's row, its carried values and rooms, its
+  begins, its kept values, 229 carried late, the shop's verb script) and
+  0332's case's count of kWorldTalkBegins (7, was 5) and its loop (the
+  jar's rows beside Dr. Fred's).
+  test_world (0382's fisherman's row of kWorldValueClasses, whose value
+  his talk leaves, let through, its count 6) and test_talks (0383's Rapp
+  Scallion's row, which reads nothing, its further values let through as
+  begun by kWorldTalkBegins) failed on 0383's tree already: both pass now,
+  as test_panel and test_stage (ASan/UBSan).
+  A full export (every game, 1142 files) twice: byte for byte the same;
+  against 0383's (mi2e/wfa) every file the same but monkey2-talks.svq,
+  monkey2-things.svo and the version marker (monkey2-v51.svx for v50):
+  every other game byte for byte. The verbs self-test on it (rc 0) against
+  0383's binary on 0383's worlds: every line the same but Monkey Island 2's
+  Largo's (the new count, 56 choices) and its two things' not-tried reasons
+  (1514 with one carried that has no picture to carry, was 759; 87 away,
+  was 96: the ashes and the book, carried values now, tried as the one
+  carried first; the same 9168 of 12308 played, the same 3140 not tried).
+  Mutations (each built, exported, verbs self-test run), all caught: the
+  jar's row of kWorldTalks removed (by tools/test_sandbox_engine.py: 229
+  then carried by a name); the book's carried value another book, the
+  book's number not written, the shop's row of kWorldPlaceVerbs removed
+  (each by tools/export_worlds.py: 229 given by none of its steps, or a talk
+  that never ends); her talk by the jar begun with 62 clear, the new
+  engine's begin of it whatever 62, 550 or 551 not kept, the ashes filed in
+  room 19 (each by the verbs lines).
+- Not done: the library (its card catalog, room 32, its librarian's talk,
+  room 30) not played: the book is carried by a name, any book counts as
+  the recipes' (302 the first checked out); her talk on arriving's jar and
+  ashes choices (by 550, 549, 554 and 553) not exported (her row's six
+  values already used); Rapp Scallion's ghost (actor 12, costume 136, in
+  room 18 in global 99's cut-scene, at the coffin of variable 522) not drawn
+  by the new engine; the rest of Part II (Wally's kidnapping, Phatt Island's
+  start) not begun; bit 567's easy game not played. Her talk by the jar
+  reads only the values of its row: her others (107 among them) as the
+  game starts them. Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0390 to 0384. Its kWorldCarriedValues rows stay 8 and 9 (after 0383's 7). kWorldTalkBegins' count 8. monkey2 export version 50 to 51. Its test_world and test_talks changes (0382's and 0383's breakages, see its Tests) moved into 0382 and 0383, where those tests first fail; this patch no longer touches those two files. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.
