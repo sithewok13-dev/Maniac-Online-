@@ -18167,3 +18167,131 @@ Not tested on an iPhone.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0373 — the Last Crusade's officer of room 140 in the new engine: his talk where he stands, his fight by its own opening, pass 337 handed over or taken by searching him, then stamped and shown to a guard; Indy's own clothes put on again, the hook's key and the uniform 406 (indy3 export version 40)
+
+Stacked on 0372 (written on 0364 as first made). The original's scripts were read with descumm; nothing was copied.
+
+- **What the original does.**
+  - **The officer (room 140).** Room 140 is an instance of the template room 23, and its entry branches on the room's number.
+    - With bit 1496 clear, the entry puts the officer (actor 5, costume 86, talk colour 12) at 174,101.
+    - Arrived at through a door, it starts global 107. That script walks Indy to 198,101, then runs the menus (global 108) until 115 is set.
+    - With bit 1496 set, he is drawn knocked out and nothing begins.
+  - **Global 108's ends.** Menus on verbs 120 to 125, as the guards' talks have them.
+    - 115 at 1, a fight. Choice 125 sets 107 to 1 and 108 to 0: Indy punches first. Choice 120 on the second menu sets 108 to 1 and 107 to 0: the officer attacks first.
+    - 115 at 2: talked past. Most choices end here. He walks on, and his talk begins again on the next arrival.
+    - 115 at 3: a thing shown (global 204).
+  - **Pass 337.** It is handed over by choice 121 of the third menu, while 337's owner is 15. The first time, that choice also sets bit 1527 and gives points (125).
+  - **After his fight (global 107).**
+    - Global 35 runs the boxing with 107 and 108.
+    - Bit 1496 is set.
+    - Global 120 has Indy search him: `pickupObject(337)` while its owner is 15, then 125's points.
+    - The knock-outs (183) are not counted. Only global 60 counts them.
+  - **The uniforms (room 27).**
+    - **Indy's own clothes (403).** Room 27's entry picks them up and makes them worn (owner 14). Their event 8 runs global 52 with 403: the uniform worn is given back, 403 is worn, and 180 is set to 403.
+    - **The uniform 406** hangs on a hook (407). Its pick up (local 200) gives only a line while the hook is shut (407 in its picture 0). Once the hook is open, it is picked up, and used it runs 52 with 406.
+    - **The hook** opens when it is used with the key 357 while 357 has class 6. The hook goes to its picture 1, the key is used up (owner 0), and 406 is given class 7.
+    - **The key** lies in the chest of room 147 (350, a template-24 instance). Looking into the chest while it is open, and while 357's owner is 15, gives the key. Looking at the key while its class 6 is clear names it and sets class 6.
+  - **Room 25's 363.** It puts the uniforms back (owners 0, 180 at 403) only with bit 1487 set, when Henry has been found (room 33's 500, global 72). Without that bit it only takes Indy out.
+- **New engine, before (0364).**
+  - The officer's talk was not filed, and his bout, whose numbers 0364 exported, was never begun.
+  - 337 could never be carried.
+  - The uniform could not be taken off. 406 and the key were not played.
+- **Now.**
+  - **The officer's talk: `kWorldScriptTalks`' seventh row.**
+    - It is over room 140 itself (Walk), read by bit 1527 (kept). Its scripts are 108 at both values. The export begins 108 itself, because 107's cut-scene and its inline fight cannot end.
+    - Actor 5 is put at 174,101, Indy at 198,101, with nothing carried. Its end is 115.
+    - **New field `opens`** (107, then 108): the values that say who opens the fight. They are 0 as the talk begins, and each is filed as the last step leaves it, as `ends` is.
+    - **A thing a script's talk gives** is filed as of the room a row of that game carries it from (`worldScriptTalkFrom`). Pass 337 is filed as of the template room 23, as the guards' talks carry it, not of room 140.
+    - The talks file has 8 talks (was 7). The officer's talk has 10 menus and two ways of beginning (1527 at 0 and 1). The other seven talks are byte for byte as 0364's; only the count byte differs.
+  - **His catch: `kWorldCatches`' seventh row.**
+    - It is on room 140, begun on arriving by a way of the game, a second on, as the guards' catches are.
+    - **Caught in his own place:** his talk's room is the catch's. No screen is shown, and there is nowhere to go back to (`worldCatchScreen` leaves him out).
+    - **New field `beaten`** (bit 1496), also his `passed`. No end passes him for good (`passes` 0), so his talk begins again on each arrival until he is beaten, as in the original.
+    - His kind is the boxing's officer (`Duel::kKindOfficer`, 7). His fight is at 115 at 1.
+    - **New fields `search` and `searchFrom`** (337 of 23).
+  - **His fight in the new engine** (`catchBegin`, `catchOver`, `boutBegin`, `boutEnd`).
+    - The bout begins over room 140 with the opening his talk's end left: 1, Indy first, when 107 was left at 1; 2, the officer first, when 108 was.
+    - They stand 24 apart, closer than 32, so Indy's opening "punch" is a step back, as script 36 makes every key then.
+    - **Won:** bit 1496 kept, no knock-out counted. Pass 337 is given by the search while not carried, by its name in the talks file (`TalksBridge::givenName`, new). The points are not kept. Indy stays in room 140.
+    - **Lost:** as 0364 decided for the guards, no game over. Indy stays in room 140, the officer unbeaten.
+  - **Pass 337, carried, as the rest of the castle reads it.**
+    - It is used with room 26's stamping machine (a row of `kWorldValueReaders`, by its class 10, kept as `kWorldKeptClasses`' 26).
+    - It is on `kWorldLateCarried`. One a script's talk carries as of a room of its own, or one no place lists, is carried only in the value readers' rows that need it, not in the answers of two. No place of the new engine's carries it there, so the self-test could not try those records.
+    - Shown stamped to the type-2 guard, he waves Indy past, as 0352's talks file already had it.
+  - **The uniforms** (rows of `kWorldValueReaders`; 403 and 406 on `kWorldLateCarried`).
+    - **Indy's own clothes (403)** used alone once carried, by the outfit (180). The export carries 403 by the one played, as the uniform's answer gives it back: room 27's entry leaves it in the inventory but worn (owner 14).
+    - **406** picked up with the hook (407) in its picture 1, then used alone once carried, by the outfit.
+    - **The hook** used with the key, by the key's class 6 (kept, `kWorldKeptClasses`' 33).
+    - **The key looked at carried**, by the same class (a row of `kWorldCarriedNeed` of Look). The new engine now answers Look on a thing carried by such a row (`carriedAnswer`), as it already answered Use. No other game has such a row.
+  - **Kept:** bits 1496 and 1527, and the key's class 6.
+- **Results.**
+  - The Last Crusade's things file now has 242 answers by a value kept (was 225). Its two-things records are 6739 (was 6749): 406's own records are now made with it carried.
+  - Its boxing file is byte for byte as 0364's. Its talks file is as above. Only the marker is new otherwise: indy3-v40.
+  - Two exports of every game (1146 files each) are byte-identical.
+  - Against 0364's export, only the Last Crusade's things file, its talks file and its marker (indy3-v40) differ. Every other game's files are byte for byte the same. The export's warnings and its other summaries are as 0364's.
+- **Not done, honestly.**
+  - **Room 25's 363** putting the uniforms back. It acts only with bit 1487 (Henry found), which nothing in the new engine sets yet, so it is not filed.
+  - **The officer drawn knocked out** once beaten. Room 140's scene stays as exported; only his talk no longer begins.
+  - **Once worn,** 403 and the uniforms stay carried (as 0358 left the uniform 405). The original makes the one worn owner 14.
+  - **Not filed:** the points (125), the thing shown to the officer (115 at 3, global 204: his show menu offers only its cancel), and the key's new name.
+  - **Further into the castle.** Henry's room and the rest are not read.
+- **Tests.**
+  - **"verbs" self-test.** "The Last Crusade's things" is 18 of 18 (was 15 of 15), 18 kept, 0 failed. Three new cases:
+    - **The officer, room 140 from room 20 by its door (308).**
+      - His talk begins in place a while on. Choice 125 begins his bout with Indy's opening (a step back); it is lost, and Indy is there still, the officer not beaten.
+      - Caught again, 120 and 120 begin it with his attack first; it is won. Bit 1496 is kept, no knock-out is counted, and 337 is given of room 23 by his search.
+      - Through a save and a load, and he catches Indy no more.
+    - **337 by his talk.**
+      - Choices 122 and 121 hand it over (1527 kept), the talk over in place, the officer not beaten.
+      - Through a save and a load. His talk begins again, and gives no second pass.
+      - Stamped at room 26's machine, then shown to the second guard, who waves Indy past (bit 1452).
+    - **The uniforms.**
+      - The uniform put on, then Indy's own clothes used: 180 back at 0, the uniform carried.
+      - 406 refused on its hook.
+      - Room 147's chest looked into shut (nothing), opened and looked into: the key carried, looked at (class 6).
+      - The hook opened with it, the key used up. 406 taken and put on (180 at 5, 403 carried).
+      - Through a save and a load.
+  - **Every other "verbs" line** is as 0364's, from the same worlds and the same seed, but the Last Crusade's two-things line: 6633 of 6739, 106 not tried as before. 406's own records of two are now made with it carried; "using up" is 20 (was 12) and "with both carried" 611 (was 601).
+    - The new cases run before 0358's uniform case, which begins afresh. So the things carried for the replays after them are as before, and the shared draws are too: Monkey Island's sword fights and the other games' lines are unchanged.
+    - On 0364's worlds (indy3-v39), the new binary gives 15 of 15, 0 failed: the new cases are gated off. The two-things line is the same but for "with both carried" (621): 406 is now on the late-carried list, so its 20 old records count there.
+  - **"doors" and "talk" self-tests:** every line as 0364's.
+  - **`tools/test_sandbox_engine.py`:**
+    - `check_officer`, gated on indy3-v40: the officer's talk as global 108 plays it, read from the talks file (`talk_steps`, a reader of "SVQ2" to "SVQ4"). It is read by 1527; its two fight ends are filed with 107 and with 108; 337 is given of room 23 with 1527 set, never of room 140.
+    - Three Last Crusade cases more.
+    - Not run whole (a coordinator test). `check_officer` passes on this export (38 steps) and gives 0 on 0364's worlds (gated off). `check_boxing` still passes (7).
+  - **`test_panel`** (ASan/UBSan): a new case (the officer's rows, `worldScriptTalkFrom`, `worldCatchBeaten`, the uniforms', the hook's, the key's and the stamp's rows, the late-carried things). 0352's, 0358's and 0364's cases are updated for the seventh catch and the new rows.
+  - **`test_talks`** (ASan/UBSan and TSan): `givenName` (its name, cut to the room given, none of another thing or game).
+  - `test_world` and `test_duel` pass as before.
+- **Mutations:** 18 run. 17 were caught, and one is equivalent.
+  - **5 by `test_panel`:**
+    - the officer's `opens` swapped;
+    - his own bit dropped;
+    - `worldScriptTalkFrom` giving no room;
+    - 406's pick up not needing the hook open;
+    - `worldCatchScreen` taking in the officer's room.
+  - **2 by `test_talks`:** `givenName` not cut to its room; it taking another thing's name.
+  - **4 through the export:**
+    - the openings not filed: `check_officer` fails, and so does the verbs case;
+    - 337 given as of room 140: `check_officer` fails, and so does the pass case;
+    - 403 not carried by the one played (worn): the uniform case fails;
+    - the unlisted late things not carryable: the stamp fails.
+  - **7 of the new engine's, through the "verbs" check:**
+    - the opening ignored;
+    - the catch not in place (a screen tried);
+    - no search;
+    - a knock-out counted for the officer;
+    - Look on a carried thing not answered by its row.
+    - The catch over in place sending Indy back where it began. This was first missed; the pass case now checks that Indy is where he stood, and it is caught.
+    - **Equivalent:** `catchHere` ignoring the officer's own bit. His `passed` is the same bit, so he is skipped all the same.
+- **Where built and checked:** on 0364's tree (`indy3d/src`: the live tree at 0333 with 0338, 0340, 0349, 0352, 0358 and 0364), which these patches are made against. Like 0364's, they do not apply to the live tree as it stands.
+  - Not run: the data suite, `test_startup`, `test_world_setup`, and the keep and resume self-tests.
+  - Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0370 to 0373 (its chain's 0346 as 0340, 0360 as 0358, 0366 as 0364). Its kept class (its chain's 24) is 33 here, after 0370's 32; its chain's 20 to 23 are 21, 22, 26 and 27, with all their uses, comments' and test_panel's ("kWorldKeptClasses' 33", "its class 10 (26)"). Its talk's things given merged with 0369's own room of a thing carried (ownRoom), and its late carried ones with 0369's ones its place lists not (unlisted). kWorldScriptTalks' officer's row is the seventh (6) here too. indy3 export version 39 to 40. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

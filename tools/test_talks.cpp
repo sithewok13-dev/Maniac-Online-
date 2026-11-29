@@ -390,6 +390,12 @@ int main() {
 		// (From 0316 whether a step of any of its talks gives a thing: the saw,
 		// a choice's; none of another game's, nor nothing.)
 		assert(Bridge::gives(1, 540) && !Bridge::gives(1, 541) && !Bridge::gives(0, 540) && !Bridge::gives(1, 0));
+		// (From 0373 its name as that step gives it: cut to the room given,
+		// ended; none of another thing, game or nothing, nor into no room.)
+		char named[4] = "x";
+		assert(Bridge::givenName(1, 540, text, sizeof(text)) && !strcmp(text, "saw") && Bridge::givenName(1, 540, named, 3) && !strcmp(named, "sa"));
+		assert(!Bridge::givenName(1, 541, named, sizeof(named)) && !*named && !Bridge::givenName(0, 540, named, sizeof(named)) && !Bridge::givenName(1, 0, named, sizeof(named)));
+		assert(!Bridge::givenName(1, 540, named, 0) && !Bridge::givenName(1, 540, nullptr, 4));
 		int kind, costume, reads;
 		assert(Bridge::talk(1, 2, room, object, kind, costume, reads) && reads == 0x8000 + 367 && Bridge::talk(1, 3, room, object, kind, costume, reads) && reads == 0x8000 + 74 && !Bridge::talk(1, 4, room, object, kind, costume, reads));
 		assert(!Bridge::begin(1, 0, 1, 0) && !Bridge::active());

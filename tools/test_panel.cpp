@@ -3418,7 +3418,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -3732,14 +3732,18 @@ int main() {
 			int twice = 0;
 			for (const WorldCatch &o : kWorldCatches) twice += o.game == c.game && o.passed == c.passed;
 			const WorldTalk *t = worldScriptTalkRow(c.game, c.talk);
-			assert(c.game >= 0 && c.game < games && twice == 1 && t && worldRoomKind(c.game, c.room) == kWorldFloorPlan && worldCatchScreen(c.game, t->room) && !worldCatchScreen(c.game, c.room));
-			assert(c.passed >= 0x8000 && worldKeptValue(c.game, c.passed) && worldKeptValueAs(c.game, c.passed, 1) == 1 && c.passes > 0);
+			// (From 0373 one caught in his own place: his talk's room the
+			// catch's, no screen; passed only by his own bit beaten, no end
+			// passing him.)
+			if (t && t->room == c.room) assert(c.game >= 0 && c.game < games && twice == 1 && !worldCatchScreen(c.game, c.room) && c.beaten == c.passed && !c.passes);
+			else assert(c.game >= 0 && c.game < games && twice == 1 && t && worldRoomKind(c.game, c.room) == kWorldFloorPlan && worldCatchScreen(c.game, t->room) && !worldCatchScreen(c.game, c.room) && c.passes > 0);
+			assert(c.passed >= 0x8000 && worldKeptValue(c.game, c.passed) && worldKeptValueAs(c.game, c.passed, 1) == 1);
 		}
 		int guards = 0;
 		static const short types[] = {1, 2, 3, 4, 5, 7}, costumes[] = {32, 33, 33, 32, 33, 31}, floors[] = {20, 20, 28, 28, 32, 32};
 		for (int k = 0; k < scripts; ++k) {
 			const WorldScriptTalk &s = kWorldScriptTalks[k];
-			if (s.game != indy3) continue;
+			if (s.game != indy3 || worldScriptTalkRow(indy3, kWorldScriptTalk + k)->room != 132) continue; // (from 0373 not the officer's)
 			const WorldTalk *t = worldScriptTalkRow(indy3, kWorldScriptTalk + k);
 			assert(guards < 6 && s.arg == types[guards] && s.costume == costumes[guards] && s.color == 12 && s.who == 10 && s.ends == 115 && t->room == 132 && t->reads == 180);
 			assert(worldScriptTalkScript(s, 0) == 71 && worldScriptTalkScript(s, 5) == 70 && worldScriptTalkScript(s, 6) == 103 && !worldScriptTalkScript(s, 1));
@@ -3748,7 +3752,7 @@ int main() {
 			assert(c.game == indy3 && c.room == floors[guards] && c.talk == kWorldScriptTalk + k && c.passed == 0x8000 + 1450 + types[guards] && c.passes == 2);
 			++guards;
 		}
-		assert(guards == 6 && (int)(sizeof(kWorldCatches) / sizeof(kWorldCatches[0])) == 6 && worldCatchScreen(indy3, 132) && !worldCatchScreen(indy3, 22));
+		assert(guards == 6 && (int)(sizeof(kWorldCatches) / sizeof(kWorldCatches[0])) == 7 && worldCatchScreen(indy3, 132) && !worldCatchScreen(indy3, 22)); // (from 0373 the officer's the seventh)
 		const WorldTalkShow *shows = worldTalkShow(indy3);
 		assert(shows && shows->cancel == 14 && shows->first == 101 && shows->last == 106 && shows->slots == 83 && !worldTalkShow(indy3 == 0 ? 1 : 0));
 		assert(worldKeptStart(indy3, 180) == 403 && worldKeptValueAs(indy3, 180, 5) == 5 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptValueAs(indy3, 180, 403) == -1);
@@ -3810,7 +3814,7 @@ int main() {
 			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed;
 			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
 		}
-		assert(uniform == 1 && stamp == 1 && aloneUses == 1 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520);
+		assert(uniform == 1 && stamp == 1 && aloneUses == 3 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too)
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
@@ -3863,8 +3867,9 @@ int main() {
 		int guards = 0;
 		for (const WorldCatch &c : kWorldCatches) {
 			const WorldBoxing *b = worldBoxing(c.game);
+			if (c.beaten) continue; // (from 0373 the officer's: see below)
 			assert(b && c.passed == 0x8000 + 1450 + c.type && c.kind >= 1 && c.kind <= b->kinds && c.fights > 0 && c.fights != c.passes);
-			assert(worldKeptValue(c.game, b->beaten + c.type) && worldKeptValueAs(c.game, b->beaten + c.type, 1) == 1 && b->beaten + c.type != c.passed);
+			assert(worldKeptValue(c.game, b->beaten + c.type) && worldKeptValueAs(c.game, b->beaten + c.type, 1) == 1 && b->beaten + c.type != c.passed && worldCatchBeaten(c.game, c) == b->beaten + c.type);
 			int twice = 0;
 			for (const WorldCatch &o : kWorldCatches) twice += o.game == c.game && o.type == c.type;
 			assert(twice == 1);
@@ -3939,6 +3944,61 @@ int main() {
 		for (int bit : {29, 33, 71, 85}) assert(worldKeptValue(ft, 0x8000 + bit));
 	}
 	std::puts("PASS: from 0365 Full Throttle's gas tower and the bike fixed in the catalog (room 76, its ladder, cap, hose and can, the parts' cut-scenes played on)");
+	// (From 0373) The Last Crusade's officer (room 140): a script's talk over
+	// his own room (kWorldScriptTalks' seventh row: global 108 begun itself,
+	// by bit 1527, kept, at 0 and 1; actor 5 in costume 86, talk colour 12,
+	// at 174,101, Indy at 198,101; its end 115; who opens his fight 107, then
+	// 108; carrying nothing), its row of kWorldTalks (room 140, Walk); a
+	// thing a script's talk gives of the room the guards' rows carry it from
+	// (337 of 23, 520 of 34, none else); his catch in place (kWorldCatches'
+	// seventh: room 140, passed and beaten by bit 1496, kept, no end passing
+	// him, the boxing's officer's kind 7, a fight at 1, his search giving 337
+	// of 23), no screen, the guards' beaten bits still the boxing's and their
+	// types; the uniforms (kWorldValueReaders): Indy's own clothes (403) and
+	// 406 used alone carried by the outfit, 406 picked up with the hook (407)
+	// open, the hook used with its key (357) by its class 6 (kept,
+	// kWorldKeptClasses' 33), the key looked at carried by it, 337 used with
+	// the stamping machine by its class 10 (26); 403, 406 and 337 carried
+	// late (kWorldLateCarried); its export's version 40 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 40);
+		const WorldScriptTalk *s = worldScriptTalk(indy3, kWorldScriptTalk + 6);
+		const WorldTalk *t = worldScriptTalkRow(indy3, kWorldScriptTalk + 6);
+		const int handed = 0x8000 + 1527, beaten = 0x8000 + 1496;
+		assert(s && t && t->room == 140 && t->kind == kWorldVerbWalk && t->reads == handed && worldKeptValue(indy3, handed) && worldKeptValueAs(indy3, handed, 1) == 1 && !t->also[0]);
+		assert(s->who == 5 && s->costume == 86 && s->color == 12 && s->whoX == 174 && s->whoY == 101 && s->x == 198 && s->y == 101 && s->ends == 115 && !s->arg);
+		assert(worldScriptTalkScript(*s, 0) == 108 && worldScriptTalkScript(*s, 1) == 108 && !worldScriptTalkScript(*s, 2) && s->opens[0] == 107 && s->opens[1] == 108 && !s->carries[0] && !s->carries[1]);
+		for (int k = 0; k < 6; ++k) assert(!kWorldScriptTalks[k].opens[0] && !kWorldScriptTalks[k].opens[1]);
+		assert(!worldKeptValue(indy3, 107) && !worldKeptValue(indy3, 108));
+		assert(worldScriptTalkFrom(indy3, 337) == 23 && worldScriptTalkFrom(indy3, 520) == 34 && !worldScriptTalkFrom(indy3, 403) && !worldScriptTalkFrom(indy3, 0) && !worldScriptTalkFrom(indy3 == 0 ? 1 : 0, 337));
+		const WorldCatch &o = kWorldCatches[6];
+		const WorldBoxing *box = worldBoxing(indy3);
+		assert(o.game == indy3 && o.room == 140 && o.talk == kWorldScriptTalk + 6 && o.passed == beaten && o.beaten == beaten && !o.passes && !o.type && o.fights == 1 && o.search == 337 && o.searchFrom == 23);
+		assert(box && o.kind == 7 && o.kind > box->kinds && worldKeptValue(indy3, beaten) && worldKeptValueAs(indy3, beaten, 1) == 1 && worldCatchBeaten(indy3, o) == beaten && !worldCatchScreen(indy3, 140));
+		for (int k = 0; k < 6; ++k) assert(!kWorldCatches[k].beaten && !kWorldCatches[k].search && worldCatchBeaten(indy3, kWorldCatches[k]) == box->beaten + kWorldCatches[k].type);
+		const int keyed = kWorldClassValue + 33;
+		const WorldKeptClass *key = worldKeptClass(indy3, keyed);
+		assert(key && key->object == 357 && key->cls == 6 && worldKeptValue(indy3, keyed) && worldKeptValueAs(indy3, keyed, 1) == 1);
+		int clothes = 0, offHook = 0, worn406 = 0, hook = 0, looked = 0, stamp = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != indy3) continue;
+			clothes += v.room == 27 && v.object == 403 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == 180;
+			offHook += v.room == 27 && v.object == 406 && v.kind == kWorldVerbPickUp && !v.with && v.need == 407 && !v.reads;
+			worn406 += v.room == 27 && v.object == 406 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == 180;
+			hook += v.room == 27 && v.object == 407 && v.kind == kWorldVerbUse && v.with == 357 && !v.need && v.reads == keyed;
+			looked += v.room == 142 && v.object == 357 && v.kind == kWorldVerbLook && !v.with && v.need == kWorldCarriedNeed && v.reads == keyed;
+			stamp += v.room == 26 && v.object == 395 && v.kind == kWorldVerbUse && v.with == 337 && !v.need && v.reads == kWorldClassValue + 26;
+		}
+		assert(clothes == 1 && offHook == 1 && worn406 == 1 && hook == 1 && looked == 1 && stamp == 1);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == indy3 && (l.thing == 403 || l.thing == 406 || l.thing == 337);
+		assert(late == 3);
+	}
+	std::puts("PASS: from 0373 the Last Crusade's officer in the catalog (his talk over room 140, who opens his fight, his catch in place, his own bit, his search), its uniforms off and on, the hook's key, pass 337 stamped");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -5025,7 +5085,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 33 && &kWorldKeptClasses[32] == rope);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 34 && &kWorldKeptClasses[32] == rope);
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);

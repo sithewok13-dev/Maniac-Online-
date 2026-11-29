@@ -473,6 +473,85 @@ def check_boxing(worlds):
     return len(kinds)
 
 
+def talk_steps(path, room, obj, kind):
+    """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
+    common/scummverse_talks.h) talk of that place, thing and verb kind: the
+    value it reads and its steps (openings' and choices'), each its leaves
+    (variable, value) and the things it gives (room, object); None, none."""
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4'):
+        return None
+    version, p = int(data[3:4]), 10
+
+    def text(p):
+        return p + 1 + data[p]
+    for _ in range(3):
+        p = text(p)
+
+    def step(p):
+        count, p = data[p], p + 1
+        for _ in range(count):
+            p = text(p + 5)  # (speaker, costume, colour; its text)
+        count, p = data[p], p + 1
+        leaves = [struct.unpack_from('<Hi', data, p + 6 * k) for k in range(count)]
+        p += 6 * count + 4  # (and its money)
+        count, p, given = data[p], p + 1, []
+        for _ in range(count):
+            given.append(struct.unpack_from('<HH', data, p))
+            p = text(p + 4)
+        p += 1 + 2 * data[p]  # (taken)
+        p += 1 + 3 * data[p]  # (pictures)
+        p += 2 + 7  # (its next menu, its way)
+        if version >= 4:
+            p += 1 + 3 * data[p]  # (touches)
+        return p, (leaves, given)
+    talks, p = data[p], p + 1
+    for _ in range(talks):
+        troom, tobj, tkind, _costume, reads = struct.unpack_from('<HHBHH', data, p)
+        p += 9
+        also, p = data[p], p + 1
+        p += 2 * also
+        menus, openings = struct.unpack_from('<HB', data, p)
+        p += 3
+        steps = []
+        for _ in range(openings):
+            p, st = step(p + 2 + 2 * also + 8)
+            steps.append(st)
+        for _ in range(menus):
+            choices, p = data[p], p + 1
+            for _ in range(choices):
+                p, st = step(text(p + 2))
+                steps.append(st)
+        if (troom, tobj, tkind) == (room, obj, kind):
+            return reads, steps
+    return None
+
+
+def check_officer(worlds):
+    # (From 0373) The Last Crusade's officer's talk (room 140,
+    # kWorldScriptTalks' seventh: kWorldScriptTalk + 6, Walk), wherever its
+    # export is 0373's (indy3-v40): read by bit 1527; its fights' ends
+    # filed with who opens them (115 at 1 with 107 at 1, Indy first; with
+    # 108 at 1, the officer first), and pass 337 given of the template room
+    # 23 by its choice 121 (1527 set), as global 108 has them, read with
+    # descumm. Before, his talk was not filed.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 40) or not talks.exists() or not (worlds/'indy3-140.svw').exists():
+        return 0
+    found = talk_steps(talks, 140, 0x6C00 + 6, 1)
+    if not found:
+        raise SystemExit('FAIL: the Last Crusade\'s officer\'s talk (room 140) not filed (export indy3 again: tools/export_worlds.py)')
+    reads, steps = found
+    ends = {tuple(sorted(dict(leaves).items())) for leaves, _ in steps if dict(leaves).get(115) == 1}
+    handed = [given for leaves, given in steps if (23, 337) in given and dict(leaves).get(0x8000 + 1527) == 1 and dict(leaves).get(115) == 2]
+    if reads != 0x8000 + 1527 or ends != {((107, 1), (115, 1)), ((108, 1), (115, 1))} or not handed or any((r, o) == (140, 337) for _, given in steps for r, o in given):
+        raise SystemExit(f'FAIL: the Last Crusade\'s officer\'s talk not as global 108 plays it (reads {reads}, fights {sorted(ends)}, pass given {len(handed)} times) '
+                         '(export indy3 again: tools/export_worlds.py)')
+    return len(steps)
+
+
 def check_herring(worlds):
     # (From 0292) Monkey Island's red herring (room 41, 378): its Pick up as
     # its game answers while the seagull is away, sent off by a step on the
@@ -885,6 +964,9 @@ if __name__ == '__main__':
         boxers = check_boxing(worlds)
         if boxers:
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
+        officer = check_officer(worlds)
+        if officer:
+            print(f'PASS: the Last Crusade\'s officer\'s talk as global 108 plays it: {officer} steps, his fights\' openings, pass 337 handed over (from 0373)')
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -1440,6 +1522,17 @@ if __name__ == '__main__':
         # fight was let go unplayed.)
         boxed = guards and exported_since(worlds, 'indy3', 39) and (worlds/'indy3-box.svd').exists()
         indyCases += 1 if boxed else 0
+        # (From 0373, its export of 0373's (indy3-v40): the officer of room
+        # 140 reached from the first floor, his talk in place, his fight
+        # lost (Indy first) and won (he first), beaten by bit 1496, pass 337
+        # given by his search; the pass handed over by his talk, stamped at
+        # room 26's machine and shown to the second guard, who waves Indy
+        # past; Indy's own clothes put on again, the hook's key found in room
+        # 147's chest and used, the uniform 406 off its hook and put on;
+        # through saves and loads. Before, none of them was played.)
+        officer = boxed and exported_since(worlds, 'indy3', 40) and (worlds/'indy3-140.svw').exists()
+        indyCases += (1 if officer else 0) + (1 if officer and (worlds/'indy3-26.svw').exists() else 0) + \
+            (1 if exported_since(worlds, 'indy3', 40) and all((worlds/f'indy3-{room}.svw').exists() for room in (27, 147)) and guards else 0)
         if not ih or ih.group(4) != '0' or ih.group(1) != ih.group(2) or ih.group(3) != ih.group(1) or int(ih.group(2)) < indyCases:
             raise SystemExit('FAIL: the Last Crusade\'s things shown by what its game keeps, as a player plays them (export the Last Crusade again: tools/export_worlds.py)\n' + output[-2000:])
         # (And its replays carry the bottle into the records that use it: its
@@ -1454,6 +1547,7 @@ if __name__ == '__main__':
         veniceSaid += '; the castle\'s guards caught, talked past or a fight let go, a pass shown and the outfit read' if guards else ''
         veniceSaid += '; the uniform put on and the pass signed' if worn else ''
         veniceSaid += '; a guard\'s fight won and lost' if boxed else ''
+        veniceSaid += '; the officer\'s talk and fight, pass 337 handed over, stamped and shown, the uniforms off and on, the hook\'s key' if officer else ''
         print(f'PASS: {ih.group(1)} of the Last Crusade\'s things shown by what its game keeps played as a player plays them (Henry\'s house\'s table cloth by its plant, '
               f'the small key made at the office\'s jar, the chest unlocked and opened, its old book taken; Venice\'s wine bottle given once looked at{veniceSaid}), {ih.group(3)} kept')
         # (From 0306) Sam & Max's Max as a player plays him, where its export
