@@ -138,6 +138,11 @@ def main():
         if taps:
             print('\n'.join(taps) + '\nFAIL: a thing\'s own tap, its screen or a call of it not as its scripts have it (common/scummverse_world_catalog.h, kWorldOwnTaps, kWorldCalls, kWorldInsides, kWorldDoorTaps)')
             return 1
+        # (From 0361 a light bridge not as its scripts open it, kWorldLightBridges.)
+        bridges = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldLightBridges)' in line]
+        if bridges:
+            print('\n'.join(bridges) + '\nFAIL: a light bridge not as its scripts open it (common/scummverse_world_catalog.h, kWorldLightBridges)')
+            return 1
         return 0 if exported else 1
 
 

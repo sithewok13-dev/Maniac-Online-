@@ -16261,3 +16261,141 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0361 — The Dig: the MU spire's light bridge opened at its controls, as its scripts open it (dig export version 45)
+
+Stacked on 0360 (written on 0357 as first made). Every number was read with descumm from the user's
+copy; nothing was copied.
+
+### What was wrong
+The MU spire's light bridge (room 31) works like this in the original:
+- **The device and the setting.** Tapping the strange device (250) shows
+  the bridge controls (room 35). The first time, global script 182 stores a
+  setting (global 336): the lens's picture then, plus the number of devices
+  used before (global 281), modulo 3.
+- **The switch.** Held on at the controls (275), the switch runs script 185
+  and local script 2000. They open the bright light (252, the way to the
+  map's spire 527) only while the lens (253) is in the picture the setting
+  names. Out of line, the switch goes off again (2001). Tapped while on, it
+  goes off and the bridge shuts (2002).
+- **The lens.** Turning it (183) runs 185 again: out of line, the bridge
+  shuts and the switch goes off.
+- **The lamp.** The controls' lamp (281) shows whether the bridge is open.
+
+What the new engine did instead:
+- The export draws every bridge on (kWorldPresetClassesOff, var 430). So
+  the bridge was a way from the start, and the lens's records shut it for
+  good.
+- Room 35 was neither a place nor a screen.
+- The device's tap in the export never reached the controls. The one played
+  wasn't in the room, and then the first arrival's cut-scene played (local
+  2004, then 2001, bit 58). The tap's walk also waited on a turn that never
+  ends, because costumes weren't animated.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldInsides** gains `{8, 31, 250, 35}`: the controls are the device's
+  inside screen.
+- **kWorldLightBridges** `{8, 31, 250, 253, 252, 35, 275, 281, 336, 281}`:
+  place, device, lens, light, screen, switch, lamp, setting and count.
+- **kWorldKeptValues:** 336 (the setting, kept one past it) and 281 (the
+  count).
+- **kWorldPlayerArrivals** gains room 31.
+- **kWorldArrivalVars** gains `{8, 31, 0x8000 + 58, 1}`.
+- **worldExportVersion:** The Dig 44 to 45.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Light bridge check:** each bridge's scripts are run against the row.
+  - 182 with each lens picture and count: 9 cases.
+  - 185 with each lens picture, setting and switch: 18 cases.
+  - A mismatch is told.
+- **tapOnce** (insides, doors' taps) animates costumes each frame, so a
+  turn waited for ends.
+
+**engines/scummverse/sandbox.cpp:**
+- **bridgeDevice:** the first device tap keeps the setting, as 182 leaves
+  it, and counts the device.
+- **bridgeSwitch:** a tap on the switch in the controls works as the
+  original's hold (2000 to 2002): on and the bridge open only with the lens
+  in line, else off; on, off and shut. The lamp follows.
+- **bridgeStep** (each step there, and on entering): the bridge is open only
+  while the switch is on and the lens is in line. A lens turned out of line
+  shuts it and turns the switch off.
+- **The open bright light** is gone along at a tap, as its own tap's
+  `loadRoomWithEgo` does: no walk to it.
+
+**tools/export_worlds.py:** fails on a light bridge not as its scripts open
+it.
+
+### Results
+- **Every other game's files:** byte for byte the same as with the 0357
+  binary.
+- **The Dig:**
+  - `dig-35.svw` is exported (the controls).
+  - The things file gains room 35's things.
+  - The one played now arrives in room 31 with its first cut-scene seen.
+- **Two exports of The Dig** are identical.
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5.** After the map's spires:
+1. The bridge is shut at first, with no setting.
+2. The lens is turned to picture 1. The device shows the controls and keeps
+   setting 2 (picture 1); the count is 1.
+3. Out by an exit, the lens is turned to picture 2. Back at the controls,
+   the switch stays off and the bridge stays shut.
+4. The lens is turned in line (2, 0, 1). The switch goes on, the lamp is
+   lit, and the bright light is a way, kept through a save and a load.
+5. Through it to the map, and back with the bridge kept open.
+6. The lens turned again shuts the bridge, with the switch off and the lamp
+   out.
+
+It passes with the new binary on 0357's export too.
+
+**Other checks:**
+- tools/test_sandbox_engine.py: at dig-v45 it wants dig-35.svw. Its Dig
+  blocks pass.
+- test_panel (ASan/UBSan) gains "The Dig's MU spire's light bridge, its
+  controls and its kept setting in the catalog".
+- test_world (-Werror) passes.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| bridgeStep off | the verbs case |
+| The setting off by one | the verbs case |
+| The export check's rule wrong | export_worlds.py fails, "6 of 27 not as its scripts open it" |
+| tapOnce not animating (re-exported) | export_worlds.py fails, kWorldInsides |
+| The arrival bit dropped | test_panel |
+| The inside dropped | test_panel |
+| The version not bumped | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported twice)
+  and on every other game.
+- The Python checks were run on the verbs output, not the whole suite.
+- The data suite and the sandbox suite were not run.
+
+### Not done
+- **The other spires' bridges:**
+  - The rows for 511 (room 75), 394 (56), 427 (61) and 367 (49) are not
+    read. They stay as their export draws them, open.
+  - The controls' other lamps (282 to 285) are left as drawn.
+  - The canyon's light beam (959), which 2000 makes touchable, is not
+    modelled.
+  - A fourth device's setting (the lens's class 156, bit 17) is not
+    modelled.
+  - The scenes still draw every bridge on, the MU one included.
+- **The pool creature's revival.** The life crystals (661) used on the dead
+  creature (257) play global script 180, which uses a crystal up (script
+  19). Not traced further: what the room's entry needs to show 257 and the
+  loose bones (256), and what 180 leaves.
+- **Into the spires** beyond their map ways: not walked.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0362 to 0361. bridgeStep after 0348's and 0353's steps. Its controls' room (dig-35) added to tools/test_sandbox_engine.py's close-ups the tour leaves out. dig export version 44 to 45. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

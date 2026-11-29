@@ -3153,6 +3153,28 @@ int main() {
 		assert(worldExportVersion("tentacle") >= 48 && worldExportVersion("dig") >= 44);
 	}
 	std::puts("PASS: The Dig's nexus's way up and its map's spires, and Day of the Tentacle's export with Oozo's shreds' answers, in the catalog");
+	// (From 0361) The Dig's MU spire's light bridge (kWorldLightBridges): its
+	// place and its way to the map (its light a door to room 77), its
+	// controls an inside of its device (kWorldInsides), its setting and its
+	// devices' count values kept, its place arrived at as a player with its
+	// first arrival seen. Version 45 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const WorldLightBridge *b = worldLightBridge(dig, 31);
+		assert(b && b == worldLightBridge(dig, 35) && b->device == 250 && b->lens == 253 && b->light == 252 && b->sw == 275 && b->lamp == 281 && b->setting == 336 && b->count == 281);
+		const WorldInside *in = worldInside(dig, 31, 250);
+		assert(in && in->screen == b->screen && worldInsideScreen(dig, b->screen) == in);
+		const WorldLink *l = worldLinkFrom(dig, b->room, b->light);
+		assert(l && l->target == 77 && !worldLinkFrom(dig, b->room, b->device));
+		bool setting = false, count = false, seen = false;
+		for (const WorldKeptValue &k : kWorldKeptValues) { setting = setting || (k.game == dig && k.var == b->setting && k.values[0] == 1 && k.values[2] == 3); count = count || (k.game == dig && k.var == b->count); }
+		for (const WorldArrivalVar &a : kWorldArrivalVars) seen = seen || (a.game == dig && a.room == b->room && a.var == 0x8000 + 58 && a.value == 1);
+		assert(setting && count && seen && worldPlayerArrival(dig, b->room) && worldExportVersion("dig") >= 45);
+	}
+	std::puts("PASS: The Dig's MU spire's light bridge, its controls and its kept setting in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
