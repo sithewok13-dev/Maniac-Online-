@@ -1597,9 +1597,20 @@ if __name__ == '__main__':
         # through its menus, not set by hand: at least once, a choice more at
         # least.
         largo48 = largo47 and exported_since(worlds, 'monkey2', 48)
-        elaine = re.search(r"selftest Monkey Island 2's Largo's things: .*?her talk played to it, (\d+) times\)", output)
+        elaine = re.search(r"selftest Monkey Island 2's Largo's things: .*?her talk played to it, (\d+) times[;)]", output)
         if largo48 and (not elaine or int(elaine.group(1)) < 1 or not ml or int(ml.group(3)) < 34):
             raise SystemExit('FAIL: Monkey Island 2\'s Elaine\'s talk not played to bit 40 as its game plays it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0382) where it is 0382's (monkey2-v49): the fishing contest
+        # (room 28, a scene no place shows) entered and left by room 27's and
+        # its own things tapped, the fisherman's talk played to bit 38 by a
+        # way through its menus, the fish given: the pole carried, room 27;
+        # the pole then used on Elaine's piece in the tree (room 59, 663), not
+        # its verb 20; a coffin of room 18 looked into: room 19 (a scene no
+        # place shows too). Each at least once, choices more at least.
+        largo49 = largo48 and exported_since(worlds, 'monkey2', 49) and all((worlds/f'monkey2-{room}.svw').exists() for room in (18, 19, 27, 28, 57))
+        contest = re.search(r"selftest Monkey Island 2's Largo's things: .*?the fishing contest won, (\d+) times; the pole used on Elaine's piece in the tree, (\d+) times; a coffin looked into, (\d+) times[;)]", output)
+        if largo49 and (not contest or min(int(n) for n in contest.groups()) < 1 or not ml or int(ml.group(3)) < 41):
+            raise SystemExit('FAIL: Monkey Island 2\'s fishing contest, its pole or the way into a coffin not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

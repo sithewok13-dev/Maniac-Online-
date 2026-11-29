@@ -486,10 +486,13 @@ static void testMaps() {
 		int readers = 0, uses = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) readers += v.game == c.game && v.room == c.room && v.object == c.object && v.reads == c.var;
 		for (const WorldHolderUse &u : kWorldHolderUses) uses += u.game == c.game && u.room == c.room && u.object == c.object && u.reads == c.var;
-		assert(readers >= 2 && (uses == 1 || !worldHolderOf(c.game))); // (from 0331 a game with no holders: its value readers alone)
+		// (From 0382 one whose value a talk leaves, kWorldTalks (Monkey Island
+		// 2's fisherman's boast heard: bit 38), its talk's to check: no value
+		// reader of it there.)
+		assert(worldTalkSets(c.game, c.var) || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
 		++classRows;
 	}
-	assert(entryRows == 3 && classRows == 5); // (from 0331 Day of the Tentacle's kite's key)
+	assert(entryRows == 3 && classRows == 6); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's)
 	std::printf("PASS: no door out of a thing given to by its own entry; no way back into a story place; %d entry pictures, %d classes with a value kept, each read\n", entryRows, classRows);
 	// Castle Brunwald (Last Crusade, game 3) on foot: its three floors are
 	// floor plans; every hall, room, corridor and tower room is reached from

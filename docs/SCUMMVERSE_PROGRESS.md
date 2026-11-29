@@ -19084,3 +19084,96 @@ the pole on 663 and Rapp Scallion's piece are not done.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0382 — Monkey Island 2's scenes no place shows (the fishing contest, room 28; inside a coffin, room 19), the contest's talk and its pole, and the pole on Elaine's piece in the tree (monkey2 export version 49)
+
+Stacked on 0381 (mi2c/work). Steps 1 to 3 of mi2c/work2's doc-0378.md; step 4
+(room 19's own sentence script, Rapp Scallion's talk by global 99, his
+piece 200) not done. Read with descumm, nothing copied.
+- What the original does. Room 27's 260 and 261 (their verb 11)
+  loadRoomWithEgo into room 28 at 270; room 28's entry dresses the one
+  played in costume 105 (his own kept in variable 160, put back by its
+  exit) and, while the pole (269) is the room's, starts 200 (the
+  fisherman, actor 10, costume 56). 270's verb 11 (local 205) leads back to
+  room 27 at 260. 266's Talk is his talk (local 201): its end sets bit 38,
+  variable 161 and his class 5, which the sentence script (global 2) reads
+  to hand a thing given to him on to his verb 80 (local 203); without it,
+  its refusal. 203 with the fish (657, room 57's 658 picked up) and 38: a
+  cut-scene, then 204: the pole picked up, room 27 at 260. Room 18's
+  coffins, open, looked into (local 202): room 19 at -20,180, its entry
+  dressing the one played in costume 0 (unseen). 663 (room 59) used with
+  269: global 56, which with bit 42 waits out room 59's view script (55),
+  plays a short cut-scene and starts 46 (the bird, 0380).
+- Before. Rooms 28 and 19 were in no map, so not exported: 27's walks were
+  never played (Walk is not a verb the things export plays), the coffins'
+  runs were filed "someone else played or the one played out of view"; the
+  contest, the pole and the pole on 663 had no way in (0380's verb 20 on
+  663 was the only one).
+- Now. kWorldAnswerScenes {game, room, costume}: a room exported as a
+  scene that no place of the map shows, entered only by an answer's way
+  there (goThere), never by the map, the tour or a door; the one played in
+  `costume` there allowed by the export's check though out of view (no
+  costume, or put off its edge: the spot filed at its edge). worldRoomKind
+  gives it kWorldScene. Rows {1, 28, 105} and {1, 19, 0}; the export lists
+  both with its rooms (their scenes and things written).
+  kWorldValueReaders rows of Walk reading nothing for 27's 260 and 261 and
+  28's 270 (played by the game's verb 11, filed going there); the new
+  engine's walk tap on a thing whose walk its things file has going
+  elsewhere (walkGoes) walks to it and answers it as a verb, the way taken.
+  The fisherman's talk (kWorldTalks, by 38; 38 kept), his class 5 with 38
+  (kWorldValueClasses), the fish given to him by 38 (kWorldValueReaders),
+  the pole carried late (kWorldLateCarried: given only by that answer), the
+  pole used on 663 by 42 (kWorldValueReaders, beside 0380's verb 20 row).
+  A class of kWorldValueClasses whose value a talk reads (worldTalkSets) is
+  checked by the talks export at each step leaving that value, a mismatch
+  or none told (tools/export_worlds.py fails), not by the things export
+  (whose runs never set it). The goes self-test's tap on a thing someone
+  stands in front of (the one following, by room 18's coffin 183) is put on
+  a point of it no one stands in front of, as a player taps it.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 45 choices, was
+  38): room 27's 260 tapped: room 28 (no door of the map to or from it);
+  270, then 261: room 27, room 28; the fish given before the boast: his
+  line, nothing taken; his talk, a way through its menus to a step leaving
+  38 (found in its file) taken: 38; the fish given: the pole carried, the
+  fish taken, room 27; through a save and a load; room 18's coffins each
+  recorded going into room 19 at its left edge, 182 open looked into: room
+  19, the arrow back to it; later the pole used on 663 (not its verb 20): bit 43, room
+  58. The goes self-test: 5 of 5 (the coffins; was 0 of 0).
+  tools/test_sandbox_engine.py: with monkey2-v49, the contest, the pole and
+  a coffin each at least once, at least 41 choices (version-gated; 0381's
+  regex taking the new line). test_panel (a new case: the scenes no place
+  shows, none a room or a door of its map, their costumes; the ways' rows,
+  the talk, the class, the give, the pole's row beside verb 20's, the pole
+  carried late). Against 0381's worlds every other verbs line as before
+  but the counts the two new rooms' things add.
+  A full export (every game, 1142 files) twice: byte for byte the same;
+  against 0381's (mi2c/wfa), every file the same but monkey2-talks.svq,
+  monkey2-things.svo, the two new scenes (monkey2-19.svw, monkey2-28.svw)
+  and the version marker (monkey2-v49.svx for v48): every other game byte
+  for byte.
+  Mutations (each built, exported, verbs self-test run): room 28's row of
+  kWorldAnswerScenes removed (caught by the python check: the contest and
+  the pole 0 times); the one played out of view not allowed (the verbs
+  line: no coffin recorded); the spot off its edge not put at its edge (the
+  verbs line: the coffins' spot); the walk tap not answered by its way, and
+  room 27's ways' rows removed (the verbs line: room 28 never reached); the
+  fisherman's class row removed (the verbs line: the fish refused with 38);
+  a class a talk sets not left to the talks export, and the talks export's
+  check inverted (each caught by tools/export_worlds.py); the pole's row on
+  663 removed, and the pole not carried late (the python check: the pole 0
+  times); the goes self-test's tap behind someone kept (the verbs lines:
+  coffin 183's way, Fink in front).
+- Not done: room 19's own sentence and verb scripts (202, 201), Rapp
+  Scallion's talk (global 99, the Ashes-2-Go on his ashes) and his piece
+  (200, still carried by its name in the test) with its Give-to-Wally row;
+  leaving room 19 (its lid shut from inside is a cut-scene: not recorded,
+  the arrow back). The new engine draws the one played in rooms 28 and 19
+  as anywhere (not in costume 105, not unseen). Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0378 to 0382. monkey2 export version 48 to 49. Found stacking and moved here from 0384: test_world failed on this patch's tree (its fisherman's row of kWorldValueClasses, whose value his talk leaves, has no value reader); 0384's agent let it through there (worldTalkSets, the count 6), now done here, its comments this patch's. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

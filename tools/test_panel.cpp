@@ -5536,5 +5536,48 @@ int main() {
 		assert(d && d->score == 311 && d->loop == 208 && !worldTalkDraws(1, 53, kWorldArrivalAnswer) && worldExportVersion("monkey2") >= 48);
 	}
 	std::puts("PASS: from 0381 Elaine's talk, an arrival talk of choices drawn at random, in the catalog");
+	// (From 0382) The scenes no place shows (kWorldAnswerScenes): each a scene
+	// of its game no room or door of its map has, entered by an answer's way
+	// alone; Monkey Island 2's fishing contest (room 28, the one played in
+	// costume 105 there) and Rapp Scallion's coffin (room 19, in costume 0).
+	// The contest's ways (Walk on room 27's 260 and 261, on its 270: rows of
+	// kWorldValueReaders reading nothing), the fisherman's talk by bit 38
+	// (kWorldTalks), his class 5 with it (kWorldValueClasses, checked by the
+	// talks export: worldTalkSets) and the fish given to him by 38.
+	{
+		using namespace WorldCatalog;
+		int scenes = 0;
+		for (const WorldAnswerScene &a : kWorldAnswerScenes) {
+			const WorldMap *map = worldMap(a.game);
+			assert(map && worldAnswerScene(a.game, a.room) == &a && worldRoomKind(a.game, a.room) == kWorldScene && a.costume >= -1);
+			for (int i = 0; i < map->roomCount; ++i) assert(map->rooms[i].room != a.room);
+			for (int i = 0; i < map->linkCount; ++i) assert(map->links[i].room != a.room && map->links[i].target != a.room);
+			++scenes;
+		}
+		assert(scenes == 2 && worldAnswerScene(1, 28)->costume == 105 && worldAnswerScene(1, 19)->costume == 0 && !worldAnswerScene(1, 27) && worldRoomKind(1, 27) == kWorldScene);
+		int ways = 0, given = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != 1 || (v.room != 27 && v.room != 28)) continue;
+			if (v.kind == kWorldVerbWalk) { assert(!v.with && !v.need && !v.reads && ((v.room == 27 && (v.object == 260 || v.object == 261)) || (v.room == 28 && v.object == 270))); ++ways; }
+			if (v.kind == kWorldVerbGive) { assert(v.room == 28 && v.object == 266 && v.with == 657 && v.reads == 0x8000 + 38); ++given; }
+		}
+		assert(ways == 3 && given == 1);
+		int talked = 0, classed = 0;
+		for (const WorldTalk &t : kWorldTalks) talked += t.game == 1 && t.room == 28 && t.object == 266 && t.kind == kWorldVerbTalk && t.reads == 0x8000 + 38 && !t.gives;
+		for (const WorldValueClass &c : kWorldValueClasses) classed += c.game == 1 && c.var == 0x8000 + 38 && c.value == 1 && c.room == 28 && c.object == 266 && c.cls == 5 && c.set;
+		assert(talked == 1 && classed == 1 && worldKeptValue(1, 0x8000 + 38) && worldTalkSets(1, 0x8000 + 38) && !worldTalkSets(1, 0x8000 + 37) && !worldTalkSets(1, 0));
+		for (const WorldValueClass &c : kWorldValueClasses) assert(c.game != 0 || !worldTalkSets(c.game, c.var)); // (Monkey Island's jail's, its things export's to check)
+		// (The pole won (269, carried late) used on 663 in the view down from
+		// the tree by bit 42, beside 0380's row of its verb 20.)
+		int poles = 0, owns = 0, late = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			poles += v.game == 1 && v.room == 59 && v.object == 663 && v.kind == kWorldVerbUse && v.with == 269 && v.reads == 0x8000 + 42 && !v.need;
+			owns += v.game == 1 && v.room == 59 && v.object == 663 && v.kind == kWorldVerbOwn && !v.with && v.reads == 0x8000 + 42;
+		}
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && l.thing == 269;
+		assert(poles == 1 && owns == 1 && late == 1 && worldComesBack(1, 46));
+		assert(worldExportVersion("monkey2") >= 49);
+	}
+	std::puts("PASS: from 0382 the scenes no place shows, the fishing contest and its pole on Elaine's piece in the tree, in the catalog");
 	return 0;
 }
