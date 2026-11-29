@@ -17304,3 +17304,150 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0368 — The Dig: the beams over the canyon touchable once their bridges open; the pool creature's canister kept and its full revival played (dig export version 47)
+
+Stacked on 0367. Every number was read with descumm from the
+user's copy; nothing was copied.
+
+### What was wrong
+**The beams (room 15, the canyon).** Each light bridge has a beam over
+the canyon: 959 (the MU spire's), 960 (the map room's), 962 (the tomb's),
+961 (the planetarium's) and 958 (the cathedral's). Each beam starts
+untouchable. Its bridge's controls' local script 2000 makes it touchable
+as the bridge opens. Nothing else changes it: 2001, 2002 and every other
+script leave it as it is, so it stays touchable after the bridge shuts.
+Its tap is its look. The new engine never made the beams touchable.
+
+**The canister and the full revival (room 32).** The canister (559, from
+the lockup, room 82) used on the dead creature (257) gives the creature
+class 17 and is used up. The revival (global script 180, the life
+crystals 661 on the creature) reads that class:
+- **With the class, and the bones laid (bit 129):**
+  - 180 plays its film;
+  - sets the bones (256) to state 0;
+  - gives the water (255) classes 24 and 6, which mean the creature is
+    alive;
+  - stops. Bit 129 stays 1.
+- **Without the class:** the revival fails, as 0367 plays it.
+
+The class was not kept, so the crystals always played the failed revival.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldLightBridges** gains `beamRoom` and `beam` (15 and the beam, for
+  each of the five rows).
+- **kWorldKeptClasses:**
+  - `{8, 257, 17}`, kept as kWorldClassValue + 30: the canister used;
+  - `{8, 255, 24}`, + 21: the creature alive.
+- **kWorldKeptValues:** both, at 1.
+- **kWorldValueReaders:** the canister and the crystals used on the
+  creature, each read by + 20.
+- **worldExportVersion:** The Dig 46 to 47.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Value readers:** a row whose thing a laid puzzle shows is played with
+  the puzzle laid (bit 129 set, the bones gone), as its answers of two are.
+  A row of kWorldPlaysOn is played on in the same way: eight times the
+  steps, up to 4800 frames, its cut-scenes skipped, and through room 84
+  and back.
+- **The puzzle check:**
+  - It also runs 180 with the class set (the full revival). It wants bit
+    129 at 1, the bones in picture 0, the creature untouchable and the
+    water with class 24. A mismatch makes tools/export_worlds.py fail.
+  - Its runs now draw their actors, as the answers' runs do. Before, the
+    full revival waited for good on its film's actor (7) being drawn, and
+    never reached the water's classes.
+
+**engines/scummverse/sandbox.cpp:**
+- **bridgeSwitch:** a bridge that opens makes its beam touchable for good.
+- **The canister and the crystals:** the generic value readers answer
+  them. Nothing new was written for them.
+
+### Results
+- **The Dig's export:**
+  - Only dig-things.svo and the marker change. Every scene file is the
+    same as 0367's.
+  - The things file gains 8 valued records: the canister, which leaves
+    + 20 at 1, and the crystals from pictures 0 and 1, by + 20 at 0 and 1.
+    The full revival leaves the bones in picture 0 and untouchable, and
+    + 21 at 1.
+  - The export's log: "full revival leaves 32897 at 1, 256 in picture 0,
+    257 untouchable, 255 with class 24".
+- **Two Dig exports** (with the mansion) are byte-identical.
+- **Every other game** (and Zak's run) is byte for byte the same as
+  0367's export (diff -r of the whole folder).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5.** The summary line now ends
+", N beams over the canyon touchable, N full revivals with the canister
+played" (5 and 1).
+- **The beams:**
+  1. Every beam is untouchable before the MU bridge opens.
+  2. After the five bridges, the MU one shut again, every beam is
+     touchable through a save and a load.
+  3. Each beam's tap leaves the player in the canyon.
+- **The full revival:**
+  1. The crystals have a record at class 0 as well as at class 1.
+  2. The lockup's canister is taken, more crystals if needed, and the
+     bones are laid again.
+  3. The canister on the creature keeps + 20 at 1, and the canister is
+     used up.
+  4. The crystals then leave the bones gone (picture 0), the creature
+     untouchable and + 21 at 1, through a save and a load.
+
+**tools/test_sandbox_engine.py:** at dig-v47 it wants rooms 15 and 82
+exported, 5 beams and 1 full revival; its PASS line names them.
+
+**test_panel (ASan/UBSan):**
+- gains "The Dig's beams over the canyon, and the pool creature's canister
+  and full revival in the catalog";
+- the 0327 Dig block counts the two new readers.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The beam not made touchable as its bridge opens | the verbs case |
+| The crystals' reader row dropped (sandbox only) | the verbs case |
+| The value-reader runs without the puzzle laid (re-exported) | the verbs case |
+| The value-reader runs not played on (re-exported: no record at class 0) | the verbs case |
+| The puzzle check's actors not drawn (the first export) | export_worlds.py fails, "1 of 3" |
+| A beam number wrong | test_panel |
+| The canister's kept class dropped | test_panel |
+| The alive kept value dropped | test_panel |
+| The crystals' reader dropped | test_panel |
+| The version not bumped | test_panel |
+| 4 beams, or 0 full revivals, in the summary | the Python check |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported
+  twice), and on every other game once.
+- The Python checks were run on the verbs output only (their Dig blocks).
+- The data suite and the sandbox suite were not run.
+- With a dig-v46 export, the new binary skips the 0367 and 0368 Dig steps.
+  The v46 Python block then fails, so The Dig must be exported again after
+  this bump.
+
+### Not done
+- **The water's answers by its class 24** (kept as + 21, read by nothing
+  yet):
+  - The Dig has one verb, the tap, and the water (255) has no answer of
+    its own.
+  - With the class, its Use (room 32's local script 2003) has Low ride the
+    living creature (costume 99 on him) to room 33's 259. That ride is not
+    modelled.
+- **Room 32's entry with the class** only loads costume 99 and its sound.
+  It draws nothing new, so no kWorldValueArrivals row was added.
+- **The water's class 6** is not kept.
+- **Step 3, the wreck rod's locks** (rooms 46, 88, 89), was not started.
+- **Step 4, room 36's bones' drag as a state machine**, was not started.
+  0367's tap still lays the bones.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0372 to 0368. By the user's decision the open world (the new engine) keeps The Dig's light bridges on, every spire reachable from the start; Story mode, the original game, is unaffected. So each beam over the canyon is touchable for good once its bridge is open, which in the open world is from the start (bridgeStep; its bridge's light as its export draws it until touched); the verbs case expects them touchable from the start. Its two kept classes (its chain's 20 and 21) are 30 and 31 here, after Loom's 28 and 29, with all their uses, test_panel's and a comment's. dig export version 46 to 47. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

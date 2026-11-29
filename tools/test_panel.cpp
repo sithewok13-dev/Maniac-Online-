@@ -2972,10 +2972,11 @@ int main() {
 			++rows;
 			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
 			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
+			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1); // (from 0354 the hanging wire's)
+		assert(rows == 5 + 1 + 2); // (from 0354 the hanging wire's; from 0368 the pool creature's two)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3221,6 +3222,39 @@ int main() {
 		assert(worldPlaysOnWith(dig, 661) && !worldPlaysOnWith(dig, 559) && !worldGoesOnAny(dig, 32, 257) && worldExportVersion("dig") >= 46);
 	}
 	std::puts("PASS: The Dig's other spires' light bridges, their controls' lamps, and the pool creature's bones and revival in the catalog");
+	// (From 0368) The Dig's beams over the canyon (kWorldLightBridges'
+	// `beam`): one for each bridge, all in the canyon (room 15), none twice.
+	// The pool creature's canister and full revival: the creature's class 17
+	// and the water's class 24 kept (kWorldKeptClasses, kWorldKeptValues),
+	// the canister's and the crystals' answers on the creature read the
+	// first (kWorldValueReaders). Version 47 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		const int rooms[5] = {31, 49, 56, 61, 75}, beams[5] = {959, 960, 962, 961, 958};
+		for (int k = 0; k < 5; ++k) {
+			const WorldLightBridge *b = worldLightBridge(dig, rooms[k]);
+			assert(b && b->beamRoom == 15 && b->beam == beams[k]);
+			for (const WorldLightBridge &o : kWorldLightBridges) assert(&o == b || o.game != dig || o.beam != b->beam);
+		}
+		int canister = -1, alive = -1;
+		for (int k = 0; k < (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])); ++k) {
+			const WorldKeptClass &c = kWorldKeptClasses[k];
+			if (c.game == dig && c.object == 257 && c.cls == 17) canister = k;
+			if (c.game == dig && c.object == 255 && c.cls == 24) alive = k;
+		}
+		assert(canister == 30 && alive == 31 && worldKeptClass(dig, kWorldClassValue + canister) == &kWorldKeptClasses[canister] && worldKeptClass(dig, kWorldClassValue + alive) == &kWorldKeptClasses[alive]);
+		assert(worldKeptValue(dig, kWorldClassValue + canister) && worldKeptValue(dig, kWorldClassValue + alive));
+		int reads = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig || v.room != 32) continue;
+			if (v.object == 257) { assert(v.kind == kWorldVerbUse && (v.with == 559 || v.with == 661) && v.reads == kWorldClassValue + canister && !v.need); ++reads; }
+		}
+		assert(reads == 2 && worldPlaysOn(dig, 32, 257, 661) && worldLaidPuzzleShown(dig, 32, 257) && worldExportVersion("dig") >= 47);
+	}
+	std::puts("PASS: The Dig's beams over the canyon, and the pool creature's canister and full revival in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

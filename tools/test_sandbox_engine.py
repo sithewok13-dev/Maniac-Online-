@@ -1596,6 +1596,16 @@ if __name__ == '__main__':
             dr = re.search(r"selftest The Dig's things: .*?; (\d+) failed; (\d+) other spires' light bridges opened at their controls, (\d+) revivals of the pool creature played", output)
             if not dr or dr.group(2) != '4' or dr.group(3) != '1':
                 raise SystemExit('FAIL: The Dig\'s other spires\' light bridges not opened at their controls, or its pool creature not revived as its game does\n' + output[-2000:])
+        # (From 0368, dig-v47: the canyon (room 15) and the lockup (82) exported
+        # too, that case finding each bridge's beam over the canyon touchable
+        # once it has opened, and playing the pool creature's full revival with
+        # the lockup's canister: the bones gone, the water's class kept.)
+        if armCase and exported_since(worlds, 'dig', 47) and not all((worlds/f'dig-{room}.svw').exists() for room in (15, 82)):
+            raise SystemExit('FAIL: The Dig\'s canyon or lockup not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 47):
+            dz = re.search(r"selftest The Dig's things: .*?, (\d+) beams over the canyon touchable, (\d+) full revivals with the canister played", output)
+            if not dz or dz.group(1) != '5' or dz.group(2) != '1':
+                raise SystemExit('FAIL: The Dig\'s beams over the canyon not touchable once their bridges open, or its pool creature\'s full revival not played as its game does\n' + output[-2000:])
         # (From 0357, dig-v44: the nexus (room 23) and the map (room 77) with
         # its spires' places exported, that case coming back up to the canyon,
         # the hole kept dug, and out of the map by each spire.)
@@ -1639,6 +1649,7 @@ if __name__ == '__main__':
               (', back up to the canyon, the hole kept dug, the map\'s spires' if armCase and exported_since(worlds, 'dig', 44) else '') +
               (', the MU spire\'s light bridge opened at its controls' if armCase and exported_since(worlds, 'dig', 45) else '') +
               (', the other four spires\' light bridges opened at their controls, the pool creature\'s bones laid and its revival played' if armCase and exported_since(worlds, 'dig', 46) else '') +
+              (', the beams over the canyon touchable, the full revival with the canister played' if armCase and exported_since(worlds, 'dig', 47) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
