@@ -834,7 +834,7 @@ int main() {
 			assert(!worldTalkChoices(t.game) || !worldTalkIcons(t.game)); // (from 0318: one way of choosing)
 			// (From 0318 one of its cast talked to, as its thing: a game of icons'.)
 			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || (worldTalkIcons(t.game) && t.costume && t.object == kWorldPersonThing + t.costume));
-			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten)
+			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.)
 			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && t.reads && worldArrivalTalkRow(t.game, t.room) == &t));
 			// (From 0304 its further values: kept, after its first, each once, none

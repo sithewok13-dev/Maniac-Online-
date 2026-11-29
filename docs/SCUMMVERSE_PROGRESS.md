@@ -16531,3 +16531,65 @@ nothing copied). Stacked on 0361 (written on 0356 as first made).
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0363 — Monkey Island 2's dog got past the gardener in the new engine (monkey2 export version 46)
+
+Stacked on 0362 (written on 0359 as first made), against the original's scripts (read with descumm,
+nothing copied).
+- What the original does. Room 55's 613 (named a part of the map to Big
+  Whoop) picked up; room 53's entry (its local script 204), with it carried
+  and bit 40 clear, starts global script 47 once the one played walks in
+  past y 112: the dog sniffs it, the gardener's talk (its menus), bit 210,
+  613 taken, the one played put in room 56. Room 53's entry's 214 then
+  leaves the gardener (actor 10, costume 18) out, and the dog (600), whose
+  pick up (local 205) is refused while he is there, can be picked up.
+- New engine, before. The gate had no talk; the gardener stayed; the dog's
+  pick up was his refusal always (0359's test carried it by its name).
+- Now (catalog). kWorldCarriedValues' seventh row (613); the gate's arrival
+  talk by it (kWorldTalks), its spot past y 112 (kWorldArrivalSpots); bit
+  210 kept; the gardener gone by it (kWorldCastGones); the dog's pick up by
+  it (kWorldValueReaders).
+- Not done (survey), asked for:
+  - Elaine's piece blowing out (bit 43). Bit 40 (room 56's local 201, her
+    talk) puts the piece in room 53 as actor 11 (local 201); local 202 moves
+    it off as the one played comes within 40 pixels, every frame, and once
+    he is past x 70 blows it away (bit 41), global 45 (from room 52's entry:
+    bit 42) carries it through rooms 52 and 45, room 59's entry makes 663
+    touchable by 42, and 663's verb 20 starts global 46 (the bird, rooms
+    58, 59, 45: bit 43). A chase played each frame against the one played's
+    steps (as kWorldChases, but across rooms and cut-scenes): not modelled.
+    The test still sets 43.
+  - Room 19 (Rapp Scallion) as a scene with its own verb and sentence
+    scripts (201, 202), as 0331's session: room 19 is in no place's map
+    (room 18's local 202 puts the one played there with his costume 0), so
+    its scene, its things and Rapp's talk (local 203) would first need
+    exporting as a room no place shows, entered from room 18's thing, and
+    its exit (global 98, which gives 200 as it puts him back in room 18)
+    recorded as an answer: not done. So no Give-to-Wally row for 200; it is
+    still carried by its name.
+- Tests: the verbs self-test's Part II's end case (8 of 8): 613 picked up in
+  room 55; the gate walked into through its door from room 54: the talk,
+  each menu's first choice, 210, 613 taken, room 56; the gate again: the
+  gardener gone, the dog picked up (33 choices tapped, was 31).
+  tools/test_sandbox_engine.py: with monkey2-v46, at least 33 choices.
+  test_panel (a new case; an arrival talk may read things carried),
+  test_talks (ASan/UBSan, TSan; likewise), test_startup (OK). A full export:
+  every other game's files byte for byte as 0359's (1138 files); every
+  other verbs line as with 0359's worlds. Mutations: the gate's talk row
+  removed, caught by the python check (31 choices: the dog by its name);
+  the gardener not gone by 210, and the dog's pick up row removed, each
+  caught by the verbs line.
+- Folded in (a follow-up written on this patch): the same case also gives
+  the dog's piece (700) to Wally afresh, the four carried by their names:
+  bit 341, the four taken, Woodtick. Before, its row of kWorldValueReaders
+  (0359) was given in no case. engines/scummverse/sandbox.cpp only, no
+  catalog or export change (monkey2 stays at v46). The verbs self-test
+  passes (Largo's things 8 of 8, 33 choices); mutation: the dog's piece's
+  Give row removed, caught by the verbs line.
+- Not tested on an iPhone.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0365 to 0363, with its follow-up (0371 as first written: the dog's piece given in the verbs case) folded in. kWorldCarriedValues' 613 row is 6 here (its chain's 5). Its kWorldCastGones row given 0353's `room` (0). monkey2 export version 45 to 46. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.

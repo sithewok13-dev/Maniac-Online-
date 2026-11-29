@@ -4175,7 +4175,7 @@ int main() {
 		auto linkOf = [](int game, int room, int door) { return worldLinkFrom(game, room, door); };
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.object != kWorldArrivalAnswer) continue;
-			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && t.reads && worldKeptValue(t.game, t.reads) && worldTalkChoices(t.game));
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && t.reads && (worldKeptValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)) && worldTalkChoices(t.game)); // (from 0363 by things carried too)
 			assert(inMap(t.game, t.room) && worldArrivalTalkRow(t.game, t.room) == &t && worldArrivalTalk(t.game, t.room) && !worldArrivalTalk(t.game, t.room + 1000));
 		}
 		for (const WorldTalkElsewhere &e : kWorldTalksElsewhere) {
@@ -4726,5 +4726,20 @@ int main() {
 		assert(wally == 3 && dog == 1 && looked == 2 && late == 2 && worldKeptValue(1, 0x8000 + 43) && worldKeptValue(1, 0x8000 + 55) && worldExportVersion("monkey2") >= 45);
 	}
 	std::puts("PASS: from 0359 the antique dealer's and the dog's pieces of the map in the catalog");
+	// (From 0363) The gate's arrival talk (room 53) by room 55's 613 carried,
+	// its spot past y 112; bit 210 kept, the gardener (costume 18) gone by
+	// it, the dog picked up by it.
+	{
+		using namespace WorldCatalog;
+		const WorldCarriedValue *decoy = worldCarriedValue(1, kWorldCarriedValue + 6);
+		const WorldTalk *gate = worldArrivalTalkRow(1, 53);
+		assert(decoy && decoy->things[0] == 613 && decoy->rooms[0] == 55 && gate && gate->reads == kWorldCarriedValue + 6 && !gate->also[0]);
+		assert(worldArrivalSpot(1, 53) && worldArrivalSpot(1, 53)->y > 112 && worldKeptValue(1, 0x8000 + 210) && worldExportVersion("monkey2") >= 46);
+		int gone = 0, dog = 0;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == 1 && c.costume == 18 && c.var == 0x8000 + 210;
+		for (const WorldValueReader &v : kWorldValueReaders) dog += v.game == 1 && v.room == 53 && v.object == 600 && v.kind == kWorldVerbPickUp && !v.with && v.reads == 0x8000 + 210;
+		assert(gone == 1 && dog == 1);
+	}
+	std::puts("PASS: from 0363 the gate's talk by 613 carried, the gardener gone, the dog picked up, in the catalog");
 	return 0;
 }

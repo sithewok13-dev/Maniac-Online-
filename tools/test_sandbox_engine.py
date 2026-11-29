@@ -1178,8 +1178,12 @@ if __name__ == '__main__':
         # figurehead and his talk, five choices more; the dog's by room 62's
         # maps), not by their names.
         largo45 = largo44 and exported_since(worlds, 'monkey2', 45) and all((worlds/f'monkey2-{room}.svw').exists() for room in (8, 7, 20, 21, 40, 48, 62, 66))
+        # (From 0363) where it is 0363's (monkey2-v46): the dog got past the
+        # gardener (room 55's 613, the gate's talk, two choices more), not by
+        # its name.
+        largo46 = largo45 and exported_since(worlds, 'monkey2', 46) and all((worlds/f'monkey2-{room}.svw').exists() for room in (53, 54, 55, 56))
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
-                        (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31)):
+                        (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if ml and ml.group(5) != '0':
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them\n' + output[-2000:])
