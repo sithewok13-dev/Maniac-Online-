@@ -4621,11 +4621,11 @@ int main() {
 		const WorldCarriedValue *pieces = worldCarriedValue(1, kWorldCarriedValue + 4);
 		assert(pieces && pieces->things[0] == 700 && pieces->things[1] == 519 && pieces->things[2] == 424 && pieces->things[3] == 200 && pieces->rooms[3] == 19 && worldCarriedRoom(1, 200) == 19);
 		int given = 0, gone = 0, late = 0;
-		for (const WorldValueReader &v : kWorldValueReaders) given += v.game == 1 && v.room == 8 && v.object == 65 && v.kind == kWorldVerbGive && v.reads == kWorldCarriedValue + 4 && v.with == 424;
+		for (const WorldValueReader &v : kWorldValueReaders) given += v.game == 1 && v.room == 8 && v.object == 65 && v.kind == kWorldVerbGive && v.reads == kWorldCarriedValue + 4 && (v.with == 424 || v.with == 519 || v.with == 700);
 		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == 1 && c.costume == 22 && c.var == 0x8000 + 259;
-		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 231 || l.thing == 700 || l.thing == 519) ? (l.thing == 231 ? 1 : 100) : 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 231 || l.thing == 519) ? (l.thing == 231 ? 1 : 100) : 0; // (from 0359 700 carried late too: see below)
 		const WorldTalk *voodoo = worldArrivalTalkRow(1, 21);
-		assert(given == 1 && gone == 1 && late == 1 && voodoo && voodoo->also[4] == 0x8000 + 341 && voodoo->also[5] == 0x8000 + 259 && worldExportVersion("monkey2") >= 44);
+		assert(given == 3 /* (from 0359: 519, 700 too) */ && gone == 1 && late == 1 && voodoo && voodoo->also[4] == 0x8000 + 341 && voodoo->also[5] == 0x8000 + 259 && worldExportVersion("monkey2") >= 44);
 	}
 	std::puts("PASS: from 0347 things carried an answer takes, Monkey Island 2's Part II's end in the catalog");
 	// (From 0351) Day of the Tentacle's Dr. Fred asleep in his lab in the
@@ -4647,5 +4647,27 @@ int main() {
 		assert(open == 1 && worldKeptValue(dott, 0x8000 + 36) && worldKeptValue(dott, 0x8000 + 45) && worldKeptValue(dott, 0x8000 + 198));
 	}
 	std::puts("PASS: from 0351 Day of the Tentacle's Dr. Fred asleep in his lab, woken by the coffee, in the catalog");
+	// (From 0359) The antique dealer's talk by the figurehead carried (a row
+	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
+	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
+	// the dealer's piece and the dog's given to Wally as the skeleton's; the
+	// dog and its piece carried late.
+	{
+		using namespace WorldCatalog;
+		const WorldCarriedValue *figurehead = worldCarriedValue(1, kWorldCarriedValue + 5);
+		assert(figurehead && figurehead->things[0] == 704 && figurehead->rooms[0] == 66 && !figurehead->things[1]);
+		const WorldTalk *dealer = nullptr;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 48 && t.object == 545 && t.kind == kWorldVerbTalk) dealer = &t;
+		assert(dealer && dealer->gives == 519 && dealer->reads == 0x8000 + 178 && dealer->also[0] == kWorldCarriedValue + 5 && worldKeptValue(1, 0x8000 + 178));
+		int wally = 0, dog = 0, looked = 0, late = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			wally += v.game == 1 && v.room == 8 && v.object == 65 && v.kind == kWorldVerbGive && v.reads == kWorldCarriedValue + 4;
+			dog += v.game == 1 && v.room == 62 && v.object == 698 && v.kind == kWorldVerbUse && v.with == 600 && v.reads == 0x8000 + 43;
+			looked += v.game == 1 && v.room == 48 && v.object == 519 && !v.with && v.reads == 0x8000 + 178;
+		}
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 700 || l.thing == 600);
+		assert(wally == 3 && dog == 1 && looked == 2 && late == 2 && worldKeptValue(1, 0x8000 + 43) && worldKeptValue(1, 0x8000 + 55) && worldExportVersion("monkey2") >= 45);
+	}
+	std::puts("PASS: from 0359 the antique dealer's and the dog's pieces of the map in the catalog");
 	return 0;
 }

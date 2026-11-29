@@ -16064,3 +16064,78 @@ Stacked on 0357 (written on 0352 as first made). The original's scripts were rea
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0359 — Monkey Island 2's other map pieces in the new engine: the antique dealer's for the figurehead, the dog's by room 62's maps, both given to Wally (monkey2 export version 45)
+
+Stacked on 0358 (written on 0347 as first made), against the original's scripts (read with descumm,
+nothing copied).
+- What the original does. The antique dealer's piece (room 48, 519): looked
+  at or picked up where it lies, bit 178; his talk (local script 206) then
+  asks about it in turn (179 to 184: its price, Visa, trade-ins, what he
+  would take, the Mad Monkey's figurehead); with the figurehead (704, room
+  66's wreck, picked up: its local script 202) carried, his 207: 519 given,
+  704 taken. The dog's piece (700): Elaine's piece blown away (global script
+  46, from room 59's 663: bit 43) into room 62's maps (698); the dog (room
+  53's 600, picked up only while the gardener is away: its local 205) used
+  on them hands on to their verb 21, room 62's local 201: with 43, the dog
+  fetches it (700 carried, the dog let go, bit 55). (Bit 567, the easy mode,
+  lets room 53's piece be caught at once: its local 213. Not played.)
+  Rapp Scallion's (200): room 19 is not a place but a scene with its own
+  verb and sentence scripts (201, 202), entered from the crypt (room 18,
+  its local 202) and left by global script 98, which gives 200 as it puts
+  the one played back in room 18; Rapp's talk there is its local 203.
+- New engine, before. The figurehead was picked up already; the dealer's
+  talk never offered the piece (178 was set by nothing it read, the
+  figurehead never carried in its runs); the dog's maps answered nothing;
+  the two pieces were carried by their names only.
+- Now (catalog). kWorldCarriedValues' sixth row, the figurehead; the
+  dealer's talk read by 178 and it, giving 519 (its `gives`); 519's Look and
+  Pick up rows of kWorldValueReaders (178 left); the dog on the maps by 43
+  (700 given, 55 left); Give to Wally of 519 and 700 by the four, as 424's;
+  the dog and 700 carried late (kWorldLateCarried); bits 43, 55, 178 kept.
+- The trade (asked for). The things file's picture 1 of a thing is also its
+  picture carried: a thing both lying in its place in picture 1 and
+  carryable has its records from 1 filed as carried. Carrying the dog late
+  and giving 519 by the talk so files the records of things used on the
+  dealer's piece lying in his shop and on the dog lying in room 53 from
+  picture 1 as carried: 32 records of two things the verbs check played
+  before are not tried now (30 of 519 and 600; 2 of the Captain Dread's
+  Give whose first carried thing changed). In exchange 705 more are played
+  (the dog and its piece carried): 9047 of 10616 (was 8342 of 9891). Not
+  removing the trade would need a carried picture of its own in the things
+  file (a format change): not done.
+- Not done. Bit 43 (Elaine's piece blown from room 59, 663 untouchable at
+  the start) and the dog picked up (the gardener's absence) are earlier
+  puzzles not played here: the test sets 43 and carries the dog by its
+  name. Rapp Scallion's piece: room 19 is a scene, not a place, and is not
+  exported; his piece is still carried by its name, and has no Give row.
+- Tests: the verbs self-test's Part II's end case (8 of 8): the figurehead
+  picked up in room 66; the dealer's piece looked at (178); he talked to,
+  120 to 124 chosen: the piece carried, the figurehead taken; the dog used
+  on room 62's maps (43): its piece carried, the dog let go, 55; Rapp's
+  piece by its name; then as 0347's, the dealer's piece the one given to
+  Wally with the four carried (31 choices tapped, was 26).
+  tools/test_sandbox_engine.py: with monkey2-v45, at least 31 choices.
+  test_panel (a new case), test_talks (ASan/UBSan, TSan), test_startup
+  (OK). A full export: every other game's files byte for byte as 0347's
+  (1138 files). Verbs self-test passes; against 0347's worlds every other
+  line as before but Monkey Island 2's two things (above), its speakers'
+  first lines (130, was 125), given through (126 and 55, was 118 and 51), and
+  Monkey Island's sword fighting's random fights (29, 15 won, was 26, 16:
+  the same five steps, its random draws shifted by the checks before it).
+  The python check with the case played by names (26 choices): caught.
+  Mutations: the dealer's talk not by the figurehead, caught by
+  tools/export_worlds.py (its piece given by none of its steps); 519 looked
+  at not leaving 178, caught by the verbs line; the dog on the maps not
+  played, and the dog not carried late, each caught by the python check
+  (the case played by names, 26 choices); the dealer's piece's Give to
+  Wally removed, caught by the verbs line (once the case gave that piece:
+  it gave the skeleton's before, and missed it). The dog's piece's Give row
+  is not given in the case (the skeleton's and the dealer's are). Not
+  tested on an iPhone.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Number kept. kWorldCarriedValues' rows: the skeleton's map row is 4 here (0346's contract took 3), so this patch's figurehead row is 5 (its chain's 4) with all its uses. Rows merged after 0352's and 0358's. monkey2 export version 44 to 45. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.
