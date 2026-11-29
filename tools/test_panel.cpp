@@ -3734,15 +3734,20 @@ int main() {
 			int rows = 0;
 			for (const WorldTalk &t : kWorldTalks) rows += t.game == s.game && t.object == kWorldScriptTalk + k;
 			const WorldTalk *t = worldScriptTalkRow(s.game, kWorldScriptTalk + k);
-			assert(s.game >= 0 && s.game < games && rows == 1 && t && worldScriptTalk(s.game, kWorldScriptTalk + k) == &s && t->kind == kWorldVerbWalk && !t->costume && !t->gives);
+			assert(s.game >= 0 && s.game < games && rows == 1 && t && worldScriptTalk(s.game, kWorldScriptTalk + k) == &s && t->kind == kWorldVerbWalk && !t->costume);
+			// (From 0383 one that gives a thing, or reads no value (begun by a
+			// value written so, kWorldTalkBegins, its script's at 0): Monkey
+			// Island 2's Rapp Scallion's, his piece; begun by an answer of two,
+			// kWorldTalkUses.)
+			assert(!t->gives || (t->gives > 0 && !t->reads));
 			// (From 0375 or reading nothing, its one script at 0: the Last
 			// Crusade's captor's.)
-			assert((t->reads ? worldKeptValue(s.game, t->reads) : s.scripts[0] && !s.at[0] && !s.scripts[1] && !s.scripts[2]) && s.ends > 0 && s.who > 0 && worldTalkChoices(s.game));
+			assert((t->reads ? worldKeptValue(s.game, t->reads) : worldTalkBegin(s.game, t->room, kWorldScriptTalk + k) != nullptr || (s.scripts[0] && !s.at[0] && !s.scripts[1] && !s.scripts[2])) && s.ends > 0 && s.who > 0 && worldTalkChoices(s.game));
 			for (int w = 0; w < kWorldScriptTalkWays; ++w) {
 				if (!s.scripts[w]) continue;
 				int same = 0;
 				for (int o = 0; o < kWorldScriptTalkWays; ++o) same += s.scripts[o] && s.at[o] == s.at[w];
-				assert(same == 1 && (!t->reads || worldKeptValueAs(s.game, t->reads, s.at[w]) == s.at[w]) && worldScriptTalkScript(s, s.at[w]) == s.scripts[w]);
+				assert(same == 1 && (t->reads ? worldKeptValueAs(s.game, t->reads, s.at[w]) == s.at[w] : s.at[w] == 0) && worldScriptTalkScript(s, s.at[w]) == s.scripts[w]);
 			}
 			for (int c = 0; c < kWorldScriptTalkCarries; ++c)
 				for (int o = c + 1; o < kWorldScriptTalkCarries; ++o) assert(!s.carries[c] || s.carries[c] != s.carries[o]);
@@ -4104,7 +4109,7 @@ int main() {
 		// the old book its show menu's.)
 		const WorldScriptTalk *t = worldScriptTalk(indy3, kWorldScriptTalk + 7);
 		const WorldTalk *row = worldScriptTalkRow(indy3, kWorldScriptTalk + 7);
-		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 8 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg);
+		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 9 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg);
 		assert(worldScriptTalkScript(*t, 0) == 104 && !t->scripts[1] && !t->scripts[2] && t->ends == 115 && !t->opens[0] && !t->opens[1]);
 		assert(t->carries[0] == 68 && t->from[0] == 2 && t->carries[1] == 136 && t->from[1] == 7 && worldScriptTalkFrom(indy3, 136) == 7);
 		assert(row && row->room == 31 && row->kind == kWorldVerbWalk && !row->reads && !row->also[0] && !row->gives);
@@ -5157,6 +5162,7 @@ int main() {
 		const WorldSessionClock *kite = worldSessionClock(dott, kWorldSessionValue + 0);
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(b.game == 1 && b.room == 19 && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case)
 			if (b.object != kWorldArrivalAnswer) { assert(b.game == dott && b.room == 29 && b.object == 222); continue; } // (from 0346 Dr. Fred's: see the end)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
@@ -5167,7 +5173,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 5); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 6); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -5464,7 +5470,7 @@ int main() {
 			looked += v.game == 1 && v.room == 48 && v.object == 519 && !v.with && v.reads == 0x8000 + 178;
 		}
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 700 || l.thing == 600);
-		assert(wally == 3 && dog == 1 && looked == 2 && late == 2 && worldKeptValue(1, 0x8000 + 43) && worldKeptValue(1, 0x8000 + 55) && worldExportVersion("monkey2") >= 45);
+		assert(wally == 4 && dog == 1 && looked == 2 && late == 2 && worldKeptValue(1, 0x8000 + 43) && worldKeptValue(1, 0x8000 + 55) && worldExportVersion("monkey2") >= 45); // (from 0383 4: Rapp Scallion's too)
 	}
 	std::puts("PASS: from 0359 the antique dealer's and the dog's pieces of the map in the catalog");
 	// (From 0363) The gate's arrival talk (room 53) by room 55's 613 carried,
@@ -5579,5 +5585,48 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 49);
 	}
 	std::puts("PASS: from 0382 the scenes no place shows, the fishing contest and its pole on Elaine's piece in the tree, in the catalog");
+	// (From 0383) Rapp Scallion's coffin (room 19): its ways out through
+	// global script 98 (kWorldGoesOn, of one thing: the ashes and the lid),
+	// its tap on nothing out (kWorldTapOuts, a scene no place shows only);
+	// his talk begun by a script (kWorldScriptTalks' row, 99 with 555 set:
+	// kWorldTalkBegins), by the Ashes-2-Go used on his ashes (kWorldTalkUses,
+	// its row of kWorldValueReaders by 366, global 99 a comes-back row to 19),
+	// reading his key carried, his stove and his shack (kWorldEntryValues),
+	// its count 534 (kWorldTalkCounts); his stove's row; his piece given to
+	// Wally as the other three.
+	{
+		using namespace WorldCatalog;
+		for (int id : {191, 192, 193, 195, 196}) assert(worldGoesOn(1, 19, id, 0) && worldGoesOnAny(1, 19, id));
+		assert(!worldGoesOnAny(1, 19, 194) && !worldGoesOnAny(1, 19, 197) && !worldGoesOn(1, 19, 191, 229) && worldGoesOn(8, 15, 121, 137));
+		for (const WorldTapOut &t : kWorldTapOuts) assert(worldAnswerScene(t.game, t.room) && worldTapOut(t.game, t.room));
+		assert(worldTapOut(1, 19) && !worldTapOut(1, 18) && !worldTapOut(1, 28));
+		const WorldTalkUse *use = worldTalkUse(1, 19, 191, kWorldVerbUse, 229);
+		assert(use && !worldTalkUse(1, 19, 191, kWorldVerbUse, 190) && !worldTalkUse(1, 18, 191, kWorldVerbUse, 229));
+		const WorldScriptTalk *s = worldScriptTalk(1, use->talk);
+		assert(s && s->who == 7 && s->scripts[0] == 99 && s->at[0] == 0 && worldScriptTalkScript(*s, 0) == 99 && s->ends == 0x8000 + 366 && !worldScriptTalk(3, use->talk) && worldScriptTalk(3, kWorldScriptTalk + 0));
+		const WorldTalk *row = worldScriptTalkRow(1, use->talk);
+		assert(row && row->room == 19 && row->kind == kWorldVerbWalk && !row->reads && row->gives == 200 && row->also[1] == 0x8000 + 518 && row->also[2] == 0x8000 + 560);
+		const WorldCarriedValue *key = worldCarriedValue(1, row->also[0]);
+		assert(key && key->things[0] == 198 && key->rooms[0] == 19 && !key->things[1] && worldCarriedRoom(1, 198) == 19);
+		const WorldTalkBegin *begins = worldTalkBegin(1, 19, use->talk);
+		assert(begins && begins->var == 0x8000 + 555 && begins->value == 1);
+		const WorldComesBack *back = worldComesBack(1, 99);
+		assert(back && back->var == 0x8000 + 555 && back->value == 1 && back->to == 19);
+		for (int v : {0x8000 + 555, 0x8000 + 366, 0x8000 + 518, 0x8000 + 560}) assert(worldKeptValue(1, v));
+		assert(worldKeptStart(1, 0x8000 + 518) == 1 && !worldKeptStart(1, 0x8000 + 560));
+		assert(worldTalkCounted(1, 534, 3) == 3 && worldTalkCounted(1, 534, 6) == worldTalkCounted(1, 534, 40) && worldTalkCounted(1, 533, 40) == 40);
+		int ashes = 0, stove = 0, wally = 0, entered = 0, late = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			ashes += v.game == 1 && v.room == 19 && v.object == 191 && v.kind == kWorldVerbUse && v.with == 229 && v.reads == 0x8000 + 366;
+			stove += v.game == 1 && v.room == 6 && v.object == 31 && v.kind == kWorldVerbPush && !v.with && v.reads == 0x8000 + 518;
+			wally += v.game == 1 && v.room == 8 && v.object == 65 && v.kind == kWorldVerbGive && v.reads == kWorldCarriedValue + 4 && (v.with == 424 || v.with == 519 || v.with == 700 || v.with == 200);
+		}
+		for (const WorldEntryValue &e : kWorldEntryValues) entered += e.game == 1 && e.room == 6 && e.var == 0x8000 + 560 && e.value == 1;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == 1 && (l.thing == 229 || l.thing == 198 || l.thing == 200);
+		const WorldCarriedValue *four = worldCarriedValue(1, kWorldCarriedValue + 4);
+		assert(ashes == 1 && stove == 1 && wally == 4 && entered == 1 && late == 3 && four && four->things[3] == 200);
+		assert(worldExportVersion("monkey2") >= 50);
+	}
+	std::puts("PASS: from 0383 the ways out of Rapp Scallion's coffin, his talk and his piece, in the catalog");
 	return 0;
 }

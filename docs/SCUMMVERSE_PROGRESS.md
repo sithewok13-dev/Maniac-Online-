@@ -19177,3 +19177,101 @@ piece 200) not done. Read with descumm, nothing copied.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0383 — Monkey Island 2's Rapp Scallion's coffin (room 19): its ways out, his talk begun by the Ashes-2-Go, his key, his stove and his piece of the map (monkey2 export version 50)
+
+Stacked on 0382 (mi2d/work). Steps 1 to 4 of mi2d/work2's doc-0381.md, step 2 by
+way of step 4 (see below). Read with descumm, nothing copied.
+- What the original does. Every way out of the coffin is global script 98,
+  which puts the one played back in room 18 where room 18's 202 left him
+  and begins with a cut-scene: the ashes (191; 192 and 193 hand theirs to
+  it) picked up, 98 with 2 (190 picked up in room 18, bit 556); the lid
+  (195, 196) shut from inside, 98 with 1; a click on no thing (room 19's
+  verb script 201), 98 with none. Room 19's sentence script (202) already
+  ran in the export's runs (set by its entry). The Ashes-2-Go is 229 (room
+  21's; the voodoo lady's talk, room 21's local 205, gives it once Rapp's
+  ashes, 190, are shown her); its verb 7 hands it to the thing's verb 39:
+  191's starts global 99, which by bit 366 (his talk over) says a line, or
+  plays a cut-scene (98 first, his ghost in room 18, bit 555 once) back
+  into room 19 and begins his talk, room 19's local 203 (actor 7, talk
+  colour 10). The survey had his piece wrong: 98 with 4 (200 picked up) is
+  only of bit 567's easy game (200 starts untouchable); in the plain game
+  his talk gives his key (198) first, and only with the key carried, his
+  shack (room 6) been to (its entry: bit 560) and his stove there (31,
+  verbs 5 to 7) turned off (bit 518, set at the game's start, global 1)
+  does it give 200 and set 366. One question asked again and again counts
+  its askings (variable 534; the fifth has its own line).
+- Before. The ways out were filed "a cut-scene", none (the arrow back the
+  only way out); the Ashes-2-Go was never carried by the export and its use
+  was "a cut-scene" too; no talk of his; his piece carried by its name in
+  the test.
+- Now. kWorldGoesOn rows for 191, 192, 193, 195 and 196 (room 19): played
+  on until settled in room 18, filed going there; what such a cut-scene
+  gives once played on is listed given too (190; before, only what was
+  given before it left: The Dig's hole gives nothing, its files the same).
+  kWorldTapOuts {game, room}: a scene no place shows whose walk tap on no
+  thing takes the way back (room 19). The new engine's goes self-test's
+  tap on a thing at its middle where another thing is tapped there (the
+  lid, 195, under 196) is put on a point of it that is itself, as 0382 did
+  for someone standing in front. Rapp's talk: a kWorldScriptTalks row (99,
+  at 0; who 7, colour 10, the one played at -20,180; its end 366), its
+  kWorldTalks row reading nothing (99 begun with 555 set:
+  kWorldTalkBegins), giving 200, its further values his key carried (a new
+  row of kWorldCarriedValues), 518 (kept, kWorldKeptStarts: 1 at the
+  start) and 560 (kept, kWorldEntryValues of room 6). The talks export
+  keeps the things of a carried value it reads on the one played as it
+  begins a script's talk (before, everything carried was taken from them).
+  kWorldTalkCounts {game, var, most}: a talk's own count its menus are told
+  apart by only up to `most` (534 at 6; before, a menu more each asking: no
+  end to his menus). The Use of 229 on 191 is a row of kWorldValueReaders
+  by 366, global 99 a row of kWorldComesBacks (555 at 1, to 19);
+  kWorldTalkUses {game, room, object, kind, with, talk}: the new engine,
+  that answer's record played, begins the talk while its end value is
+  clear, the answer's lines given over to the talk's (pairTalk). His stove
+  a row of kWorldValueReaders by 518; 229, 198 and 200 carried late; the
+  Give-to-Wally row of 200 beside 519's and 700's.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 55 choices, was
+  45): inside the coffin the lid shut, recorded going into room 18: room
+  18; a tap on nothing there: room 18; the ashes picked up: 190 carried,
+  room 18; the Ashes-2-Go (carried by a name of the test's own: her talk
+  not played) used on the ashes: 555, his talk; a way through it (found in
+  its file) to his key taken; room 6 walked into by a door: 560; the stove
+  turned off: 518; his talk again, a way to his piece taken: 200 carried,
+  366; once more: no talk; through a save and a load; his piece then given
+  to Wally as got, not by its name, and afresh with the four carried by
+  their names, 200 the one given. The goes self-test: 15 of 15 (was 5 of 5:
+  room 19's ten ways out). tools/test_sandbox_engine.py: with monkey2-v50,
+  his talk played to his piece at least once, at least 51 choices
+  (version-gated). test_panel (a new case: the rows above; 0352's script
+  talk case and 0346's talk begins count let Rapp's row read nothing and
+  give a thing; 0359's Wally rows four).
+  A full export (every game, 1142 files) twice: byte for byte the same;
+  against 0382's (mi2d/wfa), every file the same but monkey2-talks.svq,
+  monkey2-things.svo and the version marker (monkey2-v50.svx for v49):
+  every other game byte for byte. Against 0382's worlds every other verbs
+  line as before but Monkey Island 2's counts (its things' and two things'
+  records, the unlisted and given-through counts the new rows add).
+  Mutations (each built, exported, verbs self-test run), all caught: room
+  19's rows of kWorldGoesOn removed, what such a cut-scene gives not listed
+  (190), room 19's tap out removed, the tap on nothing not taking the way
+  back, the goes self-test's tap on another thing at its middle kept (the
+  goes line), the answer's talk not begun, 99's comes-back row removed, his
+  shack's entry value removed, his stove's row removed, his piece's
+  Give-to-Wally row removed (each by the verbs lines); his talk's count
+  not told apart up to its most, and the key taken from him as his talk
+  begins (each by tools/export_worlds.py).
+- Not done: the voodoo lady's giving of the Ashes-2-Go (her talk by bit 553,
+  read from things 302 to 305, not played: the test carries it by a name);
+  his ghost in room 18 not drawn by the new engine (the record's cut-scene
+  passes); bit 567's easy game (98 with 4) not played. The new engine
+  draws the one played inside the coffin as anywhere. Not tested on an
+  iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0381 to 0383. Its kWorldScriptTalks row (its chain's 6, kWorldScriptTalk + 6) is 8 here, after 0373's officer's and 0375's captor's, with all its uses, given 0373's `opens` (none); the captor's test counts 9 rows. Its kWorldEntryValues and kWorldGoesOn rows put after 0356's and 0357's; its talk's counted values merged with 0369's scratch and forgetting. kWorldTalkBegins' count 6. monkey2 export version 49 to 50. Found stacking and moved here from 0384: test_talks failed on this patch's tree (Rapp Scallion's row reads nothing, its further values begun by kWorldTalkBegins); 0384's agent let it through there, now done here, its comment this patch's. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+- Not fixed (found stacking): tools/test_sandbox_engine.py's check that three in four of Monkey Island 2's records of two things play fails from this patch on (9168 of 12308; 9047 of 10616 before), as in this patch's own verbs run: its export files 767 records of Rapp Scallion's key (198, given by his talk in room 19, a scene no place shows) used with things, which the self-test cannot carry (a thing carried from room 19 has no picture there to carry it by; giving it that row's room still leaves 765 of them not tried). The self-test itself passes.
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

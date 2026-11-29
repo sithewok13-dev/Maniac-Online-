@@ -1611,6 +1611,17 @@ if __name__ == '__main__':
         contest = re.search(r"selftest Monkey Island 2's Largo's things: .*?the fishing contest won, (\d+) times; the pole used on Elaine's piece in the tree, (\d+) times; a coffin looked into, (\d+) times[;)]", output)
         if largo49 and (not contest or min(int(n) for n in contest.groups()) < 1 or not ml or int(ml.group(3)) < 41):
             raise SystemExit('FAIL: Monkey Island 2\'s fishing contest, its pole or the way into a coffin not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0383) where it is 0383's (monkey2-v50): out of Rapp Scallion's
+        # coffin (room 19) by its lid, a tap on nothing and his ashes picked up
+        # (global script 98), his talk begun by the Ashes-2-Go on his ashes
+        # (global script 99 through room 18 and back), played to his key, his
+        # stove (room 6) turned off, played again to his piece of the map
+        # (200), which is then got as a player gets it, not by its name: at
+        # least once, choices more at least.
+        largo50 = largo49 and exported_since(worlds, 'monkey2', 50) and (worlds/'monkey2-6.svw').exists()
+        rapp = re.search(r"selftest Monkey Island 2's Largo's things: .*?out of Rapp Scallion's coffin, his talk played to his piece, (\d+) times[;)]", output)
+        if largo50 and (not rapp or int(rapp.group(1)) < 1 or not ml or int(ml.group(3)) < 51):
+            raise SystemExit('FAIL: Monkey Island 2\'s ways out of Rapp Scallion\'s coffin, his talk or his piece not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

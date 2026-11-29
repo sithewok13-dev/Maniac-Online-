@@ -846,7 +846,10 @@ int main() {
 			// (From 0304 its further values: kept, after its first, each once, none
 			// after a none.)
 			for (int k = 0; k < kWorldTalkAlso; ++k) {
-				assert(!t.also[k] || (t.reads && (worldKeptValue(t.game, t.also[k]) || worldCarriedValue(t.game, t.also[k])) && t.also[k] != t.reads && (!k || t.also[k - 1]))); // (from 0330 things carried too)
+				// (From 0383 after none read where it is begun by a value written so,
+				// kWorldTalkBegins: Rapp Scallion's, a script's at 0.)
+				const bool begun = !t.reads && worldScriptTalk(t.game, t.object) && worldTalkBegin(t.game, t.room, t.object);
+				assert(!t.also[k] || ((t.reads || begun) && (worldKeptValue(t.game, t.also[k]) || worldCarriedValue(t.game, t.also[k])) && t.also[k] != t.reads && (!k || t.also[k - 1]))); // (from 0330 things carried too)
 				for (int j = 0; j < k; ++j) assert(!t.also[k] || t.also[j] != t.also[k]);
 			}
 			const WorldTalkChoices *c = worldTalkChoices(t.game);
