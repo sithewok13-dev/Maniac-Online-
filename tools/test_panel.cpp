@@ -2873,7 +2873,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 + 13 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -2976,7 +2976,7 @@ int main() {
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2); // (from 0354 the hanging wire's; from 0368 the pool creature's two)
+		assert(rows == 5 + 1 + 2 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3047,7 +3047,7 @@ int main() {
 		int dig = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		const WorldMap *map = worldMap(dig);
-		assert(map && map->roomCount == 66 && map->linkCount == 155);
+		assert(map && map->roomCount == 66 && map->linkCount == 155 - 1); // (from 0371 the water's gone)
 		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
 		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
 		const WorldCompletion *w = worldCompletion(dig, 14, -1);
@@ -3255,6 +3255,32 @@ int main() {
 		assert(reads == 2 && worldPlaysOn(dig, 32, 257, 661) && worldLaidPuzzleShown(dig, 32, 257) && worldExportVersion("dig") >= 47);
 	}
 	std::puts("PASS: The Dig's beams over the canyon, and the pool creature's canister and full revival in the catalog");
+	// (From 0371) The Dig's water (room 32, 255): no door (before, one into
+	// room 33 at any time), its tap read by the creature alive (the water's
+	// class 24, kWorldClassValue + 31: kWorldValueReaders), the ride to room
+	// 33 its record's; room 33's way back still a door into the pool's room;
+	// the cavern's view (24) and room 33, reached by no other door, a story
+	// area of their own. Version 48 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(!worldLinkFrom(dig, 32, 255) && worldLinkFrom(dig, 33, 258) && worldLinkFrom(dig, 33, 258)->target == 32 && worldLinkFrom(dig, 33, 258)->arrival == 255);
+		int reads = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig || v.room != 32 || v.object != 255) continue;
+			assert(v.kind == kWorldVerbAct && !v.with && !v.need && !v.bare && v.reads == kWorldClassValue + 31 && worldKeptClass(dig, v.reads) && worldKeptClass(dig, v.reads)->object == 255);
+			++reads;
+		}
+		assert(worldLinkFrom(dig, 32, 254) && worldLinkFrom(dig, 32, 254)->target == 30);
+		const WorldMap *map = worldMap(dig);
+		bool area = false;
+		for (int i = 0; map && i < map->areaCount; ++i) area = area || (map->areas[i].room == 24 && map->areas[i].name && map->areas[i].name[0]);
+		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].target != 33 || map->links[i].room == 24);
+		assert(reads == 1 && area && !worldGoesOnAny(dig, 32, 255) && worldExportVersion("dig") >= 48);
+	}
+	std::puts("PASS: The Dig's water no door, its tap by the creature alive (the ride to room 33) in the catalog");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

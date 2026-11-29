@@ -17839,3 +17839,168 @@ Not tested on an iPhone.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0371 — The Dig: the water ridden to the cave once the pool creature lives, no door before; the wreck's engraved rod used on the sarcophagus chamber's panel, the pyramid's room's dead creature shut until then (dig export version 48)
+
+Stacked on 0370 (written on 0368 as first made, dig3/work). Every number was read with descumm from the
+user's copy; nothing was copied.
+
+### What was wrong
+**The water (room 32, 255).** The door map had it as a door into room
+33 at 259, so a tap there always went to the cave. Its tap is its verb 3.
+With localvar0 at 0 that runs local script 2003, which reads the water's
+class 24 (the creature alive, which 0368's full revival gives it and keeps
+as kWorldClassValue + 31):
+- **Set**, and the companions away: one line, Low in costume 99 on the
+  creature, then `loadRoomWithEgo(259, -1, -1)`. Room 33's entry (from room
+  32) plays its local 2000: Low hidden while the creature swims, then put at
+  156,61 in room 33.
+- **Not set:** two lines, and Low stays at the pool.
+
+Being a door, the water had no record of its own, and nothing read the
+class. That is why survey-0374 found 255 "answers 0" with no record.
+
+**The wreck rod's lock (room 46, 888).** The rod (156) used on the panel
+already had a record: the panel untouchable, 886 in picture 1, and in room
+89 the pyramid (590) in picture 0, untouchable, and the dead creature (592)
+in picture 1, touchable. But 592, which its game starts untouchable, was
+a way into the chamber from the start. The new engine's startShut only
+took answers given in the door's own place, with a thing of that place.
+The rod comes from room 19 and is used in room 46.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders:** `{8, 32, 255, kWorldVerbAct, ...,
+  kWorldClassValue + 31}`, the water's tap by the creature alive.
+- **worldExportVersion:** The Dig 47 to 48.
+- Comments: kWorldKeptClasses' and 0368's reader rows now say that the
+  class is read.
+
+**common/scummverse_world_maps.inc, edited by hand** (build/foreign is
+gone):
+- the link `{32, 255, 33, 259, 0}` is removed: 154 doors;
+- room 33's way back, `{33, 258, 32, 255, 0}`, stays;
+- rooms 24 and 33, which no other door reaches, become a story area,
+  `{24, "Cavern beyond the pool"}` (4 areas).
+
+The area is added last. world_maps.py orders areas by group size, so a
+real regeneration could put it elsewhere in that list.
+
+**tools/world_maps.py:**
+- `NOT_DOORS |= {('dig', 32, 255)}`;
+- `AREA_NAMES[('dig', 24)] = 'Cavern beyond the pool'`, a new
+  description, not game text.
+
+**The export (engines/scumm):** unchanged. With the water no longer a
+door, the plain runs record its tap (two lines). The value-reader runs
+record it at + 21:
+- at 0: two lines, staying;
+- at 1: one line, and it goes to room 33 at 156,61, facing 1. The ride's
+  arrival is a cut-scene, which the reader runs already play on.
+
+**engines/scummverse/sandbox.cpp:**
+- **answerElsewhere (new, The Dig only):** any answer of the things file,
+  wherever it is given and with whatever is carried, that makes touchable
+  a door of another place its game starts untouchable. startShut now
+  starts that door shut too. Two Dig doors are affected:
+  - 592 in room 89, opened by the rod on 888;
+  - the cockpit's Flying Pig (room 2, 44), opened by Miles's call on
+    screen 79, as its game starts it.
+
+  Other games' doors opened only elsewhere are doors from the start, as
+  before: the mansion's room 6, 172 and Zak's room 188, 311.
+- **startOpener:** falls back to that answer and gives the room where it
+  is given (`at`).
+- **The two callers (the doors check and the door walk):** they play the
+  opener there.
+- **The doors check's `shut`:** uses the same rule.
+- **The water's ride:** the generic one-thing path plays its valued
+  record's "goes". Nothing new was written for it.
+
+### Results
+- **The Dig's export:** only dig-things.svo and the marker (dig-v48)
+  change. Every scene file is the same as 0368's.
+- **Two Dig exports** (with the mansion) are byte-identical.
+- **Every other game** (and Zak's run) is byte for byte the same as
+  0368's export (diff -r of the whole folder).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary
+line now ends ", N rides on the creature to the cave, N wreck rod locks
+used" (1 and 1).
+- **Before the full revival:** the water is no door; its tap leaves the
+  player at the pool.
+- **After it:**
+  1. The water's record by + 21 at 1 goes to room 33.
+  2. The tap rides the player there, where the record puts them.
+  3. This is kept through a save and a load.
+- **The lock:**
+  1. With the rod carried, the pyramid (590) is the way from room 89 into
+     room 46, and the dead creature (592) is no door.
+  2. The rod is used on the panel. The tap avoids the Creator, who stands
+     before it, as a player's would. The panel is then untouchable, 886
+     in picture 1, and the rod kept.
+  3. This is kept through a save and a load.
+  4. Back in room 89, the pyramid is in picture 0 with no way through it.
+     The dead creature is in picture 1 and is the way into the chamber.
+- **"Doors start shut":** now 2 shut, 2 opened, 2 kept (44 and 592).
+  "Opened only by answers elsewhere" goes from 4 to 2.
+
+**tools/test_sandbox_engine.py:** at dig-v48 it wants rooms 33, 46 and 89
+exported, and 1 ride and 1 lock; its PASS line names them. On 0368's
+verbs output with a v48 export it fails.
+
+**test_panel (ASan/UBSan):**
+- gains "The Dig's water no door, its tap by the creature alive (the ride
+  to room 33) in the catalog";
+- the 0327 Dig block counts the new reader;
+- two Dig blocks' door counts (the cockpit's and the core's) are one fewer.
+
+**test_world (ASan/UBSan):** passes. Every room is reachable, the new
+area included.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| answerElsewhere off (592 a door from the start) | the verbs case |
+| The water's reader row dropped (sandbox only) | the verbs case: no ride |
+| The water a door again (sandbox only) | the verbs case |
+| The doors check not counting answers elsewhere | the doors check: 44 and 592 "shut at the start though no answer there…" |
+| The reader row dropped | test_panel |
+| The water's link back | test_panel |
+| The version not bumped | test_panel |
+| The story area dropped | test_world: room 24 cannot be reached |
+| 0 rides, or 0 locks, in the summary | the Python check |
+
+### What was run, and what was not
+- A scratch null build was run on The Dig and the mansion (exported
+  twice), and on every other game once.
+- The Python checks were run on the verbs output only (their Dig blocks).
+- The data suite and the sandbox suite were not run, and neither was
+  test_world_visit.
+- The door map was edited by hand, not regenerated.
+- With a dig-v47 export, the new binary skips the 0371 Dig steps. The v48
+  Python block then fails, so The Dig must be exported again after this
+  bump.
+
+### Not done
+- **Step 3, room 88 (the tomb's slot):** not exported, and not started.
+  - Room 89's 589 leads there: `loadRoomWithEgo(579, …)`.
+  - Its 579 leads back to 589.
+  - Room 58's entry reads arriving from 88.
+
+  The step needs rooms 88 (and probably 58) in the door map, then 588
+  with 156 (local script 2011: 579 to state 1 and class 6, actor 6's
+  class 32 cleared).
+- **Step 4, room 36's bones' drag as a state machine:** not started.
+  0367's tap still lays the bones.
+
+Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Renumbered 0374 to 0371 (its chain's 0372 as 0368, 0369 as 0367, 0362 as 0361, 0358 as 0357, 0340 and 0342 as 0336 and 0337). Its chain's kept classes 20 and 21 are 30 and 31 here, with all their uses. The door map's counts merged with 0370's (The Curse's). dig export version 47 to 48. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

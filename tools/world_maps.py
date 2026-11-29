@@ -194,6 +194,14 @@ GIVES_THROUGH = {'monkey': 80, 'monkey2': 80, 'atlantis': 80, 'tentacle': 80}
 # global script 162 plays its use, by 168, which ends in room 21). It is
 # taken by its own answer now (its things file), as any thing carried.
 CARRIED_USES = {('dig', 19, 155)}
+# From 0371 The Dig's water (room 32, 255; read with descumm, nothing
+# copied): its tap, local script 2003, has Low ride the creature to room 33's
+# 259 only once it is alive (the water's class 24, which the full revival
+# gives it); before, his lines and he stays at the pool. An answer the new
+# engine plays as such (the catalog's kWorldValueReaders, its things file's
+# "goes"), not a door. Room 33 and the cavern's view (24) behind it, reached
+# by no other door, are a story area of their own (AREA_NAMES).
+NOT_DOORS |= {('dig', 32, 255)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -482,7 +490,7 @@ AREA_NAMES = {
     ('ft', 47): 'Highway vista and mine road', ('ft', 53): 'Vulture Rock', ('ft', 70): 'Cargo plane',
     ('ft', 107): 'Trailer bar', ('ft', 49): 'Cave ramp', ('ft', 56): 'Derby arena', ('ft', 174): 'Tunnel and finale',
     ('ft', 12): 'Road', ('ft', 25): "Todd's basement", ('ft', 45): 'Gorge', ('ft', 95): 'Minefield',
-    ('dig', 46): 'Sarcophagus chamber', ('dig', 8): 'Asteroid', ('dig', 58): 'Tomb',
+    ('dig', 46): 'Sarcophagus chamber', ('dig', 8): 'Asteroid', ('dig', 58): 'Tomb', ('dig', 24): 'Cavern beyond the pool',  # (from 0371)
     ('comi', 39): 'Sea map and ship deck', ('comi', 9): 'Cannon', ('comi', 80): "Smugglers' cave",
     ('comi', 12): 'Buried treasure', ('comi', 31): 'Snake', ('comi', 81): 'Gondola',
 }
