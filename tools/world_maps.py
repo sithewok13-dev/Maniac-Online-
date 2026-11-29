@@ -219,6 +219,16 @@ NOT_DOORS |= {('dig', 32, 255)}
 # new engine plays as such (the catalog's kWorldValueReaders, its things
 # file's "goes"), not a door.
 HAND_ROOMS = {('dig', 88)}
+# From 0411 the Last Crusade's road to Berlin's first checkpoint (room 185,
+# an instance of the template room 72: global script 118's PseudoRoom,
+# 185 to 192; read with descumm, nothing copied), which the analysis left
+# out: a scene of its own, drawn from its template, with no door into or
+# out of it (room 77's motorcycle rides there, an answer by values kept:
+# the catalog's kWorldValueReaders and kWorldValueAways; past its guard the
+# way on to room 35, kWorldCatchOnwards). Reached by that answer, so no
+# story area of its own. engine/common/scummverse_world_maps.inc was edited
+# by hand to match (build/foreign is gone).
+HAND_PSEUDO_ROOMS = {('indy3', 185): 72}
 HAND_DOORS = {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}
 NOT_DOORS |= {('dig', 88, 579)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
@@ -455,6 +465,7 @@ def load(game):
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))
     joined |= {room for g, room in ANSWER_PLACES if g == game}  # (from 0333)
     joined |= {room for g, room in HAND_ROOMS if g == game}  # (from 0372)
+    joined |= {room for g, room in HAND_PSEUDO_ROOMS if g == game}  # (from 0411)
     for l in travel:
         joined |= {int(l['room']), int(l['target'])}
     # (From 0297 a story place's own doors only: STORY_PLACES.)
@@ -471,6 +482,8 @@ def load(game):
         resource = int(info.get('physicalRoom') or room) if room >= 128 else room
         if (game, room) in HAND_ROOMS and shown(game, room):  # (from 0372)
             visit[room] = (KINDS['scene'], room)
+        elif (game, room) in HAND_PSEUDO_ROOMS:  # (from 0411)
+            visit[room] = (KINDS['scene'], HAND_PSEUDO_ROOMS[(game, room)])
         elif kind in KINDS and 0 < room < 1000 and exportable(game, info) and shown(game, room):
             visit[room] = (KINDS[kind], resource)
     exported = {}
@@ -548,6 +561,7 @@ def areas(game, rooms, links, named):
         return seen
     seen, entrances = reach(named), []
     seen |= {room for (g, room) in STORY_PLACES if g == game}  # (reached by their place's answer)
+    seen |= {room for (g, room) in HAND_PSEUDO_ROOMS if g == game}  # (from 0411 likewise)
     while True:
         left = [r for r, _kind in rooms if r not in seen]
         if not left:

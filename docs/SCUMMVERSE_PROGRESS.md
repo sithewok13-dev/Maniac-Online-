@@ -23173,3 +23173,80 @@ Stacked on 0409 (written on the live tree through 0403; indy3j/work; 0386's surv
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0411 — the Last Crusade's road to Berlin's first checkpoint (room 185) as a place, its guard's talk and fight and the way on to the airport, and the airport's first entry clearing the castle's values (indy3 export version 47)
+
+Stacked on 0410 (written on 0410 as first made, itself on the live tree through 0403; indy3k/work). Both patches here are incremental on 0410. The original's scripts were read with descumm (`-3 -n`); nothing was copied, and no game text is in the patch.
+
+- **What the original does.**
+  - **Room 185.** It is an instance of the template room 72 (global 118's `PseudoRoom(72, ...)`: 185 to 192, the road's checkpoints). Room 77's motorcycle loads it while Henry's captor has the diary (0410).
+    - Room 72's entry puts Indy at 192,114, Henry beside him, and the guard (actor 11, costume 79, talk colour 12 in 185). It then starts global 94.
+    - Global 94 walks the guard to 325,108 and Indy to 293,108, begins the guard's talk (global 95), and waits on 115.
+  - **The talk.** It is a tree of menus (120 to 122) plus the show menu (124: 519 and 241). It ends at 115 = 2 (talked past) or 115 = 1 (a fight). Var 99 or 100 says who opens the fight.
+  - **The fight.** Global 94 sets the guard's numbers (195 to 210) inline, in a branch by `VAR_ROOM` (185 shares 191's), and the ring at 261 to 355. It then starts global 35 with 99 and 100. A lost fight ends the game.
+  - **On.** Past him or the fight won, at 185, global 94 chains 117: Berlin, rooms 45 and 46, cut-scenes. That script gives the diary back to Indy (`setOwnerOf(68, 1)`). After a thing of class 145 is shown there, it ends with `loadRoomWithEgo(522, 35, 36, 112)`, the airport.
+  - **Room 35's entry, the first time** (bit 1494, set by global 118): clears 1494 and `Var[116]` to `Var[189]`, the castle's values.
+- **Before (0410).**
+  - No place of room 185. With the diary taken, the motorcycle stayed in room 77 ("That way isn't installed yet").
+  - Room 35's clearing was filed only as the one value the ride's run had set (132).
+- **Now.**
+  - **Room 185 a place.** It is in the Last Crusade's map as a scene of resource 72, with no door (`scummverse_world_maps.inc`, edited by hand; `tools/world_maps.py`'s new `HAND_PSEUDO_ROOMS` says so, since build/foreign is gone). Its scene and its things are exported. It is also a row of `kWorldAnswerPlaces` (from room 77, no door in or out), so it is reached and there is no way back into it.
+  - **The scene export** now seeds the random picks for a v3/v4 pseudo room as it already did for a v5 instance (`0x5C0BE` + room). Room 72's local scripts 200 and 201 draw by `getRandomNr`. Without the seed, two exports gave two pictures of room 185. Every other pseudo room's scene is byte for byte as before.
+  - **The motorcycle's away rows (`kWorldValueAways`)** are now filed at the spot the run leaves the one played in, when the room is exported: Indy at 192,114.
+  - **The guard's talk.** It is `kWorldScriptTalks`' tenth row (actor 11, costume 79, colour 12, at 325,108, Indy at 293,108, global 95, ends in 115, show menu 519 and 241, opens 99 and 100). It is filed in room 185 (`kWorldTalks`) and is a catch in his own place (`kWorldCatches`, kind 8, fights at 1, passes at 2).
+  - **His fight, `kWorldRoadBoxers` (new).** It is kind 8 of the boxing file (the module allows 16).
+    - The export finds global 94's branch for 185 by its bytes (the `if (VAR_ROOM == 185)` whose block sets 195), the ring, and the two walks. It fails on a mismatch.
+    - Not the original's: a lost fight leaves the one played there. His talk begins again on the next arrival.
+  - **The way on, `kWorldCatchOnwards` (new).** Talked past or beaten, the one played goes on for good (no way back) to room 35 at 36,112, Henry along. The diary's owner row (0410's `kWorldThingOwners`) is let go: the diary is Indy's again.
+    - The export checks, in the scripts' bytes: 94 chaining 117, 117 giving 68 to owner 1, and 117 loading room 35 by 522 at 36,112.
+    - Berlin's cut-scenes, its choice (a class-145 thing shown, or its fight, which ends the game) and the IQ points are not played.
+  - **`kWorldEntryClears` (new).** Room 35's first entry, by its gate bit 1494, lets go every value kept of 116 to 189 (118, 132, 180, 181, 182) and keeps the gate.
+    - The new engine alone keeps the gate. It is not a value any export run files, so a run into room 35 never pre-empts the clear. It is accepted on load.
+    - The export plays the entry with the gate set and every variable of the run set (all cleared), and with it clear (none cleared). It fails on a mismatch.
+    - The catch's `passed` and `beaten` are this gate: once the airport is reached, the guard catches no one.
+  - **The 132 filed by the ride into room 35 (0410)** stays as it was.
+- **Results.**
+  - The Last Crusade's export has room 185's scene (1169 files with the rest), a talks file with the guard's talk (162 steps, ending at 115 = 2 or 1, with 99 or 100 at most), a boxing file of 8 kinds (305 bytes, was 269), and a things file with room 185's things. Its marker is indy3-v47.
+  - The talks summary counts 3 entries' values (the two clears and the way on).
+  - Room 77's 24 answers are as 0410's, with 185's spot. The summary line "198 not run, unnamed" (was 180) counts room 185's things.
+  - **Every other game's files are byte for byte as 0410's**, checked against my own full export of the 0410 base (indy3j's, 1168 files).
+  - **Two full exports of every game (1169 files each) are byte-identical.** The first pair were not: room 185's scene differed. The seed above fixed that, and the second pair is identical.
+- **Tests.**
+  - **"verbs" self-test:** "The Last Crusade's things" 24 of 24, 0 failed. 0410's room 77 case goes on, where room 185 and 36 are installed:
+    - room 35's first entry clears 132 and 182 and keeps 1494;
+    - the ride with the diary taken goes to 185 near 192,114 with Henry, and the guard's talk begins there;
+    - 122, 122, 120, 121 begins his bout (kind 8, Indy opening); lost, there still, nothing passed;
+    - ridden in again, 122, 122, 120, 120 goes on to room 35 at 36,112 with Henry, the diary Indy's, 1494 kept, 132 cleared;
+    - kept through a save and a load;
+    - room 35 entered again by room 36's door: 132 kept.
+
+    On an export without room 185 the case runs as 0410's.
+    - Run on 0410's worlds, my binary's every "verbs" line is 0410's, except the Last Crusade's text.
+    - On the new worlds, two lines that run before the Last Crusade's case changed by their random draws: Monkey Island's sword fighting (pirates won 27, was 8; 0 failed) and Full Throttle's ride (4 won and 5 lost, was 5 and 8; 0 failed). The draws follow the installed places, one more now.
+    - The run passes.
+  - **`tools/test_sandbox_engine.py`:**
+    - new `check_checkpoint`, gated on indy3-v47 (166 on this export, 0 on 0410's);
+    - `check_boxing`: kind 8 from v47 (8 here, 7 on 0410's);
+    - `check_room77` 30, `check_captor` 9, `check_capture` 6, `check_tied` 10, `check_henry` 374, `check_alarm` 16, `check_officer` 38 pass.
+
+    Not run whole (a coordinator test).
+  - **`test_world`** (ASan/UBSan) passes. Its count of answer places is 2 (the pit and room 185).
+  - **`test_stage`** (ASan/UBSan) passes.
+  - **`test_panel`** (ASan/UBSan) passes, with a new 0411 catalog case. 0352's catch invariants allow a catch in his place with a way on, its `passed` that place's gate. The counts of catches (8) and script talks (10) are updated.
+- **Mutations: 7 run, 7 caught.**
+  - **4 by `test_panel`:** the road kind 9; the way on to room 36; the clear's run ending at 188; the catch passing at 0.
+  - **Through the export:** the road guard's branch taken as the first `VAR_ROOM == 185` (not the one setting 195). The export warns 13 numbers "not as its script has it", which fails `tools/export_worlds.py`, and `check_boxing` fails.
+  - **Through the "verbs" check:**
+    - the entry clear disabled: "room 35's first entry: the castle's values not let go" (23 of 24);
+    - `catchOnward` refusing: "talked past (122, 122, 120, 120): not on to room 35" (23 of 24).
+- **Not run:** the data suite, `test_startup`, `test_world_setup`, `test_talks` (the talks module is not touched), the tour self-test, the keep and resume self-tests, and `tools/test_sandbox_engine.py` as a whole (its new and touched checks were run on my export). `tools/world_maps.py` cannot run (build/foreign is gone); its change is declarative and matches the hand edit. Not tested on an iPhone.
+- **Not done, honestly.**
+  - Berlin itself (rooms 45 and 46), its choice and its game-ending fight.
+  - The checkpoints 186 to 192. Room 71's car (after the biplane) and global 110's map (room 67) reach them; neither is played.
+  - The zeppelin (rooms 38 and 39) and the biplane, in story order.
+  - Room 72's motorcycle drawing (Henry in costume 57, Indy's sitting frame): Henry stands as anyone following does.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0414 to 0411 (0407 as 0410). Its kWorldEntryClears gate in the new engine's kept values merged with 0405's pieces (`|| pieced || worldEntryClearGate(g, var) ||`, its value gate after 0405's `pieced`). The door map's Last Crusade room count (111) beside 0414's Loom counts; tools/world_maps.py's HAND_PSEUDO_ROOMS before 0415's HAND_DOORS. kWorldScriptTalks' guard's row stays the tenth (9): no other patch here adds one. indy3 export version 46 to 47. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

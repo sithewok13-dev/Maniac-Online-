@@ -461,7 +461,9 @@ static void testMaps() {
 		++answerPlaces;
 	}
 	const WorldLink *hole = worldLinkFrom(3, 19, 278);
-	assert(answerPlaces == 1 && answerDoors == 1 && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
+	// (From 0411 the Last Crusade's road's first checkpoint too, from room
+	// 77: no door out, its way on past its guard, kWorldCatchOnwards.)
+	assert(answerPlaces == 2 && answerDoors == 1 && worldNoWayBackInto(3, 185) && worldCatchOnward(3, 185) && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
 	// (From 0339 Loom's beach, from its waterspout: a story place, no way
 	// back into either; the way on no door.)
 	int loomStory = 0;

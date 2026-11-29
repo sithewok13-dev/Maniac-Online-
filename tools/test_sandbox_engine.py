@@ -524,6 +524,10 @@ def check_boxing(worlds):
     # kind's as global 62 sets it (1 to 6), the officer's as global 107 sets
     # them inline (7), their rings (60's, 107's), where each stands and the
     # opening punch (the guards' but kind 6's), as read with descumm.
+    # (From 0411, its export 0411's (indy3-v47), the road's first
+    # checkpoint's guard (8) too: global 94's numbers inline in the branch
+    # room 185 takes (191's), its ring, Indy walked to 293 and him to 325, no
+    # opening punch.)
     path = worlds/'indy3-box.svd'
     if not exported_since(worlds, 'indy3', 39) or not path.exists():
         return 0
@@ -539,12 +543,15 @@ def check_boxing(worlds):
              3: (1000, 10, 10, 10, 100, 75, 20, 15, 7, 90, 30, 4, 20), 4: (1000, 40, 80, 20, 140, 5, 40, 10, 20, 20, 90, 4, 100),
              5: (1000, 60, 10, 200, 600, 1, 30, 10, 100, 50, 60, 100, 100), 6: (0, 120, 1, 20, 500, 1, 30, 10, 10, 50, 1, 1, 50),
              7: (400, 60, 10, 10, 30, 10, 60, 50, 2, 50, 10, 0, 90)}
+    road = exported_since(worlds, 'indy3', 47)
+    if road:
+        kinds[8] = (1000, 30, 10, 20, 70, 50, 30, 10, 10, 50, 10, 3, 100)
     wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
     for kind, numbers in kinds.items():
-        (lo, hi), (at, them) = officer if kind == 7 else (ring, spots)
-        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7) else 1))
+        (lo, hi), (at, them) = officer if kind == 7 else ((261, 355), (293, 325)) if kind == 8 else (ring, spots)
+        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7, 8) else 1))
     if data != b''.join(wanted):
-        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring) '
+        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard) '
                          '(export indy3 again: tools/export_worlds.py)')
     return len(kinds)
 
@@ -955,6 +962,41 @@ def check_room77(worlds):
     if not owners or any((took == [68]) != (left == 1) or left not in (None, 1) for took, left in owners):
         raise SystemExit(f'FAIL: the Last Crusade\'s captor\'s talk not leaving the diary\'s owner as global 104 gives it ({owners}) (export indy3 again: tools/export_worlds.py)')
     return len(by) + len(owners)
+
+
+def check_checkpoint(worlds):
+    # (From 0411) The Last Crusade's road to Berlin's first checkpoint (room
+    # 185, an instance of the template room 72), wherever its export is
+    # 0411's (indy3-v47), as its scripts have it (read with descumm): a
+    # place (its scene), the motorcycle's ride with Henry along and the diary
+    # taken (room 77, 847 at 1487 1 and the owner 1) going there; its
+    # guard's talk (global 95, filed under kWorldScriptTalk + 9 in room 185)
+    # ending only at 115 2 (talked past) or 1 (a fight), each fight's step
+    # leaving at most one of 99 and 100 (who opens it), both ends there, no
+    # other value left and nothing taken. Before, no place of room 185 and
+    # no talk there.
+    talks, things = worlds/'indy3-talks.svq', worlds/'indy3-things.svo'
+    if not exported_since(worlds, 'indy3', 47) or not talks.exists() or not things.exists() or not (worlds/'indy3-77.svw').exists():
+        return 0
+    if not (worlds/'indy3-185.svw').exists() or (worlds/'indy3-185.svw').stat().st_size == 0:
+        raise SystemExit('FAIL: the Last Crusade\'s room 185 (the road\'s first checkpoint) not exported (export indy3 again: tools/export_worlds.py)')
+    rides = {(kind, frm) for room, obj, kind, frm, with_, value, goes, *_ in valued_answers(things, takes=True) if room == 77 and obj == 847 and value == 1 | 1 << 8 and goes == 185}
+    if rides != {(k, f) for k in (8, 11) for f in (0, 1)}:
+        raise SystemExit(f'FAIL: the Last Crusade\'s motorcycle not ridden into room 185 with the diary taken ({sorted(rides)}) (export indy3 again: tools/export_worlds.py)')
+    steps = talk_steps(talks, 185, 0x6C00 + 9, 1, taken=True)
+    if not steps or steps[0]:
+        raise SystemExit('FAIL: the Last Crusade\'s road guard\'s talk (room 185) not filed, or reading a value (export indy3 again: tools/export_worlds.py)')
+    ends = set()
+    for leaves, _gives, took in steps[1]:
+        left = dict(leaves)
+        bad = took or set(left) - {115, 99, 100} or left.get(115, 1) not in (1, 2) or (99 in left and 100 in left) or ((99 in left or 100 in left) and left.get(115) != 1) or any(left[v] != 1 for v in (99, 100) if v in left)
+        if bad:
+            raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk: a step not as global 95 ends it ({sorted(left.items())}, taking {took}) (export indy3 again: tools/export_worlds.py)')
+        if 115 in left:
+            ends.add(left[115])
+    if ends != {1, 2}:
+        raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk not ending both talked past and in a fight ({sorted(ends)}) (export indy3 again: tools/export_worlds.py)')
+    return len(rides) + len(steps[1])
 
 
 def check_herring(worlds):
@@ -1390,6 +1432,9 @@ if __name__ == '__main__':
         room77 = check_room77(worlds)
         if room77:
             print(f'PASS: the Last Crusade\'s room 77 by Henry found and the diary\'s owner: its gate and motorcycle, the diary given to Henry\'s captor, {room77} answers and steps (from 0410)')
+        checkpoint = check_checkpoint(worlds)
+        if checkpoint:
+            print(f'PASS: the Last Crusade\'s road\'s first checkpoint (room 185): the ride there with the diary taken, its guard\'s talk ending talked past or in a fight, {checkpoint} answers and steps (from 0411)')
         roads = check_road(worlds)
         if roads:
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")

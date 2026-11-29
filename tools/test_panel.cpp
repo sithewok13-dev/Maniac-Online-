@@ -4055,10 +4055,14 @@ int main() {
 			const WorldTalk *t = worldScriptTalkRow(c.game, c.talk);
 			// (From 0373 one caught in his own place: his talk's room the
 			// catch's, no screen; passed only by his own bit beaten, no end
-			// passing him.)
-			if (t && t->room == c.room) assert(c.game >= 0 && c.game < games && twice == 1 && !worldCatchScreen(c.game, c.room) && c.beaten == c.passed && !c.passes);
+			// passing him. From 0411 one with a way on, kWorldCatchOnwards: his
+			// talk's end passing him takes the one played on, its `passed` a
+			// first entry's gate there, kWorldEntryClears.)
+			if (t && t->room == c.room) assert(c.game >= 0 && c.game < games && twice == 1 && !worldCatchScreen(c.game, c.room) && c.beaten == c.passed && (!c.passes || worldCatchOnward(c.game, c.room)));
 			else assert(c.game >= 0 && c.game < games && twice == 1 && t && worldRoomKind(c.game, c.room) == kWorldFloorPlan && worldCatchScreen(c.game, t->room) && !worldCatchScreen(c.game, c.room) && c.passes > 0);
-			assert(c.passed >= 0x8000 && worldKeptValue(c.game, c.passed) && worldKeptValueAs(c.game, c.passed, 1) == 1);
+			const WorldCatchOnward *on = worldCatchOnward(c.game, c.room);
+			assert(c.passed >= 0x8000 && ((worldKeptValue(c.game, c.passed) && worldKeptValueAs(c.game, c.passed, 1) == 1) ||
+				(on && worldEntryClear(c.game, on->to) && worldEntryClear(c.game, on->to)->gate == c.passed))); // (from 0411 the gate of the first entry of its way on's place)
 		}
 		int guards = 0;
 		static const short types[] = {1, 2, 3, 4, 5, 7}, costumes[] = {32, 33, 33, 32, 33, 31}, floors[] = {20, 20, 28, 28, 32, 32};
@@ -4073,7 +4077,7 @@ int main() {
 			assert(c.game == indy3 && c.room == floors[guards] && c.talk == kWorldScriptTalk + k && c.passed == 0x8000 + 1450 + types[guards] && c.passes == 2);
 			++guards;
 		}
-		assert(guards == 6 && (int)(sizeof(kWorldCatches) / sizeof(kWorldCatches[0])) == 7 && worldCatchScreen(indy3, 132) && !worldCatchScreen(indy3, 22)); // (from 0373 the officer's the seventh)
+		assert(guards == 6 && (int)(sizeof(kWorldCatches) / sizeof(kWorldCatches[0])) == 8 && worldCatchScreen(indy3, 132) && !worldCatchScreen(indy3, 22)); // (from 0373 the officer's the seventh; from 0411 the road guard's the eighth)
 		const WorldTalkShow *shows = worldTalkShow(indy3);
 		assert(shows && shows->cancel == 14 && shows->first == 101 && shows->last == 106 && shows->slots == 83 && !worldTalkShow(indy3 == 0 ? 1 : 0));
 		assert(worldKeptStart(indy3, 180) == 403 && worldKeptValueAs(indy3, 180, 5) == 5 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptValueAs(indy3, 180, 403) == -1);
@@ -4402,7 +4406,7 @@ int main() {
 		// the old book its show menu's.)
 		const WorldScriptTalk *t = worldScriptTalk(indy3, kWorldScriptTalk + 7);
 		const WorldTalk *row = worldScriptTalkRow(indy3, kWorldScriptTalk + 7);
-		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 9 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg);
+		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 10 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg); // (from 0411 ten: the road guard's)
 		assert(worldScriptTalkScript(*t, 0) == 104 && !t->scripts[1] && !t->scripts[2] && t->ends == 115 && !t->opens[0] && !t->opens[1]);
 		assert(t->carries[0] == 68 && t->from[0] == 2 && t->carries[1] == 136 && t->from[1] == 7 && worldScriptTalkFrom(indy3, 136) == 7);
 		assert(row && row->room == 31 && row->kind == kWorldVerbWalk && !row->reads && !row->also[0] && !row->gives);
@@ -4546,6 +4550,53 @@ int main() {
 		assert(r && c && r->costume == c->costume && r->actor == c->actor);
 	}
 	std::puts("PASS: from 0410 the Last Crusade's room 77 in the catalog (its gate and motorcycle by Henry found, the ride by the diary's owner, Henry brought along from the fireplace)");
+	// (From 0411) The road's first checkpoint (room 185, an instance of the
+	// template room 72): a place of its map, no door; the motorcycle's away
+	// rows into it; its guard's talk (global 95, actor 11, its show menu's
+	// 519 and 241, his fight opened by 99 or 100) a catch in his own place,
+	// passed for good by bit 1494, his fight a kind of the boxing past the
+	// officer's, 7, within the module's 16 (kWorldRoadBoxers: global 94, Indy at 293 and him at 325
+	// within the ring the boxing allows); on to room 35 by 522 at 36,112 once
+	// past him, the diary's owner let go (kWorldCatchOnwards: global 117,
+	// chained by 94); room 35's first entry clearing 116 to 189 by its gate
+	// 1494, which no row reads and no export files (kWorldEntryClears), its
+	// game's alone; its export's version 47 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 47);
+		const WorldMap *map = worldMap(indy3);
+		int places = 0;
+		for (int i = 0; map && i < map->roomCount; ++i) places += map->rooms[i].room == 185 && map->rooms[i].resource == 72 && map->rooms[i].kind == 0;
+		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].room != 185 && map->links[i].target != 185);
+		assert(places == 1);
+		assert(worldValueAway(indy3, 77, 847, kWorldVerbUse, 185) && worldValueAway(indy3, 77, 847, kWorldVerbTurnOn, 185));
+		const int gate = 0x8000 + 1494, talk = kWorldScriptTalk + 9;
+		const WorldScriptTalk *s = worldScriptTalk(indy3, talk);
+		const WorldTalk *row = worldScriptTalkRow(indy3, talk);
+		assert(s && row && row->room == 185 && s->who == 11 && s->costume == 79 && worldScriptTalkScript(*s, 0) == 95 && s->ends == 115 && s->opens[0] == 99 && s->opens[1] == 100);
+		assert(s->carries[0] == 519 && s->carries[1] == 241 && worldScriptTalkFrom(indy3, 519) == 34 && worldScriptTalkFrom(indy3, 241) == 17);
+		int catches = 0;
+		for (const WorldCatch &c : kWorldCatches)
+			if (c.game == indy3 && c.room == 185) { assert(c.talk == talk && c.passed == gate && c.passes == 2 && c.fights == 1 && c.kind == 8 && worldCatchBeaten(indy3, c) == gate && !c.search); ++catches; }
+		assert(catches == 1);
+		const WorldRoadBoxer *b = worldRoadBoxer(indy3, 185);
+		const WorldBoxing *w = worldBoxing(indy3);
+		assert(b && w && b->script == 94 && b->kind == 8 && b->kind > 7 && b->kind <= 16 && b->playedX == 293 && b->opponentX == 325 && !worldRoadBoxer(indy3, 186) && !worldRoadBoxer(indy3 == 0 ? 1 : 0, 185));
+		const WorldCatchOnward *o = worldCatchOnward(indy3, 185);
+		assert(o && o->script == 94 && o->chain == 117 && o->to == 35 && o->arrival == 522 && o->x == 36 && o->y == 112 && o->clears == kWorldThingOwned + 68 && o->thing == 68 && o->owner == 1 && !worldCatchOnward(indy3, 140));
+		const WorldEntryClear *e = worldEntryClear(indy3, 35);
+		assert(e && e->gate == gate && e->first == 116 && e->last == 189 && worldEntryClearGate(indy3, gate) && !worldEntryClearGate(indy3, gate + 1) && !worldEntryClear(indy3, 36));
+		assert(!worldKeptValue(indy3, gate) && !worldKeptStart(indy3, gate));
+		for (int g = 0; g < games; ++g) assert(g == indy3 || (!worldEntryClear(g, 35) && !worldEntryClearGate(g, gate)));
+		int inRun = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) inRun += k.game == indy3 && k.var >= e->first && k.var <= e->last;
+		assert(inRun == 5); // (118, 132, 180, 181 and 182)
+		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != indy3 || (v.reads != gate && worldValueAlso(v) != gate));
+	}
+	std::puts("PASS: from 0411 the Last Crusade's road's first checkpoint and room 35's first entry in the catalog (room 185 a place, its guard's catch, fight and way on, the castle's values cleared)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
