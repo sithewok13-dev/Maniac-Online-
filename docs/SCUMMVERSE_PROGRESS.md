@@ -23348,3 +23348,146 @@ with descumm, nothing copied). Incremental on the live tree through 0403.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0413 — Loom's dragon's lair (room 28) as its game plays it: the gold turned to straw and back, the dragon's fire burning the straw (Terror on her, or her snoring asleep), her flight (global script 76), and only then the way out (465), in the new engine (loom export version 39)
+
+Stacked on 0412 (written on 0412 as first made, itself on the live tree through 0403; loom7/work).
+
+From 0412's "not done", against the original's scripts (read with descumm,
+nothing copied). Incremental on 0412 (itself on the live tree through 0403).
+- What the original does (room 28; its entry, local scripts 200, 201, 209,
+  210, 212, 215 and 211, global 76).
+  - 202 is the gold: 0 at the start (the gold, 470 to 472, touchable), 1
+    straw (473 to 475 touchable instead), 2 the straw burnt and the dragon
+    gone. The entry shows the room by it; 465, the way out, is untouchable
+    unless 202 is 2 (and at 2 every other thing is).
+  - Straw into Gold backwards on the gold (local 200): 202 at 1, the gold
+    untouchable, the straw touchable, the sixth note once. Forwards on the
+    straw (local 201): 202 at 0, the gold back.
+  - Terror on the dragon awake (466, 467; local 215): her fire at Bobbin;
+    with 202 at 1 it burns the straw (local 211) and chains global 76: she
+    flies off through room 27 and back to the lair, 202 at 2, Bobbin at
+    328,120. With 202 at 0, lines only.
+  - Sleep on her (local 210): asleep (bit 217.4), 468 shown for her, then
+    her snoring (local 212, every 60 ticks): with 202 at 1, on its fourth
+    snore the fire and global 76 likewise. Sleep backwards on her asleep
+    (468; local 209) wakes her, the gold's or the straw's pile (471 or 474)
+    touchable again by 202.
+  - (The entry at 1 gives 470 alone its class 24, four times: the
+    original's. 471 and 472 keep what local 200 left them.)
+- What was wrong.
+  - 465 was a door from the start: the lair could be left at once. The
+    straw had no answers at all, and every answer in room 28 was its plain
+    one from the start's gold: turned to straw, nothing could burn it.
+  - Loom's runs by its own controls never took kWorldComesBacks' path (a
+    cut-scene through another room and back), so global 76 could not have
+    been recorded.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: 202 (1, 2).
+  - kWorldValueArrivals: room 28 at 1 and at 2 (each filed apart by its
+    `first`).
+  - kWorldValueReaders, by 202: Straw into Gold backwards on 470 to 472 (49),
+    forwards on 473 to 475 (33), Terror (40) and Sleep (37) on 466 and 467,
+    Sleep backwards (53) on 468; kWorldValueRevealeds: 468 (shown only by
+    Sleep), played touchable. kWorldDraftUses: 473 to 475's Straw into Gold.
+  - kWorldComesBacks: global 76, leaving 202 at 2.
+  - kWorldShutDoors' new `opens` and `openValue` (0366's row 0, 0): the
+    arrival that files the door open. 465, opened by Terror on 466 with 202
+    at 1, filed open by room 28's arrival at 2.
+  - kWorldArrivalClasses (new): an untouchable class the script setting a
+    value sets and the place's entry does not set again, set as the export
+    arrives with the value: 471's and 472's class 24 at 202 = 1. Without it
+    they lay over the straw (474, 475), which no click then found.
+    (kWorldValueClasses is not for untouchable classes: test_world.)
+  - The version is "loom-v39".
+- In the export (engines/scumm/scummverse_world_export.inc):
+  - A run by Loom's controls takes kWorldComesBacks' path too, its click let
+    go each frame as settle lets it: Terror on the dragon with the straw,
+    and Sleep on her so (her snores played on), each through room 27 and
+    back in 56 frames, leaving 202 at 2.
+  - An arrival files a door of kWorldShutDoors whose `opens` names it (as
+    0366's by its own class).
+  - The arrival with a value sets kWorldArrivalClasses' classes.
+- In the new engine: nothing new; the shut door, the arrivals and the value
+  readers play as before (0366, 0296, 0282).
+- Results.
+  - Loom's things file: 3644 plain answers (as 0412), 145 answers with a
+    value kept (was 111), 13 places arrived at with one (was 11), 649
+    answers of their things so (was 481); 3699 answers in all (was 3671).
+    Room 28: the arrival at 1 (the gold untouchable, the straw touchable,
+    their pictures), at 2 (465 touchable, the dragon and the piles not, the
+    burnt pictures); Terror and Sleep on 466 and 467 at 1 leave 202 at 2,
+    465 touchable among their touches; 468's Sleep backwards at 0 makes 471
+    touchable, at 1 474 (and at 2 likewise, never touchable then); the
+    straw's answers (Straw into Gold to 0, the rest lines) by the arrival at
+    1. The export's warnings as 0412's.
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does): the two identical (1237 files), and every
+    file but loom-things.svo and Loom's version markers byte for byte as the
+    0403 base's full export (0412's baseline, reused).
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a seventh case, the lair:
+    come into, the gold and the dragon shown, 465 shut; Terror on her: lines,
+    still shut; Straw into Gold backwards on 470: 202 at 1, the gold gone,
+    the straw shown, still shut; kept through a save and a load; forwards on
+    474: the gold again; backwards on 472: the straw again; Terror on her:
+    202 at 2, 465 open, she and the straw gone; kept through a save and a
+    load; 465 leading on. Afresh: the straw, then Sleep on her: 202 at 2,
+    465 open (her snoring's fire). Afresh: Sleep on her with the gold, 468
+    shown, 471 not; Sleep backwards on 468: she and 471 back. Afresh with
+    202 at 2 alone: 465 open, nothing else shown. It runs only where the
+    things file records Terror at 1 and the gold's Straw into Gold at 0.
+    7 of 7, 7 kept, 0 failed.
+  - tools/test_sandbox_engine.py requires 7 where Loom's export is 0413's
+    (loom-v39) with rooms 28 and 30 (6 for 0412's, as before).
+  - test_panel: a new catalog case (202 kept and its values, room 28's two
+    arrivals, the eleven readers, 468 revealed, the straw's draft uses,
+    global 76's row, 465's shut door and its `opens`, 0366's none,
+    worldShutDoorOpened, kWorldArrivalClasses' two rows, the version);
+    0412's case no longer asserts 465 is no shut door; 0366's draft-use
+    count 34 (was 31). test_panel, test_world, test_stage and test_talks
+    pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    the base export): exit 0, PASS, every line as 0412's on its own export
+    but Loom's tower line (7 of 7, was 6 of 6), Loom's records (3671 of
+    3699, was 3643 of 3671: the straw's, 468's and the readers'), Loom's
+    touches (290 of 290, was 285; 112 records of things it starts
+    untouchable answered once made touchable, was 84) and two of chance:
+    Full Throttle's ride (9 lost, was 8) and Monkey Island's sword fights
+    (44 fights, 23 won; was 19, 8). This binary on 0412's own export: every
+    line as 0412's binary's (those two as well; the lair's case does not run
+    there), so the two follow the new things file's records, which Loom's
+    checks play before them.
+  - tools/test_sandbox_engine.py's own checks of the verbs, doors and tour
+    outputs (run on them as saved, through a harness): passed.
+  - Doors on this worlds folder: 1886 tried, 1882 through, 1 elsewhere, 76
+    not shown here (was 1887, 1883 and 75: 465, shut at the start and left
+    to the lair's case), 0 failed; every other line as 0412's. Tour: 781
+    stops, 0 doors not reached, 0 failed, as 0412's.
+- Mutations, each caught:
+  - The arrival at 2 not filing the shut door open (export): "room 28 come
+    into with the dragon gone not showing its way out open" (6 of 7).
+  - Loom's controls kept off kWorldComesBacks' path (export, as before):
+    Terror at 1 not recorded, the lair's case does not run (6 of 6), and the
+    version-gated Python check, wanting 7 for a loom-v39 export with rooms
+    28 and 30, fails.
+  - kWorldArrivalClasses' classes cleared instead of set (export): "Straw
+    into Gold on the straw not turning it back to gold" (474: no click finds
+    it under 471).
+  - 465 not shut at the start (sandbox, kWorldShutDoors' rows with `opens`
+    left out of startShut): "room 28 not shown with its gold and the dragon,
+    its way out shut".
+- Not done: Loom's dark path (room 65) and Night Vision, and the Forge (room
+  34): see this patch's survey notes. Bit 217.4 (asleep) not kept (she is
+  shown awake on coming in); Straw into Gold backwards spun on the gold while
+  she sleeps is filed as with her awake, and her snoring then does not burn
+  the straw (Sleep backwards and Terror then do).
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs, doors and tour outputs were run
+  on this patch's saved outputs).
+- Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0410 to 0413 (0408 as 0412). Its kWorldComesBacks row (the dragon's flight, global script 76) given 0408's new `plays` (0), after 0408's ending's row (a first merge here closed the table at 0408's row and did not build; fixed before any test). Its kept classes are the live ones it names (28, 36): none added here. loom export version 38 to 39. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

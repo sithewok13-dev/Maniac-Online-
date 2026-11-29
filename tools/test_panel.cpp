@@ -4868,7 +4868,7 @@ int main() {
 			assert(u.game == loom && u.kind >= kWorldVerbDraft && u.kind < kWorldVerbDraft + 32 && worldRoomKind(loom, u.room) >= 0 && worldDraftUse(loom, u.room, u.object, u.kind) == &u);
 			++uses;
 		}
-		assert(uses == 31 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight)
+		assert(uses == 34 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight; from 0413 34, the straw's three)
 		assert(worldNotesValue(loom, kWorldNotesKnown) && worldNotesValue(loom, kWorldDraftUsed) && worldNotesValue(loom, kWorldDraftUsed + 15) && !worldNotesValue(loom, kWorldDraftUsed + 16) && !worldNotesValue(loom + 1, kWorldNotesKnown));
 		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
 		assert(worldExportVersion("loom") >= 30);
@@ -5106,10 +5106,50 @@ int main() {
 		const WorldValueArrival *meadow = worldValueArrival(loom, 24);
 		const WorldKeptClass *flock = meadow ? worldKeptClass(loom, meadow->var) : nullptr;
 		assert(flock && flock->object == 433 && worldMap(loom) && worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 30);
-		assert(!worldShutDoor(loom, 28, 465) && !worldGoesOnAny(loom, 24, 433));
+		assert(!worldGoesOnAny(loom, 24, 433)); // (from 0413 465 shut: below)
 		assert(worldExportVersion("loom") >= 38);
 	}
 	std::puts("PASS: Loom's meadow's flock dyed in the catalog (its arrival after Fleece's story; room 28's way on; the version)");
+	// (From 0413) Loom's dragon's lair in the catalog: 202 kept (1 straw, 2
+	// the dragon gone), room 28 arrived at with each (at 1 with 471's and
+	// 472's class 24, as local script 200 leaves them), the gold's
+	// and the straw's Straw into Gold and the dragon's Terror, Sleep and Sleep
+	// backwards read by it, the asleep dragon played touchable, global 76 a
+	// cut-scene coming back with 202 at 2, and 465 a shut door Terror on 466
+	// opens, filed open by the arrival at 2 (its `opens`; 0366's row none).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		assert(worldKeptValue(loom, 202) && worldKeptValueAs(loom, 202, 1) == 1 && worldKeptValueAs(loom, 202, 2) == 2 && worldKeptValueAs(loom, 202, 3) == -1 && !worldKeptValue(loom + 1, 202));
+		int arrivals = 0, readers = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals)
+			if (w.game == loom && w.room == 28) { ++arrivals; assert(w.var == 202 && w.first == w.last && (w.first == 1 || w.first == 2) && !w.need && !w.at && !w.also && !worldArrivalNeed(w)); }
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom || v.room != 28) continue;
+			++readers;
+			assert(v.reads == 202 && !v.with && !v.need && !v.later);
+			assert((v.object >= 470 && v.object <= 472 && v.kind == kWorldVerbDraft + 1 + 16) || (v.object >= 473 && v.object <= 475 && v.kind == kWorldVerbDraft + 1) ||
+				((v.object == 466 || v.object == 467) && (v.kind == kWorldVerbDraft + 8 || v.kind == kWorldVerbDraft + 5)) || (v.object == 468 && v.kind == kWorldVerbDraft + 5 + 16));
+		}
+		assert(arrivals == 2 && readers == 11);
+		int golds = 0;
+		for (const WorldArrivalClass &c : kWorldArrivalClasses) { golds += c.game == loom; assert(c.game == loom && c.room == 28 && c.var == 202 && c.value == 1 && (c.object == 471 || c.object == 472) && c.cls == 24); }
+		assert(golds == 2);
+		assert(worldValueRevealed(loom, 28, 468) && !worldValueRevealed(loom, 28, 469) && !worldValueRevealed(loom, 28, 466));
+		for (int straw = 473; straw <= 475; ++straw) assert(worldDraftUse(loom, 28, straw, kWorldVerbDraft + 1));
+		const WorldComesBack *flies = worldComesBack(loom, 76);
+		assert(flies && flies->var == 202 && flies->value == 2 && !flies->to && !flies->via && !worldComesBack(loom, 75));
+		const WorldShutDoor *way = worldShutDoor(loom, 28, 465), *meadowWay = worldShutDoor(loom, 23, 419);
+		assert(way && way->thing == 466 && way->kind == kWorldVerbDraft + 8 && way->var == 202 && way->value == 1 && way->opens == 202 && way->openValue == 2);
+		assert(meadowWay && !meadowWay->opens && !meadowWay->openValue);
+		assert(worldShutDoorOpened(loom, 28, 202, 2) == way && !worldShutDoorOpened(loom, 28, 202, 1) && !worldShutDoorOpened(loom, 23, meadowWay->var, 1) && !worldShutDoorOpened(loom + 1, 28, 202, 2));
+		assert(worldLinkFrom(loom, 28, 465) && worldLinkFrom(loom, 28, 465)->target == 30);
+		assert(worldExportVersion("loom") >= 39);
+	}
+	std::puts("PASS: Loom's dragon's lair in the catalog (202 kept; its arrivals; the gold's, the straw's and the dragon's answers by it; her flight; the way out shut until she is gone; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
