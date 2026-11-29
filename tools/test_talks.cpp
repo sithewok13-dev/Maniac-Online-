@@ -1124,6 +1124,8 @@ int main() {
 		assert(buttons == 7 && b->busyFirst <= b->busyLast && worldKeptValue(7, 392) && worldKeptValue(7, 0x8000 + 101) && worldKeptValue(7, 0x8000 + 277));
 		const WorldTalkElsewhere *least = worldTalkElsewhere(7, 28, kWorldArrivalAnswer, kWorldVerbWalk);
 		assert(least && least->least == 11 && worldArrivalTalk(7, 28) && worldArrivalTalkRow(7, 28)->reads == b->dogVar && worldExportVersion("ft") >= 37);
+		// (From 0360 begun only through room 91's crane, kWorldTalkDoors.)
+		assert(worldTalkDoor(7, 28) && worldTalkDoor(7, 28)->from == 91 && worldTalkDoor(7, 28)->door == 460 && !worldTalkDoor(7, 17) && worldExportVersion("ft") >= 38);
 	}
 	std::puts("PASS: from 0355 a talk of a place's buttons read as written and played (two ways of beginning, a button set aside, the way out), and Full Throttle's crane cab in the catalog");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");

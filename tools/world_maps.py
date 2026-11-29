@@ -133,6 +133,14 @@ NOT_DOORS |= {('indy3', room, obj) for room in range(179, 184) for obj in range(
 # brought to Mo the same way (global script 86 with 167: bit 73), a plain
 # answer that goes there, not a door.
 NOT_DOORS |= {('ft', 91, 456), ('ft', 25, 167)}
+# From 0360 doors the analysis has not (their scripts' rooms read at run
+# time, or a walk box's tap, not a thing's verb): Full Throttle's crane in
+# the parts pile's yard (room 91, 460: its sentence script 2004 climbs it
+# and loads room 28 by the cab's 192, bit 95 clear: the cab, not the yard
+# on foot, which its door 462 leads to). Read with descumm, nothing copied.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+HAND_DOORS = {('ft', 91, 460): (28, 192)}
 # From 0333 places only an answer takes the one played to, kept with no door
 # of their own (the new engine offers the way back it came by): the Last
 # Crusade's pit under the library's slabs (19; its hole overhead plays the
@@ -398,6 +406,8 @@ def load(game):
     travel = fixed_doors(game, travel)
     travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
                for (g, room, obj), (target, arrival) in sorted(ANSWER_DOORS.items()) if g == game]  # (from 0338)
+    travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
+               for (g, room, obj), (target, arrival) in sorted(HAND_DOORS.items()) if g == game]  # (from 0360)
     # Every scene or map joined to another by such travel, whichever
     # island or period it belongs to, plus everything reachable from the start.
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))

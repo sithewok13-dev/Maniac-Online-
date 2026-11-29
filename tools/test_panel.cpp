@@ -3630,7 +3630,7 @@ int main() {
 		for (int i = 0; map && i < map->roomCount; ++i) shop = shop || map->rooms[i].room == 18;
 		int links = 0;
 		for (int i = 0; map && i < map->linkCount; ++i) { ++links; assert(map->links[i].room > 0 && map->links[i].object > 0); }
-		assert(shop && links == 94);
+		assert(shop && links >= 94);
 	}
 	std::puts("PASS: from 0355 Full Throttle's crane cab and what it leads to in the catalog: the dog's car and the cab's bits kept, the parts pile's forks and the torch by the hand, neither a door");
 	// (From 0358) The Last Crusade's uniform put on and its pass signed, by
@@ -3655,6 +3655,24 @@ int main() {
 		assert(uniform == 1 && stamp == 1 && aloneUses == 1 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520);
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
+	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
+	// map into room 28 by the cab's 192, the cab's talk begun only through
+	// it (kWorldTalkDoors), not through the yard's own door (462, on foot),
+	// which still leads there; 95 links now.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0 && worldExportVersion("ft") >= 38);
+		const WorldLink *crane = worldLinkFrom(ft, 91, 460), *foot = worldLinkFrom(ft, 91, 462);
+		assert(crane && crane->target == 28 && crane->arrival == 192 && foot && foot->target == 28 && foot->arrival == 195);
+		const WorldTalkDoor *d = worldTalkDoor(ft, 28);
+		assert(d && d->from == 91 && d->door == 460 && worldArrivalTalk(ft, 28) && !worldTalkDoor(ft, 91) && !worldTalkDoor(ft + 1, 28));
+		for (const WorldTalkDoor &t : kWorldTalkDoors) { const WorldLink *l = worldLinkFrom(t.game, t.from, t.door); assert(l && l->target == t.room && worldArrivalTalk(t.game, t.room)); }
+		assert(worldMap(ft)->linkCount == 95);
+	}
+	std::puts("PASS: from 0360 Full Throttle's cab by room 91's crane: a door of the map, its talk begun only through it");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

@@ -16139,3 +16139,125 @@ nothing copied).
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0360 — Full Throttle's crane cab by its real way in, room 91's crane climbed; the cars, the dog's run and the gas surveyed (ft export version 38)
+
+Stacked on 0359 (written on the live tree committed through 0333 with 0343,
+0350 and 0355 applied as first made, then rebased onto the live tree through 0355). Every number was read with descumm from the user's copy. Nothing was
+copied.
+
+### What was wrong
+- **The cab was begun by the wrong door.** 0355's cab talk began on any
+  arrival at the yard (room 28) once the dog was in a car. The new engine's
+  only way there was the yard's own door from room 91 (462). In the original
+  that door goes in on foot:
+  - its verb 11 sets bit 95 and loads room 28 by 195.
+- **The real way in had no door.** The cab is reached by climbing room 91's
+  crane: that place's sentence script 2004, then a tap in the crane's walk
+  box. It clears bit 95 and loads room 28 by the cab's 192. Its thing there,
+  460, had no door of the map.
+
+### Now
+**The door map** (tools/world_maps.py, a new HAND_DOORS; and
+engine/common/scummverse_world_maps.inc edited by hand to match, since
+build/foreign is gone):
+- room 91's 460 leads into room 28 by 192;
+- Full Throttle's links go from 94 to 95.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalkDoors (new):** a talk begun by arriving that the new engine
+  begins only when the one played comes through one door of the map. Full
+  Throttle's cab only through room 91's 460.
+- **worldExportVersion:** Full Throttle 37 to 38.
+
+**engines/scummverse/sandbox.cpp:**
+- **The door just come through** is noted (`_arrivedFrom`, `_arrivedDoor`)
+  while that arrival's talk is begun. `arrivalTalk` refuses a talk of
+  kWorldTalkDoors through any other door.
+- **The cab case** now goes in through the doors of the map:
+  - the crane (460) with no dog in a car: in the yard, no cab;
+  - the yard's door (462) with the dog in car 11: on foot, no cab;
+  - the crane with it: the cab, played as in 0355.
+
+The export is unchanged by this patch: the door and the talk's door are the
+new engine's. Full Throttle's files differ from 0355's only in the version
+marker (v38).
+
+### Asked for, and not done (why)
+- **The cars as things the meat is used on.** The cars are actors 10 to 13
+  with no object of their own. Things in the new engine are a place's
+  objects, and kWorldActorThings draws an existing object as an actor. The
+  game's own scripts treat ids below 30 as actors (global 28), so a car's
+  thing could be filed under its actor number. But an object slot injected
+  with no code or image would have the engine read the room's resource as
+  its OBCD and OBIM. That is a mechanism of its own, and it needs:
+  - a thing with no object drawn by its actor in the scene export;
+  - its use-with answer played by doSentence on foot in the things export,
+    with the dog's timer stopped as 0355's talks export does;
+  - the new engine's taps on it.
+  The verbs case still sets 392 as the meat leaves it.
+- **The dog's random run.** It was tried: the cab played with the dog in no
+  car, its cell (413, 414) and bit 99 among the cab's states. It is no
+  machine: the dog moves between presses, and the export ran past its runs
+  ("a talk with no end to its menus"). Reverted. A reduced model would have
+  to make the dog's cells a choice of their own, the drops onto it (local
+  2019 then 2013: bit 98, the car's costume 120 to 123) its ways into a car.
+- **Room 76 for the gas.** It was tried: the gas tower, reached by room
+  26's gate 175 (its verb 11) to 396, and back. Its export says
+  "unsupported room size": room 76 is taller than the screen (its entry sets
+  the camera's Y to 300). Tall rooms export only from 0335 (The Dig's
+  tunnel), which this base, through 0333, lacks. So its doors and room were
+  taken out again.
+  - Its gas chain, once exportable: the ladder (397: global 251 and 252,
+    bits 29 and 33), the gas cap (400: locals 2003, 2004, 2009, 2010, the
+    hose and the can), global 257, then 93 with 108.
+- **The bike fixed.** It waits on the gas: global 86's count of parts
+  reaches 3 only with bit 71, the gas, and then goes on to global 87.
+
+### Tests
+- **The verbs self-test, "Full Throttle's opening": 4 of 4**, 0 failed, with
+  the cab by the crane as above.
+- **The other self-test lines:** PASS, exit 0. They are as 0355's run, but that line's own words.
+- **tools/test_panel.cpp:**
+  - the crane's door (91's 460 into 28 by 192) and the yard's on foot (462
+    by 195);
+  - the cab's talk door, each talk door a link of the map into its talk's
+    place;
+  - 95 links;
+  - version 38.
+- **tools/test_talks.cpp** (ASan/UBSan, TSan): the cab's talk door in the
+  catalog, version 38.
+- **tools/test_sandbox_engine.py:** unchanged. Its ft-v37 gate already wants
+  the 4 cases, and the case changed within them.
+- test_world and test_stage pass.
+
+### Mutations
+Each was caught.
+
+| Mutation | Caught by |
+|---|---|
+| arrivalTalk not checking the door | the verbs case (the cab begun on foot: 3 of 4); the python check |
+| The crane's link removed | test_panel; the verbs case (3 of 4); the python check |
+| The version back at 37 | test_panel; test_talks |
+
+### Exports
+- **Two exports of every game** with this patch's binary are byte for byte
+  the same (1144 files each).
+- **Every other game** is byte for byte as 0343's export.
+- **Full Throttle's files** are byte for byte as 0355's, but the version
+  marker (v37 to v38).
+
+### What was run, and what was not
+- **Run** with a scratch null build of the tree through 0333 with 0343, 0350,
+  0355 and this patch.
+- **Not run:** tools/test_sandbox_engine.py as a whole, test_startup and the
+  data suite.
+
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0361 to 0360 (its rebase on the live tree). The door map's Full Throttle count 95 (0355's check of 94 as it changed it). ft export version 37 to 38. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+
+Not tested on an iPhone.
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.
