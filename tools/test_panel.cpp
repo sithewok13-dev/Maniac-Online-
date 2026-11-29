@@ -3354,6 +3354,41 @@ int main() {
 		assert(maniac == 10 && homes == 1 && sizeof(kWorldCastHomes) / sizeof(kWorldCastHomes[0]) == 1);
 	}
 	std::puts("PASS: the mansion's Green Tentacle kept at home in the catalog");
+	// (From 0393) Zak's Lou's Loans (room 7): its six things sold by Pick up
+	// as its entry's verb 17 (kWorldSoldThings), each read by a row of
+	// kWorldValueReaders wanting the CashCard (18) carried too; the tool kit
+	// (34) opened carried (kWorldCarriedNeed), its four things held by owner
+	// 12 (kWorldHeldIns); the CashCard, those six and those four carried in
+	// the answers of two (kWorldLateCarried); the Lotto (189) not sold so; no
+	// other game's thing sold so. Version 34 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int zak = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+		assert(zak == 11);
+		const int sold[6] = {34, 39, 40, 41, 43, 44};
+		int rows = 0;
+		for (const WorldSoldThing &t : kWorldSoldThings) { assert(t.game == zak && t.room == 7 && t.kind == kWorldVerbPickUp && t.verb == 17); ++rows; }
+		assert(rows == 6);
+		for (int k = 0; k < 6; ++k) {
+			assert(worldSoldVerb(zak, 7, sold[k], kWorldVerbPickUp) == 17 && !worldSoldVerb(zak, 7, sold[k], kWorldVerbOpen) && !worldSoldVerb(zak, 1, sold[k], kWorldVerbPickUp));
+			int readers = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == zak && v.room == 7 && v.object == sold[k] && v.kind == kWorldVerbPickUp) { assert(!v.with && worldValueAlsoCarried(v) == 18 && !v.reads && !v.kids && !v.marks); ++readers; }
+			assert(readers == 1);
+		}
+		assert(!worldSoldVerb(zak, 7, 189, kWorldVerbPickUp) && !worldSoldVerb(zak - 1, 7, 34, kWorldVerbPickUp));
+		int opened = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == zak && v.object == 34 && v.kind == kWorldVerbOpen) { assert(v.room == 7 && v.need == kWorldCarriedNeed && !v.with); ++opened; }
+		int held = 0;
+		for (const WorldHeldIn &h : kWorldHeldIns) { assert(h.game == zak && h.thing == 34 && h.first == 35 && h.last == 38 && h.owner == 12); ++held; }
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried)
+			if (l.game == zak) { bool known = l.thing == 18 || (l.thing >= 35 && l.thing <= 38); for (int k = 0; k < 6; ++k) known = known || l.thing == sold[k]; assert(known); ++late; }
+		assert(opened == 1 && held == 1 && late == 11 && worldExportVersion("zak") >= 34);
+	}
+	std::puts("PASS: Zak's Lou's Loans in the catalog (its things sold with the CashCard, the tool kit's)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
@@ -3372,7 +3407,7 @@ int main() {
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (const WorldLateCarried &l : kWorldLateCarried) {
-			assert(l.game >= 0 && l.game < games && !worldHome(l.game) && l.thing > 0 && l.thing < kWorldPersonThing);
+			assert(l.game >= 0 && l.game < games && (!worldHome(l.game) || sameId(kWorldGames[l.game].gameid, "zak")) && l.thing > 0 && l.thing < kWorldPersonThing); // (from 0393 Zak's too)
 			int same = 0;
 			for (const WorldLateCarried &o : kWorldLateCarried) same += o.game == l.game && o.thing == l.thing;
 			assert(same == 1);
@@ -4261,7 +4296,9 @@ int main() {
 			if (v.need != kWorldCarriedNeed) continue;
 			// (From 0391 a `with` too: another thing carried, used with it, both
 			// carried: Day of the Tentacle's sweater and hamster.)
-			assert(v.game >= 0 && v.game < games && !worldHome(v.game) && (!v.with || (v.with > 0 && v.with < kWorldPersonThing && v.with != v.object && v.kind == kWorldVerbUse)) && v.object > 0 && v.object < kWorldPersonThing && v.reads && worldKeptValue(v.game, v.reads) && !v.kids && !v.marks && !v.later && !v.bare);
+			// (From 0393 Zak's tool kit's, reading none: kWorldHeldIns.)
+			const bool zak = v.game >= 0 && v.game < games && sameId(kWorldGames[v.game].gameid, "zak");
+			assert(v.game >= 0 && v.game < games && (!worldHome(v.game) || zak) && (!v.with || (v.with > 0 && v.with < kWorldPersonThing && v.with != v.object && v.kind == kWorldVerbUse)) && v.object > 0 && v.object < kWorldPersonThing && (zak ? !v.reads : v.reads && worldKeptValue(v.game, v.reads)) && !v.kids && !v.marks && !v.later && !v.bare);
 			assert(worldValueNeed(v) == kWorldCarriedNeed && !worldValueNeedsPerson(v));
 			carried += sameId(kWorldGames[v.game].gameid, "atlantis"); // (from 0331 Day of the Tentacle's kite's string too)
 		}
@@ -4945,12 +4982,14 @@ int main() {
 		assert(rows(24, 168, kWorldVerbUse, 88, 0, fathers) == 1 && rows(13, 82, kWorldVerbPickUp, 0, 0, fathers) == 1 && rows(26, 182, kWorldVerbPickUp, 0, 0, 0x8000 + 69) == 1);
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlsoCarried(v);
-			assert(also >= 0 && (!also || (!worldValueNeedsPerson(v) && v.need != kWorldCarriedNeed && worldValueNeed(v) == v.need && !worldHome(v.game))));
+			const bool zak = sameId(kWorldGames[v.game].gameid, "zak"); // (from 0393 Lou's things, the CashCard carried)
+			assert(also >= 0 && (!also || (!worldValueNeedsPerson(v) && v.need != kWorldCarriedNeed && worldValueNeed(v) == v.need && (!worldHome(v.game) || zak))));
 			if (v.game == dott && v.room == 13 && v.object == 86 && v.with == 184) assert(also == 187);
 			else if (v.game == dott && v.room == 7 && v.object == 25 && v.with == 105) assert(also == 106); // (from 0325 the rain)
 			else if (sameId(kWorldGames[v.game].gameid, "indy3") && v.room >= 179 && v.room <= 183 && v.with == 272) assert(also == 68); // (from 0333 the library's slabs)
 			else if (v.game == dott && v.room == 37 && v.object == 357) assert(also == 352); // (from 0341 the diamond ordered)
 			else if (sameId(kWorldGames[v.game].gameid, "ft") && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand) assert(also == 59); // (from 0343 the bike, the keys carried)
+			else if (zak && v.room == 7 && worldSoldVerb(v.game, v.room, v.object, v.kind)) assert(also == 18 && !v.with); // (from 0393)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};

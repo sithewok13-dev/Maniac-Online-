@@ -1471,7 +1471,11 @@ if __name__ == '__main__':
         # picture of its own where it lay: so once given, entered again and
         # read back (before, drawn there again, carried); and its living room
         # (room 2) answered past its first cut-scene, where its export is
-        # 0290's (zak-v33).
+        # 0290's (zak-v33 or later). (From 0393, zak-v34) Lou's Loans (room 7):
+        # its six things sold by Pick up only with the CashCard carried, the
+        # tool kit opened carried handing over its four things, its wire
+        # cutters taking the bobby pin sign (room 5), all kept through a save
+        # and a load: 7 of 7 where rooms 1, 5 and 7 are exported.
         # (From 0292) Monkey Island's red herring as a player gets it: the
         # dock's door shut, a step on the plank sends nothing off; opened,
         # the herring refused while the seagull sits on it; each step sends
@@ -2474,13 +2478,18 @@ if __name__ == '__main__':
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
         print(f'PASS: {cm.group(1)} of Loom\'s Crystalgard played as a player plays them (a draft on the talk, the two gone; the upper hall, its sphere, Terror heard), {cm.group(3)} kept')
         print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
-        zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room', output)
-        zak33 = (worlds/'zak-v33.svx').exists()
+        zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room answered past its first cut-scene; (\d+) of (\d+) of Lou', output)
+        zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
+        zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
+        shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \
                 (zak33 and (worlds/'zak-2.svw').exists() and zp.group(3) != '1'):
             raise SystemExit('FAIL: Zak\'s CashCard\'s place once given, or its living room\'s answers (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        if zp.group(4) != zp.group(5) or (shop and zp.group(4) != '7'):
+            raise SystemExit('FAIL: Lou\'s Loans (Zak\'s room 7) not sold from as its game sells, with the CashCard only (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
-              f'{zp.group(3)} living room answered past its first cut-scene')
+              f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
+              'the tool kit opened, the bobby pin sign cut)')
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

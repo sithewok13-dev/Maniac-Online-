@@ -20460,3 +20460,189 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0393 — Zak McKracken: Lou's Loans sold from with the CashCard, its tool kit opened, its things used; a survey of where Zak stops in the new engine (zak export version 34)
+
+Stacked on 0392 (written on 0368 as first made, zak1/work). Every number was read with descumm from the user's copy;
+nothing was copied.
+
+### Survey: how far a player gets in the new engine
+Measured against the classic engine's route (tools/probes/playthrough_zak.inc,
+its 59 Story steps), on a fresh Zak export and its things file.
+- **The apartment (rooms 1 and 2)**: played as the original (0256, 0290):
+  the drawers, the kazoo (16), the phone bill, the wallpaper, the kitchen's
+  things, the CashCard (18) under the wallpaper.
+- **The bus (room 3)**: a ride by a tap (0125). The original's kazoo at the
+  bus stop (142) and the CashCard used on the driver (150) are not needed.
+- **The CashCard** was never used with anything: no answer of two had it
+  (0 of 8017 records), as only an answer of two gives it.
+- **Lou's Loans (room 7)** was a dead end. Its entry's object 183 (verb
+  253) adds verbs 17 and 18 to the panel. Its things answer only verb 17,
+  with a price (variable 47) and global script 24. Script 24 sells only to
+  the one played holding their own CashCard. Object 182's entry code sets
+  bit 848 + the actor for one who does not. It hands the thing over, and
+  takes the price from variable 61 + the actor. The new engine's panel has
+  Zak's 14 verbs and no 17, so nothing could be bought: the tool kit (34)
+  and its monkey wrench, duct tape, rope and wire cutters (35 to 38), the
+  wet suit (39), the nose glasses (40), the guitar (41), the hat (43) and
+  the golf club (44). Every later use of them was a dead end with it: the
+  bobby pin sign (room 5, 31), the kitchen's sink (room 2, 126), room 1's
+  108 and room 16's fire escape.
+- **The flights** are free and go anywhere by design (0125, docs/roaming.md).
+  But the cabin (room 11) is only a ride's inside: the one played sits, and
+  nothing there can be touched. So the stewardess's peanuts (51), the toilet
+  paper (47), the cushion (48), the lighter (49) and the oxygen tank (50)
+  can never be had. **Still a dead end:** Seattle's squirrel (room 12, 268,
+  fed the peanuts: bit 147), its tree's fire (room 13, 273, the lighter:
+  variable 153) and its lights (the drawing 282 wants variable 12 at 11),
+  so the blue crystal (room 129, 55). Mars's air wants the oxygen tank.
+- **Give**: Zak has no Give answers at all (0 records). The airport clerks
+  (actor 10: the CashCard for 45, 45 for room 17's 351, for 46), the
+  squirrel and the people are dead ends. **Not done.**
+- **Annie and the others**: a class-32 crystal put in the Society's box
+  (room 5, 169: its Use, object code) starts global script 62, which brings
+  Annie (actor 2) to room 6. The new engine plays only Zak on Earth and
+  Melissa on Mars (kWorldPlayedIn); nobody is switched to with Switch
+  (verb 45). The blue crystal is behind the Seattle chain above. **Not done.**
+- Not surveyed past Seattle: Kinshasa, the Shaman, Mexico, Egypt, Mars.
+
+### What was wrong (fixed here)
+1. **Lou's Loans**: no Pick up, nor any panel verb, sold its things (above).
+2. **The CashCard and Lou's things were never carried in answers of two.**
+   The answer of two that gives the CashCard is played after them.
+   kWorldLateCarried, the table for such things, was for later games only.
+3. **The oldest games' value readers**: the export never played
+   kWorldValueReaders' rows for Zak (its loop was for later games only;
+   the mansion has its own). So a "with the CashCard carried" answer had
+   no way to be recorded.
+4. **A carried Zak thing answered by its carried row**: the new engine's
+   carriedAnswer took kWorldCarriedNeed rows only for later games.
+5. **A Zak answer of two that takes the thing used on**: the new engine
+   took it only for later games (pairOwn). The 2 such records Zak had
+   (0256's "2 taking") said their line and left the thing there.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldSoldThings** (new) and worldSoldVerb: a kind played as another
+  verb on a thing that has it. Zak's room 7 Pick up on 34, 39, 40, 41, 43
+  and 44 is played as 17. The Lotto (189, scripts 15 and 73) is left out.
+- **kWorldValueReaders:**
+  - each of those six, Pick up, wanting the CashCard carried too
+    (kWorldAlsoCarried + 18);
+  - the tool kit's Open carried (kWorldCarriedNeed), reading no value.
+- **kWorldHeldIns** (new): the tool kit's 35 to 38, held by owner 12 once
+  it is bought, as script 24 leaves them. Global script 138's Open hands
+  each one held so to the one played.
+- **kWorldLateCarried:** Zak's CashCard, the six things and the four.
+- **worldExportVersion:** Zak 33 to 34.
+
+**engines/scumm/scummverse_world_export.inc:**
+- A thing of kWorldSoldThings is played with its verb, in the plain runs and
+  the value readers' runs.
+- The value readers' loop runs for Zak too.
+- The things of kWorldHeldIns are given their owner before a carried row
+  plays. They are named from the seller's place (carried by their names).
+- kWorldLateCarried's loop runs for Zak too.
+
+**engines/scummverse/sandbox.cpp:**
+- carriedAnswer answers Zak's kWorldCarriedNeed rows (ownSentences).
+- pairOwn carries the thing an answer of two of Zak's takes, as for the
+  later games.
+- The Zak pair pass of the verbs self-test now wants a thing taken so
+  carried, and puts it back after.
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change; every Zak
+  scene and character file is as before.
+  - 8017 to 8336 records: 343 new, 24 gone. The six things' plain Pick
+    up is now Lou's refusal (no CashCard), and their pictures after it are
+    as script 25 leaves them. Their old answers of two with them on the
+    counter (with 79 and the usual) are filed the other way, with them
+    carried.
+  - 13 valued records: the six sold from pictures 0 and 1 with the CashCard
+    (taken, 6 or 7 lines), the tool kit opened carried (its four given).
+  - 4 things carried by their names: the tool kit's four.
+  - New answers of two include: the wire cutters on the bobby pin sign
+    (taken); the wrench on the kitchen's sink and on room 1's 108 (room
+    16's 334); the rope on 108 (110 shown, room 16's 333); the CashCard on
+    the airports' 193 and 219, the Society's box and Mars's 446 to 448
+    (their lines). Its use on a terminal (194) opens the booking screen
+    (room 45), which is not exported, so it is not recorded.
+- **Two Zak exports** (with the mansion) are byte-identical.
+- **Every other game** is byte for byte the same as the coordinator's
+  build/worlds (see Tests).
+
+### Tests
+**Verbs self-test**: the "Zak McKracken given and placed" line now ends
+"; N of M of Lou's things sold with the CashCard only, the tool kit opened,
+the bobby pin sign cut" (7 of 7).
+1. Each of the six: Pick up without the CashCard is Lou's refusal (its
+   first line the asking, as with the card), and the thing stays. With the CashCard carried, it is bought (a line, carried).
+2. The tool kit bought, then opened carried: its four things are carried.
+3. Its wire cutters used on the bobby pin sign (room 5) take it.
+4. All of it is kept through a save and a load.
+- The Zak pair pass wants a thing an answer of two takes carried.
+- The whole verbs self-test passes (mansion and Zak worlds). Zak's records:
+  6006 of 6632 one-thing records replayed as recorded, and 1346 of 1704
+  answers of two (358 not tried, mostly the new carried things'). On the
+  same worlds, 0368's binary gave 6006 of 6599 and 1356 of 1418.
+
+**tools/test_sandbox_engine.py:**
+- At zak-v34, with rooms 1, 5 and 7 exported, it wants 7 of 7. Its PASS
+  line names them.
+- The living-room check now holds for any export from zak-v33 on. Before,
+  it held at exactly v33, so any bump would have turned it off.
+
+**test_panel (ASan/UBSan):**
+- New: "Zak's Lou's Loans in the catalog".
+- Three catalog checks now allow Zak's rows: kWorldLateCarried's home-game
+  check, kWorldCarriedNeed's reads-a-value check (Zak's reads none) and
+  kWorldAlsoCarried's list.
+
+### Mutations
+Each was caught by the test named. "Re-exported" means a fresh Zak export
+with the mutated binary.
+| Mutation | Caught by |
+|---|---|
+| The plain runs play Pick up, not verb 17 (re-exported) | the verbs case (refusal not Lou's) |
+| The value readers' runs not given verb 17 (re-exported) | the verbs case (0 of 7) |
+| Two CashCard reader rows dropped (re-exported) | the verbs case (4 of 7) |
+| The value readers' loop still later games only (re-exported) | the verbs case (no tool kit answer) |
+| The tool kit's things not given owner 12 (re-exported) | the verbs case (6 of 7) |
+| The tool kit's things not named (re-exported) | the verbs case |
+| Zak's kWorldLateCarried rows dropped (re-exported) | the verbs case |
+| kWorldLateCarried's loop still later games only (re-exported) | the verbs case |
+| carriedAnswer still later games only (sandbox) | the verbs case |
+| pairOwn's take still later games only (sandbox) | the verbs case and the Zak pair pass |
+| Zak's version not bumped | test_panel |
+| A sold row dropped | test_panel |
+| The CashCard reader of 44 dropped | test_panel |
+| The tool kit's carried Open dropped | test_panel |
+| kWorldHeldIns' owner wrong | test_panel |
+| The CashCard not late-carried | test_panel |
+| The Lotto sold | test_panel |
+| 6 of 7, or 6 of 6, in the summary; no Lou part | the Python check |
+
+A first draft also carried a needed thing from its place inside the value
+readers. Mutating it changed nothing (kWorldLateCarried already carries
+those things), so it was removed. The export after removing it is the same
+as before, byte for byte.
+
+**Exports:**
+- Two Zak exports (with the mansion) are byte-identical.
+- Every other game (mansion, Monkey Island, Monkey Island 2, Loom, the Last
+  Crusade, Fate of Atlantis, Day of the Tentacle, Sam & Max, Full Throttle,
+  The Dig, the Curse) was exported with the final binary. All 1027 files
+  are byte for byte build/worlds' (818 s).
+
+**Not run (the coordinator's):** the data suite, tools/test_sandbox_engine.py
+itself, make in build/null. Its Zak block was run on this verbs output with
+a small harness. Not run: test_playthrough_zak (the classic engine is not
+changed: only the export's runs and the new engine changed).
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0397 to 0393. zak export version 33 to 34. Its kWorldLateCarried change (an oldest game's too, `!old` dropped) merged into 0373's rewritten loop: Zak's ones carried from their place only, the script talk's and kWorldCarriedNeed's ways left to the later games (`old ? 0 : worldScriptTalkFrom`, `if (old) continue`), as its own tree does. Its tables after 0380's kWorldOwnVerbs row; test_panel's kWorldCarriedNeed check given both its Zak case and 0391's `with`. Found stacking and fixed before testing: the merge of the version line put back ft's 14 (0388's and 0389's 15 and 16 lost) from here on; ft is 16 at every step from 0389. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
