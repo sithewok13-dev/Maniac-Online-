@@ -954,7 +954,7 @@ int main() {
 		assert(strip->before == 1005 && strip->after == 1004 && strip->blankFirst == 1064 && strip->blankLast == 1067 && strip->with == 224 && strip->script == 194);
 		assert(!worldTalkIcons(mi2) && !worldTalkChoices(snm) && worldTalks(snm) && worldExportVersion("samnmax") >= 34);
 		for (const WorldTalkIcons &i : kWorldTalkIcons) assert(worldTalkIcons(i.game) == &i && i.slots > 0 && i.blankFirst <= i.blankLast && i.choice > 0);
-		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0;
+		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0, gives = 0;
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.game != snm) continue;
 			people += t.object == kWorldPersonThing + t.costume;
@@ -962,9 +962,12 @@ int main() {
 			cone += t.room == 17 && t.object == 174 && t.costume == 81;
 			doug += t.room == 23 && t.costume == 102;
 			freaks += t.room == 16 && !t.costume && t.object >= 153 && t.object <= 155;
-			assert(t.kind == kWorldVerbTalk && !t.reads && !t.gives);
+			// (From 0401 the psychic repairman's tool and the bouncer's
+			// pamphlets given, the only ones that give.)
+			assert(t.kind == kWorldVerbTalk && !t.reads && (!t.gives || (t.room == 30 && t.costume == 158 && t.gives == 298) || (t.room == 52 && t.costume == 253 && t.gives == 485)));
+			gives += t.gives != 0;
 		}
-		assert(people == 5 && things == 4 && cone == 1 && doug == 1 && freaks == 3);
+		assert(people == 8 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving)
 	}
 	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
 	// game, one to four things each of a place of it, once, none a value

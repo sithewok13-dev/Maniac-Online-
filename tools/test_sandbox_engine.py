@@ -2107,6 +2107,29 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s things carried used on each other in its box (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if boxCases:
             print(f'PASS: {sbox.group(1)} of Sam & Max\'s things carried used on each other in its box as a player plays them, {sbox.group(3)} lines said in turn, {sbox.group(4)} kept')
+        # (From 0401) Sam & Max's later things, as a player plays them, where
+        # its export is 0401's (samnmax-v37): the psychic repairman (room 30)
+        # talked to through its own controls, 997 and 1056 asked, left, his
+        # tool carried and used on the World of Fish's bolt (room 35); Max on
+        # the dinosaur park's mammoth (room 59), its hair carried; Max on the
+        # World of Fish's loose end (room 32), on to the ball of twine (room
+        # 27), the loose end carried; each answer's lines in turn, through
+        # saves and loads. Before, none of them was recorded.
+        slater = re.search(r"selftest Sam & Max's later things: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices tapped, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        laterCases = 3 if exported_since(worlds, 'samnmax', 37) and (worlds/'samnmax-talks.svq').exists() and all((worlds/f'samnmax-{room}.svw').exists() for room in (27, 30, 32, 35, 59)) else 0
+        if (laterCases and not slater) or (slater and (slater.group(6) != '0' or slater.group(1) != slater.group(2) or int(slater.group(2)) < laterCases or
+                (laterCases and (int(slater.group(3)) < 3 or int(slater.group(4)) < 12 or int(slater.group(5)) < 2)))):
+            raise SystemExit('FAIL: Sam & Max\'s later things as a player plays them (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        # (And its records of two each tried with what they hold carried, as
+        # its export carries it (the tool a talk gives, the loose end an
+        # answer of two takes among them), else not tried for a reason given:
+        # away there, no tap finding it, nobody there, no picture to carry.)
+        sheld = re.search(r"selftest Sam & Max Hit the Road two things: (\d+) of (\d+) records of two things through its own controls as its own sentences answer \((\d+) not tried: (\d+) with one carried that has no picture to carry, (\d+) away there, (\d+) where no tap finds it, (\d+) nobody there", output)
+        if laterCases and (not sheld or int(sheld.group(3)) != sum(int(sheld.group(k)) for k in range(4, 8))):
+            raise SystemExit('FAIL: Sam & Max\'s records of two things not each tried with what they hold carried as its export carries it\n' + output[-2000:])
+        if laterCases:
+            print(f'PASS: {slater.group(1)} of Sam & Max\'s later things played as a player plays them (the psychic repairman\'s tool, the mammoth\'s hair, the loose end), '
+                  f'{slater.group(3)} choices tapped, {slater.group(4)} lines said in turn, {slater.group(5)} kept; {sheld.group(1)} of {sheld.group(2)} of its records of two tried, {sheld.group(3)} not, each for its reason')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

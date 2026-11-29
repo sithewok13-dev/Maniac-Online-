@@ -2875,6 +2875,31 @@ int main() {
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
+	// (From 0401) Sam & Max's later talks in the catalog: the psychic
+	// repairman's (room 30, costume 158) giving his tool (298), the bouncer's
+	// (room 52, 253) the pamphlets (485), room 61's (310), each by its person
+	// of the cast, a Talk; its talks before them as they were (nine, none
+	// giving); none of these of another game; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = worldGameCount();
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		static const int rows[][3] = {{30, 158, 298}, {52, 253, 485}, {61, 310, 0}};
+		int talks = 0, giving = 0;
+		bool found[3] = {false, false, false};
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != snm) { for (const auto &r : rows) assert(!(t.room == r[0] && t.costume == r[1] && t.object == kWorldPersonThing + r[1])); continue; }
+			++talks; giving += t.gives != 0;
+			assert(t.kind == kWorldVerbTalk && !t.reads);
+			for (int k = 0; k < 3; ++k)
+				if (t.room == rows[k][0] && t.object == kWorldPersonThing + rows[k][1]) { assert(!found[k] && t.costume == rows[k][1] && t.gives == rows[k][2]); found[k] = true; }
+		}
+		assert(found[0] && found[1] && found[2] && talks == 12 && giving == 2);
+		assert(worldExportVersion("samnmax") >= 37);
+	}
+	std::puts("PASS: from 0401 Sam & Max's later talks in the catalog (the psychic repairman's tool, the bouncer's pamphlets, room 61's)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

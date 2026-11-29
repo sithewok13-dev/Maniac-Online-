@@ -21741,3 +21741,155 @@ are not done.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0401 — Sam & Max's later things in the new engine: the psychic repairman's and the bouncer's talks, the repairman's tool on the World of Fish's bolt, the World of Fish's deck arrived at and its loose end taken by Max on to the ball of twine, the mammoth's hair (samnmax export version 37)
+
+Stacked on 0400 (written on the live tree through 0368 as first made, snm2/work).
+
+From the coordinator's ask (Sam & Max after 0326, its known dead ends left
+alone), against the original's scripts (read with descumm, nothing copied).
+- Survey. Every thing its scripts ever pick up (pickupObject, global scripts
+  54 and 55) against its things file as exported (0326's, "samnmax-v36"):
+  besides 0326's dead ends, not carried were 127, 179, 269, 272 (as 0306
+  found them), 286 (room 28, the retriever's), 298, 315, 366, 430 (room 45,
+  the retriever's), 458 and 459 (room 49), 485, 548, 570 and 571 (the
+  dinosaur park's string and tooth), 572 and 587 (room 62, no place
+  exported). Of its places, four answered nothing: rooms 32, 36, 51 and 60.
+  Of its talks (global scripts that set up a strip of icons), nine were
+  exported; those of rooms 30, 35, 39, 52 to 55, 57 and 61 were not.
+- What was wrong, traced.
+  - The mammoth (room 59, 566): Max used on it plays global script 116, a
+    cut-scene that pans the camera and waits for it twice, then picks up its
+    hair (572). The export's runs of two things never moved the camera, so
+    the second wait waited out the 600 frames: filed with seven lines and no
+    hair.
+  - The psychic repairman of the rotating restaurant (room 30, costume 158:
+    his local script 209, global script 82) gives his tool (298) once 997
+    and then 1056 are asked and the talk is left; the bouncer of room 52
+    (253: global script 102) the pamphlets (485). Neither talk was a row.
+    Made rows, both were refused: their strips' icons are put by where the
+    camera was a frame before, and both places scroll on by themselves (room
+    30's scroll script 20 turns it), so an icon lay a strip out of the columns
+    shown and was "not drawn"; the whole talks file was then skipped. And
+    Sam & Max's things export never carried what a talk gives
+    (kWorldTalks' `gives`, which the other games' exports carry).
+  - The World of Fish's deck (room 32): its entry, the first time (its loose
+    end, 315, without class 24), plays global script 83, a cut-scene that
+    shows rooms 34 and 33 and comes back; the export's arrival let it run 16
+    cycles and found itself in room 34, then, as it came back, its entry had
+    the camera follow Sam, who was still in the room the export began in
+    (7): never arrived, so none of its things answered. Max used on the loose
+    end (global script 84) picks it up, flies them over room 33 into the twine
+    museum (28), whose entry from there (its local script 201) walks them out
+    to the ball of twine (27): recorded as leaving, not settling (the place
+    left a second time). And a thing an answer of two takes was never carried
+    into the next round's answers.
+  - Not done (traced, by number). The dinosaur park's tooth: the loose end
+    tied on the rex's mouth (569) only while the mouth is open wide (its
+    picture 3), which only the rex's machine (564's local scripts 204 and 202,
+    a loop the player stops by a tap, its verb script 201) shows a moment at
+    a time: a timed mini-game the new engine has no form for; then the
+    string (570) on the car (568, local 208) and room 58's 201 giving the
+    tooth (571). The World of Fish's fish: the tool on the bolt (325) gives it
+    class 6, which Max on the big fish (324, local 206, then 202) reads to
+    drop the fish, a long cut-scene with a travel map save (global 24, its
+    place 73) and room 27: the class not kept (no row of kWorldKeptClasses,
+    a further step). The talks of room 53 (its three people's: their person
+    not there as its export arrives), 54 (a strip of more than eight), 55
+    (not there) and 57 (its person, costume 296, not of the cast; its gift
+    548 given by none of its steps from the game's start), 35 and 39 (begun
+    by the place's own scripts), 28, 37, 40, 48, 56 and 60 (local talks); 286,
+    366, 430, 458, 459 left as found. Rooms 36, 51 and 60 (the vortex, the
+    jungle inn's and the tar slide's) still answer nothing: not traced.
+- Catalog (common/scummverse_world_catalog.h): kWorldTalks rows of Sam &
+  Max's psychic repairman (room 30, 158, giving 298), its bouncer (room 52,
+  253, giving 485) and room 61's person (310); kWorldGoesOn {6, 32, 315, 35}
+  (the loose end Max is used on, a thing's answer of two that goes, played on
+  so by the new engine); samnmax 11 -> 12 (export version 37). Rows of Sam &
+  Max only.
+- Export (engines/scumm/scummverse_world_export.inc), Sam & Max's part of
+  scummverseExportThings unless said:
+  - its runs of two move the camera each frame, as the runs of one leave it
+    (its cut-scenes' waits for the camera end);
+  - an arrival whose entry's cut-scene shows other rooms and comes back (one a
+    player cannot skip) is played on as a player watches it, the one played
+    and Max put in the place meanwhile (its entry, come back to, has the
+    camera follow them), until it is over there (at most 600 frames each
+    way); only an arrival that had left its place: every other arrival as
+    before;
+  - what one of its talks gives (kWorldTalks' `gives`), lying in none of its
+    places, carried in its answers of two as one an answer gives (its code as
+    its game's pick up takes it from the talk's room; its picture in its box
+    as for one given, an icon); else told (tools/export_worlds.py fails on
+    it: "(kWorldTalks:");
+  - one an answer of two takes is carried into the next round, held on each
+    thing and person as any;
+  - an answer of two that goes, its place arrived in taking them on to
+    another exported by its entry's cut-scene, settles there;
+  - scummverseExportTalks: an icon out of the columns shown is drawn with
+    them that many strips over, then put back (only where it was refused
+    before: every icon drawn before the same).
+- New engine (engines/scummverse/sandbox.cpp): nothing new is needed to play
+  them but the goes row (kWorldGoesOn: a thing's answer of two that goes is
+  played so only by its row); the verbs self-test's replay of records of two
+  also carries what a talk gives and what a record of two takes (as the
+  export carries them), and a new line, "Sam & Max's later things".
+- Results: Sam & Max's things file ("SVOB"): answers of one 1498 (was 1484:
+  room 32's 315 and 316 now answer), of two 700 (was 622: the hair given;
+  the tool on the bolt and the big fish; the loose end taken by Max and on to
+  the ball of twine, then held on each thing and person, 56 usual answers
+  and its line on the rex's mouth; the tool, the pamphlets and the hair in
+  the box), 6 going (was 4), 14 icons (was 11: 298, 485, 572); 14291 runs of
+  two (was 12187). Its talks file: 12 talks (was 9), 150 menus (was 79), 745
+  choices (was 411), 49 icons (was 33). Its scenes, characters and panel byte
+  for byte as before; two full exports identical, every other game's every
+  file byte for byte as build/worlds; Sam & Max's export in the opposite
+  order byte for byte the same (its things and talks files among them).
+- tools/export_worlds.py: a things warning naming kWorldTalks fails it.
+- Tests: the verbs self-test's new line "Sam & Max's later things" (3 of 3:
+  the repairman talked to through its own controls, 997 then 1056 (offered
+  only after 997) asked, left, his tool carried by its picture once the talk
+  is over, Max kept, through a save and a load, then held from the box and
+  tapped on the World of Fish's bolt, its line as recorded, the tool kept;
+  Max held and tapped on the mammoth, its nine lines in turn, the hair carried
+  by its picture once; Max held and tapped on the loose end, its seven lines,
+  the one played taken to the ball of twine where its record leaves them, the
+  loose end carried, through a save and a load, then held and tapped on the
+  rex's mouth, its line as recorded); Sam & Max's replay of records of two 627
+  of 632 (was 571 of 576; the same 5 away there); its records of one 1488 of
+  1498 (the same 10 away); every other verbs line as the live build's run
+  on build/worlds (the sword
+  fighting's fights by the random draws before them, as 0306 found).
+  tools/test_sandbox_engine.py's check, gated on samnmax-v37 and the places:
+  the line 3 of 3 and every record of two tried or not tried for a reason
+  given; run on the output as it is (passes), on samnmax-v36's worlds and
+  output (passes, nothing asked), on the output of the engine before its new
+  line (caught), on one with a case failing (caught) and changed eight ways
+  (fewer played, fewer cases, fewer choices, fewer lines, fewer kept, a
+  failure, no line, records of two not tried for no reason: each caught).
+  tools/test_panel.cpp: a new case (the three talk rows, their givers, none
+  of another game, the version); tools/test_talks.cpp: Sam & Max's talk rows
+  (8 by their people, 2 giving, the version); test_panel, test_talks
+  (ASan/UBSan, TSan), test_world and test_stage pass.
+  Mutations caught (12 of 12): of the export's 6 (no camera moved in the
+  runs of two: the hair, the verbs line and the python check; icons out of
+  the columns shown not drawn: 14 talks warnings, tools/export_worlds.py
+  fails; a talk's thing not carried: the tool's own answer on the bolt not
+  recorded, the line; no arrival played on through room 32's cut-scene, no
+  settling in a second place: the loose end's case not found, the python
+  check's 3 cases; a thing an answer of two takes not carried on: its record
+  on the rex's mouth missing, the line), of the new engine's 3 (no goes row:
+  the line; the replay not carrying what a talk gives (10 not tried) or what
+  a record of two takes (48): the python check's reasons), of the catalog's
+  3 (the version, the repairman's gift, room 61's row: test_panel and
+  test_talks). Two of them (the talk's thing, the thing taken) passed the
+  line at first, its usual answer standing in for the record missing; the
+  line now asks for the record itself, and both are caught.
+  Built on the engine tree with 0356 to 0368; the data suite, test_startup
+  and tools/test_sandbox_engine.py were not run here (the coordinator's).
+  Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0386 to 0401 (Sam & Max's 0386, not the Last Crusade's). Its tools/export_worlds.py rows merged with 0379's and 0400's. samnmax export version 36 to 37. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
