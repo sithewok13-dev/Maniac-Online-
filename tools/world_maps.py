@@ -229,7 +229,7 @@ HAND_ROOMS = {('dig', 88)}
 # story area of its own. engine/common/scummverse_world_maps.inc was edited
 # by hand to match (build/foreign is gone).
 HAND_PSEUDO_ROOMS = {('indy3', 185): 72}
-HAND_DOORS = {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}
+HAND_DOORS |= {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}  # (from 0415 added to, not put in place of, 0360's to 0370's)
 NOT_DOORS |= {('dig', 88, 579)}
 # From 0414 Loom's dark path (room 65; read with descumm, nothing copied),
 # which the analysis left out (drawn dark all over: catalog kWorldDarkPlaces):
@@ -242,6 +242,15 @@ NOT_DOORS |= {('dig', 88, 579)}
 HAND_ROOMS |= {('loom', 65)}
 HAND_DOORS |= {('loom', 28, 465): (65, 827), ('loom', 65, 827): (28, 465)}
 VALUED_WAYS |= {('loom', 28, 465, 30)}
+# From 0415 The Curse of Monkey Island's porthole in LeChuck's hold (room
+# 12, 342; read with descumm, nothing copied): its hand says it does not
+# open; the ring used on it (its verb 25, local script 2005, then global
+# script 141) leaves for Part II, room 14 by 376. An answer the new engine
+# plays as such (the catalog's kWorldValueReaders, its things file's
+# "goes"), not a door. Room 12 is reached only by the cannon's answer (and
+# its story area), so a place an answer takes the one played to.
+NOT_DOORS |= {('comi', 12, 342)}
+ANSWER_PLACES |= {('comi', 12)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -470,7 +479,7 @@ def load(game):
     travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
                for (g, room, obj), (target, arrival) in sorted(ANSWER_DOORS.items()) if g == game]  # (from 0338)
     travel += [{'room': room, 'object': obj, 'target': target, 'arrivalObject': arrival, 'kind': 'door'}
-               for (g, room, obj), (target, arrival) in sorted(HAND_DOORS.items()) if g == game]  # (from 0360)
+               for (g, room, obj), (target, arrival) in sorted(HAND_DOORS.items()) if g == game and (room, obj) in have]  # (from 0360; from 0415 not those added above again)
     # Every scene or map joined to another by such travel, whichever
     # island or period it belongs to, plus everything reachable from the start.
     joined = set(physical.get(int(r), int(r)) for r in data.get('reachable', []))

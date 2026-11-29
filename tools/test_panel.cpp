@@ -4491,7 +4491,7 @@ int main() {
 		assert(t->thing == 365 && t->shows == 367 && t->rock == 202 && t->fire == 204 && t->freedX == 410 && t->otherX == 375 && t->freedY == 107);
 		assert(!worldTied(indy3, 31) && !worldTied(indy3 == 0 ? 1 : 0, 25));
 		const WorldRowCarried *r = worldRowCarried(indy3, 25, 363, kWorldVerbWalk);
-		assert((int)(sizeof(kWorldRowCarries) / sizeof(kWorldRowCarries[0])) == 1 && r && r->actor == c->actor && !worldRowCarried(indy3, 25, 363, kWorldVerbOpen) && !worldRowCarried(indy3, 25, 361, kWorldVerbWalk));
+		assert((int)(sizeof(kWorldRowCarries) / sizeof(kWorldRowCarries[0])) == 2 && r && r->actor == c->actor && !worldRowCarried(indy3, 25, 363, kWorldVerbOpen) && !worldRowCarried(indy3, 25, 361, kWorldVerbWalk));
 		for (int n = 0; n < kWorldRowCarriedMost; ++n) assert(r->things[n] == c->takes[n]);
 	}
 	std::puts("PASS: from 0377 the Last Crusade's room 25 in the catalog (its door locked by the capture, Henry put there; tied up, rocked to the suit of armor and freed; the fireplace's way out by Henry found, everything carried then taken)");
@@ -5828,7 +5828,7 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int comi = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") >= 35 && worldExportVersion("comi") == kWorldExportVersion + 10);
+		assert(comi >= 0 && worldExportVersion("comi") >= 35 && worldExportVersion("comi") >= kWorldExportVersion + 10); // (from 0415 a later one too)
 		const WorldTalkBoxes *b = worldTalkBoxes(comi, 10);
 		assert(b && !worldTalkBoxes(comi, 9) && b->verbScript == 2004 && b->aimer == 3 && b->aimVars[0] == 234 && b->aimVars[1] == 235 && !b->leave && !b->leaveLabel);
 		assert(!b->held && !b->dogVar && !b->footBit && !b->meat && !b->timer && b->state[0] == 496 && !b->state[1] && b->stacks[0] == 467 && !b->stacks[1]);
@@ -5890,6 +5890,37 @@ int main() {
 		assert(late == 2);
 	}
 	std::puts("PASS: from 0370 The Curse of Monkey Island outside the hull and Part I's end in the catalog (room 11 by the gunport, its debris by 159, the gaff on it; the rope cut with the cutlass, kept; the cannon's hand by the rope and 159)");
+	// (From 0415) The Curse of Monkey Island's Part I's last steps: the
+	// cannon's hand with the rope cut (room 9, 289) played carrying the
+	// cutlass (335) and the gaff (281), which global script 131 takes
+	// (kWorldRowCarries, no one beside); LeChuck's hold (room 12): the ring
+	// (344) used on the porthole (342) played on to Part II (kWorldGoesOn),
+	// no row of a value kept there, the porthole no
+	// door (its link gone, 144 of them), room 12 still a place of the map
+	// and room 14 still joined (by the map's 373); its export version 36.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 11);
+		const WorldRowCarried *sinks = worldRowCarried(comi, 9, 289, kWorldVerbHand);
+		assert(sinks && sinks->things[0] == 335 && sinks->things[1] == 281 && !sinks->actor && !worldRowCarried(comi, 9, 289, kWorldVerbUse) && !worldRowCarried(comi, 9, 282, kWorldVerbUse));
+		for (int k = 2; k < kWorldRowCarriedMost; ++k) assert(!sinks->things[k]);
+		int cannon = 0, ring = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != comi) continue;
+			cannon += v.room == 9 && v.object == 289 && v.kind == kWorldVerbHand && !v.with && v.reads == kWorldClassValue + 32;
+			ring += v.room == 12;
+		}
+		assert(cannon == 1 && !ring && worldGoesOn(comi, 12, 342, 344) && !worldGoesOn(comi, 12, 342, 0) && !worldGoesOnAny(comi, 12, 343) && !worldGoesOnAny(comi, 9, 289));
+		const WorldMap *map = worldMap(comi);
+		int hold = 0;
+		for (int i = 0; map && i < map->roomCount; ++i) hold += map->rooms[i].room == 12 || map->rooms[i].room == 14;
+		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].room != 12);
+		assert(map && map->linkCount == 144 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
+	}
+	std::puts("PASS: from 0415 The Curse of Monkey Island's Part I's end in the catalog (the cutlass and the gaff taken as the ship sinks; the ring on the porthole played on into Part II, the porthole no door)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

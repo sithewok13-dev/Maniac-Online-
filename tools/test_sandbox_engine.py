@@ -2549,9 +2549,18 @@ if __name__ == '__main__':
         comiHull = comiCannon and (worlds/'comi-11.svw').exists()
         comiEnd = comiHull and (worlds/'comi-12.svw').exists()
         comiCases += (1 if comiHull else 0) + (1 if comiEnd else 0)
+        # (From 0415, where its export is 0415's (comi-v36) with room 14 too:
+        # Part I's end takes the cutlass and the gaff (global script 131), and
+        # LeChuck's hold (room 12): the porthole's hand no door, the bag and
+        # the ring under it taken, the ring used on the porthole into Part II
+        # (room 14), the ring no longer carried, kept so. Before, the porthole
+        # was a door into room 14 and the ring, the cutlass and the gaff were
+        # kept.)
+        comiHold = comiEnd and exported_since(worlds, 'comi', 36) and (worlds/'comi-14.svw').exists()
+        comiCases += 1 if comiHold else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit

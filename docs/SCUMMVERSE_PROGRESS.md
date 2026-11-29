@@ -23624,3 +23624,169 @@ nothing copied). Incremental on 0413 (on 0412, on the live tree through
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0415 — The Curse of Monkey Island's Part I's end: the cutlass and the gaff taken as the ship sinks, the ring taken in LeChuck's hold and used on its porthole into Part II (comi export version 36)
+
+Stacked on 0414 (written on the live tree through 0403; comi3/work).
+
+Written on the live tree through 0403. Every number was read with descumm
+from the user's copy; nothing was copied. It follows 0370's "Not done" and
+S/comi/work4/survey-0382.md, step 3.
+
+### What was wrong
+- **The cutlass and the gaff were kept past Part I.** The cannon's hand
+  with its rope cut (room 9, 289) is global script 131: the ship sunk (its
+  film), the cutlass (335) and the gaff (281) owned by none, room 12. The
+  export played that row with neither carried, so its answer took nothing,
+  and in the new engine both stayed in the chest into Part II.
+- **The porthole of LeChuck's hold was a plain door.** In the original
+  (room 12; its verbs and local script 2005):
+  - its hand only says it does not open; its look says a line;
+  - the bag (343) taken shows the ring (344) behind it (the bag's hand:
+    picked up, the ring's class 32 cleared); the ring's hand takes it;
+  - the ring used on the porthole: the ring's own verb hands the sentence
+    on as the porthole's verb 25 (local 2005): Guybrush out through it, a
+    thing of the hold (356) in its picture 1, the ring owned by none, then
+    global script 141 (its film, room 5 a while, then Part II's opening on
+    the beach) into room 14 by 376.
+
+  In the new engine the porthole's hand went straight to room 14, the ring
+  was kept, and the porthole's own answers were not in its things file at
+  all (its door stood for it). The export did play the ring on the porthole,
+  but filed it "not settling" (its film and room 14's opening outlast the
+  600 frames an answer that leaves has), so not at all.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldRowCarries:** `{9, 9, 289, kWorldVerbHand, {335, 281}, 0}`, the
+  row of kWorldValueReaders that sinks the ship played with both carried; what
+  131 takes is filed as taken (0377's "SVOA" 128), none carried from then on.
+- **kWorldGoesOn:** `{9, 12, 342, 344}`, the ring on the porthole played on
+  through its cut-scenes until the hold is back (as The Dig's small hole,
+  0354): filed as an answer that goes, to room 14, the ring used up.
+- **worldExportVersion:** The Curse 35 to 36.
+
+**common/scummverse_world_maps.inc** (edited by hand to match
+tools/world_maps.py; build/foreign is gone): room 12's link through 342 to
+room 14 removed (53 rooms, 144 doors). Room 12 stays a place, reached by the
+cannon's answer and its story area ("Buried treasure"); room 14 is still
+joined by the map's 373.
+
+**tools/world_maps.py:**
+- `NOT_DOORS |= {('comi', 12, 342)}`, `ANSWER_PLACES |= {('comi', 12)}`.
+- **A bug since 0372:** its HAND_DOORS for The Dig's tomb was assigned
+  (`HAND_DOORS = {...}`), dropping 0360's, 0365's and 0370's (Full
+  Throttle's crane and gas tower, The Curse's gunport) had it been run. Now
+  added to (`|=`); 0360's late adding of them leaves out those 0372's early
+  one added already (else each hand door would be listed twice). Not run:
+  build/foreign is gone.
+
+**engines/scummverse/sandbox.cpp:** nothing new plays them (an answer that
+takes, an answer of two that goes, as the export files them). The
+self-test cases below. And:
+- **The verbs self-test's two things given to one of the cast:** no one
+  strolls (stroll()) while the one played walks up to them; the stroll clock
+  is let run again after, as it was (as the self-test's mail already holds
+  it). Found: with The Curse's door map one door shorter (the draws shift),
+  Sam & Max's doorman of room 15 given its 63 had his usual answer said by
+  no one ("2 failed"). Bisected: this patch's binary failed so on 0403's
+  own export too; 0403's binary passed on this patch's export; this
+  patch's binary with the porthole's link put back passed. With the clock
+  held it passes. Taken for a flaw of the test (his stroll is a draw), not
+  of the game's answers; his walk was not traced frame by frame.
+
+### Results
+- **The Curse's things file:** 3728 answers of one or two things (was 3720):
+  the porthole's three verbs of the coin from pictures 0 and 1 (a line
+  each), and the ring on it from both: goes to room 14, the ring used up,
+  356 in its picture 1. Its 37 answers of values kept as before
+  but the cannon's four with the rope cut, which take 335 and 281 now.
+- **Its other files** are byte for byte as the 0403 base binary's export,
+  the marker aside (comi-v36).
+- **Two full exports** of every game with the final binary (1168 files
+  each, 1315 s and 1322 s, the machine shared; the base's 1409 s): every
+  file identical. Every other game's 1073 files byte for byte as the base
+  binary's export of every game; of The Curse's 95, all but its things file
+  and its marker.
+
+### Tests
+**Verbs self-test, "The Curse of Monkey Island's things": 6 of 6** (was 5
+of 5):
+- **Part I's end** (0370's case) goes on: once the cannon's hand has sunk
+  the ship, neither the cutlass nor the gaff carried in room 12, nor after
+  a save and a load.
+- **LeChuck's hold (new):** in room 12 as the ship sinks into it: the
+  porthole and the bag there, the ring not yet touchable; the porthole's
+  hand: its line, still in the hold; the bag taken with the hand, the ring
+  touchable then, taken; the ring held from the chest and tapped on the
+  porthole: room 14, the ring no longer carried (the bag still), kept so
+  through a save and a load.
+
+**Other lines of the verbs self-test,** against the 0403 base binary on its
+own export (seed 4242 as tools/test_sandbox_engine.py runs it):
+- The Curse's records of one thing: 2836 of 2842 of 496 things (was 2830
+  of 2836 of 495): the porthole's. Its two things: 816 of 886 (was 814 of
+  884): the ring on the porthole from both pictures.
+- Monkey Island's sword fights (21, was 19) and Full Throttle's ride's
+  fights (8 won and 11 lost, was 5 and 8) go as the draws leave them; their
+  steps all pass. Every other line is the same. Exit 0.
+- The base binary passes with seeds 4243 and 4244 too.
+
+**Doors self-test:** 1886 tried (was 1887: the porthole), 1882 through,
+1 elsewhere (Loom's castle), 0 failed; 87 of 87 places with no way on back
+by the arrow (was 88 of 88). **Tour:** as before, 781 stops, every place.
+
+**tools/test_sandbox_engine.py:** with comi-v36 and room 14 too, it wants
+the hold's case (comiHold). On the verbs output: as is, passed; a case
+fewer, failed; one failed, failed. With the base's worlds folder
+(comi-v35) and a case fewer: passed.
+
+**tools/export_worlds.py's checks** (its tail, run on the logs): pass on
+the new exports.
+
+**Unit tests:**
+- **test_panel** (ASan/UBSan), a new case: the cannon's row of
+  kWorldRowCarries (335 and 281 only, no one beside), the ring on the
+  porthole a row of kWorldGoesOn (with 344 only), no row of a value kept in
+  room 12, no link out of room 12 (144 links), rooms 12 and 14 places of the
+  map, 14 still joined by 13's 373, version 36. 0370's case allows a later
+  version; 0377's counts two rows of kWorldRowCarries.
+- test_world (-Werror) and test_stage (ASan/UBSan) pass.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| The version left at 35 | test_panel |
+| The porthole's link put back (room 12, 342 to 14) | test_panel (kWorldGoesOn's things are no doors) |
+| The cannon's row takes the cutlass alone | test_panel |
+| The cannon's row of kWorldRowCarries removed | test_panel (0377's count) |
+| The ring's row of kWorldGoesOn for any thing (with 0) | test_panel |
+| The cannon's row of kWorldRowCarries removed (re-exported) | the verbs case: 4 of 5 ("the cutlass or the gaff still carried"; the hold's case not reached); the Python check |
+| The ring's row of kWorldGoesOn removed (re-exported) | the verbs case: 5 of 6 ("not into room 14, or the ring still carried"); the Python check |
+| The stroll clock not held (the binary before this fix) | the verbs self-test: Sam & Max's doorman, "2 failed" |
+
+### What was run, and what was not
+- A scratch null build of the live tree through 0403 (its base binary, its
+  full export the baseline) and with this patch: the exports above, the
+  verbs self-test (and the doors and tour self-tests) on both, the Python
+  checks of The Curse's block and of tools/export_worlds.py's tail on
+  that output, the unit tests above and test_talks (ASan/UBSan: the catalog
+  is in it).
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_startup, test_talks under TSan.
+
+### Not done
+- **The insults' counters across conversations** (494, 497, 114, 185): a
+  talk with the small pirate begun again still begins at none. Not tried.
+- **Plunder Island past room 14.** Its things export leaves only two runs
+  unrecorded there, and neither is a dead end (room 16's portrait shows room
+  17, which has no things; room 22's mysterious door comes back). Its dead
+  ends are its talks: no conversation of Part II is exported (only the
+  small pirate's and the cannon's, kWorldTalks). The next step.
+
+Not tested on an iPhone.
+- Stacked in stack9 (0404 to 0415 on the live tree through 0403): Renumbered 0409 to 0415. Its kWorldRowCarries row (the cannon's hand) given 0410's `costume` (0, none brought along), the Last Crusade's row keeping 0410's 7. Its tools/world_maps.py fix (HAND_DOORS added to with `|=`, not put in place of the earlier ones) merged after 0411's HAND_PSEUDO_ROOMS and before 0414's own `|=`. The door map's Curse count 144 (as written). comi export version 35 to 36. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 117 passes at 0404 to 128 at 0415, one more each); the export version line checked at every tag (dig 50 and 51, monkey2 52 and 53, tentacle 51 and 52, indy3 46 and 47, loom 38 to 40, comi 36; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1172 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1881 of 1886 through, 1 elsewhere, 4 short, 76 not shown here, 0 failed, 87 of 87 places with no way on back by the arrow: the Last Crusade's airport by the motorcycle (0410) and The Curse's porthole (0415) one fewer each, Loom one more with its dark path (0414), checked game by game against the live binary on build/worlds; the tour 783 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export. The tour's list of close-ups given The Dig's room 36 (dig-36.svw, the bones' screen, from 0405): without it the tour check counted 784 places for 783 stops; indy3-185 and loom-65 are places and stopped at.
+
+- Integrated (0404 to 0415 stacked on 0403): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
