@@ -1800,10 +1800,16 @@ if __name__ == '__main__':
         # its export is 0362's (loom-v34): room 22 come into directly at its
         # top with its way back, from room 17 its top, from room 16 its middle,
         # each level's doors only; Invisibility on room 16's workers kept,
-        # refused again, undone backwards; through saves and loads.
+        # refused again, undone backwards; through saves and loads. From 0366,
+        # where its export is 0366's (loom-v35), room 23's shepherds too: out
+        # walked left past x 125, back walked right past x 242, Terror on one
+        # opening the way to the meadow (room 24) for good; through saves and
+        # loads.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
-        if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < 2):
+        if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
+            levelCases = 3
+        if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
         print(f'PASS: {cm.group(1)} of Loom\'s Crystalgard played as a player plays them (a draft on the talk, the two gone; the upper hall, its sphere, Terror heard), {cm.group(3)} kept')

@@ -4071,7 +4071,7 @@ int main() {
 			assert(u.game == loom && u.kind >= kWorldVerbDraft && u.kind < kWorldVerbDraft + 32 && worldRoomKind(loom, u.room) >= 0 && worldDraftUse(loom, u.room, u.object, u.kind) == &u);
 			++uses;
 		}
-		assert(uses == 23 && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft));
+		assert(uses == 31 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight)
 		assert(worldNotesValue(loom, kWorldNotesKnown) && worldNotesValue(loom, kWorldDraftUsed) && worldNotesValue(loom, kWorldDraftUsed + 15) && !worldNotesValue(loom, kWorldDraftUsed + 16) && !worldNotesValue(loom + 1, kWorldNotesKnown));
 		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
 		assert(worldExportVersion("loom") >= 30);
@@ -4130,7 +4130,7 @@ int main() {
 			touches += worldKeptTouch(c, c.game == loom);
 			assert(!worldKeptTouch(c, false) && worldKeptTouch(c, true) == (c.cls == 24 || c.cls == -24));
 		}
-		assert(loom >= 0 && mi >= 0 && gone && touches == 4);
+		assert(loom >= 0 && mi >= 0 && gone && touches == 6); // (from 0366 6: 422's and 419's too)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
 			assert(c.room >= 0 && (!c.room || c.game == loom));
@@ -4187,6 +4187,38 @@ int main() {
 		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; }
 		assert(entries == 4 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
 	}
+	// (From 0366) Loom's shepherds in the catalog: 422's and 419's class 24
+	// kept as their touch; room 23 arrived at with the meadow's way open
+	// first (filing that door), then with the shepherds out, at one, under
+	// its own need; walked left past x 125 they come out, right past x 242
+	// they go back, neither once the way is open; the way shut until Terror
+	// on one; Invisibility and Terror on each used.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		const int out = kWorldClassValue + 28, open = kWorldClassValue + 29;
+		const WorldKeptClass *shepherds = worldKeptClass(loom, out), *way = worldKeptClass(loom, open);
+		assert(loom >= 0 && shepherds && shepherds->object == 422 && shepherds->cls == -24 && way && way->object == 419 && way->cls == -24 && worldKeptValue(loom, out) && worldKeptValue(loom, open));
+		const WorldValueArrival *first = worldValueArrival(loom, 23);
+		assert(first && first->var == open && first->first == 1 && !first->at && !worldArrivalNeed(*first));
+		const WorldValueArrival *second = first + 1;
+		assert(second < kWorldValueArrivals + sizeof(kWorldValueArrivals) / sizeof(kWorldValueArrivals[0]) && second->game == loom && second->room == 23 && second->var == out && second->first == 1 && second->at == 422 && worldArrivalNeed(*second) == out);
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && !worldArrivalNeed(w));
+		int walks = 0;
+		for (const WorldWalkPast &p : kWorldWalkPasts) {
+			assert(p.game == loom && p.room == 23 && p.var == out && p.unless == open && p.unlessValue == 1);
+			if (p.dir < 0) { assert(p.x == 125 && p.value == 1 && worldWalkedPast(p, 130, 120) && worldWalkedPast(p, 125, 124) && !worldWalkedPast(p, 124, 100) && !worldWalkedPast(p, 120, 130)); ++walks; }
+			else { assert(p.dir == 1 && p.x == 242 && p.value == 0 && worldWalkedPast(p, 240, 250) && !worldWalkedPast(p, 243, 260) && !worldWalkedPast(p, 250, 240)); walks += 2; }
+		}
+		assert(walks == 3);
+		const WorldShutDoor *gate = worldShutDoor(loom, 23, 419);
+		assert(gate && gate->thing == 422 && gate->kind == kWorldVerbDraft + 8 && gate->var == out && gate->value == 1 && !worldShutDoor(loom, 23, 421) && !worldShutDoor(loom, 24, 419) && !worldShutDoor(loom + 1, 23, 419));
+		for (int o = 422; o <= 425; ++o) assert(worldDraftUse(loom, 23, o, kWorldVerbDraft + 7) && worldDraftUse(loom, 23, o, kWorldVerbDraft + 8) && !worldDraftUse(loom, 23, o, kWorldVerbDraft + 0));
+		assert(worldExportVersion("loom") >= 35);
+	}
+	std::puts("PASS: Loom's shepherds in the catalog (422's and 419's class kept; room 23's two arrivals, the way open first, the shepherds out at one under their own need; walked past each way; the way shut until Terror)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.

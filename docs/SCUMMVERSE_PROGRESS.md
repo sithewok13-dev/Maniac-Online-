@@ -16954,3 +16954,133 @@ Not tested on an iPhone.
   suite (50 of 50, the story differential against stock 2.9.1 and The
   Dig's bridges test among them) and test_bootstrap. Not tested on an
   iPhone.
+
+## Patch 0366 — Loom's shepherds (room 23) as its game plays them: out walked past, back walked past, Terror opening the way to the meadow, in the new engine (loom export version 35)
+
+From 0362's "not done", against the original's scripts (read with descumm,
+nothing copied). Stacked on 0365 (written on 0362 as first made).
+- What the original does (room 23, the shepherds' pasture).
+  - While the way to the meadow (419, to room 24) has class 24
+    (untouchable), the entry locks walk boxes 4 and 14:
+    - with 422 still untouchable, it starts local script 201, which waits
+      for Bobbin (actor 1) to walk left of x 125 and chains 202: the
+      shepherds come out (actors 2, 4 and 5) and 422 to 425 lose class 24;
+    - with 422 touchable, it runs 208 (them out at once) and starts 213.
+  - 213 watches Bobbin's x. Right of x 242 it chains 214, a cut-scene: they
+    go back to work (215 to 218 give 422 to 425 class 24 again), and 201
+    waits again. (214 skipped stops 215 to 218 before they finish and leaves
+    them touchable: not followed, a player who watches it sees them go.)
+  - Terror on a shepherd (local 210): Bobbin a wolf, they flee, 421
+    untouchable, 419 touchable. With 419 open the entry starts none of 201,
+    208 or 213.
+- What was wrong.
+  - 419 was a door from the start: no answer of a thing touchable at the
+    start opens it, so startShut left it open. The shepherds never came out
+    and Terror on them was never filed.
+- Now, in the catalog and the export:
+  - kWorldKeptClasses: 422's and 419's class 24, kept as their touch
+    (kWorldClassValue + 28 and + 25), both kWorldKeptValues.
+  - kWorldWalkPasts (new): a value a place's script sets as the one played
+    walks past a point, with a direction (`dir` -1 leftwards, 1 rightwards)
+    and an `unless`. Room 23: left past x 125 sets the shepherds out; right
+    past x 242 sets them back (0); neither while 419 is open.
+    worldWalkedPast(row, was, now) is the crossing test both sides share.
+    The export checks each row: the place arrived at (for a row setting its
+    value back to 0, with it at its arrival's value and `at`), its entry run
+    again (the arrival stops every script, as for kWorldLiveEntries), the one
+    played put short of the point and walked up to short of it (the value
+    must stay) and past it (it must change), cut-scenes played on, not
+    skipped.
+  - kWorldValueArrivals' new trailing `at` (a thing of the place; 0, as
+    every other row has it): the export arrives standing at it. Room 23 with
+    the shepherds out is arrived at at 422, so 213 does not send them back
+    at once (Bobbin is left east of x 242 by the entry).
+  - Two arrivals for room 23: 419 open (listed first), and the shepherds out
+    (at 422). Both have `first` 1, so worldArrivalNeed gives a row whose
+    place has an earlier row of the same `first` its own value as its need
+    (every other row: 0, as before). Before, the two were filed under one
+    key and the things file was refused ("an answer twice").
+  - kWorldShutDoors (new): a door its game starts untouchable that only the
+    answer of a thing an arrival shows opens: 419, by Terror (kind 40) on
+    422. startShut is true for it, the doors checks leave it to its own
+    check, and the arrival whose value is its class files it (as 0362's
+    levels do theirs), so the 419-open arrival is no longer "as without it".
+  - kWorldDraftUses: Invisibility and Terror on 422 to 425 (the export found
+    them using a draft once the shepherds are shown).
+  - The version is "loom-v35".
+- In the new engine (engines/scummverse/sandbox.cpp): walkPastStep, each
+  tick, finds a crossing of a kWorldWalkPasts row (not on the tour, not on
+  coming into the place). It lets go of what the arrival shown until then
+  made touchable or untouchable, sets the value, shows the arrival by the
+  value now and lays the things out again.
+- Results.
+  - Loom's things file: 3535 plain answers and 82 answers with a value kept,
+    as before. 10 places arrived at with a value (2 more: room 23's), 425
+    answers of things shown by arrivals (was 201: the four shepherds').
+  - Of every game's files (Zak's exported apart, as tools/export_worlds.py
+    does), only loom-things.svo and the version markers differ from 0362's.
+    Two Loom exports are identical. The export's warnings are as 0362's.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a third case, room 23's
+    shepherds: come into from room 16, away, 419 shut; walked up to short of
+    x 125, still away; left past it, out; back short of x 242, still out;
+    right past it, away; left past x 125 again, out; kept through a save and
+    a load; Terror on 422: 419 open, they gone; walked past both ways, still
+    gone; kept through a save and a load; 419 to room 24 and back, open;
+    come into afresh with only 419's value kept: open, and walking past
+    brings no one out. 3 of 3, 3 kept, 0 failed.
+  - tools/test_sandbox_engine.py requires 3 where Loom's export is 0366's
+    (loom-v35) with rooms 16, 17, 22, 23 and 24 (2 for 0362's, as before).
+  - test_panel: a new catalog case (the kept classes, room 23's two
+    arrivals, their `at` and need, every other row's 0, the walk-pasts both
+    ways, the shut door, the draft uses, the version); 0353's touch count
+    and 0339's draft-use count grow by the new rows. test_panel, test_world,
+    test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    build/worlds): every line is as 0362's binary on the same worlds but
+    Loom's tower line (3 of 3). The Dig's things (4 of 5) fails on both:
+    build/worlds' Dig export, not this patch.
+  - Doors and tour on this worlds folder pass. Doors: 1867 tried (0362's
+    binary on its own: 1868), 1865 through, 75 not shown here (was 74): 419,
+    shut at the start and left to the shepherds' case. Tour: 777 stops, 0
+    doors not reached, 0 failed.
+- Mutations, each caught (the shepherds' case fails; an export mutation
+  also warns):
+  - No walking back (the x 242 row dropped): "not back at work walking
+    right past x 242".
+  - A crossing either way taken as leftwards: the same.
+  - `unless` ignored: "the shepherds out again once the way is open".
+  - Going back keeping the arrival's touches: "not back at work".
+  - The arrival not at its `at`: the export warns "not arrived at", and the
+    case finds them never out.
+  - The shut door not filed by its arrival: the export warns "as without
+    it", and coming into room 23 afresh with the way open shows it shut.
+  - No own need: Loom's things file refused ("an answer twice"), every Loom
+    case fails.
+  - 419 not shut at the start: "room 23 not shown with its shepherds away
+    and the meadow's way shut".
+- Not done (surveyed, read with descumm, nothing copied):
+  - Fleece's cottage (room 25). Its entry reads 219.11 (the visit over:
+    then nothing), 217.3 and 217.2; local 200 plays the greeting once
+    (sets 217.2). 447's tap reads 219.11, 217.2, 217.3, 218.6, 218.7 and
+    218.8 in turn: without 217.3 it starts global script 69 (a cut-scene
+    through rooms 55, 25 and 24 that sets 217.3); then 204, 205 and 206 in
+    turn (each a cut-scene setting 218.6, 218.7, 218.8). The door 446 (its
+    event 37) with 217.2, 217.3 and 218.6 set and 219.11 clear starts 208,
+    which sets 219.11 and 214.4 and takes Bobbin to room 24; its event 38
+    takes him there at once. Playing it needs a reader of several bits at
+    once (kWorldValueReaders reads one value, two with `also`), with those
+    bits' setters kept; global 69's rooms make it a kWorldWaitedOns-like
+    cut-scene too. Not started.
+  - Room 20's disguise (costume 88 while bit 216.15 is set) and its local
+    207 (the glassmakers reacting without it): not played, as before.
+  - 421's line (a question in its game) is played only while 422
+    has class 1 (the shepherds out); its answer is the plain one.
+- Not tested on an iPhone. Not run here (coordinator's): the data suite,
+  tools/test_sandbox_engine.py itself.
+- Stacked in stack6 (0356 to 0368 on the live tree through 0355): Renumbered 0368 to 0366. Its two kept classes (its chain's 24 and 25) are 28 and 29 here, after 0352's 26 and 27, with all their uses. WorldValueArrival's `at` put after 0354's `also` and `alsoValue`, every row given it (-Werror's missing initializers otherwise). A comment's quoted game line replaced by a description. loom export version 34 to 35. built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1147 files; every game's files but The Dig's, Full Throttle's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing tools/test_sandbox_engine.py's checks of them (doors 1877 of 1881 through, 1 elsewhere, Loom's castle; the tour 777 stops, every place), every new verbs line passing and every older one as 0355's but for this series' own changes and the random shift of Monkey Island's sword fights (32 fights, 21 won).
+- Integrated (0356 to 0368 stacked on 0355): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50, the story differential against stock 2.9.1 and The
+  Dig's bridges test among them) and test_bootstrap. Not tested on an
+  iPhone.
