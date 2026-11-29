@@ -19365,3 +19365,200 @@ Read with descumm, nothing copied.
   check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
   export identical to 0386's and tools/test_sandbox_engine.py passing)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0385 — Day of the Tentacle's Laverne: the hamster through the future to the generator, two things of a place used together, the Chron-o-John's plug in, in the new engine (tentacle export version 49)
+
+This picks up 0351's "not done". Stacked on 0384 (written on
+the live tree through 0368 as first made). The numbers were read with descumm from the user's copy;
+nothing was copied.
+
+### What the original does
+- **The hamster (219):**
+  - **Room 31.** The hamster (room 42, 429) used with the open ice machine
+    (270) runs local 200. It freezes there: 219 at 1, the hamster owned by
+    none (14), 268 touchable.
+  - **Room 46.** Its entry starts local 203 while 219 is 1. The future's ice
+    machine (467, open with 270) looked at sets bit 197 and makes 468
+    touchable. 468 picked up runs local 201: 219 at 2, and the hamster goes
+    back to Laverne.
+  - **Room 48.** The microwave's (494) verb 13 with the hamster at 2 runs
+    local 200: 219 at 3, the hamster still hers.
+  - **The sweater** (room 58's 613, warmed by global 54's bit 190) used with
+    the hamster runs global 84: 219 at 4.
+  - **Room 53, the generator (541).** Its Use with the hamster runs local
+    204 by 219:
+    - at 4 with bit 23 clear: local 200, its first run. 219 at 5, bit 23,
+      and the hamster gone (14).
+    - at 4 with bit 23 set: local 201. Bit 22, 219 at 7, and global 9 (593)
+      if 545 and 596 are both in picture 1.
+  - **The shop vac (540) with the mouse hole (539)** at 5 runs local 202:
+    219 at 6. Both lie in the place: it is 540's verb 13 that reads 539.
+  - **The hatch (547)** opened at 6 makes the dust ball (549) touchable.
+    Picked up, local 208 runs: 219 at 4, the hamster hers again.
+- **The cord (room 45, 456):**
+  - Used with the lab's window (53's 542) it is used up. 543, 555, 556 and
+    room 57's 594 (the cord's other end) become touchable.
+  - **543 with the generator** (543's verb 13 reads 541, 557 or 554) runs
+    local 203. 545 goes to picture 1 and becomes touchable (hooked up).
+    Then either global 9 (596 in picture 1 and bit 22), or 594 in picture 1
+    and touchable.
+- **Room 57.** The plug's (600) verb 13 reads 594 and runs local 200. 594
+  and 595 go, 596 is shown, and:
+  - with 545 in picture 1 and bit 22, global 9 (593): bit 10, the
+    Chron-o-John plugged in;
+  - else 543, 555 and 556 come back.
+- **The ending.** Global 9 starts global 30 when bits 9 (the battery,
+  0332) and 40 (the diamond, 0346) are set too.
+- **What does what:** the sentence script (global 121) runs verb 13 of
+  both things of a Use. Those scripts read each other as `localvar0`.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldThingPairs** (new): two things of one place, neither carried,
+  used together. Rows: 594 with 600 (room 57), 540 with 539 and 543 with
+  541 (room 53).
+- **kWorldPictureValues** (new): a thing's picture read as a value kept
+  (kWorldThingPicture and the thing, with its place). Row: room 53's 545.
+- **kWorldKeptValues:**
+  - each row holds seven values now, not five;
+  - new rows: 219 at 1 to 7, bits 23, 22 and 10, and 545's picture.
+- **kWorldValueReaders:** nine rows. Eight read 219 (rooms 31, 46, 48 and
+  53, among them 539 with 540). The ninth is 600 with 594, by bit 22.
+- **kWorldValueAlsos:** the generator by bit 23; the plug by 545's
+  picture.
+- tentacle export version 48 to 49.
+
+**The export (engines/scumm/scummverse_world_export.inc):**
+- **Plain pairs.** Each kWorldThingPairs row is played as an answer of two
+  under its `object`. Its `with` lies in the place and is never carried.
+  The run comes after the carried ones, and its second is never "used
+  up".
+- **Valued pairs.** A value reader whose `with` is a row's is played the
+  same way, without carrying it.
+- **Picture values.** The things, talks and held-pointer reads and writes
+  of kept values treat a kWorldPictureValues value as its thing's state.
+  The export sets the state before a run and reads it after.
+
+**The new engine (engines/scummverse/sandbox.cpp, .h):**
+- **heldHere:** Use tapped on a row's `with` holds it, as the game's verb
+  script asks "with" for it. None of those three has a one-thing Use
+  record. The next thing tapped is its second (pairOwn, as for a thing
+  carried).
+- **keptValue:** a picture value reads the thing's picture there now
+  (pictureIn), never what is kept.
+
+### Results
+- Day of the Tentacle's things file is the only file that changed (with the
+  new marker); its talks file is unchanged. It records:
+  - each hamster step at its 219 value, with what it leaves;
+  - 541 with 543 hooking up 545 (594 then out in room 57);
+  - 600 with 594 by bit 22 and 545: bit 10 with both set, otherwise the
+    cords come back;
+  - the things those answers reveal (468, 545, 549, 550, 552, 553, 596),
+    played from the pictures they are left in.
+- Two full exports of every game: identical, 1147 files.
+- Every other game's files are byte for byte as the live export's.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 15 of 15** (was 14).
+It needs the rows and tentacle-v49. The fifteenth case plays, as a player
+plays it:
+1. The hamster picked up (room 42).
+2. Room 31: the ice machine opened, then the hamster used with it. It is
+   used up, 219 is 1 and 268 is touchable.
+3. Room 46: 467 looked at, so 468 is touchable. 468 picked up: 219 at 2,
+   the hamster carried.
+4. Room 48: the hamster used with the microwave. 219 is 3.
+5. The test sets 219 to 4, as global 84 leaves it. It also shows the vac
+   (picture 1) and makes it and the hatch touchable, as global 22 leaves
+   them.
+6. After a save and a load, room 53: the hamster used with the generator.
+   219 is 5, bit 23 is set and the hamster is gone.
+7. The vac used with the mouse hole, as two things of the place. 219 is 6.
+8. The hatch opened, then the dust ball picked up. 219 is 4 and the hamster
+   is carried.
+9. After a save and a load, the hamster used with the generator again. Bit
+   22 is set and 219 is 7.
+10. The cord (room 45) used with the lab's window. It is used up and 543 is
+    there.
+11. 543 used with the generator: 545 is in picture 1.
+12. The test shows the plug (600) and makes it touchable, as global 19
+    leaves it.
+13. After a save and a load, room 57: 594 is there.
+14. 594 used with 600: bit 10, kept through a save and a load.
+
+The rest of the verbs self-test on Day of the Tentacle and the mansion:
+- 0 failed; its records as before, plus the new ones;
+- the four plain pair records are counted "away" by the records-of-two
+  check, which carries every second;
+- the binary's other lines are as before (the self-test's overall
+  exit with only these two games is the same with a build of the live tree).
+
+**tools/test_sandbox_engine.py:** wants 15 cases at tentacle-v49, with
+rooms 31, 45, 46, 48, 53 and 57 exported too. Its Day of the Tentacle
+block was run on this output: 15, PASS. On the live export: 14, PASS.
+
+**test_panel (ASan/UBSan):** gains "from 0385 Day of the Tentacle's
+hamster and the Chron-o-John's plug, two things of a place, in the
+catalog". test_world, test_stage and test_talks pass under ASan/UBSan.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| heldHere never holds | the verbs case (the vac and the hole) |
+| keptValue not reading the picture | the verbs case (545 hooked up) |
+| The export's keptWrite not setting the picture (re-exported) | the verbs case (no bit 10) |
+| Valued pairs wanting `with` carried (re-exported: not played) | the Python check (14 of 14, 15 wanted) |
+| Plain pairs not exported (re-exported) | the verbs case (543 with 541) |
+| The 539 with 540 pair row dropped | test_panel |
+| The generator's `also` row dropped | test_panel |
+| 219's seventh value dropped | test_panel |
+| The picture value's thing wrong | test_panel |
+
+### What was run, and what was not
+- A scratch null build was run. It exported Day of the Tentacle and the
+  mansion, then every game twice.
+- The verbs self-test was run on Day of the Tentacle and the mansion, and
+  on every game.
+- The Python checks were run on that output: the Day of the Tentacle
+  block only.
+- The coordinator's checks were not run: tools/test_sandbox_engine.py
+  whole, test_startup and the data suite.
+
+### Not done
+- **The sweater (219 3 to 4, global 84)** is set by the test. It needs
+  room 58's dryer and the present's global 54 (bit 190, var 220).
+- **The vac and the hatch** made usable by global 22 (the vacuum's
+  invention, bit 14), and **the plug** shown by global 19 (the kumquat
+  tree's fall): both set by the test.
+- **The other orders:**
+  - the cord hooked up after the plug is in (local 203 by 596 and bit 22);
+  - the hamster's second run after both (local 201 by 545 and 596);
+  - 594 used with the Chron-o-John (593).
+  
+  Each reads 596, a picture of room 57, from room 53. A second picture
+  value would file them.
+- **Holding works one way only.** Only `with` is held: tapping the plug
+  first gives its own Use.
+- **The records-of-two check** does not play the pairs of a place.
+- **The ending (global 30)** wants bits 9, 40 and 10 together. A value
+  reader reads two values, so the plug's record never starts it.
+- **Dr. Fred into his lab (globals 44 and 64)** was not started. Surveyed:
+  - Room 39's rope (379), used with Dr. Fred (378, also 392 or 388), sends
+    verb 21 to 379: bit 35 and its cut-scene. That is a pair of things of
+    the place (a kWorldThingPairs row).
+  - Room 40's pulley (397) with the rope (394, picked up in room 39: not
+    carried in the export now) runs local 206. 402 becomes touchable.
+  - 402 pulled with bit 35 plays global 64, a cut-scene through rooms 36
+    and 29. It leaves var223 at 29, which kWorldTalkBegins already reads
+    for the lab.
+
+Not tested on an iPhone.
+- Stacked in stack7 (0369 to 0386 on the live tree through 0368): Number kept. tentacle export version 48 to 49. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1153 files; every game's files but The Curse's, The Dig's, the Last Crusade's, Loom's, Monkey Island 2's and Day of the Tentacle's byte for byte as the live export), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, Loom's castle, 0 failed, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place), every new verbs line passing (the Last Crusade's things 23 of 23, Day of the Tentacle's 15 of 15, The Curse's 5 of 5, Loom's tower and workers 5 of 5); tools/test_sandbox_engine.py's doors and tour checks passing on them, its verbs checks all but one: Monkey Island 2's two things, 9168 of 12308 played, under its three in four (see 0383); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: every exported place is a stop (indy3-132, indy3-31 and comi-10 are toured as places).
+
+- Integrated (0369 to 0387 stacked on 0368): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50 at 0386, the one failure Monkey Island 2's two-things
+  check that 0387 fixes; at 0387 the build, unit tests, test_startup, an
+  export identical to 0386's and tools/test_sandbox_engine.py passing)
+  and test_bootstrap. Not tested on an iPhone.

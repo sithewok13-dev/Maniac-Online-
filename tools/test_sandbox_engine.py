@@ -1691,10 +1691,16 @@ if __name__ == '__main__':
         # advertisement and the diamond ordered and delivered. From 0351, its
         # export of 0351's (tentacle-v47) with rooms 27 and 33 too, a
         # fourteenth: Dr. Fred asleep in his lab woken by the coffee (bit 198
-        # no longer set by the test), then tapped.)
+        # no longer set by the test), then tapped. From 0385, its export of
+        # 0385's (tentacle-v49) with rooms 31, 42, 45, 46, 48, 53 and 57 too,
+        # a fifteenth: Laverne's hamster by 219 through the ice machines, the
+        # microwave and the generator, the shop vac used with the mouse hole
+        # and the lab's cord with the generator (two things of a place), the
+        # Chron-o-John's cord's end with its plug: bit 10.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            15 if exported_since(worlds, 'tentacle', 49) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57)) else \
             14 if exported_since(worlds, 'tentacle', 47) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 33, 34, 37, 42, 43)) else \
             13 if exported_since(worlds, 'tentacle', 46) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 29, 30, 34, 37, 42, 43)) else \
             12 if exported_since(worlds, 'tentacle', 45) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 14, 15, 16, 17, 18, 19, 24, 29, 30, 34, 37, 43)) else \

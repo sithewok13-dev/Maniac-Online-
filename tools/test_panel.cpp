@@ -5452,6 +5452,43 @@ int main() {
 		assert(open == 1 && worldKeptValue(dott, 0x8000 + 36) && worldKeptValue(dott, 0x8000 + 45) && worldKeptValue(dott, 0x8000 + 198));
 	}
 	std::puts("PASS: from 0351 Day of the Tentacle's Dr. Fred asleep in his lab, woken by the coffee, in the catalog");
+	// (From 0385) Day of the Tentacle's hamster and the Chron-o-John's plug in
+	// the catalog: 219 kept at 1 to 7 and read by its answers in rooms 31, 46,
+	// 48 and 53, the generator's by bit 23 too; two things of a place used
+	// together (the vac and the mouse hole, the lab's cord's end and the
+	// generator, the cord's other end and its plug), the last by bit 22 and
+	// room 53's 545 in its picture (a picture read as a value, its place
+	// named); asked for its held one only.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 49);
+		const short want[7] = {1, 2, 3, 4, 5, 6, 7};
+		int hamster = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == dott && k.var == 219) { ++hamster; for (int i = 0; i < 7; ++i) assert(k.values[i] == want[i]); }
+		assert(hamster == 1 && worldKeptValue(dott, 0x8000 + 22) && worldKeptValue(dott, 0x8000 + 23) && worldKeptValue(dott, 0x8000 + 10) && worldKeptValue(dott, kWorldThingPicture + 545));
+		int rows = 0, plug = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			rows += v.game == dott && v.reads == 219 && ((v.room == 31 && v.object == 270 && v.kind == kWorldVerbUse && v.with == 429) || (v.room == 46 && v.object == 467 && v.kind == kWorldVerbLook) ||
+				(v.room == 46 && v.object == 468 && v.kind == kWorldVerbPickUp) || (v.room == 48 && v.object == 494 && v.with == 429) || (v.room == 53 && v.object == 541 && v.with == 429) ||
+				(v.room == 53 && v.object == 539 && v.with == 540) || (v.room == 53 && v.object == 547 && v.kind == kWorldVerbOpen) || (v.room == 53 && v.object == 549 && v.kind == kWorldVerbPickUp));
+			plug += v.game == dott && v.room == 57 && v.object == 600 && v.kind == kWorldVerbUse && v.with == 594 && v.reads == 0x8000 + 22;
+		}
+		assert(rows == 8 && plug == 1);
+		int alsos = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos)
+			alsos += a.game == dott && ((a.room == 53 && a.object == 541 && a.with == 429 && a.reads == 219 && a.also == 0x8000 + 23) || (a.room == 57 && a.object == 600 && a.with == 594 && a.reads == 0x8000 + 22 && a.also == kWorldThingPicture + 545));
+		assert(alsos == 2);
+		const WorldPictureValue *hooked = worldPictureValue(dott, kWorldThingPicture + 545);
+		assert(hooked && hooked->room == 53 && hooked->object == 545 && !worldPictureValue(dott, kWorldThingPicture + 544) && !worldPictureValue(dott, 219));
+		assert(worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 539, 540) && worldThingPair(dott, 53, 541, 543) && !worldThingPair(dott, 57, 594, 600));
+		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
+		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
+		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott);
+	}
+	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
