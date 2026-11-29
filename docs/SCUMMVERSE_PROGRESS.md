@@ -20646,3 +20646,134 @@ Not tested on an iPhone.
 - Integrated (0388 to 0403 stacked on 0387): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0394 — Zak McKracken: Give played as its sentence script gives (the bus driver, Annie); the plane's cabin surveyed (zak export version 35)
+
+Stacked on 0393 (written on 0393 as first made, itself on 0368; zak2/work). Every number was read with descumm from
+the user's copy; nothing was copied. The full survey for the next patch
+(the cabin, the rest of Give, Annie) is scratchpad/zak2/work/survey-0402.md;
+its findings are summed up here.
+
+### What was wrong
+1. **Zak had no Give answers at all.** The export's people loop (who is
+   given to, and things given to through their own entry) ran for the
+   later games only (`!old`). Zak's sentence script 2 gives to its people
+   as actors (the thing given's entry 3) and hands Give to a thing of class
+   4 to its script 32, which plays that thing's entry 19 with the one given
+   (the bus driver, room 3, 144; Seattle's squirrel, room 12, 268; room 13's
+   285; room 17's 352).
+2. **kWorldGivesThrough could not name an oldest game's entry.** Its
+   ownEntry read the later games' three-byte verb tables only, and its
+   class check was getClass, which is not what Zak's classOfIs reads (the
+   mask of byte 6 of the thing's code).
+3. **The new engine never answered a home game's Give from its records**:
+   pairPerson left out the oldest games, and pairOwn looked a Give to a thing
+   up under the thing given only (Zak files it under the one given to, as the
+   later games do).
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- kWorldGivesThrough: Zak's row, entry 19, class 4 (its classOfIs mask).
+  The mansion has none (its Give stays pairPersonValued's).
+- worldExportVersion: Zak 34 to 35.
+
+**engines/scumm/scummverse_world_export.inc:**
+- The people loop runs for an oldest game with a row of kWorldGivesThrough.
+- ownEntry reads a V1/V2 thing's verb table (two bytes an entry, from byte
+  15); the class is its byte 6's mask for those games.
+
+**engines/scummverse/sandbox.cpp:**
+- pairPerson answers a home game's Give where it has a row (Zak's).
+- pairOwn looks a home game's Give to a thing up under the one given to
+  first, where it has a row.
+- The verbs self-test's panel check ("Give to someone") wants the record's
+  answer for such a game, not the plain "No, thanks."
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change. 8336 to 8346
+  records, all Give: the bus driver given the CashCard (18), thing 32 or
+  anything else (his line; 145's and 146's pictures), from his pictures 0
+  and 1; Annie given 18, 33, 79 and 80 (her lines; the last three use the
+  thing up).
+- The squirrel's Give wants the peanuts (51) carried, which only the cabin
+  gives. 285 and 352 are untouchable as their places are arrived at, so
+  nothing is given to them yet. Room 12 is not arrived at by the people loop.
+  None of these is recorded.
+- **Two Zak exports** (with the mansion) are byte-identical.
+- **Every other game**: see Tests.
+
+### Not done (surveyed)
+- **The plane's cabin (room 11)** is still only a ride's inside: the
+  peanuts, the toilet paper, the cushion, the lighter and the oxygen tank
+  can't be had. The export skips it (worldRideScene, five places); let
+  through in a scratch build, it records 479 answers once arrived at as a
+  player (the flight's 28800-tick wait kept, else it lands in Seattle). But
+  the new engine's flight is 600 ticks, and nothing can be tapped during it.
+  The tank needs the stewardess away at the galley (Var[248], her distance
+  to 260), and the bins hand out their contents in the order they are
+  opened. The survey has every number.
+- **Annie and the others**: a class-32 crystal given to Annie (script 20
+  to 119) brings her. No answer carries one: the blue crystal (room 129's
+  55) is behind the Seattle chain, and that chain is behind the cabin.
+
+### Tests
+**Verbs self-test**: the "Zak McKracken given and placed" line now ends
+"; N of M given as its sentence gives" (2 of 2):
+1. The CashCard given to the bus driver (room 3, 144) through the panel's
+   pair: his line as recorded, and the pictures it sets in room 3.
+2. The CashCard given to Annie (room 6, actor 2): her answer's first line;
+   the card still carried.
+- The whole verbs self-test passes on the final Zak export (with the
+  mansion). Zak's records: 6006 of 6632 one-thing records replayed as
+  recorded (as 0393), and 1350 of 1714 answers of two (364 not tried; 0393:
+  1346 of 1704, 358).
+
+**tools/test_sandbox_engine.py:** at zak-v35, with rooms 3 and 6 exported, it
+wants 2 of 2. Its PASS line names them. Run with a small harness on this
+verbs output: PASS. "1 of 2", "1 of 1" and no Give part all fail.
+
+**test_panel (ASan/UBSan):**
+- New: "Zak's Give in the catalog".
+- The kWorldGivesThrough check now allows Zak's row (entry 19, class 4),
+  never the mansion's.
+- All 84 checks pass.
+
+### Mutations
+Each was caught by the test named. "Re-exported" means a fresh Zak export
+with the mutated binary.
+| Mutation | Caught by |
+|---|---|
+| The people loop still later games only (re-exported) | the verbs case (0 of 2) |
+| ownEntry finds no V1/V2 entry (re-exported) | the verbs case (the driver) |
+| The class read by getClass, not byte 6's mask (re-exported) | the verbs case (the driver) |
+| pairPerson still leaves home games out (sandbox) | the verbs case (Annie) and the panel's "Give to someone" check |
+| pairOwn's Give not turned for Zak (sandbox) | the verbs case (the driver) and the Zak pair pass |
+| Zak's kWorldGivesThrough row dropped | test_panel |
+| Zak's version not bumped | test_panel |
+| Zak's row with entry 80 | test_panel |
+| A mansion row added | test_panel |
+| "1 of 2", "1 of 1", or no Give part, in the summary | the Python check |
+
+One mutation was not caught: ownEntry stepping three bytes, not two, through
+a V1 verb table. Its export is byte for byte the final one. All four of Zak's
+class-4 things have an entry 19, and the wrong step still finds it in each,
+so on this data it changes nothing.
+
+**Exports:**
+- Two Zak exports (with the mansion) are byte-identical, and differ from
+  0393's only in zak-things.svo and the marker.
+- Every other game (mansion, Monkey Island, Monkey Island 2, Loom, the Last
+  Crusade, Fate of Atlantis, Day of the Tentacle, Sam & Max, Full Throttle,
+  The Dig, the Curse) was exported with the final binary. All 1027 files
+  are byte for byte build/worlds' (635 s).
+
+**Not run (the coordinator's):** the data suite, tools/test_sandbox_engine.py
+itself, make in build/null. Not run: test_playthrough_zak (the classic engine
+is not changed).
+
+Not tested on an iPhone.
+- Stacked in stack8 (0388 to 0403 on the live tree through 0387): Renumbered 0402 to 0394 (0397 as 0393). zak export version 34 to 35. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan; test_talks and test_duel under TSan too); at the end every game exported twice by a scratch null build of the stack, identical (1156 files; every game's files but Fate of Atlantis's, Full Throttle's, Sam & Max's, Day of the Tentacle's and Zak's byte for byte as build/worlds), tools/export_worlds.py passing; the verbs, doors and tour self-tests passing (doors 1883 of 1887 through, 1 elsewhere, 3 short, 88 of 88 places with no way on back by the arrow; the tour 781 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (Full Throttle's road fights 6 of 6 and ride 4 of 4, Day of the Tentacle's things 16 of 16, the mansion's endings walked 1, 1, 1 both ways, Zak's Lou's Loans 7, Give 2, cabin 1, stewardess 1, squirrel 1, Fate of Atlantis's keeper 4 of 4, path 6 of 6, Lost Dialogue 4 of 4, Sam & Max's later things 3 of 3 and World of Fish 5 of 5); tools/test_dig_bridges.py's checks passing on the export. No new close-up for the tour's list: no new place exported (781 stops, as many as places).
+
+- Integrated (0388 to 0403 stacked on 0387): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

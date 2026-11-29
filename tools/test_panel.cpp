@@ -2383,15 +2383,17 @@ int main() {
 	// else none (Monkey Island 2's cartographer 23 below his thing; Monkey
 	// Island's Otis 11 to its left, the jail's rat 54 away). Each game named
 	// once, a later one, by entry 80; each of kWorldGivenAs one of its cast
-	// in that place.
+	// in that place. (From 0394 Zak's too, an oldest game's: entry 19, class
+	// 4, its classOfIs mask; never the mansion's.)
 	{
 		using namespace WorldCatalog;
 		assert(worldStandsUnder(161, 119, 152, 72, 16, 24) == 23 && worldStandsUnder(21, 122, 32, 72, 40, 48) == 13 && worldStandsUnder(126, 112, 32, 72, 40, 48) == -1);
 		assert(worldStandsUnder(160, 80, 152, 72, 16, 24) == 0 && worldStandsUnder(135, 152, 120, 72, 32, 48) == 32 && worldStandsUnder(135, 153, 120, 72, 32, 48) == -1);
 		assert(worldStandsUnder(168, 80, 152, 72, 16, 24) == 0 && worldStandsUnder(184, 80, 152, 72, 16, 24) == 16 && worldStandsUnder(185, 80, 152, 72, 16, 24) == -1 && worldStandsUnder(136, 40, 152, 72, 16, 24) == 48);
 		for (const WorldGivesThrough &g : kWorldGivesThrough) {
-			assert(g.game >= 0 && g.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && g.entry == 80 && (g.cls == 0 || g.cls == 5));
-			assert(strcmp(kWorldGames[g.game].gameid, "maniac") && strcmp(kWorldGames[g.game].gameid, "zak") && worldGivesThrough(g.game) == &g);
+			assert(g.game >= 0 && g.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && worldGivesThrough(g.game) == &g && strcmp(kWorldGames[g.game].gameid, "maniac"));
+			if (!strcmp(kWorldGames[g.game].gameid, "zak")) assert(g.entry == 19 && g.cls == 4);
+			else assert(g.entry == 80 && (g.cls == 0 || g.cls == 5) && !worldHome(g.game));
 		}
 		assert(worldGivesThrough(0) && worldGivesThrough(0)->cls == 5 && !worldGivesThrough(2) && !worldGivesThrough(10));
 		for (const WorldGivenAs &a : kWorldGivenAs) {
@@ -3389,6 +3391,25 @@ int main() {
 		assert(opened == 1 && held == 1 && late == 11 && worldExportVersion("zak") >= 34);
 	}
 	std::puts("PASS: Zak's Lou's Loans in the catalog (its things sold with the CashCard, the tool kit's)");
+	// (From 0394) Zak's Give: its sentence script 2 hands Give to a thing of
+	// class 4 to its script 32, which plays that thing's entry 19 (the bus
+	// driver, the squirrel); its people given to as actors. One row, of
+	// version 35 on; the mansion none (its Give is pairPersonValued's).
+	{
+		using namespace WorldCatalog;
+		int zak = -1, maniac = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) {
+			if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+			if (sameId(kWorldGames[g].gameid, "maniac")) maniac = g;
+		}
+		assert(zak == 11 && maniac >= 0 && worldHome(zak) && worldHome(maniac));
+		const WorldGivesThrough *g = worldGivesThrough(zak);
+		assert(g && g->game == zak && g->entry == 19 && g->cls == 4 && !worldGivesThrough(maniac) && worldExportVersion("zak") >= 35);
+		bool wants = false;
+		for (const WorldWantsSecond &w : kWorldWantsSecond) wants = wants || (w.game == zak && w.kind == kWorldVerbGive && !w.first && !w.last);
+		assert(wants);
+	}
+	std::puts("PASS: Zak's Give in the catalog (to a thing of class 4 by its entry 19; never the mansion's)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

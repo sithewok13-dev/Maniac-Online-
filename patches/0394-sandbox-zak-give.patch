@@ -1,0 +1,196 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8ea4a231..61b3cc63 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -500,10 +500,12 @@ static const int kWorldExportVersion = 25;
+ // back, bit 14, the shop vac shown): "tentacle-v50".
+ // From 0393 Zak's again (Lou's Loans, room 7: its things sold by Pick up,
+ // played as its entry's verb 17, kWorldSoldThings): "zak-v34".
++// From 0394 Zak's again (Give: to its people, and to a thing of class 4 by
++// its entry 19, kWorldGivesThrough): "zak-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+-		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 9 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393)
++		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 10 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+@@ -2130,8 +2132,15 @@ inline const WorldGivenAs *worldGivenAs(int game, int room, int costume) {
+ // Captain Dread, 239, nobody there) is given to as a thing, filed under it
+ // (its Give, the thing given its second), as the new engine looks a Give to
+ // a thing up (pairOwn).
++// From 0394 Zak's, an oldest game's (its `cls` the mask its classOfIs
++// tests, byte 6 of the thing's code): its sentence script 2 hands Give to a
++// thing of class 4 to its script 32, which plays that thing's entry 19 with
++// the one given (Seattle's squirrel, room 12, 268, given the peanuts, 51:
++// bit 147; read with descumm, nothing copied). Its people are given to as
++// actors, as its sentence script does (its airports' clerk, actor 10). The
++// export gave to nobody of Zak's before; the mansion has no row.
+ struct WorldGivesThrough { short game, entry, cls; };
+-static const WorldGivesThrough kWorldGivesThrough[] = {{0, 80, 5}, {1, 80, 5}, {4, 80, 5}, {5, 80, 0}};
++static const WorldGivesThrough kWorldGivesThrough[] = {{0, 80, 5}, {1, 80, 5}, {4, 80, 5}, {5, 80, 0}, {11, 19, 4}};
+ // From 0300 a thing carried that its game puts back where it lies as it
+ // starts (its owner its room again) once an answer of two uses it up: the
+ // export lists it there in the picture that answer leaves it in, touchable
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index aafc4edf..771f4fe8 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10350,11 +10350,21 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0294 whether a thing's own verb table has that entry, as its
+ 	// game's getVerbEntrypoint reads it but not its default (0xFF): one its
+ 	// game gives to by it, kWorldGivesThrough.)
+-	const WorldGivesThrough *through = old || heldThing ? nullptr : worldGivesThrough(gameIndex);
++	// (From 0394 an oldest game's too where it has a row (Zak's: its
++	// sentence script 2 hands Give to a thing of class 4 to its script 32,
++	// which plays that thing's entry 19 with the one given; read with
++	// descumm, nothing copied): its entries two bytes each from byte 15, its
++	// class the mask of its byte 6, as its classOfIs reads them. The mansion
++	// has no row.)
++	const WorldGivesThrough *through = heldThing ? nullptr : worldGivesThrough(gameIndex);
+ 	auto ownEntry = [&](int obj, int entry) {
+-		if (_game.version < 3 || _game.version > 7 || whereIsObject(obj) == WIO_NOT_FOUND) return false;
++		if (_game.version == 0 || _game.version > 7 || whereIsObject(obj) == WIO_NOT_FOUND) return false;
+ 		const byte *code = getOBCDFromObject(obj);
+ 		if (!code) return false;
++		if (_game.version <= 2) {
++			for (const byte *verb = code + 15; *verb; verb += 2) if (*verb == entry) return true;
++			return false;
++		}
+ 		const byte *verb = _game.features & GF_OLD_BUNDLE ? code + 17 : _game.features & GF_SMALL_HEADER ? code + 19 : findResource(MKTAG('V','E','R','B'), code);
+ 		if (!verb) return false;
+ 		if (!(_game.features & GF_SMALL_HEADER)) verb += _resourceHeaderSize;
+@@ -10362,7 +10372,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		return false;
+ 	};
+ 	Common::Array<uint32> targetOrder; // (from 0284, reversed: see below)
+-	for (uint kn = 0; !old && ((givesTo && giveVerb) || heldThing) && kn < rooms.size() && !shouldQuit(); ++kn) {
++	// (From 0394 an oldest game's people too, where its sentence gives to a
++	// thing of a place (kWorldGivesThrough: Zak's). Before, no Zak answer gave
++	// to anyone: its airports' clerks, Seattle's squirrel.)
++	for (uint kn = 0; (!old || through) && ((givesTo && giveVerb) || heldThing) && kn < rooms.size() && !shouldQuit(); ++kn) {
+ 		const uint k = scummverseRunAt(kn, rooms.size(), reversed);
+ 		const int room = rooms[k];
+ 		const int played = worldPlayedIn(gameIndex, room);
+@@ -10385,7 +10398,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		Common::Array<int> givenThrough;
+ 		for (int i = 1; through && i < _numLocalObjects; ++i) {
+ 			const int o = _objs[i].obj_nr;
+-			if (o > 0 && ownEntry(o, through->entry) && (!through->cls || getClass(o, through->cls)) && !scummverseObjectName(o).empty()) givenThrough.push_back(i);
++			const byte *code = old ? getOBCDFromObject(o) : nullptr;
++			const bool classed = !through->cls || (old ? code && (code[6] & through->cls) == through->cls : getClass(o, through->cls));
++			if (o > 0 && ownEntry(o, through->entry) && classed && !scummverseObjectName(o).empty()) givenThrough.push_back(i);
+ 		}
+ 		Common::HashMap<int, bool> givenAs;
+ 		for (int n = 1; n < _numActors; ++n) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 52c0b3b1..87d63156 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2666,7 +2666,9 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 	// to, the thing given its second: a thing of the place its game gives
+ 	// to as it gives to its people, kWorldGivesThrough (Monkey Island's
+ 	// poodles).)
+-	const bool turned = p.kind == kWorldVerbUse || (p.kind == kWorldVerbGive && _game >= 0 && !worldHome(_game));
++	// (From 0394 an oldest game's so too where it gives to a thing of a place
++	// by its own entry, kWorldGivesThrough: Zak's bus driver, its squirrel.)
++	const bool turned = p.kind == kWorldVerbUse || (p.kind == kWorldVerbGive && _game >= 0 && (!worldHome(_game) || worldGivesThrough(_game)));
+ 	if (turned) tries.push_back({p.withItem, p.withThing, p.item, p.thing});
+ 	tries.push_back({p.item, p.thing, p.withItem, p.withThing});
+ 	for (const Try &t : tries) {
+@@ -2859,7 +2861,9 @@ static int personAnswerRoom(int game, int room, int costume, int thing) {
+ // cast puts them; what it leaves kept (Day of the Tentacle's Red Edison given
+ // the help-wanted sign: the lab coat free to take).
+ bool SandboxEngine::pairPerson(const Pair &p) {
+-	if (p.item < 0 || p.item >= (int)_carried.size() || p.person < 0 || p.person >= (int)_onStage.size() || !pairsAnswered(_game) || worldHome(_game)) return false;
++	// (From 0394 an oldest game's too where its export gives to its people,
++	// kWorldGivesThrough: Zak's. The mansion's are pairPersonValued's.)
++	if (p.item < 0 || p.item >= (int)_carried.size() || p.person < 0 || p.person >= (int)_onStage.size() || !pairsAnswered(_game) || (worldHome(_game) && !worldGivesThrough(_game))) return false;
+ 	const Carried c = _carried[p.item];
+ 	const int key = _onStage[p.person], costume = worldAppearanceCostume(key);
+ 	if (c.game != _game || worldAppearanceGame(key) != _game || costume < 0 || kWorldPersonThing + costume >= 0xFFFF) return false;
+@@ -19854,7 +19858,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 					int speaker = person;
+ 					bool own = false;
+ 					const int item = PanelBridge::itemCount() - 1, key = _onStage[person], costume = worldAppearanceCostume(key);
+-					if (pairsAnswered(g) && !worldHome(g) && item < (int)_carried.size() && _carried[item].game == g && worldAppearanceGame(key) == g) {
++					// (From 0394 an oldest game's too where its export gives to its
++					// people, kWorldGivesThrough: Zak's, as pairPerson.)
++					if (pairsAnswered(g) && (!worldHome(g) || worldGivesThrough(g)) && item < (int)_carried.size() && _carried[item].game == g && worldAppearanceGame(key) == g) {
+ 						int after, others[4], count, flags, lines, by, costumeBy, color;
+ 						char said[256] = "";
+ 						// (From 0265 read where and as pairPerson reads it: personAnswerRoom, whole.)
+@@ -24700,7 +24706,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -24955,6 +24961,54 @@ Common::Error SandboxEngine::verbsTest() {
+ 			}
+ 			_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		}
++		// (From 0394 Give, as its sentence script gives (kWorldGivesThrough):
++		// the CashCard (18) given to the bus driver (room 3, 144, a thing of
++		// class 4: its entry 19), his line said and the pictures it sets as
++		// recorded; and to Annie (room 6, actor 2), her answer said. Each
++		// through the panel's pair, as a player gives it. Wherever Zak's export
++		// is of this version.)
++		if (installed(zak, 3) && installed(zak, 6) && _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists()) {
++			const TouchedKept touchedKept{_touched, _touched};
++			int after, flags, three[3 * 64], count = 0, lines, speaker, costume, color;
++			char said[256] = "", hers[256] = "";
++			// (The driver's: its line, and at least one picture set.)
++			++zakGaveAll;
++			_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			bool ok = PanelBridge::pairEffect(zak, 3, 144, kWorldVerbGive, 0, 18, after, three, count, 64, said, sizeof(said), flags) && *said && count > 0 &&
++				carry(zak, 1, 18, "", 0, false) && enter(zak, 3, 0, problem) && thingIn(144) >= 0;
++			if (ok) {
++				Pair p;
++				p.kind = kWorldVerbGive; p.item = 0; p.withThing = thingIn(144);
++				_speech.clear();
++				pairUp(p);
++				settle();
++				ok = _speech == said;
++				for (int k = 0; ok && k < count; ++k) ok = three[3 * k] != 3 || three[3 * k + 2] == 2 || (thingIn(three[3 * k + 1]) >= 0 && pictureNow(thingIn(three[3 * k + 1]), three[3 * k + 1]) == three[3 * k + 2]);
++			}
++			if (ok) ++zakGave;
++			else fail("the CashCard given to the bus driver (room 3, 144) not answered as its game gives it (export Zak again: tools/export_worlds.py)", zak);
++			// (Annie's: her answer's first line.)
++			++zakGaveAll;
++			_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			ok = PanelBridge::thingAnswer(zak, 6, kWorldPersonThing + 2, kWorldVerbGive, 0, 18, after, flags, three, count, 64, lines) && lines &&
++				PanelBridge::answerLine(zak, 6, kWorldPersonThing + 2, kWorldVerbGive, 0, 18, 0, speaker, costume, color, hers, sizeof(hers)) &&
++				carry(zak, 1, 18, "", 0, false) && enter(zak, 6, 0, problem);
++			int annie = -1;
++			for (uint n = 0; ok && n < _onStage.size(); ++n)
++				if ((int)n != _player && worldAppearanceGame(_onStage[n]) == zak && worldAppearanceCostume(_onStage[n]) == 2) annie = n;
++			ok = ok && annie >= 0;
++			if (ok) {
++				Pair p;
++				p.kind = kWorldVerbGive; p.item = 0; p.person = annie;
++				_speech.clear();
++				pairUp(p);
++				settle();
++				ok = _speech == hers && isCarried(zak, 1, 18);
++			}
++			if (ok) ++zakGave;
++			else fail("the CashCard given to Annie (room 6) not answered as its game gives it", zak);
++			_carried.clear(); PanelBridge::clearItems(); forgetThings();
++		}
+ 		_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		for (const Carried &kept : placedCarried) carry(kept.game, kept.room, kept.id, kept.name, kept.picture, false);
+ 		_pictures = placedPictures;
+@@ -24989,7 +25043,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried; %d a usual answer, %d using up, %d with both carried)",
+ 		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+-		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0));
++		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the

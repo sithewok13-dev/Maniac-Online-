@@ -1475,7 +1475,10 @@ if __name__ == '__main__':
         # its six things sold by Pick up only with the CashCard carried, the
         # tool kit opened carried handing over its four things, its wire
         # cutters taking the bobby pin sign (room 5), all kept through a save
-        # and a load: 7 of 7 where rooms 1, 5 and 7 are exported.
+        # and a load: 7 of 7 where rooms 1, 5 and 7 are exported. (From 0394,
+        # zak-v35) Give, as its sentence script gives: the CashCard given to
+        # the bus driver (room 3, a thing of class 4, its entry 19) and to
+        # Annie (room 6): 2 of 2 where rooms 3 and 6 are exported.
         # (From 0292) Monkey Island's red herring as a player gets it: the
         # dock's door shut, a step on the plank sends nothing off; opened,
         # the herring refused while the seagull sits on it; each step sends
@@ -2478,18 +2481,22 @@ if __name__ == '__main__':
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
         print(f'PASS: {cm.group(1)} of Loom\'s Crystalgard played as a player plays them (a draft on the talk, the two gone; the upper hall, its sphere, Terror heard), {cm.group(3)} kept')
         print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
-        zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room answered past its first cut-scene; (\d+) of (\d+) of Lou', output)
+        zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room answered past its first cut-scene; (\d+) of (\d+) of Lou'
+                       r'.*?; (\d+) of (\d+) given as its sentence gives', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
+        gives = zakv >= 35 and all((worlds/f'zak-{r}.svw').exists() for r in (3, 6))  # (from 0394)
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \
                 (zak33 and (worlds/'zak-2.svw').exists() and zp.group(3) != '1'):
             raise SystemExit('FAIL: Zak\'s CashCard\'s place once given, or its living room\'s answers (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         if zp.group(4) != zp.group(5) or (shop and zp.group(4) != '7'):
             raise SystemExit('FAIL: Lou\'s Loans (Zak\'s room 7) not sold from as its game sells, with the CashCard only (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        if zp.group(6) != zp.group(7) or (gives and zp.group(6) != '2'):
+            raise SystemExit('FAIL: Zak\'s Give not as its sentence script gives (the bus driver, Annie; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
-              'the tool kit opened, the bobby pin sign cut)')
+              f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)')
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the
