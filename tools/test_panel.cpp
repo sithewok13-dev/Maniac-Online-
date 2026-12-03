@@ -5205,7 +5205,7 @@ int main() {
 			assert(u.game == loom && u.kind >= kWorldVerbDraft && u.kind < kWorldVerbDraft + 32 && worldRoomKind(loom, u.room) >= 0 && worldDraftUse(loom, u.room, u.object, u.kind) == &u);
 			++uses;
 		}
-		assert(uses == 35 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight; from 0413 34, the straw's three; from 0414 35, 469's Sleep backwards)
+		assert(uses == 37 && worldDraftUse(loom, 23, 425, kWorldVerbDraft + 8) && worldDraftUse(loom, 22, 405, kWorldVerbDraft + 6) && worldDraftUse(loom, 2, 156, kWorldVerbDraft) && worldDraftUse(loom, 62, 809, kWorldVerbDraft + 1) && worldDraftUse(loom, 6, 207, kWorldVerbDraft + 2) && !worldDraftUse(loom, 9, 270, kWorldVerbDraft)); // (from 0366 31: the shepherds' eight; from 0413 34, the straw's three; from 0414 35, 469's Sleep backwards; from 0428 37, Rusty's two)
 		assert(worldNotesValue(loom, kWorldNotesKnown) && worldNotesValue(loom, kWorldDraftUsed) && worldNotesValue(loom, kWorldDraftUsed + 15) && !worldNotesValue(loom, kWorldDraftUsed + 16) && !worldNotesValue(loom + 1, kWorldNotesKnown));
 		assert(kWorldNotesKnown >= kWorldDraftHeard + 16 && kWorldDraftUsed > kWorldNotesKnown && kWorldDraftUsed + 16 <= kWorldAlsoCarried && !worldKeptValue(loom, kWorldNotesKnown) && !worldKeptValue(loom, kWorldDraftUsed));
 		assert(worldExportVersion("loom") >= 30);
@@ -5370,7 +5370,8 @@ int main() {
 		const WorldLeadDress *dress = worldLeadDress(loom, 20, 1);
 		int dresses = 0;
 		for (const WorldLeadDress &d : kWorldLeadDresses) dresses += d.game == loom;
-		assert(dress && dress->var == seen && dress->value == 1 && dress->costume == 88 && dresses == 1 && !worldLeadDress(loom, 16, 1) && !worldLeadDress(loom, 20, 88) && !worldLeadDress(loom + 1, 20, 1));
+		assert(dress && dress->var == seen && dress->value == 1 && dress->costume == 88 && dresses == 2 && !worldLeadDress(loom, 20, 88) && !worldLeadDress(loom + 1, 20, 1)); // (from 0428 2: Rusty's look, any place)
+		assert(worldLeadDress(loom, 16, 1) && !worldLeadDress(loom, 16, 1)->room && worldLeadDress(loom, 16, 1)->var != seen); // (from 0428 room 16 by the row of any place only)
 		bool lead = false;
 		for (const WorldLead &l : kWorldLeads) lead = lead || (l.game == loom && l.costume == dress->lead);
 		assert(lead && worldKeptValue(loom, seen) && worldExportVersion("loom") >= 36);
@@ -5535,6 +5536,53 @@ int main() {
 		assert(worldExportVersion("loom") >= 40);
 	}
 	std::puts("PASS: Loom's dragon asleep and its dark path in the catalog (bit 217.4 kept, its arrival and readers; room 65 a dark place, its doors; 828's class kept, 465 to the woods by it; the version)");
+	// (From 0428) Loom's Forge and its gate in the catalog: 209 (1, 2) and
+	// bits 217.8 and 220.13 kept; global scripts 85 and 112 back to the
+	// Forge leaving 209 at 1 and 220.13 at 1; every draft on Rusty (561) read
+	// by 209, Sleep backwards and Reflection by 217.8 too, his second tap by
+	// 220.13, those two drafts used; Bobbin dressed in costume 103 by 217.8 in
+	// every place but room 20 (its own row first); the gate's ways in (room
+	// 35's 588 and 596) read by 217.8 at their tap, revealed, shut doors
+	// opened by Opening on 589 and filed open by the gate's arrival with it
+	// (wading into its box 1); no arrival of room 34; the version; at most
+	// 4096 answers with a value kept.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int met = 209, looks = 0x8000 + 3480, vision = 0x8000 + 3533;
+		assert(worldKeptValueAs(loom, met, 1) == 1 && worldKeptValueAs(loom, met, 2) == 2 && worldKeptValueAs(loom, met, 3) == -1);
+		assert(worldKeptValueAs(loom, looks, 1) == 1 && worldKeptValueAs(loom, looks, 2) == -1 && worldKeptValue(loom, vision) && !worldKeptValue(loom + 1, met));
+		const WorldComesBack *woken = worldComesBack(loom, 85), *seen = worldComesBack(loom, 112);
+		assert(woken && woken->var == met && woken->value == 1 && !woken->to && !woken->via && seen && seen->var == vision && seen->value == 1 && !seen->to && !worldComesBack(loom, 87));
+		int drafts = 0, taps = 0, alsos = 0, gate = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom || (v.room != 34 && v.room != 35)) continue;
+			assert(!v.need && !v.with && !v.later);
+			if (v.room == 35) { assert((v.object == 588 || v.object == 596) && v.kind == kWorldVerbWalk && v.reads == looks && worldValueRevealed(loom, 35, v.object)); ++gate; continue; }
+			assert(v.object == 561);
+			if (v.kind == kWorldVerbLook) { assert(v.reads == vision); ++taps; continue; }
+			assert(v.kind >= kWorldVerbDraft && v.kind < kWorldVerbDraft + 32 && v.reads == met);
+			++drafts;
+			if (worldValueAlso(v)) { assert(worldValueAlso(v) == looks && (v.kind == kWorldVerbDraft + 5 + 16 || v.kind == kWorldVerbDraft + 10)); ++alsos; }
+		}
+		assert(drafts == 27 && taps == 1 && alsos == 2 && gate == 2 && !worldValueRevealed(loom, 35, 589));
+		assert(worldDraftUse(loom, 34, 561, kWorldVerbDraft + 5 + 16) && worldDraftUse(loom, 34, 561, kWorldVerbDraft + 10) && !worldDraftUse(loom, 34, 561, kWorldVerbDraft + 5));
+		const WorldLeadDress *look = worldLeadDress(loom, 34, 1);
+		assert(look && !look->room && look->var == looks && look->value == 1 && look->costume == 103 && worldLeadDress(loom, 35, 1) == look && worldLeadDress(loom, 20, 1) != look && !worldLeadDress(loom, 34, 103) && !worldLeadDress(loom + 1, 34, 1));
+		for (int way : {588, 596}) {
+			const WorldShutDoor *d = worldShutDoor(loom, 35, way);
+			assert(d && d->thing == 589 && d->kind == kWorldVerbDraft && !d->var && d->opens == looks && d->openValue == 1 && worldLinkFrom(loom, 35, way) && worldLinkFrom(loom, 35, way)->target == 36);
+			assert(worldShutDoorOpens(loom, 35, way, looks, 1) && !worldShutDoorOpens(loom, 35, way, looks, 0) && !worldShutDoorOpens(loom, 35, 587, looks, 1) && !worldShutDoorOpens(loom + 1, 35, way, looks, 1));
+		}
+		assert(worldShutDoorOpens(loom, 28, 465, 202, 2) && !worldShutDoorOpens(loom, 28, 465, 202, 1));
+		const WorldValueArrival *gated = worldValueArrival(loom, 35);
+		assert(gated && gated->var == looks && gated->first == 1 && gated->last == 1 && gated->wade == 1 && !gated->need && !gated->at && !gated->also && !worldValueArrival(loom, 34));
+		assert(PanelBridge::kMostValued == 4096 && worldExportVersion("loom") >= 41);
+	}
+	std::puts("PASS: Loom's Forge and its gate in the catalog (209 and bits 217.8 and 220.13 kept, 85 and 112 back to the Forge, Rusty's readers, Bobbin dressed in his look anywhere, the gate's ways in by it, shut and filed open by its arrival; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.

@@ -26233,3 +26233,138 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0428 — Loom's Forge (room 34) as its game plays it: Rusty woken by a draft (global script 85, through room 52 and back), met (209 kept), his talk, Reflection putting Bobbin and him in each other's looks (bit 217.8 kept, Bobbin dressed so everywhere), his second tap's vision (global 112), and the Forge's gate (room 35) letting Bobbin in only in Rusty's look, in the new engine (loom export version 41)
+
+Stacked on 0427 (written on 0414, 0413 and 0412 as first made, on the live tree through 0403; loom9/work).
+
+From 0414's "not done", against the original's scripts (read with descumm,
+nothing copied). 
+- What the original does.
+  - Room 34's boy (561, Rusty asleep): any draft on him while 209 is 0
+    starts global 85 (Sleep backwards by local 201, which chains it): a
+    cut-scene with an override, through room 52 and back to the Forge,
+    leaving 209 at 1 and 561 named Rusty. Then Sleep and every other draft
+    are a line; Sleep backwards (local 201) his talk, 209 at 2 (at 2
+    another; with Bobbin in his look and bit 220.12 clear, a talk of the look
+    instead, 209 as it was); Reflection (local 202) swaps the two's looks:
+    bit 217.8 toggled, Bobbin's costume (variable 119) 103 or 1, which
+    global 17 dresses him in at every entry. His second tap (global 112)
+    shows a vision through room 29 the first time (bit 220.13), then a
+    line.
+  - Room 35, the gate (its entry, local scripts 204, 205, 200, 201, 203 and
+    210): its guard's talk on entry; with 217.8 set he opens the gate (590
+    drawn, 589 untouchable, its ways in 588 and 596 touchable). Opening on
+    589 opens it too. Tapped, 588 or 596 (local 210) leads to room 36 only
+    with 217.8 set; else a cut-scene, the gate shut again.
+- What was wrong.
+  - Rusty had no answers at all: every draft left the Forge in a cut-scene
+    (global 85, room 52) and his second tap likewise (112, room 29), none
+    recorded, so 209 and 217.8 could never be set.
+  - The gate's ways in led to room 36 once it was opened, whoever Bobbin
+    looked like.
+  - (A cap: the things file kept at most 1024 answers with a value; Loom's
+    with Rusty's are more, and the lair's last ones were dropped.)
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: 209 (1, 2), bits 217.8 (0x8000 + 3480) and 220.13
+    (0x8000 + 3533).
+  - kWorldComesBacks: global 85 (209 at 1) and 112 (220.13 at 1), each back
+    to the Forge.
+  - kWorldValueReaders: 561's 27 drafts by 209, its second tap by 220.13;
+    kWorldValueAlsos: its Sleep backwards and Reflection by 217.8 too;
+    kWorldDraftUses: those two. Room 35's 588 and 596, their tap, by 217.8;
+    kWorldValueRevealeds: those two (played touchable).
+  - kWorldLeadDresses: a row of `room` 0, any place with no row of its own
+    (worldLeadDress looks it up after the place's own): Bobbin in costume
+    103 while 217.8 is set.
+  - kWorldShutDoors: 588 and 596, opened by Opening on 589, filed open by
+    the gate's arrival with 217.8 (`opens`); worldShutDoorOpens (new): each
+    door an arrival files open, as several may be.
+  - kWorldValueArrivals: room 35 at 217.8 = 1, arrived at as a player walks
+    in (`wade` its box 1: the guard walks to his post as frames run, then
+    his talk opens the gate). Room 34 arrived at so changes no thing (the
+    looks are the actors'): no row.
+  - The version is "loom-v41".
+- In the export (engines/scumm/scummverse_world_export.inc): an arrival
+  files open each shut door whose row's `opens` names it (was: the first
+  such row's only).
+- In the portable panel (common/scummverse_panel_engine.h): kMostValued
+  4096 (was 1024), the most answers with a value a things file has.
+- In the new engine: nothing new for play (comes-backs, readers, alsos,
+  arrivals, shut doors, value-read door taps and lead dresses play as
+  before), but the lead dress of any place.
+- Not followed (see survey-0421.md): the gate's open state (bit 216.2) and
+  the guard's line counts (203 to 205) are not kept (shut on each entry,
+  as a player finds it without Opening spun there); bit 220.12 (the look's
+  talk once) not kept, played clear; Rusty's look itself (actor 3's
+  animation) is not shown changed.
+- Results.
+  - Loom's things file: 3700 plain answers (as 0414's), 341 answers with a
+    value kept (was 155), 15 places arrived at with one (was 14), 761
+    answers of their things so; 3755 in all. 561 at 209 = 0: every draft
+    85's (209 left at 1, back in room 34); at 1 and 2 lines, Sleep backwards
+    209 at 2 from 1 (and with 217.8 its look's talk, 209 kept), Reflection
+    217.8 at 1, and at 0 again with it set; its second tap at 220.13 = 0 the
+    vision (220.13 at 1), at 1 a line. 588 and 596 at 217.8 = 0: the gate
+    shut again (589 touchable, the two not), at 1 to room 36 at 32,128. Room
+    35's arrival with 217.8: 590 drawn, 594 not, 588 and 596 touchable, 589
+    not. The export's warnings as 0414's.
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does): the two identical (1238 files), and every
+    file but loom-things.svo and Loom's version markers byte for byte as
+    this patch's base's full export (0414's, by 0414's binary, reused as the
+    baseline: loom8's, copied).
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a tenth case (10 of 10, 10
+    kept, 0 failed): Sleep on the boy wakes Rusty and comes back (209 at 1,
+    through a save and a load); Sleep again a line; Sleep backwards 209 at
+    2; Reflection, Bobbin in his look (dressed), through a save and a load;
+    his second tap, the vision (220.13); the gate with him so: its arrival
+    open, 588 to room 36; afresh with both set, Reflection again, Bobbin
+    himself; afresh in his own look, the gate shut, then opened by Opening
+    on 589, 588 refused.
+  - tools/test_sandbox_engine.py requires 10 where Loom's export is 0428's
+    (loom-v41) with rooms 34, 35 and 36 and costume 103 (9 for 0414's, as
+    before).
+  - test_panel: a new catalog case (the kept values, 85's and 112's rows,
+    561's readers and alsos, its draft uses, the lead dress of any place and
+    room 20's own first, 588's and 596's readers, revealeds and shut doors,
+    worldShutDoorOpens, room 35's arrival and none of room 34, kMostValued,
+    the version); 0378's case takes room 16's lead dress as the any place
+    row; the draft uses 37 (were 35), Loom's lead dresses 2 (1).
+    test_panel, test_world, test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test (Loom from this export, every other game from
+    the base export): exit 0, PASS, every line as 0414's but Loom's tower
+    line (10 of 10, was 9 of 9), the doors started shut (13, was 15: 588 and
+    596 are kWorldShutDoors' now, their own check's) and two of chance:
+    Full Throttle's ride (8 lost, was 5) and Monkey Island's sword fights
+    (43 fights, 23 won; was 39, 21). This binary on the base's own export:
+    exit 0, PASS, Loom's tower line 9 of 9 (the new case does not run
+    there), every other line as on this export (those two of chance and the
+    doors started shut too: they follow this binary, not the export).
+  - tools/test_sandbox_engine.py's own checks of the verbs, doors and tour
+    outputs (run on them as saved, through a harness): passed. Doors: 1885
+    tried, 1881 through, 1 elsewhere, 78 not shown here, 0 failed (was 1887,
+    1883, 76: 588 and 596, shut doors now, left to the gate's case). Tour:
+    as 0414's.
+- Mutations, each caught:
+  - The lead dress of any place not looked up (catalog): "Reflection on
+    Rusty not putting Bobbin in his look" (9 of 10).
+  - The export filing no shut door open by an arrival's `opens`: "the
+    gate's way in not letting Bobbin in Rusty's look through" (and 0413's
+    lair and 0414's dark path cases: 7 of 10).
+  - The gate's readers dropped (catalog, the new engine): "the gate opened
+    by Opening letting Bobbin in his own look through" (9 of 10; caught once
+    the case opened the gate by Opening first, which it now does).
+- Not done: the next dead ends after the gate (room 37's walk-in check of
+  Bobbin's look, room 38's global 87 and Rusty's death, room 34 after it):
+  see survey-0421.md.
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs, doors and tour outputs were run
+  on this patch's saved outputs).
+- Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0421 to 0428 (0418 as 0414). Its kWorldValueRevealeds rows after 0423's; its kWorldComesBacks rows given 0408's `plays` (0), before 0413's row as on its chain. loom export version 40 to 41. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
