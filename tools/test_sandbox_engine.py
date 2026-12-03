@@ -1961,10 +1961,16 @@ if __name__ == '__main__':
         # room 13 to the cherry tree (global script 19), the one played taken
         # to room 11, bit 12 cleared, bit 188 set, the Chron-o-John's plug
         # (room 57, 600) in its picture 1 and touchable, no longer set by the
-        # test.)
+        # test. From 0422, its export of 0422's (tentacle-v54) with rooms 39
+        # and 40 too, a twenty-first: Dr. Fred tied to the chimney's rope in
+        # his bed (room 39's 379 used on 378, bit 35) and hauled into his lab
+        # by room 40's rope (402 pulled: global script 64 to room 29, 223 at
+        # 29, kept as it differs from its boot's 999), the kids as one not
+        # there, before he is woken.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            21 if exported_since(worlds, 'tentacle', 54) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             20 if exported_since(worlds, 'tentacle', 53) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             19 if exported_since(worlds, 'tentacle', 52) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             17 if exported_since(worlds, 'tentacle', 51) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \

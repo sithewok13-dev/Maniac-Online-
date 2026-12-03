@@ -2476,7 +2476,7 @@ int main() {
 		std::sort(codes.begin(), codes.end());
 		assert(std::unique(codes.begin(), codes.end()) == codes.end() && codes.front() > 0 && codes.back() < 256);
 		assert(kWorldHolderAnswer != kWorldArrivalAnswer && kWorldHolderAnswer > kWorldPersonThing && kWorldHeld > 0x2000 && kWorldHeldFor < 0x8000);
-		for (const WorldCastGone &c : kWorldCastGones) assert(worldKeptValue(c.game, c.var));
+		for (const WorldCastGone &c : kWorldCastGones) assert(c.var ? worldKeptValue(c.game, c.var) : c.room > 0); // (from 0422 `var` 0: from its room always)
 		const WorldMap *monkey = worldMap(0);
 		bool dock = false;
 		int ways = 0;
@@ -5121,7 +5121,7 @@ int main() {
 		assert(loom >= 0 && mi >= 0 && gone && touches == 8); // (from 0366 6: 422's and 419's too; from 0379 7: 433's; from 0414 8: 828's)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
-			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76))); // (from 0397 Fate of Atlantis's Sternhart kept busy)
+			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76) || (c.game == 5 && c.costume == 145 && c.room == 29 && !c.var))); // (from 0397 Fate of Atlantis's Sternhart kept busy; from 0422 the kids as one never in Dr. Fred's lab)
 			castGone += c.game == loom && (c.costume == 73 || c.costume == 79) && c.var == gone && c.room == 18;
 		}
 		assert(castGone == 2);
@@ -5952,7 +5952,7 @@ int main() {
 		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
 		int rows = 0, unvalued = 0;
 		for (const WorldComesBack &c : kWorldComesBacks) { rows += c.game == comi; unvalued += !c.var; }
-		assert(rows == 1 && unvalued == 3); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86)
+		assert(rows == 1 && unvalued == 4); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86; from 0422 Day of the Tentacle's Dr. Fred hauled into his lab, global 64)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
 	// (From 0369) The Curse of Monkey Island's small pirate's talk (room 9,
@@ -6140,7 +6140,7 @@ int main() {
 				worldCarriedValue(dott, t.also[0])->things[0] == 347 && t.also[1] == 0x8000 + 37;
 		assert(fred == 1);
 		int begins = 0;
-		for (const WorldTalkBegin &b : kWorldTalkBegins) begins += b.game == dott && b.room == 29 && b.object == 222 && ((b.var == 223 && b.value == 29) || (b.var == 256 && b.value == 0));
+		for (const WorldTalkBegin &b : kWorldTalkBegins) begins += b.game == dott && b.room == 29 && b.object == 222 && ((b.var == 223 && b.value == (29 ^ worldKeptStart(dott, 223))) || (b.var == 256 && b.value == 0)); // (from 0422 223 kept, kWorldKeptStarts)
 		assert(begins == 2 && worldTalkBegin(dott, 29, 222));
 		assert(worldTalkReloads(dott) && worldPlaceVerbs(dott, 29) == 207 && worldPlaceVerbs(dott, 30) < 0);
 	}
@@ -6388,6 +6388,49 @@ int main() {
 		assert(plug == 1);
 	}
 	std::puts("PASS: from 0421 Day of the Tentacle's kumquat tree felled (the red paint by bit 12, George Washington's talk by bits 12 and 188 and 216, global script 19 of kWorldTalkCutAways, his idle, 216's 5 never) in the catalog");
+	// (From 0422) Day of the Tentacle's Dr. Fred into his lab in the catalog:
+	// where he is (223) kept as it differs from its boot's 999 (kWorldKeptStarts),
+	// its values his lab (29) and his bed (39) so; room 40's rope (402) pulled
+	// and the chimney's rope's end (room 39's 379) used on him in his bed (378,
+	// two things of a place) read by bit 35, kept, the only readers of it;
+	// global script 64 of kWorldComesBacks, to room 29, no value; room 39
+	// arrived at with him in his bed; his talk begun with him in his lab; the
+	// kids as one gone from room 29 always (kWorldCastGones' `var` 0), in room
+	// 32 after the ending still; export version 54.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 54);
+		const int where = 223, tied = 0x8000 + 35, start = 999, inLab = 29 ^ start, inBed = 39 ^ start;
+		assert(worldKeptStart(dott, where) == start && inLab == 1018 && inBed == 960 && worldKeptValue(dott, where) && worldKeptValue(dott, tied) && !worldKeptValue(dott, 0x8000 + 34));
+		assert(worldKeptValueAs(dott, where, inLab) == inLab && worldKeptValueAs(dott, where, inBed) == inBed && worldKeptValueAs(dott, tied, 1) == 1 && !worldKeptStart(dott, tied));
+		int pulled = 0, tiedTo = 0, readers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			pulled += v.room == 40 && v.object == 402 && v.kind == kWorldVerbPull && !v.with && !v.need && v.reads == tied && !worldValueAlso(v);
+			tiedTo += v.room == 39 && v.object == 378 && v.kind == kWorldVerbUse && v.with == 379 && !v.need && v.reads == tied && !worldValueAlso(v);
+			readers += v.reads == tied || worldValueAlso(v) == tied || v.reads == where || worldValueAlso(v) == where;
+		}
+		assert(pulled == 1 && tiedTo == 1 && readers == 2);
+		int pair = 0;
+		for (const WorldThingPair &p : kWorldThingPairs) pair += p.game == dott && p.room == 39 && p.object == 378 && p.with == 379;
+		assert(pair == 1);
+		const WorldComesBack *haul = worldComesBack(dott, 64);
+		assert(haul && !haul->var && !haul->value && haul->to == 29 && !haul->via && !haul->keeps && !haul->plays && !worldComesBack(dott, 63));
+		const WorldValueArrival *bed = worldValueArrival(dott, 39);
+		assert(bed && bed->var == where && bed->first == inBed && bed->last == inBed && !bed->need && !bed->also);
+		int begins = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) begins += b.game == dott && b.var == where && b.room == 29 && b.object == 222 && b.value == inLab;
+		assert(begins == 1);
+		int gone = 0, whiles = 0;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == dott && c.costume == 145 && !c.var && c.room == 29;
+		for (const WorldCastWhile &w : kWorldCastWhiles) whiles += w.game == dott && w.costume == 145 && w.room == 32 && w.var == 0x8000 + 354;
+		bool listed = false;
+		for (const WorldCastGuest &c : kWorldCast) listed = listed || (c.game == dott && c.guest.costume == 145);
+		assert(gone == 1 && whiles == 1 && listed);
+	}
+	std::puts("PASS: from 0422 Day of the Tentacle's Dr. Fred into his lab (223 kept as it differs from 999, room 40's rope and room 39's by bit 35, global script 64 to room 29, his talk with him there; the kids as one never in his lab) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
