@@ -2431,7 +2431,8 @@ int main() {
 			for (int x = w.first; x <= w.last; ++x) assert(holds(w.game, w.var, x));
 			// (From 0353 a place's later rows another value's: Loom's room 18.)
 			const WorldValueArrival *firstRow = worldValueArrival(w.game, w.room);
-			assert(firstRow == &w || (firstRow && firstRow < &w && (firstRow->var != w.var || firstRow->first != w.first))); // (from 0356 or another value of it: room 22's levels)
+			assert(firstRow == &w || (firstRow && firstRow < &w && (firstRow->var != w.var || firstRow->first != w.first ||
+				(firstRow->also == w.also && firstRow->alsoValue != w.alsoValue && worldArrivalNeed(w) == w.also)))); // (from 0356 or another value of it: room 22's levels; from 0424 or its `also` at another, its own need: Day of the Tentacle's lab)
 		}
 		assert(kWorldArrivalAnswer > kWorldPersonThing && kWorldArrivalAnswer < 0xFFFF);
 		assert(worldKeptValue(0, 236) && worldKeptValue(0, 195) && holds(0, 195, 3) && !holds(0, 195, 4) && !worldKeptValue(1, 195));
@@ -3034,7 +3035,8 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		for (const WorldDoorTap &d : kWorldDoorTaps) assert(d.game >= 0 && d.game < games && worldLinkFrom(d.game, d.room, d.object) && d.from >= 0 && worldDoorTap(d.game, d.room, d.object) == &d);
 		for (const WorldInside &i : kWorldInsides) {
-			assert(i.game >= 0 && i.game < games && !worldRideScene(i.game, i.screen) && !worldCloseUpScene(i.game, i.screen) && !worldOwnTapScreen(i.game, i.screen) && worldInsideScreen(i.game, i.screen) == &i);
+			assert(i.game >= 0 && i.game < games && !worldRideScene(i.game, i.screen) && !worldCloseUpScene(i.game, i.screen) && !worldOwnTapScreen(i.game, i.screen) &&
+				(worldInsideScreen(i.game, i.screen) == &i || (worldInsideScreen(i.game, i.screen)->room == i.room && worldInsideTap(i.game, i.screen)))); // (from 0424 or a second of its place showing it too, its things answered by one verb: Day of the Tentacle's VCR)
 			const WorldMap *map = worldMap(i.game);
 			bool place = false;
 			for (int k = 0; map && k < map->roomCount; ++k) { assert(map->rooms[k].room != i.screen); place = place || map->rooms[k].room == i.room; }
@@ -5193,7 +5195,7 @@ int main() {
 		assert(first && first->var == open && first->first == 1 && !first->at && !worldArrivalNeed(*first));
 		const WorldValueArrival *second = first + 1;
 		assert(second < kWorldValueArrivals + sizeof(kWorldValueArrivals) / sizeof(kWorldValueArrivals[0]) && second->game == loom && second->room == 23 && second->var == out && second->first == 1 && second->at == 422 && worldArrivalNeed(*second) == out);
-		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476))); // (from 0414 the dragon asleep's)
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476) || (w.also && worldArrivalNeed(w) == w.also))); // (from 0414 the dragon asleep's; from 0424 or its `also`'s: Day of the Tentacle's lab)
 		int walks = 0;
 		for (const WorldWalkPast &p : kWorldWalkPasts) {
 			assert(p.game == loom && p.room == 23 && p.var == out && p.unless == open && p.unlessValue == 1);
@@ -5952,7 +5954,7 @@ int main() {
 		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
 		int rows = 0, unvalued = 0;
 		for (const WorldComesBack &c : kWorldComesBacks) { rows += c.game == comi; unvalued += !c.var; }
-		assert(rows == 1 && unvalued == 5); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86; from 0422 Day of the Tentacle's Dr. Fred hauled into his lab, global 64; from 0423 Dead Cousin Ted hauled up the chimney, global 63)
+		assert(rows == 1 && unvalued == 6); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86; from 0422 Day of the Tentacle's Dr. Fred hauled into his lab, global 64; from 0423 Dead Cousin Ted hauled up the chimney, global 63; from 0424 the opening's end, global 44)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
 	// (From 0369) The Curse of Monkey Island's small pirate's talk (room 9,
@@ -6290,7 +6292,7 @@ int main() {
 		for (const WorldComesBack &c : kWorldComesBacks) assert(!c.plays || (c.to && c.plays == worldPlayedIn(c.game, c.to)));
 		int plays = 0;
 		for (const WorldComesBack &c : kWorldComesBacks) plays += c.plays != 0;
-		assert(plays == 1);
+		assert(plays == 2); // (from 0424 the opening's end too, global 44: Hoagie in room 11)
 	}
 	std::puts("PASS: from 0408 Day of the Tentacle's ending begun by the Chron-o-John's plug (bits 22, 9 and 40 at once) and global script 30 to room 32, Bernard played, in the catalog");
 	// (From 0409) Day of the Tentacle's ending from the other two orders in
@@ -6413,7 +6415,7 @@ int main() {
 			tiedTo += v.room == 39 && v.object == 378 && v.kind == kWorldVerbUse && v.with == 379 && !v.need && v.reads == tied && !worldValueAlso(v);
 			readers += v.reads == tied || worldValueAlso(v) == tied || v.reads == where || worldValueAlso(v) == where;
 		}
-		assert(pulled == 1 && tiedTo == 1 && readers == 3); // (from 0423 the decaf's, by 223)
+		assert(pulled == 1 && tiedTo == 1 && readers == 5); // (from 0423 the decaf's, by 223; from 0424 the record button's and the opening's)
 		int pair = 0;
 		for (const WorldThingPair &p : kWorldThingPairs) pair += p.game == dott && p.room == 39 && p.object == 378 && p.with == 379;
 		assert(pair == 1);
@@ -6481,7 +6483,8 @@ int main() {
 		}
 		assert(ropeRow && bedRow && ropeRow->first == 1 && ropeRow->last == 1 && ropeRow->also == where && ropeRow->alsoValue == inBed && !ropeRow->need);
 		assert(worldArrivalNeed(*ropeRow) == 0 && worldArrivalNeed(*bedRow) == 0 && ropeRow->first != bedRow->first);
-		assert(labs == 1 && lab->var == where && lab->first == inLab && lab->last == inLab && lab->also == asleep && lab->alsoValue == 1 && worldKeptValue(dott, lab->also));
+		lab = worldValueArrival(dott, 29); // (from 0424 its first: him awake there after, see 0424's below)
+		assert(labs == 2 && lab->var == where && lab->first == inLab && lab->last == inLab && lab->also == asleep && lab->alsoValue == 1 && worldKeptValue(dott, lab->also));
 		// (The decaf's wait on Dr. Fred's while, his lab's entry live; the rope's
 		// pick up filed with what it leaves; Dr. Fred in his bed and Ted played
 		// touchable, two things lying there.)
@@ -6496,6 +6499,47 @@ int main() {
 		assert(digs == 1);
 	}
 	std::puts("PASS: from 0423 Day of the Tentacle's Dr. Fred's chain before (the decaf by 223, Dead Cousin Ted dressed, tied by bits 106 and 34, room 40's rope by bit 34 too, global script 63 to room 36, Ted in the bed by bit 106, the rope by the bed by bit 329, the lab by 223 with bit 36) in the catalog");
+	// (From 0424) Day of the Tentacle's tape and the opening's end in the
+	// catalog: the VCR's close-up (room 35) shown by room 28's 205 (Use) and
+	// 207 (Look) while bit 30 is set, its things answered by Use
+	// (kWorldInsideVerbs; The Dig's insides by none); the tape (419) on the
+	// VCR by bit 30, the record button (318) by 223 with bit 32, bits 30 and
+	// 32 kept; room 29's 218 picked up by 223, global script 44 to room 11
+	// with Hoagie played; the lab by 223 at 29 with bit 36 clear after its
+	// row with it set, each its own need; export version 56.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1, dig = -1;
+		for (int g = 0; g < games; ++g) { if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g; if (sameId(kWorldGames[g].gameid, "dig")) dig = g; }
+		assert(dott >= 0 && dig >= 0 && worldExportVersion("tentacle") >= 56);
+		const int where = 223, start = 999, inLab = 29 ^ start, byTelevision = 37 ^ start, out = 0x8000 + 30, tapeIn = 0x8000 + 32, asleep = 0x8000 + 36;
+		for (int b : {out, tapeIn}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		const WorldInsideVerb *vcr = worldInsideVerb(dott, 28, 205, kWorldVerbUse), *tv = worldInsideVerb(dott, 28, 207, kWorldVerbLook);
+		assert(vcr && vcr->var == out && vcr->tap == kWorldVerbUse && tv && tv->var == out && tv->tap == kWorldVerbUse);
+		assert(!worldInsideVerb(dott, 28, 205, kWorldVerbLook) && !worldInsideVerb(dott, 28, 207, kWorldVerbUse) && !worldInsideVerb(dig, 4, 58, kWorldVerbAct));
+		assert(worldInside(dott, 28, 205) && worldInside(dott, 28, 205)->screen == 35 && worldInside(dott, 28, 207) && worldInside(dott, 28, 207)->screen == 35);
+		assert(worldInsideScreen(dott, 35) && worldInsideTap(dott, 35) == kWorldVerbUse && !worldInsideTap(dig, 17) && !worldInsideTap(dott, 28));
+		for (const WorldInsideVerb &v : kWorldInsideVerbs) assert(worldInside(v.game, v.room, v.object) && worldKeptValue(v.game, v.var) && v.tap);
+		int tape = 0, record = 0, paper = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.need) continue;
+			tape += v.room == 28 && v.object == 205 && v.kind == kWorldVerbUse && v.with == 419 && v.reads == out && !worldValueAlso(v);
+			record += v.room == 35 && v.object == 318 && v.kind == kWorldVerbUse && !v.with && v.reads == where && worldValueAlso(v) == tapeIn;
+			paper += v.room == 29 && v.object == 218 && v.kind == kWorldVerbPickUp && !v.with && v.reads == where && !worldValueAlso(v);
+		}
+		assert(tape == 1 && record == 1 && paper == 1 && byTelevision == 962 && worldKeptValueAs(dott, where, byTelevision) == byTelevision);
+		const WorldComesBack *opening = worldComesBack(dott, 44);
+		assert(opening && !opening->var && !opening->value && opening->to == 11 && !opening->via && !opening->keeps && opening->plays == 3 && worldPlayedIn(dott, 11) == 3 && worldPlayedIn(dott, 29) != 3);
+		const WorldValueArrival *asleepRow = nullptr, *awakeRow = nullptr;
+		for (const WorldValueArrival &w : kWorldValueArrivals) {
+			if (w.game != dott || w.room != 29) continue;
+			assert(w.var == where && w.first == inLab && w.last == inLab && w.also == asleep && !w.need && !w.at);
+			if (w.alsoValue) { assert(!awakeRow); asleepRow = &w; } else awakeRow = &w;
+		}
+		assert(asleepRow && awakeRow && asleepRow < awakeRow && worldArrivalNeed(*asleepRow) == 0 && worldArrivalNeed(*awakeRow) == asleep);
+	}
+	std::puts("PASS: from 0424 Day of the Tentacle's tape and the opening's end (the VCR's close-up by bit 30, its things by Use, the tape put in by bit 30, the record button by 223 with bit 32, room 29's 218 by 223 to room 11 as Hoagie, the lab awake by 223 with bit 36 clear, its own need) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
@@ -6548,8 +6592,9 @@ int main() {
 		assert(blown->x < 70 && worldKeptValue(1, 0x8000 + 42) && worldExportVersion("monkey2") >= 47);
 		const WorldValueArrival *view = worldValueArrival(1, 59);
 		assert(view && view->var == 0x8000 + 42 && view->first == 1 && view->also == 0x8000 + 43 && !view->alsoValue);
-		// (An `also` at 0 is only this way: no other row's.)
-		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view);
+		// (An `also` at 0 is only this way: no other row's, but from 0424 Day of
+		// the Tentacle's lab's second, by its own need: see 0424's below.)
+		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also));
 		assert(worldVerbAnswerKind(kWorldVerbOwn) == 0 && kWorldVerbOwn > kWorldVerbNote && kWorldVerbOwn < kWorldVerbDraft);
 		int own = 0, ownVerbs = 0, bird = 0;
 		for (const WorldOwnVerb &o : kWorldOwnVerbs) ownVerbs += o.kind == kWorldVerbOwn ? (o.game == 1 && o.verb == 20 ? 1 : 100) : 0;

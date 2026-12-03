@@ -1972,10 +1972,17 @@ if __name__ == '__main__':
         # shown in his lab), the rope by his bed taken (bit 329), Dead Cousin
         # Ted dressed and tied (bits 106, 34) and hauled up the chimney
         # (global script 63, room 36), put in the bed (room 39's local script
-        # 210), only the tape's set by the test.)
+        # 210), only the tape's set by the test. From 0424, its export of
+        # 0424's (tentacle-v56) with rooms 28 and 35 (the VCR's close-up) too,
+        # a twenty-third and a twenty-fourth: his tape played (the tape put in
+        # the VCR, bit 32; its record button in room 35, 223 at 39 and bit
+        # 329), and the opening's end (room 29's 218 picked up, global script
+        # 44 on to room 11, 223 at 29, Dr. Fred awake in his lab), no longer
+        # set by the test.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            24 if exported_since(worlds, 'tentacle', 56) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             22 if exported_since(worlds, 'tentacle', 55) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             21 if exported_since(worlds, 'tentacle', 54) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             20 if exported_since(worlds, 'tentacle', 53) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
@@ -3912,9 +3919,11 @@ if __name__ == '__main__':
         # shows, and the purple rod's engravings, room 50, the screen its verb
         # shows carried, no places; from
         # 0417 the power room's probe's program, room 107, the screen its
-        # control panel's tap shows, no place.)
+        # control panel's tap shows, no place; from
+        # 0424 Day of the Tentacle's VCR, room 35, the close-up shown from Dr.
+        # Fred's office, no place.)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')

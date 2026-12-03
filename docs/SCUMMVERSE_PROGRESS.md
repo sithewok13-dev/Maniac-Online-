@@ -25615,3 +25615,215 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0424 — Day of the Tentacle's tape and the opening's end played: the VCR's close-up (room 35) shown from Dr. Fred's office by bit 30, its things answered by Use (kWorldInsideVerbs), the tape put in (bit 32), recorded with him asleep (223 at 39, bit 329); room 29's 218 picked up, global script 44 on to room 11 as Hoagie (223 at 29), his lab showing him awake (tentacle export version 56)
+
+Stacked on 0423 (written on 0423, 0422, 0421, 0409 and 0408 as first made, on the live tree through 0403; dott9/work).
+
+From 0424.  The numbers were read with descumm from the
+user's copy. Nothing was copied, and the private dump is deleted.
+
+### What the original does
+- **The VCR's close-up, room 35.** No door reaches it. In Dr. Fred's
+  office (room 28), the VCR (205) used and the television (207) looked at
+  each loadRoom 35, but only once he is out of his office (bit 30, room
+  28's local script 203). Otherwise there is a line.
+  - Room 35's entry sets VAR_VERB_SCRIPT 202. Its local script 202 plays a
+    click on a thing as Use (verb 7), and a click on none goes back
+    (actorFollowCamera).
+  - The tape (room 41's 419) used on the VCR runs the tape's verb 7. With
+    bit 30 it sets bit 32 (the tape in) and uses the tape up.
+  - The record button (318) used checks four things: the tape in (bit 32),
+    not at its end (bit 99 clear), not broken (bit 87 clear), and Dr. Fred
+    asleep by the television (223 at 37). Then it starts room 35's local
+    script 206: 223 at 39, bit 329, and bits 33, 63, 87 and 99. None of
+    those four bits is kept.
+- **The opening's end, global script 44.** Room 29's 218 picked up (its
+  verb 9) starts it. It is a cut-scene through rooms 29, 57 and 11. It
+  ends with Hoagie played in room 11 (VAR_EGO 3), 218 his, and 223 at 29.
+  - Room 29's entry (local 206), with 223 at 29 and bit 36 clear, then
+    makes 222 (Dr. Fred awake) touchable and 233 untouchable.
+
+### Before
+- Room 35 was never exported.
+- The test set 223 at 39 and bit 329, as the tape leaves them.
+- 29:218's record was a pick up and nothing more: no 223.
+- The test set 223 at 29 and 222 touchable, as global 44 leaves them.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldInsides:** room 28's 205 and 207, screen 35. So the export
+  lists room 35's things as a place's, and the new engine knows the screen.
+- **kWorldInsideVerbs (new):** a row of kWorldInsides that is shown by a
+  verb of its game (`kind`) while a value kept (`var`) is set. Its
+  screen's things are not taken there. Each is answered by one verb
+  (`tap`), which covers its rows of kWorldValueReaders too, and a click on
+  none goes back. Rows: 205 by Use and 207 by Look, both by bit 30, tapped
+  with Use. `worldInsideVerb` and `worldInsideTap` look them up. The Dig's
+  insides have no row, so they play as before.
+- **kWorldKeptValues:** bits 30 and 32.
+- **kWorldValueReaders:**
+  - 28:205 used with 419, by bit 30;
+  - 35:318 used, by 223, with `also` bit 32 (kWorldValueAlsos);
+  - 29:218 picked up, by 223.
+- **kWorldComesBacks:** global script 44, `var` 0, `to` 11, `plays` 3
+  (Hoagie, as kWorldPlayedIn has the past).
+- **kWorldValueArrivals:** a second row for room 29. It is by 223 at 1018,
+  with `also` bit 36 at 0. It shows him awake, and it comes after the
+  row with bit 36 set.
+- **worldArrivalNeed:** a row whose earlier row has the same var and value
+  but its `also` at another value is filed under that `also`. So each
+  arrival is its own (need 0x8024 here). Its things' answers are filed
+  as before.
+- tentacle export version 55 to 56.
+
+**The new engine (engines/scummverse/sandbox.cpp):**
+- **act():** a thing of kWorldInsideVerbs, reached by its verb (a look from
+  where they stand) while its value is set, shows its screen (screenShow).
+- **screenTap():** on such a screen, a thing tapped plays its answer of the
+  row's `tap` (ownAnswer: its value rows too, and nothing where it has
+  none). The screen stays shown. A tap on none goes back, as before.
+- **The verbs self-test:** a record of one thing is left out where its row
+  of kWorldValueReaders, at its game's start, goes to another place but
+  its plain record stays (goesValued). The export plays the cut-scene on
+  only for the row. Only 29:218 is so, and it is played in its own case.
+
+The export (engines/scumm/scummverse_world_export.inc) is not changed.
+
+### Results
+- **Day of the Tentacle's files.** Its things file changed, plus the new
+  tentacle-35.svw and the marker. Its talks file is unchanged.
+  - 28:205 with 419 at bit 30: bit 32 (kept 1), the tape used up. At 0:
+    its line.
+  - 35:318 at 223's 194 (962) with bit 32: five lines, 223 at 960, bit
+    329. It also sets room 39's 384 and 385 and room 35's own things'
+    pictures. Every other value pair: its line.
+  - 29:218 picked up at each of 223's values: 16 lines, then it goes to
+    room 11 (297, 121), 218 taken. At 0, 192 and 194 it also leaves 223 at
+    1018.
+  - Room 29 arrived at by 223 at 1018 with bit 36 clear (need 32804): 222
+    touchable.
+  - No export warning for Day of the Tentacle.
+- **Every other game's files** are byte for byte the same as the base
+  export (dott8's export A, 0423's final, made from this same base).
+- **The verbs self-test, on every game:** its other lines are as the base's, but for:
+  - Day of the Tentacle's records of one thing: 4206 of 4563, 357 away
+    (were 4208 of 4565). The two left out are 29:218's pick up (see above).
+  - Its records of two things: 7435 of 7760, 325 not tried (were 7437 and
+    323). The two are 28:205 with 419, now read by bit 30.
+  - Its speakers: two things' first lines by someone else, 74 (48 told over
+    the place became 46). These are the same two records.
+  - Its pairs with no entry: 5 of 1468 (was 1412). These are room 35's
+    things with things carried.
+  - Full Throttle's ride: won and lost 1 and 2 here (9 and 16 in the base
+    run; 5 and 1 with the new binary on the base export). As with 0421 to
+    0423, the extra frames move the shared random draws. Its checks pass
+    either way.
+  - The exit is 0, as the base's.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 24 of 24** (was 22).
+It needs tentacle-v56 and rooms 11, 28 and 35 too.
+- **The twenty-fourth: the opening's end.** It is played before the decaf,
+  and the test no longer sets 223 or 222.
+  - In room 29, 218 is picked up. Global script 44 takes the one played on
+    to room 11, with 223 at 29 (1018) and 218 carried.
+  - Room 29 entered again shows 222 and not 233. That is kept through a
+    save and a load.
+- **The twenty-third: his tape.** It is played after the decaf, and the
+  test no longer sets 223 at 39 or bit 329.
+  - Bit 30 is set, as room 28's local script 203 leaves it (not played).
+  - The tape is used on the VCR: bit 32, used up.
+  - The VCR used shows room 35.
+  - 318 tapped there gives 223 at 960 and bit 329, and the close-up stays.
+  - A tap on none goes back to room 28.
+  - All of it is kept through a save and a load.
+- Then 0423's and 0422's steps follow, as before.
+
+**tools/test_sandbox_engine.py:** wants 24 cases at tentacle-v56, with
+rooms 28 and 35 too. Its Day of the Tentacle block passes on this output
+(24), and on the base output (22).
+
+**test_panel (ASan/UBSan):** 122 PASS lines. It gains "from 0424 Day of the
+Tentacle's tape and the opening's end". It checks:
+- the bits kept;
+- both kWorldInsideVerbs rows, and that The Dig's insides have no tap;
+- the three readers and the record button's `also`;
+- global script 44's row (`plays` 3, Hoagie's past);
+- the lab's two arrival rows and their needs.
+
+Older checks that changed:
+- a screen of kWorldInsides may have a second row of its place, where its
+  things are answered by one verb;
+- a later arrival row of the same var and value is allowed when its
+  `also` is at another value, under its own need (two checks);
+- the `also` at 0 is no longer Monkey Island 2's alone;
+- rows of no value: 6 (44's);
+- rows that play another: 2;
+- 0422's readers by 223: 5;
+- 0423's lab rows: 2, its first as before.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The VCR's row by bit 31, not 30 | test_panel |
+| The television's tap Look, not Use | test_panel |
+| The record button's `also` on another thing | test_panel |
+| Global script 44's `plays` 1 | test_panel |
+| The lab's awake row's `alsoValue` 1 | test_panel |
+| worldArrivalNeed as before | test_panel |
+| tentacle 56 back to 55 | test_panel |
+| Bit 32 not kept | test_panel |
+| No kWorldInsides row for 207 | test_panel |
+| The VCR not showing its close-up (rebuilt, re-exported) | the verbs self-test (19 of 24: "the VCR used not showing its close-up") and the Python check |
+| A close-up's tap not playing its things' answers (rebuilt, re-exported) | the verbs self-test (19 of 24: the tape not recorded) and the Python check |
+| goesValued never true (rebuilt) | the verbs self-test (29:218 "not as its game's own sentence answers", exit 17) |
+| worldArrivalNeed as before (rebuilt, re-exported) | the Python check (the awake arrival not filed apart: no case of the chain played) |
+
+### What was run, and what was not
+- **Base export.** Not made again here. The base is dott8's export A,
+  made by 0423's final binary from this same source. This copy's rebuilt
+  base binary was not exported whole.
+- **Two full exports** of every game with the final binary: identical, 1169 files (the base's 1168 and tentacle-35.svw). The binary
+  rebuilt after the mutations exports Day of the Tentacle's files byte for
+  byte the same.
+- **The verbs self-test,** on every game. It ran the new binary on the
+  base export's files with Day of the Tentacle's from the new export. The
+  other games' files are byte for byte the same.
+- **The new binary on the v55 export:** 22 of 22, and its other lines are as the base binary's. The two new
+  cases need tentacle-v56.
+- **The Python check,** the Day of the Tentacle block only.
+- **test_panel** under ASan/UBSan.
+- **Not run:**
+  - tools/test_sandbox_engine.py whole, test_startup and the data suite
+    (the coordinator's);
+  - test_talks, test_world and test_stage (untouched).
+- **Checked against dott8's tree.** The patches were checked with git apply
+  against dott8's tree (0403 plus 0408 to 0423). They were not checked
+  against the live tree.
+
+### Not done
+- **Bit 30 is set by the test.** Room 28's local script 203 sets it. It is
+  Dr. Fred leaving his office as Bernard comes in, started by 204's or
+  206's verb 13 while 202 is in its picture 1 and bit 31 is set. That
+  verb is not one of kWorldVerbs. A row for it would let the test stop
+  setting bit 30.
+- **The close-up's other buttons** play as their records have them. Their
+  bits (87, 98, 99) are not kept. The tape ejected (317, local 211: bit 32
+  clear, the tape picked up again) has a record, but bit 32 is not read
+  by it here, and it is not played in the case.
+- **The present's sweater and quarters (survey-0396)** are not done. The
+  notes there still hold:
+  - room 32's 275 by bits 57 and 58;
+  - room 31's 267, global script 50;
+  - room 33's 289 and 294 by 220.
+- **The finale after room 32 (the tentacles, room 41)** is not done.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0430 to 0424 (0426 as 0423). Its kWorldInsides rows (the VCR's close-up) after 0416's and 0417's Dig rows. test_panel's kWorldValueArrivals check takes 0414's dragon asleep and its `also` both. The tour's list of close-ups given room 35 (the VCR's close-up), tentacle-35.svw. tentacle export version 55 to 56. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
