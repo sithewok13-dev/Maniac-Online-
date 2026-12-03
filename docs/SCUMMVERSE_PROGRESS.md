@@ -25334,3 +25334,284 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0423 — Day of the Tentacle's Dr. Fred's chain played: the decaf (global script 42, 223 at 37), the rope by his bed (bit 329), Dead Cousin Ted dressed, tied and hauled up the chimney (bits 106 and 34, global script 63), put in the bed (room 39's local script 210); his lab showing him asleep only while he is there (tentacle export version 55)
+
+Stacked on 0422 (written on 0422, 0421, 0409 and 0408 as first made, on the live tree through 0403; dott8/work).
+
+From 0423. This picks up 0422's first "not done", the steps before Dr.
+Fred is hauled into his lab.  The numbers were read
+with descumm from the user's copy. Nothing was copied.
+
+### What the original does
+- **The decaf (room 27's 198) used on Dr. Fred in his lab (room 29's 222).**
+  198's Use starts global script 42 while bit 101 is clear. 42 sets bit 101
+  itself, so it runs once.
+  - 42 first waits for bit 358. Room 29's local script 200 sets it, his
+    while in the lab. The lab's entry (local 206) starts 200 only with him
+    awake there.
+  - With the decaf, 42 leaves him asleep by the television: bit 36, 223 at
+    37, bits 29 and 101, 222 and his mug (223) untouchable, and room 34's
+    296 and room 37's 346 in their picture 1.
+  - The coffee (197) takes the same script's other branch: he drinks it,
+    and nothing is kept.
+- **Room 29's entry (local 206)** shows him by 223 and bit 36:
+  - 223 at 29 and bit 36: asleep there (233 touchable, 222 not);
+  - 223 at 29, bit 36 clear: awake (222 touchable, 233 not);
+  - 223 elsewhere: neither.
+- **His tape** (room 35's local script 206) leaves 223 at 39 and sets bit
+  329. Room 35 is the VCR's close-up. Room 28's 205 and 207 load it, and no
+  door of the map reaches it. It is not played here.
+- **Room 39's entry (local 212)**, with 223 at 39 and 378 untouchable, makes
+  377 (him asleep in his bed) touchable, and with bit 329 the rope by the
+  bed (394) too. 394 picked up runs local 217: a cut-scene, 394 carried, bit
+  329 cleared.
+- **The rope used on room 40's pulley (397)** runs room 40's local 206:
+  - 394 used up, 398 in its picture 1, bit 54;
+  - room 36's 335 (the rope's end down the chimney) in its picture 1 and
+    touchable;
+  - room 40's 402 and 414 touchable.
+- **Dead Cousin Ted (room 36's 333).**
+  - The red paint (157) used on him runs local 200, while bit 106 is clear:
+    a cut-scene that sets bit 106.
+  - 335 used on him, or he on it, hands on to 335's verb 20, local 202: bit
+    34 (him tied), 335 untouchable.
+- **402 pulled with bit 34** starts global script 63. It is a cut-scene
+  through rooms 36, 40 and 36 again, and it ends in room 36. It leaves:
+  - bit 34 cleared, bit 183 set;
+  - room 39's 379, 381, 387, 389 and 390 touchable;
+  - room 36's 333 and 341 untouchable, 338 in its picture 1;
+  - room 40's own things in their pictures.
+- **Ted (381) used on Dr. Fred in his bed (377)**, or 377 used on 381,
+  hands on to 377's verb 20, room 39's local 210. With bit 106 it leaves:
+  - 381, 377 and 387 untouchable;
+  - 378, 380 and 392 touchable (378 is the Dr. Fred 0422 ties).
+
+  Without bit 106 it plays another branch, and nothing is kept.
+- Then come 0422's steps: 379 used on 378 (bit 35), and 402 pulled
+  (global script 64 to his lab).
+
+### Before
+- Only 0422's two steps were played. The test set 223 at 39, bit 36, and
+  402, 379 and 378 touchable.
+- There were no records of:
+  - the decaf on Dr. Fred;
+  - the rope by the bed;
+  - the rope on the pulley;
+  - Ted tied, or 402 pulled with Ted tied;
+  - Ted put in the bed.
+- Room 29 with bit 36 showed him asleep in his lab, wherever 223 had him.
+- Three faults in the export stood in the way:
+  - **A reader's value past 255 was never found.** The export filed it
+    whole (223's 1018). The new engine looks up its low byte, as the things
+    file says it holds.
+  - **An arrival's things' answers filed no value they left**, but in
+    Loom's.
+  - **Two things lying in a place (kWorldThingPairs).** The second's touch
+    was never filed: it was left out as if carried.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldKeptValues:**
+  - 223 gains 962 (its 37);
+  - bits 329, 34 and 106 are new.
+- **kWorldValueReaders (new rows):**
+  - room 29's 222 used with 198, by 223;
+  - room 36's 333 used with 157, by bit 106;
+  - room 36's 333 used with 335, by bit 34;
+  - room 39's 377 used with 381, by bit 106.
+- **kWorldThingPairs:** room 36's 333 with 335, and room 39's 377 with 381.
+- **kWorldValueAlsos:** room 40's 402 pulled, by bit 35 with bit 34. Its
+  records with bit 35 alone stay as they were (key 1).
+- **kWorldComesBacks:** global script 63, `var` 0, `to` 36, `keeps` 1. So
+  what it leaves of room 36's things is listed too.
+- **kWorldLateCarried:** 394.
+- **kWorldValueArrivals:**
+  - Room 29's row is by 223 at 1018 with `also` bit 36 at 1. Before, it was
+    by bit 36 alone.
+  - Room 39 has a new row before 223's: by bit 329 with `also` 223 at 960.
+  - A doc paragraph covers an `also` that is a value kept (see below).
+- **kWorldArrivalLeaves (new):** a thing an arrival shows whose answers
+  there leave values kept, filed with them as in Loom's. One row: room
+  39's 394.
+- **kWorldValueRevealeds:** room 39's 377 and 381, played touchable as the
+  arrival and global script 63 leave them.
+- **kWorldLiveEntries:** room 29. The decaf's wait on bit 358 then ends as
+  it does for a player.
+- tentacle export version 54 to 55.
+
+**The export (engines/scumm/scummverse_world_export.inc):**
+- **A value reader's record** is filed under its value's low byte, as the
+  new engine looks it up. Only Day of the Tentacle's 223 reads past 255:
+  Loom's 113 and 196 are read only as an `also`, whose key was already
+  masked.
+- **An arrival's things of kWorldArrivalLeaves** file the values they leave.
+- **A row's second thing lying in the place** is played touchable where it
+  is one of kWorldValueRevealeds, and its touch is filed as any thing's.
+- **A value arrival with an `also`** also writes its place's
+  kWorldTalkBegins values for a reader whose value is that `also` at its
+  value. So room 29's readers by bit 36 still play with him there, 223 at
+  29, as before.
+
+**The new engine (engines/scummverse/sandbox.cpp):**
+- An arrival whose `also` is a value kept at a value not 0 is shown only
+  while that value is so. The Dig's bit 37, not kept, is as before.
+- No other change to play.
+
+### Results
+- **Day of the Tentacle's files.** Only its things file changed, plus the marker. Its
+  talks file is unchanged.
+  - Answers with a value kept: 566, from 624 runs (were 548 of 600).
+  - Places arrived at with one: 7, with 134 answers of their things (were
+    6 and 106).
+  - The decaf at 223's 29: bit 36 and 223 at 37 (962). It also files 222
+    and his mug made untouchable, and room 34's 296 and room 37's 346 in
+    their picture 1.
+  - 402 pulled at bit 34 (key 256): global script 63, "through room 36,
+    there after 177 frames". It leaves bit 34 clear, and room 36's 333 and
+    341 and room 39's 379, 381, 387, 389 and 390 as above.
+  - 402's records at bit 35 alone (key 1) now also file what global script
+    64 makes untouchable (379, 389, 390, 378, 392, room 36's 338, room 40's
+    414). Those are played touchable now, as global script 63 and room 40's
+    local 206 leave them.
+  - No export warning for Day of the Tentacle.
+- **Every other game's files** are byte for byte as the base export's. The base
+  was 0403 plus 0408, 0409, 0421 and 0422, built and exported here: 1168
+  files, the same as 0422's own export (dott7).
+- **The verbs self-test, on every game:** its other lines are as the base's, but for:
+  - Day of the Tentacle's records of one thing: 4208 of 4565, 357 away
+    (were 4185 of 4478, 293 away).
+  - Its records of two things: 7437 of 7760, 323 not tried (were 7439 of
+    7536, 97 not tried). Most of the new ones are the rope's (394, carried
+    late) with things it is never used on. Every one tried is as recorded,
+    as before.
+  - Its pairs with no entry: 5 of 1412 (was 1394).
+  - Its records of things it starts untouchable answered once made
+    touchable: 231 (was 208). Things made touchable: 21 (was 19).
+  - Monkey Island's sword fighting: 35 fights, 20 won (were 19 and 8). Full
+    Throttle's ride: won and lost 9 and 16 (were 10 and 17). As with 0421
+    and 0422, the extra frames move the shared random draws. Their checks
+    pass either way.
+  - The exit is 0, as the base's.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 22 of 22** (was 21).
+It needs tentacle-v55 and rooms 23, 27 and 36 too.
+- The twenty-second case runs before 0422's.
+- The test sets only:
+  - 223 at 29 and 222 touchable, as the opening (global 44) leaves them;
+  - 223 at 39 and bit 329, as the tape leaves them.
+- Then it plays:
+  - **The decaf on Dr. Fred:** bit 36, 223 at 37 (962), 222 untouchable.
+    After a save and a load, room 29 entered again shows neither 222 nor
+    233.
+  - **In room 39:** 394 shown, picked up, carried, bit 329 clear.
+  - **The red paint on Ted (room 36):** bit 106.
+  - **394 on the pulley (397):** used up, 402 touchable.
+  - **402 pulled:** 0422's line, still there.
+  - **In room 36:** 335 shown and used on Ted, bit 34.
+  - **402 pulled again:** back in room 36, bit 34 clear.
+  - **In room 39:** 381 and 379 shown, 378 not. 381 is used on 377: 378
+    shown, 381 and 377 not. Then a save and a load, kept.
+- Then 0422's steps and the coffee play as before. Room 29's arrival by 223
+  with bit 36 shows him asleep in his lab.
+
+On the v54 export, the new binary plays 19 of 21 (see below: that export's
+lab arrival is by bit 36 alone).
+
+**tools/test_sandbox_engine.py:** wants 22 cases at tentacle-v55, with room
+36 too. Its Day of the Tentacle block passes on this output (22). The
+0422 script passes on the base output with the base binary (21).
+
+**test_panel (ASan/UBSan):** 121 PASS lines. It gains "from 0423 Day of the
+Tentacle's Dr. Fred's chain before". It checks:
+- 962 and the three bits kept;
+- the four readers;
+- the two pairs;
+- 402's `also`;
+- global script 63's row;
+- 394 carried late;
+- the arrival rows (room 39's two told apart, room 29's only row);
+- kWorldArrivalLeaves, the revealed rows and the live entry.
+
+Older checks that changed:
+- 0354's count of `also` arrivals counts only those not kept;
+- 0344's count of rows of no value is 5 (63's);
+- 0351's lab row is by 223 with bit 36;
+- 0422's checks allow bit 34 kept, 402's `also`, 63's row, the decaf's
+  reader by 223, and room 39's rope row first.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The decaf's reader by bit 36, not 223 | test_panel |
+| 63's `to` 40 | test_panel |
+| 63's `keeps` 0 | test_panel |
+| 402's `also` bit 35 | test_panel |
+| The lab's `alsoValue` 0 | test_panel |
+| The rope's row's `also` at 962 | test_panel |
+| tentacle 55 back to 54 | test_panel |
+| No live entry for room 29 | test_panel |
+| 394 not carried late | test_panel |
+| The new engine not reading a kept `also` (rebuilt, re-exported) | the verbs self-test (18 of 22: Dr. Fred shown in his lab by the television) and the Python check |
+| A reader's value not cut to its low byte (rebuilt, re-exported) | the Python check (the decaf never found: 21 of 21, where 22 are wanted) |
+| A second thing lying there left out of the touches (rebuilt, re-exported) | the verbs self-test (18 of 22: Ted not in the bed as its game has it) and the Python check |
+| An arrival's thing filing no leaves (rebuilt, re-exported) | the verbs self-test (18 of 22: bit 329 not cleared) and the Python check |
+| No live entry for room 29 (rebuilt, re-exported) | the Python check (no record of the decaf: 21 of 21) |
+
+### What was run, and what was not
+- **Base export.** A scratch null build of 0403 plus 0408, 0409, 0421 and
+  0422 exported every game: 1168 files, the same as dott7's.
+- **Two full exports** of every game with the final binary: identical, 1168
+  files. The binary rebuilt after the mutations exports Day of the
+  Tentacle's things file byte for byte the same.
+- **The verbs self-test,** on every game, three times:
+  - the base binary on the base export;
+  - the new binary on the new export;
+  - the new binary on the base export.
+- **The new binary on the v54 export** plays 19 of 21. The lab's arrival is
+  now by 223 with bit 36, and that export files it by bit 36 alone, so
+  "Dr. Fred not shown asleep in his lab" fails. The Python check then asks
+  for Day of the Tentacle to be exported again. Unlike 0421 and 0422, an
+  old export is not played whole by the new binary.
+- **The Python check,** the Day of the Tentacle block only.
+- **test_panel** under ASan/UBSan.
+- **Not run:**
+  - tools/test_sandbox_engine.py whole, test_startup and the data suite
+    (the coordinator's);
+  - test_talks, test_world and test_stage (untouched).
+- **Checked against 0422's tree.** The patches were checked with git apply
+  against dott7's tree (the 0403 live tree as it was at this patch's start,
+  plus 0408 to 0422). The live tree changed while this was being written,
+  so they were not checked against it as it is now.
+- **One slip.** test_panel was compiled once while the base export ran.
+  The export ran its own copy of the binary, and its files match dott7's.
+
+### Not done
+- **His tape (room 35).** Its room is a close-up of the VCR that no door
+  reaches (room 28's 205 and 207 load it), with its own verb script (202).
+  The test still sets what it leaves: 223 at 39 and bit 329.
+- **The opening (global script 44).** It leaves 223 at 29 and 222
+  touchable. No record of it files them, so the test sets them.
+- **Bits 29, 101, 54 and 183** are not kept: no answer played here reads
+  them. Bit 101 keeps the decaf from playing twice. Here 222 is untouchable
+  after it.
+- **Goal 6, things of other places.** This needed no new mechanism. A value
+  reader's answer files every exported room's things it changes, and the new
+  engine keeps them by room:
+  - the decaf's room 34's 296 and room 37's 346;
+  - the rope's room 36's 335;
+  - global script 63's room 39's things.
+
+  What was missing was room 36's own things at global script 63's end, its
+  arrival. They are listed now through kWorldComesBacks' `keeps`.
+- **The present's sweater and quarters (survey-0396)** are not done.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0426 to 0423 (0423 as 0422). Its kWorldValueRevealeds rows after 0413's Loom row and its kWorldLiveEntries row ({5, 29}) after 0413's {2, 28}, its comment after 0413's (a first automatic merge put two copies of each table and did not build; fixed before any test). Its kWorldComesBacks row given 0408's `plays` (0) as written. The verbs self-test's records of two things carry a thing of kWorldArrivalLeaves from that row's place (engines/scummverse/sandbox.cpp, in verbsTest, as the export carries it): the rope (394) of kWorldLateCarried has no record of its own, so its 223 records of two were not tried, 325 of 7760 in all at the stack's end, past test_sandbox_engine.py's one in fifty ("Day of the Tentacle's records with the kids' own things not replayed"); now 102 of 7760, every one tried as recorded. Only the self-test is changed. tentacle export version 54 to 55. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
