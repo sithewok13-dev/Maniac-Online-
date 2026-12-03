@@ -24809,3 +24809,116 @@ Read with descumm, nothing copied.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0420 — Monkey Island 2's Rapp Scallion's ghost checked by each coffin as its game stands him (the export's check read variable 522 as variable 10), and Big Whoop's book kept from the voodoo lady's talk after the pins (monkey2 export version 55)
+
+Stacked on 0419 (written on 0419, 0407 and 0406 as first made, on the live tree through 0403; mi2k/work).
+
+Read with descumm, nothing copied.
+- Why 0419's export saw his ghost at 185's and 186's offset. Two faults. (1) Its record arrives in
+  room 19 directly, so its game never chooses the coffin: global script 89, which names Rapp
+  Scallion's coffin (variable 522, and 499 to 503) on room 18's first entry, never runs; 522 is 0,
+  global 99 matches none of its five branches and puts actor 12 at variables 158 and 159 as another
+  script left them (91, -7), while global 98 puts the one played at the stale 519 and 520 (191, 12),
+  moved into a box (102, 36): -11, -43, by chance 185's and 186's offset. (2) Its check named the
+  coffin by `VAR(show->byVar)`: VAR takes a byte, so VAR(522) is variable 10. That is the "522
+  naming 182" that was reported. The fallback then accepted any of the five offsets. Found by
+  watching writeVar in a debug build. The same VAR(x) on a catalog variable of 256 or more occurs at
+  other sites in scummverse_world_export.inc (for example VAR(v.reads), VAR(k.var)). Those sites are
+  not changed here: they are not Monkey Island 2's path, and every other game's files are unchanged.
+- What the game does (rooms 18 and 19, globals 89, 98 and 99). Opening Rapp's coffin, or looking
+  into it once it is open, walks the one played to its walk-to spot. Room 18's local 202 notes
+  where the walk ended in 519 and 520 and takes them into room 19. When the Ashes-2-Go is used,
+  98 puts them back at that spot and 99 stands the ghost at the coffin's offset from there.
+- Export. A new pass in scummverseExportOwnAnswers, once a game for each row of kWorldAnswerShows
+  and each coffin in its `by`, plays this as a player would: room 18 arrived at, 522 written (with
+  writeVar), the coffin open and looked into through its game's sentence (the walk and 202), then
+  the Ashes-2-Go used on the ashes and played through room 18 and back. It checks each value
+  exactly: the costume's 17 frames, the one played at the row's new `atX`, `atY` (94, 108; 141, 115;
+  190, 105; 240, 129; 293, 133: the walk-to spots of 183 to 185 lie one to five pixels off the
+  boxes), and the ghost at the row's `dx`, `dy` from there. All five offsets 0419 took from descumm
+  hold. Any mismatch is a kWorldAnswerShows warning, which makes tools/export_worlds.py fail.
+  Afterwards the state is put back and the seed and steps restored, so no exported file changes.
+  The record's own check now counts frames only, because its run names no coffin; the any-of-five
+  fallback and VAR(522) are gone.
+- New engine. Arriving in room 18 by a coffin already stood the one played where its game's walk
+  leaves them: the stage's place into the walk boxes agrees for all five coffins. The ghost stands
+  at the checked offset from there. No placement change was needed; the self-test now proves it.
+- Big Whoop's book (survey lead 1). After the pins on the doll, the voodoo lady's talk (room 21's
+  local 206, by bit 535) gives book 302 numbered as global 107's 498 (192, Big Whoop's): every
+  choice of its menu (pickupObject, global 63, 334 at 498). The talks file already recorded that
+  step (334 = 192, the book given), but kWorldKeptValues listed 334 at 150 only, so the new engine
+  dropped the value (worldKeptValueAs) and the book was carried numbered as none. 334 now lists
+  192 too. The export's files are unchanged: nothing it records reads 334 at 192.
+- monkey2 export version 54 to 55 (only the version marker changes: monkey2-v55.svx, the same
+  bytes as v54's).
+- Tests. Verbs self-test, Part II's case: the five arrivals into room 18, one per coffin, each
+  exactly at `atX`, `atY`. The ghost's run now goes by coffin 183, whose spot is five pixels off its
+  walk-to spot, and checks the one played at the spot and the ghost at its offset to 0.01, not 1.
+  Part I's end case: her talk after the pins, its first choice taken: 302 carried and 334 at 192
+  through a save and a load. The Largo line adds "the book her talk after the pins gives kept as
+  Big Whoop's, N times" (1); choices 69 (was 68). tools/test_sandbox_engine.py, version-gated on
+  monkey2-v55: the ghost line and the new line each at least once, choices at least 69. test_panel
+  has a new case (the five spots, 334 at 150 and 192 only, 333 at 150 only, version 55), and
+  0406's case now expects 192 after 150. 120 passes under ASan/UBSan. test_talks under ASan/UBSan
+  and TSan, test_stage and test_world under ASan/UBSan: all pass.
+  Base: the live tree through 0403 plus 0406, 0407 and 0419 (the same files as mi2j/src), built
+  in a scratch null build. Its full export is the baseline: every game, one at a time with the
+  mansion, 11 of 11 exit 0, 1157 files, byte for byte mi2j's eA.
+  Two full exports with this patch's binary, run side by side: 11 of 11 exit 0 each, 1157 files
+  each, byte for byte the same as each other. Against the baseline every file is the same except
+  the version marker (monkey2-v55.svx for v54, same bytes): every other game, and Monkey Island
+  2's scenes, things and talks files, byte for byte.
+  The verbs self-test on that export passes (rc 0). Against the baseline binary on the baseline
+  export, every selftest line (140 of 140) is the same except Monkey Island 2's Largo's things
+  (above) and Full Throttle's ride's random encounters (6 won, 5 lost; was 5 won, 6 lost: its
+  draws shifted by the checks before it, as in 0406 to 0419). tools/test_sandbox_engine.py's
+  verbs block (run on the saved output) passes. On the baseline binary's output with this export
+  it fails the new check; on the baseline export it passes (version-gated).
+  Mutations, each built (the export ones with Monkey Island 2 exported again):
+  - The pass writing 522 with VAR() (the 0419 fault): the export fails, with all five coffins at
+    183's offset (89's random choice standing).
+  - 183's `atY` at 120: the export fails, and test_panel fails.
+  - 192 dropped from 334's values: the self-test fails (rc 17) and the python check fails.
+  - The stage's place not moved into the walk boxes: the self-test fails (rc 17: the arrival by a
+    coffin is not at its spot).
+  - Not caught: an extra seat of the one played at `atX`, `atY` in showingBegin, then removed. The
+    arrival already stands them there, so that seat changed nothing, and it is not in the patch.
+- Survey of goal 2: the four pieces of the map, in story order (read with descumm, checked against
+  this export's things and talks files).
+  1. Big Whoop's book from the voodoo lady after the pins: fixed here.
+  2. Rapp Scallion's piece, part 1: Governor Phatt's book (room 43, 444, "Famous Pirate
+     Quotations", number 147 in 493). Any of 302 to 305 used on it (444's verb 7, local 200) swaps
+     numbers: 493 takes the carried book's 334 + i and that book takes 147; bit 580 is set (read
+     only by room 27's local 205, a recap). Dead end: the things file has no answer of 444 with
+     any of 302 to 305 (no two-thing record uses a book at all), and 493 is not kept.
+  3. Rapp's piece, part 2: reading the book numbered 147 (global 64) sets bit 558. If 524 is clear
+     it also starts 89, which chooses Rapp's coffin (522, 499 to 503). It then shows each coffin's
+     epitaph (globals 91 and 90). Neither 558 nor 522 is kept.
+  4. Rapp's piece, part 3: opening a coffin (room 18's local 201) goes in only when bit 558 is set,
+     the coffin is 522's (variable 499 + i is 1) and 366 is clear. The new engine records Open on a
+     closed coffin as a line only, and only a coffin in picture 1 can be looked into. No answer a
+     player can play opens one (the self-test opens it by hand). So a player cannot reach anything
+     past the coffin (the Ashes-2-Go, his ghost, his talk, his piece). This is the next dead end to
+     fix, after 2 and 3.
+  5. The skeleton's piece (Phatt Island, room 40). The grotesque statue (room 38, 372) used with
+     696 starts global 159. Only with the shutters (386) open and the mirror (514) in its frame
+     (389, room 39) does it set 251 (a brick, 392 to 396, chosen at random) and bit 755. Pushing a
+     brick (room 39, 392 to 397, handed to 398, local 203) opens the trap door. Only the brick
+     numbered 251, with 755 set, goes to the skeleton by global 44; any other uses global 43 and
+     the one played slides out to room 37. Dead ends: 251 and 755 are not kept, and the bricks
+     have no answer but what-is (their verbs pass to the hidden 398). The statue's 696 answer is
+     recorded.
+  6. The antique dealer's piece (the figurehead) and Elaine's piece (the dog, the fishing pole) are
+     played by the self-test as a player plays them (from 0359 to 0382).
+- Not done: 2 to 5 above (2 needs a two-value swap carried with a book; 3 and 4 need 558 and 522
+  kept, with 89's random choice of coffin; 5 needs 251 and 755 kept and the bricks' hand-over to
+  398). The other VAR(x) sites of 256 or more. The ghost's elevation: the stage has none, so for
+  182 and 183 it stands 44 pixels up rather than drawn up from 2 pixels below, which can change
+  how it sorts against the one played. Not run: tools/test_sandbox_engine.py itself, the data
+  suite. Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0424 to 0420 (0419 kept). monkey2 export version 54 to 55. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

@@ -1866,6 +1866,15 @@ if __name__ == '__main__':
         ghost = re.search(r"selftest Monkey Island 2's Largo's things: .*?Rapp Scallion's ghost shown beside his coffin, his talk after it, (\d+) times[;)]", output)
         if largo54 and (not ghost or int(ghost.group(1)) < 1 or not (worlds/'monkey2-c136.svc').exists()):
             raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s ghost not shown beside his coffin as its game shows him (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0420) where it is 0420's (monkey2-v55): the ghost's case run by
+        # coffin 183 (the one played where its game's walk leaves them, five
+        # pixels off its walk-to spot, him at its offset, each exactly), and
+        # book 302 kept numbered as Big Whoop's (334 at 192) from the voodoo
+        # lady's talk after the pins: each at least once, choices 69 at least.
+        largo55 = largo54 and exported_since(worlds, 'monkey2', 55)
+        whoop = re.search(r"selftest Monkey Island 2's Largo's things: .*?the book her talk after the pins gives kept as Big Whoop's, (\d+) times[;)]", output)
+        if largo55 and (not ghost or int(ghost.group(1)) < 1 or not whoop or int(whoop.group(1)) < 1 or not ml or int(ml.group(3)) < 69):
+            raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s ghost not where its game stands him, or Big Whoop\'s book not kept from the voodoo lady\'s talk (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

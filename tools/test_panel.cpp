@@ -6563,7 +6563,7 @@ int main() {
 		for (int a = 0; a < kWorldTalkAlso; ++a) assert(!her->also[a]);
 		const WorldKeptValue *card = nullptr, *out = nullptr;
 		for (const WorldKeptValue &k : kWorldKeptValues) { if (k.game == 1 && k.var == 333) card = &k; if (k.game == 1 && k.var == 334) out = &k; }
-		assert(card && card->values[0] == 150 && !card->values[1] && out && out->values[0] == 150 && !out->values[1]);
+		assert(card && card->values[0] == 150 && !card->values[1] && out && out->values[0] == 150 && out->values[1] == 192 && !out->values[2]); // (from 0420 334 at 192 too: Big Whoop's book)
 		assert(!worldKeptStart(1, 333) && !worldKeptStart(1, 334) && !worldKeptValue(1, 330) && worldCarriedRoom(1, 302) == 30);
 		bool cast = false;
 		for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == 1 && c.room == 30 && c.guest.costume == her->costume);
@@ -6632,6 +6632,23 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 54);
 	}
 	std::puts("PASS: from 0419 Rapp Scallion's ghost shown beside his coffin, in the catalog");
+	// (From 0420) where the one played stands by each of his coffins as its
+	// game's walk up to it leaves them (kWorldAnswerShows' `atX`, `atY`, the
+	// export's own run checking them): 182's and 186's at their walk-to
+	// spots, 183's five pixels up, 184's and 185's one down, each within the
+	// place; book 302 kept numbered as Big Whoop's (334 at 192, as the voodoo
+	// lady's talk after the pins leaves it) as at her recipes' (150), not at
+	// another; Monkey Island 2 at 55.
+	{
+		using namespace WorldCatalog;
+		const WorldAnswerShow *s = worldAnswerShow(1, 19, 191, kWorldVerbUse, 229);
+		static const int atX[5] = {94, 141, 190, 240, 293}, atY[5] = {108, 115, 105, 129, 133};
+		for (int k = 0; k < kWorldAnswerShowBys; ++k) assert(s && s->atX[k] == atX[k] && s->atY[k] == atY[k] && s->atX[k] > 0 && s->atY[k] > 0);
+		assert(worldKeptValue(1, 334) && worldKeptValueAs(1, 334, 192) == 192 && worldKeptValueAs(1, 334, 150) == 150 && worldKeptValueAs(1, 334, 147) == -1 && worldKeptValueAs(1, 334, 54) == -1);
+		assert(worldKeptValueAs(1, 333, 192) == -1); // (a card written down: her recipes' only, as before)
+		assert(worldExportVersion("monkey2") >= 55);
+	}
+	std::puts("PASS: from 0420 the one played where its game's walk leaves them by each coffin, Big Whoop's book kept, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds
