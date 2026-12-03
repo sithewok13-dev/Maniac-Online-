@@ -6213,7 +6213,7 @@ int main() {
 		assert(comi >= 0 && worldExportVersion("comi") >= 34 && worldExportVersion("comi") >= kWorldExportVersion + 9); // (from 0370 a later one too)
 		int rows = 0;
 		for (const WorldTalk &t : kWorldTalks) {
-			if (t.game != comi || t.object == kWorldArrivalAnswer) continue; // (from 0370 its cannon's arrival: see there)
+			if (t.game != comi || t.object == kWorldArrivalAnswer || t.room != 9) continue; // (from 0370 its cannon's arrival: see there; from 0430 Plunder Island's: see there)
 			++rows;
 			assert(t.room == 9 && t.object == 277 && t.kind == kWorldVerbTalk && t.costume == 25 && t.reads == 0x8000 + 495 && t.also[0] == 0x8000 + 117 && !t.also[1] && !t.gives);
 			assert(worldKeptValue(comi, t.reads) && worldKeptValue(comi, t.also[0]));
@@ -6329,14 +6329,14 @@ int main() {
 	// (kWorldRowCarries, no one beside); LeChuck's hold (room 12): the ring
 	// (344) used on the porthole (342) played on to Part II (kWorldGoesOn),
 	// no row of a value kept there, the porthole no
-	// door (its link gone, 144 of them), room 12 still a place of the map
+	// door (its link gone, 144 of them; from 0430 142), room 12 still a place of the map
 	// and room 14 still joined (by the map's 373); its export version 36.
 	{
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int comi = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 11);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 11); // (from 0430 a later one too)
 		const WorldRowCarried *sinks = worldRowCarried(comi, 9, 289, kWorldVerbHand);
 		assert(sinks && sinks->things[0] == 335 && sinks->things[1] == 281 && !sinks->actor && !worldRowCarried(comi, 9, 289, kWorldVerbUse) && !worldRowCarried(comi, 9, 282, kWorldVerbUse));
 		for (int k = 2; k < kWorldRowCarriedMost; ++k) assert(!sinks->things[k]);
@@ -6351,9 +6351,48 @@ int main() {
 		int hold = 0;
 		for (int i = 0; map && i < map->roomCount; ++i) hold += map->rooms[i].room == 12 || map->rooms[i].room == 14;
 		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].room != 12);
-		assert(map && map->linkCount == 144 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
+		assert(map && map->linkCount == 142 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
 	}
 	std::puts("PASS: from 0415 The Curse of Monkey Island's Part I's end in the catalog (the cutlass and the gaff taken as the ship sinks; the ring on the porthole played on into Part II, the porthole no door)");
+	// (From 0430) Plunder Island's talks in the catalog, in its story's
+	// order: the barbershop's (room 21) Captain Rottingham's (552), the
+	// barber's (551, by bits 31 and 311), the dapper pirate's (556, by 200)
+	// and the salty pirate's (553, by 206); Captain Blondebeard's (room 16,
+	// 446, by 262); each a thing's talk (no costume), its bits kept (one
+	// value each); no talk of the sunbather (room 28, 684), the theater's
+	// actor (room 19, 493), Murray's (room 29, 703) nor the cabana boy's
+	// (room 26, 670); the barber and the dapper pirate no doors to room 22
+	// (its links gone, 142 of them); its export version 37.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 12);
+		struct Want { short room; int object, reads, also; };
+		static const Want kWant[] = {{21, 552, 0, 0}, {21, 551, 0x8000 + 31, 0x8000 + 311}, {21, 556, 0x8000 + 200, 0}, {21, 553, 0x8000 + 206, 0}, {16, 446, 0x8000 + 262, 0}};
+		int at = -1, found = 0;
+		for (int n = 0; n < (int)(sizeof(kWorldTalks) / sizeof(kWorldTalks[0])); ++n) {
+			const WorldTalk &t = kWorldTalks[n];
+			if (t.game != comi) continue;
+			assert(!(t.room == 28 && t.object == 684) && !(t.room == 19 && t.object == 493) && !(t.room == 29 && t.object == 703) && !(t.room == 26 && t.object == 670));
+			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
+				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
+				assert(w > at && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && t.also[0] == kWant[w].also && !t.also[1] && !t.gives);
+				at = w; ++found;
+			}
+		}
+		assert(found == 5);
+		for (int var : {0x8000 + 31, 0x8000 + 311, 0x8000 + 200, 0x8000 + 206, 0x8000 + 262}) {
+			int rows = 0;
+			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == var) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+			assert(rows == 1);
+		}
+		assert(worldTalkResumes(comi) && worldTalkChoices(comi) && worldTalkChoices(comi)->first == 500);
+		// (The barber and the dapper pirate talked to, no doors to room 22,
+		// which the town's 415 still joins.)
+		assert(!worldLinkFrom(comi, 21, 551) && !worldLinkFrom(comi, 21, 556) && worldLinkFrom(comi, 15, 415) && worldLinkFrom(comi, 15, 415)->target == 22 && worldLinkFrom(comi, 21, 544));
+	}
+	std::puts("PASS: from 0430 Plunder Island's talks in the catalog (the barbershop's four and Captain Blondebeard's, in its story's order, by their bits kept)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

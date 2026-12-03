@@ -272,6 +272,14 @@ HAND_DOORS |= {('dig', 23, 185): (27, 229), ('dig', 27, 229): (23, 185)}
 # edited by hand to match: 157 links for The Dig. The alcove is still
 # reached from the nexus (room 23, 180).
 NOT_DOORS |= {('dig', 64, 445)}
+# From 0430 the barbershop's barber and dapper pirate (room 21, 551 and 556;
+# read with descumm, nothing copied): each one's verb 8 starts its talk
+# (local scripts 2024 and 2020, 2021), which the new engine plays from its
+# talks file (the catalog's kWorldTalks). The barber's challenge has global
+# script 197 show the caber toss's field (room 22) a while and bring them
+# back; no talk leaves for room 22, which is reached from the town (15's
+# 415). Talks, not doors.
+NOT_DOORS |= {('comi', 21, 551), ('comi', 21, 556)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

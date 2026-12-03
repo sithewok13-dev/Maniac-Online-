@@ -1,0 +1,248 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3d9f403b..545bbc82 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -410,6 +410,10 @@ static const int kWorldExportVersion = 25;
+ // From 0415 The Curse of Monkey Island's again (the cannon's hand with the
+ // rope cut taking the cutlass and the gaff, kWorldRowCarries; room 12's
+ // porthole no door, the ring used on it, kWorldGoesOn): "comi-v36".
++// From 0430 The Curse of Monkey Island's again (Plunder Island's talks: the
++// barbershop's four and Captain Blondebeard's, kWorldTalks,
++// their bits kept; its talks' ways of the same menus sharing them):
++// "comi-v37".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -636,7 +640,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+-		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
++		same(gameid, "comi") ? 12 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430)
+ 		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
+ 		same(gameid, "indy3") ? 25 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+@@ -3019,6 +3023,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+ 	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}, // (from 0369 his questions asked once: kWorldTalkOnces)
++	{9, 0x8000 + 31, {1, 0, 0, 0}}, {9, 0x8000 + 311, {1, 0, 0, 0}}, {9, 0x8000 + 200, {1, 0, 0, 0}}, {9, 0x8000 + 206, {1, 0, 0, 0}}, {9, 0x8000 + 262, {1, 0, 0, 0}}, // (from 0430 Plunder Island's talks' bits: kWorldTalks)
+ 	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
+ 	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}, // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+@@ -6293,6 +6298,24 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 0, 392, 0, {}}, // (from 0355 the crane cab, by the dog's car: kWorldTalkBoxesTable)
+ 	{9, 9, 277, kWorldVerbTalk, 25, 0x8000 + 495, 0, {0x8000 + 117}}, // (from 0369 The Curse's small pirate)
+ 	{9, 10, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0370 The Curse's cannon: kWorldTalkBoxesTable)
++	// (From 0430 Plunder Island's talks, in the order its story comes to
++	// them (read with descumm, nothing copied; each a thing's, its verb 8
++	// starting its place's local script). In the barbershop (room 21):
++	// Captain Rottingham's (552: 2041); the barber's (551: with bit 31 clear,
++	// 2024's lines only; set once Rottingham has gone, global script 179,
++	// 2020, its first part by bit 311, one choice of which has global script
++	// 197 show the caber toss's field, room 22, a while and bring them back);
++	// the dapper pirate's (556: 2021, by bit 200) and the salty pirate's
++	// (553: 2040, by bit 206). Captain Blondebeard's in his restaurant (room
++	// 16, 446: 2019, by bit 262). Their bits kept (kWorldKeptValues). Not
++	// yet: the sunbather's on the beach (room 28, 684: 2005, its menus
++	// another each export, not found why), the theater's
++	// actor's (room 19, 493: 2010, whose play runs on), Murray's (room 29,
++	// 703: 2006, a scale slot its place's entry leaves unset) and the cabana
++	// boy's (room 26, 670: 2010 first, which runs on).)
++	{9, 21, 552, kWorldVerbTalk, 0, 0, 0, {}}, {9, 21, 551, kWorldVerbTalk, 0, 0x8000 + 31, 0, {0x8000 + 311}},
++	{9, 21, 556, kWorldVerbTalk, 0, 0x8000 + 200, 0, {}}, {9, 21, 553, kWorldVerbTalk, 0, 0x8000 + 206, 0, {}},
++	{9, 16, 446, kWorldVerbTalk, 0, 0x8000 + 262, 0, {}},
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
+@@ -6438,7 +6461,11 @@ static const WorldTalkPhase kWorldTalkPhases[] = {
+ // talks file, played so faster (checked on Monkey Island's, Monkey Island
+ // 2's and Day of the Tentacle's: byte for byte as before). The Curse of
+ // Monkey Island's (its small pirate's talk, deep: some 1900 menus). Any
+-// other game's talks are recorded as before.
++// other game's talks are recorded as before. From 0430 also a talk's ways
++// of beginning whose menus are the same (but their openings, a greeting
++// once met) filed with those menus once, each way its own opening: Plunder
++// Island's (kWorldTalks), each begun anew and once met. Any other game's as
++// before (a way shares only a whole graph, its opening too).
+ struct WorldTalkResume { short game; };
+ static const WorldTalkResume kWorldTalkResumes[] = {{9}};
+ inline bool worldTalkResumes(int game) {
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 83a532a2..a2fc1d27 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -430,7 +430,7 @@ static const WorldLink kWorldMap_comiLinks[] = {
+ 	{15, 415, 22, 582, 0}, {15, 416, 13, 371, 0}, {15, 417, 13, 372, 0}, {16, 440, 15, 397, 0}, {18, 469, 15, 402, 0}, {18, 470, 20, 0, 0},
+ 	{18, 478, 19, 0, 0}, {18, 479, 19, 492, 0}, {19, 492, 18, 479, 0}, {19, 495, 35, 0, 0}, {20, 517, 18, 0, 0}, {20, 526, 18, 0, 0},
+ 	{20, 527, 18, 0, 0}, {20, 528, 18, 0, 0}, {20, 529, 18, 0, 0}, {20, 530, 18, 0, 0}, {20, 531, 18, 0, 0}, {20, 532, 18, 0, 0},
+-	{20, 533, 18, 0, 0}, {20, 534, 18, 0, 0}, {20, 543, 18, 0, 0}, {21, 544, 15, 401, 0}, {21, 551, 22, 0, 0}, {21, 556, 22, 0, 0},
++	{20, 533, 18, 0, 0}, {20, 534, 18, 0, 0}, {20, 543, 18, 0, 0}, {21, 544, 15, 401, 0},
+ 	{22, 582, 15, 415, 0}, {22, 583, 23, 625, 0}, {22, 590, 21, 556, 0}, {22, 624, 15, 415, 0}, {23, 625, 22, 583, 0}, {23, 631, 15, 0, 0},
+ 	{23, 633, 22, 608, 0}, {26, 664, 13, 369, 0}, {26, 665, 27, 679, 0}, {27, 679, 26, 665, 0}, {27, 682, 28, 689, 0}, {28, 687, 13, 366, 0},
+ 	{28, 689, 26, 664, 0}, {29, 701, 13, 368, 0}, {29, 702, 30, 706, 0}, {30, 706, 29, 702, 0}, {30, 710, 14, 0, 0}, {30, 711, 14, 0, 0},
+@@ -554,7 +554,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 68, kWorldMap_digLinks, 157, kWorldMap_digAreas, 3},
+-	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 144, kWorldMap_comiAreas, 6},
++	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 142, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+ };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6dc6622a..5f153ef5 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8008,8 +8008,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				// (From 0318, a game of icons, one taken elsewhere a while and back
+ 				// in the talk's place, settled there: the talk's end there, as a
+ 				// cut-scene's (Sam & Max's Cone of Tragedy ridden, its operator's
+-				// talk's choice of it, global script 76, his local 201).)
+-				const bool back = icons && place == t.room && a->_room == place && a->_visible && stable >= 10 && taken;
++				// talk's choice of it, global script 76, his local 201). From 0430
++				// a game's of kWorldTalkResumes too: The Curse of Monkey Island's
++				// barber's (room 21's local script 2020, read with descumm, nothing
++				// copied), whose challenge taken up has global script 197 show the
++				// caber toss's field (room 22) a while and bring them back.)
++				const bool back = (icons || worldTalkResumes(gameIndex)) && place == t.room && a->_room == place && a->_visible && stable >= 10 && taken;
+ 				if (back) {
+ 					after(b, t.room, s);
+ 					r.steps.push_back(s);
+@@ -8464,7 +8468,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		const int talk = TalksBridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also, alsoCount);
+ 		bool gave = !t.gives;
+ 		Common::Array<Graph> found;
+-		struct Way { int value, from, to; uint graph; int also[kWorldTalkAlso]; };
++		struct Way { int value, from, to; uint graph; int also[kWorldTalkAlso]; uint opened; }; // (from 0430 `opened`: its own graph's, for its opening)
+ 		Common::Array<Way> ways;
+ 		for (uint cn = 0; cn < combinations && !shouldQuit(); ++cn) {
+ 			uint c = scummverseRunAt(cn, combinations, reversed);
+@@ -8477,7 +8481,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (money) explore(t, value, also, kPlenty, plenty);
+ 			if (none.failed || (money && plenty.failed)) continue;
+ 			auto wayOf = [&](int from, int to) {
+-				Way w = {value, from, to, found.size(), {}};
++				Way w = {value, from, to, found.size(), {}, 0};
+ 				for (int k = 0; k < kWorldTalkAlso; ++k) w.also[k] = also[k];
+ 				return w;
+ 			};
+@@ -8508,10 +8512,16 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (int k = kWorldTalkAlso - 1; k >= 0; --k) if (a.also[k] != b.also[k]) return a.also[k] < b.also[k];
+ 			return a.value != b.value ? a.value < b.value : a.from < b.from;
+ 		});
++		// (From 0430, a game's of kWorldTalkResumes, a way whose graph's menus
++		// are an earlier way's, those menus, its own opening: The Curse's
++		// talks begun anew and again, the same menus after their greetings.)
++		const bool shared = worldTalkResumes(gameIndex);
+ 		Common::Array<Graph> graphs;
+ 		for (Way &w : ways) {
++			w.opened = w.graph;
+ 			uint same = 0;
+-			while (same < graphs.size() && !sameGraph(graphs[same], found[w.graph])) ++same;
++			auto sameMenus = [&](const Graph &a, const Graph &b) { Graph c = b; c.opening = a.opening; return sameGraph(a, c); };
++			while (same < graphs.size() && !(shared ? sameMenus(graphs[same], found[w.graph]) : sameGraph(graphs[same], found[w.graph]))) ++same;
+ 			if (same == graphs.size()) graphs.push_back(found[w.graph]);
+ 			w.graph = same;
+ 		}
+@@ -8523,7 +8533,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (uint m = 0; m < graphs[gi].menus.size(); ++m) TalksBridge::fileMenu(talk);
+ 		auto moved = [&](Step s, uint gi) { if (s.next != Talks::kEnd) s.next += firstMenu[gi]; return s; };
+ 		for (const Way &w : ways) {
+-			fileStep(moved(graphs[w.graph].opening, w.graph));
++			fileStep(moved(found[w.opened].opening, w.graph));
+ 			if (!TalksBridge::fileOpening(talk, w.value, w.also, alsoCount, w.from, w.to)) mismatch("a talk with more ways of beginning than a file holds", t.object, (int)ways.size());
+ 		}
+ 		for (uint gi = 0; gi < graphs.size(); ++gi)
+@@ -8549,7 +8559,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				}
+ 				++menus;
+ 			}
+-		for (const Graph &g : graphs) for (uint k = 0; k + 1 < g.opening.given.size(); k += 2) gave = gave || g.opening.given[k + 1] == t.gives;
++		for (const Way &w : ways) for (uint k = 0; k + 1 < found[w.opened].opening.given.size(); k += 2) gave = gave || found[w.opened].opening.given[k + 1] == t.gives;
+ 		if (!gave) mismatch("a talk's thing given by none of its steps", t.object, t.gives);
+ 		if (ways.empty()) mismatch("a talk with no way of beginning", t.object, t.kind);
+ 		++filed;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 66349950..2e319e21 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -16749,6 +16749,20 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		_speech.clear(); _notice.clear(); _saying.clear(); heard.clear();
+ 		StageBridge::lookAt(ox + ow / 2.0);
+ 		StageBridge::toScreen(ox + ow / 2.0, oy + oh / 2.0, sx, sy);
++		// (From 0430 where its middle is under someone or another thing, a
++		// point of it that is its own, as a player presses there: the
++		// barbershop's barber and dapper pirate, its cast before them.)
++		Common::Array<int> things;
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++		for (int a = 0; a < 81; ++a) {
++			const double x = a ? ox + ow * (a % 9 + 0.5) / 9.0 : ox + ow / 2.0, y = a ? oy + oh * (a / 9 + 0.5) / 9.0 : oy + oh / 2.0;
++			int tx, ty;
++			StageBridge::toScreen(x, y, tx, ty);
++			if (tx < 0 || tx >= _width || ty < 0 || ty >= _height || personAt(tx, ty) >= 0) continue;
++			double wx2, wy2;
++			StageBridge::toScene(tx, ty, wx2, wy2);
++			if (StageBridge::objectAt(wx2, wy2, things.data(), things.size(), 2) == object) { sx = tx; sy = ty; break; }
++		}
+ 		if (sx < 0 || sx >= _width || sy < 0 || sy >= _height) return false;
+ 		press(sx, sy);
+ 		hold();
+@@ -16976,6 +16990,45 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 			}
+ 		}
+ 	}
++	// (From 0430 Plunder Island's talks (Part II; read with descumm, nothing
++	// copied), in the order its story comes to them: in the barbershop (room
++	// 21) Captain Rottingham's (552, local script 2041), the barber's (551:
++	// 2024's lines until bit 31 is set, as global script 179 sets it once
++	// Rottingham has gone; 2020 after, its first part by bit 311), the dapper
++	// pirate's (556, 2021, by bit 200) and the salty pirate's (553, 2040, by
++	// bit 206); Captain Blondebeard's in his restaurant (room 16, 446, 2019,
++	// by bit 262). Each
++	// talked to with its coin's parrot, its last choice tapped as a player
++	// taps it (leaving, in each) until it ends; its bit kept once its talk has
++	// set it, through a save and a load; then talked to again and left again.
++	// Before, no talk of Part II was exported: each was one line.)
++	struct PlunderTalk { int room, object, met; const char *what; };
++	static const PlunderTalk kPlunderTalks[] = {{21, 552, 0, "Captain Rottingham's talk in the barbershop (room 21, 552)"},
++		{21, 551, 0, "the barber's talk (room 21, 551)"}, {21, 556, 0x8000 + 200, "the dapper pirate's talk (room 21, 556)"},
++		{21, 553, 0x8000 + 206, "the salty pirate's talk (room 21, 553)"}, {16, 446, 0x8000 + 262, "Captain Blondebeard's talk (room 16, 446)"}};
++	auto leaveTalk = [&]() {
++		for (int turn = 0; turn < 40 && _dialog.phase == kDialogChoosing; ++turn) {
++			int id = -1;
++			char text[8];
++			if (TalksBridge::choices() <= 0 || !TalksBridge::choice(TalksBridge::choices() - 1, id, text, sizeof(text)) || !choose(id)) return false;
++			debug(1, "SCUMMVERSE sandbox The Curse of Monkey Island's things: %s: %d tapped, of %d", what, id, TalksBridge::choices());
++		}
++		for (int t = 0; t < 40000 && _dialog.phase; ++t) step(1);
++		return !_dialog.phase;
++	};
++	for (const PlunderTalk &pt : kPlunderTalks) {
++		if (!dialogLoad(g) || !installed(g, pt.room) || !enter(g, pt.room, 0, problem) || dialogOf(pt.object, kWorldVerbTalk, -1) < 0) continue;
++		what = pt.what;
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, pt.room, 0, problem) && there(pt.object) && (!pt.met || keptValue(g, pt.met) == 0), "the place not shown with the one talked to, or its talk begun before");
++		ok = ok && check(coinOn(kWorldVerbTalk, pt.object), "the talk not begun through its coin's parrot");
++		ok = ok && check(leaveTalk() && _room == pt.room, "the talk not left by its last choices, or the one played not in its place then");
++		ok = ok && check(!pt.met || keptValue(g, pt.met) == 1, "the talk's bit not kept once its talk has set it");
++		ok = ok && check(saved() && enter(g, pt.room, 0, problem) && there(pt.object) && (!pt.met || keptValue(g, pt.met) == 1), "the talk's end not kept through a save and a load");
++		ok = ok && check(coinOn(kWorldVerbTalk, pt.object) && leaveTalk() && _room == pt.room, "the talk not begun again, or not left again");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -28696,6 +28749,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// (From 0389 a way onto the road, kWorldRoadRides, begins its ride
+ 			// instead where its ride file is read: ftRidePlayed plays it.)
+ 			if (worldRoadRideAt(g, room, id, kind) && rideLoad(g)) return true;
++			// (From 0430 a thing's own talk of a game of kWorldTalkResumes (The
++			// Curse's Plunder Island's five, kWorldTalks) begins instead where its
++			// talks file is read, its opening its record's lines and more:
++			// comiThingsPlayed plays them.)
++			if (kind == kWorldVerbTalk && worldTalkResumes(g) && dialogLoad(g) && TalksBridge::find(g, room, id, kind, 0) >= 0) return true;
+ 			const bool took = (flags & 1) != 0;
+ 			// (From 0253, one its game takes that has no picture of its own in
+ 			// its place (Day of the Tentacle's drawn in another's) cannot be

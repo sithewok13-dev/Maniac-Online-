@@ -26498,3 +26498,206 @@ nothing copied).
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0430 — The Curse of Monkey Island's Plunder Island talks, in its story's order: the barbershop's four and Captain Blondebeard's, recorded from saved states; the barber and the dapper pirate no doors (comi export version 37)
+
+Stacked on 0429 (written on 0415 as first made, on the live tree through 0403; comi4/work).
+
+Every number was read with descumm from the
+user's copy; nothing was copied. It follows 0415's "Not done".
+
+### What was wrong
+- **No talk of Part II was exported.** Only the small pirate's and the
+  cannon's (Part I) were in kWorldTalks. In the new engine every person of
+  Plunder Island answered its coin's parrot with one line, and nothing a
+  talk gives or sets could be played past.
+- **The barber and the dapper pirate were doors.** The old door analysis
+  had made both (room 21, 551 and 556) links to room 22, as their talks'
+  scripts show room 22. A tap on them in the new engine went to room 22.
+- **A talk shown another room a while and brought back** (the barber's
+  challenge: global script 197 shows the caber toss's field, room 22, and
+  brings them back) was "a talk that leaves its place" for any game but
+  one of icons: the whole graph was dropped.
+- **A talk read by a bit it sets** (met once: its greeting) filed two whole
+  graphs, one per way of beginning, though both ways reach the same menus.
+
+### Now
+**Which talks, in the order the story comes to them** (each a thing's, its
+verb 8 starting its place's local script; read with descumm):
+- **The barbershop (room 21):**
+  - Captain Rottingham's (552, local 2041);
+  - the barber's (551): with bit 31 clear, 2024's lines only (no menu);
+    31 is set by global script 179 once Rottingham has gone (room 21's local
+    2003, the comb's). Then 2020, its first part by bit 311;
+  - the dapper pirate's (556, 2021, by bit 200, his name set as it ends);
+  - the salty pirate's (553, 2040, by bit 206).
+- **Captain Blondebeard's** in his restaurant (room 16, 446, 2019, by bit
+  262).
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalks:** the five rows above, in that order, each a thing's (no
+  costume: the cast's guests' costumes are not the ones these places dress
+  them in), reading its bit (the barber 31, and 311 beside).
+- **kWorldKeptValues:** bits 31, 311, 200, 206 and 262, one value each.
+- **kWorldTalkResumes (its comment):** from 0430, ways whose menus are the
+  same share them.
+- **worldExportVersion:** The Curse 36 to 37.
+
+**engines/scumm/scummverse_world_export.inc (the talks export):**
+- **A way of the same menus:** for a game of kWorldTalkResumes (The Curse
+  alone), a way of beginning whose graph's menus are an earlier way's is
+  filed with those menus, its own opening. Every other game as before (a
+  way shares only a whole graph, its opening too); for them the opening
+  filed is the same as before, so their files are byte for byte the same.
+- **Shown elsewhere and brought back:** 0318's rule for a game of icons (a
+  talk taken elsewhere a while and back in its place, settled there: its
+  end there) holds for a game of kWorldTalkResumes too.
+
+**common/scummverse_world_maps.inc** (edited by hand to match
+tools/world_maps.py; build/foreign is gone): room 21's links through 551
+and 556 to room 22 removed (53 rooms, 142 links). Room 22 is still reached
+from the town (15's 415), and its banjo's way back to room 21 stays.
+
+**tools/world_maps.py:** `NOT_DOORS |= {('comi', 21, 551), ('comi', 21,
+556)}`. Not run: build/foreign is gone.
+
+**engines/scummverse/sandbox.cpp:** nothing new plays the talks (their menus
+are shown and tapped as any game's). In the self-test:
+- **The Curse's coin on a thing:** where its middle is under someone (a
+  cast guest) or another thing, a point of it that is its own is pressed,
+  as a player presses there (the barber and the dapper pirate, the
+  barbershop's cast before them).
+- **The records of one thing:** the Talk of a thing whose own talk a game of
+  kWorldTalkResumes has (Plunder Island's five) begins that talk, its
+  opening's lines and more than its record; left to the new case below,
+  as 0389's ride is left to its own. The small pirate's (a person's talk)
+  is checked as before.
+
+### Results
+- **The Curse's talks file:** 7 talks (was 2), 7917 menus,
+  37856 choices; its two of before as they were (the small
+  pirate's 1928 menus in its four ways, the cannon's 101). The new:
+
+  | Talk | Ways | Menus |
+  |---|---|---|
+  | Rottingham's (21, 552) | 1 | 1575 |
+  | The barber's (21, 551) | 4 | 2052 (one set of menus; 31 clear, lines) |
+  | The dapper pirate's (21, 556) | 2 | 1390 (two: drawn lines differ) |
+  | The salty pirate's (21, 553) | 2 | 62 (shared) |
+  | Blondebeard's (16, 446) | 2 | 809 (two) |
+
+  No step of them leaves its place. Its export: 49372 runs
+  (was 11090), all but a few gone on from saved states.
+- **Its things file:** the barber and the dapper pirate things now (no
+  doors), their answers from their pictures, and the comb (547) the
+  barber's answer shows: 499 things (was 496). Its other
+  files are byte for byte as 0415's, the marker aside (comi-v37).
+- **Two full exports** of every game with the final binary: 1168 files each
+  (2261 s and 2532 s, the machine shared with other agents' exports):
+  every file identical.
+  Every other game's files byte for byte as 0415's binary's export.
+- **Export time:** about 38 to 42 minutes for every game, the machine
+  shared (0415's 1315 s, less shared); The Curse alone 1415 s in one
+  measure. Its talks take some 15 to 20 minutes more than before: the
+  barber's 2052 menus are played from both ways that reach them (bit 311
+  clear and set), as are the dapper pirate's and Blondebeard's.
+
+### Tests
+**Verbs self-test, "The Curse of Monkey Island's things": 11 of 11** (was 6
+of 6). The new cases, one for each talk, in that order: the place shown with
+the one talked to, its bit not yet set; talked to with its coin's parrot,
+its last choice tapped as a player taps it until it ends (leaving, in
+each), the one played still there; its bit kept once its talk sets it,
+through a save and a load; talked to again (its other opening) and left
+again.
+
+**Other lines of the verbs self-test,** against 0415's binary on its
+  own export (seed 4242): The Curse's records of one thing 2851 of 2857 of
+  499 things (was 2836 of 2842 of 496), its two things 838 of 910 (was 816
+  of 886), its things revealed 31 (was 30; every game's 124, was 123), its
+  speakers' counts as its records now; every other line the same. Exit 0.
+
+**tools/test_sandbox_engine.py:** with comi-v37 and rooms 16 and 21, it
+wants five cases more (comiPlunder). On the verbs output: as is, passed; a
+case fewer, failed; one failed, failed. With 0415's worlds folder (comi-v36)
+and a case fewer: passed.
+
+**tools/export_worlds.py's checks** (its tail, on the logs): pass on both exports.
+
+**Unit tests:**
+- **test_panel** (ASan/UBSan), a new case: the five rows in that order, each
+  a thing's, its bits; each bit kept with one value; no talk yet of the
+  sunbather, the theater's actor, Murray or the cabana boy; no link out of room 21 by 551
+  or 556, room 22 still joined by 15's 415; version 37. 0369's case reads
+  room 9's rows alone; 0415's allows a later version and has 142 links.
+- test_talks (ASan/UBSan), test_stage (ASan/UBSan) and test_world
+  (-Werror) pass.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| The version left at 36 | test_panel |
+| Blondebeard's row removed | test_panel |
+| The barber's row before Rottingham's (out of the story's order) | test_panel |
+| Bit 262 not kept | test_panel |
+| The barber's bit 311 not read | test_panel |
+| The dapper pirate's link to room 22 put back | test_panel |
+| The salty pirate's row with a costume (111) | test_panel |
+| Shown elsewhere and brought back for icons alone, as before (re-exported) | the export: "a talk that leaves its place" (the barber's, after 502 500 502), which tools/export_worlds.py's check fails on; the barber's graph of 2052 menus not filed. Not by the verbs self-test (11 of 11: its case leaves him with bit 31 clear, his lines only) |
+| The coin pressed at a thing's middle only (seen as it was written) | the verbs self-test: the barber's and the dapper pirate's talks not begun (the barbershop's cast before them) |
+| Their records of one thing played as before (seen as it was written) | the verbs self-test: five records "not as its game's own sentence answers" (their talks begun instead) |
+
+### What was run, and what was not
+- A scratch null build of 0403 with 0415 and this patch: the exports above,
+  the verbs self-test on them, the Python checks of The Curse's block and
+  of tools/export_worlds.py's tail, the unit tests above.
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole, the
+  doors and tour self-tests, test_startup, test_talks under TSan.
+
+### Not done
+- **More of Plunder Island's talks:**
+  - the sunbather (room 28, 684: local 2005, which draws at random as its
+    menus are laid out, var 208 and a number 1 to 5): exported and played
+    (its self-test case passed), but its menus came out otherwise in each
+    full export (1345, 904; 743 and 953 in The Curse's alone), while every
+    other talk came out the same. Not found why (each talk's runs are seeded
+    alike, its saved states keep the draws); left out, so that two exports
+    are the same;
+  - the theater's actor (room 19, 493: local 2010): a choice (504) starts a
+    scene that runs on past the export's frames (global 170, 171);
+  - Murray (room 29, 703: local 2006): the export stops ("Invalid scale
+    slot 2", boxes.cpp's error) as its place's entry is played: a scale
+    slot its place's scripts set otherwise, not found;
+  - the cabana boy (room 26, 670): with bit 285 clear his verb starts 2010,
+    which runs on (a cut-scene, 670's own code waiting);
+  - the Voodoo Lady (room 30, 2006 and 2013, begun by 2004 through the
+    alligator's tongue, 711) and Kenny (room 44, 850): not tried.
+- **The barber's lines before Rottingham goes** are said as the first time
+  each time (2024 reads bit 228, not kept: a value more would double his
+  2052 menus' runs).
+- **Puzzles past the talks:** their menus read things carried and bits set
+  elsewhere (Blondebeard's by the biscuits' and the tooth's, 265, 435, 441,
+  629, 424; the barber's by 234). Each is recorded as the export's start
+  leaves them; the things export does not yet set them.
+- **The insults' counters across conversations** (494, 497, 114, 185): not
+  done. What was found:
+  - 2004, begun again with bit 495 set and 117 clear, jumps to its menu
+    loop (1d18), which reads 494 and 497 (0 to 3: the insult choices shown
+    while below 3, each asked adds 1) and 114, 185 (one-time choices).
+  - As further values of the talk's row (kWorldTalkAlso has room), 64 more
+    ways (495 set, 117 clear); each explores its part of the 1928 menus
+    anew and keeps its own menus: far past a talk's 4096 menus and hours of
+    export. With 0430's sharing only whole sets of menus are shared.
+  - What it needs: one graph that the ways' explorations add to, a menu
+    found again (its shown choices and its values) reached and not played
+    again, each menu keeping its way (value and further values) for the runs
+    from it and for its saved state; 0369's phase (bit 182) and
+    asked-once checks then over that one graph. Then 494 and 497 kept
+    (kWorldKeptValues 1 to 3) and the four as kWorldTalkAlso.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): The Curse's chain's own "0415" (comi4/work) renumbered 0430, its 0409 (comi3/work) as the live 0415. The door map's Curse links 142 (as written) beside The Dig's counts (68, 157); its tools/world_maps.py rows after 0418's. comi export version 36 to 37. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
