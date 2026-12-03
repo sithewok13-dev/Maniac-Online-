@@ -26092,3 +26092,144 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0427 — the Last Crusade's road fights timed frame by frame as scripts 35 to 46 time them (the zeppelin's ticket taker winnable), the zeppelin's alarm (116) kept, and a lost road fight begun again (indy3 export version 50)
+
+Stacked on 0426 (written on 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3n/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+- **What was wrong: the ticket taker's fight (kind 9) could not be won.**
+  - 0364's bout plays a turn as one tick of everything: the opponent's draw, both sides' charge refills (scripts 44 and 45) and both buffers' regen (script 46).
+  - In the original these run on frames: VAR_TIMER_NEXT is 6 (global 1), so a frame is 6 ticks.
+    - Script 46 adds the regen every 60 ticks, which is every 10 frames.
+    - Scripts 44 and 45 refill every third frame.
+    - A punch takes 3 frames, a block 2 and a step 6.
+    - 37 draws for an attack every frame.
+    - 39's wind-up is `delayVariable(197)`: the ticket taker's 12 ticks are 2 frames.
+  - The ticket taker regenerates 30 (his 206). With that on every turn, he got back about what Indy's best exchange dealt.
+  - The original's way to beat him is to punch while he winds up:
+    - his block then is 203 (25), not 198 (90);
+    - 192 at 12 guards nothing;
+    - a landed punch's draw against 210 (100) never stops his attack.
+  - In the turn form even that loses. Over 300 seeded bouts at Indy's 1000, every simple strategy lost all 300: blocking at his height, punching as he winds up, always punching, waiting.
+  - So the fight path was a dead end. His numbers were not the problem; the time was. The ticket taker is not made weaker here: his numbers are global 92's, as before.
+- **Now: a timed bout (`Duel::Bout`, a boxer's `ticks`).**
+  - **The bout runs frame by frame**, in the scripts' slots' order: 46, 44, 45, 36, then 37 and 39.
+  - **Frame 0 (35).**
+    - Each script is begun.
+    - 36's first move is 190 as 35 sets it: a middle block (232's), or a high punch with the opening.
+    - 37 draws, or attacks at once with an opening attack.
+  - **36 (the one played).**
+    - It reads one move when it next looks: each turn is one key, as the original's keys give one at a time.
+    - A punch draws 38's reaction at once and its 40 a frame on.
+    - 191 holds the last move made, so a block guards on until the next move.
+  - **37 and 39 (the opponent).**
+    - 37 draws each frame at rest, except while 38's block runs (that frame and the next).
+    - 39 has its wind-up (192 at 12), then its punch out (192 at its height), then its 40 a frame on.
+    - A step in is 39's (stopped with it); a step back after `hitsBack` hits is 37's own.
+  - **40 is as its bytes have it, whoever starts it.** With 192 one of his punches (9 to 11), it lands that punch on the one played, even when the one played's punch started it.
+  - **What stops 39.** 38's block, or a landed punch's draw above `combo`, stops it wherever it is.
+  - **A wait (new move, "Wait").** It is the original's not pressing anything. Frames run until he begins an attack or a step, or his attack lands, or 10 frames (one tick of 46) pass.
+  - **The turn form.** Boxers with no ticks keep 0364's turn form: the castle's kinds 1 to 6 and the officer, 7.
+- **The boxing file.** Flag 4 marks a timed boxer, with its ticks after (1 to 60; 0 refused).
+  - The export writes it for each road guard (`kWorldRoadBoxers`: the first checkpoint's guard, 8, and the ticket taker, 9).
+  - Its ticks are global 1's first write of VAR_TIMER_NEXT, found in its bytes. A mismatch fails `tools/export_worlds.py`.
+- **The new engine.**
+  - "Wait" is offered in a timed bout.
+  - The turn's account says "You wait." and tells his wind-up if it is still to come as the turn ends.
+  - `DuelBridge::bout` adds "timed", "frame", "frames" and "guard".
+- **Result with the original's numbers.** Over 300 seeded bouts at Indy's 1000:
+  - **The ticket taker (kind 9):**
+    - waiting, then punching at his height as he winds up: 298 won;
+    - always punching: 0 won;
+    - only blocking at his height: 0 won;
+    - only waiting: 0 won.
+  - **The first checkpoint's guard (kind 8):**
+    - punching as he winds up: 300 won (was 1 in the turn form);
+    - always punching: 300 won (was 300).
+- **The zeppelin's alarm (116), kept.**
+  - Room 39's entry sets it to 1 only while 583 has no class 6, the ticket taker not met.
+  - Global 79 sets 2, and room 40's local 201 sets 3.
+  - Room 41's 601 adds points by it, and room 71's car reads it.
+  - What changed:
+    - It is now a kept value (`kWorldKeptValues`, 1 to 3).
+    - Room 39's entry sets it as a new kind of `kWorldEntryValues` row, one with an `unless` (a value kept): set only while 583's class kept (40) is 0.
+    - The export checks both ways: arrived at with 40 clear, set; with it set, left alone.
+    - Room 35's first entry already clears 116 to 189 (`kWorldEntryClears`), and now that takes 116 too.
+  - 116 is a scratch variable elsewhere in the game. Only this meaning is filed.
+- **A lost road fight ends the game in the original.** Global 81 chains 83: its death, then a restart or quit.
+  - It is now treated as 0425 treats Berlin's game end (`kWorldTalkGameEnds`): the one played stays there, and the guard's talk begins again a while on (his catch due again). The new engine has no deaths.
+  - This holds for the checkpoints' guards and the ticket taker (`kWorldRoadBoxers`). It is announced as "The original game ends here. Here it begins again."
+  - The castle's guards and the officer keep their earlier ends.
+- **Results.**
+  - The Last Crusade's export is indy3-v50.
+  - Its boxing file has kinds 8 and 9 timed (6 ticks).
+  - The talks summary reads 12 talks, 1185 menus, 4686 choices, 4766 runs, 515848 bytes (was 515824).
+  - "6 entries' values as their scripts leave them".
+- **Tests.**
+  - **`test_duel`** (ASan/UBSan, and TSan) passes, with a new case:
+    - the file with ticks read and written, damaged ones refused (flag 4 with 0 ticks, 61, flags without);
+    - the frames of a block, a punch, a step and a wait, with 46's tick only every 10 frames;
+    - the charges begun again by a hit;
+    - his attack out on its third frame, blocked at its height (light) or waited for (heavy);
+    - a punch thrown as his is out landing his;
+    - made-up numbers of the ticket taker's shape over 200 seeds:
+      - timed, waiting and punching at his wind-up: 200 won (sum 44486 frames and turns, the same twice);
+      - the turn form with the same strategy: 0 won;
+      - timed blocking: 0 won;
+    - the bridge.
+  - **"verbs" self-test:**
+    - the ticket taker's case:
+      - 116 set to 1 on boarding;
+      - his bout lost, then his talk begun again there;
+      - met, 116 at 2 left alone on entering, and kept through a save and a load;
+      - his bout timed and won at Indy's own 1000 (global 92's 193) by waiting and punching as he winds up. Before, it was won only at a health of 30000.
+    - The first checkpoint's case: his bout lost, then his talk begun again there.
+  - **`tools/test_sandbox_engine.py`:** `check_boxing` has flag 4 and the ticks for kinds 8 and 9 at v50. It was run on this export; the whole script was not run.
+  - **`test_panel`** (ASan/UBSan) has a new 0427 catalog case:
+    - the alarm's row and its `unless`, the only one;
+    - 116 kept, 1 to 3, and in the airport's cleared run;
+    - two road boxers.
+  - **Exports.**
+    - Two full exports of every game (1171 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0426's: checked against indy3m's full export of the 0426 base. Only indy3's box, talks, things and version files changed.
+    - After those exports, the `kWorldEntryValues` rows were given an explicit 0 for `unless` (for `-Wextra`). An indy3 export after that is byte-identical to the first.
+  - **"verbs" self-test:**
+    - "The Last Crusade's things" 26 of 26, and the run passes.
+    - One other line changed, by the shared random draws: Full Throttle's ride (3 won and 2 lost, was 4 and 8; 0 failed).
+    - Every other line is as 0426's.
+  - **`test_world` and `test_stage`** (ASan/UBSan) pass.
+- **Mutations: 12 run, 12 caught.**
+  - **6 by `test_duel`:**
+    - 46's tick a frame early;
+    - the punch's 40 two frames on;
+    - a block one frame long;
+    - the wind-up's 12 not counted as his attack (38's 198 instead of 203);
+    - his punch out not landing on the one played's punch;
+    - the ticks not written.
+  - **2 by `test_panel`:**
+    - the alarm's `unless` gone;
+    - 116 not kept.
+  - **1 through the export:** the ticks looked for in global 2. There are 3 mismatches, `tools/export_worlds.py` fails, and `check_boxing` fails.
+  - **3 through the "verbs" check:**
+    - `unless` ignored in the new engine (25 of 26);
+    - a lost road fight not begun again (24 of 26: the checkpoint's case and the ticket taker's);
+    - "Wait" not offered (25 of 26: his bout not won).
+- **Not run:**
+  - the data suite;
+  - `test_talks`, `test_startup` and `test_world_setup`;
+  - the tour, keep and resume self-tests;
+  - `tools/test_sandbox_engine.py` as a whole.
+- **Not done.**
+  - **Goal 3:** room 71's car, checkpoints 186 to 192, global 110's map, on to room 81.
+    - Global 110 carries Indy's health between checkpoints (plus 250 each, at most 1000). The road's bouts still begin at 1000.
+  - **Goal 4:** room 38's four questions.
+  - The castle's fights (kinds 1 to 7) keep the turn form. Timing them would change their established cases.
+  - `survey-0431.md` has the exact findings.
+  - Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0431 to 0427 (0425 as 0426). Its kWorldEntryValues row and test_panel's check name the ticket taker's class as 0426's here, kWorldClassValue + 42 (its comment "kWorldKeptClasses' 42"). tools/test_sandbox_engine.py's check_room77 (0410's) failed on the stack's export: with 116 kept, room 35's first entry (clearing 116 to 189) is now filed as leaving 116 at 0 on the motorcycle's ride there, so the check takes 116 among that ride's leaves beside 132, and nothing else is relaxed (carried through 0428 to 0431). indy3 export version 49 to 50. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

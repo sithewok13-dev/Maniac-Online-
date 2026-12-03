@@ -532,6 +532,9 @@ def check_boxing(worlds):
     # (9) too: global 92's numbers inline (no branch by its place), its ring,
     # him walked to 155 and Indy at 123 where room 36's 538 brings him, no
     # opening punch.)
+    # (From 0427, its export 0427's (indy3-v50), the road's guards (8 and 9)
+    # timed: flag 4 and the ticks a frame after it, 6, as global 1 sets
+    # VAR_TIMER_NEXT.)
     path = worlds/'indy3-box.svd'
     if not exported_since(worlds, 'indy3', 39) or not path.exists():
         return 0
@@ -552,10 +555,13 @@ def check_boxing(worlds):
         kinds[8] = (1000, 30, 10, 20, 70, 50, 30, 10, 10, 50, 10, 3, 100)
     if exported_since(worlds, 'indy3', 49):
         kinds[9] = (1000, 12, 90, 20, 70, 25, 30, 10, 30, 50, 30, 10, 100)
+    timed = exported_since(worlds, 'indy3', 50)
     wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
     for kind, numbers in kinds.items():
         (lo, hi), (at, them) = officer if kind == 7 else ((261, 355), (293, 325)) if kind == 8 else ((34, 220), (123, 155)) if kind == 9 else (ring, spots)
-        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7, 8, 9) else 1))
+        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, (0 if kind in (6, 7, 8, 9) else 1) | (4 if timed and kind in (8, 9) else 0)))
+        if timed and kind in (8, 9):
+            wanted.append(struct.pack('<B', 6))
     if data != b''.join(wanted):
         raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker) '
                          '(export indy3 again: tools/export_worlds.py)')
@@ -956,8 +962,9 @@ def check_room77(worlds):
                 want[(847, kind, frm, 0, also << 8)] = (0, [], [], True)
             # (Into room 35 its entry clears the castle's values, 116 to 189,
             # the first time (bit 1494): the pit's count, 132, kept as a count,
-            # filed as it leaves it.)
-            want[(847, kind, frm, 0, 1)] = (35, [132], [], True)
+            # filed as it leaves it. From 0427 the zeppelin's alarm, 116, is
+            # kept as well, so its clearing there is filed too.)
+            want[(847, kind, frm, 0, 1)] = (35, [116, 132], [], True)
             want[(847, kind, frm, 0, 1 | 1 << 8)] = (185, [], [], True)
     if {key: (goes, sorted(leaves), took, said) for key, (goes, leaves, took, said) in by.items()} != want:
         raise SystemExit(f'FAIL: the Last Crusade\'s room 77 not as its scripts have it: {sorted(by.items())}, not {sorted(want.items())} (export indy3 again: tools/export_worlds.py)')

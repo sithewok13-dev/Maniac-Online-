@@ -4801,7 +4801,7 @@ int main() {
 		for (int g = 0; g < games; ++g) assert(g == indy3 || (!worldEntryClear(g, 35) && !worldEntryClearGate(g, gate)));
 		int inRun = 0;
 		for (const WorldKeptValue &k : kWorldKeptValues) inRun += k.game == indy3 && k.var >= e->first && k.var <= e->last;
-		assert(inRun == 5); // (118, 132, 180, 181 and 182)
+		assert(inRun == 6); // (118, 132, 180, 181 and 182; from 0427 116, the zeppelin's alarm)
 		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != indy3 || (v.reads != gate && worldValueAlso(v) != gate));
 	}
 	std::puts("PASS: from 0411 the Last Crusade's road's first checkpoint and room 35's first entry in the catalog (room 185 a place, its guard's catch, fight and way on, the castle's values cleared)");
@@ -4906,6 +4906,34 @@ int main() {
 		assert(worldTalkCounted(indy3, 0, 5) == 5 && worldTalkLocalCounted(1, 0, 0, 7) == 7);
 	}
 	std::puts("PASS: from 0426 the Last Crusade's zeppelin's ticket taker and biplane in the catalog (room 39, global 93's talk, his catch met for good by 583's class, his end read by 92, his fight inline; room 41's 601 into the flight, on to room 71)");
+	// (From 0427) The zeppelin's alarm, 116: room 39's entry sets it to 1
+	// only while the ticket taker is not met (kWorldEntryValues' `unless`,
+	// 583's class kept, 40), kept at 1 to 3 (global 79's 2, room 40's 3),
+	// cleared by the airport's first entry (kWorldEntryClears' run); no other
+	// row has an `unless`; not a flight's value.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 50);
+		int rows = 0, unlessRows = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) {
+			unlessRows += e.unless != 0;
+			if (e.game == indy3 && e.room == 39) { assert(e.var == 116 && e.value == 1 && e.unless == kWorldClassValue + 42 && worldKeptValue(indy3, e.unless)); ++rows; }
+		}
+		assert(rows == 1 && unlessRows == 1);
+		assert(worldKeptValue(indy3, 116) && worldKeptValueAs(indy3, 116, 3) == 3 && worldKeptValueAs(indy3, 116, 4) < 0 && !worldKeptStart(indy3, 116) && !worldFlightValue(indy3, 116));
+		const WorldEntryClear *c = worldEntryClear(indy3, 35);
+		assert(c && c->first <= 116 && c->last >= 116);
+		for (int g = 0; g < games; ++g) assert(g == indy3 || !worldKeptValue(g, 116));
+		// (The road's guards, both timed by the export: kWorldRoadBoxers,
+		// kinds within the module's 16.)
+		int road = 0;
+		for (const WorldRoadBoxer &r : kWorldRoadBoxers) { assert(r.game == indy3 && r.kind >= 8 && r.kind <= 16); ++road; }
+		assert(road == 2);
+	}
+	std::puts("PASS: from 0427 the Last Crusade's zeppelin's alarm in the catalog (116 set by room 39's entry while the ticket taker is not met, kept, cleared at the airport)");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

@@ -4,6 +4,7 @@
 // as their game's scripts play them, with rules made up here (no game text).
 // From 0364 boxing too: its file read and written, and bouts played as the
 // Last Crusade's scripts play them, a turn at a time (numbers made up here).
+// From 0427 bouts timed too, frame by frame as the scripts run them.
 // From 0426 the biplane too: its flight file read and written (damaged ones
 // refused), and flights flown as the Last Crusade's room 70 flies them, a
 // turn at a time.
@@ -635,6 +636,124 @@ static void testBoutRules() {
 
 // (The same seed, the same bout, each in a thread of its own; the bridge's
 // the module's.)
+// (From 0427 a bout timed as scripts 35 to 46 time it: 6 ticks a frame.)
+static void testBoutTimed() {
+	const Boxing u = boxing();
+	// (The file: a timed boxer's ticks after its flags; none with flag 4 and
+	// 0 ticks, nor more than 60.)
+	{
+		Boxing t = u;
+		t.boxers[1].ticks = 6;
+		const std::vector<uint8_t> bytes = writeBoxing(t);
+		Boxing back;
+		std::string error;
+		CHECK(bytes.size() == writeBoxing(u).size() + 1 && parseBoxing(bytes.data(), bytes.size(), back, error) && back.boxers[1].ticks == 6 && !back.boxers[0].ticks && writeBoxing(back) == bytes);
+		std::vector<uint8_t> zero = bytes;
+		const size_t at = 4 + 12 + 1 + (1 + 2 * 17 + 1) + (1 + 2 * 17); // (the second boxer's flags, its ticks after)
+		CHECK(zero[at] == (4 | 1) && zero[at + 1] == 6);
+		zero[at + 1] = 0;
+		CHECK(!parseBoxing(zero.data(), zero.size(), back, error));
+		zero[at + 1] = 61;
+		CHECK(!parseBoxing(zero.data(), zero.size(), back, error));
+		zero.erase(zero.begin() + at + 1);
+		zero[at] = 1;
+		CHECK(parseBoxing(zero.data(), zero.size(), back, error) && !back.boxers[1].ticks);
+	}
+	Bout b;
+	auto timed = [](Boxer x) { x.ticks = 6; return x; };
+	auto quick = [&](Boxer x) { x.windUp = 12; return timed(x); };
+	// (Never attacking, always blocking: frame 0 its middle block (10);
+	// a block's turn till 36 looks again, no tick of 46 in it (the turn's
+	// would have given 10 back); a wait, 10 frames, 46's tick at frame 10.)
+	CHECK(b.start(u, timed(boxerOf(100, 100, 0, 100, 99)), 1000, 3) && b.timed() && b.frame() == 0 && b.playedBuffer() == 990 && b.playedMove() == Bout::kBlockMiddle);
+	CHECK(b.moves() == std::vector<int>({6, 7, 8, 9, 10, 11, 16, 18}));
+	CHECK(b.play(Bout::kBlockHigh) && b.round().frames == 3 && b.frame() == 3 && b.playedBuffer() == 980);
+	CHECK(b.play(Bout::kWait) && b.round().move == Bout::kWait && b.round().frames == 10 && b.frame() == 13 && b.playedBuffer() == 990);
+	// (A punch: 3 frames, blocked at its height, the light charge (20); its
+	// hit begins 44 again: 1 + 5 three frames on, as the next punch lands.)
+	CHECK(b.play(Bout::kPunchHigh) && b.round().frames == 3 && b.round().reaction == 6 && b.round().dealt == 20 && b.opponentBuffer() == 700 - 11 - 20);
+	CHECK(b.play(Bout::kPunchLow) && b.round().dealt == 6 && b.play(Bout::kPunchLow) && b.round().dealt == 6);
+	CHECK(b.play(Bout::kWait) && b.play(Bout::kPunchLow) && b.round().dealt == 20);
+	// (A step: 6 frames, 8 on.)
+	CHECK(b.play(Bout::kStepBack) && b.round().frames == 6 && b.distance() == 40 && b.moves() == std::vector<int>({6, 7, 8, 17, 16, 18}));
+	// (Always attacking: begun at frame 0 against 191's middle block; out
+	// two frames on (12 ticks), landing on the third. Blocked at its height
+	// as 36 next looks: his light charge (5); waited for: his heavy (50),
+	// the wait over as it lands.)
+	{
+		const Boxer x = quick(boxerOf(0, 0, 100, 100, 99));
+		bool blocked = false, taken = false;
+		for (uint32_t s = 1; s < 100 && !(blocked && taken); ++s) {
+			if (!b.start(u, x, 1000, s) || b.round().turn != 12) continue;
+			const int h = b.winding();
+			if (h != 9 && h != 11) { CHECK(false); break; }
+			if (s % 2) {
+				CHECK(b.play(h - 3) && b.round().attack == h && b.round().blocked && b.round().taken == 5 && b.frame() == 3 && !b.winding());
+				blocked = true;
+			} else {
+				CHECK(b.play(Bout::kWait) && b.round().frames == 3 && b.round().attack == h && !b.round().blocked && b.round().taken == 50 && b.playedBuffer() == 940);
+				taken = true;
+			}
+		}
+		CHECK(blocked && taken);
+	}
+	// (A punch thrown as his is out (192 his punch's height): its 40 lands
+	// his on the one played (50), then 39's own (his charge at 1): neither
+	// side's punch on him; his next begun the frame after (its cost again).)
+	{
+		uint32_t seed = 1;
+		for (;; ++seed) { Draws d(seed); if (d.upTo(100) < 100 && (d.upTo(1), d.upTo(100) > 0)) break; }
+		CHECK(b.start(u, quick(boxerOf(0, 0, 100, 100, 99)), 1000, seed) && b.winding() && b.play(Bout::kPunchHigh));
+		CHECK(!b.round().landed && !b.round().dealt && b.round().taken == 1 && b.playedBuffer() == 1000 - 10 - 30 - 50 - 1 && b.opponentBuffer() == 700 - 30 - 30 && b.winding() && b.frame() == 4);
+	}
+	// (A fight that the turns lose and the frames win: his block 88 at rest
+	// and 24 in his attack, his regen 28 every 10 frames (a turn's, every
+	// turn), attacking at 32 a frame. Waiting, and punching at his height as
+	// he winds up, wins; only blocking, never.)
+	Boxer hard = boxerOf(88, 24, 32, 100, 10);
+	hard.health = 1000; hard.windUp = 12; hard.punchLight = 20; hard.punchHeavy = 70; hard.attackCost = 30; hard.blockCost = 10; hard.regen = 28;
+	hard.ringLo = 34; hard.ringHi = 220; hard.playedX = 123; hard.opponentX = 155;
+	auto fight = [&](const Boxer &x, bool punch, long &frames) {
+		int won = 0;
+		frames = 0;
+		for (uint32_t s = 1; s <= 200; ++s) {
+			b.start(u, x, 1000, s);
+			const int idle = x.ticks ? Bout::kWait : Bout::kBlockMiddle;
+			for (int t = 0; t < 5000 && !b.over(); ++t) {
+				const int w = b.winding();
+				int m = w ? (punch ? w : w - 3) : idle;
+				if (b.distance() > 32 && m >= 9) m = Bout::kStepIn;
+				if (b.distance() < 32) m = Bout::kStepBack;
+				if (!b.play(m)) break;
+			}
+			won += b.result() == Bout::kWon;
+			frames += b.frame() + b.turns();
+		}
+		return won;
+	};
+	long f1 = 0, f2 = 0, f3 = 0;
+	const int timedWon = fight(timed(hard), true, f1), again = fight(timed(hard), true, f2), turnsWon = fight(hard, true, f3), blocking = fight(timed(hard), false, f3);
+	CHECK(timedWon >= 180 && timedWon == again && f1 == f2 && f1 == 44486 && turnsWon == 0 && blocking == 0);
+	// (The bridge: a timed boxer's ticks, its wait offered, its frames.)
+	{
+		namespace B = Scummverse::DuelBridge;
+		Boxing t = u;
+		t.boxers[0] = timed(t.boxers[0]);
+		const std::vector<uint8_t> bytes = writeBoxing(t);
+		char error[64] = "";
+		B::clear();
+		CHECK(B::loadBoxing(3, bytes.data(), bytes.size(), error, sizeof(error)) && B::boxer(3, 1, "ticks") == 6 && B::boxer(3, 2, "ticks") == 0);
+		int moves[16];
+		CHECK(B::boutStart(3, 1, 1000, 5, 0) && B::bout("timed") == 1 && B::bout("guard") == B::kBlockMiddle);
+		const int n = B::boutMoves(moves, 16);
+		CHECK(n > 0 && moves[n - 1] == B::kWait && B::boutPlay(B::kWait) && B::bout("frames") > 0 && B::bout("frame") == B::bout("frames"));
+		CHECK(B::boutStart(3, 2, 1000, 5, 0) && B::bout("timed") == 0 && !B::boutPlay(B::kWait));
+		B::boutEnd();
+		B::clear();
+	}
+	std::printf("timed bouts: %d of 200 won, %ld frames and turns; by turns %d; blocking %d\n", timedWon, f1, turnsWon, blocking);
+}
+
 static void testBoutBridge() {
 	namespace B = Scummverse::DuelBridge;
 	const Boxing u = boxing();
@@ -1198,6 +1317,7 @@ int main() {
 	testBoxingFile();
 	testBoutRules();
 	testBoutBridge();
+	testBoutTimed();
 	testRoadFile();
 	testRoadFrames();
 	testBrawlRules();
