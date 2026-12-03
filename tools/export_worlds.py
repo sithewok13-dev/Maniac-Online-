@@ -193,6 +193,12 @@ def main():
         if laid:
             print('\n'.join(laid) + '\nFAIL: a puzzle not as its check lays it, its revivals not as named, or its drag not as its rules play it (common/scummverse_world_catalog.h, kWorldLaidPuzzles)')
             return 1
+        # (From 0416 a lock of dials not as its scripts play it: its code's
+        # draws, its dials' taps, its engravings, kWorldDialLocks.)
+        dialled = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldDialLocks)' in line]
+        if dialled:
+            print('\n'.join(dialled) + '\nFAIL: a lock of dials not as its scripts play it (common/scummverse_world_catalog.h, kWorldDialLocks)')
+            return 1
         return 0 if exported else 1
 
 

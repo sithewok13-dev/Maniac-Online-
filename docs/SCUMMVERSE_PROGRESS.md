@@ -23790,3 +23790,261 @@ Not tested on an iPhone.
 - Integrated (0404 to 0415 stacked on 0403): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0416 — The Dig: the nexus door's lock, its dials turned on their own screen to the code its rod's engravings show, the door opened as its game opens it (dig export version 52)
+
+Stacked on 0415 (written on 0405 and 0404 as first made, on the live tree through 0403; dig8/work).
+
+Every number was read with descumm from the user's copy, or with the
+engine's own calls in the export; nothing was copied.
+
+### What was wrong
+Room 23's panel (178) by the sealed door (175) had nothing to show: its tap
+loads room 96, the lock's close-up, which was not exported. The lock's code
+was never drawn, and the purple rod's engravings, which show it (room 50),
+were never shown. The door could not be opened as the game opens it.
+
+Player's path: The Dig in the new engine, in the nexus (room 23), the panel
+tapped. Before, nothing happened. In the original game, the tap shows four
+dials and four buttons; the purple rod (182), examined, shows the code
+engraved on it.
+
+The scripts (read with descumm):
+- **The screen's entry:** var477 and var478 to 0, then local 2003: actors 6
+  to 9, costumes 282 to 285, at the origin with elevations 1 to 4 (their
+  feet at the origin as drawn), each animated (its dial's value, 449 to
+  452) times 2, plus 4.
+- **A button (706 to 709), verb 3:** sound 121, local 2002 with its number,
+  then global 280.
+- **2002:** a cut-scene. The dial turns (its value times 2, plus 5), then its
+  value goes one on (15 back to 1) and it is drawn in it. The cut-scene's
+  start (global 2) freezes the button's script until its end, so 280 runs
+  after the turn. The export's check confirmed this order: an earlier draft
+  of the rules checked before the turn and was caught.
+- **280:** 279 compares the dials with the code (337 to 340). Right: 178
+  goes to state 1. With bit 39 (the power, set only by global 175, from the
+  power room's local 2006) it also loads room 23, and its film (skippable)
+  leaves the door (175) in state 1 with class 6, and sets bit 47.
+- **The other things (702 to 705):** actorFollowCamera, the way back.
+- **The code:** global script 1 sets 337 to -1. Global 278 draws it once,
+  while 337 is -1: four values from 1 to 15, drawn again while 276 refuses
+  them. 276 refuses all 1, or a draw equal to one of the five codes (337,
+  349, 344, 360, 364, four values each).
+- **Where it is drawn:** 278 is called only from room 50's local 2001. The
+  purple rod's verb 4, carried, sets var427 and loads room 50. Verb 4 on a
+  carried thing is the grid's Examine (653): global 67 runs sentence 4 on the
+  thing tapped while it is held.
+- **Room 50's 2001 with the purple rod:** actors 6 to 9, costume 319, at
+  (162, 93), (205, 67), (249, 41) and (293, 15), each animated its code
+  value plus 5. Local 2000 scales each one 155 for the values 2, 7 and 12,
+  else 175.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldDialLocks** (new), one row: the panel, the screen, the buttons, the
+  dial actors, costumes and values, the code, 15 values, the power (bit 39),
+  the door, `opened` (bit 47), the engravings' room, the rod, the Examine,
+  the glyphs' costume, places and scales, and the other four codes' first
+  values.
+- **kWorldInsides:** `{8, 23, 178, 96}`.
+- **kWorldKeptValues:** bit 47 (1).
+- **The rules, portable inline functions:**
+  - `worldDialPress`: a button's tap (the dial turned, then the check; 2
+    opened, 1 right with the power off, 0 wrong);
+  - `worldDialRefused`: 276;
+  - `worldDialPose`, `worldGlyphPose`, `worldGlyphScale`.
+- **Kept values** (kWorldDialValue, 0x7B00, `worldDialKept`): the four dials,
+  each less 1 (0 is the start, 1), then the code (0 not drawn).
+  `worldDialValue` tells a state's reader which values are these.
+- **worldExportVersion:** The Dig 51 to 52 ("dig-v52").
+
+**The export (engines/scumm):**
+- **Room 96:** exported as an inside, with its things listed.
+- **Each dial:** exported as a pose for each value, in room 96's colours, as
+  drawn: "dig-c282-p6.svc" to "dig-c285-p34.svc" (60 files).
+- **Room 50:** exported as a screen, like the Pen Ultimate's (no things),
+  with the 15 glyphs, "dig-c319-p6.svc" to "-p20.svc".
+- **A new check after 0405's (tools/export_worlds.py fails on its warning):**
+  1. **The code drawn by its game:** the purple rod put in the inventory in
+     room 23, sentence 4 on it run as the game runs it. Room 50 must be
+     entered, the code drawn from 1 to 15 and not refused by the rules. The
+     four glyph actors are compared: costume, animation, place and scale.
+  2. **The same with a code set** (2, 7, 12 and 15): the small and the large
+     scale.
+  3. **276 given four draws:** all 1, the code, another lock's code, and one
+     that is none of these. Each is compared with `worldDialRefused`.
+  4. **Room 96 entered with the dials set:** each dial actor's costume,
+     animation and place.
+  5. **18 button taps** (verb 3, their scripts run out, cut-scenes skipped),
+     compared after each with the rules: the dials, the dial actors'
+     animations, 178's and 175's states, 175's class 6, bit 47 and the
+     room. The taps:
+     - the code not drawn, the power on (never right);
+     - the last dial turned to the code, the power off (the panel lit);
+     - a dial at 15 turned round to 1, then round again to the code (15
+       taps);
+     - the code set one on, then turned to it with the power on (the door
+       opened, room 23 loaded).
+  6. **Its game's own random source** is put back as it was.
+
+  Result: "18 taps, 1 draws, 0 wrong", "dialled as named".
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- **The panel's tap** shows the screen (the kWorldInsides path). `dialsShow`
+  puts the four dials on the stage, each in the pose of its kept value.
+- **A tap on a button (`dialsTap`):** its dial turns and is kept, and the
+  dial's art changes to the new value. If the dials are then the code, the
+  panel's picture is 1. With the power on (bit 39 kept), the door's picture
+  is also 1, bit 47 is kept, and the nexus is shown again. With a thing
+  held, a button lets it go and turns nothing (its verb's other branch,
+  global 76, only answers it). Any other tap leaves the screen, as before.
+- **The rod examined (`dialsExamine`):** two fingers (a right click) on the
+  purple rod's cell in the opened grid show its engravings. The original's
+  Examine is held on it there, and the new engine's grid has no Examine. If
+  the code is not yet drawn, it is drawn first, by the new engine's own
+  draws, refused as 276 refuses (all 1; the other locks' codes are never
+  drawn here). The glyphs are drawn at their places and scales. A tap
+  leaves.
+- **Kept:** the state reader takes the values back (`worldDialValue`, 0 to
+  15).
+- **The door stays passable** in the open world, as before, whatever its
+  picture. The light bridges stay on in the open world too, as before.
+
+### Results
+- **The Dig's export:**
+  - new: dig-96.svw, dig-50.svw, the 60 dial poses, the 15 glyphs and the
+    marker (dig-v52);
+  - changed: dig-things.svo only, with room 96's 8 things listed:
+    - 16 runs more, each saying and changing nothing (315 answers, as
+      before);
+    - 16 answers of two more, things used on them (1302 to 1318; 1633 to
+      1649 in all);
+  - every other Dig file is byte for byte the same as 0405's (dig7/w-1).
+- **Every other game's files:** byte for byte the same as 0405's full export
+  (dig7/w-1: all 1060 files of the other games, the mansion and Zak
+  included).
+- **Two full exports with the patched build:** byte-identical (diff -r,
+  1247 files).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary line
+now ends ", N nexus door locks dialled" (1). The new case, inside the Dig's
+spire case:
+1. The purple rod is taken in the nexus.
+2. The panel's tap shows the dials' screen, each dial at 1, no code drawn.
+3. A button turns its dial. A tap off the buttons leaves. The dial is kept
+   through a save and a load.
+4. Two fingers on the rod's cell in the grid show the engravings. The code
+   is drawn (1 to 15 each, not all 1) and kept through a save and a load. A
+   tap leaves.
+5. The dials are turned to the code by their buttons, the power off. The
+   panel is lit (178's picture 1), the door is still shut, and the screen is
+   still shown.
+6. With bit 39 kept, one dial is turned round once more. On its last tap the
+   door is opened (175's picture 1, bit 47) and the nexus is shown again.
+   This is kept through a save and a load.
+
+Screenshots of the dials at the start and at the code, and of the
+engravings, were taken in scratch and checked by eye: the dials and the
+glyphs show the same four shapes.
+
+**tools/test_sandbox_engine.py:**
+- At dig-v52 it wants rooms 96 and 50, the 60 dial poses and the 15 glyphs
+  exported, and 1 nexus door lock dialled.
+- Its PASS line names it.
+- The new blocks, extracted, pass on the verbs output, and fail on 0405's.
+
+**tools/export_worlds.py:** a kWorldDialLocks warning fails the export.
+
+**test_panel (ASan/UBSan):** all PASS (119). New: "The Dig's nexus door's
+lock (its dials' screen, its code's engravings, its taps' rules) in the
+catalog". It checks:
+- the row's numbers, the inside, bit 47 kept;
+- the poses and scales;
+- the draws refused and accepted;
+- the taps: a code not drawn, right with the power off, 15 round to 1, right
+  with the power on, wrong;
+- the kept values, and only its own 8 taken as these;
+- version 52.
+
+**test_world and test_stage (ASan/UBSan):** pass. Their modules are
+unchanged; the catalog they read is not.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| A dial's turn not kept (sandbox) | the verbs case: "the first button not turning its dial one on" |
+| The code not drawn at the engravings (sandbox) | the verbs case: "the rod examined in the grid not showing its engravings" |
+| The door not opened when right with the power on (sandbox) | the verbs case: "... not opening the door (175 in its picture 1, bit 47) ..." |
+| Two fingers on the rod's cell not examining it (sandbox) | the verbs case: "the rod examined in the grid not showing its engravings" |
+| The power ignored, always on (sandbox) | the verbs case: "a button's tap leaving the dials' screen before the code" |
+| The dials checked before the turn (catalog) | test_panel; the export: "4 not as its dials' rules play it" |
+| The glyphs all scaled 175 (catalog) | test_panel; the export: "2 not as ..." |
+| All 1 not refused (catalog) | test_panel; the export: "2 not as ..." |
+| The first glyph's place one off (catalog) | test_panel; the export: "3 not as ..." |
+| The version not bumped | test_panel |
+| 0 locks dialled in the summary | the Python check |
+
+### What was run, and what was not
+- **Builds:** a scratch null build of 0405 (the baseline, dig7's) and of
+  this patch.
+- **Exports:** every game exported twice with this patch (byte-identical),
+  compared with 0405's full export; The Dig also exported with 0405's
+  binary and this one with debug output, to compare the things file's
+  counts above.
+- **The verbs self-test on every game:** passes (exit 0) with the 0405
+  binary on 0405's full export, and with this patch on its own (twice: the
+  final build, and the build before a held thing on a button was let go;
+  their lines are the same). 138 of the 140 "selftest" lines are byte for
+  byte the same as 0405's. The other two:
+  - "The Dig's things": its new count, 1.
+  - "Full Throttle's ride": 1 won, 1 lost where it was 4 won, 8 lost. Its
+    files are the same, byte for byte. As in 0405, the ride draws from the
+    sandbox's one random generator, which every earlier case's frames draw
+    on, and The Dig's case now plays more frames before it. To check this,
+    both binaries were built once more with the generator reseeded as the
+    ride's case begins (scratch only, not in the patch). Each was run on its
+    own full export, and their ride lines were then byte for byte the same.
+    (That 0405 build had this patch's catalog. Its "revealed" line counted
+    7 of 7 for "its exports play from 0281 so", where both real binaries
+    count 8 of 8. Room 96's inside row is not exported in 0405's export.)
+- **The verbs self-test on The Dig and the mansion only:** used for the
+  mutations. The verbs line's "2 failed" (exit 17) is the same with either
+  binary on a world of two games.
+- **Not run:**
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole;
+  - test_startup and test_world_visit;
+  - the doors and tour self-tests;
+  - test_talks and test_duel (not touched).
+- **Patches:** both were checked with `git apply` against copies of the
+  live tree's files, with 0404's and 0405's patches applied first.
+
+### Not done
+- **The power:** bit 39 is set only by the power room (room 27, its 2006
+  starting global 175). Room 27 is not a place of the new engine's Dig: the
+  ramp (185) that leads there is not in the door map. So in play the lock
+  lights the panel but cannot open the door yet. The verbs case sets bit 39
+  itself, as global 175 would. When the power room is added, global 175's
+  call to 280 (the door opened then, if the dials are right) must be
+  modelled too.
+- **The door stays passable** in the open world, as before. This is
+  deliberate.
+- **Not modelled:**
+  - the door's film;
+  - its new name (setObjectName);
+  - its class 6 in the new engine;
+  - the dials' turn animation and the sounds.
+- **The other locks' codes** (rods 213, 264, 447 and the one in room 46,
+  891) are never drawn here, so the new engine's draw refuses only all 1.
+- **The rods on the panels** (2021 and 2022) and **the other panels** (181,
+  184 and their screens 98 and 99) are not played.
+- **The plates** and **the next dead ends:** traced, not changed. See
+  dig8/work2/survey-0417.md.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0417 to 0416 (0411 as 0405). Its `dialled` in the new engine's kept values after 0411's kWorldEntryClears gate, on the gate's line (`|| pieced || worldEntryClearGate(g, var) || dialled ||`). Its kWorldDialValue (0x7B00) apart from every other pseudo-value (0405's kWorldPieceValue 0x7A00, kWorldRoadMet 0x7E00). The tour's list of close-ups (tools/test_sandbox_engine.py's `insides`) given rooms 96 (the lock's close-up) and 50 (the engravings' screen), dig-96.svw and dig-50.svw: without them the stack's tour check counted 789 places for 785 stops. dig export version 51 to 52. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

@@ -2392,6 +2392,17 @@ if __name__ == '__main__':
             dbs = re.search(r"selftest The Dig's things: .*?, (\d+) bones' screens played", output)
             if not dbs or dbs.group(1) != '1':
                 raise SystemExit('FAIL: The Dig\'s bones\' screen not played as its game plays it (the bones taken up, turned and laid on their spots)\n' + output[-2000:])
+        # (From 0416, dig-v52: the nexus door's lock, its dials' screen (room
+        # 96) exported with each dial's 15 poses, its rod's engravings (room
+        # 50) with the code's 15 glyphs; played as its game plays it: the
+        # code drawn as the engravings are shown, the dials turned to it, the
+        # panel lit, the door opened with the power on, kept.)
+        if armCase and exported_since(worlds, 'dig', 52) and not all((worlds/f).exists() for f in ['dig-96.svw', 'dig-50.svw'] + [f'dig-c{c}-p{2 * v + 4}.svc' for c in range(282, 286) for v in range(1, 16)] + [f'dig-c319-p{v + 5}.svc' for v in range(1, 16)]):
+            raise SystemExit('FAIL: The Dig\'s nexus door\'s lock (its dials\' screen, its engravings) or their poses not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 52):
+            ddl = re.search(r"selftest The Dig's things: .*?, (\d+) nexus door locks dialled", output)
+            if not ddl or ddl.group(1) != '1':
+                raise SystemExit('FAIL: The Dig\'s nexus door\'s lock not played as its game plays it (its code drawn and engraved, its dials turned to it, the door opened)\n' + output[-2000:])
         # (From 0357, dig-v44: the nexus (room 23) and the map (room 77) with
         # its spires' places exported, that case coming back up to the canyon,
         # the hole kept dug, and out of the map by each spire.)
@@ -2440,6 +2451,7 @@ if __name__ == '__main__':
               (', the tomb opened with the rod' if armCase and exported_since(worlds, 'dig', 49) else '') +
               (', the tomb\'s guardian dealt with by the life crystals' if armCase and exported_since(worlds, 'dig', 50) else '') +
               (', the bones\' screen played' if armCase and exported_since(worlds, 'dig', 51) else '') +
+              (', the nexus door\'s lock dialled' if armCase and exported_since(worlds, 'dig', 52) else '') +
               f'), {dg.group(3)} lines said in turn, {dg.group(4)} kept' + (f'; {digHeld.group(1)} records with one of them held' if digHeld else ''))
         # (From 0343) Full Throttle's opening as a player plays it, where its
         # export is 0343's (ft-v35) and its bar, the Kickstand and Mo's garage
@@ -3832,9 +3844,12 @@ if __name__ == '__main__':
         # bridge's controls, room 35, the close-up its tap shows; from 0367 the
         # other four spires' controls, rooms 51, 59, 69 and 76, likewise; from
         # 0405 The Dig's pool creature's bones' screen, room 36, the close-up
-        # the loose bones' tap shows, no place.)
+        # the loose bones' tap shows, no place; from
+        # 0416 the nexus door's lock, room 96, the close-up its panel's tap
+        # shows, and the purple rod's engravings, room 50, the screen its verb
+        # shows carried, no places.)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')

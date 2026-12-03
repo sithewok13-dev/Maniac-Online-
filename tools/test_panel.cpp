@@ -3498,6 +3498,54 @@ int main() {
 		assert(worldExportVersion("dig") >= 51);
 	}
 	std::puts("PASS: The Dig's bones' screen and its drag's rules (taken up, turned, put on a spot, let go, left) in the catalog");
+	// (From 0416) The Dig's nexus door's lock (kWorldDialLocks): room 23's
+	// panel (178) shows its screen (room 96, kWorldInsides), four dials
+	// (costumes 282 to 285, actors 6 to 9) by values 449 to 452, buttons 706
+	// to 709, its code 337 to 340, 15 values, the power bit 39, the door 175
+	// opened by bit 47 (kept); its engravings (room 50) by the rod 182
+	// examined (the Examine, 653), costume 319's glyphs where 2001 puts them,
+	// 155 for 2, 7 and 12, else 175; the other codes' first values. The
+	// rules: the poses, the scales, the draws refused (all 1, a known code),
+	// a tap turning its dial (15 round to 1), then checking them (right with
+	// the power on: the door opened; with it off: lit; a code not drawn
+	// never right); the kept values,
+	// only its own 8 taken as these. Version 52 on.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0 && sizeof(kWorldDialLocks) / sizeof(kWorldDialLocks[0]) == 1);
+		const WorldDialLock *l = worldDialLock(dig, 23, 178);
+		assert(l && l == worldDialScreen(dig, 96) && l == worldDialScreen(dig, 50) && !worldDialScreen(dig, 23) && !worldDialLock(dig, 23, 175) && !worldDialLock(dig - 1, 23, 178));
+		const WorldInside *in = worldInside(dig, 23, 178);
+		assert(in && in->screen == 96 && worldInsideScreen(dig, 96) == in && !worldInsideScreen(dig, 50));
+		for (int k = 0; k < 4; ++k) assert(l->buttons[k] == 706 + k && l->costumes[k] == 282 + k && l->dials[k] == 449 + k && l->code[k] == 337 + k);
+		assert(l->firstDial == 6 && l->values == 15 && l->power == 0x8000 + 39 && l->door == 175 && l->opened == 0x8000 + 47 && l->rod == 182 && l->examine == 653 && l->engraving == 319);
+		const int gx[4] = {162, 205, 249, 293}, gy[4] = {93, 67, 41, 15}, others[4] = {349, 344, 360, 364};
+		for (int k = 0; k < 4; ++k) assert(l->glyphX[k] == gx[k] && l->glyphY[k] == gy[k] && l->others[k] == others[k]);
+		bool opened = false;
+		for (const WorldKeptValue &k : kWorldKeptValues) opened = opened || (k.game == dig && k.var == l->opened && k.values[0] == 1);
+		assert(opened);
+		assert(worldDialPose(1) == 6 && worldDialPose(15) == 34 && worldGlyphPose(1) == 6 && worldGlyphPose(15) == 20);
+		for (int v = 1; v <= 15; ++v) assert(worldGlyphScale(*l, v) == (v == 2 || v == 7 || v == 12 ? 155 : 175));
+		int known[5][4];
+		for (int c = 0; c < 5; ++c) for (int k = 0; k < 4; ++k) known[c][k] = c == 2 ? 4 + k : -1;
+		const int ones[4] = {1, 1, 1, 1}, twin[4] = {4, 5, 6, 7}, near[4] = {4, 5, 6, 8}, notDrawn[4] = {-1, -1, -1, -1};
+		assert(worldDialRefused(ones, known) && worldDialRefused(twin, known) && !worldDialRefused(near, known));
+		int dials[4] = {3, 15, 1, 6};
+		const int code[4] = {3, 15, 1, 7};
+		assert(worldDialPress(*l, dials, notDrawn, 0, true) == 0 && dials[0] == 4);
+		dials[0] = 3;
+		assert(worldDialPress(*l, dials, code, 3, false) == 1 && dials[3] == 7 && dials[0] == 3);
+		assert(worldDialPress(*l, dials, code, 1, true) == 0 && dials[1] == 1);
+		dials[1] = 14;
+		assert(worldDialPress(*l, dials, code, 1, true) == 2 && dials[0] == 3 && dials[1] == 15 && dials[2] == 1 && dials[3] == 7);
+		assert(worldDialPress(*l, dials, code, 2, false) == 0 && dials[2] == 2);
+		for (int k = 0; k < 8; ++k) assert(worldDialKept(*l, k) == kWorldDialValue + k && worldDialValue(dig, worldDialKept(*l, k)) && !worldKeptValue(dig, worldDialKept(*l, k)));
+		assert(!worldDialValue(dig, kWorldDialValue + 8) && !worldDialValue(dig, kWorldDialValue - 1) && !worldDialValue(dig - 1, kWorldDialValue) && !worldPiecesValue(dig, kWorldDialValue));
+		assert(worldExportVersion("dig") >= 52);
+	}
+	std::puts("PASS: The Dig's nexus door's lock (its dials' screen, its code's engravings, its taps' rules) in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
