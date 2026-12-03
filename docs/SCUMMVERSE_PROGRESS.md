@@ -26368,3 +26368,133 @@ nothing copied).
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0429 — Loom's Forge after the gate as its game plays it: the halls' way back only in Rusty's look (room 37), the straw's second tap killing Rusty (global script 87, through rooms 34, 68, 38, 37, 40 and 39 back to 38; bit 217.13 kept), the Forge then (his corpse, his vision by it, global 98; Healing on it, bit 220.8 kept), in the new engine (loom export version 42)
+
+Stacked on 0428 (written on 0428, 0414, 0413 and 0412 as first made, on the live tree through 0403; loom10/work).
+
+From 0428's "not done", against the original's scripts (read with descumm,
+nothing copied). 
+- What the original does.
+  - Room 37's 601 (the halls' way back to the gate, room 36): its object
+    script's walk-onto (event 0x37, which the verb script, global 6, runs
+    before every walk to a thing) turns Bobbin back with a line unless his
+    costume is 103 (Rusty's look): bit 214.4 set, so the walk and the tap
+    after it (to room 36) never run.
+  - Room 38's straw (610), its second tap with bits 217.12 (the straw spun
+    to gold) and 217.13 clear: global script 87, a cut-scene with an
+    override through rooms 34, 68, 38, 37, 40 and 39 and back to 38. It sets
+    217.13 (Rusty dead) and 217.5, clears 217.8 (Bobbin himself again: 119
+    and 120 back to 1 and 2), gives 611 class 24. Then the tap is a line.
+    Its walks in room 37 need that room's boxes open, which its entry opens
+    only with bit 217.10 (the halls' first walk-in, global 86, which ends
+    in room 38: no one is there without it).
+  - Room 34 with 217.13 (its entry): the corpse (586) touchable, the boy
+    (561) not. A walk onto the corpse (any draft on it walks there first)
+    while bit 220.7 is clear: global 98, a cut-scene through room 57 and
+    back, 220.7 set. Then Healing on it (local script 209, a cut-scene):
+    Rusty healed, 220.8 set, 217.13 and 217.8 cleared, 561 and 586
+    untouchable, its draft used (global 34). The entry with 220.8: both
+    untouchable, Rusty gone.
+- What was wrong.
+  - 601 led to room 36 whatever Bobbin looked like.
+  - The straw's second tap left in a cut-scene, not recorded: Rusty was
+    never killed, and the Forge never had his corpse.
+  - (Found on the way: Reflection's runs in the export set 217.8 but not
+    Bobbin's costume variables, so a script reading his costume, as 601's
+    does, read him in his own look.)
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: bits 217.13 (0x8000 + 3485), 220.7 (3527) and 220.8
+    (3528).
+  - kWorldValueReaders: 601's tap by 217.8; 610's second tap by 217.13
+    (kWorldValueAlsos: and 217.8, which 87 clears); 586's tap and Healing
+    by 220.7 (kWorldValueAlsos: and 217.13, by which it lies there);
+    kWorldValueRevealeds: 586; kWorldDraftUses: Healing on 586.
+  - kWorldComesBacks: global 87 (217.13 at 1, back to room 38) and 98
+    (220.7 at 1, back to room 34).
+  - kWorldValueArrivals: room 34 at 220.8 = 1 (561 untouchable), then at
+    217.13 = 1 (586 touchable, 561 not).
+  - kWorldValuesWith: 217.8 from 0 to 1 with 119 at 103 and 120 at 104, as
+    Reflection on Rusty (room 34's local 202) sets them.
+  - kWorldArrivalVars: `always` (new; 0 for the rows before): set on every
+    arrival of the things export, not only as a player arrives; room 38's
+    bit 217.10, so that 87 walks through room 37 as in the game.
+  - The version is "loom-v42".
+- In the export (engines/scumm/scummverse_world_export.inc): kWorldArrivalVars'
+  `always` rows on every arrival; kWorldValuesWith's check of a run also by
+  a row's `also` value (Reflection reads 209, 217.8 its `also`).
+- In the new engine: nothing new for play (value-read door taps,
+  comes-backs, arrivals, alsos play as before).
+- Not followed (see survey-0428.md): the halls' first walk-in (room 37's box
+  8, global 86, bit 217.10) is still not played (602 and 603 doors from the
+  start, as before; 217.10 set only for the export's room 38); bit 217.12
+  (the straw spun to gold, which makes the second tap a line) and 217.5
+  (room 37's 604 and 605) not kept, played clear; the corpse's other drafts
+  (lines) not recorded; Rusty's standing aside after 98 (bit 221.4) not
+  kept. From 0428's: the gate's open state (bit 216.2) and the guard's line
+  counts, and bit 220.12, left as 0428 left them: they change no way and no
+  answer a player can reach, only whether the gate is drawn open again on
+  coming back and which of the guard's or Rusty's lines is said; Rusty's
+  look (actor 3's animation by 217.8) likewise only drawn.
+- Results.
+  - Loom's things file: 3700 plain answers (as 0428's), 357 answers with a
+    value kept (was 341), 17 places arrived at with one (was 15). 601 at
+    217.8 = 0 a line, at 1 to room 36 at 438,126. 610's second tap at 217.13
+    = 0 the cut-scene (16 lines, 217.13 left at 1; with 217.8 at 1 also 217.8
+    at 0; 586 touchable in room 34, 611 in room 38), at 1 a line. 586's tap
+    at 220.7 = 0 global 98 (220.7 at 1), Healing at 220.7 = 1 Rusty healed
+    (217.13 at 0, 220.8 at 1, 586 and 561 untouchable). The export's
+    warnings as 0428's (none new).
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does): the two identical (1241 files), and every
+    file but loom-things.svo and Loom's version markers byte for byte as
+    the base's full export (0428's binary, exported afresh here; itself the
+    same as loom9's), no warning new in any game's log.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has an eleventh case (11 of 11,
+    11 kept, 0 failed): in Rusty's look 601 to room 36; in his own look
+    refused, still in room 37; the straw tapped twice in room 38, Rusty
+    killed and back there, 217.8 cleared and Bobbin himself; through a save
+    and a load; tapped twice again a line; the Forge with Rusty alive
+    without the corpse, with him dead the corpse and not the boy; a walk
+    onto it his vision (220.7), Healing on it heals him; through a save
+    and a load.
+  - tools/test_sandbox_engine.py requires 11 where Loom's export is 0429's
+    (loom-v42) with rooms 37 and 38 (10 for 0428's, as before).
+  - test_panel: a new catalog case (the kept values, 87's and 98's rows,
+    601's, 610's and 586's readers and alsos, 586 revealed and its draft
+    used, the values with 217.8, the one `always` row, room 34's two
+    arrivals in order, the version); 0428's case reads room 34's arrivals as
+    not by 217.8 (it had none), its draft uses 38 (were 37), 0366's case
+    takes room 34's 217.13 row as a second row of its place, as room 28's.
+    test_panel, test_world, test_stage and test_talks pass under ASan/UBSan.
+  - The whole verbs self-test on this export: exit 0, PASS, every line as
+    the base binary's on the base export but Loom's tower line (11 of 11,
+    was 10 of 10) and Loom's records line (3782 records, 55 away, 71 things
+    answered, 70 answering drafts; was 3755, 28, 70, 69: the corpse's).
+  - tools/test_sandbox_engine.py's own checks of the verbs, doors and tour
+    outputs (run on them as saved, through a harness): passed. Doors: 1885
+    tried, 1880 through, 4 short (0428's 1881, 3; by its look, presumably
+    601 now turning Bobbin back), 0 failed. Tour: passed.
+- Mutations, each caught:
+  - kWorldValuesWith's two rows dropped (catalog): "the halls' way back not
+    letting Bobbin in Rusty's look through" (10 of 11).
+  - 610's kWorldValueAlsos row dropped: "the straw tapped twice not killing
+    Rusty (global script 87), Bobbin himself again, back in room 38" (10 of
+    11).
+  - The export's `always` arrival values not set: its own warning, "610's
+    verb 2 ... global script 87's cut-scene ... not back (room 37 after 2400
+    frames, kWorldComesBacks)" (four times), which fails
+    tools/export_worlds.py; the verbs case still passed (the answer filed
+    from where it stuck leaves 217.13 set): caught by the export only.
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs, doors and tour outputs were run
+  on this patch's saved outputs). The exports were made before the verbs
+  case's check of the Forge with Rusty alive was added (sandbox.cpp only;
+  the export's code the same).
+- Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0428 to 0429 (0421 as 0428). Its kWorldComesBacks rows given 0408's `plays` (0), before 0428's as written. test_panel's kWorldValueArrivals check takes 0414's, its Rusty dead's and 0424's `also` together. loom export version 41 to 42. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

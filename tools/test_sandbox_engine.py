@@ -3024,7 +3024,11 @@ if __name__ == '__main__':
         # is 0428's (loom-v41), the Forge (room 34) and its gate (room 35):
         # Rusty woken by a draft and back in the Forge, met, his talk, Bobbin
         # in his look by Reflection (dressed so), his second tap's vision; the
-        # gate's way in to room 36 only so; through saves and loads.
+        # gate's way in to room 36 only so; through saves and loads. From
+        # 0429, where its export is 0429's (loom-v42), the halls (room 37):
+        # their way back to the gate only in Rusty's look; room 38's straw
+        # tapped twice, Rusty killed (global script 87) and back there; the
+        # Forge so, his corpse healed; through saves and loads.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -3041,6 +3045,8 @@ if __name__ == '__main__':
             levelCases = 9
         if levelCases == 9 and exported_since(worlds, 'loom', 41) and all((worlds/f'loom-{room}.svw').exists() for room in (34, 35, 36)) and (worlds/'loom-c103.svc').exists():
             levelCases = 10
+        if levelCases == 10 and exported_since(worlds, 'loom', 42) and all((worlds/f'loom-{room}.svw').exists() for room in (37, 38)):
+            levelCases = 11
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
