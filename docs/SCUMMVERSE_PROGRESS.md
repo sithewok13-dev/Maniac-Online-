@@ -24048,3 +24048,346 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0417 — The Dig: the power room, a place up the nexus's ramp, its probe programmed on its own screen and run as its game runs it, the power found, the nexus door opened then; the alcove's four plates set (dig export version 53)
+
+Stacked on 0416 (written on 0416, 0405 and 0404 as first made, on the live tree through 0403; dig9/work).
+
+Every number was read with descumm from the user's copy, or with
+the engine's own calls in the export; nothing was copied.
+
+### What was wrong
+0416 left the nexus door's lock lighting its panel but never opening its
+door: the power (bit 39) is set only in the power room (room 27), and room
+27 was not a place of the new engine. The nexus's ramp (185) was not in the
+door map, and the room was not exported (taller than a screen: the
+analysis left it out). The four map plates could be set on their holders
+in the alcove (room 90), but the fourth one did nothing more.
+
+Player's path, before: The Dig in the new engine, in the nexus (room 23),
+the ramp tapped: nothing. In the original game: Low goes up into the power
+room, programs the probe on the control panel's screen, and runs it with
+the triangular button. The probe carries the lens to its slot, the power
+comes on, and a lock whose dials are right opens its door then.
+
+The scripts (read with descumm):
+- **The ramp (23, 185), verb 3**, nothing held: loadRoomWithEgo onto 229,
+  room 27's way back (229, verb 3: loadRoomWithEgo onto 185).
+- **The control panel (232), verb 3:** loads room 107, the program's
+  screen. Its buttons there run local script 2004 with a move (800 right,
+  799 left, 797 up, 798 down, 802 act). 2004 puts the move on the program's
+  end (array 401 from 1, its length var402): any move on an empty one,
+  else while it is shorter than 67, but not an act on an act. 801 runs 2003
+  (its last off) and 803 runs 2000 (cleared). The other things there (865
+  to 876) run one of these buttons' sentences. Local 2001 draws a sign of
+  each move each frame (superBlastObject).
+- **The triangular button (233), verb 3:** while the loose plate (236)
+  does not have class 32 (its blue crystal not taken from under it, or put
+  back), with a program, starts local 2006. Otherwise Low's lines.
+- **2006:** the probe (actor 6) starts at (251, 1115). Each run of one move
+  goes 15 a step, as many times as it is put; the program's entries are
+  read on past its end too. It is held within 16 to 511 and 900 to 1154.
+  - An act without the lens: 2005 takes findObject 400 above it. On the
+    lens (238), bit 171 is set (the lens carried). The first time (bit
+    195), the lens goes to its picture 0, untouchable, and the probe is put
+    at (175, 1135).
+  - An act with the lens: 2000. On its slot (237, in its picture 0),
+    var203 is set (the power found), 171 cleared, the program stopped.
+  - Found with the power off: the slot in its picture 1, the lens
+    untouchable, then global 175.
+- **175:** bit 39 set; the nexus's 191 and 187 in their picture 1, 187
+  touchable; then 280.
+- **280** (0416's lock's check): with the dials right, the panel (178) in
+  its picture 1. With bit 39, Low in room 27 sets bit 218, room 23 is
+  loaded for the door's film (175 in its picture 1, class 6, bit 47), then
+  room 27 again.
+- **The Dig's findObject** (ScummVM's own, GID_DIG) counts a rectangle's
+  right and bottom edges as on it. The export's check caught this: a first
+  draft of the rules did not.
+- **The alcove (room 90):** each map plate (212, 452, 52, 192) used on its
+  holder (593, 594, 595, 597) shows its image (601 to 604) and starts local
+  2000. With all four shown, 2000 starts global 262: the plates' film, the
+  nexus's square things (953, 954) in their picture 1, its doors 176 and
+  196 opened. A holder refuses its plate (global 261) while bit 189 is set.
+  Only 260 sets it, from 223, when a plate's tap finds all four carried at
+  once; global 220 clears it.
+
+### Now
+**The door map** (tools/world_maps.py, and common/scummverse_world_maps.inc
+edited by hand to match, as build/foreign is gone):
+- Room 27 is a hand room. Its doors are {23, 185} to 27 by 229, and back:
+  68 rooms, 158 links for The Dig.
+- world_maps.py's 0372 line set HAND_DOORS again (`=`) instead of adding to
+  it. Full Throttle's and The Curse's hand doors above it were dropped from
+  what the script would write. It now adds (`|=`). The .inc already has
+  those doors, so nothing else changes.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldProbes** (new), one row: the panel, the screen, the buttons and
+  their moves, back, clear, the other things as buttons, the triangular
+  button, the plate, the array and its length, 67, the lens, its slot,
+  their rectangles, the start, the step, the bounds, 400, where the lens
+  puts the probe, bits 171, 195, 39, the lit things (room 23's 191, 187)
+  and bit 218.
+- **The rules, portable inline functions:**
+  - `worldProbeButton`: a thing of the screen as a button;
+  - `worldProbePress`: 2004, 2003, 2000;
+  - `worldProbeOn`: The Dig's findObject's rectangle, edges in;
+  - `worldProbeRun`: 2006, 2005, 2000.
+- **Kept values:** the program (kWorldProbeValue, 0x7C00: its length, then
+  each move), `worldProbeValue`. Also bits 39, 171, 195 and 218
+  (kWorldKeptValues).
+- **kWorldInsides:** `{8, 27, 232, 107}`.
+- **kWorldCompletions:** `{8, 90, {601, 602, 603, 604}, 2000, 0}`, the
+  alcove's plates, played as 0336's squares are.
+- **kWorldPlayerArrivals:** room 90. Without it the export ran 262 with the
+  one played still in room 2, and its actorFollowCamera took the export
+  back there. The plates' record then went to room 2. Now it ends in room
+  90 and goes nowhere.
+- **worldExportVersion:** The Dig 52 to 53 ("dig-v53").
+
+**The export (engines/scumm):**
+- **Room 27** is exported as a place (the door map), and room 107 as an
+  inside, with their things listed.
+- **object.cpp:** a v6-on blast object queue that would overflow during the
+  export (its frames are not drawn, so they never empty it) starts over
+  instead of stopping the export with an error. Room 107's 2001 blasts the
+  program each frame. Before this, the export stopped at room 107 with
+  "enqueueObject: overflow". Only the export is changed.
+- **scummverseWriteArray** (new, v6 on): one entry of a game's array set,
+  for the check.
+- **A new check after 0416's (tools/export_worlds.py fails on its warning):**
+  1. **The hits:** every place a run can leave the probe (from its start,
+     from where the lens puts it, from each bound, 15 a step), the lens
+     touchable and not. findObject 400 above it is compared with the rules'
+     lens and slot: 18224 points.
+  2. **The buttons:** room 107 entered, its buttons tapped (verb 3, their
+     scripts run out) from an empty program. The taps cover an act on an
+     act, the doubles, a back, the program filled to 67 and one more, a
+     back and a clear. The program and its length are compared after each:
+     78 taps.
+  3. **8 runs,** the triangular button tapped (verb 3, cut-scenes skipped):
+     - to the lens, then to the slot;
+     - to the lens only;
+     - with the lens carried, to the slot;
+     - right 20 and left 22 (a bound held) onto the lens;
+     - an act on another lens;
+     - with the power already on;
+     - with the lock's dials right (the door opened from room 27);
+     - with the plate taken (nothing run).
+
+     After each, these are compared with the rules: var203, the lens carried
+     and seen, the slot's and the lens's pictures, the lens untouchable, the
+     power, 191 and 187 and 187's class, the lock's panel, door, class 6,
+     bits 47 and 218, the room, and the program.
+  4. **Its game's own random source** is put back as it was.
+
+  Result: "18224 hits, 78 presses, 8 runs, 0 wrong", "programmed as named".
+  The alcove's record: "script 2000 with its things so: 12 lines, 4
+  others, ending in room 90".
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- **The panel's tap** shows the program's screen (the kWorldInsides path).
+  The program is shown as a line at the top, a sign each (`>` `<` `^` `v`
+  `*`), as a close-up's keys typed. The original draws an icon each in the
+  grid at the screen's right; that is not drawn here.
+- **A tap on the screen (`probeTap`):** finds the button as its findObject
+  would: the screen's things in their order (by number here), the first
+  whose rectangle holds the tap, edges in. The buttons' pictures' rectangles
+  overlap, and the first one wins there. Its move is put on, taken off or
+  cleared by `worldProbePress`, then kept and shown. With a thing held, a
+  button lets it go. Any other tap leaves the screen, as before.
+- **The triangular button's tap (`probeRun`):** with the plate touchable
+  and a program, the program runs by `worldProbeRun`. The lens carried and
+  seen are kept, and the lens is gone from its place (its picture 0,
+  untouchable) the first time.
+  - Found with the power off: the slot in its picture 1, the lens
+    untouchable, bit 39 kept, the nexus's 191 and 187 in their picture 1,
+    187 touchable.
+  - Then the nexus door's lock is checked again, as 280 does (0416's
+    `worldDialPress`, no button): its panel lit, and with its dials right,
+    its door in its picture 1, bits 47 and 218 kept. The one played stays
+    in room 27, as its game loads room 27 again.
+  - Without a program, or with the plate taken, the tap plays its answer as
+    filed.
+- **Kept:** the state reader takes the program back (`worldProbeValue`, 0
+  to 67).
+- **The alcove:** 0336's completion step plays the plates' record once the
+  fourth image is shown.
+- **The nexus door and the light bridges stay passable/on** in the open
+  world, as before.
+
+### Results
+- **The Dig's export:**
+  - new: dig-27.svw, dig-107.svw and the marker (dig-v53);
+  - changed: dig-things.svo only (rooms 27's and 107's things listed; the
+    alcove's record; room 90's answers recorded with the one played
+    arrived there first);
+  - every other Dig file is byte for byte the same as 0416's (dig8/w-A).
+- **Every other game's files:** byte for byte the same as 0416's full
+  export (dig8/w-A). 1245 of its 1247 files are the same; the other two are
+  The Dig's things file and its marker (dig-v52, now dig-v53).
+- **Two full exports with the patched build:** byte-identical (diff -r,
+  1249 files).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary line
+now ends ", N power rooms' programs run with the power found, N alcoves'
+plates set" (1, 1). Two new cases, counted there and not as cases of their
+own.
+
+The power room case:
+1. The nexus's ramp leads into the power room, kept through a save and a
+   load.
+2. The loose plate's tap shows the light plate (234), as its answer has it.
+3. The control panel shows the program's screen, nothing shown on it.
+4. The right button puts its move on, shown (`>`), and the back button
+   takes it off.
+5. The moves to the lens are put on by their buttons and shown. A tap off
+   leaves, and the program is kept through a save and a load.
+6. The triangular button runs it: the lens carried and seen, gone from its
+   place, the power still off.
+7. The lock's dials are set right as kept (its own case dials them).
+8. On the screen, the clear button empties the program, and the moves to
+   the slot are put on.
+9. Run: the power on, the slot in its picture 1, 191 and 187 lit, 187
+   touchable. The nexus door opened from the power room (175 in its
+   picture 1, its panel lit, bits 47 and 218).
+10. Kept through a save and a load, and down the ramp (229) to the nexus,
+    the door still open.
+
+The alcove case:
+1. The four map plates are taken by their taps where they lie (rooms 24,
+   65, 3 and 23).
+2. Each is held from the grid and used on its holder: its image shown, the
+   plate used up, the nexus's square things not shown before the fourth.
+3. With the fourth, 953 and 954 are in their picture 1, kept through a save
+   and a load.
+
+Screenshots of the program's screen, empty and with the moves to the lens,
+were taken in scratch and checked by eye.
+
+**The doors self-test (The Dig and the mansion):** 221 tried, 220 through
+(216 of 216 at the door back), 1 short, 0 failed. With 0416's binary on
+its own export: 219 tried, 218 through, the same 1 short. The ramp and its
+way back are the two more, through both ways.
+
+**tools/test_sandbox_engine.py:**
+- At dig-v53 it wants rooms 27, 107 and 90 exported, and 1 power room's
+  program run and 1 alcove's plates set.
+- Its PASS line names them.
+- The new block, extracted, passes on the verbs output, and fails with
+  either count 0 and on 0416's output.
+
+**tools/export_worlds.py:** a kWorldProbes warning fails the export.
+
+**test_panel (ASan/UBSan):** all PASS (120). New: "The Dig's power room
+(its program's screen, its buttons' and its runs' rules, the power) and the
+alcove's plates in the catalog". It checks:
+- the row, the inside, the door map's two links, the kept bits;
+- the buttons and their doubles;
+- the rectangles' edges;
+- the presses: an act on an act, 67 and one more, back, clear;
+- the runs:
+  - the solution;
+  - the slot taken;
+  - the lens only;
+  - the lens carried;
+  - a bound held;
+  - the lens seen before;
+  - the stale end read on;
+  - an act elsewhere;
+- the kept values;
+- the completion's row;
+- version 53.
+
+0416's and 0372's counts of the door map are one room and two links more.
+
+**test_world and test_stage (ASan/UBSan):** pass. Their modules are
+unchanged; the catalog and the door map they read are not.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The lock not checked again when the power comes on (sandbox) | the verbs case: "the power on with the lock's dials right not opening the nexus door ..." |
+| A tap on the screen finding the last button by number, not the first (sandbox) | the verbs case: "a tap where the left button's and the clear button's pictures overlap not the left's ..." (added after this mutation first went uncaught) |
+| The program not taken back by the state reader (sandbox) | the verbs case: "a tap off the buttons not leaving the program's screen, or the program not kept" |
+| The lens not taken from its place (sandbox) | the verbs case: "the program run to the lens not carrying it ..." |
+| The alcove's completion row gone (catalog) | test_panel; the Python check (0 alcoves' plates set) |
+| The rectangles' edges not on them (catalog) | test_panel; the export: the first draft had this, and the export's check found 20 hits wrong |
+| The bounds not held (catalog) | test_panel |
+| An act on an act put on (catalog) | test_panel |
+| The version not bumped | test_panel |
+| 0 power rooms or 0 alcoves in the summary | the Python check |
+
+The export's check also caught two of the first draft's misreadings: the
+triangular button runs only while the plate is touchable (7 runs wrong),
+and the inclusive edges above. The alcove's first record went to room 2,
+which led to adding kWorldPlayerArrivals' row.
+
+### What was run, and what was not
+- **Builds:** a scratch null build of this patch (on dig7's build of
+  0405, with 0416 in its sources).
+- **Exports:**
+  - every game exported twice with this patch (byte-identical), compared
+    with 0416's full export (dig8/w-A);
+  - The Dig also exported with debug output at each step, for the check's
+    counts above.
+- **The verbs self-test on every game** with this patch on its own full
+  export: passes (exit 0). 130 of the 140 "selftest" lines are byte for
+  byte the same as 0416's (dig8/run/full-final). The other ten:
+  - The Dig's own seven: the new counts, and its two things, touches,
+    revealed and given back counts (rooms 27, 107 and 90's new records;
+    "5 no loop" where it was 3, 0 failed);
+  - "revealed" for all games (one more, The Dig's);
+  - Monkey Island's sword fights (25 fights, 8 won, where it was 19) and
+    Full Throttle's ride (5 won where it was 1). Their files are the same,
+    byte for byte. As in 0405 and 0416, the sandbox's one random generator
+    is shared with every earlier case's frames, and The Dig's cases now
+    play more frames before them.
+- **The verbs self-test on The Dig and the mansion only:** used for the
+  mutations. Its "2 failed" (exit 17) is the same as 0416's on a world of
+  two games.
+- **The doors self-test on The Dig and the mansion:** as above, with
+  0416's binary on its own export for comparison.
+- **Not run:**
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole (its new block was run
+    extracted);
+  - test_startup and test_world_visit;
+  - the tour self-test;
+  - test_talks and test_duel (not touched).
+- **Patches:** both were checked with `git apply --check`, then applied
+  against copies of the live tree's files after 0404's, 0405's and 0416's
+  patches. Each file then matched this patch's sources byte for byte.
+
+### Not done
+- **The probe's film** (its walk over the grid, the lens carried, the
+  power's film), the room's lit actors (8 to 11), its sounds, and the door's
+  film from 280 are not shown. Their outcomes are kept.
+- **The program's icons** (2001's superBlastObject in the grid at the
+  screen's right) are not drawn. The program is shown as a line of signs
+  instead.
+- **The crystal and the plate:** the blue crystal (231) taken from under
+  the plate stops the triangular button, as in the game. Putting it back
+  (231 used on 235) is played by its recorded answer. The verbs case does
+  not take it.
+- **The triangular button, not run** (no program, or the crystal taken),
+  plays its recorded answer: Low's lines for an empty program. With the
+  crystal taken, the game says other lines.
+- **Bit 189** is never set in the new engine. 223's film (260) is not
+  played, because the plates' taps are recorded from the game's start, not
+  with all four carried. So the plates can always be set, as after 220.
+- **262's bits** (206 cleared, 118 set), its film, and its object 790 (no
+  place's thing) are not modelled.
+- **The other three locks** (rooms 97, 98, 99: panels 179, 184 and 181)
+  are not played. Their doors (173, 183, 177) are passable doors of the
+  open world, to rooms 80, 94 and 83, so they do not block the story there.
+  0416's survey (dig8/work2/survey-0417.md) has their numbers.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0422 to 0417 (0417 as 0416). Touches the classic engine's object.cpp, scumm.h and scumm_v6.h (merged clean). Its `programmed` after `dialled` on the kept values' line; kWorldProbeValue (0x7C00) apart from every other. The door map's Dig counts (68 rooms, 158 links) beside 0415's Curse links (144). Its tools/world_maps.py fix (HAND_DOORS added to with `|=`, not set again) was 0415's too: 0415's line kept, its own note of the fix dropped as made already; its power room's rows after 0414's and 0415's. The tour's list of close-ups given room 107 (the program's screen), dig-107.svw; room 27 is a place and stopped at. dig export version 52 to 53. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

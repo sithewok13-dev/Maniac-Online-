@@ -251,6 +251,14 @@ VALUED_WAYS |= {('loom', 28, 465, 30)}
 # its story area), so a place an answer takes the one played to.
 NOT_DOORS |= {('comi', 12, 342)}
 ANSWER_PLACES |= {('comi', 12)}
+# From 0417 The Dig's power room (room 27; read with descumm, nothing
+# copied), which the analysis left out (taller than a screen: build/foreign
+# is gone): a scene, in by the nexus's ramp (room 23, 185: its verb 3 with
+# nothing held, loadRoomWithEgo onto 229) and back by 229 (its verb 3,
+# loadRoomWithEgo onto 185). engine/common/scummverse_world_maps.inc was
+# edited by hand to match.
+HAND_ROOMS |= {('dig', 27)}
+HAND_DOORS |= {('dig', 23, 185): (27, 229), ('dig', 27, 229): (23, 185)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

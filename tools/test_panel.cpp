@@ -2977,7 +2977,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 + 2 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two; from 0417 the power room's two)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -3131,7 +3131,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool nine = false, ten = false;
 		for (int i = 0; map && i < map->roomCount; ++i) { nine = nine || map->rooms[i].room == 9; ten = ten || map->rooms[i].room == 10; }
-		assert(map && nine && ten && map->roomCount == 63 + 3 + 1); // (from 0336 the pedestal's, the squares' and the canyon's; from 0372 the tomb)
+		assert(map && nine && ten && map->roomCount == 63 + 3 + 1 + 1); // (from 0336 the pedestal's, the squares' and the canyon's; from 0372 the tomb; from 0417 the power room)
 		const int doors[4][3] = {{8, 77, 10}, {10, 82, 8}, {10, 83, 9}, {9, 80, 10}};
 		for (const auto &d : doors) {
 			const WorldLink *l = worldLinkFrom(dig, d[0], d[1]);
@@ -3152,7 +3152,7 @@ int main() {
 		int dig = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		const WorldMap *map = worldMap(dig);
-		assert(map && map->roomCount == 66 + 1 && map->linkCount == 155 - 1 + 2); // (from 0371 the water's gone; from 0372 the tomb and its two)
+		assert(map && map->roomCount == 66 + 1 + 1 && map->linkCount == 155 - 1 + 2 + 2); // (from 0371 the water's gone; from 0372 the tomb and its two; from 0417 the power room and its two)
 		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
 		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
 		const WorldCompletion *w = worldCompletion(dig, 14, -1);
@@ -3546,6 +3546,93 @@ int main() {
 		assert(worldExportVersion("dig") >= 52);
 	}
 	std::puts("PASS: The Dig's nexus door's lock (its dials' screen, its code's engravings, its taps' rules) in the catalog");
+	// (From 0417) The Dig's power room (kWorldProbes): a place of its door
+	// map, up the nexus's ramp (23, 185) and back by 229; its control panel
+	// (232) shows its program's screen (room 107, kWorldInsides), its buttons
+	// 800, 799, 797, 798 and 802 (right, left, up, down, act; their larger
+	// doubles too), 801 back, 803 clear, its program array 401 and length
+	// 402, 67 long; the triangular button (233) runs it while the loose plate
+	// (236) is touchable; the lens (238) and its slot (237) where findObject
+	// finds them (their right and bottom edges too), the probe from (251,
+	// 1115) 15 a step within 16 to 511 and 900 to 1154, 400 above it, put at
+	// (175, 1135) by the lens; bits 171, 195, 39 and 218 kept, the nexus's 191
+	// and 187 lit. The rules: the buttons (an act on an act refused, the
+	// 68th refused, back, clear), the runs (to the lens, then the slot; a
+	// bound held; the stale end of the program read on; nothing found
+	// elsewhere), the kept values, only its own taken as these. The alcove's
+	// plates (room 90): a completion of its four images by local script
+	// 2000. Version 53 on.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0 && sizeof(kWorldProbes) / sizeof(kWorldProbes[0]) == 1);
+		const WorldProbe *p = worldProbe(dig, 27);
+		assert(p && p == worldProbeScreen(dig, 107) && !worldProbe(dig, 23) && !worldProbeScreen(dig, 27) && !worldProbe(dig - 1, 27));
+		const WorldInside *in = worldInside(dig, 27, 232);
+		assert(in && in->screen == 107 && worldInsideScreen(dig, 107) == in);
+		const WorldLink *up = worldLinkFrom(dig, 23, 185), *down = worldLinkFrom(dig, 27, 229);
+		assert(up && up->target == 27 && up->arrival == 229 && down && down->target == 23 && down->arrival == 185);
+		assert(p->panel == 232 && p->run == 233 && p->cover == 236 && p->program == 401 && p->count == 402 && p->most == 67 && p->lens == 238 && p->slot == 237);
+		assert(worldProbeButton(*p, 800) == 1 && worldProbeButton(*p, 799) == 2 && worldProbeButton(*p, 797) == 3 && worldProbeButton(*p, 798) == 4 && worldProbeButton(*p, 802) == 6);
+		assert(worldProbeButton(*p, 801) == -1 && worldProbeButton(*p, 803) == -2 && worldProbeButton(*p, 865) == -2 && worldProbeButton(*p, 869) == 2 && worldProbeButton(*p, 874) == 3 &&
+			worldProbeButton(*p, 873) == 6 && worldProbeButton(*p, 872) == 0 && worldProbeButton(*p, 804) == 0 && worldProbeButton(*p, 233) == 0);
+		assert(p->startX == 251 && p->startY == 1115 && p->step == 15 && p->left == 16 && p->right == 511 && p->top == 900 && p->bottom == 1154 && p->rise == 400 && p->lensX == 175 && p->lensY == 1135);
+		assert(p->carrying == 0x8000 + 171 && p->seen == 0x8000 + 195 && p->power == 0x8000 + 39 && p->near == 0x8000 + 218 && p->litRoom == 23 && p->lit[0] == 191 && p->lit[1] == 187);
+		assert(worldDialLock(dig, 23, 178) && worldDialLock(dig, 23, 178)->power == p->power);
+		for (int var : {p->carrying, p->seen, p->power, p->near}) {
+			bool kept = false;
+			for (const WorldKeptValue &k : kWorldKeptValues) kept = kept || (k.game == dig && k.var == var && k.values[0] == 1);
+			assert(kept);
+		}
+		// (On the rectangles' edges, as its findObject finds them.)
+		assert(worldProbeOn(p->slotRect, 160, 640) && worldProbeOn(p->slotRect, 192, 664) && !worldProbeOn(p->slotRect, 193, 650) && !worldProbeOn(p->slotRect, 170, 665));
+		assert(worldProbeOn(p->lensRect, 168, 736) && worldProbeOn(p->lensRect, 192, 752) && !worldProbeOn(p->lensRect, 167, 740));
+		int program[128] = {0}, count = 0;
+		assert(worldProbePress(*p, program, count, 6) && count == 1 && program[1] == 6 && !worldProbePress(*p, program, count, 6) && count == 1);
+		assert(worldProbePress(*p, program, count, 2) && worldProbePress(*p, program, count, 6) && count == 3 && program[3] == 6);
+		assert(worldProbePress(*p, program, count, -1) && count == 2 && program[3] == 6 && worldProbePress(*p, program, count, 6) && count == 3);
+		while (count < 67) assert(worldProbePress(*p, program, count, 1 + count % 4));
+		assert(!worldProbePress(*p, program, count, 1) && count == 67 && !worldProbePress(*p, program, count, 0));
+		assert(worldProbePress(*p, program, count, -2) && count == 0 && program[1] == 0 && program[67] == 0 && worldProbePress(*p, program, count, -1) && count == 0);
+		auto load = [&](std::initializer_list<int> moves) { for (int k = 0; k <= 67; ++k) program[k] = 0; count = 0; for (int m : moves) program[++count] = m; };
+		bool carrying = false, seen = false;
+		int x, y;
+		load({2, 2, 2, 2, 2, 4, 4, 6, 3, 3, 3, 3, 3, 6});
+		assert(worldProbeRun(*p, program, count, carrying, seen, true, x, y) && !carrying && seen && x == 175 && y == 1060);
+		carrying = seen = false;
+		assert(!worldProbeRun(*p, program, count, carrying, seen, false, x, y) && carrying && seen);
+		carrying = seen = false;
+		load({2, 2, 2, 2, 2, 4, 4, 6});
+		assert(!worldProbeRun(*p, program, count, carrying, seen, true, x, y) && carrying && seen && x == 175 && y == 1135);
+		load({2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 6});
+		assert(worldProbeRun(*p, program, count, carrying, seen, true, x, y) && !carrying && seen && x == 176 && y == 1040);
+		// (Held at a bound: 20 right to 511, 22 left to 181, on the lens; not
+		// held, 221.)
+		carrying = seen = false;
+		load({1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 6});
+		assert(!worldProbeRun(*p, program, count, carrying, seen, true, x, y) && carrying && seen);
+		// (Seen before, the lens gone: not found again.)
+		carrying = false; seen = true;
+		load({2, 2, 2, 2, 2, 4, 4, 6});
+		assert(!worldProbeRun(*p, program, count, carrying, seen, true, x, y) && !carrying && x == 176 && y == 1145);
+		// (The program's stale end read on: its last run's moves as many as
+		// its entries past its length.)
+		load({3, 3, 3, 3});
+		count = 2;
+		carrying = seen = false;
+		assert(!worldProbeRun(*p, program, count, carrying, seen, true, x, y) && x == 251 && y == 1055);
+		// (Nothing found elsewhere: an act on the other lenses.)
+		load({1, 4, 6, 6});
+		assert(!worldProbeRun(*p, program, count, carrying, seen, true, x, y) && !carrying && !seen && x == 266 && y == 1130);
+		for (int k = 0; k <= 67; ++k) assert(worldProbeValue(dig, kWorldProbeValue + k) && !worldKeptValue(dig, kWorldProbeValue + k) && !worldDialValue(dig, kWorldProbeValue + k));
+		assert(!worldProbeValue(dig, kWorldProbeValue + 68) && !worldProbeValue(dig, kWorldProbeValue - 1) && !worldProbeValue(dig - 1, kWorldProbeValue) && !worldProbeValue(dig, kWorldDialValue));
+		const WorldCompletion *plates = worldCompletion(dig, 90, -1);
+		assert(plates && plates->script == 2000 && !plates->takes && worldCompletion(dig, 90, 2000) == plates && worldCompletion(dig, 14, -1) != plates);
+		for (int k = 0; k < 4; ++k) assert(plates->things[k] == 601 + k);
+		assert(worldExportVersion("dig") >= 53);
+	}
+	std::puts("PASS: The Dig's power room (its program's screen, its buttons' and its runs' rules, the power) and the alcove's plates in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,

@@ -1,0 +1,842 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 61a89d46..d7bb18ca 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -343,6 +343,10 @@ static const int kWorldExportVersion = 25;
+ // From 0416 The Dig's again (the nexus door's lock, room 96, exported with
+ // its dials, the engravings of its code, room 50, with their glyphs, both
+ // played: kWorldDialLocks, kWorldInsides): "dig-v52".
++// From 0417 The Dig's again (the power room, room 27, a place, the nexus's
++// ramp its door; its program's screen, room 107, exported; the program run,
++// the power found, the nexus door's lock checked again: kWorldProbes,
++// kWorldInsides; the alcove's plates: kWorldPlateHolders): "dig-v53".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -583,7 +587,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+-		same(gameid, "dig") ? 27 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416)
++		same(gameid, "dig") ? 28 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417)
+ 		same(gameid, "indy3") ? 22 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -2865,6 +2869,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, kWorldClassValue + 30, {1, 0, 0, 0}}, {8, kWorldClassValue + 31, {1, 0, 0, 0}}, // (from 0368 the canister used, the creature alive: kWorldKeptClasses)
+ 	{8, 0x8000 + 95, {1, 0, 0, 0}}, // (from 0372 the tomb's guardian dealt with: see kWorldValueReaders)
+ 	{8, 0x8000 + 47, {1, 0, 0, 0}}, // (from 0416 the nexus door opened by its lock: see kWorldDialLocks)
++	{8, 0x8000 + 39, {1, 0, 0, 0}}, {8, 0x8000 + 171, {1, 0, 0, 0}}, {8, 0x8000 + 195, {1, 0, 0, 0}}, {8, 0x8000 + 218, {1, 0, 0, 0}}, // (from 0417 the power on, the lens carried and seen, Low in the power room then: see kWorldProbes)
+ 	{6, kWorldClassValue + 38, {1, 0, 0, 0}}, {6, kWorldClassValue + 39, {1, 0, 0, 0}}, // (from 0402 the World of Fish's bolt loosened, Sam on its big fish: kWorldKeptClasses)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+@@ -7064,6 +7069,7 @@ inline bool worldAskedBetween(int game) {
+ // still in the cockpit, the camera taking them back there.
+ struct WorldPlayerArrival { short game, room; };
+ static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}, {8, 31}, // (from 0361 the MU spire's, room 31: its strange device's tap walks them to it)
++	{8, 90}, // (from 0417 the alcove's: its plates' script (global 262, kWorldCompletions) has the camera follow the one played, actorFollowCamera, which took the export back to the room it began in, 2)
+ 	{6, 36}, {6, 51}, {6, 60}}; // (from 0402 Sam & Max's vortex, jungle inn and tar slide, its things export's own: its camera follows them)
+ inline bool worldPlayerArrival(int game, int room) {
+ 	for (const WorldPlayerArrival &w : kWorldPlayerArrivals) if (w.game == game && w.room == room) return true;
+@@ -7360,6 +7366,103 @@ inline int worldDialPress(const WorldDialLock &l, int dials[4], const int code[4
+ 	for (int k = 0; k < kWorldDialsMost; ++k) right = right && dials[k] == code[k];
+ 	return right ? powered ? 2 : 1 : 0;
+ }
++// From 0417 a probe its game moves by a program (The Dig's power room, room
++// 27; its scripts read with descumm, nothing copied). Its control panel's
++// tap (`panel`, verb 3) shows the program's screen (`screen`, room 107,
++// kWorldInsides), where each button (`buttons`, local script 2004 with its
++// move, `kinds`: 1 right, 2 left, 3 up, 4 down, 6 act) puts a move on the
++// program's end (array `program` from 1, its length `count`): any move on
++// an empty one, else while it has fewer than `most`, but an act on an act;
++// `back` (2003) takes its last off, `clear` (2000) empties it; the other
++// things there (`aliases`: their verbs run the sentence of one of these)
++// are the same buttons. The triangular button's tap (`run`, verb 3), while
++// the loose plate (`cover`) is touchable (its class 32 clear: its blue
++// crystal not taken from under it, or put back) and the program not empty,
++// runs it (2006): the probe
++// (actor 6) from (`startX`, `startY`), each run of one move `step` a time
++// for as many times as it is put (the program's entries read on past its
++// end too, as 2006 reads them), held within `left` to `right` and `top` to
++// `bottom`; an act on the thing found `rise` above it (findObject): without
++// the lens, the lens (`lens`, while touchable: `seen` clear) carried
++// (`carrying`, 2005) and, the first time, `seen` set, the lens untouchable
++// in its picture 0, the probe put at (`lensX`, `lensY`); with it, the
++// lens's slot (`slot`, in its picture 0, 2000): the power found, the
++// lens let go, the program stopped. Found with the power off (`power`),
++// the slot in its picture 1, the lens untouchable, then global script 175:
++// `power` set, `lit` (in room `litRoom`) in their picture 1, the second
++// touchable, and 280: the nexus door's lock checked again
++// (kWorldDialLocks, worldDialPress with no button), Low here setting
++// `near`. Kept: the program (kWorldProbeValue: its length, then each move),
++// `carrying`, `seen`, `power` and `near` (kWorldKeptValues). The export
++// checks the hits, the buttons and the runs against the scripts
++// (tools/export_worlds.py fails on a mismatch). Before, the power room was
++// not a place of the new engine (the nexus's ramp, 185, not in the door
++// map), and the power never came on.
++struct WorldProbe { short game, room; int panel; short screen; int buttons[5]; short kinds[5]; int back, clear, aliases[11][2]; int run, cover;
++	int program, count; short most; int lens, slot; short lensRect[4], slotRect[4]; short startX, startY, step, left, right, top, bottom, rise, lensX, lensY;
++	int carrying, seen, power, lit[2]; short litRoom; int near; }; // (from 0417)
++static const WorldProbe kWorldProbes[] = {{8, 27, 232, 107, {800, 799, 797, 798, 802}, {1, 2, 3, 4, 6}, 801, 803,
++	{{865, 803}, {866, 803}, {867, 803}, {875, 803}, {876, 803}, {868, 799}, {869, 799}, {870, 799}, {871, 797}, {874, 797}, {873, 802}}, 233, 236,
++	401, 402, 67, 238, 237, {168, 736, 24, 16}, {160, 640, 32, 24}, 251, 1115, 15, 16, 511, 900, 1154, 400, 175, 1135,
++	0x8000 + 171, 0x8000 + 195, 0x8000 + 39, {191, 187}, 23, 0x8000 + 218}};
++static const int kWorldProbeValue = 0x7C00, kWorldProbeAct = 6; // (from 0417; not kWorldDialValue's 0x7B00)
++inline const WorldProbe *worldProbe(int game, int room) {
++	for (const WorldProbe &p : kWorldProbes) if (p.game == game && p.room == room) return &p;
++	return nullptr;
++}
++inline const WorldProbe *worldProbeScreen(int game, int screen) {
++	for (const WorldProbe &p : kWorldProbes) if (p.game == game && p.screen == screen) return &p;
++	return nullptr;
++}
++// (A thing of its screen as a button: its move, -1 `back`, -2 `clear`, 0
++// none.)
++inline int worldProbeButton(const WorldProbe &p, int id) {
++	for (int k = 0; k < 11; ++k) if (p.aliases[k][0] == id) id = p.aliases[k][1];
++	for (int k = 0; k < 5; ++k) if (p.buttons[k] == id) return p.kinds[k];
++	return id == p.back ? -1 : id == p.clear ? -2 : 0;
++}
++// (Its kept values: k 0 the program's length, 1 to `most` its moves.)
++inline bool worldProbeValue(int game, int var) {
++	for (const WorldProbe &p : kWorldProbes) if (p.game == game && var >= kWorldProbeValue && var <= kWorldProbeValue + p.most) return true;
++	return false;
++}
++// A button (its move, or -1, -2) on the program (`program` from 1, `most`
++// long, `count` its length): 2004, 2003, 2000. False: refused.
++inline bool worldProbePress(const WorldProbe &p, int *program, int &count, int move) {
++	if (move == -2) { for (int k = 0; k <= p.most; ++k) program[k] = 0; count = 0; return true; }
++	if (move == -1) { count = count > 0 ? count - 1 : 0; return true; }
++	if (move <= 0 || count < 0 || count >= p.most || (count > 0 && move == kWorldProbeAct && program[count] == move)) return false;
++	program[++count] = move;
++	return true;
++}
++// (A place on a thing's rectangle as The Dig's findObject finds it: its
++// right and bottom edges on it too.)
++inline bool worldProbeOn(const short r[4], int x, int y) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
++// 2006's run of the program (`program` from 1 to `most`, its length
++// `count`), the lens carried and seen as given (`slotFree`: the slot in its
++// picture 0): true, the power found (its var203). The probe's last place in
++// x, y; the lens's as it leaves it.
++inline bool worldProbeRun(const WorldProbe &p, const int *program, int count, bool &carrying, bool &seen, bool slotFree, int &x, int &y) {
++	x = p.startX; y = p.startY;
++	bool found = false;
++	for (int i = 1; i <= count && i <= p.most;) {
++		int n = 1;
++		for (int j = i; j < p.most && program[j] == program[j + 1]; ++j) ++n;
++		const int kind = program[i];
++		if (kind == kWorldProbeAct) {
++			if (carrying) {
++				if (slotFree && worldProbeOn(p.slotRect, x, y - p.rise)) { found = true; carrying = false; i = count; }
++			} else if (!seen && worldProbeOn(p.lensRect, x, y - p.rise)) { carrying = seen = true; x = p.lensX; y = p.lensY; }
++		} else if (kind >= 1 && kind <= 4) {
++			x += kind == 1 ? p.step * n : kind == 2 ? -p.step * n : 0;
++			y += kind == 4 ? p.step * n : kind == 3 ? -p.step * n : 0;
++			x = x > p.right ? p.right : x < p.left ? p.left : x;
++			y = y > p.bottom ? p.bottom : y < p.top ? p.top : y;
++		}
++		i += n;
++	}
++	return found;
++}
+ struct WorldOwnTapPlace { short game; int object; short room, from; };
+ static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19}};
+ inline const WorldOwnTapPlace *worldOwnTapPlace(int game, int object, int room) {
+@@ -7429,13 +7532,25 @@ inline const WorldCall *worldCall(int game, int screen, int button) {
+ // which, with all four set, plays the asteroid's flight (a film, not shown
+ // here) and ends on Cocytus, the canyon (room 15), taking the zero-G digger
+ // (global script 19). Before, the squares were no place.
++// From 0417 The Dig's alcove (room 90, read with descumm, nothing copied):
++// each map plate (212, 452, 52, 192) used on its holder (593, 594, 595,
++// 597) shows its image there (601 to 604, picture 1; global script 19 takes
++// the plate) and starts local script 2000, which, with all four shown,
++// starts global script 262: the plates' film, the nexus's two square
++// things (953, 954) in their picture 1, its doors 176 and 196 opened (their
++// picture 1, class 6). Before, the fourth plate set there did nothing more.
++// (Bit 189, which refuses them (global script 261) once 223 has seen all
++// four carried at once (260), is never set by the new engine: 223's film is
++// not played, as its runs start with the plates where its game starts them;
++// they are always set, as after 220.)
+ // From 0337 `takes`, a thing carried its script takes (0 none): the export
+ // plays it with that one carried as its game files one picked up (its owner
+ // the one played, its inventory script run) and checks its script lets it
+ // go; the new engine no longer carries it once it has played. The Dig's
+ // zero-G digger (140: global script 19, then 74, sets its owner to none).
+ struct WorldCompletion { short game, room; short things[4]; int script; int takes; };
+-static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158, 140}}; // (from 0337 the digger taken)
++static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158, 140}, // (from 0337 the digger taken)
++	{8, 90, {601, 602, 603, 604}, 2000, 0}}; // (from 0417 the alcove's plates: see below)
+ inline const WorldCompletion *worldCompletion(int game, int room, int script) {
+ 	for (const WorldCompletion &w : kWorldCompletions) if (w.game == game && w.room == room && (script < 0 || w.script == script)) return &w;
+ 	return nullptr;
+@@ -7497,7 +7612,8 @@ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
+ 	{8, 31, 250, 35}, // (from 0361 the light bridge's controls: see kWorldLightBridges)
+ 	{8, 49, 369, 51}, {8, 56, 392, 59}, {8, 61, 425, 69}, {8, 75, 510, 76}, // (from 0367 the other spires' controls, likewise)
+ 	{8, 32, 256, 36}, // (from 0405 the pool's loose bones, their screen: see kWorldLaidPuzzles)
+-	{8, 23, 178, 96}}; // (from 0416 the nexus door's lock, its dials' screen: see kWorldDialLocks)
++	{8, 23, 178, 96}, // (from 0416 the nexus door's lock, its dials' screen: see kWorldDialLocks)
++	{8, 27, 232, 107}}; // (from 0417 the power room's control panel, its program's screen: see kWorldProbes)
+ inline const WorldInside *worldInside(int game, int room, int object) {
+ 	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
+ 	return nullptr;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 7472fe5c..b878a4dd 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -375,11 +375,11 @@ static const WorldArea kWorldMap_ftAreas[] = {
+ static const WorldRoom kWorldMap_digRooms[] = {
+ 	{2, 1, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {11, 0, 11},
+ 	{12, 0, 12}, {14, 0, 14}, {15, 0, 15}, {16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23},
+-	{24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37},
+-	{38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53},
+-	{54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65},
+-	{68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {88, 0, 88},
+-	{89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
++	{24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {27, 0, 27}, {29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34},
++	{37, 0, 37}, {38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49},
++	{53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64},
++	{65, 0, 65}, {68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83},
++	{88, 0, 88}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
+ };
+ static const WorldLink kWorldMap_digLinks[] = {
+ 	{2, 44, 4, 54, 0}, {2, 46, 4, 54, 0}, {2, 47, 5, 59, 0}, {2, 48, 6, 64, 0}, {2, 49, 7, 70, 0}, {3, 53, 11, 98, 0},
+@@ -391,23 +391,24 @@ static const WorldLink kWorldMap_digLinks[] = {
+ 	{14, 113, 12, 0, 0}, {14, 114, 12, 0, 0}, {15, 119, 16, 0, 0}, {15, 120, 16, 0, 0}, {16, 133, 15, 0, 0}, {16, 134, 18, 147, 0},
+ 	{16, 135, 20, 157, 0}, {16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0}, {20, 157, 16, 135, 0},
+ 	{20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0}, {23, 173, 80, 552, 0},
+-	{23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 188, 25, 216, 0},
+-	{24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0},
+-	{29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0},
+-	{31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0},
+-	{37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0},
+-	{39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0},
+-	{42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0},
+-	{48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0},
+-	{54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0},
+-	{61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0},
+-	{62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0},
+-	{68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0},
+-	{77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0},
+-	{80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0},
+-	{83, 562, 53, 382, 0}, {88, 580, 58, 0, 0}, {89, 589, 88, 579, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0},
+-	{91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0},
+-	{94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
++	{23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 185, 27, 229, 0},
++	{23, 188, 25, 216, 0}, {24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {27, 229, 23, 185, 0},
++	{29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0},
++	{31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0},
++	{34, 261, 92, 612, 0}, {34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0},
++	{38, 320, 11, 95, 0}, {39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0},
++	{41, 342, 22, 170, 0}, {42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0},
++	{44, 352, 41, 341, 0}, {46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0},
++	{53, 381, 54, 384, 0}, {53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0},
++	{60, 420, 94, 697, 0}, {60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0},
++	{62, 429, 101, 784, 0}, {62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0},
++	{65, 446, 68, 467, 0}, {65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0},
++	{75, 511, 77, 524, 0}, {77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0},
++	{77, 528, 61, 427, 0}, {78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0},
++	{82, 558, 29, 244, 0}, {83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {88, 580, 58, 0, 0}, {89, 589, 88, 579, 0}, {89, 590, 46, 887, 0},
++	{89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0},
++	{91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0},
++	{101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+@@ -552,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 67, kWorldMap_digLinks, 156, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 68, kWorldMap_digLinks, 158, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 144, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scumm/object.cpp b/engines/scumm/object.cpp
+index 49db59e5..4bc8b23e 100644
+--- a/engines/scumm/object.cpp
++++ b/engines/scumm/object.cpp
+@@ -1792,6 +1792,11 @@ void ScummEngine_v6::enqueueObject(int objectNumber, int objectX, int objectY, i
+ 								int objectHeight, int scaleX, int scaleY, int image, int mode) {
+ 	BlastObject *eo;
+ 
++	// (From 0417 in the other worlds' export, whose frames are not drawn and
++	// so never empty the queue: a script that blasts each frame (The Dig's
++	// power room's program, room 107's local script 2001) starts the queue
++	// over, as a drawn frame would have, not an error.)
++	if (_scummverseExporting && _blastObjectQueuePos >= (int)ARRAYSIZE(_blastObjectQueue)) _blastObjectQueuePos = 0;
+ 	if (_blastObjectQueuePos >= (int)ARRAYSIZE(_blastObjectQueue)) {
+ 		error("enqueueObject: overflow");
+ 	}
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index c2efaadd..9ae8adce 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1702,6 +1702,7 @@ protected:
+ 	// (From 0318 an array's value as a v6 script reads it (its variable
+ 	// `array`, at `index`; 0: none, or no such array).)
+ 	virtual int scummverseReadArray(int array, int index) { return 0; }
++	virtual bool scummverseWriteArray(int array, int index, int value) { return false; } // (from 0417; false: no such entry)
+ 	virtual void scummverseDrawBlast(int obj) {}
+ 	int _scummverseMusicTimer = -1; // The panel export's own music clock (-1: the music's).
+ 	bool _scummverseExporting = false; // In the other worlds' export (scripts run out of their story's order).
+diff --git a/engines/scumm/scumm_v6.h b/engines/scumm/scumm_v6.h
+index ca3a0edc..0e15671d 100644
+--- a/engines/scumm/scumm_v6.h
++++ b/engines/scumm/scumm_v6.h
+@@ -314,6 +314,7 @@ protected:
+ 	void drawBlastObject(BlastObject *eo);
+ 	bool scummverseBlast(int obj, Common::Rect &rect) override;
+ 	int scummverseReadArray(int array, int index) override; // (from 0318)
++	bool scummverseWriteArray(int array, int index, int value) override; // (from 0417)
+ 	void scummverseDrawBlast(int obj) override;
+ 	int scummverseArrayAt(int array, int offset) override;
+ 
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 79137f3b..39dde56b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10476,6 +10476,158 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (wrong) warning("SCUMMVERSE world things: %s room %d's lock %d: %d not as its dials' rules play it (kWorldDialLocks)", kWorldGames[gameIndex].gameid, l.room, l.door, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's lock %d dialled as named", kWorldGames[gameIndex].gameid, l.room, l.door);
+ 	}
++	// (From 0417 each probe its game moves by a program against
++	// kWorldProbes' rules, worldProbePress and worldProbeRun: the things its
++	// acts find (findObject, `rise` above each place a run can leave it, the
++	// lens touchable and not); its screen entered, its buttons tapped (verb
++	// 3, their scripts run out) from an empty program, an act on an act, one
++	// past `most`, its last taken off and all cleared: the program and its
++	// length after each compared; then programs run by the triangular
++	// button's tap (verb 3, its cut-scenes skipped) with the lens and the
++	// power as named: the power found (var203), the lens carried and seen,
++	// the lens's and the slot's pictures, the lens untouchable, the power,
++	// the nexus's lit things, the nexus door's lock checked again (its panel,
++	// its door and its class 6, `opened`, `near`) and the room after each;
++	// with the plate taken (untouchable, its crystal with it), nothing run.
++	// Told where one is not as named,
++	// tools/export_worlds.py failing.)
++	for (const WorldProbe &p : kWorldProbes) {
++		if (p.game != gameIndex || old || shouldQuit() || _numActors <= 6 || VAR_EGO == 0xFF) continue;
++		int wrong = 0, hits = 0, presses = 0, runs = 0;
++		const uint32 seed = _rnd.getSeed();
++		auto playOut = [&](int frames, int script) {
++			for (int frame = 0; frame < frames && !shouldQuit(); ++frame) {
++				_scummverseStepBudget = 8 * kRunSteps;
++				bool running = false;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) running = running || vm.slot[k].status != ssDead;
++				if (!running && !_sentenceNum) break;
++				if (frame > 4 && !_sentenceNum && (!script || !isScriptRunning(script)) && !isScriptRunning(p.run) && !isScriptRunning(175) && !isScriptRunning(280)) break;
++				scummverseSkipCutscene();
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0;
++				checkAndRunSentenceScript(); runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++		};
++		auto enterScene = [&](int room) {
++			quiet();
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_EXCD_offs = 0;
++			_actors[VAR(VAR_EGO)]->putActor(160, 150, p.room);
++			startScene(room, nullptr, 0); quiet();
++			return _currentRoom == room;
++		};
++		int program[128], count = 0;
++		auto programIs = [&]() {
++			bool same = readVar(p.count) == count;
++			for (int k = 1; k <= p.most; ++k) same = same && scummverseReadArray(p.program, k) == program[k];
++			return same;
++		};
++		auto setProgram = [&](const int *moves, int n) {
++			for (int k = 0; k <= p.most; ++k) { program[k] = k >= 1 && k <= n ? moves[k - 1] : 0; if (!scummverseWriteArray(p.program, k, program[k])) ++wrong; }
++			count = n; writeVar(p.count, n);
++		};
++		// (The hits: the places a run leaves the probe, from its start, from
++		// where the lens puts it, and from each bound.)
++		putBack(); quiet();
++		if (!enterScene(p.room)) ++wrong;
++		Common::Array<int> xs, ys;
++		for (int from : {(int)p.startX, (int)p.lensX, (int)p.left, (int)p.right})
++			for (int k = -40; k <= 40; ++k) { const int x = from + k * p.step; if (x >= p.left && x <= p.right) xs.push_back(x); }
++		for (int from : {(int)p.startY, (int)p.lensY, (int)p.top, (int)p.bottom})
++			for (int k = -20; k <= 20; ++k) { const int y = from + k * p.step; if (y >= p.top && y <= p.bottom) ys.push_back(y); }
++		for (int obj : {p.lens, p.slot}) {
++			const int at = getObjectIndex(obj);
++			if (at > 0) debug(1, "SCUMMVERSE world things: %s room %d's probe's %d at %d, %d, %d by %d", kWorldGames[gameIndex].gameid, p.room, obj, _objs[at].x_pos, _objs[at].y_pos, _objs[at].width, _objs[at].height);
++		}
++		for (int touchable = 1; touchable >= 0 && _currentRoom == p.room; --touchable) {
++			putClass(p.lens, kObjectClassUntouchable, !touchable);
++			for (int x : xs)
++				for (int y : ys) {
++					const int found = findObject(x, y - p.rise);
++					++hits;
++					if ((found == p.lens) != (touchable && worldProbeOn(p.lensRect, x, y - p.rise)) || (found == p.slot) != worldProbeOn(p.slotRect, x, y - p.rise)) {
++						if (wrong++ < 40) debug(1, "SCUMMVERSE world things: %s room %d's probe at %d, %d finds %d (the lens %stouchable)", kWorldGames[gameIndex].gameid, p.room, x, y, found, touchable ? "" : "un");
++					}
++				}
++		}
++		// (Its buttons on its screen.)
++		putBack(); quiet();
++		if (!enterScene(p.screen)) ++wrong;
++		setProgram(nullptr, 0);
++		auto press = [&](int button) {
++			if (_currentRoom != p.screen) { ++wrong; return; }
++			worldProbePress(p, program, count, worldProbeButton(p, button));
++			runObjectScript(button, 3, false, false, nullptr);
++			playOut(200, 0);
++			++presses;
++			if (!programIs()) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s room %d's program's button %d (tap %d) not as its rules play it: length %d (%d by the rules)", kWorldGames[gameIndex].gameid, p.room, button, presses, readVar(p.count), count);
++			}
++		};
++		for (int b : {p.buttons[4], p.buttons[4], p.buttons[0], p.aliases[10][0], p.aliases[10][0], p.back, p.aliases[5][0], p.buttons[2], p.buttons[2]}) press(b);
++		for (int k = 0; k < p.most && count < p.most; ++k) press(p.buttons[k % 4]);
++		press(p.buttons[3]); press(p.back); press(p.buttons[4]); press(p.aliases[8][0]); press(p.buttons[1]); press(p.aliases[0][0]); press(p.buttons[1]);
++		// (Its runs: the moves, the lens and the power as named, the nexus
++		// door's lock's dials right or not.)
++		const WorldDialLock *lock = nullptr;
++		for (const WorldDialLock &l : kWorldDialLocks) if (l.game == p.game && l.power == p.power) lock = &l;
++		struct Run { int moves[48]; int n; bool carrying, seen, powered, right, taken; }; // (`taken`: the plate)
++		const Run tries[] = {
++			{{2, 2, 2, 2, 2, 4, 4, 6, 3, 3, 3, 3, 3, 6}, 14, false, false, false, false, false},
++			{{2, 2, 2, 2, 2, 4, 4, 6}, 8, false, false, false, false, false},
++			{{2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 6}, 11, true, true, false, false, false},
++			{{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 6}, 45, false, false, false, false, false},
++			{{1, 4, 6, 2, 2, 2, 2, 2, 2, 6}, 10, false, false, false, false, false},
++			{{2, 2, 2, 2, 2, 4, 4, 6, 3, 3, 3, 3, 3, 6}, 14, false, false, true, false, false},
++			{{2, 2, 2, 2, 2, 4, 4, 6, 3, 3, 3, 3, 3, 6}, 14, false, false, false, true, false},
++			{{2, 2, 2, 2, 2, 4, 4, 6, 3, 3, 3, 3, 3, 6}, 14, false, false, false, false, true}};
++		for (const Run &r : tries) {
++			putBack(); quiet();
++			writeVar(p.carrying, r.carrying); writeVar(p.seen, r.seen); writeVar(p.power, r.powered);
++			if (r.seen) { putState(p.lens, 0); putClass(p.lens, kObjectClassUntouchable, true); }
++			int code[4] = {-1, -1, -1, -1}, dials[4] = {1, 1, 1, 1};
++			if (lock) for (int k = 0; k < kWorldDialsMost; ++k) { code[k] = r.right ? 3 + k : -1; dials[k] = r.right ? 3 + k : 1; writeVar(lock->code[k], code[k]); writeVar(lock->dials[k], dials[k]); }
++			if (r.taken) { putClass(p.cover, kObjectClassUntouchable, true); putState(p.cover, 2); }
++			else putClass(p.cover, kObjectClassUntouchable, false);
++			if (!enterScene(p.room)) { ++wrong; continue; }
++			setProgram(r.moves, r.n);
++			const int lit0 = getState(p.lit[0]), lit1 = getState(p.lit[1]), slotAt = getState(p.slot), lensAt = getState(p.lens);
++			const int panelAt = lock ? getState(lock->panel) : 0, doorAt = lock ? getState(lock->door) : 0;
++			bool carrying = r.carrying, seen = r.seen;
++			int x, y;
++			const bool found = !r.taken && worldProbeRun(p, program, count, carrying, seen, slotAt == 0, x, y);
++			const bool on = found && !r.powered;
++			const int did = on && lock ? worldDialPress(*lock, dials, code, -1, true) : 0;
++			writeVar(203, 0);
++			runObjectScript(p.run, 3, false, false, nullptr);
++			playOut(6000, 2006);
++			++runs;
++			bool ok = (readVar(203) != 0) == found && (readVar(p.carrying) != 0) == carrying && (readVar(p.seen) != 0) == seen && (readVar(p.power) != 0) == (r.powered || on) &&
++				getState(p.slot) == (on ? 1 : slotAt) && getState(p.lens) == (seen && !r.seen ? 0 : lensAt) && (getClass(p.lens, kObjectClassUntouchable) != 0) == seen &&
++				getState(p.lit[0]) == (on ? 1 : lit0) && getState(p.lit[1]) == (on ? 1 : lit1) && (!on || !getClass(p.lit[1], kObjectClassUntouchable)) && _currentRoom == p.room && programIs();
++			if (lock) ok = ok && getState(lock->panel) == (did ? 1 : panelAt) && getState(lock->door) == (did == 2 ? 1 : doorAt) && (getClass(lock->door, 6) != 0) == (did == 2) &&
++				(readVar(lock->opened) != 0) == (did == 2) && (readVar(p.near) != 0) == (did == 2);
++			if (!ok) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s room %d's run %d not as its rules play it: found %d (%d), carrying %d (%d), seen %d (%d), power %d, slot %d, lens %d untouchable %d, lit %d %d, room %d, panel %d, door %d, opened %d, near %d, program's length %d",
++					kWorldGames[gameIndex].gameid, p.room, runs, readVar(203), found, readVar(p.carrying), carrying, readVar(p.seen), seen, readVar(p.power), getState(p.slot), getState(p.lens), getClass(p.lens, kObjectClassUntouchable) ? 1 : 0,
++					getState(p.lit[0]), getState(p.lit[1]), _currentRoom, lock ? getState(lock->panel) : -1, lock ? getState(lock->door) : -1, lock ? readVar(lock->opened) : -1, readVar(p.near), readVar(p.count));
++			}
++		}
++		debug(1, "SCUMMVERSE world things: %s room %d's probe: %d hits, %d presses, %d runs, %d wrong", kWorldGames[gameIndex].gameid, p.room, hits, presses, runs, wrong);
++		quiet();
++		putBack();
++		_rnd.setSeed(seed);
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's probe: %d not as its program's rules play it (kWorldProbes)", kWorldGames[gameIndex].gameid, p.room, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's probe programmed as named", kWorldGames[gameIndex].gameid, p.room);
++	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+ 		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
+ 		++tapsTried;
+@@ -13902,6 +14054,15 @@ int ScummEngine_v6::scummverseReadArray(int array, int index) {
+ 	return ah && index >= 0 && index < (int)FROM_LE_16(ah->dim1) * (int)FROM_LE_16(ah->dim2) ? readArray(array, 0, index) : 0;
+ }
+ 
++// (From 0417 one entry of a game's array set, as its scripts set it: The
++// Dig's power room's program, for its check.)
++bool ScummEngine_v6::scummverseWriteArray(int array, int index, int value) {
++	ArrayHeader *ah = getArray(array);
++	if (!ah || index < 0 || index >= (int)FROM_LE_16(ah->dim1) * (int)FROM_LE_16(ah->dim2)) return false;
++	writeArray(array, 0, index, value);
++	return true;
++}
++
+ void ScummEngine_v6::scummverseDrawBlast(int obj) {
+ 	for (int i = 0; i < _blastObjectQueuePos; ++i)
+ 		if (_blastObjectQueue[i].number == obj) { BlastObject eo = _blastObjectQueue[i]; drawBlastObject(&eo); return; }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d7c4f79a..5df8a23b 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3088,6 +3088,7 @@ bool SandboxEngine::screenShow(int screen, int id) {
+ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	if (piecesTap(screenX, screenY)) return; // (from 0405 a puzzle's screen, kWorldLaidPuzzles)
+ 	if (dialsTap(screenX, screenY)) return; // (from 0416 a lock's screen, kWorldDialLocks)
++	if (probeTap(screenX, screenY)) return; // (from 0417 a probe's program's screen, kWorldProbes)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -3625,6 +3626,118 @@ bool SandboxEngine::dialsExamine(int screenX, int screenY) {
+ 	return false;
+ }
+ 
++// From 0417 a probe its game moves by a program (kWorldProbes: The Dig's
++// power room, room 27, and its program's screen, room 107). Its program as
++// kept: its length, each move (none past `most`, nor a move not one).
++void SandboxEngine::probeRead(const WorldProbe &p, int *program, int &count) const {
++	count = CLIP<int>(keptValue(p.game, kWorldProbeValue), 0, p.most);
++	program[0] = 0;
++	for (int k = 1; k <= p.most; ++k) program[k] = CLIP<int>(keptValue(p.game, kWorldProbeValue + k), 0, kWorldProbeAct);
++}
++
++void SandboxEngine::probeKeep(const WorldProbe &p, const int *program, int count) {
++	for (int k = 0; k <= p.most; ++k) {
++		const int key = p.game * 65536 + kWorldProbeValue + k, value = k ? program[k] : count;
++		if (value) _kept[key] = value;
++		else _kept.erase(key);
++	}
++	_dirty = true;
++}
++
++// (Its program as its screen's list shows it (2001 draws a sign of each
++// move, by the move): a sign each, in a line at the top while the screen is
++// shown, as a close-up's keys typed.)
++void SandboxEngine::probeShow(const WorldProbe &p) {
++	int program[128], count;
++	probeRead(p, program, count);
++	static const char signs[] = "?><^v?*";
++	Common::String line;
++	for (int k = 1; k <= count; ++k) { if (k > 1) line += ' '; line += signs[program[k]]; }
++	_notice = line; _noticeClock = line.empty() ? 0 : 1 << 30; _noticeColor = -1;
++	_dirty = true;
++}
++
++// (The button at a place of its screen, as its game's verb script finds
++// the thing tapped (findObject): its things in its game's order, which on
++// this screen is theirs by number, the first whose rectangle holds it, its
++// right and bottom edges too; its move, -1 back, -2 clear, 0 none (another
++// thing, or none). Its buttons' pictures' rectangles overlap: the arrows'
++// shapes, the first one's there.)
++int SandboxEngine::probeButtonAt(const WorldProbe &p, double sx, double sy) const {
++	int first = 0;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int id, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) && sx >= ox && sx <= ox + w && sy >= oy && sy <= oy + h && (!first || id < first)) first = id;
++	}
++	return first ? worldProbeButton(p, first) : 0;
++}
++
++// (A tap on its screen, as its buttons' scripts play it: the button there
++// (none: false, the screen left as any other's by its tap); its move put
++// on the program's end, its last taken off, or all cleared, as 2004, 2003
++// and 2000 do; kept and shown.)
++bool SandboxEngine::probeTap(int screenX, int screenY) {
++	const WorldProbe *in = _game >= 0 && _closeUp.index >= 0 && _closeUp.screen ? worldProbeScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	if (!in) return false;
++	const WorldProbe &p = *in;
++	double sx, sy;
++	StageBridge::toScene(screenX, screenY, sx, sy);
++	const int move = probeButtonAt(p, sx, sy);
++	if (!move) { _notice.clear(); _noticeClock = 0; return false; }
++	// (A thing held used on it: let go, as its verb's other branch, global
++	// 76, only answers it.)
++	if (_holding.kind) { letGo(); _dirty = true; return true; }
++	int program[128], count;
++	probeRead(p, program, count);
++	if (worldProbePress(p, program, count, move)) probeKeep(p, program, count);
++	probeShow(p);
++	if (!_testing) saveState();
++	return true;
++}
++
++// (The thing that runs it tapped, its plate touchable (its crystal there)
++// and its program not empty: run as 2006 runs it (worldProbeRun). The lens carried
++// and seen kept, the lens gone from its place the first time; the power
++// found with it off: the slot in its picture 1, the lens untouchable, the
++// power kept on, the nexus's lit things in their picture 1, the second
++// touchable, and the nexus door's lock checked again as 280 checks it (its
++// panel lit; with its dials right, its door opened, `opened` and `near`
++// kept), the one played still here, as its game loads this room again.)
++bool SandboxEngine::probeRun(int id) {
++	const WorldProbe *in = _game >= 0 ? worldProbe(_game, _room) : nullptr;
++	if (!in || id != in->run || touchOf(_game, in->room, in->cover) == kTouchedUntouchable) return false;
++	const WorldProbe &p = *in;
++	int program[128], count;
++	probeRead(p, program, count);
++	if (!count) return false;
++	bool carrying = keptValue(_game, p.carrying) != 0, seen = keptValue(_game, p.seen) != 0;
++	const bool had = seen, powered = keptValue(_game, p.power) != 0;
++	int x, y;
++	const bool found = worldProbeRun(p, program, count, carrying, seen, pictureIn(_game, p.room, p.slot) == 0, x, y);
++	if (carrying) _kept[_game * 65536 + p.carrying] = 1;
++	else _kept.erase(_game * 65536 + p.carrying);
++	if (seen) _kept[_game * 65536 + p.seen] = 1;
++	if (seen && !had) { setPicture(p.room, p.lens, 0); _touched[thingKey(_game, p.room, p.lens)] = kTouchedUntouchable; }
++	if (found && !powered) {
++		setPicture(p.room, p.slot, 1);
++		_touched[thingKey(_game, p.room, p.lens)] = kTouchedUntouchable;
++		_kept[_game * 65536 + p.power] = 1;
++		for (int k = 0; k < 2; ++k) setPicture(p.litRoom, p.lit[k], 1);
++		_touched[thingKey(_game, p.litRoom, p.lit[1])] = kTouchedTouchable;
++		for (const WorldDialLock &l : kWorldDialLocks) {
++			if (l.game != _game || l.power != p.power) continue;
++			int dials[kWorldDialsMost], code[kWorldDialsMost];
++			dialsRead(l, dials, code);
++			const int did = worldDialPress(l, dials, code, -1, true);
++			if (did) setPicture(l.room, l.panel, 1);
++			if (did == 2) { setPicture(l.room, l.door, 1); _kept[_game * 65536 + l.opened] = 1; _kept[_game * 65536 + p.near] = 1; }
++		}
++	}
++	_dirty = true;
++	if (!_testing) saveState();
++	return true;
++}
++
+ // From 0321 a door whose tap's answer its game plays as it is gone through
+ // (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
+ // has it from that picture, the things it sets (the door's own picture
+@@ -4707,6 +4820,9 @@ void SandboxEngine::act() {
+ 	// pig in room 4, reached: its inside shown.)
+ 	// (From 0327 only once its own answer has none for it: its hatch open,
+ 	// kWorldValueReaders.)
++	// (From 0417 a probe's program run by its tap, kWorldProbes: The Dig's
++	// power room's triangular button.)
++	if (acting && near && !door && probeRun(id)) return;
+ 	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true)) {
+ 		bridgeDevice(id); // (from 0361: a light bridge's device)
+ 		// (From 0405 a puzzle's screen, kWorldLaidPuzzles: its pieces there.)
+@@ -4714,6 +4830,7 @@ void SandboxEngine::act() {
+ 		if (screenShow(inside->screen, id)) {
+ 			if (const WorldLaidPuzzle *laid = worldLaidPuzzleScreen(_game, inside->screen)) piecesShow(*laid);
+ 			if (const WorldDialLock *lock = worldDialScreen(_game, inside->screen)) if (lock->screen == inside->screen) dialsShow(*lock, false);
++			if (const WorldProbe *probe = worldProbeScreen(_game, inside->screen)) probeShow(*probe); // (from 0417 a probe's program's screen, kWorldProbes)
+ 			return;
+ 		}
+ 	}
+@@ -10558,8 +10675,11 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0416 a lock's dials and code, kWorldDialLocks: one past 15
+ 			// let go.)
+ 			const bool dialled = g >= 0 && g < worldGameCount() && worldDialValue(g, var) && value >= 0 && value <= 15;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced || worldEntryClearGate(g, var) || dialled ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's)
++			// (From 0417 a probe's program, kWorldProbes: one past its length
++			// or a move let go.)
++			const bool programmed = g >= 0 && g < worldGameCount() && worldProbeValue(g, var) && value >= 0 && value <= 67;
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced || worldEntryClearGate(g, var) || dialled || programmed ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -17217,6 +17337,155 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 			if (good) { ++c.played; ++c.kept; }
+ 		}
+ 	}
++	// (From 0417 the power room (kWorldProbes) as a player plays it: up the
++	// nexus's ramp (room 23, 185) into the power room (room 27); its loose
++	// plate (236) tapped, as its answer has it (the light plate shown, its
++	// blue crystal left there, which the program's run needs); its control panel
++	// (232) tapped shows the program's screen (room 107); its buttons tapped
++	// put their moves on the program, shown at the top (a move taken off
++	// again by its back button), a tap off them leaves, the program kept
++	// through a save and a load; the triangular button (233) tapped runs it:
++	// to the lens and acting there, the lens carried, gone from its place, no
++	// power; the program cleared on the screen and another to the lens's
++	// slot: the power on (bit 39), the slot in its picture 1, the nexus's
++	// lit things (191, 187) in their picture 1; with the nexus door's lock's
++	// dials right as kept (its own case dials them), the door opened then
++	// (175 in its picture 1, bits 47 and 218), as 280 opens it from here;
++	// kept through a save and a load, and back down the ramp, the door open.)
++	const WorldProbe *probe = worldProbe(g, 27);
++	const WorldDialLock *probeLock = worldDialLock(g, 23, 178);
++	if (probe && probeLock && installed(g, 23) && installed(g, probe->room) && _closeUps.contains(g * 1024 + probe->screen) && worldLinkFrom(g, 23, 185)) {
++		what = "The Dig's power room (room 27), its program and the power";
++		fresh();
++		auto tapIt = [&](int id) { quiet(); const bool t = tapThing(id); settle(); return t; };
++		auto throughDoor = [&](int id, int to) {
++			const int o = thingIn(id);
++			int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++			if (o < 0 || !isDoor(o) || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++			StageBridge::lookAt(ox + w / 2.0);
++			StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++			if (sy < 0 || sy >= _height) {
++				double tx = ox + w / 2.0, ty = oy + h / 2.0;
++				StageBridge::walkable(tx, ty);
++				StageBridge::follow(_player); StageBridge::walkTo(_player, tx, ty); settle();
++				StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++			}
++			quiet(); tap(sx, sy); settle();
++			return _game == g && _room == to;
++		};
++		auto onProgram = [&]() { return _closeUp.index >= 0 && _closeUp.game == g && _closeUp.screen == probe->screen; };
++		// (A point of its button's picture where it is the one found.)
++		auto tapButton = [&](int id) {
++			const int o = thingIn(id);
++			int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++			if (!onProgram() || o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++			for (int qy = oy + 1; qy < oy + h; qy += 2)
++				for (int qx = ox + 1; qx < ox + w; qx += 2) {
++					if (probeButtonAt(*probe, qx + 0.5, qy + 0.5) != worldProbeButton(*probe, id)) continue;
++					StageBridge::toScreen(qx + 0.5, qy + 0.5, sx, sy);
++					tap(sx, sy); settle();
++					return onProgram();
++				}
++			return false;
++		};
++		// (A point of the screen on none of its buttons: its way back's edge.)
++		auto tapOff = [&]() {
++			for (int qy = 2; qy < 200; qy += 3)
++				for (int qx = 2; qx < 320; qx += 3) {
++					if (probeButtonAt(*probe, qx + 0.5, qy + 0.5) || probeButtonAt(*probe, qx - 1.5, qy + 0.5) || probeButtonAt(*probe, qx + 2.5, qy + 0.5)) continue;
++					int sx, sy;
++					StageBridge::toScreen(qx + 0.5, qy + 0.5, sx, sy);
++					quiet(); tap(sx, sy); settle();
++					return !onProgram();
++				}
++			return false;
++		};
++		auto programmed = [&](const int *moves, int n) {
++			int program[128], count;
++			probeRead(*probe, program, count);
++			bool same = count == n;
++			for (int k = 0; k < n && same; ++k) same = program[k + 1] == moves[k];
++			return same;
++		};
++		// (Its moves by their buttons.)
++		auto enterMoves = [&](const int *moves, int n) {
++			bool ok = true;
++			for (int k = 0; k < n && ok; ++k)
++				for (int b = 0; b < 5; ++b) if (probe->kinds[b] == moves[k]) ok = tapButton(probe->buttons[b]);
++			return ok && programmed(moves, n);
++		};
++		const int toLens[8] = {2, 2, 2, 2, 2, 4, 4, 6}, toSlot[11] = {2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 6};
++		bool good = check(shownAsPlayed(23) && throughDoor(185, probe->room), "the nexus's ramp (185) not leading up into the power room (room 27)");
++		good = good && check(saved() && _room == probe->room, "not kept in the power room through a save and a load");
++		good = good && check(there(probe->cover) && tapIt(probe->cover) && pictureIn(g, probe->room, 234) == 1 && there(probe->cover), "the loose plate (236) tapped not showing the light plate (234), or gone");
++		good = good && check(there(probe->panel) && tapIt(probe->panel) && onProgram() && _notice.empty(), "the control panel (232) not showing the program's screen (room 107), or a program shown before");
++		if (good && ConfMan.hasKey("scummverse_shots")) { present(); shot("dig-program.png"); }
++		const int one[1] = {1};
++		good = good && check(tapButton(probe->buttons[0]) && programmed(one, 1) && _notice == ">" && tapButton(probe->back) && programmed(one, 0) && _notice.empty(),
++			"the right button not putting its move on the program, shown, or the back button not taking it off");
++		// (A tap where two buttons' pictures' rectangles overlap: the first's
++		// by number, as its game finds it.)
++		auto tapBoth = [&](int a, int b) {
++			const int oa = thingIn(a), ob = thingIn(b);
++			int ida, ax, ay, aw, ah, idb, bx, by, bw, bh, wx, wy, state, sx, sy;
++			if (!onProgram() || oa < 0 || ob < 0 || !StageBridge::object(oa, ida, ax, ay, aw, ah, wx, wy, state) || !StageBridge::object(ob, idb, bx, by, bw, bh, wx, wy, state)) return false;
++			const int x0 = MAX(ax, bx), y0 = MAX(ay, by), x1 = MIN(ax + aw, bx + bw), y1 = MIN(ay + ah, by + bh);
++			if (x0 >= x1 || y0 >= y1) return false;
++			StageBridge::toScreen((x0 + x1) / 2.0, (y0 + y1) / 2.0, sx, sy);
++			tap(sx, sy); settle();
++			return onProgram();
++		};
++		const int left[1] = {2};
++		good = good && check(tapBoth(probe->buttons[1], probe->clear) && programmed(left, 1) && tapButton(probe->back) && programmed(left, 0),
++			"a tap where the left button's and the clear button's pictures overlap not the left's (the first by number, as its game finds it)");
++		good = good && check(enterMoves(toLens, 8) && _notice == "< < < < < v v *", "the buttons not putting the moves to the lens on the program");
++		if (good && ConfMan.hasKey("scummverse_shots")) { present(); shot("dig-program-lens.png"); }
++		good = good && check(tapOff() && _room == probe->room && _notice.empty() && saved() && programmed(toLens, 8), "a tap off the buttons not leaving the program's screen, or the program not kept");
++		good = good && check(tapIt(probe->run) && keptValue(g, probe->carrying) == 1 && keptValue(g, probe->seen) == 1 && !keptValue(g, probe->power) &&
++			pictureIn(g, probe->room, probe->lens) == 0 && touchOf(g, probe->room, probe->lens) == kTouchedUntouchable, "the program run to the lens not carrying it (bits 171 and 195), nor taking it from its place, or the power on");
++		// (The nexus door's lock's dials right, as its own case dials them.)
++		for (int k = 0; k < kWorldDialsMost; ++k) { _kept[g * 65536 + worldDialKept(*probeLock, k)] = 2 + k; _kept[g * 65536 + worldDialKept(*probeLock, kWorldDialsMost + k)] = 3 + k; }
++		good = good && check(tapIt(probe->panel) && onProgram() && tapButton(probe->clear) && programmed(toSlot, 0) && enterMoves(toSlot, 11) && tapOff(),
++			"the program not cleared by its clear button, or the moves to the lens's slot not put on it");
++		good = good && check(tapIt(probe->run) && keptValue(g, probe->power) == 1 && !keptValue(g, probe->carrying) && pictureIn(g, probe->room, probe->slot) == 1 &&
++			pictureIn(g, probe->litRoom, probe->lit[0]) == 1 && pictureIn(g, probe->litRoom, probe->lit[1]) == 1 && touchOf(g, probe->litRoom, probe->lit[1]) == kTouchedTouchable,
++			"the program run to the slot with the lens not turning the power on (bit 39, the slot in its picture 1, 191 and 187 in their picture 1, 187 touchable)");
++		good = good && check(pictureIn(g, probeLock->room, probeLock->door) == 1 && pictureIn(g, probeLock->room, probeLock->panel) == 1 && keptValue(g, probeLock->opened) == 1 && keptValue(g, probe->near) == 1 && _room == probe->room,
++			"the power on with the lock's dials right not opening the nexus door (175 in its picture 1, bits 47 and 218) from the power room");
++		good = good && check(saved() && _room == probe->room && keptValue(g, probe->power) == 1 && pictureIn(g, probe->room, probe->lens) == 0 && throughDoor(229, 23) &&
++			pictureIn(g, probeLock->room, probeLock->door) == 1 && keptValue(g, probeLock->opened) == 1, "the power and the open door not kept through a save and a load, or the ramp's way back (229) not leading to the nexus");
++		if (good) ++c.powered;
++	}
++	// (From 0417 the alcove's plates (room 90, kWorldCompletions) as a
++	// player sets them: each map plate taken where it lies (212 in the
++	// cavern's view, room 24; 452 in the dome, 65; 52 in room 3; 192 in the
++	// nexus, 23), as its tap's answer takes it; in the alcove each held from
++	// the grid and used on its holder (593, 594, 595, 597): its image there
++	// (601 to 604) in its picture 1, the plate no longer carried; with the
++	// fourth, the plates' script's record played: the nexus's square things
++	// (953, 954) in their picture 1; kept through a save and a load.)
++	const WorldCompletion *plates = worldCompletion(g, 90, -1);
++	if (plates && installed(g, 90) && installed(g, 24) && installed(g, 65) && installed(g, 3) && installed(g, 23)) {
++		what = "The Dig's alcove's plates (room 90)";
++		fresh();
++		auto tapIt = [&](int id) { quiet(); const bool t = tapThing(id); settle(); return t; };
++		const int plateRooms[4] = {24, 65, 3, 23}, plateIds[4] = {212, 452, 52, 192}, holders[4] = {593, 594, 595, 597};
++		bool good = true;
++		for (int k = 0; k < 4 && good; ++k)
++			good = check(shownAsPlayed(plateRooms[k]) && there(plateIds[k]) && tapIt(plateIds[k]) && carriedCount(plateRooms[k], plateIds[k]) == 1, "a map plate (212, 452, 52, 192) not taken by its tap where it lies");
++		good = good && check(saved() && shownAsPlayed(90), "the plates not kept, or the alcove (room 90) not shown");
++		for (int k = 0; k < 4 && good; ++k) {
++			const int item = carriedAt(plateRooms[k], plateIds[k]);
++			good = check(holdIt(item) && there(holders[k]) && tapIt(holders[k]) && carriedCount(plateRooms[k], plateIds[k]) == 0 && pictureIn(g, 90, plates->things[k]) == 1,
++				"a plate held and used on its holder not set there (its image in its picture 1, the plate no longer carried)");
++			if (k < 3) good = good && check(pictureIn(g, 23, 953) == 0, "the nexus's square things shown before the fourth plate is set");
++		}
++		for (int t = 0; t < 400 && good && pictureIn(g, 23, 953) != 1; ++t) step(1);
++		settle();
++		good = good && check(pictureIn(g, 23, 953) == 1 && pictureIn(g, 23, 954) == 1, "the fourth plate set not playing the plates' script's record (the nexus's 953 and 954 in their picture 1)");
++		good = good && check(saved() && pictureIn(g, 23, 953) == 1 && pictureIn(g, 90, 604) == 1, "the plates set not kept through a save and a load");
++		if (good) ++c.plated;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -28919,8 +29188,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 8b6cbff7..d6b83721 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -391,6 +391,17 @@ private:
+ 	bool dialsExamine(int screenX, int screenY);
+ 	Common::Array<int> _dialActors; // (their actors on the stage, by dial or glyph)
+ 	int _dialsScreen = -1;          // (the screen they were put on: game * 1024 + room; -1 none)
++	// (From 0417 a probe its game moves by a program, kWorldProbes: its
++	// program as kept (from 1; its length) and kept; shown on its screen as a
++	// line; a button's tap there (false: not its screen, or no button
++	// there); its run at the tap of the thing that runs it (false: not that
++	// thing, its plate not taken or no program: its answer as filed).)
++	void probeRead(const WorldCatalog::WorldProbe &p, int *program, int &count) const;
++	void probeKeep(const WorldCatalog::WorldProbe &p, const int *program, int count);
++	void probeShow(const WorldCatalog::WorldProbe &p);
++	int probeButtonAt(const WorldCatalog::WorldProbe &p, double sx, double sy) const; // (the button there as its game finds it: its move, -1, -2; 0 none)
++	bool probeTap(int screenX, int screenY);
++	bool probeRun(int id);
+ 	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);
+@@ -1067,7 +1078,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
