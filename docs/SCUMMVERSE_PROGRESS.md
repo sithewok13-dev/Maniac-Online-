@@ -24922,3 +24922,228 @@ Read with descumm, nothing copied.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0421 — Day of the Tentacle's kumquat tree felled in play: the red paint by bit 12, George Washington's talk played as Hoagie (kWorldTalkIdles, kWorldTalkNevers), and global script 19 filed with what it leaves of other places' things (kWorldTalkCutAways, talks file "SVQ5") (tentacle export version 53)
+
+Stacked on 0420 (written on 0409 and 0408 as first made, on the live tree through 0403; dott6/work).
+
+From 0421. This picks up 0409's first "not done", global script 19.  The numbers were read
+with descumm from the user's copy. Nothing was copied.
+
+### What the original does
+- **The red paint (room 23's 157) used on the kumquat tree (room 11's
+  52).** 157's Use hands the sentence on to 52, whose Use with 157 starts
+  room 11's local script 200. Its first line sets bit 12 (the tree painted
+  red), then a cut-scene paints it.
+- **George Washington's talk.** Talk on room 13's 86 (the founding fathers)
+  starts global script 15. It sets bit 116 and waits until Washington faces
+  the one played. His idle, room 13's local script 206, turns him; room
+  13's entry starts it through local 203, except at 216's 5. Then come its
+  menus (verbs 120 to 128, the choice in 177), read by many values:
+  - bits 12 and 188;
+  - 216;
+  - bits 11 and 224;
+  - its own bits 222, 223, 263 to 266 and 335, array 237, and variable 263.
+  With bit 188 clear, its first menu offers the tree (choice 120). That
+  leads to a menu whose choice 121, with bit 12 set, starts global script
+  19 and stops the talk.
+- **Global script 19, the tree felled.** A cut-scene through room 11, the
+  future's room 57 and room 11 again. It moves Hoagie (actor 3) to room 11,
+  so its end shows room 11. It leaves:
+  - room 57's plug (600) in its picture 1 and touchable, 592 and 598
+    untouchable, 599 at 0;
+  - room 11's 52 untouchable and 57 touchable;
+  - room 13's 93, room 9's 36 and room 89's 757;
+  - bit 12 cleared, bits 188 and 177 set.
+- At 216's 5 (global script 28's end), room 13's entry puts the founding
+  fathers out (local 203) and its local 211 sets 216 to 6.
+
+### Before
+- Bit 12 was not kept, and the paint's answer had no reader, so nothing
+  filed bit 12.
+- Washington's talk had no kWorldTalks row. Two things stood in the way of
+  one:
+  - The talks export plays every talk as the game's start's ego (Bernard,
+    actor 1). Room 13 is Hoagie's, and global script 19 moves Hoagie, so
+    its end went back to room 13 with nothing filed where it goes.
+  - The talks export's arrival leaves nothing running, so 206 never turned
+    Washington. The talk never went past its first line ("a talk that
+    never ends").
+- A talk's step filed only the pictures of its own place. 600 is room 57's,
+  so the test set it by hand (picture 1, touchable).
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldKeptValues:** bits 12 and 188.
+- **kWorldValueReaders:** room 11's 52 used with 157, by bit 12.
+- **kWorldTalks:** room 13's 86, Talk, by bit 12, then bit 188 and 216. Its
+  own values are its talk's, as the export plays it from its start. Bits 11
+  and 224 stay clear, as there; they change only its choice 122.
+- **kWorldTalkIdles (new):** a local script of a place that its entry
+  starts and its talks wait on. The export runs it again as a talk there
+  begins, where the entry left it running. One row: room 13's 206.
+- **kWorldTalkNevers (new):** a value a talk is never begun at; no way of
+  beginning is filed for it. One row: room 13's 86 at 216's 5.
+- **kWorldTalkCutAways (new):** a global script that a talk's choice starts
+  and whose cut-scene changes things of other places. What it leaves of
+  them is filed with that step. One row: global script 19. It is not a
+  kWorldComesBacks row: no answer of things starts it.
+- tentacle export version 52 to 53.
+
+**Talks (common/scummverse_talks.h/.cpp, _engine.h):**
+- A step's `elsewhere` (new): things of other places. Each has its room,
+  number, picture, and touch (0 as it was, touchable, or untouchable).
+- It is written as "SVQ5" (after each step's touches) only where a step has
+  any. Every other file is written as before, byte for byte.
+- A damaged one is refused: a thing of no room or of no number, a touch of
+  none, a thing of a room twice, or more than kMostElsewhere (32).
+- The bridge gains stepElsewheres and stepElsewhere. The builder gains
+  stepAddElsewhere; a thing of a room given twice keeps its first.
+
+**The export (engines/scumm/scummverse_world_export.inc, talks):**
+- Each talk is played as the one played in its place (kWorldPlayedIn), as
+  the things export plays it. Room 13's and room 9's talks are Hoagie's.
+  Rooms 26 and 29 are Bernard's, as before. No other game's talks depend on
+  this: the only other game with kWorldPlayedIn rows, Zak, has no talks.
+- A kWorldTalkIdles script of the talk's place that the arrival's entry
+  left running is started again as the talk's run begins.
+- kWorldTalkNevers' values are left out of a talk's ways of beginning.
+- **The things of other places.** In a game of kWorldTalkCutAways, each
+  thing of its scenes is found by its room, from the rooms' code blocks,
+  once, before any talk. A step during which such a script ran files the
+  things it changed: their picture or their untouchable class. It skips the
+  talk's place's own things, except where the step goes elsewhere. It
+  skips what the one played carries.
+
+**The new engine (engines/scummverse/sandbox.cpp):**
+- A talk's step leaves each thing elsewhere in its picture (setPicture by
+  its room) and touchable or untouchable as filed, unless it is carried.
+
+### Results
+- **Day of the Tentacle's files.** Its things file changed (the paint's
+  records by bit 12), its talks file changed ("SVQ5"), and the marker is
+  new. Nothing else changed.
+- **Washington's talk:** 739 menus and 16 ways of beginning. These are
+  bits 12 and 188 at 0 and 1, and 216 at 0, 2, 4 and 6. The talks file is
+  5 talks, 812 menus, 448332 bytes unpacked (19225 packed; was 4 talks, 73
+  menus, 5001 packed).
+- **Choice 121 with bit 12:** 48 steps of it. Each goes to room 11 (72,135),
+  leaves bit 12 at 0 and 188 at 1, and has these things elsewhere:
+  - room 57's 600 (picture 1, touchable), 592 and 598 (untouchable) and 599;
+  - room 11's 50, 52 (untouchable), 57 (touchable) and 64;
+  - room 13's 93, room 9's 36 and room 89's 757.
+- **The kite's opening (room 9).** Played as Hoagie, it now files two lines
+  where it filed one. Its menus and leaves are unchanged.
+- No export warning for Day of the Tentacle.
+- Every other game's files are byte for byte as the base export's (0403
+  plus 0408 and 0409, built here). That base matched 0408's export (dott4)
+  for every game but Day of the Tentacle.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 20 of 20** (was 19).
+It needs tentacle-v53, its talks file and room 23.
+- The twentieth case is in the chain before the plug. It replaces the test's
+  own 600 (kept for an older export):
+  - room 23's 157 picked up and used on room 11's 52: bit 12;
+  - a save and a load;
+  - Washington tapped in room 13 (Talk), choices 125, 120, 120 and 121;
+  - then the talk is over in room 11: bit 12 clear, bit 188, room 57's 600
+    in its picture 1 and touchable, 598 untouchable.
+- The plug and the three endings then play as before, from that state.
+
+On the v52 export, the new binary plays 19 of 19, as before. Its other lines
+differ there only where a check needs an export of this version, as with
+any version bump (Oozo's shreds, `revealed`, `goes`).
+
+On this export, every other line of the verbs self-test on every game is as
+the base's but one. Full Throttle's ride's won and lost counts move (8 and
+9; were 6 and 8). Its checks pass either way: it wants at least one of each.
+- **The cause.** The extra frames change the self-test's shared random draws
+  in the Last Crusade's case after it. That case's strolls and the cast's
+  idles draw in another order there.
+- **What that is not.** It is not left by the Day of the Tentacle case's own
+  draws: its seed check stays quiet.
+- **Tried and not kept.** Restoring the show-off's and the pee's clocks did
+  not keep the counts as before.
+
+**tools/test_sandbox_engine.py:** wants 20 cases at tentacle-v53, with room 23
+and the talks file. Its Day of the Tentacle block was run on this output: 20,
+PASS. On the base export with the new binary: 19, PASS. The 0409 script
+on this output: 19, PASS.
+
+**test_talks (ASan/UBSan):** gains "from 0421 a step's things of other
+places". It checks:
+- "SVQ5" only where a step has any, with icons too, read as written;
+- a step of another picture is another step;
+- damaged ones refused, cut short anywhere;
+- the bridge, and the builder's bytes the same;
+- the catalog's rows.
+
+**test_panel (ASan/UBSan):** gains "from 0421 Day of the Tentacle's kumquat
+tree felled". It checks:
+- the kept bits and the paint's reader, the one reader of bit 12;
+- the talk row, by kept values, none of them its own, room 13 Hoagie's;
+- kWorldTalkCutAways' only row, global script 19, which is no
+  kWorldComesBacks script;
+- the idle's and the never's rows;
+- the plug's pair still a row, and version 53.
+
+0319's salesman check now also passes over room 13's talk.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The cut-away script 15, not 19 | test_panel |
+| The idle's room 11 | test_panel |
+| The never's value 6 | test_panel |
+| Bit 188 not kept | test_panel |
+| The paint's reader by 216 | test_panel |
+| The talk's `also` without 216 | test_panel |
+| tentacle 53 back to 52 | test_panel |
+| A touch of none read | test_talks |
+| "SVQ5" not written for things elsewhere | test_talks |
+| Steps told the same despite their things elsewhere | test_talks |
+| The builder taking a thing of a room twice | test_talks |
+| The cut-away's script never seen running (re-exported) | the verbs self-test (14 of 20: the tree felled, 600 not shown) and the Python check |
+| The idle not begun again (re-exported) | the verbs self-test (16 of 18: Washington's talk never ends, none filed) and the Python check |
+| The talk played as the start's ego, Bernard (re-exported) | the verbs self-test (14 of 20) and the Python check |
+| The new engine not showing a thing elsewhere in its picture | the verbs self-test (14 of 20) and the Python check |
+
+### What was run, and what was not
+- **Base export.** A scratch null build of 0403 plus 0408 and 0409
+  exported every game: 1168 files.
+- **Day of the Tentacle exported** with this patch, then every game twice
+  with the final binary: identical, 1168 files, Day of the Tentacle's the same as those the self-test ran on.
+- **The verbs self-test** was run on every game: on this export and on
+  the base, with the base binary and with the new one.
+- **The Python check** was run on that output: the Day of the Tentacle block
+  only.
+- After those two exports, the idle's restart was also limited to the
+  talk's own place, so that a stale list from an earlier arrival cannot
+  start it. Day of the Tentacle exported once more with that final binary
+  was byte for byte the same.
+- test_talks under TSan too.
+- **Not run:**
+  - the coordinator's checks: tools/test_sandbox_engine.py whole,
+    test_startup and the data suite;
+  - test_world and test_stage, whose modules are untouched.
+
+### Not done
+- **Dr. Fred into his lab**, **the present's sweater and quarters**, and
+  **the finale after room 32** (the tentacles, room 41) are as surveyed in
+  survey-0396 and doc-0409. Costume 145 is still listed in room 29's cast.
+- **Bits 11 and 224** are not read by Washington's talk; they change only
+  its choice 122.
+- **Variable 263**, which global script 28 sets to 10, is played from 0. So
+  at 216's 6 his talk is filed as on its first time.
+- **The other things global script 19 sets.** Bit 177 is the switch's verb.
+  It is not kept. The new engine shows no such verb.
+- **216's 5 has no way of beginning his talk.** The new engine's Talk on 86
+  then answers as with no talk.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0416 to 0421 (0406 as 0408, 0412 as 0409). Its kWorldKeptValues row (bits 12 and 188) before Zak's, 0410's Last Crusade row kept last; its kWorldTalks row (George Washington's) after 0407's Monkey Island 2 row, last of all and its game's last as on its chain; its cut-away records in the export after 0407's `ownPlace` touch line. Its talks file "SVQ5" is the only change of that format here. tentacle export version 52 to 53. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

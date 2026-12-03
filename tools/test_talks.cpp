@@ -12,7 +12,10 @@
 // untouchable, every older file read as written ("SVQ1" too), a talk's own
 // values setting its choices aside (a question asked once), and the
 // catalog's rows of them (Mad Marty's talk), and of a place's entry turning
-// one value into another.
+// one value into another. From 0421 ("SVQ5", only where a step has any)
+// the things of other places a step leaves, and the catalog's rows of the
+// scripts that leave them (Day of the Tentacle's kumquat tree felled), of a
+// talk's place's idle and of a value a talk is never begun at.
 // Build: c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -fsanitize=address,undefined
 //   -Iengine tools/test_talks.cpp engine/common/scummverse_talks.cpp -lpthread
 // (and with -fsanitize=thread).
@@ -735,6 +738,121 @@ int main() {
 		Bridge::clear();
 	}
 	std::puts("PASS: from 0320 a step's touches (\"SVQ4\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), 0302's \"SVQ1\" read as written");
+	// ---- From 0421 what a step leaves of other places' things ("SVQ5"). ----
+	{
+		auto at = [](int room, int object, int picture, int touch) { Elsewhere e; e.room = room; e.object = object; e.picture = picture; e.touch = touch; return e; };
+		Data dt = data();
+		Step &st = dt.talks[0].menus[0].choices[0].step;
+		st.touches.push_back(std::make_pair(517, kTouchable));
+		st.elsewhere.push_back(at(57, 600, 1, kTouchable));
+		st.elsewhere.push_back(at(57, 598, 0, kUntouchable));
+		st.elsewhere.push_back(at(13, 93, 1, 0));
+		const std::vector<uint8_t> five = write(dt);
+		Data in;
+		assert(!std::memcmp(five.data(), "SVQ5", 4) && parse(five.data(), five.size(), in, error) && same(dt, in) && in.icons.empty());
+		const Step &got = in.talks[0].menus[0].choices[0].step;
+		assert(got.elsewhere.size() == 3 && got.elsewhere[0] == at(57, 600, 1, kTouchable) && got.elsewhere[2] == at(13, 93, 1, 0) && got.touches.size() == 1);
+		assert(in.talks[0].menus[0].choices[1].step.elsewhere.empty() && !(got == in.talks[0].menus[0].choices[1].step));
+		// (One of another picture is another step.)
+		Step other = got;
+		other.elsewhere[0].picture = 2;
+		assert(!(other == got));
+		// (With none: as before, "SVQ2" and "SVQ4"; with icons, "SVQ5" too.)
+		assert(write(data()) == bytes);
+		Data touchOnly = data();
+		touchOnly.talks[0].menus[0].choices[0].step.touches.push_back(std::make_pair(517, kTouchable));
+		assert(!std::memcmp(write(touchOnly).data(), "SVQ4", 4));
+		Data both = iconData();
+		both.talks[4].menus[0].choices[0].step.elsewhere.push_back(at(11, 52, 1, kUntouchable));
+		const std::vector<uint8_t> b = write(both);
+		assert(!std::memcmp(b.data(), "SVQ5", 4) && parse(b.data(), b.size(), in, error) && same(both, in) && in.icons.size() == 4);
+		// (Damaged: cut short anywhere, longer, of no room, of no thing, a touch
+		// of none, a thing of a room twice, past their most.)
+		for (size_t n = 0; n < five.size(); ++n) { Data out; assert(!parse(five.data(), n, out, error) && out.talks.empty()); }
+		std::vector<uint8_t> longer = five;
+		longer.push_back(0);
+		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says");
+		auto refuses = [&](Data x, const char *why) {
+			const std::vector<uint8_t> w = write(x);
+			Data out;
+			std::string e;
+			const bool ok = parse(w.data(), w.size(), out, e);
+			if (ok) std::printf("not refused: %s\n", why);
+			assert(!ok && out.talks.empty());
+		};
+		Data x = dt;
+		x.talks[0].menus[0].choices[0].step.elsewhere[0].room = 0;
+		refuses(x, "a thing elsewhere of no room");
+		x = dt;
+		x.talks[0].menus[0].choices[0].step.elsewhere[1].object = 0;
+		refuses(x, "a thing elsewhere of no thing");
+		x = dt;
+		x.talks[0].menus[0].choices[0].step.elsewhere[1].touch = 3;
+		refuses(x, "a thing elsewhere's touch of none");
+		x = dt;
+		x.talks[0].menus[0].choices[0].step.elsewhere[1].object = 600;
+		refuses(x, "a thing of a room twice");
+		x = dt;
+		x.talks[0].menus[0].choices[0].step.elsewhere[1].room = 58; // (another room's thing of that number: fine)
+		assert(parse(write(x).data(), write(x).size(), in, error));
+		x = dt;
+		for (int k = 0; k <= kMostElsewhere; ++k) x.talks[0].menus[0].choices[1].step.elsewhere.push_back(at(57, 700 + k, 1, 0));
+		refuses(x, "things elsewhere past their most");
+		// (The bridge's, and the builder's the same bytes: a thing of a room
+		// twice its first.)
+		char why[64];
+		int room, object, picture, touch;
+		assert(Bridge::load(1, five.data(), five.size(), why, sizeof(why)) && Bridge::begin(1, 0, 0, 30) && Bridge::choose(0));
+		assert(Bridge::stepElsewheres() == 3 && Bridge::stepElsewhere(0, room, object, picture, touch) && room == 57 && object == 600 && picture == 1 && touch == kTouchable);
+		assert(Bridge::stepElsewhere(2, room, object, picture, touch) && room == 13 && object == 93 && picture == 1 && touch == 0 && !Bridge::stepElsewhere(3, room, object, picture, touch));
+		Bridge::fileBegin(305, 9, 76, "one coin", "a purse of ", " coins");
+		for (const Talk &t : dt.talks) {
+			const int ti = t.also.empty() ? Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads) : Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also.data(), (int)t.also.size());
+			for (size_t m = 0; m < t.menus.size(); ++m) assert(Bridge::fileMenu(ti) == (int)m);
+			auto build = [&](const Step &s) {
+				Bridge::stepNew();
+				for (const Line &l : s.lines) Bridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+				for (const auto &l : s.leaves) Bridge::stepAddLeave(l.first, l.second);
+				Bridge::stepSetMoney(s.money);
+				for (const Given &g : s.given) Bridge::stepAddGiven(g.room, g.object, g.name.c_str());
+				for (int k : s.taken) Bridge::stepAddTaken(k);
+				for (const auto &p : s.pictures) Bridge::stepAddPicture(p.first, p.second);
+				Bridge::stepSetNext(s.next);
+				if (s.goesRoom) Bridge::stepSetGoes(s.goesRoom, s.goesX, s.goesY, s.goesFacing);
+				for (const auto &p : s.touches) Bridge::stepAddTouch(p.first, p.second);
+				for (const Elsewhere &e : s.elsewhere) { Bridge::stepAddElsewhere(e.room, e.object, e.picture, e.touch); Bridge::stepAddElsewhere(e.room, e.object, 9, kUntouchable); }
+			};
+			for (const Opening &o : t.openings) {
+				build(o.step);
+				assert(o.also.empty() ? Bridge::fileOpening(ti, o.value, o.moneyFrom, o.moneyTo) : Bridge::fileOpening(ti, o.value, o.also.data(), (int)o.also.size(), o.moneyFrom, o.moneyTo));
+			}
+			for (size_t m = 0; m < t.menus.size(); ++m)
+				for (const Choice &c : t.menus[m].choices) {
+					const int ci = Bridge::fileChoice(ti, (int)m, c.id, c.text.c_str());
+					build(c.step);
+					assert(ci >= 0 && Bridge::fileChoiceStep(ti, (int)m, ci));
+				}
+		}
+		const int size = Bridge::written(nullptr, 0);
+		std::vector<uint8_t> out(size > 0 ? size : 0);
+		assert(size == (int)five.size() && Bridge::written(out.data(), size) == size && out == five);
+		Bridge::clear();
+		// (The catalog's: Day of the Tentacle's global script 19 its talks'
+		// only script of kWorldTalkCutAways, Washington's idle and his talk's
+		// 216 at 5, each of its row's place; no other game's.)
+		using namespace Scummverse::WorldCatalog;
+		const int tentacle = 5;
+		assert(worldTalkCutAway(tentacle, 19) && !worldTalkCutAway(tentacle, 15) && worldTalkCutAways(tentacle) && !worldTalkCutAways(1) && !worldTalkCutAways(9));
+		assert(worldTalkIdle(tentacle, 13, 206) && !worldTalkIdle(tentacle, 13, 203) && !worldTalkIdle(tentacle, 11, 206));
+		assert(worldTalkNever(tentacle, 13, 86, 216, 5) && !worldTalkNever(tentacle, 13, 86, 216, 6) && !worldTalkNever(tentacle, 13, 86, 0x8000 + 12, 1));
+		bool talk = false;
+		for (const WorldTalk &t : kWorldTalks)
+			if (t.game == tentacle && t.room == 13 && t.object == 86 && t.kind == kWorldVerbTalk) talk = t.reads == 0x8000 + 12 && t.also[0] == 0x8000 + 188 && t.also[1] == 216 && !t.also[2];
+		assert(talk && worldKeptValue(tentacle, 0x8000 + 12) && worldKeptValue(tentacle, 0x8000 + 188) && worldKeptValue(tentacle, 216));
+		for (const WorldTalkNever &n : kWorldTalkNevers) assert(worldKeptValue(n.game, n.var));
+		assert(sizeof(kWorldTalkCutAways) / sizeof(kWorldTalkCutAways[0]) == 1 && sizeof(kWorldTalkIdles) / sizeof(kWorldTalkIdles[0]) == 1);
+	}
+	std::puts("PASS: from 0421 a step's things of other places (\"SVQ5\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), the catalog's rows of the scripts that leave them (Day of the Tentacle's global script 19), of a talk's place's idle and of a value a talk is never begun at");
 	std::puts("PASS: from 0318 choices drawn by icons (\"SVQ3\": by place and number, read as written, an older file and one of texts as before, damaged ones refused, the bridge's pictures, the builder's same bytes, on four threads)");
 
 	// ---- From 0320 a talk's own values: each question asked once. ----

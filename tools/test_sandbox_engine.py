@@ -1954,10 +1954,18 @@ if __name__ == '__main__':
         # nineteenth: the battery last (room 11's 64 with 114, bits 40 and 10
         # set) and the diamond last (room 37's telephone, bits 9 and 10 set,
         # bit 40 left clear), each the ending to room 32; in each, and the
-        # seventeenth, 219 cleared and the kids as one (costume 145) there.)
+        # seventeenth, 219 cleared and the kids as one (costume 145) there.
+        # From 0421, its export of 0421's (tentacle-v53) with rooms 23 and
+        # its talks file too, a twentieth: the kumquat tree painted red (room
+        # 23's paint on room 11's tree, bit 12), George Washington's talk in
+        # room 13 to the cherry tree (global script 19), the one played taken
+        # to room 11, bit 12 cleared, bit 188 set, the Chron-o-John's plug
+        # (room 57, 600) in its picture 1 and touchable, no longer set by the
+        # test.)
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            20 if exported_since(worlds, 'tentacle', 53) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             19 if exported_since(worlds, 'tentacle', 52) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             17 if exported_since(worlds, 'tentacle', 51) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 32, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             16 if exported_since(worlds, 'tentacle', 50) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 24, 27, 29, 30, 31, 33, 34, 37, 42, 43, 45, 46, 48, 53, 57, 58)) else \

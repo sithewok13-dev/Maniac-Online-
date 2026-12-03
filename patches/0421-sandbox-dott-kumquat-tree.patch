@@ -1,0 +1,531 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index cd8a9977..c5bd7dff 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -15,7 +15,7 @@ namespace Talks {
+ 
+ bool Step::operator==(const Step &o) const {
+ 	if (lines.size() != o.lines.size() || leaves != o.leaves || money != o.money || given.size() != o.given.size() || taken != o.taken ||
+-		pictures != o.pictures || touches != o.touches || next != o.next || goesRoom != o.goesRoom || goesX != o.goesX || goesY != o.goesY || goesFacing != o.goesFacing) return false;
++		pictures != o.pictures || touches != o.touches || elsewhere != o.elsewhere || next != o.next || goesRoom != o.goesRoom || goesX != o.goesX || goesY != o.goesY || goesFacing != o.goesFacing) return false;
+ 	for (size_t k = 0; k < lines.size(); ++k)
+ 		if (lines[k].speaker != o.lines[k].speaker || lines[k].costume != o.lines[k].costume || lines[k].color != o.lines[k].color || lines[k].text != o.lines[k].text) return false;
+ 	for (size_t k = 0; k < given.size(); ++k)
+@@ -83,6 +83,10 @@ const Icon *Data::icon(int room, int id) const {
+ // and after each step's way u8 touches (per thing u16 object, u8 touch: 1
+ // made touchable, 2 untouchable; each thing once, at most kMostPictures). A
+ // file with no touches is written as before ("SVQ2", or "SVQ3" with icons).
++// "SVQ5" (from 0421): all SVQ4 has, and after each step's touches u8 things
++// of other places (per thing u16 room, u16 object, u8 picture, u8 touch: 0
++// as it was, 1 touchable, 2 untouchable; each thing of a room once, at most
++// kMostElsewhere). A file with none is written as before.
+ // Each older one is read as it was written: "SVQ1" (0302's) has no further
+ // values a talk reads and no step's way.
+ 
+@@ -176,6 +180,16 @@ bool readStep(Reader &r, Step &s, int menus, std::string &error, int version) {
+ 		for (const auto &t : s.touches) if (t.first == object) { error = "a step's touches"; return false; }
+ 		s.touches.push_back(std::make_pair(object, touch));
+ 	}
++	if (version < 5) return true;
++	const int elsewhere = r.u8(); // (from 0421)
++	if (!r.ok || elsewhere > kMostElsewhere) { error = "a step's things elsewhere"; return false; }
++	for (int k = 0; k < elsewhere; ++k) {
++		Elsewhere e;
++		e.room = r.u16(); e.object = r.u16(); e.picture = r.u8(); e.touch = r.u8();
++		if (!r.ok || !e.room || !e.object || (e.touch && e.touch != kTouchable && e.touch != kUntouchable)) { error = "a step's things elsewhere"; return false; }
++		for (const Elsewhere &x : s.elsewhere) if (x.room == e.room && x.object == e.object) { error = "a step's things elsewhere"; return false; }
++		s.elsewhere.push_back(e);
++	}
+ 	return true;
+ }
+ 
+@@ -196,13 +210,17 @@ void writeStep(Writer &w, const Step &s, int version) {
+ 	if (version < 4) return;
+ 	w.u8((int)s.touches.size()); // (from 0320)
+ 	for (const auto &t : s.touches) { w.u16(t.first); w.u8(t.second); }
++	if (version < 5) return;
++	w.u8((int)s.elsewhere.size()); // (from 0421)
++	for (const Elsewhere &e : s.elsewhere) { w.u16(e.room); w.u16(e.object); w.u8(e.picture); w.u8(e.touch); }
+ }
+ } // End of anonymous namespace
+ 
+ bool parse(const uint8_t *data, size_t size, Data &out, std::string &error) {
+ 	out = Data();
+-	// (From 0320 each version read as written, "SVQ1" to "SVQ4".)
+-	if (!data || size < 4 || std::memcmp(data, "SVQ", 3) || data[3] < '1' || data[3] > '4') { error = "not a talks file"; return false; }
++	// (From 0320 each version read as written, "SVQ1" to "SVQ4"; from 0421
++	// "SVQ5" too.)
++	if (!data || size < 4 || std::memcmp(data, "SVQ", 3) || data[3] < '1' || data[3] > '5') { error = "not a talks file"; return false; }
+ 	const int version = data[3] - '0';
+ 	const bool icons = version >= 3; // (from 0318)
+ 	Reader r = {data + 4, data + size, true};
+@@ -295,13 +313,14 @@ bool parse(const uint8_t *data, size_t size, Data &out, std::string &error) {
+ 
+ std::vector<uint8_t> write(const Data &d) {
+ 	Writer w;
+-	// (From 0320 "SVQ4" only where a step has touches: see above.)
+-	bool touches = false;
++	// (From 0320 "SVQ4" only where a step has touches: see above; from 0421
++	// "SVQ5" only where one has things elsewhere.)
++	bool touches = false, elsewhere = false;
+ 	for (const Talk &t : d.talks) {
+-		for (const Opening &o : t.openings) touches = touches || !o.step.touches.empty();
+-		for (const Menu &m : t.menus) for (const Choice &c : m.choices) touches = touches || !c.step.touches.empty();
++		for (const Opening &o : t.openings) { touches = touches || !o.step.touches.empty(); elsewhere = elsewhere || !o.step.elsewhere.empty(); }
++		for (const Menu &m : t.menus) for (const Choice &c : m.choices) { touches = touches || !c.step.touches.empty(); elsewhere = elsewhere || !c.step.elsewhere.empty(); }
+ 	}
+-	const int version = touches ? 4 : d.icons.empty() ? 2 : 3;
++	const int version = elsewhere ? 5 : touches ? 4 : d.icons.empty() ? 2 : 3;
+ 	w.out.insert(w.out.end(), {'S', 'V', 'Q', (uint8_t)('0' + version)}); // (from 0318)
+ 	w.u16(d.money.var); w.u16(d.money.room); w.u16(d.money.object);
+ 	w.text(d.money.one); w.text(d.money.manyBefore); w.text(d.money.manyAfter);
+@@ -569,6 +588,16 @@ bool stepTouch(int k, int &object, int &touch) {
+ 	return true;
+ }
+ 
++// (From 0421 its things of other places.)
++int stepElsewheres() { return step() ? (int)step()->elsewhere.size() : 0; }
++
++bool stepElsewhere(int k, int &room, int &object, int &picture, int &touch) {
++	if (k < 0 || k >= stepElsewheres()) return false;
++	const Talks::Elsewhere &e = step()->elsewhere[k];
++	room = e.room; object = e.object; picture = e.picture; touch = e.touch;
++	return true;
++}
++
+ bool stepGoes(int &room, int &x, int &y, int &facing) {
+ 	if (!step() || !step()->goesRoom) return false;
+ 	room = step()->goesRoom; x = step()->goesX; y = step()->goesY; facing = step()->goesFacing;
+@@ -677,6 +706,13 @@ void stepAddTouch(int object, int touch) {
+ 	for (const auto &t : built().touches) if (t.first == object) return;
+ 	built().touches.push_back(std::make_pair(object, touch));
+ }
++void stepAddElsewhere(int room, int object, int picture, int touch) { // (from 0421; a thing of a room twice: its first)
++	if ((int)built().elsewhere.size() >= Talks::kMostElsewhere) return;
++	for (const Talks::Elsewhere &e : built().elsewhere) if (e.room == room && e.object == object) return;
++	Talks::Elsewhere e;
++	e.room = room; e.object = object; e.picture = picture; e.touch = touch;
++	built().elsewhere.push_back(e);
++}
+ void stepSetNext(int menu) { built().next = menu; }
+ void stepSetGoes(int room, int x, int y, int facing) { built().goesRoom = room; built().goesX = x; built().goesY = y; built().goesFacing = facing; }
+ 
+diff --git a/common/scummverse_talks.h b/common/scummverse_talks.h
+index 89bba1b8..12a980cc 100644
+--- a/common/scummverse_talks.h
++++ b/common/scummverse_talks.h
+@@ -27,6 +27,10 @@
+ // place it makes touchable or untouchable, as its scripts clear or set their
+ // untouchable class (Monkey Island 2's spit on the Bloody Lip's wall, shown
+ // as Largo's business is asked about: "SVQ4", written only where a step has
++// any); from 0421 the things of other places of its game it leaves in a
++// picture, and makes touchable or untouchable, as a cut-scene its choice
++// starts leaves them (Day of the Tentacle's kumquat tree felled, global
++// script 19, through rooms 11 and 57: "SVQ5", written only where a step has
+ // any). Menus are
+ // told apart by everything their game has then (two the same are one menu,
+ // so a talk that comes back to its questions comes back to the same menu);
+@@ -60,6 +64,13 @@ namespace Talks {
+ 
+ struct Line { int speaker = kSpeakerNone, costume = 0, color = -1; std::string text; };
+ struct Given { int room = 0, object = 0; std::string name; };
++// (From 0421 a thing of another place a step leaves in a picture, and made
++// touchable or untouchable (0: as it was).)
++struct Elsewhere {
++	int room = 0, object = 0, picture = 0, touch = 0;
++	bool operator==(const Elsewhere &o) const { return room == o.room && object == o.object && picture == o.picture && touch == o.touch; }
++	bool operator!=(const Elsewhere &o) const { return !(*this == o); }
++};
+ struct Step {
+ 	std::vector<Line> lines;
+ 	std::vector<std::pair<int, int> > leaves; // (variable, value)
+@@ -70,6 +81,7 @@ struct Step {
+ 	int next = kEnd;
+ 	int goesRoom = 0, goesX = 0, goesY = 0, goesFacing = 0; // (from 0304)
+ 	std::vector<std::pair<int, int> > touches; // (from 0320: object, kTouchable or kUntouchable)
++	std::vector<Elsewhere> elsewhere; // (from 0421: things of other places)
+ 	bool operator==(const Step &o) const;
+ };
+ struct Choice { int id = 0; std::string text; Step step; };
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 367a8732..562e1454 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -35,6 +35,8 @@ static const int kMostAsideDepth = 4;
+ static const int kSpeakerPlayed = 0, kSpeakerSomeone = 1, kSpeakerNone = 255, kEnd = -1;
+ // (From 0320 what a step makes a thing of its place: touchable, untouchable.)
+ static const int kTouchable = 1, kUntouchable = 2;
++// (From 0421 the things of other places a step leaves, at most.)
++static const int kMostElsewhere = 32;
+ // (No end to the money a way of beginning takes.)
+ static const int kNoMost = -1;
+ // (From 0318 the icons a file holds, and the most a side of one is, in its
+@@ -113,6 +115,10 @@ bool stepGoes(int &room, int &x, int &y, int &facing);
+ // k-th's number and its touch, Talks::kTouchable or kUntouchable.)
+ int stepTouches();
+ bool stepTouch(int k, int &object, int &touch);
++// (From 0421 the things of other places it leaves: the k-th's room, number,
++// picture and touch, 0 as it was, Talks::kTouchable or kUntouchable.)
++int stepElsewheres();
++bool stepElsewhere(int k, int &room, int &object, int &picture, int &touch);
+ // The menu up once the step's lines are said (none: the talk over): its
+ // choices in order (their numbers in their game and texts), one chosen (its
+ // step then the step just taken).
+@@ -147,6 +153,7 @@ void stepAddPicture(int object, int picture);
+ void stepSetNext(int menu);
+ void stepSetGoes(int room, int x, int y, int facing); // (from 0304)
+ void stepAddTouch(int object, int touch); // (from 0320; a thing twice: its first)
++void stepAddElsewhere(int room, int object, int picture, int touch); // (from 0421; a thing of a room twice: its first)
+ // (From 0318 an icon, by the place of its talks and the number of the
+ // choices it draws there: `mask` width * height bytes (1 drawn), `rgb` as
+ // many triplets; false: one so filed already, or past their most or of no
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e12ba4b1..0fcf0d2c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -590,9 +590,15 @@ static const int kWorldExportVersion = 25;
+ // script 8, each by an `also` of kWorldValueBits' rows; its 219 cleared,
+ // kWorldComesBackLeaves; the kids as one, costume 145, in room 32 after it,
+ // kWorldCastWhiles): "tentacle-v52".
++// From 0421 Day of the Tentacle's again (George Washington's talk, room
++// 13's 86, by bit 12, the kumquat tree painted red, and bits 188 and 216,
++// played as Hoagie, his idle left running, kWorldTalkIdles, not at 216's 5,
++// kWorldTalkNevers; its choice of the tree, global script 19 through rooms 11
++// and 57, filed with what it leaves of their things, kWorldTalkCutAways:
++// the Chron-o-John's plug shown, its talks file "SVQ5"): "tentacle-v53".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 28 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+ 		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
+@@ -3000,6 +3006,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 220, {1, 2, 4, 0}}, {5, 0x8000 + 190, {1, 0, 0, 0}},
+ 	{5, 0x8000 + 14, {1, 0, 0, 0}}, // (from 0391 the vacuum's invention, global script 22)
+ 	{5, 0x8000 + 354, {1, 0, 0, 0}}, // (from 0408 the ending begun, global script 30's last: see kWorldComesBacks)
++	{5, 0x8000 + 12, {1, 0, 0, 0}}, {5, 0x8000 + 188, {1, 0, 0, 0}}, // (from 0421 the kumquat tree painted red, room 11's 52 with 157, and fallen, global script 19: see kWorldTalks)
+ 	{11, 248, {1, 0, 0, 0}}, {11, 0x8000 + 1575, {1, 0, 0, 0}}, {11, 101, {1, 2, 3, 4, 5}}, // (from 0396 Zak's stewardess busy, at the galley, and the bins opened: see kWorldValueReaders)
+ 	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}}; // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
+ 
+@@ -3534,6 +3541,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// shop vac (540) in its picture 1 and touchable there, the flier used up
+ 	// (the hatch, 547, made touchable too, as it is exported already).)
+ 	{5, 13, 81, kWorldVerbUse, 301, 0, 0, 0, 216, 0, 0, 0},
++	// (From 0421 the red paint (room 23, 157) used on the kumquat tree (room
++	// 11, 52; its own script, read with descumm, nothing copied): its local
++	// script 200 sets bit 12 at once, the tree painted red, then its cut-scene
++	// (Hoagie painting it), by bit 12 as its Look reads it. George
++	// Washington's talk reads it: see kWorldTalks.)
++	{5, 11, 52, kWorldVerbUse, 157, 0, 0, 0, 0x8000 + 12, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -6011,7 +6024,21 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// from him) has him tell where the Lost Dialogue lies, one of bits 217 to
+ 	// 219 picked by chance (kWorldTalkChances) and 233 the hint, and go in.)
+ 	{4, 19, 209, kWorldVerbOpen, 0, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}},
+-	{1, 30, 301, kWorldVerbUse, 0, 0, 0, {}}}; // (from 0407 Monkey Island 2's card catalog, a card written down there, its game's last: kWorldTalkTaps)
++	{1, 30, 301, kWorldVerbUse, 0, 0, 0, {}}, // (from 0407 Monkey Island 2's card catalog, a card written down there, its game's last: kWorldTalkTaps)
++	// (From 0421 Day of the Tentacle's George Washington's, the founding
++	// fathers' (room 13, 86; its Talk starts global script 15, read with
++	// descumm, nothing copied): by bit 12 (the kumquat tree painted red, room
++	// 11's local script 200), bit 188 (the tree felled) and 216 (the story of
++	// the founding fathers; not at 5, kWorldTalkNevers). Its own values (bits
++	// 222, 223, 263 to 266 and 335, array 237, variable 263 counted up by
++	// its choice 123, at 10 once global script 28 has run) are its talk's, as
++	// the export plays it from its start; bits 11 and 224 are left as there,
++	// clear (they change only its choice 122). The tree asked about (choice
++	// 120 of its first menu, bit 188 clear), then the cherry tree (121) with
++	// bit 12 set starts global script 19 and stops the talk:
++	// kWorldTalkCutAways. Played as Hoagie, his idle left running:
++	// kWorldTalkIdles.)
++	{5, 13, 86, kWorldVerbTalk, 0, 0x8000 + 12, 0, {0x8000 + 188, 216, 0}}};
+ // From 0400 values of a game its script sets one of by chance, each as
+ // likely, the others cleared: a talk's step that leaves any of them set has
+ // the new engine set one of them so (its own pick, each as likely), the
+@@ -6128,6 +6155,53 @@ inline int worldTalkCounted(int game, int var, int value) {
+ // waits (`first` to `last`): not what tells its menus apart, nor a step's
+ // pictures. Monkey Island's Meathook's house (room 37: its local script 206,
+ // read with descumm, nothing copied, draws 491 to 493 at random).
++// From 0421 a local script of a place that its entry starts and that its
++// talks wait on (a person's own idle, which turns them to the one played
++// once the talk sets its bit): left running as the export begins a talk
++// there, where its entry left it running (its arrival leaves nothing
++// running). Day of the Tentacle's George Washington (room 13; its entry's
++// local script 203 starts his idle, 206, but at 216's 5; read with descumm,
++// nothing copied): his talk, global script 15, sets bit 116 and waits until
++// 206 has turned him. Before, his talk never went on past its first line.
++// From 0421 a value a talk is never begun at (its place's arrival so takes
++// the one played on in a cut-scene that changes it): no way of beginning
++// so filed, the new engine's verb then answered as with no talk. Day of the
++// Tentacle's room 13 at 216's 5 (global script 28's end; read with descumm,
++// nothing copied): its entry's local script 203 puts the founding fathers
++// out, and its 211 then sets 216 to 6.
++// From 0421 a global script that a talk's choice starts whose cut-scene
++// leaves things of other places of its game (of its scenes) in another
++// picture, or touchable or untouchable: filed with that step as it leaves
++// them (with their rooms; its talks file "SVQ5"), and the new engine leaves
++// them so. Day of the Tentacle's kumquat tree felled (global script 19,
++// read with descumm, nothing copied): begun by George Washington's talk
++// (global script 15, room 13) with the tree painted red (bit 12), it shows
++// room 11 and the future's room 57, where the kumquat falls into the
++// Chron-o-John: its plug (600) in its picture 1 and touchable, 592 and 598
++// untouchable; it ends in room 11 (its 52 untouchable, 57 touchable), bit 12
++// cleared, 188 set. Before, its talk was none, and the test showed 600 so.
++struct WorldTalkCutAway { short game, script; };
++static const WorldTalkCutAway kWorldTalkCutAways[] = {{5, 19}};
++inline bool worldTalkCutAway(int game, int script) {
++	for (const WorldTalkCutAway &c : kWorldTalkCutAways) if (c.game == game && c.script == script) return true;
++	return false;
++}
++inline bool worldTalkCutAways(int game) {
++	for (const WorldTalkCutAway &c : kWorldTalkCutAways) if (c.game == game) return true;
++	return false;
++}
++struct WorldTalkNever { short game, room; int object, var; short value; };
++static const WorldTalkNever kWorldTalkNevers[] = {{5, 13, 86, 216, 5}};
++inline bool worldTalkNever(int game, int room, int object, int var, int value) {
++	for (const WorldTalkNever &n : kWorldTalkNevers) if (n.game == game && n.room == room && n.object == object && n.var == var && n.value == value) return true;
++	return false;
++}
++struct WorldTalkIdle { short game, room, script; };
++static const WorldTalkIdle kWorldTalkIdles[] = {{5, 13, 206}};
++inline bool worldTalkIdle(int game, int room, int script) {
++	for (const WorldTalkIdle &i : kWorldTalkIdles) if (i.game == game && i.room == room && i.script == script) return true;
++	return false;
++}
+ struct WorldTalkAnimated { short game, room; int first, last; };
+ static const WorldTalkAnimated kWorldTalkAnimated[] = {{0, 37, 491, 493}};
+ inline bool worldTalkAnimated(int game, int room, int object) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index f515e355..cb71336c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6799,7 +6799,11 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	}
+ 	ScummverseKept kept;
+ 	scummverseKeep(kept);
+-	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	// (From 0421 each talk as the one played in its place, kWorldPlayedIn, as
++	// the things export plays it: Day of the Tentacle's George Washington's,
++	// room 13, as Hoagie, whom its global script 19 takes out to room 11.)
++	const int startEgo = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	int ego = startEgo;
+ 	int mismatches = 0;
+ 	auto mismatch = [&](const char *what, int a, int b) {
+ 		warning("SCUMMVERSE world talks: %s %s %d (%d) not as its scripts have it", gameid, what, a, b);
+@@ -6898,6 +6902,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto fresh = [&](uint32 seed) {
+ 		quiet();
+ 		scummverseRestore(kept);
++		if (ego != startEgo) VAR(VAR_EGO) = ego; // (from 0421)
+ 		_sentenceNum = 0; _drawObjectQueNr = 0;
+ 		_rnd.setSeed(seed);
+ 	};
+@@ -6906,6 +6911,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// nothing running. For a game of kWorldScrollStarts no other place's own
+ 	// scroll script with it (a local script of its), as the things export's
+ 	// arrival: see there.)
++	Common::Array<int> idles; // (from 0421: kWorldTalkIdles)
+ 	auto arrive = [&](int room) {
+ 		quiet();
+ 		_EXCD_offs = 0;
+@@ -6930,6 +6936,11 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			runAllScripts(); _sound->stopAllSounds(); dropTexts();
+ 		}
+ 		const bool there = _currentRoom == room;
++		// (From 0421 an idle of kWorldTalkIdles its entry left running: begun
++		// again as a talk there begins.)
++		idles.clear();
++		for (uint s = 0; there && s < NUM_SCRIPT_SLOT; ++s)
++			if (vm.slot[s].status != ssDead && vm.slot[s].where == WIO_LOCAL && worldTalkIdle(gameIndex, room, vm.slot[s].number)) idles.push_back(vm.slot[s].number);
+ 		// (From 0397 one of kWorldCastWhiles here not there by its values (its
+ 		// `var` not so, or its `unless` set), as the new engine's stage leaves
+ 		// them out: their actor (kWorldCastActors) put out of it. Fate of
+@@ -6953,6 +6964,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// shown from the save): Sam & Max's travel map, a place put on it, global
+ 	// script 24, which a talk's choice asks for (Doug's of the vortex).)
+ 	bool cameraVar = false; // (from 0330: see kWorldArrivalSpots below)
++	// (From 0421 a game's of kWorldTalkCutAways: whether one of its scripts ran
++	// in the step under way, and where each thing of its scenes lies, read
++	// from their rooms once, before any talk.)
++	const bool cutAways = worldTalkCutAways(gameIndex);
++	bool cutAway = false;
++	Common::HashMap<int, int> roomOfThing;
+ 	int readForgotten = 0; // (from 0369: a phase's forgotten value its scripts read, kWorldTalkPhases)
+ 	auto frame = [&]() {
+ 		if (cameraVar && VAR_CAMERA_POS_X != 0xFF) VAR(VAR_CAMERA_POS_X) = camera._cur.x; // (as its game's loop sets it each frame)
+@@ -6985,6 +7002,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 		scummverseDropAnimCommands(); dropTexts();
+ 		_talkDelay = 0; _drawObjectQueNr = 0;
++		// (From 0421 a script of kWorldTalkCutAways running in the step.)
++		for (uint s = 0; cutAways && !cutAway && s < NUM_SCRIPT_SLOT; ++s)
++			cutAway = vm.slot[s].status != ssDead && vm.slot[s].where == WIO_GLOBAL && worldTalkCutAway(gameIndex, vm.slot[s].number);
+ 	};
+ 	// (Still under way: a sentence waiting, a cut-scene, or a script of the
+ 	// talk running (all but the freeze-resistant: a place's animations). From
+@@ -7249,8 +7269,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		int money = 0, next = Talks::kEnd;
+ 		int goesRoom = 0, goesX = 0, goesY = 0, goesFacing = 0; // (from 0304: see play)
+ 		Common::Array<int> touches; // (from 0320: object, Talks::kTouchable or kUntouchable)
++		Common::Array<int> elsewhere; // (from 0421: room, object, picture, touch; kWorldTalkCutAways)
+ 		bool operator==(const Step &o) const {
+-			if (lines.size() != o.lines.size() || leaves != o.leaves || given != o.given || pictures != o.pictures || touches != o.touches || givenNames.size() != o.givenNames.size() || taken != o.taken || money != o.money || next != o.next ||
++			if (lines.size() != o.lines.size() || leaves != o.leaves || given != o.given || pictures != o.pictures || touches != o.touches || elsewhere != o.elsewhere || givenNames.size() != o.givenNames.size() || taken != o.taken || money != o.money || next != o.next ||
+ 				goesRoom != o.goesRoom || goesX != o.goesX || goesY != o.goesY || goesFacing != o.goesFacing) return false;
+ 			for (uint k = 0; k < lines.size(); ++k)
+ 				if (lines[k].speaker != o.lines[k].speaker || lines[k].costume != o.lines[k].costume || lines[k].color != o.lines[k].color || lines[k].text != o.lines[k].text) return false;
+@@ -7356,6 +7377,16 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// 74, shown by Largo's business.)
+ 			const bool away = getClass(o, kObjectClassUntouchable);
+ 			if (touching && !has && !strip && ownPlace && away != b.away[o] && inPlace(o) && s.touches.size() < 2 * (uint)Talks::kMostPictures) { s.touches.push_back(o); s.touches.push_back(away ? Talks::kUntouchable : Talks::kTouchable); }
++			// (From 0421, a script of kWorldTalkCutAways run in the step, one of
++			// a scene of its game other than the talk's place (that place's own
++			// too where the step ends elsewhere: the place it arrives at is
++			// that one's) it leaves in another picture, or makes touchable or
++			// untouchable: with its room, its picture and its touch then.)
++			if (cutAway && !has && (b.states[o] != _objectStateTable[o] || away != b.away[o]) && (!inPlace(o) || _currentRoom != room) && roomOfThing.contains(o) &&
++				s.elsewhere.size() < 4 * (uint)Talks::kMostElsewhere) {
++				s.elsewhere.push_back(roomOfThing[o]); s.elsewhere.push_back(o); s.elsewhere.push_back(_objectStateTable[o]);
++				s.elsewhere.push_back(away == b.away[o] ? 0 : away ? Talks::kUntouchable : Talks::kTouchable);
++			}
+ 		}
+ 	};
+ 	auto heard = [&](Step &s) {
+@@ -7628,6 +7659,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		_scummverseStepBudget = snap ? snap->budget : 4000000;
+ 		Before b = before();
++		cutAway = false; // (from 0421)
+ 		Step s;
+ 		_charsetBuffer[0] = 0;
+ 		VAR(VAR_HAVE_MSG) = 0;
+@@ -7683,6 +7715,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const int script = readVar(personScript);
+ 			if (script > 0) runScript(script, false, false, args);
+ 		} else if (!snap) doSentence(verb, t.object, 0);
++		for (int idle : idles) if (!snap && _currentRoom == t.room && worldTalkIdle(gameIndex, t.room, idle)) runScript(idle, true, false, nullptr); // (from 0421: kWorldTalkIdles, the talk's place's)
+ 		uint fed = snap ? snap->fed : 0;
+ 		int putRoom = 0, putX = 0, putY = 0, putFacing = 0, putFrames = 0; // (from 0316: see below)
+ 		int idle = 0, frames = 0, tapped = 0;
+@@ -7817,6 +7850,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				const Shown up = menuOf();
+ 				if (Common::find(up.ids.begin(), up.ids.end(), id) == up.ids.end()) { r.failed = true; mismatch("a choice not on its menu", t.object, id); break; }
+ 				b = before();
++				cutAway = false; // (from 0421)
+ 				frames = 0; idle = 0; tapped = id; taken = false;
+ 				if (icons) {
+ 					// (From 0318 a click on its slot of the strip, as a player's,
+@@ -8146,8 +8180,26 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		TalksBridge::stepSetNext(s.next);
+ 		TalksBridge::stepSetGoes(s.goesRoom, s.goesX, s.goesY, s.goesFacing); // (from 0304)
+ 		for (uint k = 0; k + 1 < s.touches.size(); k += 2) TalksBridge::stepAddTouch(s.touches[k], s.touches[k + 1]); // (from 0320)
++		for (uint k = 0; k + 3 < s.elsewhere.size(); k += 4) TalksBridge::stepAddElsewhere(s.elsewhere[k], s.elsewhere[k + 1], s.elsewhere[k + 2], s.elsewhere[k + 3]); // (from 0421)
+ 	};
+ 	const bool reversed = scummverseExportReversed();
++	// (From 0421, a game of kWorldTalkCutAways, each thing of its scenes by
++	// its room, as their rooms' code blocks number them (versions 6 and 7).)
++	for (int r = 1; cutAways && (_game.version == 6 || _game.version == 7) && r < _numRooms && !shouldQuit(); ++r) {
++		if (worldRoomKind(gameIndex, r) != kWorldScene) continue;
++		const byte *roomptr = getResourceAddress(rtRoom, r);
++		const RoomHeader *rmhd = roomptr ? (const RoomHeader *)findResourceData(MKTAG('R','M','H','D'), roomptr) : nullptr;
++		const int numobj = !rmhd ? 0 : _game.version == 7 ? READ_LE_UINT16(&(rmhd->v7.numObjects)) : READ_LE_UINT16(&(rmhd->old.numObjects));
++		if (!numobj) continue;
++		ResourceIterator obcds(roomptr, false);
++		for (int i = 0; i < numobj; ++i) {
++			const byte *obcd = obcds.findNext(MKTAG('O','B','C','D'));
++			const CodeHeader *cdhd = obcd ? (const CodeHeader *)findResourceData(MKTAG('C','D','H','D'), obcd) : nullptr;
++			if (!cdhd) break;
++			const int id = _game.version == 7 ? READ_LE_UINT16(&(cdhd->v7.obj_id)) : READ_LE_UINT16(&(cdhd->v6.obj_id));
++			if (id > 0 && id < _numGlobalObjects && !roomOfThing.contains(id)) roomOfThing[id] = r;
++		}
++	}
+ 	// (From 0318, a game of icons, the things each talk's place shows, as
+ 	// the things export sets it up for them.)
+ 	for (const WorldTalk &t : kWorldTalks) {
+@@ -8163,6 +8215,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	for (uint tn = 0; tn < ARRAYSIZE(kWorldTalks) && !shouldQuit(); ++tn) {
+ 		const WorldTalk &t = kWorldTalks[tn]; // (in the catalog's order whatever the runs' order: the file the same)
+ 		if (t.game != gameIndex) continue;
++		const int played = worldPlayedIn(gameIndex, t.room); // (from 0421)
++		ego = played > 0 && played < _numActors ? played : startEgo;
+ 		talkRuns = runs;
+ 		// (A person's: one of its cast there, who says its lines.)
+ 		if (t.costume) {
+@@ -8183,7 +8237,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const WorldTalkElsewhere *e = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
+ 			const int least = var != t.reads ? 0 : e ? e->least : 0;
+ 			Common::Array<int> values(least > 0 ? 0 : 1, 0);
+-			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && var && k.var == var) for (short x : k.values) if (x && x >= least) values.push_back(x);
++			for (const WorldKeptValue &k : kWorldKeptValues)
++				if (k.game == gameIndex && var && k.var == var)
++					for (short x : k.values) if (x && x >= least && !worldTalkNever(gameIndex, t.room, t.object, var, x)) values.push_back(x); // (from 0421 not one of kWorldTalkNevers)
+ 			// (From 0316 a fight's bit, kWorldDuels: set too; the Sword Master
+ 			// beaten, bit 20.)
+ 			if (var >= 0x8000 && worldDuelValue(gameIndex, var)) values.push_back(1);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 868228b5..3f91b2db 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6683,6 +6683,16 @@ void SandboxEngine::dialogDoes() {
+ 		if (!TalksBridge::stepTouch(k, object, touch) || g != _game || isCarried(g, _room, object)) continue;
+ 		_touched[thingKey(g, _room, object)] = touch == Talks::kTouchable ? kTouchedTouchable : kTouchedUntouchable;
+ 	}
++	// (From 0421 the things of other places it leaves, as a cut-scene its
++	// choice starts leaves them (kWorldTalkCutAways: Day of the Tentacle's
++	// kumquat tree felled, the Chron-o-John's plug shown in room 57): each
++	// in its picture, touchable or untouchable, kept as an answer's are.)
++	for (int k = 0; k < TalksBridge::stepElsewheres(); ++k) {
++		int room, object, picture, touch;
++		if (!TalksBridge::stepElsewhere(k, room, object, picture, touch) || g != _game || isCarried(g, room, object)) continue;
++		setPicture(room, object, picture);
++		if (touch) _touched[thingKey(g, room, object)] = touch == Talks::kTouchable ? kTouchedTouchable : kTouchedUntouchable;
++	}
+ 	// (From 0304 one that takes the one played to another place, as its
+ 	// game's script does (Monkey Island 2's job taken: into the kitchen):
+ 	// there once its lines are said, as an answer's way (goThere), the talk
+@@ -13439,7 +13449,41 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(enter(g, 53, 0, problem) && useWith(kWorldVerbUse, carriedAt(45, 456), 542) && !carriedCount(45, 456) && shown(543) && !keptValue(g, hooked),
+ 			"the cord not put through the lab's window as its game has it (542: used up, 543 there)");
+ 		ok = ok && check(pairHere(543, 541) && keptValue(g, hooked) == 1, "the cord's end not hooked up to the generator as its game has it (two things of room 53, 543 and 541: 545 in its picture 1)");
+-		if (ok) { _pictures[thingKey(g, 57, 600)] = 1; _touched[thingKey(g, 57, 600)] = kTouchedTouchable; } // (as global script 19 leaves it)
++		// (From 0421, where its export has it, "tentacle-v53": the kumquat
++		// tree painted red (room 23's paint, 157, used on room 11's tree, 52:
++		// bit 12) and George Washington told of it in room 13 (his talk, 86:
++		// choices 125, 120, 120, then 121): global script 19, the one played
++		// taken to room 11, bit 12 cleared, bit 188, and the Chron-o-John's
++		// plug (room 57, 600) in its picture 1 and touchable, 598 untouchable;
++		// none of which the test sets any more. On an export before, as global
++		// script 19 leaves it, set by the test.)
++		const int painted = 0x8000 + 12, felled = 0x8000 + 188;
++		const bool washington = installed(g, 11) && installed(g, 23) && dialogLoad(g) && TalksBridge::find(g, 13, 86, kWorldVerbTalk, 0) >= 0;
++		if (washington) ++c.cases;
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			talkSettle();
++			return true;
++		};
++		if (ok && washington) {
++			ok = check(enter(g, 23, 0, problem) && tap(kWorldVerbPickUp, 157) && carriedCount(23, 157) == 1 && enter(g, 11, 0, problem) && useWith(kWorldVerbUse, carriedAt(23, 157), 52) &&
++				keptValue(g, painted) == 1 && !keptValue(g, felled), "the kumquat tree not painted red as its game has it (room 23's 157 picked up, used on room 11's 52: bit 12)");
++			ok = ok && check(saved() && keptValue(g, painted) == 1 && enter(g, 13, 0, problem) && tap(kWorldVerbTalk, 86) && (talkSettle(), _dialog.phase == kDialogChoosing),
++				"George Washington's talk not begun by tapping him (room 13, 86), or bit 12 not kept through a save and a load");
++			ok = ok && check(choose(125) && choose(120) && choose(120) && choose(121) && !_dialog.phase && _room == 11 && !keptValue(g, painted) && keptValue(g, felled) == 1 &&
++				pictureIn(g, 57, 600) == 1 && touchOf(g, 57, 600) == kTouchedTouchable && touchOf(g, 57, 598) == kTouchedUntouchable,
++				"the kumquat tree not felled as its game has it (Washington's choices 125, 120, 120 and 121: global script 19, room 11, bit 12 clear, bit 188, room 57's 600 in its picture 1, touchable, 598 untouchable)");
++			if (ok) { ++c.played; ++c.kept; }
++		} else if (ok) { _pictures[thingKey(g, 57, 600)] = 1; _touched[thingKey(g, 57, 600)] = kTouchedTouchable; } // (as global script 19 leaves it)
+ 		ok = ok && check(saved() && keptValue(g, hooked) == 1 && enter(g, 57, 0, problem) && shown(594) && !keptValue(g, plugged), "the cord's other end not out in room 57 (594), or not kept hooked up through a save and a load");
+ 		const bool ending = installed(g, 32) && PanelBridge::valueAnswered(g, 57, 600, kWorldVerbUse, 0, 594, 0, worldValueKey(7, 1)); // (from 0408)
+ 		if (ending) ++c.cases;

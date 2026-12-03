@@ -5626,7 +5626,7 @@ int main() {
 		assert(choices && choices->choice == 177 && choices->first == 120 && choices->last == 128 && worldTalks(dott) && worldTalkGives(dott, 184) && !worldTalkGives(dott, 182));
 		int salesman = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			if (t.game == dott && t.room != 9 && t.room != 29) { // (from 0332 room 9's: see below; from 0346 room 29's, Dr. Fred's: see the end)
+			if (t.game == dott && t.room != 9 && t.room != 29 && t.room != 13) { // (from 0332 room 9's: see below; from 0346 room 29's, Dr. Fred's: see the end; from 0421 room 13's, George Washington's: see there)
 				assert(t.room == 26 && t.object == 188 && t.kind == kWorldVerbTalk && t.costume == 110 && t.reads == 0x8000 + 61 && t.gives == 184 && worldKeptValue(dott, t.reads));
 				for (int a = 0; a < kWorldTalkAlso; ++a) assert(!t.also[a] || (worldKeptValue(dott, t.also[a]) && t.also[a] != t.reads));
 				assert(t.also[0] == 0x8000 + 52 && t.also[1] == 0x8000 + 75 && !t.also[2]);
@@ -6334,6 +6334,60 @@ int main() {
 		assert(merged == 1 && worldComesBack(dott, 30)->to == 32);
 	}
 	std::puts("PASS: from 0409 Day of the Tentacle's ending from the battery and the diamond last (kWorldValueBits as an `also`), its 219 cleared and the kids as one in room 32, in the catalog");
+	// (From 0421) Day of the Tentacle's kumquat tree felled in the catalog: the
+	// red paint (room 23's 157) used on the tree (room 11's 52) read by bit 12,
+	// kept, as are 188 and 216; George Washington's talk (room 13, 86, Talk) by
+	// bit 12, then 188 and 216, none of them its own; global script 19 the
+	// only script of kWorldTalkCutAways (none of kWorldComesBacks, whose rows
+	// the things export plays), his idle (room 13's local 206) the only row of
+	// kWorldTalkIdles, 216's 5 the only value his talk is never begun at; the
+	// plug's pair (room 57, 600 with 594) still a row; export version 53.
+	{
+		using namespace WorldCatalog;
+		int dott = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 53);
+		const int painted = 0x8000 + 12, felled = 0x8000 + 188;
+		assert(worldKeptValue(dott, painted) && worldKeptValue(dott, felled) && worldKeptValue(dott, 216) && !worldKeptValue(dott, 0x8000 + 177));
+		int paint = 0, readers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			paint += v.room == 11 && v.object == 52 && v.kind == kWorldVerbUse && v.with == 157 && !v.need && v.reads == painted && !worldValueAlso(v);
+			readers += v.reads == painted || worldValueAlso(v) == painted;
+		}
+		assert(paint == 1 && readers == 1);
+		int talks = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != dott || t.room != 13) continue;
+			assert(t.object == 86 && t.kind == kWorldVerbTalk && !t.costume && t.reads == painted && !t.gives && t.also[0] == felled && t.also[1] == 216);
+			for (int a = 2; a < kWorldTalkAlso; ++a) assert(!t.also[a]);
+			for (int a = 0; a < 2; ++a) assert(worldKeptValue(dott, t.also[a]) && !worldTalkOnce(dott, t.also[a]));
+			++talks;
+		}
+		assert(talks == 1 && worldPlayedIn(dott, 13) == 3 && worldPlayedIn(dott, 11) == 3);
+		int cutAways = 0;
+		for (const WorldTalkCutAway &c : kWorldTalkCutAways) {
+			assert(c.game == dott && c.script == 19 && !worldComesBack(c.game, c.script) && worldTalkCutAway(c.game, c.script));
+			++cutAways;
+		}
+		assert(cutAways == 1 && worldTalkCutAways(dott) && !worldTalkCutAway(dott, 15) && !worldTalkCutAways(dott + 1));
+		int idles = 0;
+		for (const WorldTalkIdle &i : kWorldTalkIdles) { assert(i.game == dott && i.room == 13 && i.script == 206); ++idles; }
+		assert(idles == 1 && worldTalkIdle(dott, 13, 206) && !worldTalkIdle(dott, 26, 206));
+		int nevers = 0;
+		for (const WorldTalkNever &n : kWorldTalkNevers) {
+			assert(n.game == dott && n.room == 13 && n.object == 86 && n.var == 216 && n.value == 5 && worldKeptValue(n.game, n.var));
+			bool listed = false;
+			for (const WorldKeptValue &k : kWorldKeptValues) for (short x : k.values) listed = listed || (k.game == n.game && k.var == n.var && x == n.value);
+			assert(listed);
+			++nevers;
+		}
+		assert(nevers == 1 && !worldTalkNever(dott, 13, 86, 216, 6) && !worldTalkNever(dott, 13, 86, painted, 1));
+		int plug = 0;
+		for (const WorldThingPair &p : kWorldThingPairs) plug += p.game == dott && p.room == 57 && p.object == 600 && p.with == 594;
+		assert(plug == 1);
+	}
+	std::puts("PASS: from 0421 Day of the Tentacle's kumquat tree felled (the red paint by bit 12, George Washington's talk by bits 12 and 188 and 216, global script 19 of kWorldTalkCutAways, his idle, 216's 5 never) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
