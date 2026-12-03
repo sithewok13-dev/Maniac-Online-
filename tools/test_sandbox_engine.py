@@ -528,6 +528,10 @@ def check_boxing(worlds):
     # checkpoint's guard (8) too: global 94's numbers inline in the branch
     # room 185 takes (191's), its ring, Indy walked to 293 and him to 325, no
     # opening punch.)
+    # (From 0426, its export 0426's (indy3-v49), the zeppelin's ticket taker
+    # (9) too: global 92's numbers inline (no branch by its place), its ring,
+    # him walked to 155 and Indy at 123 where room 36's 538 brings him, no
+    # opening punch.)
     path = worlds/'indy3-box.svd'
     if not exported_since(worlds, 'indy3', 39) or not path.exists():
         return 0
@@ -546,12 +550,14 @@ def check_boxing(worlds):
     road = exported_since(worlds, 'indy3', 47)
     if road:
         kinds[8] = (1000, 30, 10, 20, 70, 50, 30, 10, 10, 50, 10, 3, 100)
+    if exported_since(worlds, 'indy3', 49):
+        kinds[9] = (1000, 12, 90, 20, 70, 25, 30, 10, 30, 50, 30, 10, 100)
     wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
     for kind, numbers in kinds.items():
-        (lo, hi), (at, them) = officer if kind == 7 else ((261, 355), (293, 325)) if kind == 8 else (ring, spots)
-        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7, 8) else 1))
+        (lo, hi), (at, them) = officer if kind == 7 else ((261, 355), (293, 325)) if kind == 8 else ((34, 220), (123, 155)) if kind == 9 else (ring, spots)
+        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, 0 if kind in (6, 7, 8, 9) else 1))
     if data != b''.join(wanted):
-        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard) '
+        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker) '
                          '(export indy3 again: tools/export_worlds.py)')
     return len(kinds)
 
@@ -1107,6 +1113,71 @@ def check_berlin(worlds):
     return count
 
 
+def check_zeppelin(worlds):
+    # (From 0426) The Last Crusade's zeppelin's ticket taker, wherever its
+    # export is 0426's (indy3-v49), as global 92 and 93 play him (read with
+    # descumm): his talk filed over room 39 (kWorldScriptTalk + 11, Walk),
+    # reading nothing, begun once: his line, then his first questions (120,
+    # 121, 122) and 124 (the things carried shown, its cancel 14) and 125;
+    # each end leaving 115 at -1 or 1 (a fight, as 92 reads them) or, a
+    # ticket shown (534 or 535: taken), at 2 or 3 (talked past), nothing
+    # given and no way out. Before, no talk of his.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 49):
+        return 0
+    if not talks.exists():
+        raise SystemExit('FAIL: the Last Crusade exported at version 49 or later without its talks file (export indy3 again: tools/export_worlds.py)')
+    tree = talk_tree(talks, 39, 0x6C00 + 11, 1)
+    if not tree or tree[0] or len(tree[1]) != 1:
+        raise SystemExit('FAIL: the Last Crusade\'s ticket taker\'s talk (room 39) not filed, begun otherwise than once, or reading a value (export indy3 again: tools/export_worlds.py)')
+    _reads, (opening,), menus = tree
+    def fail(what):
+        raise SystemExit(f'FAIL: the Last Crusade\'s ticket taker\'s talk: {what}, not as global 93 plays it (export indy3 again: tools/export_worlds.py)')
+    if not opening['lines'] or opening['given'] or opening['took'] or opening['leaves'] or opening['goes'][0] or not 0 <= opening['next'] < len(menus):
+        fail(f'its opening ({opening})')
+    if sorted(dict(menus[opening['next']])) != [120, 121, 122, 124, 125]:
+        fail(f'its first menu ({sorted(dict(menus[opening["next"]]))})')
+    ends, shown, count = set(), set(), 1
+    for menu in menus:
+        for choice, st in menu:
+            if st['given'] or st['goes'][0]:
+                fail(f'{choice} ({st})')
+            if st['next'] != -1:
+                continue
+            end = dict(st['leaves']).get(115)
+            if end not in (-1, 1, 2, 3) or (end >= 2) != (choice in (534, 535)) or st['took'] != ([choice] if end >= 2 else []):
+                fail(f'{choice}\'s end ({st})')
+            ends.add(end)
+            if end >= 2:
+                shown.add(choice)
+            count += 1
+    if ends != {-1, 1, 2, 3} or shown != {534, 535}:
+        fail(f'its ends ({sorted(ends)}, the tickets shown {sorted(shown)})')
+    return count
+
+
+def check_flight(worlds):
+    # (From 0426) The Last Crusade's biplane's flight file (kWorldFlights,
+    # "indy3-flight.svd", "SVF1"), wherever its export is 0426's
+    # (indy3-v49): its numbers as room 70's local scripts hold them (read
+    # with descumm): 201's speeds, start, dive, wait and planes when none are
+    # given; 202's bounds, level draw and bank; 205's sight; 207's fall and
+    # waits; 204's edges, hit box and hits.
+    path = worlds/'indy3-flight.svd'
+    if not exported_since(worlds, 'indy3', 49):
+        return 0
+    if not path.exists() or path.stat().st_size == 0:
+        raise SystemExit('FAIL: the Last Crusade exported at version 49 or later without its flight file (export indy3 again: tools/export_worlds.py)')
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    numbers = (0, -1100, -800, -400, -200, 0, 200, 400, 800, 1100, 160, 0, 9, 70, 900, 100, 30, 30, 290, 154, 4, 100, 200, 100,
+               6, -60, 60, -60, 40, 1, 200, 600, 180, 160, 100, 2, 200, 320, 20, 12)
+    if data != b'SVF1' + struct.pack('<B40h', len(numbers), *numbers):
+        raise SystemExit('FAIL: the Last Crusade\'s flight not as room 70\'s scripts fly it (export indy3 again: tools/export_worlds.py)')
+    return len(numbers)
+
+
 def check_herring(worlds):
     # (From 0292) Monkey Island's red herring (room 41, 378): its Pick up as
     # its game answers while the seagull is away, sent off by a step on the
@@ -1546,6 +1617,12 @@ if __name__ == '__main__':
         berlin = check_berlin(worlds)
         if berlin:
             print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')
+        zeppelin = check_zeppelin(worlds)
+        if zeppelin:
+            print(f'PASS: the Last Crusade\'s zeppelin\'s ticket taker (room 39): global 93\'s talk, its ends a fight or a ticket shown, {zeppelin} steps (from 0426)')
+        flight = check_flight(worlds)
+        if flight:
+            print(f'PASS: the Last Crusade\'s biplane: its flight\'s {flight} numbers as room 70\'s scripts hold them (from 0426)')
         roads = check_road(worlds)
         if roads:
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")

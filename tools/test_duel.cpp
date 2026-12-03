@@ -4,6 +4,9 @@
 // as their game's scripts play them, with rules made up here (no game text).
 // From 0364 boxing too: its file read and written, and bouts played as the
 // Last Crusade's scripts play them, a turn at a time (numbers made up here).
+// From 0426 the biplane too: its flight file read and written (damaged ones
+// refused), and flights flown as the Last Crusade's room 70 flies them, a
+// turn at a time.
 // Build: c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined
 //   -Iengine tools/test_duel.cpp engine/common/scummverse_duel.cpp -lpthread
 // (and with -fsanitize=thread).
@@ -1097,6 +1100,94 @@ static void testRideBridge() {
 	std::puts("PASS: the ride's bridge: its file, who is met, the export's bytes, the special enemies' stand-in");
 }
 
+// (From 0426) The biplane: its file, its keys, flights flown.
+static FlightRules flightRules() {
+	FlightRules r;
+	static const int speeds[10] = {0, -900, -700, -300, -100, 0, 100, 300, 700, 900};
+	for (int k = 0; k < 10; ++k) r.speeds[k] = speeds[k];
+	r.startX = 150; r.startY = 0; r.diveHeading = 9; r.diveUntil = 60; r.wait = 50; r.planesNone = 7;
+	r.left = 20; r.top = 20; r.right = 300; r.bottom = 150; r.jitterDraw = 4; r.jitterStep = 100; r.jitterBase = 200; r.sink = 80;
+	r.sightStep = 5; r.sightLeast = -50; r.sightMost = 50; r.sightHigh = -50; r.sightLow = 30; r.kill = 1; r.fallen = 190; r.endWait = 60; r.respawn = 40;
+	r.spawnAcross = 150; r.spawnDown = 90; r.spawnStep = 2; r.spawnBottom = 190; r.spawnRight = 310; r.hitBox = 18; r.hitsMost = 10;
+	return r;
+}
+
+static void testFlight() {
+	const FlightRules r = flightRules();
+	CHECK(r.valid());
+	const std::vector<uint8_t> bytes = writeFlight(r);
+	CHECK(bytes.size() == 5 + 2 * FlightRules::kNumbers && !std::memcmp(bytes.data(), "SVF1", 4));
+	FlightRules back;
+	std::string error;
+	CHECK(parseFlight(bytes.data(), bytes.size(), back, error) && writeFlight(back) == bytes && back.speeds[1] == -900 && back.hitsMost == 10 && back.sightLeast == -50);
+	// (Damaged: its tag, its count, cut short, more after it, its numbers.)
+	std::vector<uint8_t> bad = bytes;
+	bad[3] = '2';
+	CHECK(!parseFlight(bad.data(), bad.size(), back, error) && error == "not a flight file");
+	bad = bytes; bad[4] = FlightRules::kNumbers - 1;
+	CHECK(!parseFlight(bad.data(), bad.size(), back, error) && error == "its count");
+	CHECK(!parseFlight(bytes.data(), bytes.size() - 1, back, error) && error == "cut short");
+	bad = bytes; bad.push_back(0);
+	CHECK(!parseFlight(bad.data(), bad.size(), back, error) && error == "more after its end");
+	FlightRules wrong = r;
+	wrong.speeds[5] = 10;
+	bad = writeFlight(wrong);
+	CHECK(!wrong.valid() && !parseFlight(bad.data(), bad.size(), back, error) && error == "its numbers");
+	wrong = r; wrong.kill = wrong.sightStep;
+	CHECK(!wrong.valid());
+	// (Its keys, as room 70's 203 sets the heading: 7 up and left, 3 down
+	// and right; none past 1 to 9, level.)
+	static const int across[10] = {5, 1, 5, 9, 1, 5, 9, 1, 5, 9}, down[10] = {5, 9, 9, 9, 5, 5, 5, 1, 1, 1};
+	for (int k = 0; k <= 9; ++k) CHECK(Flight::across(k) == across[k] && Flight::down(k) == down[k]);
+	CHECK(Flight::across(10) == 5 && Flight::down(-1) == 5);
+	// (Flown: the same seed, the same flight; the planes between those left
+	// and shot; crashed only past its hits, won only with none left; a key
+	// out of 1 to 9 refused; none once over.)
+	int won = 0, crashed = 0;
+	long frames = 0, shots = 0, hits = 0;
+	for (uint32_t seed = 1; seed <= 120; ++seed) {
+		Flight a, b;
+		CHECK(a.start(r, 3, seed) && b.start(r, 3, seed) && !a.over() && a.planesLeft() == 3 && a.frames() > r.wait);
+		CHECK(!a.play(0) && !a.play(10));
+		for (int t = 0; t < 4000 && !a.over(); ++t) {
+			int x, y, ex, ey;
+			a.where(x, y, ex, ey);
+			const int key = (ey < y - 8 ? 7 : ey > y + 8 ? 1 : 4) + (ex < x - 8 ? 0 : ex > x + 8 ? 2 : 1);
+			CHECK(a.play(key) && b.play(key));
+		}
+		CHECK(a.over() && a.result() == b.result() && a.frames() == b.frames() && a.shot() == b.shot() && a.hits() == b.hits());
+		CHECK(a.shot() + a.planesLeft() == 3 && (a.result() == Flight::kCrashed) == (a.hits() > r.hitsMost) && (a.result() == Flight::kWon) == (a.planesLeft() == 0));
+		CHECK(!a.play(5));
+		won += a.result() == Flight::kWon; crashed += a.result() == Flight::kCrashed;
+		frames += a.frames(); shots += a.shot(); hits += a.hits();
+	}
+	CHECK(won > 0 && crashed > 0);
+	// (As these rules fly them, frame for frame: the sums of the 120.)
+	CHECK(won == 9 && crashed == 111 && frames == 24376 && shots == 80 && hits == 1289);
+	Flight none;
+	CHECK(none.start(r, 0, 9) && none.planesLeft() == r.planesNone);
+	CHECK(!none.start(wrong, 3, 9) && none.over());
+	// (Its bridge: a file loaded, damaged refused, a flight under way by
+	// name; the export's bytes the file's.)
+	using namespace Scummverse::DuelBridge;
+	char why[64] = "";
+	CHECK(!loadFlight(5, bad.data(), bad.size(), why, sizeof(why)) && !std::strcmp(why, "its numbers") && !flightLoaded(5));
+	CHECK(loadFlight(5, bytes.data(), bytes.size(), why, sizeof(why)) && flightLoaded(5) && !flightStart(6, 3, 1) && flight("result") == -1);
+	CHECK(flightStart(5, 3, 17) && flight("result") == kFlightOn && flight("planesLeft") == 3 && flight("hitsMost") == 10 && flight("turns") == 0 && flight("nothing") == -1);
+	CHECK(flightPlay(5) && flight("turns") == 1 && !flightPlay(0));
+	flightEnd();
+	CHECK(flight("result") == -1 && !flightPlay(5));
+	int numbers[kFlightNumbers];
+	FlightRules copy = r;
+	for (int k = 0; k < kFlightNumbers; ++k) numbers[k] = *copy.number(k);
+	unsigned char out[256];
+	const int size = flightWritten(numbers, out, sizeof(out));
+	CHECK(size == (int)bytes.size() && !std::memcmp(out, bytes.data(), size) && flightWritten(numbers, out, 4) == size && !flightWritten(nullptr, out, sizeof(out)));
+	numbers[5] = 3;
+	CHECK(!flightWritten(numbers, out, sizeof(out)));
+	std::puts("PASS: the biplane's flight: its file, its keys, flights flown a turn at a time, its bridge");
+}
+
 int main() {
 	testFile();
 	testBridge();
@@ -1114,6 +1205,7 @@ int main() {
 	testRideFile();
 	testChooseEnemy();
 	testRideBridge();
+	testFlight();
 	if (failures) { std::printf("%d failed\n", failures); return 1; }
 	std::puts("PASS: insult sword fighting");
 	return 0;

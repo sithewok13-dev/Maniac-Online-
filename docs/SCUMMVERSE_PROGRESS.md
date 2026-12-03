@@ -25937,3 +25937,158 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0426 — the Last Crusade's zeppelin's ticket taker as global 92 and 93 play him (his talk, its ends, his fight), and room 41's biplane flown as room 70's scripts fly it, a turn at a time (indy3 export version 49)
+
+Stacked on 0425 (written on 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3m/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch. The lines are recorded from the user's data at export time, as every talk's are.
+
+- **What the original does (the zeppelin's ticket taker, room 39).**
+  - **Who he is.** Room 36's 538 boards the zeppelin and brings Indy to room 39 at 123,118. While 583 has no class 6, room 39's entry puts actor 10 (costume 4, talk colour 3) at 275,112 and starts global 92 (`Var[116] = 1` too).
+  - **Global 92.**
+    - It gives 583 class 6 as it begins: he is never put there again, whatever follows.
+    - It walks him to 155,118 and waits for Henry near Indy.
+    - Then it starts his talk (global 93) and waits on 115.
+    - At 2 or more, Indy talked past: he walks back.
+    - Below 2, a fight: his numbers inline (no branch by room), the ring 34 to 220, then global 35 with him and neither side opening.
+  - **Global 93.**
+    - Indy is given the tickets Henry holds (534 and 535, of room 35).
+    - Four menus of questions (120 to 122), 124 to show a thing (global 21 with 6, its cancel 14) and 125.
+    - A ticket shown is taken (its owner 0) and ends at 115 = 2. It ends at 3 after the third menu's 121.
+    - The other ways end at -1 or 1.
+    - The third menu's 121 counts `Local[2]` up each time. The script reads it only as set or not.
+- **What the original does (the biplane).**
+  - **The way in.** Room 41's 601 (Walk) sets 117 to 9 and bit 1499, adds points by 116, then loads room 80. Room 80's cut-scene puts Indy in room 70.
+  - **Room 70's local scripts fly it.**
+    - 201: the start, the dive and a wait of 900.
+    - 202: each plane's frame, with its speed table and the bounds.
+    - 203: the numeric keys, one heading each.
+    - 204: the enemy at an edge, homing in. A hit inside a box of 20; past 12 hits, crashed.
+    - 205: the sight, which tracks the enemy within its reach of Indy. Within 1, the enemy is shot down.
+    - 207: it falls, then 117 goes down by one and 99 up by one. With none left, won.
+    - 209: either way it lands and loads room 71.
+  - The entry clears 99, and the exit adds points by it.
+- **Before (0425).**
+  - Room 39 was a place with plain doors. The ticket taker was no one: no talk, no fight.
+  - 601 led nowhere, and the flight was not played.
+- **Now: the ticket taker.**
+  - **His talk.** It is `kWorldScriptTalks`' twelfth row: global 93, actor 10 in costume 4, colour 3 at 155,118, Indy at 123,118, the tickets carried. Its end value is 115, and neither side opens a fight.
+    - It is filed over room 39 (`kWorldTalks`).
+    - It is begun met (`kWorldTalkBegins`: 583's class 6, a new `kWorldKeptClasses` row, kept as `kWorldClassValue + 40`). The export alone writes it so. Without that, room 39's entry would start 92 again, and 92's cut-scene would hold the inventory verbs his show menu shows.
+  - **His catch.** It is a catch in his own place (`kWorldCatches`), met for good once he is talked past or beaten. There is no way on.
+  - **`kWorldCatchEnds` (new).** A catch whose end its script reads by a threshold: at it or above, talked past; below it, a fight. The export finds 92's `if (Var[115] >= 2)` in its bytes.
+  - **His fight.** It is `kWorldRoadBoxers`' second row, kind 9.
+    - A script with no `VAR_ROOM` branch uses its one run of numbers.
+    - One that walks Indy nowhere has him where his talk has him.
+    - The boxing file gains kind 9, as 92 sets it.
+  - **`kWorldTalkCounts`.** It now takes a global script's local (`script`, `local`). 93's `Local[2]` is counted up to 1. Before this, a menu was added each time the question was asked, and his talk had no end to its menus.
+- **Now: the biplane.**
+  - **`kWorldFlights` (new).** Its row is room 41's 601 by its Walk: 117 at 9, bit 1499, room 70 flown (201 begins it, 209 ends it), 99 its shots, on to room 71.
+  - **The flight module.** The flight is a new part of the duel module (`common/scummverse_duel*`): `Duel::FlightRules`, `Duel::Flight` and `DuelBridge::flight*`. Its file is "indy3-flight.svd", "SVF1", 40 numbers.
+    - Each turn, the one played picks one of the nine headings by the game's keys.
+    - The frames then run as 202, 205, 204 and 202 play them, for 12 frames, or until a hit, a kill or the end. The 12 frames are the app's choice, not the game's.
+    - The draws come from the module's seeded generator.
+  - **Its numbers from the scripts.** The export (`scummverseExportFlight`) finds each number in the bytes of room 70's local scripts:
+    - the speeds (both tables the same), the start, the dive, the wait and the planes when none are given;
+    - the bounds, the level draw and the bank's sink;
+    - the sight;
+    - the fall and the waits;
+    - the edges, the hit box and the hits.
+
+    It checks that 601 sets 117 and 1499 and loads a room, and that 209 loads room 71. A mismatch fails `tools/export_worlds.py` (new check).
+  - **The new engine.**
+    - Walking to 601 begins the flight (a Walk on it walks there: `walkGoes`, only with its flight file). It keeps 117 at 9 and bit 1499, as 601 does.
+    - Each heading chosen is told in the app's own words.
+    - At the end it keeps the planes left (117), those shot down (99) and 1499, then goes on to room 71, which is already a place.
+    - These values are loaded back as a flight's.
+    - Entering a place lets a flight go.
+- **Results.**
+  - The Last Crusade's export has a flight file (1171 files with the rest).
+  - The boxing file has kind 9.
+  - The talks summary reads 12 talks, 1185 menus, 4686 choices, 4766 runs, 515824 bytes (was 11, 1167, 4608, 4687, 506213). Its marker is indy3-v49.
+  - The ticket taker's talk:
+    - its opening line;
+    - the first menu: 120, 121, 122, 124 and 125;
+    - each end at -1 or 1, or, with a ticket shown and taken, at 2 or 3;
+    - nothing given and no way out.
+  - **Every other game's files are byte for byte as 0425's.** This was checked against my own full export of the 0425 base (1170 files, the same as indy3l's).
+  - **Two full exports of every game (1171 files each) are byte-identical.** They were made before the last change, which touched only the new engine's sandbox (`walkGoes` and its self-test). The export's code is as it was for them.
+- **Tests.**
+  - **"verbs" self-test:** "The Last Crusade's things" 26 of 26, 0 failed. The run passes.
+    - On 0425's worlds, my binary's every "verbs" line is as the 0425 binary's.
+    - On the new worlds, one line that runs after the Last Crusade's case changed by its random draws (the new cases draw too): Full Throttle's ride (4 won and 8 lost, was 1 and 1; 0 failed).
+    - **The ticket taker.** Through room 36's 538, his talk is begun in room 39.
+      - 122: his bout (kind 9, no opening) is begun. Lost, he is still there and not met.
+      - 124 and 534: talked past, met, the ticket taken. This is kept through a save and a load, and his talk is not begun again.
+      - 125 and his bout won: met, with no knock-out counted. The bout is begun again with Indy's health high, punching while the ticket taker winds up. With Indy's own health, the simple strategies tried lose to kind 9 (198, his block, is 90).
+    - **The biplane.**
+      - 601 walked to: the flight is begun, with 117 at 9 and 1499 set, and nine headings.
+      - Flown again from a seed of its own, heading away from the enemy, to its end: 117 plus 99 is 9, at least one shot down (as many as its turns told), 1499 set, and the one played in room 71. This is kept through a save and a load.
+      - Let go by entering a place: nothing more is kept.
+  - **`tools/test_sandbox_engine.py`:**
+    - new `check_zeppelin`: 50 on this export, 0 on 0425's;
+    - new `check_flight`: 40 numbers;
+    - `check_boxing` now has kind 9 at v49: 9 kinds;
+    - `check_berlin` 7 and `check_checkpoint` 166 pass.
+
+    Not run whole (a coordinator test).
+  - **`test_panel`** (ASan/UBSan) passes, with a new 0426 catalog case: the ticket taker's rows, `kWorldCatchEnds`, `kWorldFlights`, and the local counted. 0352's invariants allow a catch met for good by a class kept, whose end its script reads by a threshold. The counts are 10 catches, 12 script talks, 16 talk begins and 41 kept classes.
+  - **`test_duel`** (ASan/UBSan, and TSan) passes, with a new case:
+    - the flight file read and written, damaged files refused;
+    - the keys;
+    - 120 seeded flights the same twice, with the planes between those left and those shot, crashed only past the hits and won only with none left, both outcomes reached;
+    - their sums as these rules fly them: 9 won, 111 crashed, 24376 frames, 80 shot, 1289 hits;
+    - the bridge.
+  - **`test_world` and `test_stage`** (ASan/UBSan) pass, untouched.
+- **Mutations: 19 run, 19 caught.**
+  - **5 by `test_panel`:**
+    - the catch's end at 3;
+    - the flight's planes at 8;
+    - the ticket taker at x 156;
+    - his fight's kind 8;
+    - his local counted up to 2.
+  - **5 by `test_duel`:**
+    - crashed at the hits, not past them;
+    - the keys' heights swapped;
+    - a plane shot down not counted;
+    - the sight's low reach as its across reach;
+    - the speed's half way as a third.
+
+    The last two are caught by the sums of the 120 flights.
+  - **5 through the export:**
+    - 92's test looked for as opcode 0x39: "not as its scripts have it" in the talks;
+    - the bottom edge read as the right's: `check_flight` fails;
+    - the counted local as Local[9]: no end to his menus, talks skipped, and `check_zeppelin` fails on the missing talks file;
+    - his talk begun unmet: no tickets in his show menu, and `check_zeppelin` fails ("its ends ([-1, 1] ...");
+    - Indy's spot not his talk's: "not as its script has it" in the boxing.
+
+    Each "not as its script(s) has/have it" fails `tools/export_worlds.py`.
+  - **4 through the "verbs" check** (25 of 26 each):
+    - 92's threshold not applied: 122 is no fight;
+    - those shot not kept;
+    - the flight's thing by Use, not Walk: 601 walked to begins nothing;
+    - a flight not let go on entering a place.
+- **Not run:**
+  - the data suite;
+  - `test_talks`, `test_startup` and `test_world_setup`;
+  - the tour, keep and resume self-tests;
+  - `tools/test_sandbox_engine.py` as a whole.
+
+  Not tested on an iPhone.
+- **Not done, honestly.**
+  - **The ticket taker.**
+    - His third end's extra line (115 at 3) is not played.
+    - Henry is not waited for.
+    - A lost fight leaves the one played there. In the original it ends the game.
+    - The points are not kept.
+  - **The flight.**
+    - It is turn-based. Within a turn its frames run as the scripts' rules have them, but not frame for frame against the engine.
+    - Its cut-scenes (rooms 80 and 70's start and landing) are not shown.
+    - 116 is not kept yet, and room 71's car reads it.
+  - **Room 38's four questions and goal 3** (room 71's car, checkpoints 186 to 192, global 110's map, room 81) are not done. `survey-0425.md` has the exact findings.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0425 to 0426 (0420 as 0425). Its kept class (the ticket taker met, 583) written as the 41st (kWorldClassValue + 40) on its chain; here it is the 43rd, after 0414's (+ 40) and 0418's (+ 41): kWorldClassValue + 42 in its kept values, kWorldCatches, kWorldCatchEnds, the new engine and test_panel, the counts 43. Its `flown` in the new engine's kept values after 0416's `dialled` and 0417's `programmed`, on the line as `rode || flown || pieced || ...`. Touches the classic engine's scumm.h (merged clean). indy3 export version 48 to 49. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

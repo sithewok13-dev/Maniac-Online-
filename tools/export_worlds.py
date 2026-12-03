@@ -84,6 +84,12 @@ def main():
         if boxing:
             print('\n'.join(boxing) + '\nFAIL: boxing not as its scripts set it (common/scummverse_world_catalog.h, kWorldBoxings)')
             return 1
+        # (From 0426: a game's flight (kWorldFlights) not as its scripts have
+        # it, told by the export.)
+        flight = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world flight' in line and 'not as its script' in line]
+        if flight:
+            print('\n'.join(flight) + '\nFAIL: a flight not as its scripts have it (common/scummverse_world_catalog.h, kWorldFlights)')
+            return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)
         locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]
