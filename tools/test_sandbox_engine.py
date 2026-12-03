@@ -999,6 +999,114 @@ def check_checkpoint(worlds):
     return len(rides) + len(steps[1])
 
 
+def talk_tree(path, room, obj, kind):
+    """(From 0425) A talks file's talk of that place, thing and verb kind as
+    a graph: the value it reads, its openings and its menus, each opening a
+    step and each menu its choices (number, step), each step a dict of its
+    lines' count, leaves, gives, takes, next menu (-1 its end) and the place
+    it goes to (room, x, y; room 0 none). None, none."""
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4'):
+        return None
+    version, p = int(data[3:4]), 10
+
+    def text(p):
+        return p + 1 + data[p]
+    for _ in range(3):
+        p = text(p)
+
+    def step(p):
+        lines, p = data[p], p + 1
+        for _ in range(lines):
+            p = text(p + 5)
+        count, p = data[p], p + 1
+        leaves = [struct.unpack_from('<Hi', data, p + 6 * k) for k in range(count)]
+        p += 6 * count + 4
+        count, p, given = data[p], p + 1, []
+        for _ in range(count):
+            given.append(struct.unpack_from('<HH', data, p))
+            p = text(p + 4)
+        took = list(struct.unpack_from(f'<{data[p]}H', data, p + 1))
+        p += 1 + 2 * data[p]
+        p += 1 + 3 * data[p]
+        nxt, goes, x, y, _facing = struct.unpack_from('<hHhhB', data, p)
+        p += 9
+        if version >= 4:
+            p += 1 + 3 * data[p]
+        return p, {'lines': lines, 'leaves': leaves, 'given': given, 'took': took, 'next': nxt, 'goes': (goes, x, y)}
+    talks, p = data[p], p + 1
+    for _ in range(talks):
+        troom, tobj, tkind, _costume, reads = struct.unpack_from('<HHBHH', data, p)
+        p += 9
+        also, p = data[p], p + 1
+        p += 2 * also
+        count, openings = struct.unpack_from('<HB', data, p)
+        p += 3
+        opened, menus = [], []
+        for _ in range(openings):
+            p, st = step(p + 2 + 2 * also + 8)
+            opened.append(st)
+        for _ in range(count):
+            choices, p, menu = data[p], p + 1, []
+            for _ in range(choices):
+                number = struct.unpack_from('<H', data, p)[0]
+                p, st = step(text(p + 2))
+                menu.append((number, st))
+            menus.append(menu)
+        if (troom, tobj, tkind) == (room, obj, kind):
+            return reads, opened, menus
+    return None
+
+
+def check_berlin(worlds):
+    # (From 0425) The Last Crusade's Berlin, wherever its export is 0425's
+    # (indy3-v48), as its scripts play it (read with descumm): its rally a
+    # place (room 46's scene); global 117's talk filed over it (kWorldScript
+    # Talk + 10, Walk), reading nothing, begun once: its cut-scenes' lines,
+    # the diary (68, of room 2) given back (its owner's row, Henry's
+    # captor's, left at 0), then its choice of 124 and 125;
+    # 125 the original's game end (global 83): lines, then its end there,
+    # nothing given or taken; 124 the things carried shown, with no cancel
+    # (14): those carried, the diary, 519 and 241 (each of class 145), each
+    # on to room 35 at 36,112 with its lines (a thing of no class 145 its
+    # line and the things again: none carried in its run). Before, no place
+    # of Berlin: the first checkpoint led to room 35.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 48):
+        return 0
+    if not talks.exists():
+        raise SystemExit('FAIL: the Last Crusade exported at version 48 or later without its talks file (export indy3 again: tools/export_worlds.py)')
+    if not (worlds/'indy3-46.svw').exists() or (worlds/'indy3-46.svw').stat().st_size == 0:
+        raise SystemExit('FAIL: the Last Crusade\'s Berlin rally (room 46) not exported (export indy3 again: tools/export_worlds.py)')
+    tree = talk_tree(talks, 46, 0x6C00 + 10, 1)
+    if not tree or tree[0] or len(tree[1]) != 1:
+        raise SystemExit('FAIL: the Last Crusade\'s Berlin talk (room 46) not filed, begun otherwise than once, or reading a value (export indy3 again: tools/export_worlds.py)')
+    _reads, (opening,), menus = tree
+    def fail(what):
+        raise SystemExit(f'FAIL: the Last Crusade\'s Berlin talk: {what}, not as global 117 plays it (export indy3 again: tools/export_worlds.py)')
+    if not opening['lines'] or opening['given'] != [(2, 68)] or opening['leaves'] != [(0x6400 + 68, 0)] or opening['took'] or opening['goes'][0] or not 0 <= opening['next'] < len(menus):
+        fail(f'its opening ({opening})')
+    choice = dict(menus[opening['next']])
+    if sorted(choice) != [124, 125]:
+        fail(f'its choice ({sorted(choice)})')
+    punch, show = choice[125], choice[124]
+    if not punch['lines'] or punch['next'] != -1 or punch['goes'][0] or punch['given'] or punch['took'] or punch['leaves']:
+        fail(f'125, the game\'s end ({punch})')
+    if not 0 <= show['next'] < len(menus) or show['goes'][0] or show['given'] or show['took']:
+        fail(f'124 ({show})')
+    shown = dict(menus[show['next']])
+    if sorted(shown) != [68, 241, 519]:
+        fail(f'the things shown ({sorted(shown)})')
+    count = 4
+    for thing, st in shown.items():
+        if st['goes'] != (35, 36, 112) or st['next'] != -1 or not st['lines'] or st['given'] or st['took']:
+            fail(f'{thing} shown ({st})')
+        count += 1
+    return count
+
+
 def check_herring(worlds):
     # (From 0292) Monkey Island's red herring (room 41, 378): its Pick up as
     # its game answers while the seagull is away, sent off by a step on the
@@ -1435,6 +1543,9 @@ if __name__ == '__main__':
         checkpoint = check_checkpoint(worlds)
         if checkpoint:
             print(f'PASS: the Last Crusade\'s road\'s first checkpoint (room 185): the ride there with the diary taken, its guard\'s talk ending talked past or in a fight, {checkpoint} answers and steps (from 0411)')
+        berlin = check_berlin(worlds)
+        if berlin:
+            print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')
         roads = check_road(worlds)
         if roads:
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")

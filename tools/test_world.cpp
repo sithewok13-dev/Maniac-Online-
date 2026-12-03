@@ -447,7 +447,11 @@ static void testMaps() {
 	int answerPlaces = 0, answerDoors = 0;
 	for (const WorldAnswerPlace &p : kWorldAnswerPlaces) {
 		const WorldMap *map = worldMap(p.game);
-		assert(map && worldRoomKind(p.game, p.room) == kWorldScene && worldRoomKind(p.game, p.from) >= 0 && worldNoWayBackInto(p.game, p.room) && !worldNoWayBackInto(p.game, p.from));
+		// (From 0425 or from another such place itself reached from its map's:
+		// the Last Crusade's Berlin rally, from the first checkpoint.)
+		const WorldAnswerPlace *before = nullptr;
+		for (const WorldAnswerPlace &o : kWorldAnswerPlaces) if (o.game == p.game && o.room == p.from && &o != &p) before = &o;
+		assert(map && worldRoomKind(p.game, p.room) == kWorldScene && worldRoomKind(p.game, p.from) >= 0 && worldNoWayBackInto(p.game, p.room) && (!worldNoWayBackInto(p.game, p.from) || (before && !worldNoWayBackInto(p.game, before->from))));
 		for (int i = 0; i < map->linkCount; ++i) {
 			const WorldLink &l = map->links[i];
 			assert(l.target != p.room);
@@ -462,8 +466,10 @@ static void testMaps() {
 	}
 	const WorldLink *hole = worldLinkFrom(3, 19, 278);
 	// (From 0411 the Last Crusade's road's first checkpoint too, from room
-	// 77: no door out, its way on past its guard, kWorldCatchOnwards.)
-	assert(answerPlaces == 2 && answerDoors == 1 && worldNoWayBackInto(3, 185) && worldCatchOnward(3, 185) && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
+	// 77: no door out, its way on past its guard, kWorldCatchOnwards. From
+	// 0425 Berlin's rally (room 46) too, from it: no door out, its way on its
+	// talk's.)
+	assert(answerPlaces == 3 && worldNoWayBackInto(3, 46) && worldCatchOnward(3, 185)->to == 46 && answerDoors == 1 && worldNoWayBackInto(3, 185) && worldCatchOnward(3, 185) && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
 	// (From 0339 Loom's beach, from its waterspout: a story place, no way
 	// back into either; the way on no door.)
 	int loomStory = 0;

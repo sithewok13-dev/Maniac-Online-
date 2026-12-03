@@ -25827,3 +25827,113 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0425 — the Last Crusade's Berlin as its scripts play it: the way on past the first checkpoint into Berlin's rally (room 46), global 117's cut-scenes, the diary given back, its choice, the things shown with no cancel and the game's end, then on to the airport (indy3 export version 48)
+
+Stacked on 0424 (written on 0411 and 0410 as first made, on the live tree through 0403; indy3l/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch. The lines are recorded from the user's data at export time, as every talk's are.
+
+- **What the original does (Berlin).**
+  - **How it is reached.** Room 185's guard is talked past or beaten, and global 94 chains global 117. Room 45's entry also starts 117 while it is not running.
+  - **The first cut-scene (room 45).** 117 dresses actors 3, 9 and 10. Actor 3 walks out of the street. There are no lines.
+  - **The second cut-scene (room 46, the rally).** Indy and actor 3 have their lines. The camera pans to 160. Indy ends up at 182,109 and actor 9 at 156,109.
+    - At its end, `setOwnerOf(68, 1)`: the diary is Indy's again, whether the cut-scene is skipped or not.
+  - **The choice.** Verbs 124 and 125, through verb script 18 into 114.
+  - **124 shows the things carried.** Global 21 with 6 puts the menus off and its cancel (14) on. Then 117 puts verb 14 off itself: there is no way back.
+    - A thing of class 145 shown starts a cut-scene: points (125 with 37 or 38) for 241 or 519, Henry (actor 2) coming, a pan to 248, then `loadRoomWithEgo(522, 35, 36, 112)`, the airport. The diary, 241 and 519 are all of class 145.
+    - Any other thing shown: actor 9's line, then the things again.
+  - **125 is a cut-scene that ends the game.** It has lines, then points (125 with 39), then global 83 with 5: the score and a restart.
+- **Before (0411).**
+  - Past the first checkpoint, the one played went straight to room 35, the diary given back on the way.
+  - Rooms 45 and 46 were no place. Berlin's cut-scenes, its choice and its game's end were not played.
+- **Now.**
+  - **Room 46 a place.** It is a scene of its own resource in the Last Crusade's map, with no door. `scummverse_world_maps.inc` was edited by hand; `tools/world_maps.py`'s `HAND_PSEUDO_ROOMS` says so, since build/foreign is gone. It is a row of `kWorldAnswerPlaces`, from room 185, with no way back. Room 45 stays no place: its cut-scene has no lines and is played inside the talk (below).
+  - **The way on (`kWorldCatchOnwards`).** Room 185's row now leads to room 46, Indy at 182,109, as 117 has him at its choice.
+    - A row with `arrival` 0 is one whose chain loads its room itself. The export checks that 117 does `loadRoom(46)` and `putActor(1, 182, 109)`, and still that 94 chains 117 and that 117 gives 68 to owner 1.
+    - Nothing is let go on arriving (`clears` 0): Berlin's talk gives the diary back.
+    - `catchOnward` no longer keeps the catch's `passed` when it is a first entry's gate (`kWorldEntryClears`). That entry keeps it itself: the airport's 1494 is reached only after Berlin. Before, it was redundant, since the way on went to that room.
+  - **Berlin's talk.**
+    - It is `kWorldScriptTalks`' eleventh row: global 117, actor 9 in costume 17, colour 15 at 156,109, Indy at 182,109, its show menu's 519 and 241 carried. It has no end value (`ends` 0): its ways out are room 35 or the game's end.
+    - It is filed over room 46 (`kWorldTalks`) and played in room 45 too (`kWorldTalksElsewhere`).
+    - It is begun with the diary as Henry's captor leaves it (`kWorldTalkBegins`: 0410's owner row at 1). The export writes it so. A thing-owner row written 1 now first puts the thing among the things carried, as it was picked up before it was given away. So 117's `setOwnerOf(68, 1)` shows it again, as in the original.
+    - It is a catch in its own place (`kWorldCatches`). No end passes it and it has no fight. It is over once the airport is reached (bit 1494).
+  - **`kWorldTalkShowsBare` (new).** A show menu with no cancel is up while its script runs (117), with the talks' verb script (18), the hold given back, no cut-scene, none of the menus' verbs shown and a slot's thing shown. Its choices are the slots' things alone.
+  - **`kWorldTalkGameEnds` (new).** A talk's place whose steps may chain the game's end (global 83).
+    - The export ends the step once 83 runs: its lines and what it leaves, the talk's end there, nothing of the end screen.
+    - The new engine, having no deaths, begins the talk again a while on, as its catch. It says: "The original game ends here. Here it begins again."
+  - **`kWorldTalkCameras` (new).** A talk whose scripts wait on the camera's place. The export sets the camera variable each frame as the game's loop does, for that talk alone. 117 pans to 248 and waits; before, it never got there.
+- **Results.**
+  - The Last Crusade's export has room 46's scene (1170 files with the rest) and a talks file with Berlin's talk:
+    - its opening: the cut-scenes' lines, the diary given (of room 2), its owner's row left at 0;
+    - its choice: 124 and 125;
+    - 125: lines, then its end, nothing given, taken or left;
+    - 124: the things carried, 68, 241 and 519, with no cancel; each one shown has its lines and goes on to room 35 at 36,112.
+  - Like the motorcycle's ride (0410), the step into room 35 also leaves the pit's count (132) at its delta to 0 (room 35's first entry in the export's run).
+  - The talks summary reads 11 talks, 1167 menus, 4608 choices, 4687 runs, 506213 bytes (was 10, 1165, 4603, 4681, 505502).
+  - The things file is 4 bytes longer: room 46, with no things. Its marker is indy3-v48. Every other Last Crusade file, and its other summaries, are as 0411's.
+  - **Every other game's files are byte for byte as 0411's.** This was checked against my own full export of the 0411 base (1169 files, the same as indy3k's own).
+  - **Two full exports of every game (1170 files each) are byte-identical.**
+- **Tests.**
+  - **"verbs" self-test:** "The Last Crusade's things" 24 of 24, 0 failed. The run passes. 0411's room 185 case goes on where room 46 is installed:
+    - talked past (122, 122, 120, 120): in room 46 near 182,109 with Henry, 1494 not kept, 132 not let go;
+    - Berlin's talk begun there, the diary carried again and its owner's row let go, the choice 124 and 125 alone;
+    - 125: the talk begun again there;
+    - 124 with 519 carried: 68 and 519 offered, not 241 (not carried), no cancel;
+    - 519 shown: in room 35 at 36,112 with Henry, 1494 kept, 132 let go;
+    - kept through a save and a load;
+    - room 35 entered again by room 36's door: 132 kept.
+
+    Without room 46 (0411's export), talked past leaves the one played in room 185, as any way not installed would.
+    - On 0411's worlds, my binary's every "verbs" line is as the 0411 binary's, except the Last Crusade's text.
+    - On the new worlds, two lines that run before the Last Crusade's case changed by their random draws, as at 0411: Monkey Island's sword fighting (17 fights, 7 won, was 40 and 27; 0 failed) and Full Throttle's ride (1 won and 1 lost, was 4 and 5; 0 failed).
+    - A new line, "two things by what its talks give", appears: Berlin's step gives the diary.
+  - **`tools/test_sandbox_engine.py`:**
+    - new `talk_tree` (a talk as its graph of menus and steps);
+    - new `check_berlin`, gated on indy3-v48 (7 on this export, 0 on 0411's);
+    - `check_checkpoint` 166, `check_room77` 30, `check_captor` 9, `check_capture` 6, `check_tied` 10, `check_henry` 374, `check_alarm` 16, `check_officer` 38 and `check_boxing` 8 pass.
+
+    Not run whole (a coordinator test).
+  - **`test_panel`** (ASan/UBSan) passes, with a new 0425 catalog case.
+    - 0352's invariants allow a script's talk with no end value where its place may end the game, and two in-place catches passed by the same first entry's gate.
+    - 0411's case has the way on to room 46.
+    - The counts are 9 catches, 11 script talks and 15 talk begins.
+  - **`test_world`** (ASan/UBSan) passes: 3 places only an answer reaches. One may be reached from another such place (room 46 from 185).
+  - **`test_stage`** (ASan/UBSan) passes.
+- **Mutations: 12 run, 12 caught.**
+  - **5 by `test_panel`:**
+    - Berlin's catch passed by 1495;
+    - the bare show's script 118;
+    - the game end's room 47;
+    - the way on's x 183;
+    - the talk elsewhere in room 44.
+  - **5 through the export:**
+    - the bare show never up;
+    - the game's end not ended on;
+    - the diary not put among the things carried first;
+    - the camera variable not set for Berlin's talk;
+    - the way on's spot checked at x + 1.
+
+    Each but the third makes the export warn "not as its scripts have it" (and, for the first, second and fourth, "talks skipped"), which fails `tools/export_worlds.py`. The first, second and fourth also fail `check_berlin`, which fails on a v48 export without its talks file. The third fails `check_berlin` ("the things shown [241, 519]").
+  - **2 through the "verbs" check:**
+    - the talk not begun again after the game's end: "Berlin's 125 ...: its talk not begun again there" (23 of 24);
+    - `catchOnward` keeping the airport's gate: "not on to Berlin's rally ..." (23 of 24).
+- **Not run:**
+  - the data suite;
+  - `test_startup`, `test_world_setup` and `test_talks` (the talks module is not touched);
+  - the tour self-test, and the keep and resume self-tests;
+  - `tools/test_sandbox_engine.py` as a whole (its new and touched checks were run on my export).
+
+  `tools/world_maps.py` cannot run (build/foreign is gone); its change is declarative and matches the hand edit. Not tested on an iPhone.
+- **Not done, honestly.**
+  - **Henry in Berlin.** Henry follows the one played into room 46. In the original he is not there until 117's last cut-scene brings him in.
+  - **The cut-scenes' motions.** Rooms 45 and 46 are not drawn as 117 moves its actors. Room 45 is not shown at all; its cut-scene is played inside the talk's opening, with no lines. The new engine shows the lines over room 46.
+  - **Only the things the export's run carried.** The show menu offers 68, 241 and 519 (hidden while not carried), not every thing carried, as the original's would. A thing of no class 145 would have its line and the things again; none was carried in the run.
+  - **The game's end.** It is not played: Berlin is begun again.
+  - **The points** (125) are not kept.
+  - **The zeppelin, the biplane, and checkpoints 186 to 192 with room 71's car and global 110's map** are not done. `survey-0420.md` has the exact findings for whoever does them next.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0420 to 0425 (0414 as 0411, 0407 as 0410). Its kWorldScriptTalks row stays the eleventh (kWorldScriptTalk + 10): no other patch here adds one. Its kWorldTalksElsewhere row after 0407's. The door map's Last Crusade room count (112) beside 0414's Loom counts (41, 89); tools/world_maps.py's HAND_PSEUDO_ROOMS given room 46 with 0415's `|=` line for The Dig's doors kept after it. indy3 export version 47 to 48. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

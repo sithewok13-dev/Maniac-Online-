@@ -228,7 +228,11 @@ HAND_ROOMS = {('dig', 88)}
 # way on to room 35, kWorldCatchOnwards). Reached by that answer, so no
 # story area of its own. engine/common/scummverse_world_maps.inc was edited
 # by hand to match (build/foreign is gone).
-HAND_PSEUDO_ROOMS = {('indy3', 185): 72}
+# From 0425 Berlin's rally (room 46, its own resource) likewise: global
+# script 117, chained past that guard, plays there and leads on to room 35
+# (the catalog's kWorldCatchOnwards and the talk of its kWorldCatches); no
+# door of its own.
+HAND_PSEUDO_ROOMS = {('indy3', 185): 72, ('indy3', 46): 46}
 HAND_DOORS |= {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}  # (from 0415 added to, not put in place of, 0360's to 0370's)
 NOT_DOORS |= {('dig', 88, 579)}
 # From 0414 Loom's dark path (room 65; read with descumm, nothing copied),
