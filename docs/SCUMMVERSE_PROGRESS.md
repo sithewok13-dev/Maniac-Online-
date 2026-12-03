@@ -26701,3 +26701,194 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0431 — The Curse of Monkey Island's talks explored as one graph per talk, its export back near its old time; more of Plunder Island's talks: the theater's actor's, the cabana boy's and the sunbather's; Murray's scale slot no longer stops the export (comi export version 38)
+
+Stacked on 0430 (written on 0430 and 0415 as first made, on the live tree through 0403; comi5/work).
+
+Every number
+was read with descumm from the user's copy; nothing was copied. It follows
+0430's "Not done".
+
+### What was wrong
+- **The export took twice as long.** 0430 explored each way of beginning a
+  talk into a graph of its own and only then compared the graphs: the
+  barber's 2052 menus were played from bit 311 clear and from bit 311 set
+  (19264 runs for him alone), the dapper pirate's and Blondebeard's twice too.
+  The barber's two ways do not come to the same first menu (with 311 clear
+  his verb's object code and global script 40 still run there), so a check
+  of first menus alone does not share them; they meet one choice later.
+- **The sunbather's menus differed from export to export** (1345, 904):
+  his talk (room 28, local script 2005) calls getDateTime and reads the
+  month for a line. The engine wrote the real clock (year to second) into
+  variables, which are part of what tells two menus apart: his menus were
+  split by the second they were come to.
+- **The cabana boy's first talk never ended** (room 26, 670 with bit 285
+  clear, local script 2010): it waits until actor 2 no longer talks
+  (VAR_TALK_ACTOR). The talks export lets each line go (its message and
+  delay cleared) but never ended it as the game ends a line (stopTalk), so
+  the talking actor stayed 2.
+- **The theater's actor's choice 504 never ended** (room 19, 493, local
+  2010): his lines start global script 170, which waits for 171 and then
+  starts it (a moment's move). The export taps a choice the frame its menu
+  is up, before the last 171 has run out; 504 begins a cut-scene, whose
+  start script (global 6) freezes every script not freeze-resistant, 171
+  among them, and the cut-scene then waits for 171 to end.
+- **Murray's "Invalid scale slot 2" stopped the whole export** (boxes.cpp's
+  error()). With bit 374 set (his talk sets it), the one played is put at
+  his spot, in walk box 5, whose scale slot is 2 (boxes 5 to 7 read it).
+  Room 29's own data (SCAL) leaves slot 2 unset and nothing of its entry
+  sets it; the only setScaleSlot of slot 2 found is global script 416's
+  (an x-based scale, at the end of a cut-scene with actors 5, 6 and 44),
+  which nothing found starts by number. Why the game itself never reads it
+  unset was not found.
+
+### Now
+**engines/scumm/scummverse_world_export.inc (the talks export):**
+- **One graph per talk** for a game of kWorldTalkResumes without money (The
+  Curse alone): each way of beginning explored onto the graph of the ways
+  before it. A menu it comes to that is one of theirs (as two menus of one
+  graph are one: its choices, their texts, what the game has there but what
+  changes by itself) is not played again; its new menus are played from by
+  it (each menu keeps its way, `begun`, for its runs and its saved states,
+  whose keys carry it); its comings back (0320) and comings again past a
+  phase's forgotten values (0369) checked over the whole graph. A way that
+  fails leaves the graph as it was. Filed as one set of menus, each way its
+  own opening. Every other game as before.
+- **A version 8 game's line over once heard:** its talking actor none
+  again, as stopTalk ends a line.
+- **A menu waits** while a script of kWorldTalkSettles runs (up to 300
+  frames), as a player reads it, before its saved state and its tap.
+- **A run reading a scale slot nothing set** is failed and told (see
+  boxes.cpp), not the export stopped.
+
+**engines/scumm/script_v6.cpp:** in the export of a version 8 game,
+getDateTime gives one moment whatever the clock: 1 November 1997, noon.
+
+**engines/scumm/boxes.cpp, scumm.h:** in the export, a scale slot nothing
+set is read as full size (255), warned once and noted in
+`_scummverseUnsetScale`; outside the export, error() as before.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldTalks:** after Blondebeard's, by their places: the theater's
+  actor's (19, 493), the cabana boy's (26, 670, by bit 285) and the
+  sunbather's (28, 684). Not Murray's (see Not done).
+- **kWorldKeptValues:** bit 285 (set by global script 71 elsewhere).
+- **kWorldTalkSettles (new):** The Curse's global scripts 170 and 171.
+- **worldExportVersion:** The Curse 37 to 38.
+
+**tools/test_sandbox_engine.py:** with comi-v38 and rooms 19, 26 and 28,
+three cases more (comiPlunderRest).
+
+**engines/scummverse/sandbox.cpp:** the verbs self-test's Plunder Island
+cases: three more (the three talks above), each talked to with its coin's
+parrot, left by its last choices, through a save and a load, talked to and
+left again (no bit read).
+
+### Results
+- **The Curse's talks file:** 10 talks (was 7), 7051 menus, 33028
+  choices, 34170 runs (0430: 7 talks, 7917 menus, 49372 runs).
+
+  | Talk | Ways | Menus (0430's) |
+  |---|---|---|
+  | The small pirate's (9, 277) | 4 | 1319 (1928: its ways' menus now one graph) |
+  | The cannon's (10) | 1 | 101 (101) |
+  | Rottingham's (21, 552) | 1 | 1575 (1575) |
+  | The barber's (21, 551) | 4 | 2053 (2052: 311 set's first menu, then his) |
+  | The dapper pirate's (21, 556) | 2 | 696 (1390: two graphs, now one) |
+  | The salty pirate's (21, 553) | 2 | 62 (62) |
+  | Blondebeard's (16, 446) | 2 | 406 (809: two graphs, now one) |
+  | The theater's actor's (19, 493) | 1 | 549 (new) |
+  | The cabana boy's (26, 670) | 2 | 2 (new; 285 clear: lines) |
+  | The sunbather's (28, 684) | 1 | 288 (new; 0430's trials 1345, 904) |
+
+- **Export time** (the machine shared with other agents' exports, load
+  about 7): The Curse alone 1065 s in one measure with these talks and a
+  trial of Murray's (0430's: 1415 s); the barber alone about 258 s (0430's
+  way, measured: about 430 s, 19264 runs). Two full exports run at once:
+  2915 s each; two exports of The Curse alone run at once: 2308 s each.
+  Not measured: one full export alone on a quiet machine.
+- **Its other files** byte for byte as 0430's, the marker aside (comi-v38):
+  its things file too (bit 285 kept changes nothing there).
+- **Two full exports** of every game with the 0431 binary before Murray's
+  row was dropped: 1168 files each, every file identical, every other
+  game's 1073 files byte for byte as 0430's export (S/comi4/exp/fa). With the
+  final binary (Murray's row dropped, only The Curse's rows changed), two
+  exports of The Curse: identical, its talks file the one above; its other
+  files as the full exports'.
+
+### Tests
+- **Verbs self-test** (seed 4242) on the full export with the final
+  Curse files: exit 0, PASS; "The Curse of Monkey Island's things": 14 of 14
+  (was 11 of 11): the theater's actor's, the cabana boy's and the
+  sunbather's talks begun, left by their last choices, through a save and a
+  load, begun and left again. Its records of one thing 2851 of 2857 as
+  before (2750 lines, was 2752: two records now begin a talk, left to their
+  cases). Every other line the same but Full Throttle's ride's counts (3 won,
+  9 lost; was 4, 1), drawn by the self-test's chances, which The Curse's
+  three more cases draw before it; its check (some won, some lost) passes.
+- **tools/test_sandbox_engine.py's Curse block** on that output: as is,
+  passed; a case fewer, failed; one failed, failed; with 0430's worlds
+  folder (comi-v37) and a case fewer: passed.
+- **Doors and tour self-tests** (0430's map, two links fewer): on 0430's
+  export with 0430's binary and on 0431's with the final binary, their
+  blocks of tools/test_sandbox_engine.py passed (1880 of 1884 doors through,
+  1 elsewhere, 3 short; tour 781 stops, 0 doors not reached). Nothing to fix.
+- **tools/export_worlds.py's checks** (its tail, on the logs): pass on both
+  full exports and on The Curse's.
+- **test_panel** (ASan/UBSan), a new case: the three rows after
+  Blondebeard's in that order, each a thing's, by its bit; no row of
+  Murray's; bit 285 kept with one value, 374 not; kWorldTalkSettles The
+  Curse's 170 and 171 alone; version 38. 0430's case allows a later version.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| The version left at 37 | test_panel |
+| kWorldTalkSettles without 171 | test_panel |
+| Bit 285 not kept | test_panel |
+| The sunbather's row removed | test_panel |
+| The cabana boy's row before the theater's actor's | test_panel |
+| Murray's row put back (with 374 kept) | test_panel; the export: "a talk's run reading a scale slot nothing set", a mismatch (seen as it was written) |
+| No wait at a menu (before kWorldTalkSettles; seen as it was written) | the export: the theater's actor's "a talk that never ends" (171 frozen), its talks file not written |
+| No stopTalk once a line is heard (seen as it was written) | the export: the cabana boy's "a talk that never ends" (VAR_TALK_ACTOR 2) |
+| The real clock (before; 0430's trials) | two exports' sunbather menus 1345 and 904; with the moment fixed 288 in each |
+
+### What was run, and what was not
+- A scratch null build of 0403 with 0415, 0430 and this patch: the exports
+  above, the verbs, doors and tour self-tests on them, the Python checks of
+  The Curse's block, the doors' and tour's blocks and of
+  tools/export_worlds.py's tail, test_panel.
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_talks, test_world, test_stage (their sources not touched),
+  test_startup; two full exports with the final binary (only The Curse's
+  were exported twice with it); one full export alone, timed.
+
+### Not done
+- **Murray's talk** (room 29, 703): exported in a trial (33 menus with bit
+  374 clear), but the verbs self-test did not find him there ("the place
+  not shown with the one talked to"; not looked into), and with 374 set the
+  way reads scale slot 2 unset (see above): his row left out. The export no
+  longer stops on it: such a run is failed and told.
+- **The cabana boy's later talks** (bit 285 set: 2004, 2008, 2013 by bit 271
+  and his class 134): exported as the export's start leaves 271 and the
+  class (2 menus); 271 and class 134 are not values of the row.
+- **The Voodoo Lady (room 30, 2006 and 2013, begun by 2004 through the
+  alligator's tongue, 711) and Kenny (room 44, 850):** not tried.
+- **The insults' counters** (494, 497, 114, 185): not done. One graph per
+  talk is now there, but each counter's value is part of what tells menus
+  apart, so the 64 more ways of the small pirate's talk (495 set, 117
+  clear; 494 and 497 at 0 to 3, 114 and 185 at 0 and 1) would each come to
+  menus of their own: far past a talk's 4096 menus. What it needs beyond
+  0431: the counters told apart only where a menu's choices read them
+  (below 3, the insult choices shown), as kWorldTalkCounts (0383) does for
+  a count; then 494 and 497 kept and the four as kWorldTalkAlso.
+- **The barber's lines before Rottingham goes** (bit 228), **puzzles past
+  the talks:** as 0430 left them.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0427 to 0431 (0415 of comi4 as 0430, 0409 as 0415). Touches the classic engine's boxes.cpp, script_v6.cpp and scumm.h (merged clean). Its kWorldTalkSettles wait in the export after 0407's close-up hold (`tookHold`), set first. comi export version 37 to 38. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

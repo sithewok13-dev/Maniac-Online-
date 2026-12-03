@@ -6362,19 +6362,19 @@ int main() {
 	// value each); no talk of the sunbather (room 28, 684), the theater's
 	// actor (room 19, 493), Murray's (room 29, 703) nor the cabana boy's
 	// (room 26, 670); the barber and the dapper pirate no doors to room 22
-	// (its links gone, 142 of them); its export version 37.
+	// (its links gone, 142 of them); its export version 37 (from 0431 a later
+	// one, its other talks after them: see there).
 	{
 		using namespace WorldCatalog;
 		int comi = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 12);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 12);
 		struct Want { short room; int object, reads, also; };
 		static const Want kWant[] = {{21, 552, 0, 0}, {21, 551, 0x8000 + 31, 0x8000 + 311}, {21, 556, 0x8000 + 200, 0}, {21, 553, 0x8000 + 206, 0}, {16, 446, 0x8000 + 262, 0}};
 		int at = -1, found = 0;
 		for (int n = 0; n < (int)(sizeof(kWorldTalks) / sizeof(kWorldTalks[0])); ++n) {
 			const WorldTalk &t = kWorldTalks[n];
 			if (t.game != comi) continue;
-			assert(!(t.room == 28 && t.object == 684) && !(t.room == 19 && t.object == 493) && !(t.room == 29 && t.object == 703) && !(t.room == 26 && t.object == 670));
 			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
 				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
 				assert(w > at && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && t.also[0] == kWant[w].also && !t.also[1] && !t.gives);
@@ -6393,6 +6393,42 @@ int main() {
 		assert(!worldLinkFrom(comi, 21, 551) && !worldLinkFrom(comi, 21, 556) && worldLinkFrom(comi, 15, 415) && worldLinkFrom(comi, 15, 415)->target == 22 && worldLinkFrom(comi, 21, 544));
 	}
 	std::puts("PASS: from 0430 Plunder Island's talks in the catalog (the barbershop's four and Captain Blondebeard's, in its story's order, by their bits kept)");
+	// (From 0431) The rest of Plunder Island's talks in the catalog, after
+	// Blondebeard's, by their places: the theater's actor's (room 19, 493),
+	// the cabana boy's (room 26, 670, by bit 285) and the sunbather's (room
+	// 28, 684); each a thing's talk, its bit kept (one value); not yet
+	// Murray's (room 29, 703), nor his bit 374 kept; the theater's actor's moves (global scripts 170
+	// and 171) the scripts its menus wait on, The Curse's alone; its export
+	// version 38.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 13);
+		struct Want { short room; int object, reads; };
+		static const Want kWant[] = {{16, 446, 0x8000 + 262}, {19, 493, 0}, {26, 670, 0x8000 + 285}, {28, 684, 0}};
+		int at = -1, found = 0;
+		for (int n = 0; n < (int)(sizeof(kWorldTalks) / sizeof(kWorldTalks[0])); ++n) {
+			const WorldTalk &t = kWorldTalks[n];
+			if (t.game != comi) continue;
+			assert(!(t.room == 29 && t.object == 703)); // (Murray's not yet: see kWorldTalks)
+			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
+				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
+				assert(w == at + 1 && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && !t.also[0] && !t.gives);
+				at = w; ++found;
+			}
+		}
+		assert(found == 4);
+		for (int var : {0x8000 + 285, 0x8000 + 374}) {
+			int rows = 0;
+			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == var) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+			assert(rows == (var == 0x8000 + 285 ? 1 : 0)); // (Murray's 374 not kept)
+		}
+		int settles = 0;
+		for (const WorldTalkSettle &w : kWorldTalkSettles) { assert(w.game == comi); settles += w.script == 170 || w.script == 171; }
+		assert(settles == 2 && (int)(sizeof(kWorldTalkSettles) / sizeof(kWorldTalkSettles[0])) == 2 && worldTalkSettles(comi) && !worldTalkSettles(comi - 1));
+	}
+	std::puts("PASS: from 0431 the rest of Plunder Island's talks in the catalog (the theater's actor's, the cabana boy's and the sunbather's, after Blondebeard's; the actor's moves its menus wait on; not yet Murray's)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they
