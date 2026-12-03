@@ -1,0 +1,377 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0ab08a4c..0b0182b8 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -573,7 +573,8 @@ static const int kWorldExportVersion = 25;
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+ // rooms 31 and 32, a card written down there: kWorldTalkTaps):
+-// "monkey2-v53".
++// "monkey2-v53"; from 0419 again (Rapp Scallion's ghost, costume 136,
++// written as the one its answer shows, kWorldAnswerShows): "monkey2-v54".
+ // From 0408 Day of the Tentacle's again (the Chron-o-John's plug read by
+ // bits 22, 9 and 40 at once, kWorldValueBits' second row: with the battery
+ // and the diamond done too, global script 9 starts its ending, global script
+@@ -588,7 +589,7 @@ static const int kWorldExportVersion = 25;
+ // kWorldCastWhiles): "tentacle-v52".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 29 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+ 		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
+@@ -8004,6 +8005,54 @@ inline const WorldTalkUse *worldTalkUse(int game, int room, int object, int kind
+ 	for (const WorldTalkUse &t : kWorldTalkUses) if (t.game == game && t.room == room && t.object == object && t.kind == kind && t.with == with) return &t;
+ 	return nullptr;
+ }
++// From 0419 one of its game's people an answer of two shows a while in
++// another place before its talk (kWorldTalkUses), as its cut-scene does
++// while `var` is clear (its record sets it): the new engine, that answer
++// played from `room` with `var` clear, takes the one played back into
++// `shown` by its way back (the thing they came by, one of `by`), stands
++// them in costume `costume` (its game's actor, ignoring the walk boxes) at
++// `dx`, `dy` from the one played for that thing (its elevation in `dy`)
++// for `frames` of its frames (`tick` ticks of 60 a second each), then
++// into `room` again by that thing's way and the talk begun there. The
++// export writes that costume as a guest's ("<game>-c<costume>.svc") and,
++// recording the answer, checks the cut-scene shows them so (in `shown`,
++// that many frames, at that place by the thing `byVar` names; else told,
++// tools/export_worlds.py failing). Monkey Island 2's Rapp Scallion's
++// ghost (global script 99, read with descumm, nothing copied): with bit
++// 555 clear, once global 98 has taken the one played out of the coffin
++// (room 18, at variables 519 and 520), actor 12 in costume 136 put beside
++// them by the coffin of variable 522 (182 to 186: x -20, 14, 11, -11, -11;
++// y 2, 2, -43, -43, -43, elevation 44 for 182 and 183), its animation 2
++// for 17 frames (variable 19, its frame, 6 ticks), then the one played into
++// room 19 again at -20, 180 (room 18's local 202's spot) and its talk
++// there (room 19's local 203). Before, the new engine began his talk in
++// the coffin at once, his ghost never seen beside the coffin.
++static const int kWorldAnswerShowBys = 5;
++struct WorldAnswerShow {
++	short game, room; int object; short kind; int with, var;
++	short shown, costume, frames, tick, byVar;
++	short by[kWorldAnswerShowBys], dx[kWorldAnswerShowBys], dy[kWorldAnswerShowBys];
++};
++static const WorldAnswerShow kWorldAnswerShows[] = {{1, 19, 191, kWorldVerbUse, 229, 0x8000 + 555, 18, 136, 17, 6, 522,
++	{182, 183, 184, 185, 186}, {-20, 14, 11, -11, -11}, {2 - 44, 2 - 44, -43, -43, -43}}};
++// (Its row's index, -1 none: kept by index, the same in every file that
++// reads this table, where each has its own copy of it.)
++inline int worldAnswerShowRow(int game, int room, int object, int kind, int with) {
++	for (int k = 0; k < (int)(sizeof(kWorldAnswerShows) / sizeof(kWorldAnswerShows[0])); ++k) {
++		const WorldAnswerShow &s = kWorldAnswerShows[k];
++		if (s.game == game && s.room == room && s.object == object && s.kind == kind && s.with == with) return k;
++	}
++	return -1;
++}
++inline const WorldAnswerShow *worldAnswerShow(int game, int room, int object, int kind, int with) {
++	const int k = worldAnswerShowRow(game, room, object, kind, with);
++	return k >= 0 ? &kWorldAnswerShows[k] : nullptr;
++}
++// (Its place for the thing `by`, -1 none.)
++inline int worldAnswerShowBy(const WorldAnswerShow &s, int by) {
++	for (int k = 0; k < kWorldAnswerShowBys; ++k) if (s.by[k] && s.by[k] == by) return k;
++	return -1;
++}
+ // From 0383 one of kWorldAnswerScenes whose tap on nothing leaves it: its
+ // game's verb script there hands a click on no thing to its way out. The new
+ // engine's walk tap on no thing there takes its way back (goBack). Monkey
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 391a843c..8f6410c1 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2038,6 +2038,18 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		if (scummverseExportGuest(d.costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s lead dressed %d", game->gameid, d.costume);
+ 		else warning("SCUMMVERSE world export: %s lead dressed %d skipped (%s)", game->gameid, d.costume, problem.c_str());
+ 	}
++	// (From 0419 the costumes its answers show a while elsewhere,
++	// kWorldAnswerShows: Rapp Scallion's ghost, as a guest's.)
++	for (const WorldAnswerShow &d : kWorldAnswerShows) {
++		bool done = d.game != gameIndex || !written;
++		for (int c : costumes) done = done || c == d.costume;
++		if (done) continue;
++		costumes.push_back(d.costume);
++		Common::String problem;
++		const Common::Path sprite = dir.appendComponent(Common::String::format("%s-c%d.svc", game->gameid, d.costume));
++		if (scummverseExportGuest(d.costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s shown by an answer %d", game->gameid, d.costume);
++		else warning("SCUMMVERSE world things: %s costume %d shown by an answer not exported (%s; kWorldAnswerShows)", game->gameid, d.costume, problem.c_str());
++	}
+ 	// (From 0317 the screens its things' own taps show, kWorldOwnTaps: their
+ 	// scenes as a close-up's, no places, nor among the rooms its things are
+ 	// listed for; one not exported is told, its older scene emptied.)
+@@ -12485,6 +12497,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						int ends = back->to ? here(back->to) : shownRoom; // (from 0365 or another row's `to` its cut-scene goes on to: see below)
+ 						const WorldSession *endSession = worldSession(gameIndex, worldSessionIn(gameIndex, back->to ? back->to : v.room));
+ 						int frame = 0, stable = 0;
++						// (From 0419 one of its people it shows a while elsewhere,
++						// kWorldAnswerShows: the frames they stand there and where, by
++						// the one played, checked against its row.)
++						const WorldAnswerShow *show = worldAnswerShow(gameIndex, v.room, v.object, v.kind, v.with);
++						int showFrames = 0, showDx = 0, showDy = 0, showBy = -2;
+ 						for (; frame < 2400 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
+ 							checkAndRunSentenceScript();
+ 							if (controls) clickDone();
+@@ -12496,6 +12513,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							for (int n = 1; n < _numActors; ++n)
+ 								if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 							scummverseDropAnimCommands(); dropTexts();
++							for (int n = 1; show && _currentRoom == show->shown && n < _numActors; ++n) {
++								const Actor *b = _actors[n];
++								if (n == ego || !b->isInCurrentRoom() || b->_costume != show->costume) continue;
++								if (!showFrames++) {
++									showDx = b->getRealPos().x - a->getRealPos().x; showDy = b->getRealPos().y - b->getElevation() - a->getRealPos().y;
++									// (By the thing its `byVar` names, else the first whose
++									// place it is: a run's own state need not name the thing
++									// a player's would.)
++									showBy = show->byVar ? worldAnswerShowBy(*show, VAR(show->byVar)) : -1;
++									if (showBy < 0 || showDx != show->dx[showBy] || showDy != show->dy[showBy])
++										for (int k = kWorldAnswerShowBys - 1; k >= 0; --k) if (show->by[k] && showDx == show->dx[k] && showDy == show->dy[k]) showBy = k;
++								}
++								break;
++							}
+ 							// (From 0365 another row's script with a `to` running: its end this
+ 							// one's, kWorldComesBacks.)
+ 							for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
+@@ -12516,6 +12547,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (stable < 10)
+ 							warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: global script %d's cut-scene, gone to room %d, not back (room %d after %d frames, kWorldComesBacks)",
+ 								kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, script, leftFor, (int)_currentRoom, frame);
++						if (show && (showFrames != show->frames || showBy < 0 || showDx != show->dx[showBy] || showDy != show->dy[showBy]))
++							warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: costume %d not shown in room %d as named (%d frames, %d, %d by %d; kWorldAnswerShows)",
++								kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, show->costume, show->shown, showFrames, showDx, showDy, showBy >= 0 ? show->by[showBy] : 0);
++						else if (show) debug(1, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: costume %d shown in room %d, %d frames, %d, %d by %d",
++							kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, show->costume, show->shown, showFrames, showDx, showDy, show->by[showBy]);
+ 						else debug(1, back->to ? "SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: global script %d's cut-scene through room %d, there after %d frames" :
+ 							"SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: script %d's way through room %d back after %d frames (0: by `via`)",
+ 							kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, script, leftFor, frame);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 1eee39b6..1159e085 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -449,6 +449,7 @@ bool SandboxEngine::startElsewhere(int game, int room, Common::String &problem)
+ 
+ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &problem) {
+ 	const WorldGame &g = kWorldGames[game];
++	_showing = Showing(); // (from 0419: one shown a while is over with their place)
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+@@ -1964,6 +1965,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	// (Riding out of sight: nobody to walk. From 0395 the plane's cabin
+ 	// played on the way, cabinPlayed.)
+ 	if (_player < 0 || _tram.riding || (_riding.phase > kRideBoarded && !cabinPlayed())) return;
++	// (From 0419 one an answer shows a while elsewhere, kWorldAnswerShows:
++	// nothing until they have been, as its cut-scene takes no clicks.)
++	if (_showing.row >= 0) return;
+ 	// (From 0298 a duel under way: its choices, or the line said ended.)
+ 	if (_duel.phase && duelTapWhile(screenX, screenY)) return;
+ 	// (From 0302 a talk under way likewise.)
+@@ -2534,8 +2538,9 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		// opening the door, as its scripts have it.)
+ 		const Pair q = slotPair(p);
+ 		const int intoSink = cabinUsedOn(q); // (from 0396)
++		const bool unshown = answerUnshown(q); // (from 0419: as before its record)
+ 		if (!pairOwn(q) && !heldUsual(q)) say(q.kind == kWorldVerbGive ? "I don't think they want it." : "That doesn't seem to work.");
+-		else if (!pairTalk(q)) { slotOpens(q); cabinUsed(intoSink); }
++		else if (!pairTalk(q, unshown)) { slotOpens(q); cabinUsed(intoSink); }
+ 	}
+ 	if (!_testing) saveState();
+ }
+@@ -2581,7 +2586,11 @@ void SandboxEngine::slotOpens(const Pair &q) {
+ // value is clear, the answer's lines given over to the talk's. Monkey Island
+ // 2's Ashes-2-Go used on Rapp Scallion's ashes (room 19, 191): his talk.
+ // False: none so.
+-bool SandboxEngine::pairTalk(const Pair &p) {
++// From 0419 `unshown`, its row of kWorldAnswerShows' value clear before
++// its record: the one it shows a while elsewhere shown first (showingBegin),
++// the talk begun once they have been (showingStep). Rapp Scallion's ghost
++// beside his coffin, room 18.
++bool SandboxEngine::pairTalk(const Pair &p, bool unshown) {
+ 	const int here = p.thing >= 0 ? p.thing : p.withThing, item = p.item >= 0 ? p.item : p.withItem;
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (_game < 0 || _dialog.phase || here < 0 || item < 0 || item >= (int)_carried.size() || _carried[item].game != _game || !StageBridge::object(here, id, ox, oy, w, h, wx, wy, state)) return false;
+@@ -2589,9 +2598,75 @@ bool SandboxEngine::pairTalk(const Pair &p) {
+ 	const WorldScriptTalk *s = use ? worldScriptTalk(_game, use->talk) : nullptr;
+ 	if (!s || (s->ends && keptValue(_game, s->ends)) || !dialogLoad(_game)) return false;
+ 	_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++	const WorldAnswerShow *show = unshown ? worldAnswerShow(_game, _room, id, p.kind, _carried[item].id) : nullptr;
++	if (show && showingBegin(worldAnswerShowRow(_game, _room, id, p.kind, _carried[item].id), use->talk)) return true;
+ 	return dialogBegin(use->talk, kWorldVerbWalk, -1, -1);
+ }
+ 
++// From 0419 a pair whose row of kWorldAnswerShows has its value clear now
++// (its answer not yet played).
++bool SandboxEngine::answerUnshown(const Pair &p) const {
++	const int here = p.thing >= 0 ? p.thing : p.withThing, item = p.item >= 0 ? p.item : p.withItem;
++	int id, ox, oy, w, h, wx, wy, state;
++	if (_game < 0 || here < 0 || item < 0 || item >= (int)_carried.size() || _carried[item].game != _game || !StageBridge::object(here, id, ox, oy, w, h, wx, wy, state)) return false;
++	const WorldAnswerShow *show = worldAnswerShow(_game, _room, id, p.kind, _carried[item].id);
++	return show && !keptValue(_game, show->var);
++}
++
++// From 0419 its row's person shown a while (kWorldAnswerShows): the one
++// played back in its `shown` place by the way back here (the thing they
++// came by, one of its `by`), its costume stood beside them there as its
++// cut-scene stands its actor (exactly there, its walk boxes ignored),
++// facing them; false (its talk then begun at once, as before) where there
++// is no such way back here, that place or costume is not installed, or it
++// is not shown.
++bool SandboxEngine::showingBegin(int row, int talk) {
++	if (row < 0 || row >= (int)ARRAYSIZE(kWorldAnswerShows) || _player < 0) return false;
++	const WorldAnswerShow &s = kWorldAnswerShows[row];
++	const int game = _game, from = _room;
++	const int k = _wayBack.game == game && _wayBack.room == s.shown && _wayBack.atGame == game && _wayBack.atRoom == from ? worldAnswerShowBy(s, _wayBack.door) : -1;
++	Common::Array<byte> data;
++	if (k < 0 || s.game != game || s.room != from || !installed(game, s.shown) || !read(Common::String::format("%s-c%d.svc", kWorldGames[game].gameid, (int)s.costume), data)) return false;
++	Common::String problem;
++	answerPlaceLeft(game, from);
++	if (!enter(game, s.shown, s.by[k], problem)) { warning("SCUMMVERSE sandbox: %s-%d not shown (%s)", kWorldGames[game].gameid, (int)s.shown, problem.c_str()); return false; }
++	double px, py;
++	StageBridge::position(_player, px, py);
++	char error[128];
++	const int n = StageBridge::addActor(data.data(), data.size(), 1.0, pixelAspect(game), error, sizeof(error));
++	if (n < 0) warning("SCUMMVERSE sandbox: %s costume %d not shown (%s)", kWorldGames[game].gameid, (int)s.costume, error);
++	else { StageBridge::seat(n, px + s.dx[k], py + s.dy[k]); StageBridge::face(n, px, py); StageBridge::face(_player, px + s.dx[k], py); }
++	_saying.clear(); // (the answer's lines given over to the talk's, as pairTalk gives them)
++	_showing = Showing();
++	_showing.row = row; _showing.game = game; _showing.from = from; _showing.talk = talk; _showing.by = s.by[k];
++	_showing.ticks = s.frames * s.tick; _showing.actor = n;
++	_dirty = true;
++	return true;
++}
++
++// From 0419 its frames over: into its place again by the way the thing it
++// came by goes (its answer's from that thing's picture now, as a player
++// goes in), the talk begun there. Left meanwhile (a load): nothing more.
++void SandboxEngine::showingStep(int ticks) {
++	if (_showing.row < 0 || (_showing.ticks -= ticks) > 0) return;
++	const Showing w = _showing;
++	_showing = Showing();
++	const WorldAnswerShow &s = kWorldAnswerShows[w.row];
++	if (_game != w.game || _room != s.shown || _player < 0) return;
++	if (w.actor >= 0) StageBridge::hide(w.actor, true);
++	int place = 0, x, y, facing, thing = -1;
++	for (int o = 0; o < StageBridge::objectCount() && thing < 0; ++o) {
++		int oid, ox, oy, ow, oh, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == w.by) thing = o;
++	}
++	const bool goes = thing >= 0 && PanelBridge::answerGoes(w.game, s.shown, w.by, kWorldVerbLook, pictureNow(thing, w.by), 0, place, x, y, facing) && place == w.from;
++	_going = Going();
++	_going.game = w.game; _going.from = s.shown; _going.id = w.by; _going.room = w.from;
++	_going.x = goes ? x : 0; _going.y = goes ? y : 0; _going.facing = goes ? facing : 2;
++	if (goThere() && _room == w.from && dialogLoad(w.game)) dialogBegin(w.talk, kWorldVerbWalk, -1, -1);
++	_dirty = true;
++}
++
+ // From 0287 a film its thing here shows used with the one carried
+ // (kWorldCloseUps' `with`: Meteor Mess with the quarter): shown, as one
+ // thing's verb shows one. False: none.
+@@ -8300,6 +8375,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+ 	duelStep(ticks); // (from 0298)
+ 	dialogStep(ticks); // (from 0302)
++	showingStep(ticks); // (from 0419)
+ 	if (_catchDue > 0 && (_catchDue -= ticks) <= 0) { _catchDue = 0; catchBegin(); } // (from 0352)
+ 	sessionStep(ticks); // (from 0332)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+@@ -20358,9 +20434,50 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 						return found;
+ 					};
+ 					auto ashesItem = [&]() { for (int i = 0; i < (int)_carried.size(); ++i) if (_carried[i].game == g && _carried[i].id == 229) return i; return -1; };
++					// (From 0419 the first time, bit 555 clear (kWorldAnswerShows): his
++					// ghost shown first beside the coffin looked into, back in room 18
++					// (costume 136, as global script 99 stands him by it, the one played
++					// at the coffin), for its frames, no tap taken meanwhile; then back
++					// in the coffin, his ghost (199) shown there, his talk. By no ghost
++					// only from an export before it.)
++					const WorldAnswerShow *ghostRow = worldAnswerShow(g, 19, 191, kWorldVerbUse, 229);
++					const bool ghostOut = ghostRow && hasCharacter(worldAppearanceKey(g, ghostRow->costume));
+ 					auto talkTo = [&](const int *values, int wanted, const char *how) {
+ 						const Common::Array<int> way = wayTo(values, wanted);
+-						bool good = check(!way.empty() && intoCoffin() && useWith(ashesItem(), 191) && _room == 19 && keptValue(g, 0x8000 + 555) == 1 && _dialog.phase == kDialogChoosing && _dialog.talk == rapp, how);
++						bool good = !way.empty() && intoCoffin();
++						if (good && ghostOut && !keptValue(g, ghostRow->var)) {
++							const int coffin = _wayBack.door, at = worldAnswerShowBy(*ghostRow, coffin);
++							Pair p;
++							p.kind = kWorldVerbUse; p.item = ashesItem();
++							_holding = p;
++							const int o = thingIn(191);
++							if (o >= 0) useOn(kWorldVerbUse, -1, o);
++							for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room) && _showing.row < 0; ++t) step(1);
++							const int actor = _showing.actor, ticks = _showing.ticks;
++							double px, py, gx = 0, gy = 0;
++							StageBridge::position(_player, px, py);
++							if (actor >= 0) StageBridge::position(actor, gx, gy);
++							const bool there = at >= 0 && _showing.row == worldAnswerShowRow(g, 19, 191, kWorldVerbUse, 229) && _room == ghostRow->shown && actor >= 0 && !StageBridge::hidden(actor) &&
++								fabs(gx - px - ghostRow->dx[at]) < 1 && fabs(gy - py - ghostRow->dy[at]) < 1 && ticks >= ghostRow->frames * ghostRow->tick - 1 && ticks <= ghostRow->frames * ghostRow->tick && !_dialog.phase;
++							good = check(there, "the Ashes-2-Go used on his ashes the first time: his ghost not shown beside the coffin, room 18, as its cut-scene stands him");
++							// (A tap well off the one played, where a walk would take them.)
++							double wx = px + 60, wy = py;
++							StageBridge::walkable(wx, wy);
++							int sx, sy;
++							StageBridge::toScreen(wx, wy, sx, sy);
++							bool taken = false;
++							for (int t = 0; good && t + 1 < ticks; ++t) {
++								if (t == 10) { this->tap(CLIP(sx, 0, _width - 1), CLIP(sy, 0, _height - 1)); taken = StageBridge::moving(_player) || _action || _door >= 0; }
++								step(1);
++							}
++							good = good && check(!taken && _room == ghostRow->shown && _showing.row >= 0 && !StageBridge::moving(_player) && !_dialog.phase, "his ghost shown: over before its frames, or a tap taken meanwhile");
++							for (int t = 0; good && t < 4 && _showing.row >= 0; ++t) step(1);
++							int ghost = -1;
++							for (int k = 0; k < StageBridge::objectCount(); ++k) { int oid, ox, oy, ow, oh, wx, wy, state; if (StageBridge::object(k, oid, ox, oy, ow, oh, wx, wy, state) && oid == 199) ghost = k; }
++							good = good && check(_showing.row < 0 && _room == 19 && _wayBack.room == 18 && _wayBack.door == coffin && ghost >= 0 && StageBridge::objectShown(ghost) == 1, "his ghost shown: not back in the coffin with its way back, his ghost (199) not shown there");
++							if (good) { settle(); ++c.ghost; }
++						} else if (good) useWith(ashesItem(), 191);
++						good = check(good && _room == 19 && keptValue(g, 0x8000 + 555) == 1 && _dialog.phase == kDialogChoosing && _dialog.talk == rapp, how);
+ 						for (uint k = 0; good && k < way.size(); ++k) good = check(choose(way[k]), "Rapp Scallion's talk: a choice of the way found not there");
+ 						if (good) settle();
+ 						if (_dialog.phase) dialogEnd(false);
+@@ -29247,8 +29364,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index ec941988..c818a590 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -240,7 +240,10 @@ private:
+ 	Pair slotPair(const Pair &p) const;
+ 	void slotOpens(const Pair &q);
+ 	bool pairCloseUp(const Pair &p);
+-	bool pairTalk(const Pair &p);           // (from 0383: kWorldTalkUses)
++	bool pairTalk(const Pair &p, bool unshown = false); // (from 0383: kWorldTalkUses; from 0419 `unshown`, kWorldAnswerShows)
++	bool answerUnshown(const Pair &p) const; // (from 0419)
++	bool showingBegin(int row, int talk);   // (from 0419)
++	void showingStep(int ticks);            // (from 0419)
+ 	void lights(bool on);                   // here lit, or dark (kept)
+ 	// Dark: its lights turned off, or its game's main power off (the
+ 	// mansion's circuit breakers) where its own scripts leave it dark then.
+@@ -1037,7 +1040,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then
+@@ -1231,6 +1234,12 @@ private:
+ 	// way back let go.)
+ 	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; };
+ 	Going _going;
++	// From 0419 one of a game's people an answer shows a while in another
++	// place before its talk (kWorldAnswerShows): its row (-1: none), the
++	// game, the place it was used in, the talk then begun, the thing the
++	// one played came by, the ticks left and the stage's actor showing them.
++	struct Showing { int row = -1, game = -1, from = 0, talk = 0, by = 0, ticks = 0, actor = -1; };
++	Showing _showing;
+ 	// From 0292 a thing's keeper sent away a while by the one played stepping
+ 	// on a spot of its place (kWorldStepAways: Monkey Island's seagull, off
+ 	// the red herring): the row away now (-1: none), the tick it went and the

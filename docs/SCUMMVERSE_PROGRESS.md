@@ -24705,3 +24705,107 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0419 — Monkey Island 2's Rapp Scallion's ghost shown as its game shows him: the Ashes-2-Go on his ashes takes the one played back beside the coffin (room 18), his ghost (costume 136) stood there by it for its frames, then back into the coffin and his talk (monkey2 export version 54)
+
+Stacked on 0418 (written on 0407 and 0406 as first made, on the live tree through 0403; mi2j/work).
+
+Read with descumm, nothing copied.
+- What the original does. The Ashes-2-Go (229) used on his ashes (room 19, 191) starts global
+  script 99. With bit 366 clear (his talk not over) and bit 555 clear (his ghost not yet shown):
+  global 98 takes the one played out of the coffin into room 18 (at variables 519 and 520), then
+  actor 12 is dressed in costume 136 (IgnoreBoxes, z-clip 1) and put in room 18 beside the one
+  played by the coffin of variable 522 (Rapp Scallion's, picked by global 89 on room 18's first
+  entry; the only coffin its verb script lets be looked into): x -20, 14, 11, -11, -11 and y 2,
+  2, -43, -43, -43 for 182 to 186, elevation 44 for 182 and 183; its animation 2 for 17 frames
+  (variable 19, 6 ticks a frame), then the one played into room 19 again at -20, 180. Bit 555 is
+  set; his rising there (flobjects of rooms 104 and 106), 199 shown (his ghost in the coffin),
+  then his talk (room 19's local 203). Room 18's exit takes actor 12 away; no other script
+  dresses anyone in 136.
+- Before. The new engine began his talk in the coffin at once (0383's kWorldTalkUses): his ghost
+  was never seen beside the coffin, and costume 136, in no cast, was never exported.
+- Now (catalog). New kWorldAnswerShows {game, room, object, kind, with, var, shown, costume,
+  frames, tick, byVar, by[5], dx[5], dy[5]}: one of its game's people an answer of two shows a
+  while in another place before its talk, while `var` is clear. Monkey Island 2's {1, 19, 191,
+  Use, 229, bit 555, 18, 136, 17, 6, 522, 182 to 186, the offsets above (elevation in dy)}.
+  worldAnswerShow, worldAnswerShowRow (an index: each file reading the header has its own copy
+  of the table, so a row is kept by index, not by pointer) and worldAnswerShowBy.
+  monkey2 export version 53 to 54.
+- Now (export). Its costume written as a guest's (monkey2-c136.svc), as kWorldLeadDresses'
+  are. Recording the answer (the cut-scene played on through room 18, kWorldComesBacks), the
+  export counts the frames an actor in that costume stands in `shown` and where by the one
+  played, and checks them against the row (that many frames, at one of its places); else a
+  warning naming kWorldAnswerShows, which tools/export_worlds.py now fails on (as on its costume
+  not written). The run: 17 frames, at -11, -43 (the place for 185 and 186: the run's own state
+  names no coffin of the five, so 99 stands him by its stale spot; checked against any of the
+  row's places). The things file, the talks file and every scene byte for byte as before.
+- New engine. pairUp notes, before the record plays, whether the row's value is clear; pairTalk
+  then, instead of beginning the talk, calls showingBegin: with the coffin's way back here (room
+  18, by one of 182 to 186), the costume's file read, the one played is put back in room 18 at
+  that coffin (enter, as goBack), the ghost added to the stage beside them at the coffin's
+  offset (seat: exactly there, the walk boxes ignored), facing them, the answer's lines given
+  over to the talk's; taps are ignored while shown. After frames x tick (102) ticks
+  (showingStep), the coffin's own Look way (answerGoes from its picture now) takes them into room
+  19 again (goThere: its way back to the coffin kept), and his talk begins there (199 shown at
+  picture 1 by its first step, as before). Without the costume's file, a way back, or room 18
+  installed: the talk at once, as before. A place entered meanwhile (a load) ends it.
+- Reduction. The one played's own animations in room 18 (12 or 17) and the ghost's animation 2
+  (he stands, as a guest stands); his rising in the coffin (rooms 104 and 106's flobjects) and his
+  mouth while he speaks (room 105's 1137, local scripts 205 and 206) are not drawn: 199 alone
+  shows him there, as 0383 had it.
+- Tests: the verbs self-test's Part II's end case (8 of 8, 68 choices as before): the first
+  Ashes-2-Go on his ashes (bit 555 clear) is used as a player uses it and checked mid-way: back
+  in room 18, the ghost actor shown at the coffin's offset from the one played (182: -20, -42),
+  the ticks right, no talk yet; a tap on the one played 10 ticks in taken by nothing (not moving,
+  still shown); over at its ticks, back in room 19 with the way back to 182, 199 shown; then his
+  talk as before. The line adds "Rapp Scallion's ghost shown beside his coffin, his talk after
+  it, N times" (1). By no ghost only from an export without monkey2-c136.svc.
+  tools/test_sandbox_engine.py: with monkey2-v54, at least once and monkey2-c136.svc there
+  (version-gated). test_panel: a new case (one row, the Ashes-2-Go's talk's own, by kept bit 555,
+  room 18, costume 136 in no cast, 17 frames of 6 ticks, by 522's five coffins with 99's offsets,
+  none for another thing, verb, carried thing, room or game; version 54); 119 passes, ASan/UBSan.
+  test_talks under ASan/UBSan and TSan (untouched, passing).
+  Base: the live tree through 0403 plus 0406 and 0407 (the same files as mi2i/src) built in a
+  scratch null build; its full export (every game, one at a time with the mansion, 11 of 11
+  exit 0, 1156 files) the baseline; its Monkey Island 2 files byte for byte mi2i's eA.
+  Two full exports with this patch's binary (every game, one at a time with the mansion, run
+  side by side: 11 of 11 exit 0, 1157 files each): byte for byte the same; against the baseline
+  every file the same but the new monkey2-c136.svc and the version marker (monkey2-v54.svx for
+  v53, same bytes): every other game, and Monkey Island 2's scenes, things and talks files, byte
+  for byte. The final binary (its self-test's tap check made stronger after those exports; the
+  export's code unchanged) exported Monkey Island 2 again: byte for byte the same.
+  The verbs self-test on that export passes (rc 0); against the baseline binary on the baseline
+  export, every selftest line the same (140 of 140) but Monkey Island 2's Largo's things (above)
+  and Full Throttle's ride's random encounters (5 won, 6 lost, was 5 won, 1 lost: its draws
+  shifted by the checks before it, as 0406 and 0407 saw). tools/test_sandbox_engine.py's verbs
+  block (run on the saved output by mi2g's check.py) passes; on the baseline binary's output
+  with this export it fails the new check, on the baseline export it passes (version-gated).
+  Mutations (each built; the export ones with Monkey Island 2 exported again): taps not ignored
+  while he is shown (the verbs line fails, rc 17; with the first, weaker tap check it was not
+  caught: the check now taps where a walk would go and asks at once); the ghost stood at -dx (rc
+  17); the talk not begun after him (rc 17); his costume not written (the self-test falls back to
+  the talk at once, 0 times, and the python check fails: no monkey2-c136.svc); the row's frames
+  16 (the export fails: tools/export_worlds.py's kWorldAnswerShows check); by test_panel, 182's
+  elevation dropped from its dy.
+- Survey of goal 2 (the other books, the four-card queue, returning books), not built: global
+  107 sets the books' numbers once (494 = 54, 495 = 150, 496 = 37, 497 = 147, 498 = 192); 493 is
+  the book Governor Phatt holds (147 at the start). Readers: global 63 names a book by its number
+  and 64 reads it (all of them); the voodoo lady's jar (room 21's local 205, 0384) wants 150;
+  the fisherman (room 28's local 203) takes a book of 54 back to the library with his line,
+  nothing else changing (before bit 38's fish; not needed for the contest); Governor Phatt's
+  book (room 43's 444, any of 302 to 305 used on it: local 200) swaps 493 with the carried
+  book's number, sets bit 580 (read only by room 27's local 205, a recap of lines), and rooms 43
+  and 44 draw his book's cover by 493; the voodoo lady's later talk (room 21's local 206) writes
+  334 = 192 (book 302 numbered 192, not kept now: 334 is kept at 150 only); the librarian
+  refuses 493's number. So no further book, card of the queue or return is needed for Part II's
+  story as exported; the next ones would be 206's 192 (kWorldKeptValues of 334) and Phatt's
+  swap (444, a value carried with the book).
+- Not done: the reductions above; the other books, the card queue (330 to 332) and returning
+  books (her local 205), surveyed above as not needed yet; the next dead ends. Not run:
+  tools/test_sandbox_engine.py itself, the data suite, test_world, test_stage (their files
+  untouched). Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0419 (kept; 0413 as 0407, 0405 as 0406). Its history comment on monkey2's version line kept before 0408's and 0409's Day of the Tentacle notes. monkey2 export version 53 to 54. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.

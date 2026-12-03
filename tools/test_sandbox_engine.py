@@ -1857,6 +1857,15 @@ if __name__ == '__main__':
         card = re.search(r"selftest Monkey Island 2's Largo's things: .*?a card written down at the card catalog, (\d+) times[;)]", output)
         if largo53 and (not card or int(card.group(1)) < 1 or not ml or int(ml.group(3)) < 68):
             raise SystemExit('FAIL: Monkey Island 2\'s card catalog not played as its game plays it, no card written down there (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0419) where it is 0419's (monkey2-v54): Rapp Scallion's ghost
+        # (costume 136, its own file) shown beside the coffin looked into, back
+        # in room 18, as global script 99 stands him there, for its frames and
+        # taking no tap, then his ghost in the coffin (room 19's 199) and his
+        # talk: at least once.
+        largo54 = largo53 and exported_since(worlds, 'monkey2', 54)
+        ghost = re.search(r"selftest Monkey Island 2's Largo's things: .*?Rapp Scallion's ghost shown beside his coffin, his talk after it, (\d+) times[;)]", output)
+        if largo54 and (not ghost or int(ghost.group(1)) < 1 or not (worlds/'monkey2-c136.svc').exists()):
+            raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s ghost not shown beside his coffin as its game shows him (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

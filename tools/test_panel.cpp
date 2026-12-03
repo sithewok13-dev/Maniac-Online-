@@ -6607,6 +6607,31 @@ int main() {
 		assert(Scummverse::Talks::kMostChoices == 32 && worldExportVersion("monkey2") >= 53);
 	}
 	std::puts("PASS: from 0407 the card catalog's close-up, a card written down, in the catalog");
+	// (From 0419) Rapp Scallion's ghost shown by the Ashes-2-Go on his ashes
+	// (kWorldAnswerShows): one row, the Ashes-2-Go's talk's own (kWorldTalkUses,
+	// an answer scene), by bit 555 (kept, as its record sets it), in room 18
+	// (the coffins' room, its way back), costume 136 (no cast's: its own
+	// file), 17 frames of 6 ticks, by variable 522's coffins 182 to 186 each
+	// once with global script 99's offsets (elevation 44 by the first two);
+	// none for another thing, verb or carried thing; Monkey Island 2 at 54.
+	{
+		using namespace WorldCatalog;
+		assert(sizeof(kWorldAnswerShows) / sizeof(kWorldAnswerShows[0]) == 1);
+		const WorldAnswerShow *s = worldAnswerShow(1, 19, 191, kWorldVerbUse, 229);
+		assert(s == &kWorldAnswerShows[0] && !worldAnswerShow(1, 19, 191, kWorldVerbUse, 190) && !worldAnswerShow(1, 19, 191, kWorldVerbGive, 229) && !worldAnswerShow(1, 18, 191, kWorldVerbUse, 229) && !worldAnswerShow(0, 19, 191, kWorldVerbUse, 229));
+		assert(worldTalkUse(1, s->room, s->object, s->kind, s->with) && worldAnswerScene(1, s->room) && worldKeptValue(1, s->var) && s->var == 0x8000 + 555);
+		assert(s->shown == 18 && s->costume == 136 && s->frames == 17 && s->tick == 6 && s->byVar == 522);
+		bool cast = false;
+		for (const WorldCastGuest &g : kWorldCast) cast = cast || (g.game == 1 && g.guest.costume == s->costume);
+		assert(!cast);
+		static const int dx[5] = {-20, 14, 11, -11, -11}, dy[5] = {-42, -42, -43, -43, -43};
+		for (int k = 0; k < kWorldAnswerShowBys; ++k) {
+			assert(s->by[k] == 182 + k && worldAnswerShowBy(*s, 182 + k) == k && s->dx[k] == dx[k] && s->dy[k] == dy[k]);
+		}
+		assert(worldAnswerShowBy(*s, 0) < 0 && worldAnswerShowBy(*s, 187) < 0 && worldAnswerShowBy(*s, 181) < 0);
+		assert(worldExportVersion("monkey2") >= 54);
+	}
+	std::puts("PASS: from 0419 Rapp Scallion's ghost shown beside his coffin, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds
