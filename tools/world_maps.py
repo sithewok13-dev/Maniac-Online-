@@ -259,6 +259,15 @@ ANSWER_PLACES |= {('comi', 12)}
 # edited by hand to match.
 HAND_ROOMS |= {('dig', 27)}
 HAND_DOORS |= {('dig', 23, 185): (27, 229), ('dig', 27, 229): (23, 185)}
+# From 0418 The Dig's Brink trapped in the crevice (room 64, 445; read with
+# descumm, nothing copied): the jaw bone used on him plays global script 220,
+# his rescue, which ends in the alcove (room 90); its tap otherwise his
+# lines. An answer the new engine plays as such (the catalog's
+# kWorldValueReaders, by his class 25, and kWorldGatherings; its things
+# file's "goes"), not a door. engine/common/scummverse_world_maps.inc was
+# edited by hand to match: 157 links for The Dig. The alcove is still
+# reached from the nexus (room 23, 180).
+NOT_DOORS |= {('dig', 64, 445)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

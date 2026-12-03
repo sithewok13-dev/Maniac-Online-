@@ -2917,7 +2917,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 41); // (from 0414 41: Loom's 828 after them)
+		assert(classes == 42); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped, last)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -2977,7 +2977,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 + 2 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two; from 0417 the power room's two)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 + 2 - 1 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two; from 0417 the power room's two; from 0418 the crevice's Brink no door)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -3078,10 +3078,11 @@ int main() {
 			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
 			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
 			if (v.room == 88 && (v.object == 579 || v.object == 585)) continue; // (from 0372 the tomb's door; from 0404 its guardian's bones: see below)
+			if (v.room == 90 && v.reads == 0x8000 + 189) continue; // (from 0418 the alcove's holders: kWorldGatherings' case)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2 + 1 + 1 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones)
+		assert(rows == 5 + 1 + 2 + 1 + 1 + 1 + 4); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3152,7 +3153,7 @@ int main() {
 		int dig = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		const WorldMap *map = worldMap(dig);
-		assert(map && map->roomCount == 66 + 1 + 1 && map->linkCount == 155 - 1 + 2 + 2); // (from 0371 the water's gone; from 0372 the tomb and its two; from 0417 the power room and its two)
+		assert(map && map->roomCount == 66 + 1 + 1 && map->linkCount == 155 - 1 + 2 + 2 - 1); // (from 0371 the water's gone; from 0372 the tomb and its two; from 0417 the power room and its two; from 0418 the crevice's Brink no door)
 		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
 		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
 		const WorldCompletion *w = worldCompletion(dig, 14, -1);
@@ -3633,6 +3634,61 @@ int main() {
 		assert(worldExportVersion("dig") >= 53);
 	}
 	std::puts("PASS: The Dig's power room (its program's screen, its buttons' and its runs' rules, the power) and the alcove's plates in the catalog");
+	// (From 0418) The Dig's map plates gathered (kWorldGatherings): the four
+	// plates where they lie, their images in the alcove (room 90); gathered
+	// only with each carried or shown; bits 189 and 20 kept, the alcove's
+	// holders answered by 189; the tremor by the entries of 39, 61, 80, 83
+	// and 94 (not 79, no place, nor 64), its bit 207 and Brink's class 25
+	// (actor 5, kWorldKeptClasses) kept, the crevice (room 64) arrived at by
+	// it; the rescue: the jaw bone (164, carried late) on Brink (445), the
+	// things of rooms 94 and 60 it changes, and 262's bits 206 cleared and
+	// 118 set; Brink no door of the map (room 64's one way, 444, left).
+	// Version 54 on.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0 && sizeof(kWorldGatherings) / sizeof(kWorldGatherings[0]) == 1 && !worldGathering(dig - 1));
+		const WorldGathering *g = worldGathering(dig);
+		assert(g && g->shownRoom == 90 && g->refused == 0x8000 + 189 && g->tremor == 0x8000 + 20 && g->heard == 0x8000 + 207 && g->crevice == 64 && g->trappedOne == 445 && g->lever == 164 && g->leverRoom == 20);
+		const int plates[4] = {212, 452, 52, 192}, rooms[4] = {24, 65, 3, 23};
+		for (int k = 0; k < 4; ++k) assert(g->things[k] == plates[k] && g->rooms[k] == rooms[k] && g->shown[k] == 601 + k);
+		// (Gathered: each carried or shown, in any mix; three of them not.)
+		assert(worldGathered(*g, 15, 0) && worldGathered(*g, 0, 15) && worldGathered(*g, 5, 10) && worldGathered(*g, 7, 8) && worldGathered(*g, 7, 12));
+		for (int k = 0; k < 4; ++k) assert(!worldGathered(*g, 15 & ~(1 << k), 0) && !worldGathered(*g, 0, 15 & ~(1 << k)) && !worldGathered(*g, 15 & ~(1 << k), 15 & ~(1 << k)));
+		for (int room : {39, 61, 80, 83, 94}) assert(worldTremorRoom(*g, room));
+		for (int room : {79, 64, 90, 23, 0}) assert(!worldTremorRoom(*g, room));
+		// (Brink's class kept: actor 5's class 25.)
+		const WorldKeptClass *brink = worldKeptClass(dig, g->trapped);
+		assert(brink && brink->object == 5 && brink->cls == 25);
+		for (int var : {g->refused, g->tremor, g->heard, g->trapped, g->done[0], g->done[1]}) assert(worldKeptValue(dig, var));
+		assert(g->done[0] == 0x8000 + 206 && g->doneValue[0] == 0 && g->done[1] == 0x8000 + 118 && g->doneValue[1] == 1);
+		// (The holders answered by bit 189, each with its plate.)
+		const int holders[4] = {593, 594, 595, 597};
+		for (int k = 0; k < 4; ++k) {
+			bool found = false;
+			for (const WorldValueReader &v : kWorldValueReaders) found = found || (v.game == dig && v.room == 90 && v.object == holders[k] && v.kind == kWorldVerbUse && v.with == plates[k] && v.reads == g->refused);
+			assert(found);
+		}
+		bool arrived = false;
+		for (const WorldValueArrival &w : kWorldValueArrivals) arrived = arrived || (w.game == dig && w.room == 64 && w.var == g->trapped && w.first == 1 && w.last == 1);
+		bool late = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) late = late || (l.game == dig && l.thing == 164);
+		assert(arrived && late);
+		const int pictures[4][3] = {{94, 698, 1}, {94, 938, 1}, {60, 841, 0}, {60, 896, 0}}, touches[3][3] = {{94, 697, 1}, {60, 420, 0}, {64, 445, 0}};
+		for (int k = 0; k < 4; ++k) for (int j = 0; j < 3; ++j) assert(g->pictures[k][j] == pictures[k][j]);
+		for (int k = 0; k < 3; ++k) for (int j = 0; j < 3; ++j) assert(g->touches[k][j] == touches[k][j]);
+		// (Brink no door: room 64's way out to 61 left, none to the alcove.)
+		const WorldMap *map = worldMap(dig);
+		bool out = false;
+		for (int i = 0; map && i < map->linkCount; ++i) {
+			assert(!(map->links[i].room == 64 && map->links[i].object == 445));
+			out = out || (map->links[i].room == 64 && map->links[i].object == 444 && map->links[i].target == 61);
+		}
+		assert(map && out);
+		assert(worldExportVersion("dig") >= 54);
+	}
+	std::puts("PASS: The Dig's map plates gathered, the tremor, Brink trapped and freed, and 262's bits in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
@@ -4524,7 +4580,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 41 && worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 42 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -6018,7 +6074,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 41 && &kWorldKeptClasses[32] == rope); // (from 0414 41)
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 42 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);

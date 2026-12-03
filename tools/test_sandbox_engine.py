@@ -2403,6 +2403,17 @@ if __name__ == '__main__':
             ddl = re.search(r"selftest The Dig's things: .*?, (\d+) nexus door locks dialled", output)
             if not ddl or ddl.group(1) != '1':
                 raise SystemExit('FAIL: The Dig\'s nexus door\'s lock not played as its game plays it (its code drawn and engraved, its dials turned to it, the door opened)\n' + output[-2000:])
+        # (From 0418, dig-v54: the alcove's plates (room 90) set as its game
+        # sets them: the four gathered (bits 189 and 20), a holder refusing its
+        # plate, the tremor by room 61's entry, Brink trapped in the crevice
+        # (room 64) and freed with the jaw bone, then the plates set, 262's
+        # bits 206 and 118 kept.)
+        if armCase and exported_since(worlds, 'dig', 54) and not all((worlds/f'dig-{room}.svw').exists() for room in (64, 61, 90)):
+            raise SystemExit('FAIL: The Dig\'s crevice, room 61 or the alcove not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 54):
+            dpg = re.search(r"selftest The Dig's things: .*?, (\d+) alcoves' plates set, (\d+) of them with the plates gathered, the tremor and Brink freed first", output)
+            if not dpg or dpg.group(1) != '1' or dpg.group(2) != '1':
+                raise SystemExit('FAIL: The Dig\'s plates not gathered, Brink not freed, or the alcove\'s plates not set as its game plays them (bits 189, 20, 207, 206 and 118)\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

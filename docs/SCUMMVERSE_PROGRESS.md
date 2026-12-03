@@ -24391,3 +24391,317 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0418 — The Dig: the four map plates gathered as its game gathers them, the holders refusing them then, the tremor, Brink trapped in the crevice and freed with the jaw bone, the plates set with 262's bits kept (dig export version 54)
+
+Stacked on 0417 (written on 0417, 0416, 0405 and 0404 as first made, on the live tree through 0403; dig10/work).
+
+Every
+number was read with descumm from the user's copy, or with the engine's own
+calls in the export; nothing was copied.
+
+### What was wrong
+0417 left bit 189 never set. The plates' taps were recorded from the
+game's start, where the other three are not carried, so global script 223
+never reached 260. The alcove's holders always took their plates, and the
+story between gathering the plates and setting them was skipped. 262's bits
+(206 cleared, 118 set) were not kept either.
+
+Player's path, before: The Dig in the new engine, the four plates taken,
+then set in the alcove at once. In the original game: the fourth plate
+taken starts Low and Maggie's talk (260). After it, the holders refuse the
+plates. The next entry of one of five places brings a tremor and Brink's
+call: he is trapped in the crevice (room 64). Low frees him with the jaw
+bone (220), and that film ends in the alcove. Only then can the plates be
+set.
+
+The scripts (read with descumm):
+- **Each plate's tap** (212 in room 24, 452 in 65, 52 in 3, 192 in 23; verb
+  3, nothing held): global 18 takes it, then global 223 runs.
+- **223:** with each of the four carried by Low (owner 3) or its image in the
+  alcove (601 to 604) in its picture 1, it starts 260. Otherwise Low's line,
+  once (bit 224).
+- **260:** Low and Maggie's talk, by radio when she is elsewhere. Then bits 20
+  and 189 are set, and Brink's (actor 5) class 5 is cleared.
+- **The holders** (room 90: 593, 594, 595, 597), each used with its plate:
+  while bit 189 is set, global 261 (Low's lines, the plate kept); otherwise
+  its image is shown, as 0417 has it.
+- **Bit 20:** the entries of rooms 39, 61, 80, 83 and 94 start 275 while it is
+  set. Room 79 starts it too, from a local script of its own (2002, not an
+  entry), and is no place here.
+- **275:** 219 puts Brink in the crevice and sets his class 25 (trapped). 274
+  plays a tremor and his call on the radio, sets bit 207, clears bit 20 and
+  sets Brink's class 5.
+- **The crevice's entry** (room 64, its local 2007): with Brink's class 25,
+  he is posed there and his object (445) made touchable. Before that, 445 is
+  untouchable.
+- **445, verb 3 with the jaw bone (164):** jumps to 220, his rescue, a long
+  film:
+  - bits 189 and 142 cleared, 18, 19 and 206 set;
+  - Brink's class 25 cleared, 445 untouchable;
+  - the tram moved from room 60 to room 94: 697 touchable, 698 and 938 in
+    their picture 1, 420 untouchable, 841 and 896 in their picture 0;
+  - it ends with loadRoom(90), the alcove. The jaw bone stays carried
+    (global 73 only lets go of it).
+- **The jaw bone** is shown only once the grave (room 20, 163) is dug with
+  the shovel (its local 2002).
+- **262** (the plates set): clears bit 206 and sets 118, and puts Brink in
+  room 105 (see the survey below).
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldGatherings** (new), one row:
+  - the plates, their rooms and images, the alcove;
+  - bits 189 (`refused`) and 20 (`tremor`);
+  - the tremor's rooms (39, 61, 80, 83, 94), bit 207 (`heard`);
+  - Brink trapped (`trapped`: kWorldKeptClasses' new row, actor 5's class
+    25);
+  - 262's `done` (206 to 0, 118 to 1);
+  - the rescue: the crevice (64), Brink (445), the jaw bone (164, of room
+    20), the pictures and touches of rooms 94, 60 and 64 it changes.
+- **The rules, portable inline functions:** `worldGathered` (each carried or
+  shown) and `worldTremorRoom`.
+- **Kept values:** bits 189, 20, 207, 206 and 118, and Brink's class 25
+  (`kWorldClassValue + 40`). Bits 18, 19 and 142 are not kept: no answer
+  here reads them.
+- **kWorldValueReaders:** the four holders, each with its plate, by bit 189.
+  With it set, 261's lines are recorded and the plate is kept.
+- **kWorldValueArrivals:** the crevice by Brink's class 25. Its entry makes
+  445 touchable then.
+- **kWorldLateCarried:** the jaw bone (164). Without it the export did not
+  count it as carried.
+- **worldExportVersion:** The Dig 53 to 54 ("dig-v54").
+
+**The door map** (tools/world_maps.py, and common/scummverse_world_maps.inc
+edited by hand to match, as build/foreign is gone):
+- The crevice's Brink (64, 445) was a door to the alcove (the analysis read
+  220's loadRoom(90)). That door took the one played into the alcove by
+  tapping Brink, and it hid 445's arrival in the export ("as without it").
+- It is now NOT_DOORS: 68 rooms, 157 links for The Dig. The alcove is still
+  reached from the nexus (23, 180). The crevice's way out (444, to 61) stays.
+
+**The export's check (engines/scumm/scummverse_world_export.inc;
+tools/export_worlds.py fails on its warning):**
+1. **12 takes** (counted as "taps" in the log): each plate taken as its tap's script takes it (global 18:
+   its owner Low), then 223 run. The others are carried, or carried and one
+   shown, or one left where it lies. Bits 189 and 20 are compared with
+   `worldGathered`. Each plate's own tap script is not run: room 3's (52)
+   waits on frames of its film that the export never draws. Each of the four
+   ends by starting 223, as read.
+2. **10 entries:** each tremor room entered with bit 20 set and clear. Bit 20,
+   bit 207 and Brink's class 25 are compared.
+3. **The crevice entered** with Brink trapped and not: 445 touchable only
+   when trapped.
+4. **1 rescue:** the jaw bone used on him (445's verb 3 with it). Compared:
+   189, 206, his class, the pictures and touches of rooms 94 and 60, the jaw
+   bone still carried, the room after (90).
+5. **262** run in the alcove: 206 and 118 as named.
+
+Result: "12 taps, 10 entries, 1 rescues, 0 wrong", "gathered as named".
+The first draft had room 79 among the tremor's rooms, and the check caught it.
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- **`gatherStep`** (each tick, after the completion step): when the last
+  plate is taken, with the others carried or shown, bits 189 and 20 are kept.
+  It does not fire on arriving or loading with them so, nor again while they
+  stay so.
+- **The holders** answer by bit 189 as recorded (kWorldValueReaders).
+- **`entryValues`:** arriving at a tremor room (by a door, travel or an
+  answer's way) with bit 20 set clears it, and keeps 207 and Brink trapped.
+  274's radio lines are not said.
+- **The crevice** arrived at with Brink trapped: 445 touchable (the arrival's
+  recorded touches).
+- **`rescueUsed`:** the jaw bone held and used on 445 in the crevice while
+  Brink is trapped plays 220's outcome from the row. It is played here, not
+  recorded: the export leaves an answer that ends inside a cut-scene in
+  another room unrecorded. The outcome:
+  - 189 cleared and 206 set, Brink freed;
+  - the tram's pictures and touches in rooms 94 and 60, 445 untouchable;
+  - the one played taken to the alcove.
+
+  Its films and lines are not shown.
+- **The completion step** (0336's): with the alcove's fourth image shown,
+  262's bits are kept too (206 cleared, 118 set).
+
+### Results
+- **The Dig's export:**
+  - changed: dig-things.svo (the holders' answers by bit 189, the crevice's
+    arrival by Brink trapped, 445 no door) and the marker (dig-v54);
+  - every other Dig file is the same as 0417's (dig9/w-A), byte for byte.
+- **Every other game's files:** byte for byte the same as 0417's full export
+  (dig9/w-A).
+- **Two full exports with the patched build:** byte-identical (diff -r).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary line
+now ends ", N alcoves' plates set, N of them with the plates gathered, the
+tremor and Brink freed first" (1, 1). 0417's alcove case now plays the
+chain:
+1. The four plates are taken. Bits 189 and 20 are set with the fourth only.
+2. Kept through a save and a load.
+3. In the alcove a holder refuses its plate: kept, its image not shown.
+4. The crevice (room 64): Brink not there. Left for room 61 (444): bit 20
+   cleared, 207 set, Brink trapped.
+5. Back in the crevice (422): Brink (445) touchable, kept through a save and
+   a load.
+6. The jaw bone held and used on him, tapped where he is the one found (the
+   crevice, 443, is smaller and covers his middle):
+   - 189 cleared, 206 set, Brink freed;
+   - the jaw bone kept;
+   - the tram's 698 in its picture 1, 841 in its picture 0, 697 touchable,
+     420 untouchable;
+   - the one played in the alcove.
+7. Kept through a save and a load.
+8. The four plates set as before:
+   - 953 and 954 in their picture 1 with the fourth;
+   - 206 cleared, 118 set;
+   - kept through a save and a load.
+
+**The doors self-test (The Dig and the mansion):** 220 tried, 219 through
+(216 of 216 at the door back), 1 short, 0 failed. 0417 had 221 and 220:
+the crevice's Brink is no longer a door. The short one is the same.
+
+**tools/test_sandbox_engine.py:** at dig-v54 it wants rooms 64, 61 and 90
+exported, and "1 alcoves' plates set, 1 of them with the plates gathered,
+the tremor and Brink freed first".
+
+**tools/export_worlds.py:** a kWorldGatherings warning fails the export.
+
+**test_panel (ASan/UBSan):** all PASS (121). New: "The Dig's map plates
+gathered, the tremor, Brink trapped and freed, and 262's bits in the
+catalog". It checks:
+- the row and its numbers;
+- `worldGathered` in every mix, and three of four refused;
+- the tremor's rooms (not 79, 64, 90);
+- Brink's kept class (actor 5, class 25) and the kept bits;
+- the holders' four rows by 189;
+- the crevice's arrival, the jaw bone carried late;
+- the rescue's pictures and touches;
+- Brink no door of the map, room 64's way to 61 kept;
+- version 54.
+
+0335's, 0371's and 0372's counts of the door map are one link fewer.
+kWorldKeptClasses' count is one more, and The Dig's rows of
+kWorldValueReaders are four more.
+
+**test_world and test_stage (ASan/UBSan):** pass. They read the door map,
+which changed. Their modules are unchanged.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The fourth plate not setting bit 189 (sandbox) | the verbs case: "the plates gathered not setting bits 189 and 20 with the fourth taken only" |
+| The bits set whatever is gathered (sandbox) | the same |
+| The tremor not played on entry (sandbox) | the verbs case: "the crevice (room 64) left for room 61 not bringing the tremor ..." |
+| The rescue not setting bit 206 (sandbox) | the verbs case: "the jaw bone used on Brink not playing his rescue ..." |
+| 262's bits not kept (sandbox) | the verbs case: "the plates' script's record not clearing bit 206 and setting 118" |
+| The rescue's 698 at picture 0 (catalog) | the export's check: "gathered: 1 not as its rules play it (kWorldGatherings)" |
+| `worldGathered` counting carried only (catalog) | test_panel |
+| Room 79 among the tremor's rooms (catalog) | test_panel; the export's check (the first draft) |
+| The version not bumped | test_panel |
+
+The four rule mutations of the sandbox and the catalog's picture each built
+a scratch binary. The sandbox ones were run on the verbs self-test of The
+Dig and the mansion; the picture one was run on The Dig's export.
+
+### Survey: the next dead ends, in story order (not fixed here)
+1. **Room 105** (where 262 puts Brink, his following given up: actor 5's
+   class 8 cleared) is no place of the new engine: it is not in the door
+   map. Its local scripts 2007 and 2024 read bit 118, now kept. What leads
+   there and what it holds (Brink and the life crystals' story) is the next
+   step to trace.
+2. **The tram moved to the planetarium side** (room 94's 697 touchable, by
+   the rescue): room 94's tram's own scripts (its VERB 861 reads 697's
+   class) and whether the new engine rides The Dig's trams there
+   (tools/test_dig_tram.py covers the earlier ones) are not checked.
+3. **Bit 206** is now kept between the rescue and the plates set. Others read
+   it: the alcove's 596 and 598 to 600 (their answers), global 65 and 68,
+   room 1's 40 and room 19's 155 (its Maggie). Their answers are still
+   recorded with 206 at its start (0): rows of kWorldValueReaders by 206
+   would give them their other answers.
+4. **Brink's class 5** (cleared by 260, set by 274) and bits 18, 19 and 142
+   (220) are not kept. No answer here was found to need them; they decide
+   whether Brink and Maggie follow, which the new engine's cast does not
+   model.
+5. **The nexus's 196 and 790**, set by 262: 196 has no way of its own (its
+   verb loads no room), and 790 is no place's thing.
+6. **The other three locks** (rooms 97, 98, 99) are still as 0417 left them.
+
+### 0417's object.cpp change, reviewed
+The change: in `ScummEngine_v6::enqueueObject`, while `_scummverseExporting`,
+a full blast-object queue (200 entries) starts over at 0 instead of
+`error("enqueueObject: overflow")`. It is export-only and cannot change
+normal play:
+- `_scummverseExporting` is set true in one place only:
+  `ScummEngine::runBootscript`, and only when the target has
+  `scummverse_world_export`. That key is set only by base/main.cpp's
+  `scummverseQueueWorldExports`, on export-only targets of their own
+  (`kScummverseExportPrefix`). The flag is cleared after
+  `scummverseExportWorld`, and the engine then calls `quitGame()`. Each
+  export is its own engine instance. Story mode excludes export targets
+  (`_scummverseStory` checks the key), and normal play's targets never carry
+  the key. So in play the flag is always false, and the original overflow
+  error stands.
+- In the export, the reset runs only where the original would have stopped
+  the export with an error. So an export that finished before is unchanged,
+  byte for byte. 0417's other games and this patch's are the same as before.
+- The reset drops queued entries without restoring their rectangles. That is
+  safe: the export never calls `drawDirtyScreenParts`/`drawBlastObjects`, so
+  no queued blast was drawn into a screen buffer. Only `scummverseBlast` and
+  `scummverseDrawBlast` read the queue, by object number, within a frame.
+  The export's save-state restores call `removeBlastObjects` for v7 on,
+  which empties it anyway.
+- v8 (The Curse) reads the queue in `findBlastObject` (script_v8.cpp). An
+  export of it past 200 queued blasts would now see only the latest. Before,
+  such an export stopped with the error, and The Curse's export is unchanged
+  byte for byte.
+- One weakness: the reset hides an export that blasts without end. A later
+  patch could count the resets in the export's log.
+
+### What was run, and what was not
+- **Builds:** a scratch null build (dig9's build directory, moved to dig10's
+  sources).
+- **Exports:** see the results above. The Dig was also exported with debug
+  output for the check's counts.
+- **The verbs self-test on every game, on this patch's full export:** passes
+  (exit 0). 135 of its 140 "selftest" lines are byte for byte the same as
+  0417's (dig9/run/vfinal). The other five:
+  - The Dig's two-things lines (1324 records where there were 1301: the
+    holders' answers by bit 189);
+  - its things line (the new counts);
+  - Monkey Island's sword fights and Full Throttle's ride (two lines). Their files are the
+    same; as in 0405 to 0417, the sandbox's one random generator is shared
+    with every earlier case's frames.
+- **The verbs self-test on The Dig and the mansion:** used for the
+  mutations. "The Dig's things" was 5 of 5, 0 failed, and the run's "2
+  failed" (exit 17) is in the verbs line of a world of two games, as 0417's
+  was.
+- **Exports:** every game exported twice with this patch (byte-identical,
+  1249 files), compared with 0417's full export (dig9/w-A): only
+  dig-things.svo and the marker differ.
+- **test_panel, test_world, test_stage** under ASan/UBSan: pass.
+- **Patches:** checked with `git apply --check` and applied in order on 0403
+  as rebuilt from the repository's HEAD (patches 0001 to 0403 on the
+  engine's own HEAD, only the files these touch), then 0404, 0405, 0416 and
+  0417. Every file then matched this patch's sources, byte for byte. The
+  root patch was applied likewise on HEAD's tools/ after 0404 to 0417's.
+- **tools/world_maps.py** was not run (build/foreign is gone); its NOT_DOORS
+  line and the .inc were written to match by hand.
+- **Not run:**
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole (its new block is a regex on the
+    verbs output);
+  - test_startup, test_world_visit, test_talks, test_duel;
+  - the tour self-test.
+- **Not shown or not modelled:**
+  - 260's talk and 274's radio lines;
+  - 220's films;
+  - Brink on the crevice's stage (the cast);
+  - room 79's own start of the tremor.
+
+Not tested on an iPhone.
+- Stacked in stack10 (0416 to 0431 on the live tree through 0415): Renumbered 0429 to 0418 (0422 as 0417, 0417 as 0416). Its kept class (Brink trapped, actor 5) written as the 41st (kWorldClassValue + 40) on its chain; here the live tree already holds 41 (0414's Loom 828 at + 40), so its row is the 42nd, kWorldClassValue + 41, in its kept values, kWorldValueArrivals' crevice row and kWorldGatherings' row, and test_panel's three counts 42 (their comments so). Its tremor's entry after 0411's kWorldEntryClears in the new engine's arrival. Its crevice's kWorldValueArrivals row before 0379's, the rows of 0413 and 0414 after. The door map's Dig links 157 (as written) beside the Curse's 144. dig export version 53 to 54. Built at each step with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 129 passes at 0416 to 144 at 0431, one more each; test_talks 14 to 15 at 0421; test_duel 17 to 18 at 0426); the export version line checked at every tag (dig 52 to 54, monkey2 54 and 55, tentacle 53 to 56, indy3 48 to 50, loom 41 and 42, comi 37 and 38; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1255 files; every game's files but The Dig's, Monkey Island 2's, Day of the Tentacle's, the Last Crusade's, Loom's and The Curse's byte for byte as build/worlds, which only holds older version marks besides), tools/export_worlds.py passing; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (20, check_room77 30, with 0427's stack note); the verbs, doors and tour self-tests passing (verbs: Day of the Tentacle's records of two things 7658 of 7760 tried, 102 not tried, with 0423's stack note; doors 1877 of 1883 through, 1 elsewhere, 5 short, 78 not shown here, 0 failed, 86 of 86 places with no way on back by the arrow: Loom's 588 and 596 shut doors now (0428) and The Curse's barber and dapper pirate no doors (0430) two fewer tried each, The Dig's power room (0417) one more, one more short in Loom (0429), one fewer place with no way on in The Dig, checked game by game against the live binary on build/worlds; the tour 785 stops, every place); tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them; tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0416 to 0431 stacked on 0415): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite and test_bootstrap. Not tested on an iPhone.
