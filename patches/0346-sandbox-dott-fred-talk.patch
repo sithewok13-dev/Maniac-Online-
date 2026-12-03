@@ -1,0 +1,271 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 956c06cd..cb238e57 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -372,7 +372,7 @@ static const int kWorldExportVersion = 25;
+ // value): "comi-v33".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 18 : same(gameid, "tentacle") ? 20 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 18 : same(gameid, "tentacle") ? 21 :
+ 		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : // (ft 10 from 0343)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
+@@ -2439,6 +2439,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 19, {1, 0, 0, 0}}, // (from 0333)
+ 	{5, 0x8000 + 37, {1, 0, 0, 0}}, {5, 221, {1, 2, 0, 0}}, {5, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0341 the contract)
+ 	{5, 0x8000 + 39, {1, 0, 0, 0}}, {5, 0x8000 + 331, {1, 0, 0, 0}}, // (from 0341 the diamond)
++	{5, 0x8000 + 198, {1, 0, 0, 0}}, {5, 0x8000 + 40, {1, 0, 0, 0}}, {5, 0x8000 + 66, {1, 0, 0, 0}}, // (from 0346 Dr. Fred's talk, the diamond delivered, the stamps inked)
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}},
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+@@ -2763,6 +2764,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// kWorldTalks), in room 7's 24, 221 at 2 and bit 38.)
+ 	{5, 43, 439, kWorldVerbUse, 347, 0, 0, 0, 221, 0, 0, 0}, {5, 7, 24, kWorldVerbUse, 347, 0, 0, 0, 221, 0, 0, 0},
+ 	{5, 37, 357, kWorldVerbPickUp, 0, kWorldAlsoCarried + 352, 0, 0, 0x8000 + 38, 0, 0, 0},
++	// (From 0346 the disappearing ink (room 30, 251) used on the stamps (room
++	// 42, 428; its own script, global script 66, read with descumm, nothing
++	// copied): the first time (bit 66) its cut-scene, through room 42 to 43:
++	// the stamp (439) touchable there.)
++	{5, 42, 428, kWorldVerbUse, 251, 0, 0, 0, 0x8000 + 66, 0, 0, 0},
++	// (From 0346 the television (room 30, 249; its own script, global script
++	// 48, read with descumm, nothing copied) used or looked at while on (bit
++	// 41, as room 30's 253 used with 26 leaves it): its advertisement, the
++	// diamond's number known (bit 39).)
++	{5, 30, 249, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 41, 0, 0, 0}, {5, 30, 249, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 41, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -3473,12 +3484,19 @@ static const int kWorldChaseAnswer = 0xFFFC;
+ // it up, shows room 72 a while (someone far off feeling it) and loads the
+ // shop again. Before, that answer left the place in a cut-scene and was
+ // none: the pin, which the later parts' places use, was never carried.
+-struct WorldComesBack { short game, script; int var; short value, to, via; };
+-static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0}, {5, 28, 216, 5, 0, 0}, {5, 10, 0x8000 + 8, 1, 0, 0},
+-	{5, 11, 0x8000 + 13, 0, 9, 0}, {5, 0, 215, 6, 0, 10}, // (from 0331)
+-	{5, 7, 0x8000 + 38, 1, 0, 0}, // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
+-	{7, 68, 0, 0, 0, 0}, // (from 0343)
+-	{9, 223, 0, 0, 0, 0}}; // (from 0344)
++// From 0346 `keeps` (with `to`): what its cut-scene leaves of `to`'s things
++// listed too, as of the place's (`to`'s entry sets none of them; before, a
++// room arrived in had only its entry's). Day of the Tentacle's 66, the
++// disappearing ink on the stamps (room 42, 428), its cut-scene ending in
++// room 43 with the stamp (439) there touchable, as its scripts leave it.
++struct WorldComesBack { short game, script; int var; short value, to, via, keeps; };
++static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0}, {5, 28, 216, 5, 0, 0, 0}, {5, 10, 0x8000 + 8, 1, 0, 0, 0},
++	{5, 11, 0x8000 + 13, 0, 9, 0, 0}, {5, 0, 215, 6, 0, 10, 0}, // (from 0331)
++	{5, 7, 0x8000 + 38, 1, 0, 0, 0}, // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
++	{7, 68, 0, 0, 0, 0, 0}, // (from 0343)
++	{9, 223, 0, 0, 0, 0, 0}, // (from 0344)
++	{5, 66, 0x8000 + 66, 1, 43, 0, 1}, // (from 0346 the stamps inked: global script 66, on to room 43)
++	{5, 8, 0x8000 + 40, 1, 29, 0, 0}}; // (from 0346 the diamond delivered: global script 8, through rooms 36 and 69 to 29)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+ 	return nullptr;
+@@ -3946,7 +3964,8 @@ static const int kWorldTalkAlso = 4; // (from 0304: as Talks::kMostAlso; 4 from
+ static const int kWorldCarriedValue = 0x6800, kWorldCarriedMost = 4; // (not kWorldAlsoCarried's 0x6000)
+ struct WorldCarriedValue { short game; short rooms[kWorldCarriedMost]; int things[kWorldCarriedMost]; };
+ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111, 0, 0, 0}}, {1, {13, 9, 17, 14}, {112, 74, 179, 128}},
+-	{1, {13, 0, 0, 0}, {117, 0, 0, 0}}}; // (from 0342 the voodoo doll: kWorldCastWhiles)
++	{1, {13, 0, 0, 0}, {117, 0, 0, 0}}, // (from 0342 the voodoo doll: kWorldCastWhiles)
++	{5, {37, 0, 0, 0}, {347, 0, 0, 0}}}; // (from 0346 Dr. Fred's contract: his talk, kWorldTalks)
+ // (From 0342 the room a row here has a thing of: 0 none.)
+ inline int worldCarriedRoom(int game, int object) {
+ 	for (const WorldCarriedValue &w : kWorldCarriedValues)
+@@ -4015,7 +4034,12 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// (From 0332 Day of the Tentacle's kite's: its session's end,
+ 	// kWorldSessionClocks, and Franklin's offer once Hoagie has walked off,
+ 	// kWorldTalkBegins.)
+-	{5, 9, kWorldSessionValue + 0, kWorldVerbWalk, 0, 0x8000 + 216, 0, {}}, {5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 76, 0, {}}};
++	{5, 9, kWorldSessionValue + 0, kWorldVerbWalk, 0, 0x8000 + 216, 0, {}}, {5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 76, 0, {}},
++	// (From 0346 Dr. Fred's (room 29, 222; its own script, local scripts 201
++	// to 203, read with descumm, nothing copied): the first time (bit 198)
++	// 201; with his contract carried, until he has given his word (bit 37),
++	// 202; else 203.)
++	{5, 29, 222, kWorldVerbTalk, 0, 0x8000 + 198, 0, {kWorldCarriedValue + 3, 0x8000 + 37, 0}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -4074,6 +4098,27 @@ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int obje
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+ }
++// From 0346 a place whose entry sets a verb script of its own (`verbs`, one
++// of its local scripts, as its scripts set it back after a talk there): a
++// talk there given back to it so is over, as one given back to its game's.
++// Day of the Tentacle's Dr. Fred's lab (room 29, its local scripts 206 and
++// 207, read with descumm, nothing copied).
++struct WorldPlaceVerbs { short game, room, verbs; };
++static const WorldPlaceVerbs kWorldPlaceVerbs[] = {{5, 29, 207}};
++inline int worldPlaceVerbs(int game, int room) {
++	for (const WorldPlaceVerbs &v : kWorldPlaceVerbs) if (v.game == game && v.room == room) return v.verbs;
++	return -1;
++}
++// From 0346 a game whose talks' scripts save the game and load it back to
++// show a card between (its own temporary save, a chapter's card: Day of the
++// Tentacle's global script 85, its card global 147 in room 68, read with
++// descumm, nothing copied): its talks played on as loaded back at once, the
++// card not shown, as a game of icons' are (0318).
++static const short kWorldTalkReloads[] = {5};
++inline bool worldTalkReloads(int game) {
++	for (short g : kWorldTalkReloads) if (g == game) return true;
++	return false;
++}
+ // From 0332 a talk its place's script begins only with a value of its game
+ // so (`var` at `value`, written so by the export: no way there leaves it
+ // otherwise) and once the one played has walked to a spot (`x`, `y`: put
+@@ -4083,7 +4128,12 @@ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int obje
+ // entry with bit 76, local scripts 200 and 207, read with descumm, nothing
+ // copied): with the rain's bit 8, once the camera is past 216.
+ struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
+-static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120}};
++// From 0346 a talk of a thing (its Talk to) so too, each of its rows' values
++// written: Dr. Fred's (room 29, 222) with him in his lab (223 at 29, as
++// global scripts 44 and 64 leave it) and the lab's entry placing him there
++// (256 not 29: its local script 206), read with descumm, nothing copied.
++static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120},
++	{5, 29, 222, 223, 29, 0, 0}, {5, 29, 222, 256, 0, 0, 0}}; // (from 0346)
+ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+ 	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 75aeb983..9487e449 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6120,7 +6120,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto frame = [&]() {
+ 		if (cameraVar && VAR_CAMERA_POS_X != 0xFF) VAR(VAR_CAMERA_POS_X) = camera._cur.x; // (as its game's loop sets it each frame)
+ 		if (with && overlay->asks && overlay->answers && readVar(overlay->asks) && !readVar(overlay->answers)) writeVar(overlay->answers, 1);
+-		if (icons && _saveLoadFlag) {
++		if ((icons || worldTalkReloads(gameIndex)) && _saveLoadFlag) { // (from 0346 a game's of kWorldTalkReloads too)
+ 			if (_saveLoadFlag == 1 && _saveTemporaryState && VAR_GAME_LOADED != 0xFF) VAR(VAR_GAME_LOADED) = GAME_PROPER_LOAD;
+ 			_saveLoadFlag = 0;
+ 		}
+@@ -6375,7 +6375,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// (From 0332 one begun only with a value so, kWorldTalkBegins: written
+ 		// so.)
+ 		const WorldTalkBegin *begins = worldTalkBegin(gameIndex, t.room, t.object);
+-		if (begins) keptWrite(begins->var, begins->value);
++		// (From 0346 every row of it so: Dr. Fred's two.)
++		for (const WorldTalkBegin &tb : kWorldTalkBegins) if (tb.game == gameIndex && tb.room == t.room && tb.object == t.object) keptWrite(tb.var, tb.value);
+ 		// (From 0332 a session's own talk, kWorldSessionClocks: begun by its
+ 		// end, in it.)
+ 		const WorldSession *ends = worldSession(gameIndex, t.object);
+@@ -6512,6 +6513,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				// (From 0304 a cut-scene's caption, the one played still here:
+ 				// played on there, as its game plays it.)
+ 				if (_actors[ego]->_room == t.room && vm.cutSceneStackPointer > 0) continue;
++				// (From 0346 the one played off the stage (room 0) in a cut-scene
++				// of the place, as its game puts them by: played on. Dr. Fred's
++				// talk, Bernard off to sign, room 29's local script 210.)
++				if (!_actors[ego]->_room && talkPlace(_currentRoom) && vm.cutSceneStackPointer > 0) continue;
+ 				// (From 0304 the one played taken to another place exported, as a
+ 				// player arrives there: played on until it settles (no cut-scene,
+ 				// the hold back, nothing waiting, they still), the talk's end
+@@ -6596,7 +6601,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+ 			const bool heldNow = held && _currentRoom == held->room && isScriptRunning(held->script) && VAR(VAR_VERB_SCRIPT) == held->verbs;
+ 			heldOff = heldOff || !heldNow;
+-			const bool handedBack = tookHold && _userPut > 0 && (VAR(VAR_VERB_SCRIPT) == verbScript || (heldOff && heldNow)) && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp(); // (from 0332 or to its session)
++			const bool handedBack = tookHold && _userPut > 0 && (VAR(VAR_VERB_SCRIPT) == verbScript || VAR(VAR_VERB_SCRIPT) == worldPlaceVerbs(gameIndex, t.room) || (heldOff && heldNow)) && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp(); // (from 0332 or to its session)
+ 			// (From 0316 an arrival's with the player's hold still taken under
+ 			// way, its own script freeze-resistant or not: Meathook's talk,
+ 			// global script 60, which his house's entry starts so.)
+@@ -9928,7 +9933,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0319 a cut-scene of kWorldComesBacks likewise, not skipped:
+ 					// played on through the rooms it shows, its lines heard, until it
+ 					// settles back in the place (at most 2400 frames); else told.)
+-					const int cutSlot = vm.cutSceneStackPointer > 0 ? vm.cutSceneScript[vm.cutSceneStackPointer] : -1;
++					int cutSlot = vm.cutSceneStackPointer > 0 ? vm.cutSceneScript[vm.cutSceneStackPointer] : -1;
++					// (From 0346 one begun without an override, which names no script
++					// on the cut-scene's stack: the global script of a row of
++					// kWorldComesBacks holding a cut-scene. Day of the Tentacle's
++					// diamond delivered, global script 8.)
++					if (vm.cutSceneStackPointer > 0 && (cutSlot < 0 || cutSlot >= NUM_SCRIPT_SLOT || vm.slot[cutSlot].status == ssDead))
++						for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
++							if (vm.slot[sl].status != ssDead && vm.slot[sl].cutsceneOverride > 0 && vm.slot[sl].where == WIO_GLOBAL && worldComesBack(gameIndex, vm.slot[sl].number)) { cutSlot = sl; break; }
+ 					const WorldComesBack *back = !controls && _currentRoom != shownRoom && cutSlot >= 0 && cutSlot < NUM_SCRIPT_SLOT && vm.slot[cutSlot].status != ssDead &&
+ 						vm.slot[cutSlot].where == WIO_GLOBAL ? worldComesBack(gameIndex, vm.slot[cutSlot].number) : nullptr;
+ 					// (From 0331 one leaving for a room of a row's `via` (outside any
+@@ -10033,7 +10045,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// part of its place no walk joins to where they began: filed going
+ 					// there, its own place.)
+ 					const bool within = !gone && worldLedge(gameIndex, v.room, v.object, v.kind, v.with) && a->_walkbox != startBox && getNextBox(startBox, a->_walkbox) < 0;
+-					auto arrivedIn = [&](int o) { return going && whereIsObject(o) == WIO_ROOM; };
++					const bool keeps = comesBack && back->to && back->keeps; // (from 0346: kWorldComesBacks' `keeps`)
++					auto arrivedIn = [&](int o) { return going && !keeps && whereIsObject(o) == WIO_ROOM; };
+ 					Common::Array<int> setBefore;
+ 					for (int s : set) if (!arrivedIn(s < 0 ? -s : s)) setBefore.push_back(s);
+ 					Common::Array<bool> wasBefore = was;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index f9cca32a..ec646542 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11125,6 +11125,67 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			"the diamond not ordered as its game has it (bit 331, room 29 for its delivery)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0346, where its export has them, "tentacle-v46": the stamp, Dr.
++	// Fred's word and the diamond as a player plays them. The disappearing
++	// ink (room 30, 251) carried used on the stamps (room 42, 428): its
++	// cut-scene to room 43, bit 66, the stamp (439) there touchable; the
++	// contract (room 37, 347) used on it, 221 at 1. Dr. Fred's talk (room 29,
++	// 222), begun as tapping him begins it (bit 198 set, as his coffee leaves
++	// it; his thing is not touchable there as exported: see doc), the contract
++	// carried: its choices 123 then 120, his word (bit 37). The contract put in
++	// room 7's 24: bit 38. The television (room 30, 249) on (bit 41, as 253
++	// used with 26 leaves it) looked at: its advertisement, bit 39. The credit
++	// card (352) carried, room 37's telephone picked up: bit 331, the diamond
++	// delivered (bit 40), the one played in room 29; each kept through a save
++	// and a load.)
++	const bool stamped = exported && installed(g, 30) && installed(g, 42) && installed(g, 43) && installed(g, 29) && installed(g, 7) && installed(g, 37) &&
++		PanelBridge::valueAnswered(g, 42, 428, kWorldVerbUse, 0, 251, 0, 0) && PanelBridge::valueAnswered(g, 30, 249, kWorldVerbLook, 0, 0, 0, 1);
++	if (stamped) {
++		what = "Day of the Tentacle's stamp, Dr. Fred's word and the diamond (rooms 30, 42, 43, 29, 7 and 37)";
++		++c.cases;
++		fresh();
++		const int inked = 0x8000 + 66, filled = 221, met = 0x8000 + 198, word = 0x8000 + 37, mailed = 0x8000 + 38, on = 0x8000 + 41, number = 0x8000 + 39, ordered = 0x8000 + 331, delivered = 0x8000 + 40;
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			int x, y, cw, ch;
++			for (int turn = 0; index >= 0 && turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++				int bx, by, bw, bh;
++				if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++				this->tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++			}
++			if (index < 0 || !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++			this->tap(x + cw / 2, y + ch / 2);
++			settleAll();
++			return true;
++		};
++		bool ok = check(carry(g, 30, 251, "", 0, false) && enter(g, 42, 0, problem) && shown(428) && useWith(kWorldVerbUse, carriedAt(30, 251), 428), "the ink not used on the stamps (room 42, 428)");
++		if (ok) settleAll();
++		ok = ok && check(_room == 43 && keptValue(g, inked) == 1 && shown(439) && pictureHere(439) == 0, "the stamps inked not as its game has it (room 43, bit 66, the stamp 439 touchable in its picture 0)");
++		ok = ok && check(carry(g, 37, 347, "", 0, false) && useWith(kWorldVerbUse, carriedAt(37, 347), 439) && keptValue(g, filled) == 1 && carriedCount(37, 347) == 1,
++			"the contract not used on the stamp as its game has it (221 at 1, still carried)");
++		if (ok) _kept[g * 65536 + met] = 1;
++		ok = ok && check(enter(g, 29, 0, problem) && dialogBegin(222, kWorldVerbTalk, -1, -1), "Dr. Fred's talk not begun with the contract carried");
++		if (ok) settleAll();
++		ok = ok && check(choose(123) && !keptValue(g, word) && choose(120) && !_dialog.phase && keptValue(g, word) == 1, "Dr. Fred's talk not as its game has it (choices 123 then 120: his word, bit 37)");
++		ok = ok && check(saved() && keptValue(g, word) == 1 && enter(g, 7, 0, problem) && useWith(kWorldVerbUse, carriedAt(37, 347), 24) && keptValue(g, mailed) == 1 && !carriedCount(37, 347),
++			"the contract not put in room 7's 24 with Dr. Fred's word as played (bit 38)");
++		if (ok) settleAll();
++		if (ok) _kept[g * 65536 + on] = 1;
++		ok = ok && check(enter(g, 30, 0, problem) && tap(kWorldVerbLook, 249) && keptValue(g, number) == 1, "the television's advertisement not as its game has it on (bit 39)");
++		if (ok) settleAll();
++		ok = ok && check(carry(g, 37, 352, "", 0, false) && enter(g, 37, 0, problem) && tap(kWorldVerbPickUp, 357), "room 37's telephone not picked up");
++		if (ok) settleAll();
++		ok = ok && check(keptValue(g, ordered) == 1 && keptValue(g, delivered) == 1 && _room == 29 && saved() && keptValue(g, delivered) == 1,
++			"the diamond not ordered and delivered as its game has it (bits 331 and 40, room 29)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

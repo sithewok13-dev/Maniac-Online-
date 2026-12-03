@@ -1,0 +1,201 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 6ba60ae8..6f1ec30d 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -448,7 +448,10 @@ static const int kWorldExportVersion = 25;
+ // again (room 23's shepherds out and back by walking past them each way,
+ // kWorldWalkPasts; the meadow's way shut until Terror on them, filed by its
+ // arrival, kWorldShutDoors; both kept as their classes; its arrivals' `at`
+-// and own need, kWorldValueArrivals): "loom-v35".
++// and own need, kWorldValueArrivals): "loom-v35"; from 0378 Loom's again
++// (room 20's glassmakers no door, Invisibility backwards on them by bit
++// 216.15, kWorldValueReaders; Bobbin dressed as a glassmaker there while it
++// is set, kWorldLeadDresses, his costume 88 written): "loom-v36".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -466,7 +469,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 19 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+-		same(gameid, "loom") ? 10 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366)
++		same(gameid, "loom") ? 11 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -2995,6 +2998,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{2, 18, 370, kWorldVerbLook, 0, 0, 0, 0, 198, 0, 0, 0},
+ 	// (From 0362 room 16's workers: see below.)
+ 	{2, 16, 350, 39, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 16, 350, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (39 and 55: Invisibility, and backwards)
++	{2, 20, 390, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 20, 391, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (from 0378 room 20's glassmakers: see below)
+ 	{2, 22, 405, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 3514, 0, 0, 0}, {2, 22, 405, 38, 0, 0, 0, 0, 0x8000 + 3509, 0, 0, 0}, {2, 22, 405, 54, 0, 0, 0, 0, 0x8000 + 3509, 0, 0, 0}, // (38 and 54: Emptying, and backwards)
+ 	{2, 18, 367, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 25, 0, 0, 0}, {2, 18, 368, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 25, 0, 0, 0},
+ 	// (From 0313 Day of the Tentacle's lab coat: see below.)
+@@ -4207,6 +4211,22 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+ 	for (const WorldCastPose &p : kWorldCastPoses) if (p.game == game && p.costume == costume) return &p;
+ 	return nullptr;
+ }
++// From 0378 a game's lead (kWorldLeads' `costume`, played) dressed in
++// another costume of its game in a place while a value kept is `value`, as
++// that place's entry dresses them: the export writes that costume as a
++// guest's ("<gameid>-c<costume>.svc"), and the new engine dresses the lead
++// so there, their own again once the value changes or elsewhere. Loom's
++// room 20 (its entry, read with descumm, nothing copied): while bit 216.15
++// is set (room 16's workers, Invisibility) Bobbin is a glassmaker, costume
++// 88. (Its colour 15 drawn as 2 there, and its entry's reading of bit
++// 215.11, which only the story sets, not followed.) Before, he was himself
++// there whatever the bit.
++struct WorldLeadDress { short game, room, lead; int var; short value, costume; };
++static const WorldLeadDress kWorldLeadDresses[] = {{2, 20, 1, 0x8000 + 3471, 1, 88}};
++inline const WorldLeadDress *worldLeadDress(int game, int room, int lead) {
++	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && d.room == room && d.lead == lead) return &d;
++	return nullptr;
++}
+ // From 0297 places only a place's answer takes the one played to (0283's
+ // answers that go elsewhere), no door of its map leading in: kept with their
+ // own doors by tools/world_maps.py (its STORY_PLACES), reached from `from`.
+@@ -6069,6 +6089,16 @@ static const int kWorldVerbDraft = 32;
+ // backwards undoes it; each again is refused as done. Room 20's entry dresses
+ // him so then (costume 88) and its local 207 has the glassmakers react
+ // without it: not played here.
++// From 0378 room 20's glassmakers (390 and 391; its local scripts 206 and
++// 207, global 58 and 59, read with descumm, nothing copied): Invisibility
++// spun backwards on them undoes the disguise (the bit cleared, Bobbin
++// himself again) and, seeing him, they send him down to room 18; read by the
++// bit, each filed with it set and clear. Their tap, a line, and their other
++// drafts are plain answers: they are no door now (tools/world_maps.py's
++// NOT_DOORS), where before they led to room 18 at a tap. Bobbin dressed as
++// a glassmaker there while the bit is set: kWorldLeadDresses. (Bit 217.0,
++// which 207 sets and by which the entry starts the two's chatter, local
++// 210, not kept: it shows nothing else.)
+ // From 0356 its visions by their count (variable 198, kept: 0 the first,
+ // Terror heard, 1 and 2 the next, then 0 again), each answered by it as the
+ // upper hall shows it (kWorldValueAlsos). Loom's chalice (room 22's 405, at
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 20646ff1..d41af86c 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -128,7 +128,7 @@ static const WorldLink kWorldMap_loomLinks[] = {
+ 	{10, 284, 3, 163, 0}, {10, 285, 5, 202, 0}, {13, 324, 10, 0, 0}, {15, 338, 23, 418, 0}, {15, 339, 16, 344, 0},
+ 	{16, 344, 15, 339, 0}, {16, 345, 17, 356, 0}, {16, 346, 18, 367, 0}, {16, 347, 23, 420, 0}, {16, 348, 22, 401, 0}, {16, 349, 17, 352, 0},
+ 	{17, 352, 16, 349, 0}, {17, 353, 22, 400, 0}, {17, 356, 16, 345, 0}, {18, 369, 20, 0, 0},
+-	{18, 371, 20, 0, 0}, {20, 388, 18, 0, 0}, {20, 389, 18, 0, 0}, {20, 390, 18, 0, 0}, {20, 391, 18, 0, 0}, {22, 400, 17, 353, 0},
++	{18, 371, 20, 0, 0}, {20, 388, 18, 0, 0}, {20, 389, 18, 0, 0}, {22, 400, 17, 353, 0},
+ 	{22, 401, 16, 348, 0}, {22, 402, 18, 368, 0}, {23, 418, 15, 338, 0}, {23, 419, 24, 429, 0}, {23, 420, 16, 347, 0}, {24, 429, 23, 419, 0},
+ 	{24, 430, 25, 446, 0}, {25, 446, 24, 430, 0}, {26, 449, 46, 683, 0}, {28, 465, 30, 0, 0}, {30, 506, 33, 542, 0}, {30, 507, 28, 0, 0},
+ 	{30, 508, 31, 0, 0}, {30, 509, 32, 0, 0}, {30, 510, 32, 0, 0}, {30, 517, 31, 0, 0}, {30, 518, 31, 0, 0}, {31, 521, 30, 0, 0},
+@@ -546,7 +546,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+-	{kWorldMap_loomRooms, 40, kWorldMap_loomLinks, 90, kWorldMap_loomAreas, 2},
++	{kWorldMap_loomRooms, 40, kWorldMap_loomLinks, 88, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0af313c6..1e4d6d95 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1979,6 +1979,18 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			}
+ 		}
+ 	}
++	// (From 0378 the costumes its lead is dressed in by a place,
++	// kWorldLeadDresses: Bobbin a glassmaker, room 20, as a guest's.)
++	for (const WorldLeadDress &d : kWorldLeadDresses) {
++		bool done = d.game != gameIndex || !written;
++		for (int c : costumes) done = done || c == d.costume;
++		if (done) continue;
++		costumes.push_back(d.costume);
++		Common::String problem;
++		const Common::Path sprite = dir.appendComponent(Common::String::format("%s-c%d.svc", game->gameid, d.costume));
++		if (scummverseExportGuest(d.costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s lead dressed %d", game->gameid, d.costume);
++		else warning("SCUMMVERSE world export: %s lead dressed %d skipped (%s)", game->gameid, d.costume, problem.c_str());
++	}
+ 	// (From 0317 the screens its things' own taps show, kWorldOwnTaps: their
+ 	// scenes as a close-up's, no places, nor among the rooms its things are
+ 	// listed for; one not exported is told, its older scene emptied.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6cbe7421..97c075c5 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -5247,7 +5247,25 @@ void SandboxEngine::holderBack(int game, int id) {
+ // art where they are, standing still; one no longer so, in their own again.
+ // One whose art could not be read stays as drawn. Day of the Tentacle's
+ // horse asleep once read to (bit 104), at once and on every entry after.
++// From 0378 the one played too, where they are their game's lead and a row
++// of kWorldLeadDresses for this place says so by its value kept now: in
++// that costume's art (as a guest's), walking as ever; their own again once
++// it no longer says so. Loom's Bobbin a glassmaker in room 20 while bit
++// 216.15 is set.
+ void SandboxEngine::dressPoses() {
++	if (_player >= 0 && _player < (int)_onStage.size()) {
++		const int key = _onStage[_player], game = worldAppearanceGame(key);
++		const WorldLeadDress *d = game >= 0 && game == _game ? worldLeadDress(game, _room, worldAppearanceCostume(key)) : nullptr;
++		bool lead = false;
++		for (const WorldLead &l : kWorldLeads) lead = lead || (d && l.game == game && l.costume == d->lead);
++		const bool want = lead && keptValue(game, d->var) == d->value, was = _dressed.contains(_player) && _dressed[_player];
++		if (want != was) {
++			Common::Array<byte> data;
++			const bool read = want ? this->read(Common::String::format("%s-c%d.svc", kWorldGames[game].gameid, (int)d->costume), data) : readCharacter(key, data);
++			char error[128];
++			if (read && StageBridge::dress(_player, data.data(), data.size(), error, sizeof(error))) { _dressed[_player] = want; _dirty = true; }
++		}
++	}
+ 	for (uint n = 0; n < _onStage.size(); ++n) {
+ 		if ((int)n == _player) continue;
+ 		const int key = _onStage[n], game = worldAppearanceGame(key);
+@@ -15976,7 +15994,16 @@ SandboxEngine::LoomIsland SandboxEngine::loomCrystalgardPlayed() {
+ // through a save and a load; the way leading to room 24 and back, open,
+ // they away; come into afresh with the way open by its value alone, the
+ // way open, walking past them not bringing them out. Before, the way was
+-// open from the start and the shepherds never came out.
++// open from the start and the shepherds never came out. From 0378 room 20's
++// glassmakers (kWorldLeadDresses, kWorldValueReaders' rows of 390 and 391):
++// come into directly, the two shown, no doors, Bobbin himself; one tapped,
++// still there; Invisibility on room 16's workers, the bit set, Bobbin
++// himself there; room 20 again: dressed as a glassmaker, one tapped, still
++// there and dressed; kept through a save and a load; Invisibility backwards
++// on one: the bit cleared, Bobbin himself, sent down to room 18; kept
++// through a save and a load, room 20 again with him himself; backwards
++// again undisguised: room 18 still. Before, they were doors to room 18 and
++// he was never dressed.
+ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 	LoomIsland c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -16120,6 +16147,25 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(enter(g, 16, 0, problem) && through(16, 347) && _room == 23 && doorIn(419) && !shown(422) && walkTo(140) && walkTo(100) && keptValue(g, out) == 0, "room 23 come into with the way open not showing it so");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0378 room 20's glassmakers: Bobbin dressed as one there while
++	// room 16's spell holds, Invisibility backwards on them.)
++	const WorldLeadDress *dress = g >= 0 ? worldLeadDress(g, 20, 1) : nullptr;
++	auto dressed = [&]() { return _player >= 0 && _dressed.contains(_player) && _dressed[_player]; };
++	if (dress && installed(g, 16) && installed(g, 18) && installed(g, 20) && worldKeptValue(g, seen) && PanelBridge::valueAnswered(g, 20, 390, kWorldVerbDraft + invisibility + 16, 0, 0, 0, 1)) {
++		what = "room 20's glassmakers: Bobbin dressed as one while room 16's spell holds, Invisibility backwards on them (rooms 16, 18 and 20)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g); // (every note, as by then)
++		bool ok = check(enter(g, 20, 0, problem) && shown(390) && shown(391) && !doorIn(390) && !doorIn(391) && !dressed(), "room 20 not showing its glassmakers, no doors, Bobbin himself");
++		ok = ok && check(chosen(390) && _room == 20 && !dressed(), "a glassmaker tapped leading away");
++		ok = ok && check(enter(g, 16, 0, problem) && chosen(350) && spun(invisibility) && keptValue(g, seen) == 1 && !dressed(), "Invisibility on room 16's workers not setting the bit, or Bobbin dressed there");
++		ok = ok && check(enter(g, 20, 0, problem) && dressed() && chosen(391) && _room == 20 && dressed(), "Bobbin not dressed as a glassmaker in room 20 with the bit set");
++		ok = ok && check(saved() && _room == 20 && keptValue(g, seen) == 1 && dressed(), "the disguise not kept through a save and a load");
++		ok = ok && check(chosen(390) && spun(invisibility + 16) && _game == g && _room == 18 && keptValue(g, seen) == 0 && !dressed(), "Invisibility backwards on them not undoing the disguise and sending Bobbin down to room 18");
++		ok = ok && check(saved() && keptValue(g, seen) == 0 && enter(g, 20, 0, problem) && !dressed(), "the disguise undone not kept through a save and a load, or Bobbin dressed in room 20 still");
++		ok = ok && check(chosen(391) && spun(invisibility + 16) && _room == 18 && keptValue(g, seen) == 0, "Invisibility backwards on them undisguised not sending Bobbin down to room 18");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -25209,7 +25255,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to

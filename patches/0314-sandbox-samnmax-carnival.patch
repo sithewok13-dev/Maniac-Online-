@@ -1,0 +1,708 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 595d4d31..79522bd5 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -256,14 +256,19 @@ static const int kWorldExportVersion = 25;
+ // kept as a class its game starts it with taken, kWorldKeptClasses' negative,
+ // the sign given to him a row of kWorldValueReaders filed under him, given to
+ // through his thing as kWorldGivenAs has it; its horse drawn asleep once read
+-// to, its costume's own animation, kWorldCastPoses): "tentacle-v38".
++// to, its costume's own animation, kWorldCastPoses): "tentacle-v38"; from
++// 0314 Sam & Max's again (its free ride pass, which the
++// freak show's entry gives the first time, room 16, kWorldStartThings'
++// `entry`, carried in its answers of two and its things file's icons; the
++// Cone of Tragedy's ride, the pass given to its operator, which gives the
++// magnet to its lost and found, kWorldKeepers): "samnmax-v33".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 9 : // (from 0310)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+-		same(gameid, "samnmax") ? 7 : // (from 0306)
++		same(gameid, "samnmax") ? 8 : // (from 0306; 8 from 0314)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 3 : 0); // (from 0312)
+ }
+@@ -1540,10 +1545,25 @@ inline int worldPlayedIn(int game, int room) {
+ // place whose scene lists not the thing (its export checks that). Before,
+ // none was ever carried, and none of their uses could be played (the arming
+ // key on the tool chest, room 2, 42, among them).
+-struct WorldStartThing { short game, room; int object; bool before0308; };
+-static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true}, {5, 61, 710, true}, {5, 61, 711, true},
+-	{6, 1, 35, true}, // (from 0306: Sam & Max's Max)
+-	{8, 1, 40, false}, {8, 2, 43, false}, {8, 17, 139, false}}; // (from 0310: The Dig's three)
++// From 0314 `entry` (0: none): a row of a thing a place's entry gives the
++// one played the first time it is entered (while its game's variable
++// `entry` is clear, which it sets then; as writeVar numbers them, 0x8000 +
++// n a bit), `room` that place (one exported): the new engine carries it on
++// entering `room` while its row is not given yet (its bit among the game's
++// rows, as any), not on showing another place. The export plays that entry
++// and checks it (given so, and not with `entry` set: a mismatch fails
++// tools/export_worlds.py), carries it in its answers of two and keeps its
++// picture in the box as one given. Sam & Max's free ride pass (151): the
++// freak show's entry (room 16) starts global script 72 while bit 32 is
++// clear, a cut-scene that picks it up for Sam and sets the bit (read with
++// descumm, nothing copied). Before, it was never carried: the Cone of
++// Tragedy's ride (room 17, its operator given it: his local script 205
++// starts 201), which gives the magnet (176, kWorldKeepers), was never played.
++struct WorldStartThing { short game, room; int object; bool before0308; int entry; };
++static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 61, 710, true, 0}, {5, 61, 711, true, 0},
++	{6, 1, 35, true, 0}, // (from 0306: Sam & Max's Max)
++	{8, 1, 40, false, 0}, {8, 2, 43, false, 0}, {8, 17, 139, false, 0}, // (from 0310: The Dig's three)
++	{6, 16, 151, false, 0x8000 + 32}}; // (from 0314: Sam & Max's free ride pass)
+ static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
+ inline const WorldStartThing *worldStartThing(int game, int object) {
+ 	for (const WorldStartThing &s : kWorldStartThings) if (s.game == game && s.object == object) return &s;
+@@ -1567,6 +1587,24 @@ inline int worldStartRows(int game, bool before0308 = false) {
+ 	return rows;
+ }
+ inline bool worldStartGivenValue(int game, int var) { return (var == kWorldStartGiven || var == kWorldStartGivenRows) && worldStartRows(game); }
++// From 0314 one its game's scripts give things to for the one played, to
++// keep for them until they ask for them back (`actor`, an owner its scripts
++// give to, of no cast, never shown): a thing an answer of two gives it that
++// was none of theirs is filed as given to the one played, as they get it
++// back in the end; what was theirs stays carried (the new engine takes
++// nothing to it). Sam & Max's lost and found (14; read with descumm,
++// nothing copied): the Cone of Tragedy's ride (room 17's local script 202,
++// its operator given the free ride pass) gives Sam the magnet (176) and
++// hands all he carries but Max to it, given back at the carnival's lost and
++// found (room 15, 142) for the claim ticket (179) its operator's talk
++// gives (global script 76: a talk of icons, not played here). Before, the
++// ride gave nothing, and the magnet was never carried.
++struct WorldKeeper { short game, actor; };
++static const WorldKeeper kWorldKeepers[] = {{6, 14}};
++inline int worldKeeper(int game) {
++	for (const WorldKeeper &k : kWorldKeepers) if (k.game == game) return k.actor;
++	return 0;
++}
+ // From 0293 a place's story state as a player has it standing there in
+ // control, set as the things export arrives there where it can't be arrived
+ // at otherwise (scummverseExportOwnAnswers' `asPlayer`): a variable (as
+@@ -3059,15 +3097,27 @@ inline const WorldPanel *worldPanel(int game) {
+ // Dig: one verb, its tap (kWorldVerbAct), a grid of things from its button.
+ // `with`: the actor who goes with the one played (Sam & Max's Max; 0 none),
+ // for its things' export.
++// From 0314 `asks`, `answers` (0 0: none): the variables (as writeVar
++// numbers them, 0x8000 + n a bit) by which a script calls the one who goes
++// with them over and is answered once they are, as its game's follower
++// script answers while it runs: Sam & Max's global script 29 (read with
++// descumm, nothing copied), started by its places' own scripts, sets bit 3
++// once bit 2 is set (Max stops following and turns to Sam), and the
++// cut-scenes of its answers wait for it. The export's runs let go the
++// scripts an arrival starts, the follower among them, so it answers so
++// itself as each runs. Before, an answer that called Max over where the
++// follower had cleared bit 3 waited for ever: the carnival's doorman
++// given the tickets (room 15, his local script 208) said and did nothing.
+ struct WorldOverlay {
+ 	short game, button, box, close, cellX, cellY, cellWidth, cellHeight, stepX, stepY, columns, rows;
+ 	bool blast;
+ 	short verbs[6], icons[6]; // (a 0 verb ends them)
+ 	short with;
++	int asks, answers; // (from 0314)
+ };
+ static const WorldOverlay kWorldOverlays[] = {
+-	{6, 1, 995, 888, 40, 48, 40, 24, 40, 24, 6, 5, false, {7, 4, 5, 6, 3, 0}, {0, 879, 880, 881, 882, 0}, 3},
+-	{8, 2, 627, 0, 32, 30, 32, 24, 32, 25, 8, 5, true, {1, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, 0},
++	{6, 1, 995, 888, 40, 48, 40, 24, 40, 24, 6, 5, false, {7, 4, 5, 6, 3, 0}, {0, 879, 880, 881, 882, 0}, 3, 0x8000 + 2, 0x8000 + 3},
++	{8, 2, 627, 0, 32, 30, 32, 24, 32, 25, 8, 5, true, {1, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, 0, 0, 0},
+ };
+ inline const WorldOverlay *worldOverlay(int game) {
+ 	for (const auto &o : kWorldOverlays) if (o.game == game) return &o;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 21367d1f..eb5dfd4c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -3845,6 +3845,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// for ever.)
+ 		const WorldOverlay *overlay = worldOverlay(gameIndex);
+ 		const int with = overlay && overlay->with > 0 && overlay->with < _numActors && overlay->with != ego ? overlay->with : 0;
++		// (From 0314 its follower's answer to a call, as its follower script
++		// gives it while it runs (WorldOverlay's `asks`, `answers`): each
++		// frame of a run.)
++		auto followed = [&]() {
++			if (with && overlay->asks && overlay->answers && readVar(overlay->asks) && !readVar(overlay->answers)) writeVar(overlay->answers, 1);
++		};
+ 		// (Each run's arrays let go after it, the variables naming them put
+ 		// back: else they run out; likewise the pointer and the player's hold
+ 		// on the game, which a cut-scene stopped half way leaves off, and
+@@ -4027,6 +4033,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			round = false;
+ 			Common::String first; // (the first line as before 0258: shown or not)
+ 			for (int frame = 0; frame < 600 && _currentRoom == room && !shouldQuit(); ++frame) {
++				followed(); // (from 0314)
+ 				checkAndRunSentenceScript();
+ 				bool running = _sentenceNum > 0;
+ 				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+@@ -4159,6 +4166,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		// that says and changes nothing is none (its usual one then).)
+ 		const WorldHeldThing *heldThing = worldHeldThing(gameIndex);
+ 		int pairRuns = 0, pairOwn = 0, pairUsual = 0, pairLeft = 0, pairSilent = 0, pairUncarried = 0, pairStarted = 0, people = 0;
++		int pairGoes = 0; // (from 0314)
+ 		Common::HashMap<int, int> carryable;
+ 		Common::Array<int> carriedOnes;
+ 		for (uint k = 0; heldThing && k < effects.size(); ++k) {
+@@ -4198,7 +4206,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		};
+ 		Common::Array<int> startThings;
+ 		for (const WorldStartThing &s : kWorldStartThings) {
+-			if (!heldThing || s.game != gameIndex) continue;
++			if (!heldThing || s.game != gameIndex || s.entry) continue; // (from 0314 one a place's entry gives: below)
+ 			const int o = s.object;
+ 			bool exported = false;
+ 			for (const Room &r : found) exported = exported || r.room == s.room;
+@@ -4212,6 +4220,74 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			carryable[o] = s.room; carriedOnes.push_back(o); startThings.push_back(o);
+ 			debug(2, "SCUMMVERSE world things: %s %d its start gives from room %d carried (its owner %d, in hand)", kWorldGames[gameIndex].gameid, o, s.room, owners[o]);
+ 		}
++		// (From 0314 what a place's entry gives the one played the first time
++		// it is entered, a row of kWorldStartThings with its `entry`: the
++		// place arrived at from the game put back, its entry and what that
++		// starts played on (the one played and Max standing in it, cut-scenes
++		// skipped as a player skips them; at most 600 frames) until it is
++		// theirs, as its game gives it then. Each row checked against its
++		// game: the place one exported, the thing nobody's then, in no place,
++		// `entry` clear; given so (theirs, in their hands, `entry` set after),
++		// and not with `entry` set first; else told (tools/export_worlds.py
++		// fails). Carried in its answers of two as one an answer gives (its
++		// code as its entry gave it), its picture in its box as for one given
++		// (below). Sam & Max's free ride pass (room 16, 151: its entry starts
++		// global script 72 while bit 32 is clear, which picks it up for Sam
++		// and sets the bit; read with descumm, nothing copied): before, no
++		// answer recorded it, and the Cone of Tragedy's ride (room 17), which
++		// it pays for, was never played.)
++		auto entered = [&](int room, int o) {
++			_EXCD_offs = 0;
++			const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0;
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			startScene(room, nullptr, 0);
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++			if (_currentRoom != room) return false;
++			Actor *a = _actors[ego];
++			if (!a->isInCurrentRoom()) { a->putActor(_roomWidth / 2, _roomHeight * 3 / 4, room); a->adjustActorPos(); }
++			if (with && !_actors[with]->isInCurrentRoom()) { _actors[with]->putActor(a->getRealPos().x + 32, a->getRealPos().y, room); _actors[with]->adjustActorPos(); }
++			for (int frame = 0; frame < 600 && _currentRoom == room && getOwner(o) != ego && !shouldQuit(); ++frame) {
++				followed(); // (from 0314)
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k)
++					if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				scummverseSkipCutscene();
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++			}
++			return _currentRoom == room;
++		};
++		int entryGiven = 0;
++		for (const WorldStartThing &s : kWorldStartThings) {
++			if (!heldThing || s.game != gameIndex || !s.entry) continue;
++			const int o = s.object;
++			bool exported = false;
++			for (const Room &r : found) exported = exported || r.room == s.room;
++			putBack(); quiet();
++			_rnd.setSeed(0x5C0BE + s.room);
++			const bool clear = o > 0 && o < (int)owners.size() && owners[o] != ego && whereIsObject(o) != WIO_INVENTORY && !placeOf.contains(o) && !carryable.contains(o) && !readVar(s.entry);
++			const bool gave = clear && exported && entered(s.room, o) && getOwner(o) == ego && whereIsObject(o) == WIO_INVENTORY && readVar(s.entry);
++			for (int i = 0; gave && i < _numInventory && !givenCode.contains(o); ++i)
++				if (_inventory[i] == o && _res->isResourceLoaded(rtInventory, i)) {
++					const byte *code = getResourceAddress(rtInventory, i);
++					givenCode[o] = Common::Array<byte>(code, getResourceSize(rtInventory, i));
++				}
++			quiet(); putBack(); quiet();
++			_rnd.setSeed(0x5C0BE + s.room);
++			writeVar(s.entry, 1);
++			const bool again = exported && entered(s.room, o) && getOwner(o) == ego;
++			quiet();
++			if (!gave || again || !givenCode.contains(o) || scummverseObjectName(o).empty()) {
++				warning("SCUMMVERSE world things: %s %d not as the entry of room %d gives it (kWorldStartThings: %s, %s, %s, %s)", kWorldGames[gameIndex].gameid, o, s.room,
++					exported ? "a place exported" : "no place exported", clear ? "nobody's and its value clear at the start" : "someone's, lying in a place or its value set at the start",
++					gave ? "given so" : "not given", again ? "given again with its value set" : "not with its value set");
++				continue;
++			}
++			carryable[o] = 0; carriedOnes.push_back(o); ++entryGiven;
++			if (Common::find(given.begin(), given.end(), o) == given.end()) given.push_back(o);
++			debug(2, "SCUMMVERSE world things: %s %d the entry of room %d gives carried (its value %d set so)", kWorldGames[gameIndex].gameid, o, s.room, s.entry);
++		}
++		putBack(); quiet();
+ 		// (Carried as its pick up leaves it, theirs.)
+ 		auto carryIn = [&](int obj) {
+ 			if (whereIsObject(obj) == WIO_INVENTORY) return true;
+@@ -4290,6 +4366,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; e.from = t.from; e.with = first;
+ 			round = false;
+ 			for (int frame = 0; frame < 600 && _currentRoom == t.room && !shouldQuit(); ++frame) {
++				followed(); // (from 0314)
+ 				checkAndRunSentenceScript();
+ 				bool running = _sentenceNum > 0;
+ 				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+@@ -4312,15 +4389,36 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			e.taken = !t.actor && getOwner(t.id) != owned[t.id] && getOwner(t.id) == ego;
+ 			e.secondGone = getOwner(first) != ego;
+ 			const bool gone = spent || _currentRoom != t.room || a->_room != t.room;
++			// (From 0314 one that takes the one played to another place exported
++			// (the game's own room change, the same one played, nothing spent),
++			// as the other games' answers of two that leave (0292, 0294): what it
++			// did before leaving (to the things of the place it left, not those
++			// of the place it arrives in: that place's entry's), its others at
++			// most 62 then, and where it takes them (`settles`, below). Sam & Max's
++			// carnival doorman (room 15, costume 67) given the tickets: his local
++			// script 208 takes them into the freak show (room 16) by its door
++			// 148 (read with descumm, nothing copied); before, his usual answer.)
++			bool there = false;
++			for (const Room &r : found) there = there || r.room == _currentRoom;
++			const int arrivedIn = _currentRoom;
++			const bool going = gone && !spent && arrivedIn != t.room && there && VAR(VAR_EGO) == ego;
++			const uint most = 3 * (going ? 62 : 64);
+ 			Common::HashMap<int, bool> listed;
+ 			for (int other : set) {
+-				if (gone || other == t.id || other == first || listed.contains(other) || !placeOf.contains(other) || e.others.size() >= 3 * 64) continue;
++				if ((gone && !going) || other == t.id || other == first || listed.contains(other) || !placeOf.contains(other) || (going && placeOf[other] != t.room) || e.others.size() >= most) continue;
+ 				listed[other] = true;
+ 				e.others.push_back(placeOf[other]); e.others.push_back(other); e.others.push_back(_objectStateTable[other]);
+ 			}
+-			// (Given, as above: its code as carried kept.)
+-			for (int o = 1; o < (int)owned.size() && !gone && e.others.size() < 3 * 64; ++o) {
+-				if (o == t.id || o == first || owned[o] == ego || getOwner(o) != ego) continue;
++			// (Given, as above: its code as carried kept. From 0314 also one given
++			// to keep for them, none of theirs before (kWorldKeepers: Sam & Max's
++			// lost and found, the magnet the Cone of Tragedy's ride gives); not,
++			// leaving, one the entry of the place arrived in gives
++			// (kWorldStartThings' `entry`: the freak show's free ride pass).)
++			const int keeper = worldKeeper(gameIndex);
++			for (int o = 1; o < (int)owned.size() && (!gone || going) && e.others.size() < most; ++o) {
++				const WorldStartThing *entering = going ? worldStartThing(gameIndex, o) : nullptr;
++				if (entering && entering->entry && entering->room == arrivedIn) continue;
++				if (o == t.id || o == first || owned[o] == ego || (getOwner(o) != ego && (!keeper || getOwner(o) != keeper || owned[o] == keeper))) continue;
+ 				e.others.push_back(placeOf.contains(o) ? placeOf[o] : 0); e.others.push_back(o); e.others.push_back(kGiven);
+ 				for (int i = 0; i < _numInventory && !givenCode.contains(o); ++i)
+ 					if (_inventory[i] == o && _res->isResourceLoaded(rtInventory, i)) {
+@@ -4328,76 +4426,145 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 						givenCode[o] = Common::Array<byte>(code, getResourceSize(rtInventory, i));
+ 					}
+ 			}
+-			// (What it makes touchable or untouchable, the one used on too.)
+-			if (!gone) touches(e, t.room, t.actor ? 0 : t.id, was, set, owned);
++			// (What it makes touchable or untouchable, the one used on too; from
++			// 0314 leaving, of the place left only.)
++			if (!gone || going) touches(e, t.room, t.actor ? 0 : t.id, was, set, owned);
++			if (going) {
++				Common::Array<int> left;
++				for (uint k = 0; k + 2 < e.others.size(); k += 3)
++					if (e.others[k + 2] == kGiven || e.others[k] == t.room) { left.push_back(e.others[k]); left.push_back(e.others[k + 1]); left.push_back(e.others[k + 2]); }
++				e.others = left;
++				while (e.others.size() > most) e.others.resize(e.others.size() - 3);
++			}
++			// (From 0314 played on until it settles there, as the other games'
++			// (arrives in scummverseExportOwnAnswers): no cut-scene on (one
++			// there skipped as a player skips it: the freak show's entry's,
++			// global script 72, the first time), the hold back, no sentence, the
++			// one played standing still in that place, ten frames on end, at
++			// most 600; where their feet are then and the way they face.)
++			bool settles = false;
++			if (going) {
++				_scummverseStepBudget = 4000000;
++				int stable = 0;
++				for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && _currentRoom == arrivedIn && !shouldQuit(); ++frame) {
++					followed(); // (from 0314)
++					for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k)
++						if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++					scummverseSkipCutscene();
++					checkAndRunSentenceScript();
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					_talkDelay = 0; _drawObjectQueNr = 0;
++					runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++					const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
++					stable = settled ? stable + 1 : 0;
++				}
++				settles = stable >= 10 && _scummverseStepBudget && _currentRoom == arrivedIn && a->_visible;
++				_scummverseStepBudget = -1;
++				if (settles) {
++					const Common::Point at = a->getRealPos();
++					const int dir = a->getFacing();
++					const int facing = dir >= 225 && dir < 315 ? 0 : dir >= 45 && dir < 135 ? 1 : dir >= 135 && dir < 225 ? 2 : 3;
++					e.others.push_back(arrivedIn); e.others.push_back(at.x); e.others.push_back(kScummverseGoes | facing);
++					e.others.push_back(arrivedIn); e.others.push_back(at.y); e.others.push_back(kScummverseGoesY);
++					debug(2, "SCUMMVERSE world things: %s room %d: %d given %d goes to %d, at %d,%d facing %d", kWorldGames[gameIndex].gameid, t.room, e.id, first, arrivedIn, at.x, at.y, facing);
++					++pairGoes;
++				}
++			}
++			if (gone && !settles)
++				debug(2, "SCUMMVERSE world things: %s room %d: %d given %d leaves for room %d, not recorded (%s)", kWorldGames[gameIndex].gameid, t.room, e.id, first, arrivedIn,
++					spent ? "running on past its steps" : arrivedIn == t.room ? "the one played taken out of it" : !there ? "a room not exported" : VAR(VAR_EGO) != ego ? "someone else played" : "not settling");
+ 			quiet();
+-			return gone ? 2 : 1;
++			return gone && !settles ? 2 : 1;
+ 		};
+ 		auto silentOwn = [](const Effect &e) { return e.lines.empty() && e.after == e.from && !e.taken && !e.firstGone && !e.secondGone && e.others.empty(); };
+ 		// (From 0284 reversed: the ones used on from the last, the things held
+ 		// from the last; what they answer kept in the forwards order.)
+ 		const uint heldBefore = effects.size();
+ 		Common::Array<uint32> heldEffectOrder;
+-		for (uint tn = 0; heldThing && tn < heldOn.size() && !shouldQuit(); ++tn) {
+-			const uint t = scummverseRunAt(tn, heldOn.size(), reversed);
+-			Common::Array<Effect> tries;
+-			Common::Array<Common::String> keys;
+-			Common::Array<uint32> firstOrder;
+-			for (uint cn = 0; cn < carriedOnes.size(); ++cn) {
+-				const uint ci = scummverseRunAt(cn, carriedOnes.size(), reversed);
+-				const int first = carriedOnes[ci];
+-				if (first == heldOn[t].id || shouldQuit()) continue;
+-				Effect e;
+-				const int result = useHeld(heldOn[t], first, e);
+-				if (!result) continue;
+-				pairLeft += result == 2;
+-				Common::String key = result == 2 ? Common::String("left") : Common::String::format("%d %d %d|", e.after, e.taken, e.secondGone);
+-				for (uint i = 0; result != 2 && i < e.lines.size(); ++i) key += Common::String::format("%d.%d.%d.%s|", e.lines[i].speaker, e.lines[i].costume, e.lines[i].color, e.lines[i].text.c_str());
+-				for (uint i = 0; result != 2 && i + 2 < e.others.size(); i += 3) {
+-					// (Not what it set or cleared as it was: see scummverseSettleTouches.)
+-					int value = e.others[i + 2];
+-					if (value != kGiven && (value & kScummverseTouchAsWas)) {
+-						if (value & kScummverseTouchOnly) continue;
+-						value &= 0xFF;
++		// (From 0314 in rounds: then each thing an answer of two of the round
++		// before gives that none carried yet, held on each one as any, by
++		// number, its answers filed after; each one used on's usual answer its
++		// first round's. Sam & Max's carnival tickets (95), which Max used on
++		// the dead guy of the street gives (0306), and the magnet (176), which
++		// the Cone of Tragedy's ride gives: before, neither was ever held on
++		// anything, and giving the tickets to the carnival's doorman (room 15)
++		// was his usual answer.)
++		Common::HashMap<uint, Common::String> usualOf;
++		int pairLater = 0;
++		uint roundFrom = 0;
++		for (int round = 0; heldThing && round < 4 && roundFrom < carriedOnes.size() && !shouldQuit(); ++round) {
++			const uint roundTo = carriedOnes.size(), roundEffects = effects.size();
++			for (uint tn = 0; heldThing && tn < heldOn.size() && !shouldQuit(); ++tn) {
++				const uint t = scummverseRunAt(tn, heldOn.size(), reversed);
++				Common::Array<Effect> tries;
++				Common::Array<Common::String> keys;
++				Common::Array<uint32> firstOrder;
++				for (uint cn = 0; cn < roundTo - roundFrom; ++cn) {
++					const uint ci = roundFrom + scummverseRunAt(cn, roundTo - roundFrom, reversed);
++					const int first = carriedOnes[ci];
++					if (first == heldOn[t].id || shouldQuit()) continue;
++					Effect e;
++					const int result = useHeld(heldOn[t], first, e);
++					if (!result) continue;
++					pairLeft += result == 2;
++					Common::String key = result == 2 ? Common::String("left") : Common::String::format("%d %d %d|", e.after, e.taken, e.secondGone);
++					for (uint i = 0; result != 2 && i < e.lines.size(); ++i) key += Common::String::format("%d.%d.%d.%s|", e.lines[i].speaker, e.lines[i].costume, e.lines[i].color, e.lines[i].text.c_str());
++					for (uint i = 0; result != 2 && i + 2 < e.others.size(); i += 3) {
++						// (Not what it set or cleared as it was: see scummverseSettleTouches.)
++						int value = e.others[i + 2];
++						if (value != kGiven && (value & kScummverseTouchAsWas)) {
++							if (value & kScummverseTouchOnly) continue;
++							value &= 0xFF;
++						}
++						key += Common::String::format("%d.%d.%d ", e.others[i], e.others[i + 1], value);
+ 					}
+-					key += Common::String::format("%d.%d.%d ", e.others[i], e.others[i + 1], value);
++					tries.push_back(e); keys.push_back(key); firstOrder.push_back(ci);
+ 				}
+-				tries.push_back(e); keys.push_back(key); firstOrder.push_back(ci);
+-			}
+-			if (reversed) { scummverseRunOrder(tries, 0, firstOrder); scummverseRunOrder(keys, 0, firstOrder); }
+-			// (The usual answer: the one most things held have; it uses
+-			// nothing up and gives nothing, those only an own answer does.)
+-			Common::HashMap<Common::String, int> counted;
+-			int most = 0;
+-			Common::String usual;
+-			for (const Common::String &key : keys) if (key != "left" && ++counted[key] > most) { most = counted[key]; usual = key; }
+-			bool usualKept = false;
+-			for (uint i = 0; i < tries.size(); ++i) {
+-				if (keys[i] == "left") continue;
+-				if (keys[i] != usual) {
+-					if (silentOwn(tries[i])) { ++pairSilent; continue; }
+-					effects.push_back(tries[i]); ++pairOwn;
+-					for (uint k = 0; k + 2 < tries[i].others.size(); k += 3)
+-						if (tries[i].others[k + 2] == kGiven && Common::find(given.begin(), given.end(), tries[i].others[k + 1]) == given.end()) given.push_back(tries[i].others[k + 1]);
+-					continue;
++				if (reversed) { scummverseRunOrder(tries, 0, firstOrder); scummverseRunOrder(keys, 0, firstOrder); }
++				// (The usual answer: the one most things held have; it uses
++				// nothing up and gives nothing, those only an own answer does.)
++				Common::HashMap<Common::String, int> counted;
++				int most = 0;
++				Common::String usual;
++				for (const Common::String &key : keys) if (!round && key != "left" && ++counted[key] > most) { most = counted[key]; usual = key; }
++				if (!round) usualOf[t] = usual; else usual = usualOf.contains(t) ? usualOf[t] : Common::String();
++				bool usualKept = round > 0;
++				for (uint i = 0; i < tries.size(); ++i) {
++					if (keys[i] == "left") continue;
++					if (keys[i] != usual) {
++						if (silentOwn(tries[i])) { ++pairSilent; continue; }
++						effects.push_back(tries[i]); ++pairOwn;
++						for (uint k = 0; k + 2 < tries[i].others.size(); k += 3)
++							if (tries[i].others[k + 2] == kGiven && Common::find(given.begin(), given.end(), tries[i].others[k + 1]) == given.end()) given.push_back(tries[i].others[k + 1]);
++						continue;
++					}
++					if (usualKept) continue;
++					usualKept = true;
++					Effect e = tries[i];
++					e.with = 0xFFFF; e.firstGone = e.secondGone = false;
++					Common::Array<int> kept;
++					for (uint k = 0; k + 2 < e.others.size(); k += 3) if (e.others[k + 2] != kGiven) { kept.push_back(e.others[k]); kept.push_back(e.others[k + 1]); kept.push_back(e.others[k + 2]); }
++					e.others = kept;
++					// (One that says nothing and changes nothing: none, the plain rules.)
++					if (silentOwn(e)) continue;
++					effects.push_back(e); ++pairUsual;
+ 				}
+-				if (usualKept) continue;
+-				usualKept = true;
+-				Effect e = tries[i];
+-				e.with = 0xFFFF; e.firstGone = e.secondGone = false;
+-				Common::Array<int> kept;
+-				for (uint k = 0; k + 2 < e.others.size(); k += 3) if (e.others[k + 2] != kGiven) { kept.push_back(e.others[k]); kept.push_back(e.others[k + 1]); kept.push_back(e.others[k + 2]); }
+-				e.others = kept;
+-				// (One that says nothing and changes nothing: none, the plain rules.)
+-				if (silentOwn(e)) continue;
+-				effects.push_back(e); ++pairUsual;
++				while (heldBefore + heldEffectOrder.size() < effects.size()) heldEffectOrder.push_back(round * heldOn.size() + t);
+ 			}
+-			while (heldBefore + heldEffectOrder.size() < effects.size()) heldEffectOrder.push_back(t);
++			Common::Array<int> later;
++			for (uint k = roundEffects; k < effects.size(); ++k)
++				for (uint i = 0; i + 2 < effects[k].others.size(); i += 3) {
++					const int o = effects[k].others[i + 1];
++					if (effects[k].others[i + 2] == kGiven && !carryable.contains(o)) { carryable[o] = effects[k].others[i]; later.push_back(o); }
++				}
++			Common::sort(later.begin(), later.end());
++			for (int o : later) { carriedOnes.push_back(o); ++pairLater; debug(2, "SCUMMVERSE world things: %s %d an answer of two gives held on each in round %d", kWorldGames[gameIndex].gameid, o, round + 1); }
++			roundFrom = roundTo;
+ 		}
+ 		if (reversed) scummverseRunOrder(effects, heldBefore, heldEffectOrder);
+ 		if (heldThing)
+-			debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d things that can be carried, %d of them from its start, %d its start gives in a room no place exports, %d not carried; %d used on, %d of them people), %d answers (%d a thing held's own, %d usual; %d leaving the place or running on; %d own saying and changing nothing left out)",
+-				kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), pairStarted, (int)startThings.size(), pairUncarried, (int)heldOn.size(), people, pairOwn + pairUsual, pairOwn, pairUsual, pairLeft, pairSilent);
++			debug(1, "SCUMMVERSE world things: %s two things: %d runs (%d things that can be carried, %d of them from its start, %d its start gives in a room no place exports, %d a place's entry gives, %d not carried; %d used on, %d of them people), %d answers (%d a thing held's own, %d usual; %d leaving the place or running on; %d taking the one played to another place; %d own saying and changing nothing left out); %d things answers of two give held after",
++				kWorldGames[gameIndex].gameid, pairRuns, (int)carriedOnes.size(), pairStarted, (int)startThings.size(), entryGiven, pairUncarried, (int)heldOn.size(), people, pairOwn + pairUsual, pairOwn, pairUsual, pairLeft, pairGoes, pairSilent, pairLater);
+ 		putBack(); quiet();
+ 		if (shouldQuit()) { problem = "stopped"; return false; }
+ 		// (From 0258: each thing given, its game's own inventory picture, as
+@@ -4425,6 +4592,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					_talkDelay = 0;
+ 					_scummverseMusicTimer = frame * 4;
++					// (From 0314 no save or load its scripts ask for: the export keeps
++					// none. Sam & Max's travel map's temporary save (global script
++					// 24, a place put on the map), asked for with the toupee carried
++					// (room 45, 431, which an answer of two gives from 0314): before,
++					// the dialog its failure opens waited for ever.)
++					_saveLoadFlag = 0;
+ 					scummLoop(4);
+ 					_sound->stopAllSounds();
+ 				}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d29f8004..69ee59e8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -540,7 +540,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	}
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _seatedActors.clear(); _dressed.clear();
+ 	arrivalShown(); // (from 0296)
+-	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game); // (from 0303)
++	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game, room); // (from 0303; from 0314 the place too)
+ 	_going = Going(); // (from 0283: somewhere else now, an answer's way let go)
+ 	// (From 0298 a duel let go; the master back from her house.)
+ 	PanelBridge::clearChoices(); _duel = DuelPlay(); _duelGone = false; _duelPirates.clear();
+@@ -4324,13 +4324,18 @@ int SandboxEngine::keptValue(int game, int var) const {
+ // own: Laverne's scalpel, Bernard's textbook and Hoagie's can-opener (room
+ // 61). Before, none was ever carried, and what each opens or shows could
+ // not be had.
+-void SandboxEngine::startCarried(int game) {
++// From 0314 a row a place's entry gives (its `entry`) only on entering that
++// place (`room`), the first time, carried as one an answer gives in no place
++// (its room 0, by its icon): Sam & Max's free ride pass, the freak show's
++// (room 16). Before, it was never carried.
++void SandboxEngine::startCarried(int game, int room) {
+ 	if (game < 0 || game >= worldGameCount() || !worldStartRows(game)) return;
+ 	const int was = keptValue(game, kWorldStartGivenRows);
+ 	int given = was;
+ 	for (const WorldStartThing &s : kWorldStartThings) {
+-		const int bit = s.game == game ? worldStartBit(game, s.object) : -1;
+-		if (bit >= 0 && !(given >> bit & 1) && (isCarried(game, s.room, s.object) || carry(game, s.room, s.object, "", 0))) given |= 1 << bit;
++		const int bit = s.game == game && (!s.entry || s.room == room) ? worldStartBit(game, s.object) : -1;
++		const int at = s.entry ? 0 : s.room;
++		if (bit >= 0 && !(given >> bit & 1) && (isCarried(game, at, s.object) || carry(game, at, s.object, "", 0))) given |= 1 << bit;
+ 	}
+ 	if (given != was) _kept[game * 65536 + kWorldStartGivenRows] = given;
+ }
+@@ -10108,8 +10113,8 @@ SandboxEngine::SamnmaxThings SandboxEngine::samnmaxThingsPlayed() {
+ 		fresh();
+ 		// (From 0308 by Max's own bit, kWorldStartGivenRows.)
+ 		const int maxBit = 1 << worldStartBit(g, 35), given = g * 65536 + kWorldStartGivenRows;
+-		_kept[given] = 2; // (as a damaged state has it, a bit of no row: let go)
+-		bool ok = check(saved() && !_kept.contains(given) && _carried.empty(), "its start's things given at 2 kept from a damaged state, or something carried");
++		_kept[given] = 4; // (as a damaged state has it, a bit of no row: let go; from 0314 4, as 2 is the free ride pass's row)
++		bool ok = check(saved() && !_kept.contains(given) && _carried.empty(), "its start's things given at 4 kept from a damaged state, or something carried");
+ 		ok = ok && check(enter(g, 9, 0, problem) && _carried.empty() && !keptValue(g, kWorldStartGivenRows), "Max given while self-testing, as the other checks run");
+ 		ok = ok && check(shownAsPlayed(7) && maxOnce() && keptValue(g, kWorldStartGivenRows) == maxBit, "Max not carried by his name, once, the first time a place of it is shown");
+ 		const int item = maxRow ? carriedAt(maxRow->room, 35) : -1;
+@@ -10161,6 +10166,108 @@ SandboxEngine::SamnmaxThings SandboxEngine::samnmaxThingsPlayed() {
+ 		ok = ok && check(carriedCount(0, tickets) == 1 && maxOnce(), "the tickets carried twice, or Max gone");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0314 the free ride pass (151), which the freak show's entry (room
++	// 16) gives the first time, kWorldStartThings' `entry`: not on showing
++	// another place, carried by its picture in the box once the freak show is
++	// entered, once; through a save and a load; not again on entering it again,
++	// nor once gone. Then given to the Cone of Tragedy's operator (room 17,
++	// his cast's costume 81: its local scripts 205, 201 and 202, read with
++	// descumm, nothing copied), held from the box through its own controls:
++	// the ride's lines in turn as recorded, the pass gone, the magnet (176)
++	// carried by its picture (kWorldKeepers: the lost and found's), Max kept;
++	// through a save and a load. Before, the pass was never carried, nor the
++	// ride played.)
++	const WorldStartThing *passRow = g >= 0 ? worldStartThing(g, 151) : nullptr;
++	const int pass = 151, magnet = 176, operatorCostume = 81;
++	int rideLines = 0;
++	const bool rideExported = exported && passRow && passRow->entry && installed(g, 16) && installed(g, 17) && startUsed(g, pass) &&
++		PanelBridge::thingAnswer(g, 17, kWorldPersonThing + operatorCostume, kWorldVerbGive, 0, pass, after, flags, others, count, 64, rideLines);
++	if (rideExported) {
++		what = "Sam & Max's free ride pass from the freak show's entry (room 16)";
++		++c.rideCases;
++		fresh();
++		const int passBit = 1 << worldStartBit(g, pass), maxBit = 1 << worldStartBit(g, 35);
++		bool ok = check(shownAsPlayed(15) && maxOnce() && carriedCount(0, pass) == 0 && keptValue(g, kWorldStartGivenRows) == maxBit, "the pass given on showing another place");
++		ok = ok && check(shownAsPlayed(16) && carriedCount(0, pass) == 1 && !_carried[carriedAt(0, pass)].name.empty() && keptValue(g, kWorldStartGivenRows) == (maxBit | passBit) && maxOnce(),
++			"the pass not carried by its picture, once, on entering the freak show");
++		const int item = carriedAt(0, pass);
++		ok = ok && check(item >= 0 && holdIt(item) && pictureDrawn(item), "the pass not held from the box through its own controls, or not drawn as the pointer by its picture");
++		letGo();
++		ok = ok && check(saved() && carriedCount(0, pass) == 1 && shownAsPlayed(15) && shownAsPlayed(16) && carriedCount(0, pass) == 1, "the pass not kept through a save and a load, or given again");
++		const int k = carriedAt(0, pass);
++		if (ok && k >= 0) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++		ok = ok && check(shownAsPlayed(16) && carriedCount(0, pass) == 0, "the pass given again once gone");
++		if (ok) { ++c.ridePlayed; ++c.rideKept; }
++	}
++	if (rideExported) {
++		what = "Sam & Max's free ride pass given to the Cone of Tragedy's operator (room 17, costume 81)";
++		++c.rideCases;
++		fresh();
++		bool ok = check(shownAsPlayed(16) && carriedCount(0, pass) == 1 && carriedCount(0, magnet) == 0 && shownAsPlayed(17), "the pass not carried into the Cone of Tragedy, or the magnet carried before the ride");
++		int n = personHere(operatorCostume), sx = -1, sy = -1;
++		ok = ok && check(n >= 0 && personPoint(n, sx, sy), "the operator not at the Cone of Tragedy, or no tap finds him");
++		const int item = carriedAt(0, pass);
++		ok = ok && check(item >= 0 && holdIt(item), "the pass not held from the box through its own controls");
++		if (ok) { _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(sx, sy); }
++		ok = ok && check(_pairing.kind && _pairing.person == n && !_holding.kind && PanelBridge::heldItem() < 0, "the pass held not given to him by a tap");
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		for (int l = 0; ok && l < rideLines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = check(PanelBridge::answerLine(g, 17, kWorldPersonThing + operatorCostume, kWorldVerbGive, 0, pass, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of the ride not said in turn as its record has it");
++			c.rideSaid += ok;
++		}
++		settle();
++		ok = ok && check(rideLines > 1 && carriedCount(0, pass) == 0 && carriedCount(0, magnet) == 1 && !_carried[carriedAt(0, magnet)].name.empty() && maxOnce(), "the pass not used up, the magnet not carried by its picture, or Max not kept");
++		ok = ok && check(saved() && carriedCount(0, pass) == 0 && carriedCount(0, magnet) == 1 && maxOnce() && shownAsPlayed(16) && carriedCount(0, pass) == 0, "the magnet or Max not kept through a save and a load, or the pass given again");
++		if (ok) { ++c.ridePlayed; ++c.rideKept; }
++	}
++	// (From 0314 the carnival tickets (95, carried as Max used on the dead
++	// guy gives them) given to its doorman (room 15, his cast's costume 67:
++	// his local script 208), held from the box through its own controls: his
++	// lines in turn as recorded, the tickets gone, then the one played taken
++	// into the freak show (room 16) where its record leaves them, its entry's
++	// free ride pass carried there, once; Max kept; through a save and a
++	// load. Before, the tickets' every use was the usual answer, his among
++	// them.)
++	const int doorman = 67;
++	int doorLines = 0, place = 0, gx = 0, gy = 0, facing = 0;
++	const bool doorExported = rideExported && installed(g, 15) &&
++		PanelBridge::thingAnswer(g, 15, kWorldPersonThing + doorman, kWorldVerbGive, 0, tickets, after, flags, others, count, 64, doorLines) &&
++		PanelBridge::answerGoes(g, 15, kWorldPersonThing + doorman, kWorldVerbGive, 0, tickets, place, gx, gy, facing) && place == 16;
++	if (doorExported) {
++		what = "Sam & Max's carnival tickets given to its doorman (room 15, costume 67)";
++		++c.rideCases;
++		fresh();
++		bool ok = check(carry(g, 0, tickets, "", 0) && shownAsPlayed(15) && maxOnce() && carriedCount(0, tickets) == 1 && carriedCount(0, pass) == 0, "the tickets not carried at the carnival, or the pass carried before the freak show");
++		int n = personHere(doorman), sx = -1, sy = -1;
++		ok = ok && check(n >= 0 && personPoint(n, sx, sy), "the doorman not at the carnival, or no tap finds him");
++		const int item = carriedAt(0, tickets);
++		ok = ok && check(item >= 0 && holdIt(item), "the tickets not held from the box through its own controls");
++		if (ok) { _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(sx, sy); }
++		ok = ok && check(_pairing.kind && _pairing.person == n && !_holding.kind && PanelBridge::heldItem() < 0, "the tickets held not given to him by a tap");
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		for (int l = 0; ok && l < doorLines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = check(PanelBridge::answerLine(g, 15, kWorldPersonThing + doorman, kWorldVerbGive, 0, tickets, l, speaker, costume, color, text, sizeof(text)) && said == text, "a line of the doorman's not said in turn as its record has it");
++			c.rideSaid += ok;
++		}
++		ok = ok && check(_going.room == 16 && _game == g && _room == 15, "the one played not on their way into the freak show once his lines are said");
++		_startGiving = true; // (as a player has it: the entry's thing given there)
++		settle();
++		_startGiving = false;
++		double px = 0, py = 0, wx = gx, wy = gy;
++		if (ok && _player >= 0) { StageBridge::walkable(wx, wy); StageBridge::position(_player, px, py); }
++		ok = ok && check(_game == g && _room == 16 && _player >= 0 && fabs(px - wx) < 1 && fabs(py - wy) < 1, "the one played not taken into the freak show where its record leaves them");
++		ok = ok && check(carriedCount(0, tickets) == 0 && carriedCount(0, pass) == 1 && maxOnce(), "the tickets not used up, the pass not carried there, once, or Max not kept");
++		ok = ok && check(saved() && carriedCount(0, tickets) == 0 && carriedCount(0, pass) == 1 && maxOnce(), "the pass or Max not kept through a save and a load");
++		if (ok) { ++c.ridePlayed; ++c.rideKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -11737,7 +11844,7 @@ SandboxEngine::Revealed SandboxEngine::revealedPlayed() {
+ 		// (From 0303 what its start gives from a room no place exports,
+ 		// kWorldStartThings, as its export carries it into its answers of
+ 		// two: Day of the Tentacle's textbook, which shows the horse's dentures.)
+-		for (const WorldStartThing &s : kWorldStartThings) if (s.game == g && !carryable.contains(s.object) && startUsed(g, s.object)) carryable[s.object] = s.room;
++		for (const WorldStartThing &s : kWorldStartThings) if (s.game == g && !carryable.contains(s.object) && startUsed(g, s.object)) carryable[s.object] = s.entry ? 0 : s.room; // (from 0314 one an entry gives: in no place)
+ 		// (The record played as a player plays it, in its place, from where it
+ 		// was; false where that cannot be: its thing not there, or one carried
+ 		// it names that is never carried.)
+@@ -16670,7 +16777,16 @@ Common::Error SandboxEngine::verbsTest() {
+ 		// kWorldStartThings, where its records use it, as its export carries
+ 		// it into its answers of two: Sam & Max's Max.)
+ 		for (const WorldStartThing &st : kWorldStartThings)
+-			if (st.game == g && !carryable.contains(st.object) && startUsed(g, st.object)) { carryable[st.object] = st.room; carriedOnes.push_back(st.object); }
++			if (st.game == g && !carryable.contains(st.object) && startUsed(g, st.object)) { carryable[st.object] = st.entry ? 0 : st.room; carriedOnes.push_back(st.object); } // (from 0314 one an entry gives: in no place)
++		// (From 0314 one a record of two gives, where its records use it, as its
++		// export carries it into its answers of two after: Sam & Max's carnival
++		// tickets and magnet.)
++		for (int k = 0; k < records; ++k) {
++			int room, id, kind, from, with = 0, after, flags, others[4 * 64], count, lines;
++			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || !with || with == 0xFFFF || !PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines)) continue;
++			for (int i = 0; i < count; ++i)
++				if (others[4 * i + 3] && !carryable.contains(others[4 * i + 1]) && startUsed(g, others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
++		}
+ 		// (Where a tap is the box's button or the way back's sign: not the scene's.)
+ 		auto controlAt = [&](int x, int y) {
+ 			int bx, by, bw, bh, x0, y0, x1, y1;
+@@ -18972,6 +19088,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	const SamnmaxThings snmThings = samnmaxThingsPlayed();
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's things: %d of %d played as a player plays them (Max from its start carried, his picture in its box, held from it and used on the dead guy of the street, the carnival tickets carried), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmThings.played, snmThings.cases, snmThings.said, snmThings.kept, snmThings.failed);
++	// (From 0314 its free ride pass, given by the freak show's entry, and the
++	// Cone of Tragedy's ride it pays for: the same check's.)
++	warning("SCUMMVERSE sandbox selftest Sam & Max's ride: %d of %d played as a player plays them (the free ride pass carried on entering the freak show, once, held from its box and given to the Cone of Tragedy's operator, the magnet carried; the carnival tickets given to its doorman, into the freak show), %d lines said in turn, %d kept through saves and loads",
++		snmThings.ridePlayed, snmThings.rideCases, snmThings.rideSaid, snmThings.rideKept);
+ 	failed += snmThings.failed;
+ 	// (From 0310) The Dig's start's three things carried, held from its grid,
+ 	// the arming key used on the tool chest, the wreck's device taken: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a215a099..e8c392c3 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -500,7 +500,7 @@ private:
+ 	// once, kWorldStartGivenRows; 0303's kWorldStartGiven read so). Not on the
+ 	// tour, for a close-up, nor while self-testing but in its own check
+ 	// (_startGiving: tentacleThingsPlayed).
+-	void startCarried(int game);
++	void startCarried(int game, int room); // (from 0314 `room`: the place entered)
+ 	bool startUsed(int game, int id) const;
+ 	bool _startGiving = false;
+ 	void keptFromOlder(); // (a state of before 0282: the record on the Victrola, as givenBack finds it)
+@@ -846,7 +846,8 @@ private:
+ 	// used on the dead guy of its street, the carnival tickets carried.
+ 	// Counted; `failed` where one is not as its things file has it; `said` the
+ 	// lines said in turn.)
+-	struct SamnmaxThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
++	struct SamnmaxThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0;
++		int rideCases = 0, ridePlayed = 0, rideKept = 0, rideSaid = 0; }; // (from 0314: the free ride pass and the Cone of Tragedy's ride, `failed` theirs too)
+ 	SamnmaxThings samnmaxThingsPlayed();
+ 	// (From 0310 the "verbs" check's: The Dig's things as a player plays
+ 	// them: its start's three carried, held from its grid; the arming key used

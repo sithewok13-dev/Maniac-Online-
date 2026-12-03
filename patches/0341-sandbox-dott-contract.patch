@@ -1,0 +1,114 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 66a3ac4f..f0cf6f9a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -349,10 +349,14 @@ static const int kWorldExportVersion = 25;
+ // backwards on it, kWorldValueReaders; the waterspout calm, arrived at so):
+ // "loom-v30"; from 0340 the Last Crusade's again (the
+ // diary opened in a reading room, its page a screen, the window read by
+-// it, kWorldCarriedIns): "indy3-v35".
++// it, kWorldCarriedIns): "indy3-v35"; from 0341 Day of the Tentacle's
++// again (Dr. Fred's contract used with room 43's 439 and, with his word, put
++// in room 7's 24, its cut-scene through room 37, kWorldComesBacks; the
++// diamond ordered by room 37's telephone with the credit card carried,
++// kWorldValueReaders): "tentacle-v45".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 20 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+ 		same(gameid, "indy3") ? 10 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340)
+@@ -1919,7 +1923,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 111}, // (from 0320)
+ 	{5, 112}, {5, 114}, {5, 33}, // (from 0331 the lab coat, the battery, the kite's string)
+ 	{5, 442}, {5, 82}, // (from 0322 the vinegar and the quill pen, taken only by rows of kWorldValueReaders, given to Red Edison)
+-	{8, 108}, {8, 109}}; // (from 0336)
++	{8, 108}, {8, 109}, // (from 0336)
++	{5, 347}, {5, 352}}; // (from 0341 Dr. Fred's contract, the credit card)
+ // From 0304 a thing of a later game's place that its answers leave in a
+ // picture past 1, whose rows of kWorldValueReaders are played from it too
+ // (else from its pictures 0 and 1), as the new engine answers them from it:
+@@ -2395,6 +2400,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+ 	{5, 0x8000 + 9, {1, 0, 0, 0}}, // (from 0332 the battery plugged in)
+ 	{3, kWorldClassValue + 19, {1, 0, 0, 0}}, // (from 0333)
++	{5, 0x8000 + 37, {1, 0, 0, 0}}, {5, 221, {1, 2, 0, 0}}, {5, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0341 the contract)
++	{5, 0x8000 + 39, {1, 0, 0, 0}}, {5, 0x8000 + 331, {1, 0, 0, 0}}, // (from 0341 the diamond)
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}}, // (from 0328)
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+@@ -2712,6 +2719,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// global script 9, read with descumm, nothing copied): at 6, bit 9, the
+ 	// battery used up, the generator (66) running.)
+ 	{5, 11, 64, kWorldVerbUse, 114, 0, 0, 0, 215, 0, 0, 0},
++	// (From 0341 Dr. Fred's contract (347; its own script, room 7's 24's,
++	// global script 7, read with descumm, nothing copied): used with room
++	// 43's 439, 221 at 1; then, with his word (bit 37, his talk: see
++	// kWorldTalks), in room 7's 24, 221 at 2 and bit 38.)
++	{5, 43, 439, kWorldVerbUse, 347, 0, 0, 0, 221, 0, 0, 0}, {5, 7, 24, kWorldVerbUse, 347, 0, 0, 0, 221, 0, 0, 0},
++	{5, 37, 357, kWorldVerbPickUp, 0, kWorldAlsoCarried + 352, 0, 0, 0x8000 + 38, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -2784,7 +2797,9 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+-	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}}; // (from 0338 the bottle used with the torch: its water, else its wine)
++	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}, // (from 0338 the bottle used with the torch: its water, else its wine)
++	{5, 7, 24, kWorldVerbUse, 347, 221, 0x8000 + 37}, // (from 0341 the contract by Dr. Fred's word)
++	{5, 37, 357, kWorldVerbPickUp, 0, 0x8000 + 38, 0x8000 + 39}}; // (from 0341 the diamond ordered)
+ // From 0338 the Last Crusade's bottle's water and the catacombs' torch (read
+ // with descumm, nothing copied). The bottle (203) used with a fountain
+ // (room 15's 204, room 1's 24, the catacombs' room 55's 707; global script
+@@ -3391,7 +3406,8 @@ static const int kWorldChaseAnswer = 0xFFFC;
+ // and back by the lightning (global script 13; 215 at 6).
+ struct WorldComesBack { short game, script; int var; short value, to, via; };
+ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0}, {5, 28, 216, 5, 0, 0}, {5, 10, 0x8000 + 8, 1, 0, 0},
+-	{5, 11, 0x8000 + 13, 0, 9, 0}, {5, 0, 215, 6, 0, 10}}; // (from 0331)
++	{5, 11, 0x8000 + 13, 0, 9, 0}, {5, 0, 215, 6, 0, 10}, // (from 0331)
++	{5, 7, 0x8000 + 38, 1, 0, 0}}; // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+ 	return nullptr;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index faf3e74c..a8007ee8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11055,6 +11055,35 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 				saved() && keptValue(g, 0x8000 + 9) == 1 && enter(g, 11, 0, problem) && pictureHere(66) == 3, "the battery charged not plugged into the Chron-o-John as its game has it (used up, bit 9, the generator running)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0341, where its export has them, "tentacle-v45": Dr. Fred's
++	// contract (room 37, 347) carried, 221 at 1 (as room 43's 439 used with
++	// it leaves it);
++	// with his word (bit 37, as his talk would leave it) put in room 7's 24:
++	// used up, 221 at 2, bit 38; then, the diamond's number known (bit 39, as
++	// the television's advertisement leaves it) and the credit card (352)
++	// carried, room 37's telephone (357) picked up: the diamond ordered (bit
++	// 331), the one played taken to room 29 for its delivery; each kept
++	// through a save and a load.)
++	const bool contracted = exported && installed(g, 7) && installed(g, 29) && installed(g, 37) && installed(g, 43) &&
++		PanelBridge::valueAnswered(g, 7, 24, kWorldVerbUse, 0, 347, 0, worldValueKey(1, 1)) && PanelBridge::valueAnswered(g, 37, 357, kWorldVerbPickUp, 0, 0, kWorldAlsoCarried + 352, worldValueKey(1, 1));
++	if (contracted) {
++		what = "Day of the Tentacle's contract and diamond (rooms 37, 43, 7 and 29)";
++		++c.cases;
++		fresh();
++		const int filled = 221, word = 0x8000 + 37, mailed = 0x8000 + 38, number = 0x8000 + 39, ordered = 0x8000 + 331;
++		_kept[g * 65536 + filled] = 1; // (as room 43's 439 used with it leaves it: 439 is not touchable there here)
++		bool ok = check(carry(g, 37, 347, "", 0, false), "the contract not carried");
++		ok = ok && check(enter(g, 7, 0, problem) && shown(24) && useWith(kWorldVerbUse, carriedAt(37, 347), 24) && !keptValue(g, mailed) && carriedCount(37, 347) == 1,
++			"the contract put in room 7's 24 without Dr. Fred's word");
++		if (ok) _kept[g * 65536 + word] = 1;
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(37, 347), 24) && keptValue(g, mailed) == 1 && keptValue(g, filled) == 2 && !carriedCount(37, 347) && saved() && keptValue(g, mailed) == 1,
++			"the contract not put in room 7's 24 as its game has it with Dr. Fred's word (used up, 221 at 2, bit 38)");
++		ok = ok && check(enter(g, 37, 0, problem) && shown(357) && tap(kWorldVerbPickUp, 357) && !keptValue(g, ordered) && _room == 37, "the diamond ordered without its number known or the credit card");
++		if (ok) _kept[g * 65536 + number] = 1;
++		ok = ok && check(carry(g, 37, 352, "", 0, false) && tap(kWorldVerbPickUp, 357) && keptValue(g, ordered) == 1 && _room == 29 && saved() && keptValue(g, ordered) == 1,
++			"the diamond not ordered as its game has it (bit 331, room 29 for its delivery)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

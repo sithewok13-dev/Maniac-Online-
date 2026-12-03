@@ -1,0 +1,311 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0417c91d..6ada1694 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -327,7 +327,10 @@ static const int kWorldExportVersion = 25;
+ // kWorldLightBridges): "dig-v45"; from 0367 The Dig's again (the other
+ // spires' light bridges and their controls, rooms 51, 59, 69 and 76, each
+ // on as before; the pool creature's bones laid and its revival played,
+-// kWorldLaidPuzzles, kWorldPlaysOn): "dig-v46".
++// kWorldLaidPuzzles, kWorldPlaysOn): "dig-v46"; from 0368 The Dig's again
++// (the canister's class on the pool creature kept and the life crystals'
++// answer played by it, the full revival leaving the creature alive,
++// kWorldKeptClasses, kWorldValueReaders): "dig-v47".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -433,7 +436,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 21 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+-		same(gameid, "dig") ? 21 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367)
++		same(gameid, "dig") ? 22 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368)
+ 		same(gameid, "indy3") ? 14 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -2377,6 +2380,18 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
+ // each giving back the other (its verb 3: the magnet and the cup only once
+ // it has the hand); their answers in its box are kWorldValueReaders' rows
+ // of them, the export playing each at each value, filing what it leaves.
++// From 0368 The Dig's pool creature (room 32; read with descumm, nothing
++// copied): the dead creature (257) given class 17 by the canister (559,
++// from the lockup, room 82) used on it (its verb's script, the canister
++// used up), which the revival (global script 180, the life crystals, 661,
++// used on it) reads: with it, once the bones are laid (bit 129), its film,
++// the bones gone (256's picture 0) and the water (255) given classes 24 and
++// 6; without it, the revival fails, as 0367 plays it. Kept as
++// kWorldClassValue + 30 (the canister used) and + 31 (the creature alive:
++// the water's class 24, which its Look and Use and the place's entry read;
++// none of them read here yet: The Dig has one verb, the tap, and the water,
++// 255, has no answer of its own; its Use with the class, room 32's local
++// script 2003, rides the creature to room 33's 259).
+ struct WorldKeptClass { short game; int object; short cls; };
+ inline bool worldKeptTouch(const WorldKeptClass &c, bool distaff) { return distaff && (c.cls == 24 || c.cls == -24); } // (from 0353: see above)
+ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
+@@ -2393,7 +2408,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{2, 325, 24}, {2, 322, -24}, // (from 0339 Loom's waterspout calm, its boat on the beach: see kWorldValueReaders)
+ 	{2, 372, 24}, // (from 0348 Loom's room 18 once Mandible and Crucible are gone: see kWorldValueReaders)
+ 	{3, 337, 10}, {3, 520, 10}, // (from 0352 the Last Crusade's passes stamped or signed, read by its guards' talks: see kWorldScriptTalks)
+-	{2, 422, -24}, {2, 419, -24}}; // (from 0366 Loom's shepherds out, the meadow's way open: see kWorldWalkPasts)
++	{2, 422, -24}, {2, 419, -24}, // (from 0366 Loom's shepherds out, the meadow's way open: see kWorldWalkPasts)
++	{8, 257, 17}, {8, 255, 24}}; // (from 0368 The Dig's canister used on the dead creature, and the creature alive)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2545,6 +2561,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, 0x8000 + 45, {1, 0, 0, 0}}, // (from 0354 The Dig's wreck's hanging wire tapped: see kWorldValueArrivals)
+ 	{8, 336, {1, 2, 3, 0}}, {8, 281, {1, 2, 3, 4, 5}}, // (from 0361 the light bridges' setting, one past it, and their devices' count: kWorldLightBridges)
+ 	{8, 343, {1, 2, 3, 0}}, {8, 356, {1, 2, 3, 0}}, {8, 348, {1, 2, 3, 0}}, // (from 0367 the other spires' settings, likewise)
++	{8, kWorldClassValue + 30, {1, 0, 0, 0}}, {8, kWorldClassValue + 31, {1, 0, 0, 0}}, // (from 0368 the canister used, the creature alive: kWorldKeptClasses)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+@@ -2990,6 +3007,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{8, 5, 63, kWorldVerbUse, 142, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 143, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
+ 	{8, 5, 63, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
+ 	{8, 19, 152, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 45, 0, 0, 0}, // (from 0354 the wreck's hanging wire: its local script 2001 sets bit 45)
++	// (From 0368 The Dig's pool creature (room 32, see kWorldKeptClasses):
++	// the canister and the life crystals on the dead creature, by its class
++	// 17, played by the export with its bones laid (kWorldLaidPuzzles) and
++	// the crystals' played on (kWorldPlaysOn). The water's class 24 they
++	// leave is kept, not yet read: see kWorldKeptClasses.)
++	{8, 32, 257, kWorldVerbUse, 559, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0}, {8, 32, 257, kWorldVerbUse, 661, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0},
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+@@ -5445,10 +5468,16 @@ inline const WorldInside *worldInside(int game, int room, int object) {
+ // 2003; recorded as its answer). Each bridge is now drawn shut, as its game
+ // starts it (kWorldPresetClassesOff). Their controls' other lamps,
+ // kWorldBridgeLamps.
+-struct WorldLightBridge { short game, room; int device, lens, light; short screen; int sw, lamp, setting, count, nest; };
+-static const WorldLightBridge kWorldLightBridges[] = {{8, 31, 250, 253, 252, 35, 275, 281, 336, 281, 0},
+-	{8, 49, 369, 368, 367, 51, 371, 376, 343, 281, 0}, {8, 56, 392, 395, 394, 59, 410, 415, 356, 281, 0}, // (from 0367)
+-	{8, 61, 425, 426, 427, 69, 483, 488, 348, 281, 0}, {8, 75, 510, 0, 511, 76, 514, 522, 0, 0, 512}};
++// From 0368 each bridge's beam over the canyon (`beam` in room `beamRoom`,
++// The Dig's room 15: 959 the MU spire's, 960 the map room's, 962 the
++// tomb's, 961 the planetarium's, 958 the cathedral's): untouchable at its
++// game's start, made touchable by its controls' 2000 as the bridge opens,
++// and left so by 2001 and 2002 and every other script (read with descumm,
++// nothing copied). Its tap is its look. Before, never touchable.
++struct WorldLightBridge { short game, room; int device, lens, light; short screen; int sw, lamp, setting, count, nest; short beamRoom; int beam; };
++static const WorldLightBridge kWorldLightBridges[] = {{8, 31, 250, 253, 252, 35, 275, 281, 336, 281, 0, 15, 959},
++	{8, 49, 369, 368, 367, 51, 371, 376, 343, 281, 0, 15, 960}, {8, 56, 392, 395, 394, 59, 410, 415, 356, 281, 0, 15, 962}, // (from 0367)
++	{8, 61, 425, 426, 427, 69, 483, 488, 348, 281, 0, 15, 961}, {8, 75, 510, 0, 511, 76, 514, 522, 0, 0, 512, 15, 958}};
+ inline const WorldLightBridge *worldLightBridge(int game, int room) {
+ 	for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == game && (b.room == room || b.screen == room)) return &b;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 576dbc40..92a5151b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8967,7 +8967,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
+ 				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 				_talkDelay = 0;
+-				runAllScripts(); walkActors(); _sound->stopAllSounds(); scummverseDropAnimCommands(); dropTexts();
++				runAllScripts(); walkActors(); _sound->stopAllSounds();
++				// (From 0368 its actors drawn as the answers' runs draw them, so a
++				// wait on one drawn goes on: the full revival's on its film's
++				// actor, 7.)
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
+ 			}
+ 			_scummverseStepBudget = -1;
+ 		};
+@@ -8999,10 +9005,32 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			wrong += leftVar != 0 || steps != 0 || bones != 1 || !bonesTouch || creatureTouch || seaTouch;
+ 			debug(1, "SCUMMVERSE world things: %s room %d's revival leaves %d at %d, 441 at %d, %d in picture %d %s, %d %s, 826 and 827 %s", kWorldGames[gameIndex].gameid, p.room, p.var, leftVar, steps,
+ 				p.thing, bones, bonesTouch ? "touchable" : "untouchable", p.shown, creatureTouch ? "touchable" : "untouchable", seaTouch ? "touchable" : "untouchable");
++			// (From 0368 the full revival, laid, with the canister's class on
++			// the creature (its kWorldKeptClasses row): its film, the bones
++			// gone (picture 0), the water (255) given class 24 (the creature
++			// alive, its row too), the creature untouchable, the value kept.)
++			const WorldKeptClass *canister = nullptr, *alive = nullptr;
++			for (const WorldKeptClass &k : kWorldKeptClasses) {
++				if (k.game == gameIndex && k.object == p.shown && k.cls > 0) canister = &k;
++				if (k.game == gameIndex && k.object == 255 && k.cls > 0) alive = &k;
++			}
++			if (!canister || !alive) { ++wrong; continue; }
++			putBack(); quiet();
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_EXCD_offs = 0;
++			startScene(p.room, nullptr, 0); quiet();
++			writeVar(p.var, 1); putClass(canister->object, canister->cls, true);
++			playOut(180, true);
++			const int fullVar = readVar(p.var), fullBones = getState(p.thing);
++			const bool lives = getClass(alive->object, alive->cls), fullCreature = !getClass(p.shown, kObjectClassUntouchable);
++			wrong += fullVar != 1 || fullBones != 0 || !lives || fullCreature;
++			debug(1, "SCUMMVERSE world things: %s room %d's full revival leaves %d at %d, %d in picture %d, %d %s, %d %s class %d", kWorldGames[gameIndex].gameid, p.room, p.var, fullVar, p.thing, fullBones,
++				p.shown, fullCreature ? "touchable" : "untouchable", alive->object, lives ? "with" : "without", alive->cls);
+ 		}
+ 		quiet();
+ 		putBack();
+-		if (wrong) warning("SCUMMVERSE world things: %s room %d's puzzle %d: %d of 2 not as its check lays it, or its revival not as named (kWorldLaidPuzzles)", kWorldGames[gameIndex].gameid, p.room, p.thing, wrong);
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's puzzle %d: %d of 3 not as its check lays it, or its revivals not as named (kWorldLaidPuzzles)", kWorldGames[gameIndex].gameid, p.room, p.thing, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d laid as named", kWorldGames[gameIndex].gameid, p.room, p.thing);
+ 	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+@@ -10385,6 +10413,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					++valuedRuns;
+ 					const int shownRoom = here(v.room);
+ 					if (!as && !usedIn) showAs(v.object, from);
++					// (From 0368 one a puzzle laid shows, kWorldLaidPuzzles, as its
++					// answers of two are played: its value set, its thing gone.)
++					if (const WorldLaidPuzzle *laid = as ? nullptr : worldLaidPuzzleShown(gameIndex, v.room, v.object)) {
++						writeVar(laid->var, 1); showAs(laid->thing, 0); putClass(laid->thing, kObjectClassUntouchable, true);
++					}
+ 					if (heldThing && (revealed.contains((uint32)v.room << 16 | (uint16)v.object) || worldPairPicture(gameIndex, v.room, v.object, from) || worldInside(gameIndex, v.room, v.object)))
+ 						putClass(v.object, kObjectClassUntouchable, false); // (from 0327)
+ 					if (v.with) carry(v.with, ego);
+@@ -10495,8 +10528,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					uint32 stillAt = 0;
+ 					int stillFor = 0;
+ 					Common::Array<int> keptWere; // (from 0316: see talkEntered)
+-					for (int frame = 0; frame < (awayToo ? 3000 : 600) && (_currentRoom == shownRoom || (awayToo && awayToo->away && _currentRoom == awayToo->away)) && !shouldQuit(); ++frame) {
++					// (From 0368 one of kWorldPlaysOn played on as its answer of two
++					// is (eight times the steps, up to 4800 frames, its cut-scenes
++					// skipped, through another room shown a while and back): The
++					// Dig's revival with the canister's class or without.)
++					const bool playsOn = !controls && !as && v.with && worldPlaysOn(gameIndex, v.room, v.object, v.with);
++					if (playsOn) _scummverseStepBudget = 8 * kRunSteps;
++					for (int frame = 0; frame < (playsOn ? 4800 : awayToo ? 3000 : 600) && (_currentRoom == shownRoom || playsOn || (awayToo && awayToo->away && _currentRoom == awayToo->away)) && !shouldQuit(); ++frame) {
+ 						keptWere = keptNow();
++						if (playsOn) scummverseSkipCutscene();
+ 						checkAndRunSentenceScript();
+ 						if (controls) clickDone(); // (from 0312)
+ 						if (skipping && vm.cutSceneStackPointer > 0 && vm.cutScenePtr[vm.cutSceneStackPointer]) scummverseSkipCutscene();
+@@ -10519,7 +10559,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							stillAt = at;
+ 							if (stillFor == 300) scummverseSkipCutscene();
+ 						}
+-						if (!running && frame > 1) break;
++						if (!running && frame > 1 && (!playsOn || _currentRoom == shownRoom)) break;
+ 						// (As for one thing above. From 0297 the camera moved as its
+ 						// game moves it each frame, so a cut-scene that waits on its
+ 						// camera goes on: Monkey Island's dig, panned and waited for.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index de85f950..d3fe4592 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3113,6 +3113,9 @@ bool SandboxEngine::bridgeSwitch(int id) {
+ 	setPicture(b->screen, b->sw, open ? 1 : 0);
+ 	setPicture(b->screen, b->lamp, open ? 1 : 0);
+ 	_touched[thingKey(_game, b->room, b->light)] = open ? kTouchedTouchable : kTouchedUntouchable;
++	// (From 0368 its beam over the canyon touchable for good once open, as
++	// its controls' 2000 leaves it: `beam`.)
++	if (open && b->beam) _touched[thingKey(_game, b->beamRoom, b->beam)] = kTouchedTouchable;
+ 	_dirty = true;
+ 	return true;
+ }
+@@ -3121,6 +3124,17 @@ bool SandboxEngine::bridgeSwitch(int id) {
+ // open only while the switch is on and the lens in line (the lens turned
+ // out of line, script 185 shuts it, the switch off); not while touring.)
+ void SandboxEngine::bridgeStep() {
++	// (From 0368 each beam over the canyon touchable for good once its bridge
++	// is open: from the start in the open world, its bridges on.)
++	if (_game >= 0 && !_touring.on)
++		for (const WorldLightBridge &o : kWorldLightBridges)
++			if (o.game == _game && o.beam) {
++				const int touch = touchOf(_game, o.room, o.light);
++				int picture, answers;
++				if (touch ? touch != kTouchedTouchable : !PanelBridge::gameThing(_game, o.room, o.light, picture, answers) || (answers & PanelBridge::kThingAway)) continue; // (0: as exported)
++				const int k = thingKey(_game, o.beamRoom, o.beam);
++				if (!_touched.contains(k) || _touched[k] != kTouchedTouchable) { _touched[k] = kTouchedTouchable; _dirty = true; }
++			}
+ 	// (From 0367 every controls' lamps for the other spires' bridges,
+ 	// kWorldBridgeLamps: lit while that bridge is open.)
+ 	if (_game >= 0 && !_touring.on && _closeUp.index < 0)
+@@ -14259,7 +14273,13 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										return true;
+ 									};
+ 									auto controls = [&]() { return tapIt(mu->device) && _room == mu->screen && _closeUp.screen == mu->screen; };
+-									good = check(shownAsPlayed(mu->room) && lightWay() && !keptValue(g, mu->setting), "the MU spire's light bridge not on before its controls are used (the open world's)");
++									// (From 0368 every beam over the canyon touchable from the
++									// start, its bridge on in the open world: `beam`.)
++									if (installed(g, mu->beamRoom)) {
++										good = check(shownAsPlayed(mu->beamRoom), "the canyon (room 15) not shown");
++										for (const WorldLightBridge &b : kWorldLightBridges) good = good && check(b.game != g || !b.beam || there(b.beam), "a beam over the canyon not touchable from the start, its light bridge on (the open world's)");
++									}
++									good = good && check(shownAsPlayed(mu->room) && lightWay() && !keptValue(g, mu->setting), "the MU spire's light bridge not on before its controls are used (the open world's)");
+ 									good = good && check(tapIt(mu->lens) && pictureIn(g, mu->room, mu->lens) == 1 && !lightWay(), "the lens not turned (its picture 1), or the bridge open");
+ 									good = good && check(controls() && keptValue(g, mu->setting) == 2 && keptValue(g, mu->count) == 1, "the strange device not showing its controls (room 35), or its setting not kept as its script leaves it");
+ 									good = good && check(tapOnScreen(277) && _room == mu->room && tapIt(mu->lens) && pictureIn(g, mu->room, mu->lens) == 2, "the controls not left by an exit, or the lens not turned on");
+@@ -14334,6 +14354,18 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										good = good && check(tapOff(b.light) && _room == 77, "a spire's light not a way to the map");
+ 										if (good) ++c.bridges;
+ 									}
++									// (From 0368 each bridge's beam over the canyon touchable once
++									// it has opened, the MU spire's shut again too, kept through a
++									// save and a load; its tap its look, the canyon kept.)
++									if (good && installed(g, mu->beamRoom)) {
++										good = check(shownAsPlayed(mu->beamRoom) && saved() && _room == mu->beamRoom, "the canyon (room 15) not shown again");
++										for (const WorldLightBridge &b : kWorldLightBridges) {
++											if (!good || b.game != g || !b.beam) continue;
++											good = check(there(b.beam), "a beam over the canyon not touchable once its light bridge has opened");
++											good = good && check(tapIt(b.beam) && _room == mu->beamRoom && there(b.beam), "a beam's tap not its look");
++											if (good) ++c.beams;
++										}
++									}
+ 								}
+ 								// (From 0367 the pool creature (room 32, kWorldLaidPuzzles):
+ 								// the museum's glowing crystals (265) give the life crystals
+@@ -14355,6 +14387,33 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 									good = good && check(useOnThing(661, bones->shown) && !there(bones->shown) && there(bones->thing) && pictureIn(g, bones->room, bones->thing) == 1 && crystals() == ((rFlags & 4) ? 0 : 1),
+ 										"the life crystals on the dead creature not playing its revival as recorded (the creature untouchable, the bones back, the crystals as its record leaves them)");
+ 									if (good) ++c.revived;
++									// (From 0368 the full revival (kWorldKeptClasses,
++									// kWorldValueReaders), where its export has the crystals'
++									// answer by the canister's class (at it and not): the lockup's canister (room 82, 559)
++									// taken, the bones laid again, the canister used on the
++									// creature (its class 17 kept, the canister used up); the
++									// crystals on it then play the full revival as recorded at
++									// that class: the bones gone (picture 0), the creature
++									// untouchable, the water's class 24 kept (the creature
++									// alive), kept through a save and a load.)
++									int canister = 0, alive = 0;
++									for (int k = 0; k < (int)ARRAYSIZE(kWorldKeptClasses); ++k) {
++										if (kWorldKeptClasses[k].game == g && kWorldKeptClasses[k].object == bones->shown && kWorldKeptClasses[k].cls == 17) canister = kWorldClassValue + k;
++										if (kWorldKeptClasses[k].game == g && kWorldKeptClasses[k].object == 255 && kWorldKeptClasses[k].cls == 24) alive = kWorldClassValue + k;
++									}
++									if (good && canister && alive && installed(g, 82) && PanelBridge::valueAnswered(g, bones->room, bones->shown, kWorldVerbUse, 0, 661, 0, 1)) {
++										// (Its record without the class too, played on through room 84 as
++										// the answer of two is.)
++										good = check(PanelBridge::valueAnswered(g, bones->room, bones->shown, kWorldVerbUse, 0, 661, 0, 0), "the life crystals on the dead creature not recorded without the canister's class");
++										good = good && check(shownAsPlayed(82) && tapIt(559) && carriedCount(82, 559) == 1, "the lockup's canister (room 82) not taken");
++										if (good && !crystals()) good = check(shownAsPlayed(34) && tapIt(265) && crystals() == 1, "the museum's glowing crystals not giving the life crystals again");
++										good = good && check(shownAsPlayed(bones->room) && tapIt(bones->thing) && there(bones->shown) && !keptValue(g, canister), "the bones not laid again");
++										good = good && check(useOnThing(559, bones->shown) && keptValue(g, canister) == 1 && carriedCount(82, 559) == 0 && there(bones->shown), "the canister on the dead creature not giving it its class 17 (kept), or not used up");
++										good = good && check(useOnThing(661, bones->shown) && !there(bones->shown) && !there(bones->thing) && pictureIn(g, bones->room, bones->thing) == 0 && keptValue(g, alive) == 1 && keptValue(g, canister) == 1,
++											"the life crystals on the dead creature with the canister's class not playing the full revival as recorded (the bones gone, the creature untouchable, the water's class 24 kept)");
++										good = good && check(saved() && _room == bones->room && keptValue(g, alive) == 1 && pictureIn(g, bones->room, bones->thing) == 0 && !there(bones->shown), "the full revival not kept through a save and a load");
++										if (good) ++c.alive;
++									}
+ 								}
+ 							}
+ 						}
+@@ -24256,8 +24315,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived); // (from 0367 the bridges and the revival)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index b7ed28e4..22d64a2f 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -953,7 +953,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0; }; // (from 0367 `bridges`, `revived`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

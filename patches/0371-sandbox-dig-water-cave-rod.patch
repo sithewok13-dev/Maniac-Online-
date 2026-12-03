@@ -1,0 +1,318 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d1fbf846..4cf6d9ba 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -330,7 +330,9 @@ static const int kWorldExportVersion = 25;
+ // kWorldLaidPuzzles, kWorldPlaysOn): "dig-v46"; from 0368 The Dig's again
+ // (the canister's class on the pool creature kept and the life crystals'
+ // answer played by it, the full revival leaving the creature alive,
+-// kWorldKeptClasses, kWorldValueReaders): "dig-v47".
++// kWorldKeptClasses, kWorldValueReaders): "dig-v47"; from 0371 The Dig's
++// again (the water's tap by the creature alive, room 33 ridden to, the
++// water no door, kWorldValueReaders): "dig-v48".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -440,7 +442,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 21 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+-		same(gameid, "dig") ? 22 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368)
++		same(gameid, "dig") ? 23 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371)
+ 		same(gameid, "indy3") ? 14 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -2397,7 +2399,8 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
+ // the water's class 24, which its Look and Use and the place's entry read;
+ // none of them read here yet: The Dig has one verb, the tap, and the water,
+ // 255, has no answer of its own; its Use with the class, room 32's local
+-// script 2003, rides the creature to room 33's 259).
++// script 2003, rides the creature to room 33's 259). From 0371 that tap
++// read by it: kWorldValueReaders.
+ struct WorldKeptClass { short game; int object; short cls; };
+ inline bool worldKeptTouch(const WorldKeptClass &c, bool distaff) { return distaff && (c.cls == 24 || c.cls == -24); } // (from 0353: see above)
+ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
+@@ -3023,8 +3026,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// the canister and the life crystals on the dead creature, by its class
+ 	// 17, played by the export with its bones laid (kWorldLaidPuzzles) and
+ 	// the crystals' played on (kWorldPlaysOn). The water's class 24 they
+-	// leave is kept, not yet read: see kWorldKeptClasses.)
++	// leave is kept: from 0371 read by the water's tap, below.)
+ 	{8, 32, 257, kWorldVerbUse, 559, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0}, {8, 32, 257, kWorldVerbUse, 661, 0, 0, 0, kWorldClassValue + 30, 0, 0, 0},
++	// (From 0371 the water's tap (room 32, 255; its local script 2003), by
++	// the creature alive (the water's class 24, + 21): with it, Low rides
++	// the creature (costume 99) to room 33's 259; without it, his lines, the
++	// one played still at the pool. Read with descumm, nothing copied.)
++	{8, 32, 255, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 31, 0, 0, 0},
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 88b693dc..d1dcb7cc 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -394,25 +394,26 @@ static const WorldLink kWorldMap_digLinks[] = {
+ 	{23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 188, 25, 216, 0},
+ 	{24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0},
+ 	{29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0},
+-	{31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0},
+-	{34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0},
+-	{39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0},
+-	{42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0},
+-	{46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0},
+-	{53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0},
+-	{60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0},
+-	{62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0},
+-	{65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0},
+-	{77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0},
+-	{78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0},
+-	{83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0},
+-	{91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0},
+-	{94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
++	{31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0},
++	{37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0},
++	{39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0},
++	{42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0},
++	{48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0},
++	{54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0},
++	{61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0},
++	{62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0},
++	{68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0},
++	{77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0},
++	{80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0},
++	{83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0},
++	{91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0},
++	{95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+ 	{8, "Asteroid"},
+ 	{58, "Tomb"},
++	{24, "Cavern beyond the pool"},
+ };
+ static const WorldRoom kWorldMap_comiRooms[] = {
+ 	{9, 0, 9}, {10, 0, 10}, {11, 0, 11}, {12, 0, 12}, {13, 1, 13}, {14, 0, 14}, {15, 0, 15}, {16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20},
+@@ -552,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 155, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 154, kWorldMap_digAreas, 4},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 145, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 88b611b9..b22a0345 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -952,6 +952,22 @@ static bool answerThere(int game, int k, int &room, int &thing, int &kind, int &
+ 		PanelBridge::gameThing(game, room, thing, picture, answers) && !(answers & PanelBridge::kThingAway) &&
+ 		(!with || (with != 0xFFFF && PanelBridge::gameThing(game, room, with, picture, answers) && !(answers & PanelBridge::kThingAway)));
+ }
++// (From 0371 answer k of The Dig's things file, wherever it is given and
++// with whatever carried, with what it makes touchable or untouchable in
++// `touched`: one that opens a door of another place its game starts
++// untouchable shuts that door at the start too (startShut), until it is
++// given. The pyramid's room's dead creature (room 89, 592), the way into the
++// sarcophagus chamber only once the wreck's engraved rod (156) is used on
++// its panel (room 46, 888; local script 2003, read with descumm, nothing
++// copied), and the cockpit's Flying Pig (room 2, 44) until Miles's call
++// (room 79, 543). Before, doors from the start. Other games' doors opened
++// only elsewhere, as before, doors from the start.)
++static bool answerElsewhere(int game, int k, int &room, int &thing, int &kind, int &from, int &with, int *touched, int &count) {
++	int self;
++	with = 0;
++	return game >= 0 && game < worldGameCount() && sameId(kWorldGames[game].gameid, "dig") && PanelBridge::effectAt(game, k, room, thing, kind, from, &with) &&
++		PanelBridge::answerTouches(game, room, thing, kind, from, with, touched, count, 64, self);
++}
+ static bool startsShut(int game, int room, int door) {
+ 	int picture, answers;
+ 	return worldLinkFrom(game, room, door) && !doorTouchApart(game, room, door) && !doorStartApart(game, room, door) &&
+@@ -969,9 +985,13 @@ bool SandboxEngine::startShut(int game, int room, int id) const {
+ 		_startShutRead[game] = true;
+ 		for (int k = 0; worldMap(game) && PanelBridge::thingsTouch(game) && k < PanelBridge::effectCount(game); ++k) {
+ 			int r, thing, kind, from, with, touched[3 * 64], count;
+-			if (!answerThere(game, k, r, thing, kind, from, with, touched, count)) continue;
++			const bool there = answerThere(game, k, r, thing, kind, from, with, touched, count);
++			// (From 0371 in The Dig a door of another place too: see
++			// answerElsewhere.)
++			const bool elsewhere = answerElsewhere(game, k, r, thing, kind, from, with, touched, count);
+ 			for (int t = 0; t < count; ++t)
+-				if (touched[3 * t + 2] == PanelBridge::kMadeTouchable && touched[3 * t] == r && startsShut(game, r, touched[3 * t + 1])) _startShut[thingKey(game, r, touched[3 * t + 1])] = true;
++				if (touched[3 * t + 2] == PanelBridge::kMadeTouchable && ((there && touched[3 * t] == r) || (elsewhere && touched[3 * t] != r)) && startsShut(game, touched[3 * t], touched[3 * t + 1]))
++					_startShut[thingKey(game, touched[3 * t], touched[3 * t + 1])] = true;
+ 		}
+ 	}
+ 	// (From 0366 one only the answer of a thing an arrival shows opens,
+@@ -989,12 +1009,18 @@ static bool stepAwayTakes(int game, const WorldStepAway &w) {
+ }
+ 
+ // (The checks': the first answer there that opens a door startShut has, as
+-// a player gives it; false: none.)
+-static bool startOpener(int game, int room, int door, int &thing, int &kind, int &from, int &with) {
++// a player gives it, in `at` (`room`); from 0371 else The Dig's first
++// elsewhere, answerElsewhere, in its own place `at`; false: none.)
++static bool startOpener(int game, int room, int door, int &thing, int &kind, int &from, int &with, int &at) {
+ 	for (int k = 0; k < PanelBridge::effectCount(game); ++k) {
+ 		int r, touched[3 * 64], count;
+ 		if (!answerThere(game, k, r, thing, kind, from, with, touched, count) || r != room) continue;
+-		for (int t = 0; t < count; ++t) if (touched[3 * t] == room && touched[3 * t + 1] == door && touched[3 * t + 2] == PanelBridge::kMadeTouchable) return true;
++		for (int t = 0; t < count; ++t) if (touched[3 * t] == room && touched[3 * t + 1] == door && touched[3 * t + 2] == PanelBridge::kMadeTouchable) { at = room; return true; }
++	}
++	for (int k = 0; k < PanelBridge::effectCount(game); ++k) {
++		int r, touched[3 * 64], count;
++		if (!answerElsewhere(game, k, r, thing, kind, from, with, touched, count) || r == room) continue;
++		for (int t = 0; t < count; ++t) if (touched[3 * t] == room && touched[3 * t + 1] == door && touched[3 * t + 2] == PanelBridge::kMadeTouchable) { at = r; return true; }
+ 	}
+ 	return false;
+ }
+@@ -9696,10 +9722,14 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 			// (Of a thing there touchable as its game starts it, one used with it there too.)
+ 			const bool there = PanelBridge::gameThing(g, room, id, picture, answers) && !(answers & PanelBridge::kThingAway) &&
+ 				(!with || (with != 0xFFFF && PanelBridge::gameThing(g, room, with, picture, answers) && !(answers & PanelBridge::kThingAway)));
++			// (From 0371 The Dig's opened elsewhere too, as startShut has them:
++			// answerElsewhere.)
++			int er, ething, ekind, efrom, ewith, etouched[3 * 64], ecount;
++			const bool elsewhere = answerElsewhere(g, k, er, ething, ekind, efrom, ewith, etouched, ecount);
+ 			for (int t = 0; t < count; ++t) {
+ 				if (touched[3 * t + 2] != kTouchedTouchable) continue;
+ 				madeSo[thingKey(g, touched[3 * t], touched[3 * t + 1])] = true;
+-				if (there && touched[3 * t] == room) madeThere[thingKey(g, room, touched[3 * t + 1])] = true;
++				if ((there && touched[3 * t] == room) || (elsewhere && touched[3 * t] != room)) madeThere[thingKey(g, touched[3 * t], touched[3 * t + 1])] = true;
+ 			}
+ 		}
+ 		for (int i = 0; i < map->linkCount; ++i) {
+@@ -9778,15 +9808,16 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+ 			// which plays Mandible and Crucible's talk).)
+ 			_pictures = keptPictures; _touched = keptTouched; _touched.erase(key); _kept = keptValues;
+ 			// The answer there that opens it, as a player gives it.
+-			int thing, kind, from, with;
+-			if (!startOpener(g, r, door, thing, kind, from, with)) { fail(g, r, door, "no answer there opens it"); continue; }
++			int thing, kind, from, with, at;
++			if (!startOpener(g, r, door, thing, kind, from, with, at)) { fail(g, r, door, "no answer there opens it"); continue; }
+ 			int t = -1;
+ 			for (int j = 0; j < StageBridge::objectCount() && t < 0; ++j) {
+ 				int oid, ox, oy, w, h, wx, wy, state;
+ 				if (StageBridge::object(j, oid, ox, oy, w, h, wx, wy, state) && oid == thing) t = j;
+ 			}
+-			if (t < 0 || !isThing(t)) fail(g, r, door, "the thing whose answer opens it no thing there at the start");
+-			touchesAfter(g, r, thing, kind, from, with);
++			// (From 0371 The Dig's opened elsewhere, answerElsewhere: given there.)
++			if (at == r && (t < 0 || !isThing(t))) fail(g, r, door, "the thing whose answer opens it no thing there at the start");
++			touchesAfter(g, at, thing, kind, from, with);
+ 			bool open = isDoor(o) && doorAllowed(r, door) && touchOf(g, r, door) == kTouchedTouchable;
+ 			if (open && spot) {
+ 				tapAt(x, y);
+@@ -14551,6 +14582,11 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										// (Its record without the class too, played on through room 84 as
+ 										// the answer of two is.)
+ 										good = check(PanelBridge::valueAnswered(g, bones->room, bones->shown, kWorldVerbUse, 0, 661, 0, 0), "the life crystals on the dead creature not recorded without the canister's class");
++										// (From 0371 the water's tap before (kWorldValueReaders, by the
++										// creature alive): no door, its lines, the one played still at
++										// the pool.)
++										good = good && check(!worldLinkFrom(g, bones->room, 255) && shownAsPlayed(bones->room) && there(255) && tapIt(255) && _room == bones->room && !keptValue(g, alive),
++											"the water's tap taking the one played away before the creature is alive, or the water a door");
+ 										good = good && check(shownAsPlayed(82) && tapIt(559) && carriedCount(82, 559) == 1, "the lockup's canister (room 82) not taken");
+ 										if (good && !crystals()) good = check(shownAsPlayed(34) && tapIt(265) && crystals() == 1, "the museum's glowing crystals not giving the life crystals again");
+ 										good = good && check(shownAsPlayed(bones->room) && tapIt(bones->thing) && there(bones->shown) && !keptValue(g, canister), "the bones not laid again");
+@@ -14559,8 +14595,65 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 											"the life crystals on the dead creature with the canister's class not playing the full revival as recorded (the bones gone, the creature untouchable, the water's class 24 kept)");
+ 										good = good && check(saved() && _room == bones->room && keptValue(g, alive) == 1 && pictureIn(g, bones->room, bones->thing) == 0 && !there(bones->shown), "the full revival not kept through a save and a load");
+ 										if (good) ++c.alive;
++										// (From 0371 the water's tap then (its record by the creature
++										// alive, kWorldValueReaders' row of it): Low rides the creature
++										// to room 33, where that record has them; kept there through a
++										// save and a load.)
++										const int aliveValued[2] = {0, 1};
++										int wr = 0, wx = 0, wy = 0, wf = 0;
++										if (good && installed(g, 33)) {
++											good = check(PanelBridge::answerGoes(g, bones->room, 255, kWorldVerbAct, pictureIn(g, bones->room, 255), 0, wr, wx, wy, wf, aliveValued) && wr == 33,
++												"the water's tap with the creature alive not recorded riding to room 33");
++											good = good && check(there(255) && tapIt(255), "the water not touchable with the creature alive");
++											double rx = 0, ry = 0;
++											StageBridge::position(_player, rx, ry);
++											good = good && check(_game == g && _room == 33 && fabs(rx - wx) < 2 && fabs(ry - wy) < 2 && !StageBridge::hidden(_player), "the water's tap with the creature alive not riding the one played to room 33 where its record has them");
++											good = good && check(saved() && _room == 33 && keptValue(g, alive) == 1, "not kept in room 33 after the ride through a save and a load");
++											if (good) ++c.rides;
++										}
+ 									}
+ 								}
++								// (From 0371 the wreck's engraved rod (156) used on the
++								// sarcophagus chamber's panel (room 46, 888; local script 2003,
++								// read with descumm, nothing copied), its answer of two as
++								// recorded: the panel untouchable, 886 in its picture 1, and in
++								// the pyramid's room (89) the pyramid (590) in its picture 0,
++								// untouchable (no way through it then), the dead creature (592)
++								// in its picture 1, touchable: the way into the chamber now;
++								// the rod kept. Before the rod, the pyramid the way in. Kept
++								// through a save and a load.)
++								int lAfter, lFlags, lOthers[4 * 64], lCount, lLines;
++								if (good && current54 && installed(g, 46) && installed(g, 89) && PanelBridge::thingAnswer(g, 46, 888, kWorldVerbUse, 0, 156, lAfter, lFlags, lOthers, lCount, 64, lLines)) {
++									auto doorThere = [&](int id) { const int o = thingIn(id); return o >= 0 && isDoor(o); };
++									// (Used where no one of the cast stands over it, as a player taps
++									// it: the Creator stands before the panel.)
++									auto useOnClear = [&](int item, int id) {
++										int at = -1;
++										for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == item) at = (int)n;
++										const int o = thingIn(id);
++										int oid, ox, oy, w, h, wx, wy, state, sx = -1, sy = -1;
++										if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++										StageBridge::lookAt(ox + w / 2.0);
++										for (int py = oy + 1; py < oy + h && sx < 0; py += 2)
++											for (int px = ox + 1; px < ox + w && sx < 0; px += 2) {
++												int tx, ty;
++												StageBridge::toScreen(px, py, tx, ty);
++												if (StageBridge::actorAt(tx, ty, _player) < 0) { sx = tx; sy = ty; }
++											}
++										if (sx < 0 || !holdIt(at)) return false;
++										quiet(); tap(sx, sy); settle();
++										return true;
++									};
++									good = check(carriedCount(19, 156) == 1 && shownAsPlayed(89) && pictureIn(g, 89, 590) == 1 && doorThere(590) && !doorThere(592) && throughDoor(590, 46),
++										"the pyramid (room 89, 590) not the way into the sarcophagus chamber (room 46) before the rod is used, or the rod not carried");
++									good = good && check(there(888) && pictureIn(g, 46, 886) == 0 && useOnClear(156, 888) && _room == 46 && !there(888) && pictureIn(g, 46, 886) == 1 && carriedCount(19, 156) == 1,
++										"the engraved rod used on the panel (888) not playing its answer as recorded (the panel untouchable, 886 in its picture 1, the rod kept)");
++									good = good && check(saved() && _room == 46 && !there(888) && pictureIn(g, 46, 886) == 1, "the panel not kept used through a save and a load");
++									good = good && check(throughDoor(887, 89) && pictureIn(g, 89, 590) == 0 && !doorThere(590) && pictureIn(g, 89, 592) == 1 && doorThere(592),
++										"the pyramid's room (89) not as the rod leaves it (the pyramid in its picture 0, no way; the dead creature in its picture 1, the way)");
++									good = good && check(throughDoor(592, 46), "the dead creature (592) not the way into the chamber once the rod is used");
++									if (good) ++c.locks;
++								}
+ 							}
+ 						}
+ 					}
+@@ -24467,8 +24560,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+@@ -27806,8 +27899,8 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 					if (answerFirst) { setPicture(link.room, link.object, 1); touchesAfter(g, where, id, kind, from, 0); opened = true; ++answeredFirst; }
+ 					// (From 0280 one its game starts untouchable, the answer there that
+ 					// opens it given first, as a player gives it: a door then.)
+-					int thing, with;
+-					if (shutAtStart && !answerFirst && startOpener(g, link.room, link.object, thing, kind, from, with)) { touchesAfter(g, link.room, thing, kind, from, with); opened = true; ++openedFirst; }
++					int thing, with, at;
++					if (shutAtStart && !answerFirst && startOpener(g, link.room, link.object, thing, kind, from, with, at)) { touchesAfter(g, at, thing, kind, from, with); opened = true; ++openedFirst; }
+ 					if (shutAtStart && !isDoor(object)) { ++failed; warning("SCUMMVERSE sandbox door %s-%d object %d: shut at the start, no door once the answer there that opens it is given", kWorldGames[g].gameid, (int)link.room, (int)link.object); }
+ 				}
+ 				// (Tapped where a player's tap finds it: of the part the scene
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 59f5d81e..33dab639 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -953,7 +953,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

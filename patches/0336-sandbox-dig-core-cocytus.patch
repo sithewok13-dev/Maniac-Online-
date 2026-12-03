@@ -1,0 +1,417 @@
+diff --git a/common/scummverse_world.cpp b/common/scummverse_world.cpp
+index bfad9729..4794b74b 100644
+--- a/common/scummverse_world.cpp
++++ b/common/scummverse_world.cpp
+@@ -27,7 +27,9 @@ bool parseScene(const uint8_t *data, size_t size, SourceScene &scene, std::strin
+ 	if (!data || size < 12 + 768 || (!v2 && std::memcmp(data, "SVW1", 4))) { error = "not a scene file"; return false; }
+ 	scene.room = read16(data + 4); scene.width = read16(data + 6); scene.height = read16(data + 8);
+ 	const int boxes = data[10];
+-	if (scene.width < 8 || scene.width > 4096 || scene.height < 8 || scene.height > 480) { error = "bad scene size"; return false; }
++	// (From 0336 up to 1024 rows: a room taller than its game's screen, The
++	// Dig's canyon, 528. Before, at most 480; a file of before reads alike.)
++	if (scene.width < 8 || scene.width > 4096 || scene.height < 8 || scene.height > 1024) { error = "bad scene size"; return false; }
+ 	const size_t pixels = (size_t)scene.width * scene.height;
+ 	const size_t fixed = 12 + 768 + pixels + (size_t)boxes * 18;
+ 	if (size < fixed || (!v2 && size != fixed)) { error = "truncated scene"; return false; }
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8c3e42b1..207ea220 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -308,7 +308,11 @@ static const int kWorldExportVersion = 25;
+ // key, kWorldCalls' `takes`; the pig's hatch drawn open, kWorldActorThings'
+ // `openAnim`): "dig-v38"; from 0335 The Dig's again (its rooms taller
+ // than its screen, its tunnel, room 10, and the core, room 9, in its door
+-// map; Borden's go-ahead on into the tunnel): "dig-v39".
++// map; Borden's go-ahead on into the tunnel): "dig-v39"; from 0336 The
++// Dig's again (the core's pedestal, room 12, and its squares, room 14, in its
++// door map; the squares' last plate set taking the asteroid to Cocytus,
++// kWorldCompletions; its canyon, room 15, 528 rows, and its way into the
++// first chamber, room 16): "dig-v40".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -335,7 +339,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 14 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335)
++		same(gameid, "dig") ? 15 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336)
+ 		same(gameid, "indy3") ? 8 : // (from 0305; 8 from 0333)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -1886,6 +1890,11 @@ inline bool worldPutBack(int game, int room, int thing) {
+ // kWorldTalks), the chattering teeth (182: picked up only once caught in
+ // the grate) and the blanket (room 13, 88: shown only once the teeth are
+ // given to George Washington).
++// From 0336 The Dig's last two plates of the core's pedestal (room 12, 108
++// and 109; read with descumm, nothing copied): shown only by the tunnel's
++// metal plates (room 10, 86 and 89) tapped once moved (as room 10's local
++// script 2010 has it), which the zero-G digger used on two of the tunnel's
++// projections (93, 91) shows first: answers of two.
+ struct WorldLateCarried { short game; int thing; };
+ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{3, 203}, // (from 0305)
+@@ -1893,7 +1902,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 252}, {5, 187}, {5, 184}, {5, 182}, {5, 88}, // (from 0319)
+ 	{1, 111}, // (from 0320)
+ 	{5, 112}, {5, 114}, {5, 33}, // (from 0331 the lab coat, the battery, the kite's string)
+-	{5, 442}, {5, 82}}; // (from 0322 the vinegar and the quill pen, taken only by rows of kWorldValueReaders, given to Red Edison)
++	{5, 442}, {5, 82}, // (from 0322 the vinegar and the quill pen, taken only by rows of kWorldValueReaders, given to Red Edison)
++	{8, 108}, {8, 109}}; // (from 0336)
+ // From 0304 a thing of a later game's place that its answers leave in a
+ // picture past 1, whose rows of kWorldValueReaders are played from it too
+ // (else from its pictures 0 and 1), as the new engine answers them from it:
+@@ -4178,6 +4188,24 @@ inline const WorldCall *worldCall(int game, int screen, int button) {
+ 	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
+ 	return nullptr;
+ }
++// From 0336 a place's script that runs once each of its things is in its
++// picture 1 (`things`, 0 none; its game's answers there start it each time
++// and it checks them): the export plays it with them so, from that place
++// arrived at, until it ends, and files it as an answer of one thing (the
++// place, `script` as its object, the game's tap, picture 0), with where it
++// takes the one played (an answer that goes); the new engine plays it once
++// they are so after any answer there, once. The Dig's squares (room 14,
++// read with descumm, nothing copied): each plate (106 to 109) used on its
++// square (900 to 903) sets one of 115 to 118 and starts global script 158,
++// which, with all four set, plays the asteroid's flight (a film, not shown
++// here) and ends on Cocytus, the canyon (room 15), taking the zero-G digger
++// (global script 19). Before, the squares were no place.
++struct WorldCompletion { short game, room; short things[4]; int script; };
++static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158}};
++inline const WorldCompletion *worldCompletion(int game, int room, int script) {
++	for (const WorldCompletion &w : kWorldCompletions) if (w.game == game && w.room == room && (script < 0 || w.script == script)) return &w;
++	return nullptr;
++}
+ // From 0321 a door whose own tap's answer its game plays as it is gone
+ // through (its tap's script takes the one played to where the door leads):
+ // the export plays that tap from `from`, the picture an answer shows it in
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index fff38688..e9e6e880 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -374,38 +374,40 @@ static const WorldArea kWorldMap_ftAreas[] = {
+ };
+ static const WorldRoom kWorldMap_digRooms[] = {
+ 	{2, 1, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {11, 0, 11},
+-	{16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
+-	{29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37}, {38, 0, 38}, {39, 0, 39}, {41, 0, 41},
+-	{42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53}, {54, 0, 54}, {56, 0, 56}, {57, 0, 57},
+-	{58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65}, {68, 0, 68}, {70, 0, 70}, {75, 0, 75},
+-	{77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92},
+-	{94, 0, 94}, {95, 0, 95}, {101, 0, 101},
++	{12, 0, 12}, {14, 0, 14}, {15, 0, 15}, {16, 0, 16}, {18, 0, 18}, {19, 0, 19}, {20, 0, 20}, {21, 0, 21}, {22, 0, 22}, {23, 0, 23},
++	{24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37},
++	{38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53},
++	{54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65},
++	{68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {89, 0, 89},
++	{90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
+ };
+ static const WorldLink kWorldMap_digLinks[] = {
+ 	{2, 44, 4, 54, 0}, {2, 46, 4, 54, 0}, {2, 47, 5, 59, 0}, {2, 48, 6, 64, 0}, {2, 49, 7, 70, 0}, {3, 53, 11, 98, 0},
+ 	{4, 54, 2, 46, 0}, {4, 55, 2, 46, 0}, {4, 56, 2, 46, 0}, {4, 57, 2, 46, 0}, {5, 59, 2, 47, 0}, {5, 60, 2, 47, 0},
+ 	{5, 61, 2, 47, 0}, {5, 62, 2, 47, 0}, {6, 64, 2, 48, 0}, {6, 65, 2, 48, 0}, {6, 66, 2, 48, 0}, {6, 67, 2, 48, 0},
+-	{7, 70, 2, 49, 0}, {7, 71, 2, 49, 0}, {7, 72, 2, 49, 0}, {7, 73, 2, 49, 0}, {8, 77, 10, 0, 0}, {9, 80, 10, 0, 0},
+-	{10, 82, 8, 0, 0}, {10, 83, 9, 0, 0}, {11, 95, 38, 320, 0}, {11, 98, 3, 53, 0}, {16, 134, 18, 147, 0}, {16, 135, 20, 157, 0},
+-	{16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0}, {20, 157, 16, 135, 0}, {20, 158, 16, 135, 0},
+-	{20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0}, {23, 173, 80, 552, 0}, {23, 175, 95, 699, 0},
+-	{23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 188, 25, 216, 0}, {24, 214, 33, 260, 0},
+-	{25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0}, {29, 244, 82, 558, 0},
+-	{30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0}, {31, 252, 77, 527, 0},
+-	{32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0}, {34, 262, 31, 251, 0},
+-	{37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0}, {39, 321, 38, 319, 0},
+-	{39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0}, {42, 344, 39, 323, 0},
+-	{42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0}, {46, 887, 89, 590, 0},
+-	{48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0}, {53, 382, 83, 562, 0},
+-	{54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0}, {60, 421, 101, 785, 0},
+-	{61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0}, {62, 430, 61, 423, 0},
+-	{62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0}, {65, 450, 68, 0, 0},
+-	{68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0},
+-	{77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0},
+-	{80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0},
+-	{83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0},
+-	{91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0},
+-	{95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
++	{7, 70, 2, 49, 0}, {7, 71, 2, 49, 0}, {7, 72, 2, 49, 0}, {7, 73, 2, 49, 0}, {8, 77, 10, 0, 0}, {9, 79, 12, 0, 0},
++	{9, 80, 10, 0, 0}, {10, 82, 8, 0, 0}, {10, 83, 9, 0, 0}, {11, 95, 38, 320, 0}, {11, 98, 3, 53, 0}, {12, 101, 9, 0, 0},
++	{12, 102, 9, 0, 0}, {12, 103, 9, 0, 0}, {12, 104, 9, 0, 0}, {12, 105, 14, 0, 0}, {14, 111, 12, 0, 0}, {14, 112, 12, 0, 0},
++	{14, 113, 12, 0, 0}, {14, 114, 12, 0, 0}, {15, 119, 16, 0, 0}, {15, 120, 16, 0, 0}, {16, 133, 15, 0, 0}, {16, 134, 18, 147, 0},
++	{16, 135, 20, 157, 0}, {16, 136, 21, 167, 0}, {18, 147, 16, 134, 0}, {18, 148, 19, 151, 0}, {19, 151, 18, 148, 0}, {20, 157, 16, 135, 0},
++	{20, 158, 16, 135, 0}, {20, 165, 16, 135, 0}, {20, 166, 16, 135, 0}, {21, 167, 16, 136, 0}, {22, 170, 41, 342, 0}, {23, 173, 80, 552, 0},
++	{23, 175, 95, 699, 0}, {23, 176, 81, 555, 0}, {23, 177, 83, 561, 0}, {23, 180, 90, 0, 0}, {23, 183, 94, 696, 0}, {23, 188, 25, 216, 0},
++	{24, 214, 33, 260, 0}, {25, 216, 23, 188, 0}, {25, 217, 26, 221, 0}, {26, 221, 25, 217, 0}, {29, 242, 95, 700, 0}, {29, 243, 30, 246, 0},
++	{29, 244, 82, 558, 0}, {30, 246, 29, 243, 0}, {30, 247, 31, 249, 0}, {30, 248, 32, 254, 0}, {31, 249, 30, 247, 0}, {31, 251, 34, 262, 0},
++	{31, 252, 77, 527, 0}, {32, 254, 30, 248, 0}, {32, 255, 33, 259, 0}, {33, 258, 32, 255, 0}, {33, 260, 24, 214, 0}, {34, 261, 92, 612, 0},
++	{34, 262, 31, 251, 0}, {37, 315, 80, 553, 0}, {37, 316, 38, 318, 0}, {38, 318, 37, 316, 0}, {38, 319, 39, 321, 0}, {38, 320, 11, 95, 0},
++	{39, 321, 38, 319, 0}, {39, 322, 44, 351, 0}, {39, 323, 42, 344, 0}, {41, 340, 43, 346, 0}, {41, 341, 44, 352, 0}, {41, 342, 22, 170, 0},
++	{42, 344, 39, 323, 0}, {42, 345, 48, 362, 0}, {43, 346, 41, 340, 0}, {43, 349, 44, 0, 0}, {44, 351, 39, 322, 0}, {44, 352, 41, 341, 0},
++	{46, 887, 89, 590, 0}, {48, 362, 42, 345, 0}, {48, 363, 49, 366, 0}, {49, 366, 48, 363, 0}, {49, 367, 77, 526, 0}, {53, 381, 54, 384, 0},
++	{53, 382, 83, 562, 0}, {54, 384, 53, 381, 0}, {56, 393, 57, 396, 0}, {56, 394, 77, 523, 0}, {57, 396, 56, 393, 0}, {60, 420, 94, 697, 0},
++	{60, 421, 101, 785, 0}, {61, 422, 64, 444, 0}, {61, 423, 62, 430, 0}, {61, 424, 68, 464, 0}, {61, 427, 77, 528, 0}, {62, 429, 101, 784, 0},
++	{62, 430, 61, 423, 0}, {62, 433, 101, 0, 0}, {63, 437, 68, 468, 0}, {64, 444, 61, 422, 0}, {64, 445, 90, 0, 0}, {65, 446, 68, 467, 0},
++	{65, 450, 68, 0, 0}, {68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0},
++	{77, 523, 56, 394, 0}, {77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0},
++	{78, 534, 91, 611, 0}, {80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0},
++	{83, 561, 23, 177, 0}, {83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0},
++	{91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0},
++	{94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+@@ -550,7 +552,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 96, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 63, kWorldMap_digLinks, 142, kWorldMap_digAreas, 3},
++	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 155, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e6fb9907..2ec184c5 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -520,7 +520,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 	// screens set up as its game sets them, from the top of its screen); the
+ 	// new engine's stage scrolls it so (Stage::View::cameraY). Before, such a
+ 	// room was refused: The Dig's tunnel, room 10.)
+-	bool tall = _game.version >= 7 && _roomHeight > _screenHeight && _roomHeight <= 480;
++	bool tall = _game.version >= 7 && _roomHeight > _screenHeight && _roomHeight <= 1024; // (from 0336 up to 1024 rows, a scene file's most since: The Dig's canyon, 528)
+ 	if (tall && _virtscr[kMainVirtScreen].h != _roomHeight) initScreens(0, _screenHeight);
+ 	tall = tall && _virtscr[kMainVirtScreen].h == _roomHeight;
+ 	if (_roomHeight <= 0 || (_roomHeight > _screenHeight && !tall) || _roomWidth < _screenWidth) { problem = "unsupported room size"; return false; }
+@@ -8407,6 +8407,94 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		debug(1, "SCUMMVERSE world things: %s room %d: door %d's tap from %d, ending in room %d (its door leads to %d): %d lines, %d others, its picture after %d", kWorldGames[gameIndex].gameid, d.room, d.object, d.from,
+ 			ended, link->target, (int)e.lines.size(), (int)e.others.size() / 3, e.after);
+ 	}
++	// (From 0336 a place's script that runs once its things are all so,
++	// kWorldCompletions (The Dig's squares): the place arrived at, its things
++	// in their picture 1, the script run as its answers start it, until it
++	// ends; filed under the place and the script, the game's tap, picture 0:
++	// its lines, the things it sets and what it makes touchable or
++	// untouchable, and where it takes the one played (an answer that goes:
++	// the place it ends in, else the last it passed through, where they
++	// stood). None that says, changes nothing and goes nowhere; told.)
++	int completions = 0;
++	for (const WorldCompletion &w : kWorldCompletions) {
++		if (w.game != gameIndex || old || shouldQuit()) continue;
++		++tapsTried;
++		putBack();
++		ego = startEgo;
++		_rnd.setSeed(0x5C0BE + w.room);
++		_scummverseStepBudget = kRunSteps;
++		if (!arrive(w.room, 0) || _currentRoom != w.room) {
++			quiet(); _scummverseStepBudget = -1;
++			warning("SCUMMVERSE world things: %s room %d: script %d not played, the place not arrived at (kWorldCompletions)", kWorldGames[gameIndex].gameid, w.room, w.script);
++			continue;
++		}
++		for (short t : w.things) if (t > 0 && getObjectIndex(t) > 0) showAs(t, 1);
++		const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
++		const Common::Array<bool> was = untouchables();
++		Common::Array<int> set;
++		_scummverseStatesSet = &set;
++		if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++		for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++		ScummverseAnswer e;
++		e.room = w.room; e.id = w.script; e.kind = kWorldVerbAct;
++		round = false;
++		_charsetBuffer[0] = 0;
++		int args[NUM_SCRIPT_LOCAL];
++		memset(args, 0, sizeof(args));
++		runScript(w.script, false, false, args);
++		int passedRoom = 0, passedX = 0, passedY = 0;
++		auto passing = [&]() {
++			if (_currentRoom != w.room && _actors[ego]->_room == _currentRoom && (_actors[ego]->getRealPos().x || _actors[ego]->getRealPos().y) &&
++				Common::find(rooms.begin(), rooms.end(), (int)_currentRoom) != rooms.end() && !worldOwnTapScreen(gameIndex, _currentRoom) && !worldInsideScreen(gameIndex, _currentRoom)) {
++				passedRoom = _currentRoom; passedX = _actors[ego]->getRealPos().x; passedY = _actors[ego]->getRealPos().y;
++			}
++		};
++		for (int frame = 0; frame < 1200 && !shouldQuit(); ++frame) {
++			checkAndRunSentenceScript();
++			bool running = _sentenceNum > 0;
++			for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) {
++				if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				running = running || vm.slot[k].status == ssRunning;
++			}
++			heard(e);
++			passing();
++			if (!running && frame > 1) break;
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0; _drawObjectQueNr = 0;
++			runAllScripts(); walkActors(); _sound->stopAllSounds();
++			for (int n = 1; n < _numActors; ++n)
++				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++			scummverseDropAnimCommands(); dropTexts();
++		}
++		heard(e);
++		passing();
++		e.line = e.lines.empty() ? Common::String() : e.lines[0].text;
++		_scummverseStatesSet = nullptr;
++		const bool spent = _scummverseStepBudget == 0;
++		_scummverseStepBudget = -1;
++		const int endedIn = _currentRoom;
++		Common::HashMap<int, bool> listed;
++		for (int other : set) {
++			if (other <= 0 || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 62) continue;
++			listed[other] = true;
++			e.others.push_back(placeIn(other, w.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
++		}
++		if (!spent) touches(e.others, w.room, 0, false, Common::Array<int>(), was, set, owned);
++		while (e.others.size() > 3 * 62) e.others.resize(e.others.size() - 3);
++		if (passedRoom) {
++			e.others.push_back(passedRoom); e.others.push_back(passedX); e.others.push_back(kScummverseGoes | 2);
++			e.others.push_back(passedRoom); e.others.push_back(passedY); e.others.push_back(kScummverseGoesY);
++		}
++		quiet();
++		if (spent || (e.lines.empty() && e.others.empty())) {
++			warning("SCUMMVERSE world things: %s room %d: script %d with its things so not recorded (%s; kWorldCompletions)", kWorldGames[gameIndex].gameid, w.room, w.script, spent ? "its steps spent" : "it says and changes nothing");
++			continue;
++		}
++		answers.push_back(e); ++completions;
++		byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
++		debug(1, "SCUMMVERSE world things: %s room %d: script %d with its things so: %d lines, %d others, ending in room %d, going to room %d at %d,%d", kWorldGames[gameIndex].gameid, w.room, w.script,
++			(int)e.lines.size(), (int)e.others.size() / 3, endedIn, passedRoom, passedX, passedY);
++	}
+ 	if (tapsTried) {
+ 		putBack();
+ 		ego = startEgo;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 9122c7ce..6e278555 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2930,6 +2930,39 @@ bool SandboxEngine::screenCall(const CloseUp &c, int button) {
+ 	return true;
+ }
+ 
++// From 0336 a place's script that runs once its things are all so
++// (kWorldCompletions: The Dig's squares, room 14): as an answer there makes
++// the last of them so, its record (filed under the place and the script):
++// its lines in turn, what it sets and makes touchable or untouchable, and
++// where it takes the one played (Cocytus's canyon, room 15). Not on
++// arriving with them so, nor again while they stay so; not while touring.
++void SandboxEngine::completionStep() {
++	const WorldCompletion *w = _game >= 0 && _closeUp.index < 0 && !_touring.on ? worldCompletion(_game, _room, -1) : nullptr;
++	bool all = w != nullptr;
++	for (int k = 0; w && k < 4; ++k) if (w->things[k]) all = all && pictureOf(_room, w->things[k]) == 1;
++	const int place = _game * 1024 + _room;
++	const bool was = _completion.place == place && _completion.all;
++	const bool known = _completion.place == place;
++	_completion.place = place; _completion.all = all;
++	if (!w || !all || was || !known || _going.room) return;
++	loadThings(_game);
++	int after, flags, others[4 * 64], count, lines;
++	if (!PanelBridge::thingAnswer(_game, _room, w->script, kWorldVerbAct, 0, 0, after, flags, others, count, 64, lines)) return;
++	sayAnswer(_game, _room, w->script, kWorldVerbAct, 0, 0, lines);
++	for (int k = 0; k < count; ++k) {
++		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
++		if (isCarried(_game, r, o)) continue;
++		if (others[4 * k + 3]) carryGiven(_game, others, count, k);
++		else setPicture(r, o, picture);
++	}
++	touchesAfter(_game, _room, w->script, kWorldVerbAct, 0, 0);
++	int to, x, y, facing;
++	if (PanelBridge::answerGoes(_game, _room, w->script, kWorldVerbAct, 0, 0, to, x, y, facing)) {
++		_going.game = _game; _going.from = _room; _going.id = w->script; _going.room = to;
++		_going.x = x; _going.y = y; _going.facing = facing;
++	}
++}
++
+ // From 0321 a door whose tap's answer its game plays as it is gone through
+ // (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
+ // has it from that picture, the things it sets (the door's own picture
+@@ -6432,6 +6465,7 @@ void SandboxEngine::step(int ticks) {
+ 	sessionStep(ticks); // (from 0332)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
++	completionStep(); // (from 0336)
+ 	chaseStep(); // (from 0319)
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+ 	if (_noteGap > 0) _noteGap -= ticks;
+@@ -12436,6 +12470,43 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 						good = good && check(throughDoor(80, 10), "the core's way not leading back into the tunnel");
+ 						good = good && check(throughDoor(82, 8), "the tunnel's way up not leading to the surface (room 8)");
+ 						good = good && check(throughDoor(77, 10) && saved() && _room == 10, "the surface's crack not leading back into the tunnel, or not kept so");
++						// (From 0336 the core's story, where its export has it
++						// (kWorldCompletions): in the tunnel the zero-G digger used on
++						// its projections and plates, each plate then tapped, showing
++						// the pedestal's four plates; in the core its pedestal (room
++						// 12), the plates taken there; its square indentations (room
++						// 14), each plate used on its square; the last set, on to
++						// Cocytus, its canyon (room 15, taller than the screen), and its
++						// clearing into the first chamber (room 16) and back.)
++						const WorldCompletion *squares = worldCompletion(g, 14, -1);
++						int sqAfter, sqFlags, sqOthers[4 * 64], sqCount, sqLines, to15, x15, y15, f15;
++						if (good && squares && installed(g, 12) && installed(g, 14) && installed(g, 15) &&
++							PanelBridge::thingAnswer(g, 14, squares->script, kWorldVerbAct, 0, 0, sqAfter, sqFlags, sqOthers, sqCount, 64, sqLines) &&
++							PanelBridge::answerGoes(g, 14, squares->script, kWorldVerbAct, 0, 0, to15, x15, y15, f15)) {
++							const int plates[4] = {106, 107, 108, 109}, squaresOf[4] = {900, 903, 902, 901};
++							auto revealed = [&](int plate) { return pictureIn(g, 12, plate) == 1 && touchOf(g, 12, plate) != kTouchedUntouchable; };
++							auto tapIt = [&](int id) { quiet(); const bool t = tapThing(id); settle(); return t; };
++							good = check(useOnThing(140, 84) && tapIt(84) && revealed(106), "the digger and the tunnel's projection not showing the first plate");
++							good = good && check(useOnThing(140, 85) && tapIt(85) && revealed(107), "the digger and the tunnel's plate not showing the second plate");
++							good = good && check(useOnThing(140, 93) && tapIt(86) && revealed(108), "the digger and the tunnel's metal plate not showing the third plate");
++							good = good && check(useOnThing(140, 91) && tapIt(89) && revealed(109), "the digger and the tunnel's other plate not showing the fourth plate");
++							good = good && check(throughDoor(83, 9) && throughDoor(79, 12), "the core's pedestal (room 12) not reached");
++							for (int k = 0; k < 4 && good; ++k) good = check(tapIt(plates[k]) && carriedCount(12, plates[k]) == 1, "a plate of the pedestal not taken");
++							good = good && check(saved() && carriedCount(12, 109) == 1 && throughDoor(105, 14), "the plates not kept, or the square indentations (room 14) not reached");
++							for (int k = 0; k < 4 && good; ++k) {
++								good = check(useOnThing(plates[k], squaresOf[k]) && carriedCount(12, plates[k]) == 0, "a plate not set on its square, or not used up");
++								if (good && k < 3) good = check(_room == 14 && pictureIn(g, 14, squares->things[0]) + pictureIn(g, 14, squares->things[1]) + pictureIn(g, 14, squares->things[2]) + pictureIn(g, 14, squares->things[3]) == k + 1,
++									"a square not set, or the asteroid gone before the last");
++							}
++							double cx, cy;
++							StageBridge::position(_player, cx, cy);
++							good = good && check(_room == 15 && fabs(cx - x15) < 2 && fabs(cy - y15) < 2 && !StageBridge::hidden(_player), "the last plate not taking the one played to Cocytus's canyon (room 15) where its record has it");
++							int left, top, width, height, x0, y0, x1, y1;
++							double rowScale, colScale;
++							StageBridge::view(left, top, width, height, rowScale, colScale);
++							good = good && check(height > _height && StageBridge::drawnRect(_player, x0, y0, x1, y1) && y0 < _height && y1 > 0, "the canyon not scrolled to the one played, or not taller than the stage");
++							good = good && check(saved() && _room == 15 && throughDoor(119, 16) && throughDoor(133, 15), "the canyon's clearing not leading into the first chamber (room 16) and back, or not kept");
++						}
+ 					}
+ 				}
+ 				good = good && check(shownAsPlayed(2) && penTapped() && callBorden() && _speech.empty() && _notice.empty() && _room == 2, "Borden's go-ahead played again");
+@@ -20004,7 +20075,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// played with its screen, digThingsPlayed.)
+ 			// (From 0321 nor an inside's, kWorldInsides, nor a door's tap gone
+ 			// through, kWorldDoorTaps: played with them, digThingsPlayed.)
+-			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id);
++			c->all += PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && !worldCall(g, room, id) && !worldInsideScreen(g, room) && !worldDoorTap(g, room, id) && !worldCompletion(g, room, id); // (from 0336 nor a place's completion, kWorldCompletions)
+ 		}
+ 		// (From 0271 Loom's records as its game answers its drafts: on most of
+ 		// the things with any answer, and told apart: on some thing one draft
+@@ -20196,7 +20267,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+ 			int room, id, kind, from, with = 0;
+ 			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
+-			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id)) continue;
++			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id)) continue; // (from 0336 nor a completion)
+ 			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
+ 			const int o = thingIn(id);
+ 			// (From 0301 a value kept that its rows of kWorldValueReaders read
+@@ -21481,7 +21552,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				int room, id, kind, from, with = 0, place, x, y, facing, after, flags, others[4], count, lines;
+ 				// (From 0329 not a screen's call, kWorldCalls: played with it,
+ 				// digThingsPlayed.)
+-				if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || worldCall(g, room, id) || !PanelBridge::answerGoes(g, room, id, kind, from, 0, place, x, y, facing) ||
++				if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || worldCall(g, room, id) || worldCompletion(g, room, id) || !PanelBridge::answerGoes(g, room, id, kind, from, 0, place, x, y, facing) ||
+ 					!PanelBridge::thingAnswer(g, room, id, kind, from, 0, after, flags, others, count, 1, lines)) continue;
+ 				++goesAll;
+ 				for (const WorldLead &l : kWorldLeads) if (l.game == g && hasCharacter(worldAppearanceKey(g, l.costume))) _playerKey = worldAppearanceKey(g, l.costume);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 75256e1f..48136c64 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -328,6 +328,12 @@ private:
+ 	static const int kScreenShown = 0x7FFF;
+ 	bool ownTap(int item);
+ 	bool screenShow(int screen, int id); // (from 0321 any screen: kWorldOwnTaps', kWorldInsides')
++	// (From 0336 kWorldCompletions: the place shown and whether its things
++	// were all so at the last step; its script's record played as an answer
++	// there makes them so.)
++	struct Completion { int place = -1; bool all = false; };
++	Completion _completion;
++	void completionStep();
+ 	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);

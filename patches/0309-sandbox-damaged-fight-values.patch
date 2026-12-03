@@ -1,0 +1,21 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 80b84264..5d9d1fdd 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -8011,6 +8011,16 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// it, worldKeptValueAs: a damaged state's otherwise had no answer by
+ 			// it, the skull never given.)
+ 			if (g >= 0 && g < worldGameCount() && worldKeptValue(g, var) && !worldHeldValue(g, var) && !worldDuelValue(g, var) && (value = worldKeptValueAs(g, var, value)) < 0) continue;
++			// (From 0309 a fight's as its game counts them: one below 0, or its
++			// meetings (`met`) past 3, let go; none above one less than the most
++			// an int holds (counted on, one more would overflow). A damaged
++			// state's visits below 0 kept the map's pirates away for good, its
++			// meetings past 3 the third meeting's option, its wins below 0 the
++			// master's answer once trained (none, or another choice's).)
++			if (g >= 0 && g < worldGameCount() && worldDuelValue(g, var)) {
++				if (value < 0 || (var == worldDuel(g)->met && value > 3)) continue;
++				value = MIN<int>(value, 0x7FFFFFFE);
++			}
+ 			// (From 0302 the money too, within 0 to the most an int holds.)
+ 			if (g >= 0 && g < worldGameCount() && worldMoneyValue(g, var)) value = CLIP<int>(value, 0, 0x7FFFFFFF);
+ 			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's)

@@ -1,0 +1,290 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 61dd91d1..e99d5859 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -302,12 +302,16 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueReaders; its box's usual answer filed): "samnmax-v36"; from 0327 The Dig's again (room 4's pig drawn as an actor,
+ // kWorldActorThings; its hatch opened by its own tap, the charges' bits,
+ // their arming and Borden's go-ahead, kWorldKeptClasses, kWorldKeptValues,
+-// kWorldValueReaders, kWorldCalls' `needs`): "dig-v37".
++// kWorldValueReaders, kWorldCalls' `needs`): "dig-v37"; from 0329 The
++// Dig's again (Borden's call going on to the asteroid's surface as the
++// detonation leaves it, room 8, kWorldStoryPlaces, and taking the arming
++// key, kWorldCalls' `takes`; the pig's hatch drawn open, kWorldActorThings'
++// `openAnim`): "dig-v38".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 16 : same(gameid, "tentacle") ? 17 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 12 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327)
++		same(gameid, "dig") ? 13 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -993,7 +997,12 @@ static const WorldCastThing kWorldCastThings[] = {{10, 16, 51, 45}, {0, 31, 41,
+ // 203: see kWorldValueArrivals). The costume reaches past 295's rectangle
+ // (its prow's curls, the water it stirs): what is within it is drawn.
+ // Before, the boat was never shown and never touchable.
+-struct WorldActorThing { short game, room; int object; short costume, x, y, facing; };
++// From 0329 `anim`, an animation of its costume it is drawn in (0: its
++// standing one), and `openAnim`, another it is drawn in while it has class
++// `openClass` too (0 0: none): its picture 2 then. The Dig's pig in room 4:
++// its animation 7, its hatch open (class 7) its 8, as room 4's entry and
++// 58's own script animate actor 14.
++struct WorldActorThing { short game, room; int object; short costume, x, y, facing; short anim, openAnim, openClass; };
+ // From 0319 Day of the Tentacle's chattering teeth caught in the grate (room
+ // 26, 182): room 26's local script 203, catching them (kWorldChases), walks
+ // actor 6 in costume 115 to 187, 103, where its entry's 207 puts it while bit
+@@ -1002,9 +1011,9 @@ struct WorldActorThing { short game, room; int object; short costume, x, y, faci
+ // script 152, read with descumm, nothing copied): actor 14 in costume 7 at
+ // 160, 100 (its feet as drawn: 100 - 200 lifted by 200), while 58 is
+ // touchable (the pig flown there). Before, it was touchable but never drawn.
+-static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}, {2, 10, 295, 19, 228, 120, 270},
+-	{5, 26, 182, 115, 187, 103, 270}, // (from 0319)
+-	{8, 4, 58, 7, 160, 100, 90}}; // (from 0327)
++static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90, 0, 0, 0}, {2, 10, 295, 19, 228, 120, 270, 0, 0, 0},
++	{5, 26, 182, 115, 187, 103, 270, 0, 0, 0}, // (from 0319)
++	{8, 4, 58, 7, 160, 100, 90, 7, 8, 7}}; // (from 0327; from 0329 its animations)
+ inline const WorldActorThing *worldActorThing(int game, int room, int object) {
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == game && t.room == room && t.object == object) return &t;
+ 	return nullptr;
+@@ -3034,7 +3043,14 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+ // Monkey Island's dock (room 83), from under the harbour (42): the idol
+ // picked up, the ladder climbed (kWorldValueReaders' row of 586).
+ struct WorldStoryPlace { short game, room, from; };
+-static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
++// From 0329 The Dig's asteroid's surface as the detonation leaves it (room
++// 8, a place of its map no door leads into), from the cockpit (room 2):
++// Borden's go-ahead (kWorldCalls) detonates the charges, global script 153
++// ending there (read with descumm, nothing copied). Its entry's cut-scene
++// (global script 155) takes the one played on into the tunnel, room 10,
++// which is taller than the screen: no scene of it can be exported, so the
++// story stops on the surface here.
++static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {8, 8, 2}};
+ // From 0316 a place whose entry reads where the one played came from (its
+ // game's variable `prev`, the room left): arriving from `from` keeps `var` at
+ // `value`, from anywhere else at 0, as the scripts it starts leave it; the
+@@ -3796,12 +3812,18 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
+ // global script 154 then sets 315 at 1): the go-ahead, global script 153,
+ // which detonates them and sets 315 at 2 (the export checks it leaves
+ // `sets` one past `setsValue`; the new engine keeps it so, kWorldKeptValues,
+-// and plays the call once). Its story goes on in room 10, no place: the one
+-// played is left in the cockpit; the arming key it takes (global script 19)
+-// is not taken here.
+-struct WorldCall { short game, screen; int button; short var, who; int topic; short from; int needs[2]; short sets, setsValue; };
+-static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2, {0, 0}, 0, 0},
+-	{8, 79, 544, 263, 12, 93, 2, {kWorldClassValue + 16, kWorldClassValue + 17}, 315, 1}}; // (from 0327)
++// and plays the call once). Its story goes on in room 10 (from 0329 on the
++// surface, room 8: see `takes` below).
++// From 0329 `takes`, a thing carried the call takes (its script lets it go;
++// 0: none; the export checks), and one that ends in a place exported goes
++// on there, else to the last place exported it passed through, where the
++// one played stood there: Borden's go-ahead takes the arming key (global
++// script 19) and the one played to the surface (room 8, kWorldStoryPlaces),
++// its story going on in room 10, no place; before, he was left in the
++// cockpit, the key carried.
++struct WorldCall { short game, screen; int button; short var, who; int topic; short from; int needs[2]; short sets, setsValue; int takes; };
++static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2, {0, 0}, 0, 0, 0},
++	{8, 79, 544, 263, 12, 93, 2, {kWorldClassValue + 16, kWorldClassValue + 17}, 315, 1, 43}}; // (from 0327; from 0329 the key taken)
+ inline const WorldCall *worldCall(int game, int screen, int button) {
+ 	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e2525657..41c8ae55 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1070,9 +1070,28 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 			}
+ 			Actor *a = nullptr;
+ 			for (int n = _numActors - 1; n > 0 && !a; --n) if (!_actors[n]->_room && !_actors[n]->_costume) a = _actors[n];
++			// (From 0329 in its own animation, `anim`, and its picture 2 in
++			// `openAnim`: see below.)
++			auto drawIn = [&](int anim, ScummverseGuestFrame &f) {
++				renderSpan(t.x, t.x + 1);
++				VirtScreen &vs = _virtscr[kMainVirtScreen];
++				ensureResourceLoaded(rtCostume, t.costume);
++				a->initActor(0); a->_visible = false;
++				a->setActorCostume(t.costume);
++				a->_ignoreBoxes = true; a->setScale(255, 255); a->_forceClip = 0; a->setAnimSpeed(0);
++				putClass(a->_number, kObjectClassNeverClip, true);
++				a->putActor(t.x, t.y, _currentRoom); a->_visible = true;
++				a->_cost.reset(); a->setDirection(t.facing); a->startAnimActor(a->_initFrame); a->startAnimActor(a->_standFrame);
++				if (anim) a->startAnimActor(anim);
++				a->animateCostume(); scummverseDropAnimCommands();
++				const bool done = scummverseCaptureActor(vs, _screenWidth, vs.h, a, t.x - vs.xstart, t.y, f);
++				a->hideActor(); a->initActor(-1);
++				return done;
++			};
+ 			ScummverseGuestFrame f;
+ 			bool drawn = false;
+-			if (a && at >= 0 && at < (int)pictures.size() && !pictures[at].states.empty() && t.costume > 0 && t.costume < _numCostumes) {
++			if (a && t.anim && at >= 0 && at < (int)pictures.size() && !pictures[at].states.empty() && t.costume > 0 && t.costume < _numCostumes) drawn = drawIn(t.anim, f);
++			else if (a && at >= 0 && at < (int)pictures.size() && !pictures[at].states.empty() && t.costume > 0 && t.costume < _numCostumes) {
+ 				renderSpan(t.x, t.x + 1); // (the camera over its spot)
+ 				VirtScreen &vs = _virtscr[kMainVirtScreen];
+ 				ensureResourceLoaded(rtCostume, t.costume);
+@@ -1100,6 +1119,18 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 			p.states.resize(1);
+ 			p.states.push_back(picture);
+ 			if (p.shown > 1) p.shown = 0;
++			// (From 0329 its picture 2 in `openAnim`, over its picture 0 as its
++			// picture 1 is; none drawn, told.)
++			ScummverseGuestFrame g;
++			if (t.openAnim && drawIn(t.openAnim, g)) {
++				Common::Array<byte> open = p.states[0];
++				for (int y = 0; y < g.height; ++y)
++					for (int x = 0; x < g.width; ++x) {
++						const int rx = t.x + g.dx + x - p.x, ry = t.y + g.dy + y - p.y;
++						if (g.mask[y * g.width + x] && rx >= 0 && rx < p.width && ry >= 0 && ry < p.height) open[ry * p.width + rx] = g.pixels[y * g.width + x];
++					}
++				p.states.push_back(open);
++			} else if (t.openAnim) warning("SCUMMVERSE world things: %s room %d: %d not drawn as costume %d's animation %d (kWorldActorThings)", game->gameid, room, t.object, t.costume, t.openAnim);
+ 			// (Most of it within its rectangle, as its spot puts it, else told:
+ 			// tools/export_worlds.py fails. From 0312 most is more than half,
+ 			// not three quarters: Loom's boat, room 10, 295, its prow's curls
+@@ -6968,7 +6999,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	Common::HashMap<int, bool> actorThings;
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == gameIndex) actorThings[t.object] = true;
+ 	auto pictureOf = [&](int obj) {
+-		if (actorThings.contains(obj)) return getOwner(obj) == OF_OWNER_ROOM && !getClass(obj, kObjectClassUntouchable) ? 1 : 0;
++		if (actorThings.contains(obj)) {
++			// (From 0329 its picture 2 with its `openClass`, kWorldActorThings.)
++			const WorldActorThing *t = nullptr;
++			for (const WorldActorThing &w : kWorldActorThings) if (w.game == gameIndex && w.object == obj) t = &w;
++			const bool shown = getOwner(obj) == OF_OWNER_ROOM && !getClass(obj, kObjectClassUntouchable);
++			return shown && t && t->openAnim && t->openClass && getClass(obj, t->openClass) ? 2 : shown ? 1 : 0;
++		}
+ 		return old ? (_objectStateTable[obj] & kObjectStateIntrinsic ? 1 : 0) : (int)_objectStateTable[obj];
+ 	};
+ 	auto showAs = [&](int obj, int picture) { if (old) putState(obj, picture ? getState(obj) | kObjectStateIntrinsic : getState(obj) & ~kObjectStateIntrinsic); else putState(obj, picture); };
+@@ -8026,6 +8063,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			ScummverseAnswer e;
+ 			e.room = c.screen; e.id = c.button; e.kind = kWorldVerbAct;
+ 			round = false;
++			int passedRoom = 0, passedX = 0, passedY = 0; // (from 0329)
+ 			for (int frame = 0; frame < 1200 && !shouldQuit(); ++frame) {
+ 				checkAndRunSentenceScript();
+ 				bool running = _sentenceNum > 0;
+@@ -8034,6 +8072,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					running = running || vm.slot[k].status == ssRunning;
+ 				}
+ 				heard(e);
++				// (From 0329 the last place exported it passes through, where
++				// the one played stands there: see `elsewhere` below.)
++				if (_currentRoom != c.from && _currentRoom != c.screen && _actors[ego]->_room == _currentRoom && (_actors[ego]->getRealPos().x || _actors[ego]->getRealPos().y) &&
++					Common::find(rooms.begin(), rooms.end(), (int)_currentRoom) != rooms.end() && !worldOwnTapScreen(gameIndex, _currentRoom) && !worldInsideScreen(gameIndex, _currentRoom)) {
++					passedRoom = _currentRoom; passedX = _actors[ego]->getRealPos().x; passedY = _actors[ego]->getRealPos().y;
++				}
+ 				if (!running && frame > 1) break;
+ 				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 				_talkDelay = 0; _drawObjectQueNr = 0;
+@@ -8055,11 +8099,16 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// 10, none of the places.)
+ 			const int endedIn = _currentRoom;
+ 			const Actor *played = _actors[ego];
+-			const bool elsewhere = endedIn != c.from && endedIn != c.screen && Common::find(rooms.begin(), rooms.end(), endedIn) != rooms.end() &&
++			const bool endedThere = endedIn != c.from && endedIn != c.screen && Common::find(rooms.begin(), rooms.end(), endedIn) != rooms.end() &&
+ 				!worldOwnTapScreen(gameIndex, endedIn) && !worldInsideScreen(gameIndex, endedIn) && played->_room == endedIn;
+-			const int goesX = elsewhere ? played->getRealPos().x : 0, goesY = elsewhere ? played->getRealPos().y : 0;
++			const bool passed = !endedThere && passedRoom && Common::find(rooms.begin(), rooms.end(), endedIn) == rooms.end(); // (from 0329)
++			const bool elsewhere = endedThere || passed;
++			const int goesRoom = endedThere ? endedIn : passedRoom;
++			const int goesX = endedThere ? played->getRealPos().x : passedX, goesY = endedThere ? played->getRealPos().y : passedY;
+ 			const bool noPlace = c.needs[0] && Common::find(rooms.begin(), rooms.end(), endedIn) == rooms.end();
+ 			const bool leftSo = !c.sets || keptRead(c.sets) == c.setsValue + 1;
++			// (From 0329 what it takes, `takes`: let go of, as its row has it.)
++			const bool tookSo = !c.takes || (c.takes < (int)owned.size() && owned[c.takes] == ego && getOwner(c.takes) != ego);
+ 			const bool there = _currentRoom == c.from || _currentRoom == c.screen || elsewhere || noPlace;
+ 			Common::HashMap<int, bool> listed;
+ 			for (int other : set) {
+@@ -8071,18 +8120,19 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (there && !spent) touches(e.others, c.from, 0, false, Common::Array<int>(), was, set, owned);
+ 			while (e.others.size() > 3 * (elsewhere ? 62 : 64)) e.others.resize(e.others.size() - 3);
+ 			if (elsewhere) {
+-				e.others.push_back(endedIn); e.others.push_back(goesX); e.others.push_back(kScummverseGoes | 2);
+-				e.others.push_back(endedIn); e.others.push_back(goesY); e.others.push_back(kScummverseGoesY);
++				e.others.push_back(goesRoom); e.others.push_back(goesX); e.others.push_back(kScummverseGoes | 2);
++				e.others.push_back(goesRoom); e.others.push_back(goesY); e.others.push_back(kScummverseGoesY);
+ 			}
+ 			quiet();
+-			if (spent || !there || !leftSo || (e.lines.empty() && e.others.empty())) {
++			if (spent || !there || !leftSo || !tookSo || (e.lines.empty() && e.others.empty())) {
+ 				warning("SCUMMVERSE world things: %s call %d of screen %d from room %d not recorded (%s)", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from,
+-					spent ? "its steps spent" : !there ? "it ends elsewhere" : !leftSo ? "its variable not left one past the value it was played with" : "it says and changes nothing");
++					spent ? "its steps spent" : !there ? "it ends elsewhere" : !leftSo ? "its variable not left one past the value it was played with" : !tookSo ? "what it takes not taken" : "it says and changes nothing");
+ 				continue;
+ 			}
+ 			answers.push_back(e); ++calls;
+ 			byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
+ 			debug(1, "SCUMMVERSE world things: %s call %d of screen %d from room %d: %d lines, %d others, ending in room %d", kWorldGames[gameIndex].gameid, c.button, c.screen, c.from, (int)e.lines.size(), (int)e.others.size() / 3, endedIn);
++			if (elsewhere) debug(1, "SCUMMVERSE world things: %s call %d goes to room %d at %d,%d", kWorldGames[gameIndex].gameid, c.button, goesRoom, goesX, goesY);
+ 			// (On from the pictures it leaves the others in, as run's.)
+ 			for (uint k = 0; k + 2 < e.others.size(); k += 3) {
+ 				if ((e.others[k + 2] & kScummverseTouchAsWas) || scummverseGoesPart(e.others[k + 2])) continue;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index de8113d3..400e7e5d 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2873,6 +2873,16 @@ bool SandboxEngine::screenCall(const CloseUp &c, int button) {
+ 		else setPicture(r, o, picture);
+ 	}
+ 	touchesAfter(_game, c.screen, button, kWorldVerbAct, 0, 0);
++	// (From 0329 what it takes, `takes`: no longer carried; and one that goes
++	// on to another place, there once its lines are said, as an answer that
++	// goes: Borden's go-ahead, the arming key let go, into the tunnel.)
++	for (uint k = 0; call->takes && k < _carried.size(); ++k)
++		if (_carried[k].game == _game && _carried[k].id == call->takes) { PanelBridge::removeItem(k); _carried.remove_at(k); break; }
++	int place, x, y, facing;
++	if (PanelBridge::answerGoes(_game, c.screen, button, kWorldVerbAct, 0, 0, place, x, y, facing)) {
++		_going.game = _game; _going.from = _room; _going.id = button; _going.room = place;
++		_going.x = x; _going.y = y; _going.facing = facing;
++	}
+ 	return true;
+ }
+ 
+@@ -11982,6 +11992,15 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 			if (good && hatchKept) {
+ 				quiet(); tapThing(pigThere); settle();
+ 				good = check(_closeUp.index < 0 && _room == 4 && keptValue(g, hatch) == 1, "the pig's hatch not opened by its own tap, or its inside shown at once");
++				// (From 0329 drawn open, kWorldActorThings' `openAnim`: its picture 2.)
++				const WorldActorThing *drawnPig = worldActorThing(g, 4, pigThere);
++				const int o = thingIn(pigThere);
++				// (Where its export is 0329's: the go-ahead's record goes on.)
++				int gr, gx2, gy2, gf2;
++				const WorldCall *later = worldCall(g, penTap->screen, 544);
++				const bool since0329 = later && PanelBridge::answerGoes(g, penTap->screen, later->button, kWorldVerbAct, 0, 0, gr, gx2, gy2, gf2);
++				if (good && drawnPig && drawnPig->openAnim && since0329)
++					good = check(o >= 0 && StageBridge::objectPictures(o) > 2 && StageBridge::objectShown(o) == 2 && StageBridge::picturesDiffer(o, 1, 2), "the pig's hatch not drawn open (its picture 2)");
+ 			}
+ 			if (good) { quiet(); tapThing(pigThere); settle(); }
+ 			good = good && check(_closeUp.screen == inside->screen && _room == inside->screen && StageBridge::hidden(_player), "the pig in room 4 tapped not showing its inside");
+@@ -12061,7 +12080,17 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 				}
+ 				settle();
+ 				good = good && check(bordenLines > 0 && keptValue(g, borden->sets) == borden->setsValue + 1, "the go-ahead not kept played");
+-				good = good && check(saved() && penTapped() && callBorden() && _speech.empty() && _notice.empty(), "Borden's go-ahead played again");
++				// (From 0329 the arming key taken, `takes`, and on to the surface
++				// as the detonation leaves it, where its record goes: room 8.)
++				int goesTo, gx, gy, gf;
++				if (good && borden->takes) good = check(carriedCount(rows[1]->room, borden->takes) == 0, "the arming key not taken by the go-ahead");
++				if (good && PanelBridge::answerGoes(g, penTap->screen, borden->button, kWorldVerbAct, 0, 0, goesTo, gx, gy, gf)) {
++					double px, py;
++					StageBridge::position(_player, px, py);
++					good = check(_game == g && _room == goesTo && goesTo == 8 && fabs(px - gx) < 2 && fabs(py - gy) < 2 && !StageBridge::hidden(_player), "the go-ahead not going on to the asteroid's surface (room 8) where its record has it");
++					good = good && check(saved() && _room == 8, "not kept on the surface through a save and a load");
++				}
++				good = good && check(shownAsPlayed(2) && penTapped() && callBorden() && _speech.empty() && _notice.empty() && _room == 2, "Borden's go-ahead played again");
+ 			} // (an export before 0327's: no call of his, none played)
+ 			if (good) { ++c.played; ++c.kept; }
+ 		}
+@@ -20902,7 +20931,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 			loadThings(g);
+ 			for (int k = 0; k < PanelBridge::effectCount(g); ++k) {
+ 				int room, id, kind, from, with = 0, place, x, y, facing, after, flags, others[4], count, lines;
+-				if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !PanelBridge::answerGoes(g, room, id, kind, from, 0, place, x, y, facing) ||
++				// (From 0329 not a screen's call, kWorldCalls: played with it,
++				// digThingsPlayed.)
++				if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || worldCall(g, room, id) || !PanelBridge::answerGoes(g, room, id, kind, from, 0, place, x, y, facing) ||
+ 					!PanelBridge::thingAnswer(g, room, id, kind, from, 0, after, flags, others, count, 1, lines)) continue;
+ 				++goesAll;
+ 				for (const WorldLead &l : kWorldLeads) if (l.game == g && hasCharacter(worldAppearanceKey(g, l.costume))) _playerKey = worldAppearanceKey(g, l.costume);

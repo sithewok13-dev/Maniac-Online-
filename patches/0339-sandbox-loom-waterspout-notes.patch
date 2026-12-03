@@ -1,0 +1,607 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a1838026..32df01c1 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -342,7 +342,12 @@ static const int kWorldExportVersion = 25;
+ // walk answered by a value kept, the guard's capture out of the pit and the
+ // gap across, kWorldValueReaders' rows of Walk, kWorldAwayAnswers; the
+ // castle's brick's swing, kWorldLedges; the bottle's water and the torch,
+-// kWorldDoorVerbs): "indy3-v34".
++// kWorldDoorVerbs): "indy3-v34"; from 0339 Loom's again (the
++// waterspout's way on, room 13's 323 tapped, no door now, by its class 24
++// kept, kWorldKeptClasses: carried off to the beach, room 12, the boat
++// there, kWorldValueArrivals, kWorldActorThings, until Twisting spun
++// backwards on it, kWorldValueReaders; the waterspout calm, arrived at so):
++// "loom-v30".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+@@ -351,7 +356,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 9 : // (from 0305; 8 from 0333, 9 from 0338)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+-		same(gameid, "loom") ? 4 : 0); // (from 0312; 4 from 0334)
++		same(gameid, "loom") ? 5 : 0); // (from 0312; 4 from 0334, 5 from 0339)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -1050,7 +1055,8 @@ struct WorldActorThing { short game, room; int object; short costume, x, y, faci
+ static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90, 0, 0, 0}, {2, 10, 295, 19, 228, 120, 270, 0, 0, 0},
+ 	{5, 26, 182, 115, 187, 103, 270, 0, 0, 0}, // (from 0319)
+ 	{8, 4, 58, 7, 160, 100, 90, 7, 8, 7}, // (from 0327; from 0329 its animations)
+-	{2, 9, 270, 50, 140, 134, 180, 0, 0, 0}}; // (from 0334)
++	{2, 9, 270, 50, 140, 134, 180, 0, 0, 0}, // (from 0334)
++	{2, 12, 322, 19, 64, 119, 270, 0, 0, 0}}; // (from 0339)
+ inline const WorldActorThing *worldActorThing(int game, int room, int object) {
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == game && t.room == room && t.object == object) return &t;
+ 	return nullptr;
+@@ -2232,7 +2238,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{5, 121, -32}, // (from 0328 the maid's soap left out: see kWorldValueReaders)
+ 	{3, 749, 6}, // (from 0333 the Last Crusade's hook screwed into the catacombs' plug: see kWorldValueReaders)
+ 	{2, 270, -24}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
+-	{3, 203, 10}, {3, 669, -6}}; // (from 0338 the Last Crusade's bottle's water, the catacombs' torch's mud washed away: see kWorldValueReaders)
++	{3, 203, 10}, {3, 669, -6}, // (from 0338 the Last Crusade's bottle's water, the catacombs' torch's mud washed away: see kWorldValueReaders)
++	{2, 325, 24}, {2, 322, -24}}; // (from 0339 Loom's waterspout calm, its boat on the beach: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2390,7 +2397,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}}, // (from 0328)
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+ 	{2, kWorldDraftHeard + 4, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 9, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 10, {1, 0, 0, 0}}, // (from 0334)
+-	{3, 118, {1, 2, 0, 0}}, {3, 132, {1, 2, 0, 0}}, {3, kWorldClassValue + 21, {1, 0, 0, 0}}, {3, kWorldClassValue + 22, {1, 0, 0, 0}}}; // (from 0338)
++	{3, 118, {1, 2, 0, 0}}, {3, 132, {1, 2, 0, 0}}, {3, kWorldClassValue + 21, {1, 0, 0, 0}}, {3, kWorldClassValue + 22, {1, 0, 0, 0}}, // (from 0338)
++	{2, kWorldClassValue + 23, {1, 0, 0, 0}}, {2, kWorldClassValue + 24, {1, 0, 0, 0}}}; // (from 0339)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2661,6 +2669,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{2, 62, 810, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 1, 0, 0, 0}, {2, 62, 811, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 1, 0, 0, 0},
+ 	{2, 6, 205, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 2, 0, 0, 0}, {2, 13, 325, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 4, 0, 0, 0},
+ 	{2, 20, 386, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 9, 0, 0, 0}, {2, 31, 523, kWorldVerbLook, 0, 0, 0, 0, kWorldDraftHeard + 10, 0, 0, 0},
++	// (From 0339 Loom's waterspout: see below.)
++	{2, 13, 323, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 23, 0, 0, 0}, {2, 13, 325, 52, 0, 0, 0, 0, kWorldClassValue + 23, 0, 0, 0}, // (52: Twisting backwards)
+ 	// (From 0313 Day of the Tentacle's lab coat: see below.)
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 300, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}, {5, 16, 112, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0},
+ 	// (From 0319 Day of the Tentacle's founding fathers: see below.)
+@@ -3088,11 +3098,31 @@ inline int worldValueAlso(const WorldValueReader &v) {
+ // room 31's 523 (its local 200, Reflection). At 0 the draft heard (left at
+ // 1), at 1 as before; the new engine tells its notes as heard (as Practice
+ // shows them) and spins it, heard or not, as its game does. The others are
+-// in the book from the start, as before: Opening and Transcendence (known at its start), Night Vision
+-// (the owls of room 4, heard only once all four are woken: not played here),
++// in the book from the start, as before: Opening and Transcendence (known
++// at its start), Night Vision (the owls of room 4: from 0339, as its local
++// script 200 reads, only three of its four holes ever hold an owl, and its
++// notes are heard only when the owl tapped and three others hoot: never),
+ // Healing (room 25, 447: heard only in a turn of its story the new engine
+ // does not play), Sleep (room 24, 432: no answer of it exported) and the
+ // rest (not traced here).
++// From 0339 Loom's waterspout (room 13, read with descumm, nothing copied),
++// by its class 24 (325, kWorldKeptClasses: 1 once given, the waterspout
++// calm): while it twists, its local script 201 watches Bobbin's walk box
++// and, in box 2 (where the way on, 323, walks him first), plays global
++// script 53: carried off, the cut-scene skipped as a player may skip it, he
++// is left on the beach (room 12, at 192, 120) with the boat there (322's
++// class 24 cleared, kWorldKeptClasses as its negative: 1 while it is there);
++// the beach's entry then puts actor 9 in costume 19 at 64, 119
++// (kWorldActorThings), and the boat tapped sails back to the waterspout
++// (322's own script: at 324, its class given again). Twisting spun
++// backwards on the waterspout (its verb 66, local script 202) calms it: its
++// class 24 given, 326 drawn, its own scripts stopped; the room's entry then
++// draws it so (kWorldValueArrivals). Calm, 323 tapped (its verb 56, global
++// script 54) leads to room 15 (and on: a fifth note, see kWorldNotesLearned).
++// 323 is no door of its map now (tools/world_maps.py's NOT_DOORS), and the
++// beach a place only an answer leads to (ANSWER_PLACES). Before, 323 was a
++// door to room 15 from the start, the waterspout never calmed and the beach
++// never shown.
+ // From 0308 Day of the Tentacle's horse asleep (room 21, read
+ // with descumm, nothing copied), by bit 104, which its local script 202 sets
+ // as the textbook (710) read to the horse (145, its verb 23) puts it to
+@@ -3199,7 +3229,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{5, 19, 0x8000 + 13, 1, 1, 0, 0, 0}, // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
+ 	{5, 9, kWorldSessionValue + 0, 1, 1, 0, 0, 0}, // (from 0331 the kite's session, kWorldSessions)
+ 	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
+-	{3, 61, 118, 2, 2, 0, 0, 1}}; // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
++	{3, 61, 118, 2, 2, 0, 0, 1}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
++	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0}}; // (from 0339 Loom's waterspout calm, its boat on the beach)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -3249,7 +3280,7 @@ static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}
+ // entry's 203, turns him to. Before, such an answer stopped at its first
+ // line, everything else frozen by its cut-scene.
+ struct WorldLiveEntry { short game, room; };
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}};
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
+ inline bool worldLiveEntry(int game, int room) {
+ 	for (const WorldLiveEntry &l : kWorldLiveEntries) if (l.game == game && l.room == room) return true;
+ 	return false;
+@@ -3446,7 +3477,12 @@ struct WorldStoryPlace { short game, room, from; };
+ // reached from it by its crack (77), the core (room 9) from the tunnel's
+ // dark tunnel (83), each with its way back (tools/world_maps.py's
+ // STORY_PLACES, which keep their doors).
+-static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}};
++// From 0339 Loom's beach (12), from its waterspout (13: the way on tapped
++// while it twists, kWorldValueReaders), no door of its map leading in: no way
++// back into either (worldNoWayBackInto), as its game has none: none back to
++// the beach once its boat has left it (its arrow would lie over the way on),
++// none back to the waterspout past it (room 15).
++static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {2, 12, 13}};
+ // From 0333 places only an answer takes the one played to, no door of its
+ // map leading in (from 0338 out, only one its own script answers: the pit's
+ // hole, tools/world_maps.py's ANSWER_DOORS): kept by tools/world_maps.py (its
+@@ -4484,6 +4520,52 @@ static const int kWorldDraftOpening = 0;
+ // draft's index as the distaff's Panel::play gives it (16 more played
+ // backwards): 32 to 63.
+ static const int kWorldVerbDraft = 32;
++// From 0339 Loom's notes known and drafts used (read with descumm, nothing
++// copied). Its distaff plays only the notes known (the `notes` of its row
++// with no `drafts` and no `room`: three at its start, room 1's local script
++// 211); a note past them (global script 10) is refused, its draft not
++// played. A draft spun to an end its scripts take is used (global script
++// 34: its first variable's 0x4000), by the answers kWorldDraftUses lists,
++// each checked by the export, which plays every draft and tells any other
++// answer that uses one, or a row's that does not (a mismatch fails
++// tools/export_worlds.py). A row's `notes` are known once every draft of its
++// `drafts` (bits in kWorldDrafts' order) is used: on Loom Island Opening,
++// Straw into Gold and Dyeing (an answer of each, as its scripts end it,
++// calls global script 29 with four once the other two are used; the egg's
++// Opening, room 9, would too, but its object script ends with the room as
++// Hetchel's hatching leaves it: none); or once
++// its `room`'s `object` is answered by its `kind` with the value kept `var`
++// at `value`: the way on past the waterspout calm (global script 54 ends
++// calling 29 with five). The new engine keeps both as values of its own
++// (kWorldNotesKnown: the notes known past its start's; kWorldDraftUsed and
++// the draft's index: 1 once used), as the export plays every answer with
++// every note known. The later notes (six, room 28's local script 200; seven,
++// room 46's 204; eight, global script 104) are not played: they wait on
++// ends of its story not traced here.
++struct WorldNotesLearned { short game, notes, drafts, room; int object; short kind; int var; short value; };
++static const WorldNotesLearned kWorldNotesLearned[] = {
++	{2, 3, 0, 0, 0, 0, 0, 0}, {2, 4, 1 << 0 | 1 << 1 | 1 << 2, 0, 0, 0, 0, 0}, {2, 5, 0, 13, 323, kWorldVerbWalk, kWorldClassValue + 23, 1}};
++struct WorldDraftUse { short game, room; int object; short kind; };
++static const WorldDraftUse kWorldDraftUses[] = {
++	{2, 2, 156, kWorldVerbDraft + 0}, {2, 10, 296, kWorldVerbDraft + 0},
++	{2, 62, 808, kWorldVerbDraft + 1 + 16}, {2, 62, 809, kWorldVerbDraft + 1},
++	{2, 6, 206, kWorldVerbDraft + 2 + 16}, {2, 6, 207, kWorldVerbDraft + 2}, {2, 6, 210, kWorldVerbDraft + 2}, {2, 6, 211, kWorldVerbDraft + 2 + 16},
++	{2, 8, 256, kWorldVerbDraft + 2 + 16}, {2, 8, 257, kWorldVerbDraft + 2}, {2, 8, 258, kWorldVerbDraft + 2}, {2, 8, 258, kWorldVerbDraft + 2 + 16},
++	{2, 13, 325, kWorldVerbDraft + 4 + 16},
++	{2, 28, 466, kWorldVerbDraft + 5}, {2, 28, 467, kWorldVerbDraft + 5}, {2, 28, 468, kWorldVerbDraft + 5 + 16},
++	{2, 28, 470, kWorldVerbDraft + 1 + 16}, {2, 28, 471, kWorldVerbDraft + 1 + 16}, {2, 28, 472, kWorldVerbDraft + 1 + 16},
++	{2, 46, 685, kWorldVerbDraft + 11}, {2, 46, 685, kWorldVerbDraft + 0 + 16}};
++static const int kWorldNotesKnown = 0x5910, kWorldDraftUsed = 0x5920;
++inline const WorldDraftUse *worldDraftUse(int game, int room, int object, int kind) {
++	for (const WorldDraftUse &u : kWorldDraftUses) if (u.game == game && u.room == room && u.object == object && u.kind == kind) return &u;
++	return nullptr;
++}
++// (The notes a game's distaff knows at its start; 0: no row, every note.)
++inline int worldNotesFirst(int game) {
++	for (const WorldNotesLearned &n : kWorldNotesLearned) if (n.game == game && !n.drafts && !n.room) return n.notes;
++	return 0;
++}
++inline bool worldNotesValue(int game, int var) { return worldNotesFirst(game) > 0 && (var == kWorldNotesKnown || (var >= kWorldDraftUsed && var < kWorldDraftUsed + 16)); }
+ inline int worldVerbKind(int game, int verb) {
+ 	for (const auto &v : kWorldVerbs) if (v.game == game && v.verb == verb) return v.kind;
+ 	return 0;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 4a7f3ccb..dc10ec5a 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -116,8 +116,8 @@ static const WorldArea kWorldMap_monkey2Areas[] = {
+ 	{82, "Sea map"},
+ };
+ static const WorldRoom kWorldMap_loomRooms[] = {
+-	{2, 0, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {13, 0, 13},
+-	{15, 0, 15}, {16, 0, 16}, {17, 0, 17}, {18, 0, 18}, {20, 0, 20}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
++	{2, 0, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {12, 0, 12},
++	{13, 0, 13}, {15, 0, 15}, {16, 0, 16}, {17, 0, 17}, {18, 0, 18}, {20, 0, 20}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
+ 	{28, 0, 28}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {35, 0, 35}, {36, 0, 36}, {37, 0, 37}, {38, 0, 38},
+ 	{41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {50, 0, 50}, {62, 0, 62}, {63, 0, 63},
+ };
+@@ -125,7 +125,7 @@ static const WorldLink kWorldMap_loomLinks[] = {
+ 	{2, 153, 3, 160, 0}, {3, 160, 2, 153, 0}, {3, 161, 5, 200, 0}, {3, 162, 4, 167, 0}, {3, 163, 10, 284, 0}, {3, 164, 10, 284, 0},
+ 	{4, 167, 3, 162, 0}, {5, 199, 6, 204, 0}, {5, 200, 3, 161, 0}, {5, 201, 7, 251, 0}, {5, 202, 10, 285, 0}, {5, 203, 63, 819, 0},
+ 	{6, 204, 5, 199, 0}, {7, 251, 5, 201, 0}, {7, 252, 8, 253, 0}, {8, 253, 7, 252, 0}, {8, 254, 9, 267, 0}, {9, 267, 8, 254, 0},
+-	{10, 284, 3, 163, 0}, {10, 285, 5, 202, 0}, {13, 323, 15, 0, 0}, {13, 324, 10, 0, 0}, {15, 338, 23, 418, 0}, {15, 339, 16, 344, 0},
++	{10, 284, 3, 163, 0}, {10, 285, 5, 202, 0}, {13, 324, 10, 0, 0}, {15, 338, 23, 418, 0}, {15, 339, 16, 344, 0},
+ 	{16, 344, 15, 339, 0}, {16, 345, 17, 356, 0}, {16, 346, 18, 367, 0}, {16, 347, 23, 420, 0}, {16, 348, 22, 401, 0}, {16, 349, 17, 352, 0},
+ 	{17, 352, 16, 349, 0}, {17, 353, 22, 400, 0}, {17, 356, 16, 345, 0}, {18, 367, 16, 346, 0}, {18, 368, 22, 402, 0}, {18, 369, 20, 0, 0},
+ 	{18, 371, 20, 0, 0}, {20, 388, 18, 0, 0}, {20, 389, 18, 0, 0}, {20, 390, 18, 0, 0}, {20, 391, 18, 0, 0}, {22, 400, 17, 353, 0},
+@@ -546,7 +546,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 230, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+-	{kWorldMap_loomRooms, 39, kWorldMap_loomLinks, 93, kWorldMap_loomAreas, 2},
++	{kWorldMap_loomRooms, 40, kWorldMap_loomLinks, 92, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 110, kWorldMap_indy3Links, 296, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7799babb..c567ad8f 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7845,6 +7845,21 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0334 Loom's, by the index of its answer: the values kept a run of a
+ 	// thing a value's arrival shows leaves changed, filed with it below.)
+ 	Common::HashMap<uint, Common::Array<int> > arrivalLeaves;
++	// (From 0339 Loom's drafts used (kWorldDraftUses): the drafts whose first
++	// variable has 0x4000, its global script 34's, as a bit each; and the
++	// answers kept that set one, each a row's, else told.)
++	auto draftsUsed = [&]() {
++		int used = 0;
++		for (int k = 0; distaff && k < 16; ++k) if (VAR(distaff->drafts + 2 * k) & 0x4000) used |= 1 << k;
++		return used;
++	};
++	Common::HashMap<uint32, bool> draftUsesSeen;
++	auto usesDraft = [&](int room, int obj, int kind, int before) {
++		if (!distaff || kind < kWorldVerbDraft || !(draftsUsed() & ~before)) return;
++		draftUsesSeen[(uint32)room << 18 | (uint32)obj << 6 | (uint32)kind] = true;
++		if (!worldDraftUse(gameIndex, room, obj, kind))
++			warning("SCUMMVERSE world things: %s room %d: %d's draft (verb kind %d) uses one, no row of it (kWorldDraftUses)", kWorldGames[gameIndex].gameid, room, obj, kind);
++	};
+ 	auto run = [&](int room, int obj, int from, uint v, const WorldStepAway *stepped) {
+ 		// (From 0256, not the inside of a ride: see below.)
+ 		if (worldRideScene(gameIndex, room)) return;
+@@ -7915,6 +7930,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 		const Common::Array<bool> was = untouchables(); // (from 0267: see touches)
+ 		const Common::Array<int> keptBefore = distaff && valueSet.var ? keptNow() : Common::Array<int>(); // (from 0334: see arrivalLeaves)
++		const int usedBefore = draftsUsed(); // (from 0339: see draftUsesSeen)
+ 		Common::Array<int> set;
+ 		_scummverseStatesSet = &set;
+ 		_charsetBuffer[0] = 0;
+@@ -8011,8 +8027,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const int why = gone && !spent ? whyNot(room, a) : -1;
+ 		// (From 0312 Loom's, for a thing a value's arrival shows: one leaving
+ 		// in a cut-scene too, played on until it settles, as the answers with a
+-		// value kept are (0297): its boat, room 10, 295, tapped, sails off.)
+-		const bool going = !why || (why == 2 && distaff && valueSet.var);
++		// value kept are (0297): its boat, room 10, 295, tapped, sails off.
++		// From 0339 one whose cut-scene ends before its room is left, the one
++		// played off its edge then, likewise: its boat on the beach, room 12,
++		// 322, sails back to the waterspout.)
++		const bool going = !why || ((why == 2 || why == 1) && distaff && valueSet.var);
+ 		if (why > 0 && !going) countWhy(why);
+ 		if (why > 0 && !going)
+ 			debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d from %d leaves for room %d, not recorded (%s)", kWorldGames[gameIndex].gameid, room, obj, e.kind, from, (int)_currentRoom,
+@@ -8054,6 +8073,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (gone && !goesRoom) { ++left; return; }
+ 		if (e.lines.empty() && e.after == from && !e.taken && e.others.empty()) { ++silent; return; }
+ 		answers.push_back(e); byKind[e.kind] = (byKind.contains(e.kind) ? byKind[e.kind] : 0) + 1;
++		usesDraft(room, obj, e.kind, usedBefore);
+ 		// (From 0334 Loom's, a run of a thing a value's arrival shows: the
+ 		// values kept it leaves changed, filed with it, as a value reader's.)
+ 		if (!keptBefore.empty()) {
+@@ -9630,6 +9650,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					auto held = [&](uint slot) { return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room; };
+ 					Common::Array<int> varsWere;
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
++					const int usedWere = draftsUsed(); // (from 0339)
+ 					const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 					const Common::Array<bool> was = untouchables();
+ 					Common::Array<int> set;
+@@ -9892,6 +9913,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (e.lines.empty() && e.line.empty() && e.after == from && !e.taken && !e.secondGone && e.others.empty() && leaves.empty()) { ++valuedSilent; continue; }
+ 					debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d played with %d at %d (and %d at %d): %d others, %d values left changed", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, v.reads, x, worldValueAlso(v), y, (int)e.others.size() / 3, (int)leaves.size() / 2);
+ 					keep(e, worldValueNeed(v), worldValueAlso(v) ? worldValueKey(x, y) : x, leaves); // (from 0322 by its `also` too)
++					usesDraft(v.room, v.object, v.kind, usedWere); // (from 0339)
+ 				}
+ 		}
+ 		// (From 0319 its chases, kWorldChases: the chased one driven into the
+@@ -10339,6 +10361,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (uint wn = 0; !old && !heldThing && wn < ARRAYSIZE(kWorldWaitedOns); ++wn)
+ 			if (kWorldWaitedOns[wn].game == gameIndex && !waitedSo.contains((int)wn))
+ 				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d: no run played on past script %d's wait (kWorldWaitedOns)", kWorldGames[gameIndex].gameid, kWorldWaitedOns[wn].room, kWorldWaitedOns[wn].object, kWorldWaitedOns[wn].kind, kWorldWaitedOns[wn].with, kWorldWaitedOns[wn].script);
++		for (const WorldDraftUse &u : kWorldDraftUses) // (from 0339)
++			if (u.game == gameIndex && distaff && !draftUsesSeen.contains((uint32)u.room << 18 | (uint32)u.object << 6 | (uint32)u.kind))
++				warning("SCUMMVERSE world things: %s room %d: %d's draft (verb kind %d) uses none, as no answer of it does (kWorldDraftUses)", kWorldGames[gameIndex].gameid, u.room, u.object, u.kind);
+ 		valuedTouch = changedTouch;
+ 		changedTouch = touchBefore;
+ 		if (!valuedOut.empty() || valuedRuns || valuedMissed)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index ca880b16..240581e3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1296,6 +1296,7 @@ bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound) {
+ 		_going.game = _game; _going.from = _room; _going.id = id; _going.room = place;
+ 		_going.x = x; _going.y = y; _going.facing = facing;
+ 	}
++	notesAfter(_game, _room, id, kind); // (from 0339)
+ 	return true;
+ }
+ 
+@@ -3061,6 +3062,10 @@ void SandboxEngine::chooseVerb(int verb) {
+ 		// (A note long after the last begins a draft again: one stray note
+ 		// would leave every draft after it a note out.)
+ 		if (_noteGap <= 0) PanelBridge::clearPlayed();
++		// (From 0339 a note past those it knows (notesKnown): refused, as its
++		// game refuses it (global script 10), the notes played so far let go.)
++		for (int note = notesKnown(_game), v = -1; _game >= 0 && note < 8; ++note)
++			if (PanelBridge::noteVerb(note, v) && v == verb) { PanelBridge::clearPlayed(); say("I don't know that note yet."); _noteClock = 0; _dirty = true; return; }
+ 		const int draft = PanelBridge::play(verb);
+ 		_noteClock = 30; _noteGap = kNoteGap; _dirty = true;
+ 		if (draft != -1) spin(draft);
+@@ -3143,6 +3148,44 @@ void SandboxEngine::draftHeard(int game, int draft) {
+ 	announce(told.c_str());
+ }
+ 
++// From 0339 the notes a game's distaff plays (kWorldNotesLearned: those of
++// its start and those learned since, kept as kWorldNotesKnown; every note
++// where it has no row), and what an answer played teaches: a draft used, by
++// a row of kWorldDraftUses (kept as kWorldDraftUsed and its index), then
++// the notes of the first row it makes so (its drafts all used, or that
++// answer with its value kept so), told as their letter. Loom's fourth note
++// once Opening, Straw into Gold and Dyeing are used; its fifth past the
++// waterspout calm.
++int SandboxEngine::notesKnown(int game) const {
++	const int first = worldNotesFirst(game);
++	return first > 0 ? CLIP(first + keptValue(game, kWorldNotesKnown), first, 8) : 8; // (a damaged state's: within them)
++}
++
++void SandboxEngine::notesAfter(int game, int room, int object, int kind) {
++	const int first = worldNotesFirst(game);
++	if (first <= 0) return;
++	if (kind >= kWorldVerbDraft && kind < kWorldVerbDraft + 32 && worldDraftUse(game, room, object, kind)) _kept[game * 65536 + kWorldDraftUsed + ((kind - kWorldVerbDraft) & 15)] = 1;
++	const int known = notesKnown(game);
++	int learned = known;
++	for (const WorldNotesLearned &n : kWorldNotesLearned) {
++		if (n.game != game || n.notes <= learned || (!n.drafts && !n.room)) continue;
++		bool so = true;
++		for (int k = 0; k < 16; ++k) if (n.drafts >> k & 1) so = so && keptValue(game, kWorldDraftUsed + k) == 1;
++		if (n.room) so = so && n.room == room && n.object == object && n.kind == kind && (!n.var || keptValue(game, n.var) == n.value);
++		if (so) learned = n.notes;
++	}
++	if (learned <= known) return;
++	_kept[game * 65536 + kWorldNotesKnown] = learned - first;
++	// (Told now, or once there where the answer goes: see goThere.)
++	if (game == _game && _going.room) _noteToTell = learned;
++	else if (game == _game) tellNote(learned);
++}
++
++void SandboxEngine::tellNote(int notes) {
++	static const char *const letters[8] = {"c", "d", "e", "f", "g", "a", "b", "C"};
++	if (notes >= 1 && notes <= 8) announce(Common::String::format("A new note: %s", letters[notes - 1]).c_str());
++}
++
+ // From 0271: Loom played with its things file's own answers (its export's,
+ // what its controls answer: kWorldVerbDraft), not the plain rules.
+ bool SandboxEngine::loomOwn() const {
+@@ -6374,6 +6417,7 @@ bool SandboxEngine::goThere() {
+ 		if (!_touring.on) announce("No way back from here: tap the arrow at the left to go back.");
+ 		wayBackKeep();
+ 	}
++	if (_noteToTell) { tellNote(_noteToTell); _noteToTell = 0; } // (from 0339: a note its answer taught on the way, notesAfter)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -8634,7 +8678,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			}
+ 			// (From 0302 the money too, within 0 to the most an int holds.)
+ 			if (g >= 0 && g < worldGameCount() && worldMoneyValue(g, var)) value = CLIP<int>(value, 0, 0x7FFFFFFF);
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's)
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -13145,6 +13189,157 @@ SandboxEngine::LoomIsland SandboxEngine::loomEldersPlayed() {
+ 	return c;
+ }
+ 
++// From 0339 the "verbs" check's (see verbsTest): Loom's waterspout and its
++// notes known, through its own controls, as its things file has them
++// (kWorldValueReaders' rows of the way on, 323, and of Twisting spun
++// backwards on the waterspout, 325; kWorldValueArrivals' of the waterspout
++// calm and of the beach with the boat there, kWorldActorThings' boat;
++// kWorldNotesLearned, kWorldDraftUses). The way on (room 13, 323: no name's
++// door now) tapped while the waterspout twists: carried off to the beach
++// (room 12), the boat there drawn and touchable, its value kept; the boat
++// tapped: sailed back to the waterspout, the boat's value let go; kept
++// through a save and a load. With four notes known (as its game has them
++// once on the waterspout), Twisting spun backwards on the waterspout: calm
++// (its value kept, the waterspout untouchable, Twisting used); the way on
++// tapped then: on to room 15, a fifth note known and told; kept through a
++// save and a load, the waterspout calm again on coming back. At the start,
++// three notes: the fourth refused, nothing played; Opening on the shore's
++// 296 (room 10), Straw into Gold on the spinning wheel (room 62, 809) and
++// Dyeing on the dye pot's 207 (room 6) spun: the fourth note known and told
++// after the last, not before; played then; kept through a save and a load.
++// Before, the way on was a door to room 15 from the start, the beach was
++// never shown, and every note was known from the start.
++SandboxEngine::LoomIsland SandboxEngine::loomWaterspoutPlayed() {
++	LoomIsland c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room, wasKey = _playerKey;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "loom")) g = k;
++	if (g >= 0) loadThings(g);
++	for (const WorldLead &l : kWorldLeads) if (l.game == g && hasCharacter(worldAppearanceKey(g, l.costume))) _playerKey = worldAppearanceKey(g, l.costume);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		_chosen = -1; _action = 0; _target = -1; _wayBack = WayBack(); _noWayOn = false; _noteToTell = 0;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto shown = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto settle = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Loom's waterspout: %s: %s", what, how); }
++		return ok;
++	};
++	auto quiet = [&]() { _saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; };
++	// (A tap at the middle of a thing's rectangle, the camera over it.)
++	auto tapMiddle = [&](int id) {
++		const int object = thingIn(id);
++		int oid, ox, oy, ow, oh, wx, wy, state, sx, sy;
++		if (object < 0 || !StageBridge::object(object, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		StageBridge::toScreen(ox + ow / 2.0, oy + oh / 2.0, sx, sy);
++		if (sx < 0 || sx >= _width || sy < 0 || sy >= PanelBridge::top()) return false;
++		quiet();
++		tap(sx, sy);
++		return true;
++	};
++	// (A thing chosen by a tap, walked up to.)
++	auto chosen = [&](int id) { return tapMiddle(id) && _chosen == thingIn(id) && (settle(), true); };
++	// (A note tapped on the distaff; `alone`, the first of none before it.)
++	auto note = [&](int n, bool alone) {
++		int verb, x, y, w, h;
++		if (!PanelBridge::noteVerb(n, verb) || !PanelBridge::verbRect(verb, x, y, w, h)) return false;
++		if (alone) _noteGap = 0;
++		tap(x + w / 2, y + h / 2);
++		return true;
++	};
++	auto spun = [&](int draft) {
++		int notes[4];
++		if (!PanelBridge::draftNotes(draft & 15, notes)) return false;
++		quiet();
++		for (int k = 0; k < 4; ++k) if (!note(notes[draft & 16 ? 3 - k : k], k == 0)) return false;
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	int calm = 0, boat = 0;
++	for (int k = 0; k < (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])); ++k) {
++		const WorldKeptClass &w = kWorldKeptClasses[k];
++		if (w.game == g && w.object == 325 && w.cls == 24) calm = kWorldClassValue + k;
++		if (w.game == g && w.object == 322 && w.cls == -24) boat = kWorldClassValue + k;
++	}
++	const int twisting = 4, opening = 0, straw = 1, dyeing = 2; // (kWorldDrafts' order)
++	const int first = g >= 0 ? worldNotesFirst(g) : 0;
++	auto told = [&]() { return _notice.hasPrefix("A new note:"); };
++	const bool exported = g >= 0 && calm && boat && first == 3 && installed(g, 12) && installed(g, 13) && installed(g, 15) && !worldLinkFrom(g, 13, 323) && worldKeptValue(g, calm) && worldKeptValue(g, boat) &&
++		worldActorThing(g, 12, 322) && worldValueArrival(g, 12) && worldValueArrival(g, 13) && PanelBridge::valueAnswered(g, 13, 323, kWorldVerbWalk, 0, 0, 0, 0) &&
++		PanelBridge::valueAnswered(g, 13, 325, kWorldVerbDraft + twisting + 16, 0, 0, 0, 0);
++	if (exported) {
++		what = "the way on tapped while the waterspout twists, carried off to the beach and sailed back (rooms 13 and 12)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 13, 0, problem) && PanelBridge::distaff() && shown(323) && !isDoor(thingIn(323)), "the way on not a thing (a door)");
++		ok = ok && check(tapMiddle(323) && (settle(), _game == g && _room == 12) && keptValue(g, boat) == 1, "the way on tapped not carrying Bobbin off to the beach, the boat there kept");
++		ok = ok && check(shown(322) && pictureIn(g, 12, 322) == 1, "the boat not on the beach (shown, drawn, touchable)");
++		ok = ok && check(saved() && keptValue(g, boat) == 1 && enter(g, 12, 0, problem) && shown(322), "the boat on the beach not kept through a save and a load");
++		ok = ok && check(tapMiddle(322) && (settle(), _game == g && _room == 13) && keptValue(g, boat) == 0, "the boat tapped not sailing back to the waterspout, its value let go");
++		int ax, ay, bx, by;
++		ok = ok && check(!backSign(ax, ay, bx, by), "a way back to the beach offered at the waterspout (its arrow over the way on)");
++		ok = ok && check(!_noWayOn && _wayBack.game < 0, "a way back kept at the waterspout");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (exported) {
++		what = "Twisting spun backwards on the waterspout, then the way on to room 15 (rooms 13 and 15)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 1; // (four notes, as its game has them by then)
++		bool ok = check(enter(g, 13, 0, problem) && shown(325) && chosen(325), "the waterspout not chosen");
++		ok = ok && check(spun(twisting + 16) && keptValue(g, calm) == 1 && !shown(325) && keptValue(g, kWorldDraftUsed + twisting) == 1, "Twisting spun backwards not calming the waterspout (kept, untouchable, Twisting used)");
++		ok = ok && check(notesKnown(g) == 4 && tapMiddle(323) && (settle(), _game == g && _room == 15), "the way on tapped with the waterspout calm not leading to room 15");
++		int ax, ay, bx, by;
++		ok = ok && check(notesKnown(g) == 5 && told() && !backSign(ax, ay, bx, by), "no fifth note known past the waterspout, not told, or a way back offered");
++		ok = ok && check(saved() && notesKnown(g) == 5 && keptValue(g, calm) == 1 && enter(g, 13, 0, problem) && !shown(325) && shown(323), "the waterspout calm or the fifth note not kept through a save and a load");
++		ok = ok && check(tapMiddle(323) && (settle(), _room == 15) && notesKnown(g) == 5, "the way on tapped again not leading to room 15");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	const bool taught = g >= 0 && first == 3 && installed(g, 6) && installed(g, 10) && installed(g, 62) && worldDraftUse(g, 10, 296, kWorldVerbDraft + opening) &&
++		worldDraftUse(g, 62, 809, kWorldVerbDraft + straw) && worldDraftUse(g, 6, 207, kWorldVerbDraft + dyeing);
++	if (taught) {
++		what = "the fourth note refused at the start, learned by Opening, Straw into Gold and Dyeing used (rooms 10, 62 and 6)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 10, 0, problem) && notesKnown(g) == 3, "not three notes known at the start");
++		ok = ok && check((quiet(), note(3, true)) && PanelBridge::playedNotes() == 0 && !_speech.empty() && notesKnown(g) == 3, "the fourth note played at the start (not refused)");
++		ok = ok && check(shown(296) && chosen(296) && spun(opening) && keptValue(g, kWorldDraftUsed + opening) == 1 && notesKnown(g) == 3 && !told(), "Opening on the shore's 296 not used, or a note learned by it alone");
++		ok = ok && check(enter(g, 62, 0, problem) && shown(809) && chosen(809) && spun(straw) && keptValue(g, kWorldDraftUsed + straw) == 1 && notesKnown(g) == 3 && !told(), "Straw into Gold on the wheel not used, or a note learned before Dyeing");
++		ok = ok && check(enter(g, 6, 0, problem) && shown(207) && chosen(207) && spun(dyeing) && keptValue(g, kWorldDraftUsed + dyeing) == 1, "Dyeing on the dye pot's 207 not used");
++		ok = ok && check(notesKnown(g) == 4 && told(), "no fourth note once the three are used, or not told");
++		ok = ok && check((quiet(), note(3, true)) && PanelBridge::playedNotes() == 1 && _speech.empty(), "the fourth note, known, refused");
++		PanelBridge::clearPlayed();
++		ok = ok && check(saved() && notesKnown(g) == 4 && keptValue(g, kWorldDraftUsed + dyeing) == 1, "the fourth note not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0302 the "verbs" check's (see verbsTest): Monkey Island 2's
+ // conversations as a player plays them (kWorldTalks; its talks file), each
+ // choice tapped where its list shows it, and what they lead to. The antique
+@@ -14668,6 +14863,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		const int draft = kind == kWorldVerbOpen ? kWorldDraftOpening : kind == kWorldVerbClose ? kWorldDraftOpening + 16 :
+ 			kind >= kWorldVerbDraft && kind < kWorldVerbDraft + 32 ? kind - kWorldVerbDraft : -1;
+ 		if ((kind != kWorldVerbWalk && kind != kWorldVerbLook && draft < 0) || isDoor(object) || (draft >= 0 && !PanelBridge::draftNotes(draft & 15, notes))) return false;
++		// (From 0339 every note known, as the export plays them: its answers
++		// replayed, not its notes learned, which loomWaterspoutPlayed plays.)
++		if (worldNotesFirst(_game) > 0) _kept[_game * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(_game);
+ 		_speech.clear();
+ 		_chosen = -1; PanelBridge::unchoose();
+ 		if (!distaffPoint(object, sx, sy)) return false;
+@@ -14720,6 +14918,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 		for (const WorldLead &l : kWorldLeads) if (l.game == g && hasCharacter(worldAppearanceKey(g, l.costume))) _playerKey = worldAppearanceKey(g, l.costume);
+ 		Common::String problem;
+ 		if (!enter(g, room, 0, problem) || !PanelBridge::loaded()) { fail("no panel", g); continue; }
++		// (From 0339 every note of Loom's distaff known, so each is chosen:
++		// its notes learned are loomWaterspoutPlayed's.)
++		if (worldNotesFirst(g) > 0) _kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
+ 		++panels;
+ 		int left, top, width, height;
+ 		double rowScale, colScale;
+@@ -21706,6 +21907,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Loom's sanctuary: %d of %d played as a player plays them (the Elders' sanctuary tapped over its door, the egg there after; the egg tapped twice and hatched by Opening; Dyeing spun before and after it is heard at the dye pot), %d kept through saves and loads; %d failed",
+ 		elders.played, elders.cases, elders.kept, elders.failed);
+ 	failed += elders.failed;
++	// (From 0339) Loom's waterspout and its notes known, as a player plays
++	// them (loomWaterspoutPlayed).
++	const LoomIsland spout = loomWaterspoutPlayed();
++	warning("SCUMMVERSE sandbox selftest Loom's waterspout: %d of %d played as a player plays them (the way on tapped while it twists, carried off to the beach and sailed back; Twisting spun backwards, calm, on to room 15, a fifth note; the fourth note refused at the start, learned by three drafts used), %d kept through saves and loads; %d failed",
++		spout.played, spout.cases, spout.kept, spout.failed);
++	failed += spout.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+ 	// another place of its game (its things file's "SVOA", answerGoes),
+ 	// played as a player plays it: in its place as its game starts it,
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 4bbc6428..986bfb65 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -161,6 +161,9 @@ private:
+ 	bool loomOwn() const;
+ 	bool draftKnown(int game, int draft) const; // (from 0334)
+ 	void draftHeard(int game, int draft);
++	int notesKnown(int game) const; // (from 0339)
++	void notesAfter(int game, int room, int object, int kind);
++	void tellNote(int notes);
+ 	void act();
+ 	void say(const Common::String &line); // (the one played)
+ 	void sayAs(int actor, const Common::String &line); // (lines waiting let go)
+@@ -917,6 +920,7 @@ private:
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)
++	LoomIsland loomWaterspoutPlayed(); // (from 0339)
+ 
+ 	const ADGameDescription *_desc;
+ 	Common::FSNode _folder;
+@@ -1118,6 +1122,7 @@ private:
+ 	Press _press;                           // (a coin game's press)
+ 	int _chosen = -1, _noteClock = 0;       // (Loom's: the thing chosen; a note lit so long)
+ 	int _noteGap = 0;                       // (ticks till a note begins a draft again)
++	int _noteToTell = 0;                    // (from 0339: notes known its answer taught, told once there where it goes)
+ 	static const int kNoteGap = 150;
+ 	struct Carried { int game, room, id, picture; Common::String name; };
+ 	Common::Array<Carried> _carried;        // things carried, in order

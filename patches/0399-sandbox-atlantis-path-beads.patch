@@ -1,0 +1,442 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0ee8e712..06a68e16 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -509,6 +509,8 @@ static const int kWorldExportVersion = 25;
+ // From 0398 Fate of Atlantis's again (Sternhart kept busy no longer once
+ // the temple is come back into, kWorldEntryValues' row of bit 167, or once
+ // Sophia is talked to there, kWorldTalkClears): "atlantis-v37".
++// From 0399 Fate of Atlantis's again (the path chosen in Indy's office, room
++// 1's arrival with the Lost Dialogue carried, 238 kept): "atlantis-v38".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+@@ -517,7 +519,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+-		same(gameid, "atlantis") ? 12 : // (from 0307; from 0311; 11 from 0397, 12 from 0398)
++		same(gameid, "atlantis") ? 13 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399)
+ 		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -2814,6 +2816,11 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// kWorldCastGones, kWorldCastWhiles).)
+ 	{4, 0x8000 + 167, {1, 0, 0, 0}}, {4, 0x8000 + 184, {1, 0, 0, 0}}, {4, 0x8000 + 174, {1, 0, 0, 0}},
+ 	{4, 0x8000 + 165, {1, 0, 0, 0}}, {4, 212, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0397 his title: the parrot's, and the one guessed)
++	// (From 0399 its path, chosen in Indy's office (238: its game's 1 the
++	// fists', 2 the wits', 3 the team's, kept as it differs from 3,
++	// kWorldKeptStarts: 2, 1 and 0), and the Lost Dialogue's talk there had
++	// (bit 210, as room 1's local 209 sets it): see kWorldTalks.)
++	{4, 238, {1, 2, 0, 0}}, {4, 0x8000 + 210, {1, 0, 0, 0}},
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -2885,8 +2892,12 @@ inline bool worldKeptValue(int game, int var) {
+ // puts on one of the castle's uniforms in room 27): kept 0 in his own
+ // clothes, 6 in 405, 5 in 406.
+ struct WorldKeptStart { short game; int var; short value; };
++// From 0399 Fate of Atlantis's path (238: its opening, room 10's entry the
++// first time, bit 79, sets it at 3, the team's; read with descumm, nothing
++// copied): kept 0 the team's, 2 the fists' (its 1), 1 the wits' (its 2).
+ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180, 403},
+-	{1, 0x8000 + 518, 1}}; // (from 0383 Monkey Island 2's Rapp Scallion's stove on, as its global script 1 starts it: room 6's 31 turns it off)
++	{1, 0x8000 + 518, 1}, // (from 0383 Monkey Island 2's Rapp Scallion's stove on, as its global script 1 starts it: room 6's 31 turns it off)
++	{4, 238, 3}};
+ inline int worldKeptStart(int game, int var) {
+ 	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
+ 	return 0;
+@@ -3211,6 +3222,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// Sternhart taking the disk (1055) and gone in for good, kWorldCastGones;
+ 	// by 174 itself.)
+ 	{4, 77, 1054, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 174, 0, 0, 0},
++	// (From 0399 its first bead, by its path (238, kWorldKeptStarts: kept 0
++	// the team's): the Thera dig's clay jar picked up (room 73, 999: one, but
++	// on the team's path; its verb starts 933's verb 250 with it,
++	// kWorldMoneys). Read with descumm, nothing copied. Not the gold box
++	// (room 60, 830), whose pick up gives beads only while it has class 8,
++	// which no answer exported gives it: out of reach, its line.)
++	{4, 73, 999, kWorldVerbPickUp, 0, 0, 0, 0, 238, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -5240,7 +5258,11 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// 107's variable 495: kWorldTalkBegins writes 334 so) carried too: bit
+ 	// 553, as room 21's local script 205 reads it at its start. Read with
+ 	// descumm, nothing copied.)
+-	{1, {18, 0, 0, 0}, {190, 0, 0, 0}}, {1, {30, 0, 0, 0}, {302, 0, 0, 0}}};
++	{1, {18, 0, 0, 0}, {190, 0, 0, 0}}, {1, {30, 0, 0, 0}, {302, 0, 0, 0}},
++	// (From 0399 Fate of Atlantis's Lost Dialogue, 937 (its game's start puts
++	// it in room 68, owned by none): room 1's entry begins the path's talk
++	// only while Indy owns it, see kWorldTalks.)
++	{4, {68, 0, 0, 0}, {937, 0, 0, 0}}};
+ // From 0347 an answer by such a value (a row of kWorldValueReaders reading
+ // it, at 1) that, leaving `var` at `value`, takes every one of its things
+ // carried (its game's script owning them to none): the new engine takes
+@@ -5282,7 +5304,8 @@ struct WorldCastWhile { short game, room, costume; int var, unless; };
+ // once his title has let them in (bit 184), as its entry puts him in, until
+ // the tomb is opened (174). Read with descumm, nothing copied.
+ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56},
+-	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}}; // (from 0397)
++	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
++	{4, 1, 12, kWorldCarriedValue + 10, 238}}; // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]))) return nullptr;
+@@ -5494,7 +5517,27 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// 205 sets bit 167.)
+ 	{4, 76, kWorldPersonThing + 62, kWorldVerbTalk, 62, 0x8000 + 165, 0, {}},
+ 	{4, 76, kWorldPersonThing + 72, kWorldVerbTalk, 72, 212, 0, {}},
+-	{4, 77, kWorldPersonThing + 12, kWorldVerbTalk, 12, 0x8000 + 184, 0, {0x8000 + 174, 0, 0}}};
++	{4, 77, kWorldPersonThing + 12, kWorldVerbTalk, 12, 0x8000 + 184, 0, {0x8000 + 174, 0, 0}},
++	// (From 0399 the path chosen in Indy's office (room 1; its entry and local
++	// scripts 208 to 212 and global 119, read with descumm, nothing copied):
++	// its entry, come in from the hall (224 at 2) with Marcus met (bit 77)
++	// and New York done (211), the Lost Dialogue (937) owned and bit 210
++	// clear, puts Sophia in and chains 208. That shows its own menu of the
++	// three paths only with 238 at 0, which its opening leaves at 3; else
++	// its cut-scene, global 119's card (a save loaded back,
++	// kWorldTalkReloads) and 209, which sets 210 and asks on, menu after
++	// menu, the cursor hidden between them (kWorldTalkCursors): one of them
++	// changes the path, asked again (238 at 1 or 2), else it stays the
++	// team's; 212 then walks Indy out to the hall (room 2). With 210 set his entry plays 210 instead: lines
++	// only, no menu. Begun by 937 carried (kWorldCarriedValues, its least 1:
++	// none without it) and by 210; its rows of kWorldTalkBegins none kept
++	// (the export's only). Where Indy gets 937 in its game: Costa's talk on
++	// the Azores (room 19's local 207) chooses by chance where the Lost
++	// Dialogue lies (bits 217 to 219), and Barnett College's rooms 3, 5, 6
++	// and 7 give it then (room 3's local 205, 5's local 203, 6's 95 and 7's
++	// 133, each a cut-scene), none of which the new engine plays yet: so it
++	// is never carried but by a self-test.)
++	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 10, 0, {0x8000 + 210, 0, 0}}};
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -5602,7 +5645,8 @@ inline bool worldTalkAnimated(int game, int room, int object) {
+ struct WorldTalkElsewhere { short game, room; int object; short kind, least; short rooms[2]; };
+ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}},
+ 	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0332)
+-	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 11, {0, 0}}}; // (from 0355 the crane cab: once the dog is in a car)
++	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 11, {0, 0}}, // (from 0355 the crane cab: once the dog is in a car)
++	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}}; // (from 0399 Indy's office: only with the Lost Dialogue carried)
+ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+@@ -5627,11 +5671,23 @@ inline int worldPlaceVerbs(int game, int room) {
+ // Tentacle's global script 85, its card global 147 in room 68, read with
+ // descumm, nothing copied): its talks played on as loaded back at once, the
+ // card not shown, as a game of icons' are (0318).
+-static const short kWorldTalkReloads[] = {5};
++static const short kWorldTalkReloads[] = {5, 4};
+ inline bool worldTalkReloads(int game) {
+ 	for (short g : kWorldTalkReloads) if (g == game) return true;
+ 	return false;
+ }
++// From 0399 a place whose talk its game goes on with the cursor hidden
++// between its cut-scenes, the player's hold given back meanwhile (its menus
++// shown anew after): over only once the cursor is shown too. Fate of
++// Atlantis's office (room 1's local 208, the Lost Dialogue's cut-scene, then
++// global 119's card and local 209's menus; read with descumm, nothing
++// copied).
++struct WorldTalkCursor { short game, room; };
++static const WorldTalkCursor kWorldTalkCursors[] = {{4, 1}};
++inline bool worldTalkCursor(int game, int room) {
++	for (const WorldTalkCursor &c : kWorldTalkCursors) if (c.game == game && c.room == room) return true;
++	return false;
++}
+ // From 0332 a talk its place's script begins only with a value of its game
+ // so (`var` at `value`, written so by the export: no way there leaves it
+ // otherwise) and once the one played has walked to a spot (`x`, `y`: put
+@@ -5652,7 +5708,8 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	{1, 19, kWorldScriptTalk + 8, 0x8000 + 555, 1, 0, 0}, // (from 0383 Rapp Scallion's, his ghost shown already: global script 99's cut-scene, kWorldComesBacks)
+ 	{1, 56, kWorldArrivalAnswer, 0x8000 + 40, 0, 0, 0}, // (from 0381)
+ 	{4, 76, kWorldPersonThing + 62, 0x8000 + 149, 1, 0, 0}, // (from 0397 Sternhart's, bit 149 set: room 76's entry puts him in only then)
+-	{4, 76, kWorldPersonThing + 72, 0x8000 + 149, 1, 0, 0}, {4, 76, kWorldPersonThing + 72, 0x8000 + 150, 1, 0, 0}}; // (from 0397 the parrot's, 150 too: its talk only then)
++	{4, 76, kWorldPersonThing + 72, 0x8000 + 149, 1, 0, 0}, {4, 76, kWorldPersonThing + 72, 0x8000 + 150, 1, 0, 0}, // (from 0397 the parrot's, 150 too: its talk only then)
++	{4, 1, kWorldArrivalAnswer, 0x8000 + 211, 1, 0, 0}, {4, 1, kWorldArrivalAnswer, 0x8000 + 77, 1, 0, 0}, {4, 1, kWorldArrivalAnswer, 224, 2, 0, 0}}; // (from 0399 Indy's office: New York done, Marcus met, come in from the hall)
+ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+ 	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
+ 	return nullptr;
+@@ -6009,7 +6066,13 @@ inline int worldCatchBeaten(int game, const WorldCatch &c) {
+ // ("SVS9"). Monkey Island 2's pieces of eight (305; 76, its verb 250 giving
+ // it to the one played while there is any).
+ struct WorldMoney { short game; int var; short room; int object; short names; };
+-static const WorldMoney kWorldMoneys[] = {{1, 305, 9, 76, 250}};
++// From 0399 Fate of Atlantis's beads (229; 933, of room 68, its verb 250
++// adding its argument to 229 and naming it by its count, "1 bead" or "N
++// beads", given to 14 at none: read with descumm, nothing copied), added
++// by things answers too (kWorldValueReaders' rows: what each adds filed as
++// a leave of 229, the new engine adding it to what is carried). Never a
++// value kept as well (a talk's step would count it twice).
++static const WorldMoney kWorldMoneys[] = {{1, 305, 9, 76, 250}, {4, 229, 68, 933, 250}};
+ inline const WorldMoney *worldMoney(int game) {
+ 	for (const WorldMoney &m : kWorldMoneys) if (m.game == game) return &m;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index ed4ce6ca..0b0877fe 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7548,7 +7548,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+ 			const bool heldNow = held && _currentRoom == held->room && isScriptRunning(held->script) && VAR(VAR_VERB_SCRIPT) == held->verbs;
+ 			heldOff = heldOff || !heldNow;
+-			const bool handedBack = tookHold && _userPut > 0 && (VAR(VAR_VERB_SCRIPT) == verbScript || VAR(VAR_VERB_SCRIPT) == worldPlaceVerbs(gameIndex, t.room) || (heldOff && heldNow)) && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp(); // (from 0332 or to its session)
++			const bool handedBack = tookHold && _userPut > 0 && (VAR(VAR_VERB_SCRIPT) == verbScript || VAR(VAR_VERB_SCRIPT) == worldPlaceVerbs(gameIndex, t.room) || (heldOff && heldNow)) && !vm.cutSceneStackPointer && !_sentenceNum && !shownUp() &&
++				(!worldTalkCursor(gameIndex, t.room) || _cursor.state > 0); // (from 0332 or to its session; from 0399 the cursor shown, kWorldTalkCursors)
+ 			// (From 0316 an arrival's with the player's hold still taken under
+ 			// way, its own script freeze-resistant or not: Meathook's talk,
+ 			// global script 60, which his house's entry starts so.)
+@@ -11093,6 +11094,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// is played on as revealed (below); what they change of the things'
+ 		// touches is theirs (settled with them), the rest's as before.)
+ 		const Common::HashMap<int, bool> touchBefore = changedTouch;
++		const WorldMoney *moneyOf = worldMoney(gameIndex); // (from 0399)
+ 		int valuedRuns = 0, valuedMissed = 0, valuedLeft = 0, valuedSilent = 0, arrivedSo = 0, arrivedAnswers = 0;
+ 		Common::HashMap<int, int> waitedSo; // (from 0320: kWorldWaitedOns' rows by their runs played on so)
+ 		auto keep = [&](const ScummverseAnswer &e, int need, int value, const Common::Array<int> &leaves) {
+@@ -11335,6 +11337,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					for (const WorldKeptValue &k : kWorldKeptValues)
+ 						if (distaff && v.kind < kWorldVerbDraft && k.game == gameIndex && worldDraftHeard(k.var) >= 0 && k.var != v.reads && k.var != worldValueAlso(v)) keptWrite(k.var, 0);
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
++					const int moneyWere = moneyOf ? readVar(moneyOf->var) : 0; // (from 0399: see below)
+ 					const int usedWere = draftsUsed(); // (from 0339)
+ 					Common::Array<int> latersWere; // (from 0374: kWorldKeptLaters)
+ 					for (const WorldKeptLater &l : kWorldKeptLaters) latersWere.push_back(l.game == gameIndex ? readVar(l.var) : 0);
+@@ -11599,7 +11602,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						e.others.push_back(placeIn(other, v.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
+ 					}
+ 					for (int o = 1; o < (int)owned.size() && e.others.size() < most; ++o)
+-						if (o != v.object && o != v.with && owned[o] != ego && getOwner(o) == ego && (placeOf.contains(o) || unlisted.contains(o)) && !ridden.contains(o) &&
++						if (o != v.object && o != v.with && owned[o] != ego && getOwner(o) == ego && (placeOf.contains(o) || unlisted.contains(o)) && !ridden.contains(o) && (!moneyOf || o != moneyOf->object) && // (from 0399 the money's thing apart)
+ 							!(going && worldStartThing(gameIndex, o) && worldStartThing(gameIndex, o)->entry == kWorldEntryOwned)) {
+ 							e.others.push_back(placeIn(o, v.room)); e.others.push_back(o); e.others.push_back(ScummverseAnswer::kGiven);
+ 						}
+@@ -11645,6 +11648,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (slot + 1 < leaves.size()) leaves[slot + 1] += added;
+ 						else if (leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(l.count); leaves.push_back(added); }
+ 					}
++					// (From 0399 the money it adds or pays (kWorldMoneys), as a leave of
++					// the money's variable, what it holds after less what it held
++					// before (its 16 bits, as a talk's step adds it): never a value kept
++					// too, so counted once. Fate of Atlantis's beads, the Thera dig's
++					// jar picked up.)
++					if (moneyOf && readVar(moneyOf->var) != moneyWere && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(moneyOf->var); leaves.push_back((int16)(readVar(moneyOf->var) - moneyWere)); }
+ 					// (From 0331 a class it sets with a value it leaves, against
+ 					// kWorldValueClasses, as the holders' runs check theirs.)
+ 					for (uint cn2 = 0; cn2 < ARRAYSIZE(kWorldValueClasses); ++cn2) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 67624cb1..1153a695 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6867,8 +6867,12 @@ bool SandboxEngine::arrivalTalk() {
+ 	if (_game < 0 || _player < 0 || !worldArrivalTalk(_game, _room)) return false;
+ 	// (From 0332 one begun only with a value so, kWorldTalkBegins: Day of the
+ 	// Tentacle's Franklin's offer, with the rain's bit 8.)
+-	const WorldTalkBegin *b = worldTalkBegin(_game, _room, kWorldArrivalAnswer);
+-	if (b && keptValue(_game, b->var) != b->value) return false;
++	// (From 0399 each of its rows whose value is kept; one whose value is not
++	// is its game's story before (written so by the export only): Fate of
++	// Atlantis's office, New York done (bit 211), Marcus met (77) and come
++	// in from the hall (224).)
++	for (const WorldTalkBegin &b : kWorldTalkBegins)
++		if (b.game == _game && b.room == _room && b.object == kWorldArrivalAnswer && worldKeptValue(_game, b.var) && keptValue(_game, b.var) != b.value) return false;
+ 	// (From 0360 one begun only by one door, kWorldTalkDoors: Full Throttle's
+ 	// cab by room 91's crane.)
+ 	const WorldTalkDoor *d = worldTalkDoor(_game, _room);
+@@ -6966,7 +6970,18 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 	int leaves[2 * PanelBridge::kMostLeaves], steps[5];
+ 	const int left = PanelBridge::valueLeaves(game, v.room, v.object, v.kind, from, v.with, valued[0], valued[1], leaves, PanelBridge::kMostLeaves);
+ 	int sets = 0;
++	bool paid = false;
+ 	for (int k = 0; k < left; ++k) {
++		// (From 0399 the money it adds or pays, kWorldMoneys (its 16 bits, as
++		// filed), to what is carried, held within 0 to the most an int holds,
++		// its thing shown by its count after, as a talk's step does (never a
++		// value kept too): Fate of Atlantis's beads.)
++		if (worldMoneyValue(game, leaves[2 * k])) {
++			const long long now = (long long)moneyNow(game) + (int16)leaves[2 * k + 1];
++			_kept[game * 65536 + leaves[2 * k]] = (int)(now < 0 ? 0 : now > 0x7FFFFFFFLL ? 0x7FFFFFFFLL : now);
++			paid = true;
++			continue;
++		}
+ 		const int var = leaves[2 * k], value = leaves[2 * k + 1] + (worldKeptCount(game, leaves[2 * k]) ? keptValue(game, leaves[2 * k]) : 0);
+ 		bool held = !value;
+ 		for (const WorldKeptValue &kv : kWorldKeptValues)
+@@ -6986,6 +7001,7 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 		}
+ 	}
+ 	leaveMarks(game, sets);
++	if (paid) moneyShown(game);
+ 	// (From 0347 things carried it reads that it takes, kWorldCarriedTakes:
+ 	// Monkey Island 2's four pieces of the map, given to Wally.)
+ 	for (const WorldCarriedTake &t : kWorldCarriedTakes) {
+@@ -16493,6 +16509,144 @@ SandboxEngine::AtlantisBusy SandboxEngine::atlantisBusyPlayed() {
+ 	return c;
+ }
+ 
++// From 0399 the "verbs" check's (see verbsTest): Fate of Atlantis's path
++// chosen as a player chooses it, as its talks file has it (kWorldTalks' row
++// of room 1's arrival, kWorldCarriedValues' Lost Dialogue, 937). Indy's
++// office (room 1) entered without it: no talk, Sophia not there. With it
++// carried: Sophia there, the talk begun on arriving (room 1's local 208,
++// global 119's card and 209's menus), each menu's choice taken in turn to
++// the fists' path (238 at 1, kept 2) or the team's (238 at 3, kept 0), bit
++// 210 set, the one played taken out to the hall (room 2); the office
++// entered again: no menu (210 set), Sophia there only on the team's path;
++// through a save and a load. Then the beads (kWorldMoneys, 229) its first
++// bead gives: the Thera dig's clay jar (room 73, 999) picked up on each path
++// as kept, the fists' (238 kept 2) and the wits' (1): one bead (229 at 1,
++// 933 carried named by its count, as its talks file names it); on the
++// team's (0): none, nothing carried; through a save and a load. Before, the
++// office had no talk, 238 was not kept, and no bead was ever had.
++SandboxEngine::AtlantisPath SandboxEngine::atlantisPathPlayed() {
++	AtlantisPath c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's path: %s: %s", what, how); }
++		return ok;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	auto who = [&](int costume) {
++		const int key = g >= 0 ? worldAppearanceKey(g, costume) : 0;
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	// (Choices taken in turn, each its lines said: false, one not offered.)
++	auto choose = [&](std::initializer_list<int> ids) {
++		for (int id : ids) {
++			int index = -1;
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int cid;
++				char text[8];
++				if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) index = k;
++			}
++			if (index < 0) return false;
++			dialogChoose(index);
++			c.talked += TalksBridge::stepLines();
++			settle();
++		}
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	// (Indy's office arrived at as by its way: its talk begun, if any, its
++	// opening's lines said.)
++	auto arrive = [&]() {
++		if (!enter(g, 1, 0, problem)) return false;
++		if (arrivalTalk()) settle();
++		return at(1) || _dialog.phase;
++	};
++	const int sophia = 12, path = 238, had = 0x8000 + 210, dialogue = 937;
++	const bool exported = g >= 0 && installed(g, 1) && installed(g, 2) && dialogLoad(g) && hasCharacter(worldAppearanceKey(g, sophia)) &&
++		TalksBridge::find(g, 1, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0;
++	// (Without the Lost Dialogue: no talk, Sophia not there.)
++	if (exported) {
++		what = "Indy's office entered without the Lost Dialogue (room 1)";
++		++c.cases;
++		fresh();
++		const bool ok = check(arrive() && !_dialog.phase && at(1) && who(sophia) < 0 && !keptValue(g, had) && !keptValue(g, path), "a talk begun, or Sophia there, without the Lost Dialogue");
++		if (ok) ++c.played;
++	}
++	// (With it (carried as a row of kWorldCarriedValues of room 68, by a name
++	// of its own: no place of its game shows it): the fists' path, then the
++	// team's.)
++	struct Way { const char *what; std::initializer_list<int> choices; int kept; bool sophia; };
++	const Way ways[] = {{"the Lost Dialogue carried into Indy's office, the fists' path chosen (rooms 1 and 2)", {121, 122, 120, 120, 120, 120, 120, 120, 120, 121, 120, 120}, 2, false},
++		{"the Lost Dialogue carried into Indy's office, the team's path kept (rooms 1 and 2)", {121, 122, 120, 120, 120, 120, 120, 120, 120, 120, 120}, 0, true}};
++	for (const Way &w : ways) {
++		if (!exported) break;
++		what = w.what;
++		++c.cases;
++		fresh();
++		bool ok = check(carry(g, 68, dialogue, "dialogue", 0) && enter(g, 1, 0, problem) && who(sophia) >= 0, "the Lost Dialogue not carried, or Sophia not in the office with it");
++		ok = ok && check(arrivalTalk() && (settle(), _dialog.phase == kDialogChoosing) && keptValue(g, had) == 1, "no menu on arriving with it, or bit 210 not set as its talk begins");
++		ok = ok && check(choose(w.choices) && !_dialog.phase && at(2) && keptValue(g, path) == w.kept && keptValue(g, had) == 1, "its choices not taking it to that path (238), or the one played not out in the hall");
++		ok = ok && check(saved() && keptValue(g, path) == w.kept && keptValue(g, had) == 1 && arrive() && _dialog.phase != kDialogChoosing && !_dialog.phase && at(1) && (who(sophia) >= 0) == w.sophia && keptValue(g, path) == w.kept,
++			"238 or bit 210 not kept through a save and a load, the menus shown again, or Sophia there otherwise than on the team's path");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (The jar picked up on each path: a bead, but on the team's.)
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto carriedBeads = [&]() {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == 68 && k.id == 933;
++		return n;
++	};
++	const int jar = 999;
++	const bool jarred = exported && installed(g, 73) && worldMoney(g) && worldMoney(g)->var == 229 && worldMoney(g)->object == 933 && PanelBridge::valueAnswered(g, 73, jar, kWorldVerbPickUp, 0, 0, 0, 2);
++	struct Jar { const char *what; int kept, beads; };
++	const Jar jars[] = {{"the Thera dig's jar picked up on the fists' path (room 73)", 2, 1}, {"the Thera dig's jar picked up on the wits' path (room 73)", 1, 1},
++		{"the Thera dig's jar picked up on the team's path (room 73)", 0, 0}};
++	for (const Jar &j : jars) {
++		if (!jarred) break;
++		what = j.what;
++		++c.cases;
++		fresh();
++		if (j.kept) _kept[g * 65536 + path] = j.kept;
++		const int o = enter(g, 73, 0, problem) ? thingIn(jar) : -1;
++		bool ok = check(o >= 0 && isThing(o) && !moneyNow(g) && !carriedBeads(), "the jar not there, or beads before it");
++		if (ok) { _holding = Pair(); _pairing = Pair(); useOn(kWorldVerbPickUp, -1, o); settle(); }
++		ok = ok && check(isCarried(g, 73, jar) && moneyNow(g) == j.beads && carriedBeads() == (j.beads ? 1 : 0), "the jar not taken, or its beads not as its path gives them (229, 933 carried)");
++		ok = ok && check(saved() && moneyNow(g) == j.beads && carriedBeads() == (j.beads ? 1 : 0) && keptValue(g, path) == j.kept, "the beads or the path not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; c.beads += moneyNow(g); }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
+ // player leaves it, through its own controls, as its things file has it
+ // (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
+@@ -27336,6 +27490,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's keeper kept busy: %d of %d played as a player plays them (Sternhart's title by the parrot, everyone let into the temple; Sophia keeping him busy, the lamp taken; kept busy no longer once she is talked to again or the temple is come back into; the tomb opened, he gone for good), %d lines said in its talks, %d kept through saves and loads; %d failed",
+ 		busy.played, busy.cases, busy.talked, busy.kept, busy.failed);
+ 	failed += busy.failed;
++	// (From 0399) Its path chosen in Indy's office: see atlantisPathPlayed.
++	const AtlantisPath atlantisPath = atlantisPathPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's path: %d of %d played as a player plays them (Indy's office without the Lost Dialogue, no talk; with it, Sophia there, the path chosen in her talk, the fists' or the team's; out in the hall; the office again, no menu; the Thera dig's jar's bead by the path), %d lines said in its talk, %d beads had, %d kept through saves and loads; %d failed",
++		atlantisPath.played, atlantisPath.cases, atlantisPath.talked, atlantisPath.beads, atlantisPath.kept, atlantisPath.failed);
++	failed += atlantisPath.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 254dd6f8..ac9b70cf 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1064,6 +1064,8 @@ private:
+ 	AtlantisKeeper atlantisKeeperPlayed();
+ 	struct AtlantisBusy { int cases = 0, played = 0, talked = 0, kept = 0, failed = 0; }; // (from 0397)
+ 	AtlantisBusy atlantisBusyPlayed();
++	struct AtlantisPath { int cases = 0, played = 0, talked = 0, beads = 0, kept = 0, failed = 0; }; // (from 0399)
++	AtlantisPath atlantisPathPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)
