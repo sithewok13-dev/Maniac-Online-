@@ -3054,9 +3054,18 @@ if __name__ == '__main__':
         # and the tongue a door.)
         comiSwamp = comiPlunderRest and exported_since(worlds, 'comi', 39) and all((worlds/f'comi-{r}.svw').exists() for r in (13, 29, 30))
         comiCases += 2 if comiSwamp else 0
+        # (From 0446, where its export is 0446's (comi-v40) with rooms 15, 21
+        # and 23: the caber toss. The breadknife on the sawhorse rolls the keg
+        # off it, the trail of rum touchable then; the ember on the trail
+        # blows the rubber tree up and throws the one played into town; kept
+        # through a save and a load; the barber's talk to the toss then won,
+        # the barber won over and kept so; without the tree, lost. Before,
+        # neither use did anything and the toss was always lost.)
+        comiCaber = comiSwamp and exported_since(worlds, 'comi', 40) and all((worlds/f'comi-{r}.svw').exists() for r in (15, 21, 23))
+        comiCases += 1 if comiCaber else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit

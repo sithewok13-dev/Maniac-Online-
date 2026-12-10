@@ -28969,3 +28969,207 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0446 — The Curse of Monkey Island: the caber toss won as its game wins it (the breadknife on the sawhorse, the ember on the trail of rum, the rubber tree blown up, the barber's talk by it); the banjo duel surveyed (comi export version 40)
+
+Stacked on 0445 (written on 0445, 0431, 0430 and 0415 as first made, on the live tree through 0403; comi7/work).
+
+Every
+number was read with descumm from the user's copy. Nothing was copied.
+
+### What was wrong
+- **The caber toss was always lost.** The barber's talk (room 21, 551,
+  local script 2020) has global script 197 show the toss in room 22. 197
+  loads room 22, whose entry (local 2002) makes the rubber tree trunk (586)
+  touchable only while room 23's rubber tree (626) is untouchable and 586
+  has class 6. 586 has class 6 from the game's start; nothing sets it, and
+  only the toss won clears it. 197 then wins with 586's untouchable class
+  clear (199) and loses else (198).
+
+  The talks export plays the barber's talk with 626 as the export's start
+  has it (touchable), so the recorded toss is always lost. And the new
+  engine could not make 626 untouchable either: neither use that does it
+  was filed.
+- **0445's survey named the wrong script.** Global script 71 is the
+  game's debug story-jump script (its cases print where they jump to). It
+  sets 626, 586 and the cabana boy's bit only for a tester. The game's own
+  way is:
+  - **The breadknife (454) on the sawhorse (629).** The knife is in
+    Blondebeard's restaurant (room 16). It is made touchable by 453's
+    answer (local 2010) and taken by its hand (2012). On the sawhorse, its
+    verb 62 starts room 23's local script 2004. That rolls the keg of rum
+    off: the keg (628) and the sawhorse become untouchable, and the keg by
+    the tree (630) and its trail of rum (631) become touchable.
+  - **The glowing ember (385, room 14) on that trail.** Its verb 63 starts
+    global script 208, a cut-scene through room 22. It ends with the one
+    played thrown into town (room 15, at 1848,212). After the room change,
+    208 also sets bit 422, makes 626 and the rest of the jungle untouchable,
+    and takes the ember.
+
+  The generic two-things pass never filed the knife's use. The trail is
+  untouchable until the keg rolls.
+- **A watch-out for the misread.** In v8, ifClassOfIs with a class below
+  128 is true while that class is clear. Each class test used here was
+  read that way:
+  - 197's ifClassOfIs(586,[32]) is true when 586 is touchable;
+  - global 180's ifClassOfIs(55x,[6]) counts the pirates whose class 6 is
+    cleared (recruited);
+  - 2002's [160] and [134] are "set" tests.
+
+  This is as 0445's survey read them: no Curse class test it relied on was
+  misread.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldKeptClasses**, rows 40 to 42, after Sam & Max's (no other index
+  moved):
+  - {9, 628, 32}: the keg rolled;
+  - {9, 626, 32}: the rubber tree blown up;
+  - {9, 551, -6}: the barber won over (his class 6 cleared, kept as its
+    negative).
+- **kWorldKeptValues:** each of the three, one value.
+- **kWorldValueReaders:**
+  - the knife on the sawhorse, reading the keg rolled;
+  - the ember on the trail, reading the tree blown up.
+
+  The own-answers export plays each from both pictures, at each value. So
+  the trail's answer is filed from its picture 1 too, as the keg leaves it.
+- **kWorldTalks:** the barber's talk also reads the tree blown up (after
+  bits 31 and 311).
+- **worldExportVersion:** The Curse 39 to 40 ("comi-v40").
+
+**common/scummverse_talks_engine.h:** kMostMenus 8192 (was 4096). With
+the tree as a further value, the barber's graph of 2052 menus is explored
+again: 4106 menus, more than a file held. A step's next is 16 bits, signed.
+A file of before is read as before.
+
+**engines/scumm/scummverse_world_export.inc** (scummverseExportOwnAnswers,
+a row of kWorldValueReaders that goes to another place): once arrives()
+has settled it, the row's own value is read again. If it changed and is
+not listed, it is filed as left, and the thing used with it is read again
+for being used up. 208 sets 626's class and takes the ember only after the
+room change, so before, the ember's answer left nothing.
+
+This touches only a going row whose own value changes after leaving. Every
+other game's files are byte for byte as before (below).
+
+**engines/scummverse/sandbox.cpp** (the verbs self-test), a case in The
+Curse's things:
+- In the jungle, the knife (held from the chest) is tapped on the sawhorse:
+  the keg rolled is kept, the trail is touchable, and the sawhorse is not.
+- The ember is tapped on the trail: into town, the tree blown up kept, the
+  ember gone.
+- Both are kept through a save and a load.
+- With bit 31 set (Rottingham gone), the barber's choices 502, 500, 502 are
+  tapped to the toss: won, the barber won over, kept through a save and a
+  load.
+- From a fresh start, the same choices lose it.
+
+**tools/test_sandbox_engine.py:** with comi-v40 and rooms 15, 21 and 23,
+one case more (comiCaber).
+
+### Results
+- **The Curse's things file:**
+  - 8 answers with a value kept more (45; was 37);
+  - the keg by the tree (630) has answers of its own (6), now that an
+    answer shows it.
+
+  Room 23's valued answers:
+  - the knife: leaves the keg rolled, makes 628 and 629 untouchable and
+    630 and 631 touchable;
+  - the ember: goes to 15 (1848,212) and leaves the tree blown up (at the
+    value 0), the ember used up.
+- **The talks file:** 13 talks, 9205 menus (was 7152), 42983 choices,
+  44133 runs. Only the barber's talk changed:
+  - 4106 menus;
+  - 8 ways: its 4 of before, unchanged, and the same 4 with the tree,
+    whose graph starts at menu 2053;
+  - with the tree, choice 502 of menu 2061 (the toss) leaves the barber won
+    over;
+  - without the tree, the same choice (menu 8) leaves nothing.
+- **Two full exports** of every game, one after the other: 1168 files
+  each, every file identical (935 s and 990 s on a quiet machine).
+  - Against 0445's (comi6/exp/fa), every other game's files are byte for
+    byte the same.
+  - The Curse's differ only in comi-things.svo and comi-talks.svq, and the
+    marker.
+  - tools/export_worlds.py's checks (its tail, on both logs): passed.
+
+### Tests
+- **Verbs self-test** (seed 4242) on 0431's other games' files and this
+  export of The Curse: exit 0, PASS. "The Curse of Monkey Island's
+  things": 17 of 17 (was 16), 17 kept, 0 failed.
+- **tools/test_sandbox_engine.py's Curse block** (scratch harness): as is,
+  passed; a case fewer, failed; one failed, failed.
+- **test_panel** (ASan/UBSan), a new case:
+  - the three kept classes (rows 40 to 42, the barber's a negative);
+  - one value each;
+  - room 23's two rows (by their values; no other row there);
+  - the barber's talk by 31, 311 and the tree;
+  - version 40.
+
+  Changed: 0402's and the earlier cases allow kept classes after Sam &
+  Max's two. 0430's allows the barber's further value. 0445's allows a
+  later version.
+- **test_talks** (ASan/UBSan and TSan): kMostMenus at least 8192 and below
+  32768.
+- **test_world** (-Werror, ASan/UBSan): passed (not changed).
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| The version left at 39 | test_panel |
+| The barber's talk not reading the tree | test_panel |
+| The tree kept by class 24, not 32 | test_panel |
+| The barber kept by class 6 given, not taken | test_panel |
+| The ember's row reading the keg | test_panel |
+| The tree blown up not a value kept | test_panel (a row reading a value not kept) |
+| The knife's row removed | test_panel |
+| kMostMenus back at 4096 | test_talks |
+| The own value not re-read after arriving (The Curse re-exported) | the verbs self-test: 16 of 17, "the ember on the trail of rum: not into town with the rubber tree blown up"; the Curse block's gate failed |
+
+### What was run, and what was not
+- **Run** on a scratch null build of comi6's tree with this patch:
+  - the exports and the self-test above;
+  - test_panel, test_talks, test_world;
+  - the scratch harnesses for The Curse's block and export_worlds.py's
+    tail.
+- **Not run:**
+  - test_stage (its sources not touched);
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole;
+  - test_startup;
+  - tools/world_maps.py (no door changed).
+
+### Not done
+- **The barber won over is not read by his talk.** Talked to again with
+  the tree blown up, the toss is offered and won again, as it was the first
+  time. In his game, 2020 reads 551's class 6.
+- **Bit 521 (the toss tried) is not kept.** A loss always says its first
+  line.
+- **The jungle after the blow is not shown so.** 208's class changes come
+  after the room change: 626, 631 and the rest stay touchable in room 23.
+- **The banjo duel** (surveyed with descumm, nothing copied):
+  - The dapper pirate's talk (room 21, 556, local 2021) ends in global
+    script 184. That starts 193 or 195 (bit 46, room 22), then 216, then
+    191: the duel in room 22, with bits 46 and 59 set.
+  - There, room 22's local 2004 loops, making the banjo (590) touchable
+    only in short random windows (setClass 590 [32], then [160]).
+  - Using 649 on it (590's verb 11 with 649 starts its verb 19) runs global
+    196: the duel won. 556's class 6 is cleared, bits 46 and 59 are
+    cleared, 649 is taken (with 627 clear), and global 180 counts the crew.
+  - It needs a timed session in the new engine (as kWorldSessions does Day
+    of the Tentacle's kite), the duel's state as values, and 556's class 6
+    kept. Not begun.
+- **Leaving Plunder Island** needs the crew complete. Global 180 sets bits
+  45 and 157 with 553, 551 and 556 all recruited. That still needs the
+  banjo duel and the salty pirate (553).
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0445 to 0446 (0437 as 0445, 0427 as 0431, comi4's 0415 as 0430, 0409 as 0415). Its three kept classes (the keg rolled off, the rubber tree blown up, the barber won over) written as kWorldClassValue + 40 to + 42 on its chain; here + 40 to + 47 are taken (0414, 0418, 0426, 0436), so they are + 48 to + 50, after 0436's coffins, in kWorldKeptClasses, kWorldKeptValues, kWorldValueReaders, kWorldTalks, the new engine and test_panel; test_panel's class counts exact again, 51 (its chain's `== 40 || == 43` and `>= 40` written for a tree without the others), and its check that The Curse has no class after them reads + 51. Talks' kMostMenus 8192 beside 0407's kMostChoices 32 (its comment after 0407's). Its own value set as its script plays on (the export, from 0446) after 0411's way away, as `arrives` goes on. comi export version 39 to 40. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

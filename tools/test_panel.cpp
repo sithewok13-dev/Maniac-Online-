@@ -2927,7 +2927,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 48); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47)
+		assert(classes == 51); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47; from 0446 51: The Curse's three after, + 48 to + 50)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -4685,7 +4685,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 48 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 51 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48; from 0446 51) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -6639,7 +6639,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 48 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins)
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 51 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins; from 0446 51, The Curse's three)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
@@ -6700,7 +6700,8 @@ int main() {
 			if (t.game != comi) continue;
 			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
 				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
-				assert(w > at && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && t.also[0] == kWant[w].also && !t.also[1] && !t.gives);
+				assert(w > at && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && t.also[0] == kWant[w].also && !t.gives);
+				assert(!t.also[1] || (t.object == 551 && t.also[1] == kWorldClassValue + 49 && !t.also[2])); // (from 0446 the barber's by the rubber tree blown up too: see there)
 				at = w; ++found;
 			}
 		}
@@ -6762,7 +6763,7 @@ int main() {
 		using namespace WorldCatalog;
 		int comi = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 14);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 14); // (from 0446 a later one too)
 		struct Want { short room; int object, kind, reads; };
 		static const Want kWant[] = {{28, 684, kWorldVerbTalk, 0}, {29, kWorldArrivalAnswer, kWorldVerbWalk, 0}, {29, 703, kWorldVerbTalk, 0x8000 + 374}, {30, 711, kWorldVerbHand, 0}};
 		int at = -1, found = 0;
@@ -6794,6 +6795,45 @@ int main() {
 		assert(map && map->linkCount == 141);
 	}
 	std::puts("PASS: from 0445 Murray's talks in the swamp and the Voodoo Lady's first in the catalog (his on arriving in walk box 8 by bit 366, then his Talk to by 374; hers by the alligator's tongue, no door)");
+	// (From 0446) The Curse's caber toss in the catalog: room 23's keg
+	// rolled (628's class 32), its rubber tree blown up (626's class 32) and
+	// the barber won over (551's class 6 cleared, its negative) kept, one
+	// value each, the rows 40 to 42; the breadknife (454) on the sawhorse
+	// (629) by the keg rolled, the ember (385) on the trail of rum (631) by
+	// the tree blown up; the barber's talk by
+	// bits 31 and 311 and then the tree; its export version 40 (a talks file's
+	// menus of one 8192: tools/test_talks.cpp).
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 15);
+		const int keg = kWorldClassValue + 48, tree = kWorldClassValue + 49, won = kWorldClassValue + 50;
+		const WorldKeptClass *kc[3] = {worldKeptClass(comi, keg), worldKeptClass(comi, tree), worldKeptClass(comi, won)};
+		assert(kc[0] && kc[0]->object == 628 && kc[0]->cls == 32 && kc[1] && kc[1]->object == 626 && kc[1]->cls == 32 && kc[2] && kc[2]->object == 551 && kc[2]->cls == -6);
+		assert(!worldKeptClass(comi, kWorldClassValue + 51) && !worldKeptClass(comi - 1, tree));
+		// (The barber's class 6 is his game's start's: kept 1 once cleared.)
+		assert(worldKeptClassHas(*kc[2], 0) && !worldKeptClassHas(*kc[2], 1) && worldKeptClassValue(*kc[2], false) == 1 && worldKeptClassValue(*kc[1], true) == 1);
+		for (int var : {keg, tree, won}) {
+			int rows = 0;
+			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == var) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+			assert(rows == 1);
+		}
+		int knife = 0, ember = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != comi || v.room != 23) continue;
+			assert(v.kind == kWorldVerbUse && !v.need && !v.kids && !v.marks && !v.later && !worldValueAlso(v));
+			if (v.object == 629 && v.with == 454 && v.reads == keg) ++knife;
+			else if (v.object == 631 && v.with == 385 && v.reads == tree) ++ember;
+			else assert(false);
+		}
+		assert(knife == 1 && ember == 1);
+		int barber = 0;
+		for (const WorldTalk &t : kWorldTalks)
+			if (t.game == comi && t.room == 21 && t.object == 551) { ++barber; assert(t.reads == 0x8000 + 31 && t.also[0] == 0x8000 + 311 && t.also[1] == tree && !t.also[2]); }
+		assert(barber == 1);
+	}
+	std::puts("PASS: from 0446 The Curse's caber toss in the catalog (the keg rolled, the rubber tree blown up and the barber won over kept; the knife on the sawhorse, the ember on the trail from its picture 1; the barber's talk by the tree)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they
