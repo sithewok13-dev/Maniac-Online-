@@ -3154,6 +3154,21 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s Lost Dialogue (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {ld.group(1)} of where Fate of Atlantis\'s Lost Dialogue lies played as a player plays it (Costa\'s talk, the figurine given, a place picked by chance; '
               f'the urn on the dusty chest giving it there only), {ld.group(3)} lines said in its talks, picked {ld.group(4)}, {ld.group(5)} and {ld.group(6)} times, {ld.group(7)} kept')
+        # (From 0448) Fate of Atlantis's Sophia on the Azores, where its export
+        # is 0448's (atlantis-v40): room 19 entered, Sophia there; Indy's talk
+        # with her, her choice 121 playing her a while as its game does (global
+        # 80): her lines by her cast's costume, Costa's door opened by her and
+        # her own talk with him, his word of a trade (bit 137) had by its
+        # choice 126, then Indy's trade with Costa offered; with 137 one menu
+        # of his and the end; with 233 kept no menu and no word. Through a save
+        # and a load: three cases.
+        az = re.search(r"selftest Fate of Atlantis's Sophia on the Azores: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talk, (\d+) of them hers, (\d+) kept through saves and loads; (\d+) failed", output)
+        azCases = 3 if exported_since(worlds, 'atlantis', 40) and (worlds/'atlantis-19.svw').exists() and (worlds/'atlantis-talks.svq').exists() else 0
+        if not az or az.group(6) != '0' or az.group(1) != az.group(2) or int(az.group(2)) < azCases or \
+                (azCases and (int(az.group(3)) < 30 or int(az.group(4)) < 10 or int(az.group(5)) < 1)):
+            raise SystemExit('FAIL: Fate of Atlantis\'s Sophia on the Azores (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {az.group(1)} of Fate of Atlantis\'s Sophia on the Azores played as a player plays her (Indy\'s talk with her, her own with Costa, his word of a trade), '
+              f'{az.group(3)} lines said in its talk, {az.group(4)} of them hers, {az.group(5)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the

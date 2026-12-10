@@ -7894,7 +7894,7 @@ int main() {
 		assert(parrot && parrot->reads == 212 && !parrot->also[0] && sophia && sophia->reads == 0x8000 + 184 && sophia->also[0] == 0x8000 + 174 && !sophia->also[1]);
 		int rows = 0;
 		for (const WorldTalk &t : kWorldTalks) rows += t.game == atlantis;
-		assert(rows == 5); // (from 0399 the office's arrival too; from 0400 Costa's door: see the end)
+		assert(rows == 6); // (from 0399 the office's arrival too; from 0400 Costa's door; from 0448 Sophia on the Azores: see the end)
 		int begins = 0;
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.game != atlantis || b.room == 1) continue; // (from 0399 the office's: see the end)
@@ -8019,7 +8019,7 @@ int main() {
 		const int atlantis = 4;
 		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 39);
 		const WorldTalk *costa = nullptr;
-		for (const WorldTalk &t : kWorldTalks) if (t.game == atlantis && t.room == 19) { assert(!costa); costa = &t; }
+		for (const WorldTalk &t : kWorldTalks) if (t.game == atlantis && t.room == 19 && t.object < kWorldPersonThing) { assert(!costa); costa = &t; } // (from 0448 Sophia's there too: see below)
 		assert(costa && costa->object == 209 && costa->kind == kWorldVerbOpen && !costa->costume && !costa->gives && costa->reads == 0x8000 + 137);
 		assert(costa->also[0] == kWorldCarriedValue + 11 && costa->also[1] == 233 && !costa->also[2]);
 		const WorldCarriedValue *figurine = worldCarriedValue(atlantis, costa->also[0]);
@@ -8054,5 +8054,27 @@ int main() {
 		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 1 && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
 	}
 	std::puts("PASS: from 0400 where Fate of Atlantis's Lost Dialogue lies (Costa's talk, picked by chance, 217 to 219 kept) and Barnett College's urn on the dusty chest giving it, in the catalog");
+	// (From 0448) Fate of Atlantis's Sophia on the Azores: there always in
+	// room 19 (kWorldCastWhiles' last row); Indy's talk with her there (her
+	// cast's costume 12, Talk) read by bit 137 and also by the figurine
+	// carried and 233, as Costa's; its switch to her (kWorldTalkSwitches, its
+	// only row): actor 2, Costa's door's Open (209), global 80 with 1 back;
+	// no other talk switches; its export's version 40 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 40);
+		const WorldTalk *her = nullptr;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == atlantis && t.room == 19 && t.object >= kWorldPersonThing) { assert(!her); her = &t; }
+		assert(her && her->object == kWorldPersonThing + 12 && her->costume == 12 && her->kind == kWorldVerbTalk && !her->gives && her->reads == 0x8000 + 137);
+		assert(her->also[0] == kWorldCarriedValue + 11 && her->also[1] == 233 && !her->also[2]);
+		const WorldCastWhile &last = kWorldCastWhiles[sizeof(kWorldCastWhiles) / sizeof(kWorldCastWhiles[0]) - 1];
+		assert(last.game == atlantis && last.room == 19 && last.costume == 12 && !last.var && !last.unless);
+		const WorldTalkSwitch *sw = worldTalkSwitch(atlantis, 19, kWorldPersonThing + 12);
+		assert(sw && sizeof(kWorldTalkSwitches) / sizeof(kWorldTalkSwitches[0]) == 1 && sw->actor == 2 && sw->kind == kWorldVerbOpen && sw->on == 209 && sw->script == 80 && sw->back == 1);
+		assert(worldCastActor(atlantis, 12) && worldCastActor(atlantis, 12)->actor == sw->actor);
+		assert(!worldTalkSwitch(atlantis, 19, 209) && !worldTalkSwitch(atlantis, 77, kWorldPersonThing + 12) && !worldTalkSwitch(5, 19, kWorldPersonThing + 12));
+	}
+	std::puts("PASS: from 0448 Fate of Atlantis's Sophia on the Azores (there always, Indy's talk with her, played a while by its switch to her, kWorldTalkSwitches) in the catalog");
 	return 0;
 }

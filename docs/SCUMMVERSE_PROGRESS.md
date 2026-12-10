@@ -29333,3 +29333,118 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0448 — Fate of Atlantis's Sophia on the Azores: Indy's talk with her plays her a while as its game does, her own talk with Costa giving his word of a trade (bit 137) by play (atlantis export version 40)
+
+Stacked on 0447 (written on the live tree at 0415 as first made; atl6/work).
+
+From 0400's first dead end, against the original's scripts on the DOS floppy
+edition (read with descumm, nothing copied). The rest are surveyed
+(scratchpad/atl6/work/survey-0448.md).
+- What the original does (room 19, the Azores).
+  - Its entry puts Sophia's actor (2) beside Indy each time and names 203 its
+    talk script (Var[164]).
+  - Indy's talk with her (203) offers choice 121 every time. It starts global
+    80 with 2, which makes her the one played (VAR_EGO 2, the classes and
+    verb colours swapped, the camera on her).
+  - As Sophia, Open on Costa's door (209) runs local 206: her knock, Indy
+    stepping aside, Costa at his door. With 233 set (he has told already)
+    he sends her off. Else it chains her own talk with him, 209.
+  - 209's first menu comes before it reads 137. With 137 set, any choice
+    there gives his one line of it and the end. Else his menus, whose
+    choice 126 sets bit 137, his word of a trade. Nothing else sets it.
+  - Her talk with Indy (203 again, its choice 120) starts 80 with 1: Indy is
+    played again.
+- New engine, before. Sophia was not on the stage in room 19, she had no
+  talk there, the new engine never played her, and 137 (which Costa's trade,
+  0400's, needs) was kept only by a self-test.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp and .h):
+  - kWorldCastWhiles gains {4, 19, 12}: Sophia always in room 19.
+  - kWorldTalks gains Indy's talk with her there (her cast's costume 12,
+    Talk), read by 137 and also by the figurine carried and by 233, as
+    Costa's row.
+  - New kWorldTalkSwitches {4, 19, Sophia's row, actor 2, Open, 209, global
+    80, 1}: a talk's step whose game makes another of its players the one
+    played.
+    - The talks export plays it on as that one: their Open on Costa's door,
+      as a player playing her taps it. It waits until its game has taken the
+      hold and given it back, because she walks there first. Her talk with
+      Costa then counts as the same talk's menus and steps.
+    - Once the hold is handed back again, the export plays global 80 with 1
+      (its game's own switch back), and that ends the step.
+    - Lines: the first played's (Indy's) are said as the one played's. Hers
+      are said by her cast's costume (kWorldCastActors), as before the
+      switch.
+    - A talk with such a row that ends with another played is warned "not as
+      its scripts have it", so tools/export_worlds.py fails.
+    - No other talk changes: every new branch is behind the row.
+  - The new engine needs no change of its own to play it: its menus, lines
+    and kept values are a talk's as any.
+- Results. The export changes only atlantis-talks.svq and the marker (v40).
+  - Talks: 6 talks (was 5), 1274 menus (342), 3422 choices (1038), 8996 runs
+    (4324), none not as its scripts have it.
+  - Sophia's talk has 24 openings and 936 menus. Its lines are by Indy, by
+    her (costume 12) and by Costa (costume 40). 64 steps set 137, each the
+    end of a run. The way there from nothing: 121, then Costa's 124, 124,
+    121, 122, 123, 125, 126.
+  - Every game exported from nothing by a scratch null build of this patch,
+    twice: byte for byte the same (1184 files). Against a baseline export
+    by a scratch build of 0415, only atlantis-talks.svq and the marker
+    (v39 to v40, the same bytes) differ. No export warning.
+- Tests.
+  - The verbs self-test has a new line, "Fate of Atlantis's Sophia on the
+    Azores", 3 of 3 (55 lines said, 22 of them hers, 1 kept through a save
+    and a load):
+    - From nothing, room 19 entered: Sophia there. Talked to: 121 offered.
+      Taken: lines of hers, then Costa's menu. His questions taken to 126:
+      lines of hers in it, 137 kept, the talk over in room 19. Through a
+      save and a load. Then Costa's door opened by Indy with the figurine:
+      his trade (124) offered.
+    - With 137 kept: 121, his first menu, and whatever is chosen there, the
+      end, 137 still kept.
+    - With 233 kept: 121, no menu of his, 137 not kept.
+  - tools/test_sandbox_engine.py wants 3 cases (30 lines or more, 10 or more
+    hers, 1 kept) where the export is atlantis-v40, and none before.
+  - test_panel: a new case for her row, the cast row (the last), the one
+    switch row and version 40. 0397's count of Atlantis talks is 6 now, and
+    0400's Costa row is found among room 19's rows by its thing.
+    test_panel, test_talks, test_world and test_stage pass (ASan/UBSan).
+  - The verbs self-test, 0415's binary on its baseline export against this
+    patch's on its own: both end "selftest PASS". Every line is the same but
+    the new one and Atlantis's speakers (12 lines of one thing said over
+    someone here and 38 told over the place, was 10 and 40): Sophia is on
+    room 19's stage now, so lines of hers there are said over her.
+  - Mutations, 6 caught. Each was built, Atlantis exported, the verbs
+    self-test run on it, and test_panel run:
+    - The switch's actor 3: 49 talks warned (tools/export_worlds.py fails),
+      her talk not filed (the python check wants 3 cases), test_panel.
+    - The wait for the hold after her Open left out: the verbs line (6 lines,
+      no menu of Costa's).
+    - Her lines as the one played's (VAR_EGO, not the first played): the
+      verbs line (no line of hers in the step of 126) and the python check.
+    - Room 19's cast row left out: the verbs line (Sophia not there) and
+      test_panel.
+    - Version left at 39: test_panel.
+    - A wait for global 80 to end before the switch, written at first, made
+      no difference when left out. It was dropped.
+  - Not run: the data suite, test_sandbox_engine.py whole (the coordinator's),
+    the self-tests other than verbs, TSan.
+- Not done (survey-0448.md):
+  - Bits 109 and 110 (who has talked to Costa) and his asked questions are
+    not kept: each talk with him is the first.
+  - The first bead (the figurine's in Iceland), the wax cat, room 6's screws,
+    room 7's book and room 2's stairway are still as 0400 left them.
+- Merging:
+  - kWorldTalks and kWorldCastWhiles gain rows: Sophia's after Costa's,
+    room 19's at the end.
+  - kWorldTalkSwitches is new.
+  - atlantis export version 39 to 40.
+- Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Written on the live tree at 0415 (atl6/work), its number kept. Its kWorldTalks row (Sophia's) before 0407's Monkey Island 2 row as written, 0421's Day of the Tentacle row still last; its talk's switch in the export after 0425's talk camera. Merged clean otherwise. atlantis export version 39 to 40. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

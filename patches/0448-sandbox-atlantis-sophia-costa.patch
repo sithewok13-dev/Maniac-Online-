@@ -1,0 +1,317 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index af84c140..26905da8 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -612,6 +612,10 @@ static const int kWorldExportVersion = 25;
+ // by chance, kWorldTalkChances; Barnett College's urn taken from its case
+ // and used on the chest in room 5 giving it by 217, kWorldValueReaders,
+ // kWorldKeptClasses): "atlantis-v39".
++// From 0448 Fate of Atlantis's again (Sophia on the Azores, room 19, there
++// beside Indy; his talk with her, she played a while by its switch to her,
++// her own talk with Costa giving his word of a trade, bit 137;
++// kWorldTalkSwitches, kWorldCastWhiles): "atlantis-v40".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -688,7 +692,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+-		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
++		same(gameid, "atlantis") ? 15 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448)
+ 		same(gameid, "loom") ? 19 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -6236,6 +6240,31 @@ inline const WorldTalkPerson *worldTalkPerson(int game) {
+ // until the tomb took him for good.
+ struct WorldTalkClear { short game, room; int var; short script; };
+ static const WorldTalkClear kWorldTalkClears[] = {{4, 77, 0x8000 + 167, 205}};
++// From 0448 a talk of a game of more than one player whose step has its game
++// play another of them (VAR_EGO set to `actor`, as its game's switch of whom
++// the player plays sets it), where the new engine plays only one: the export
++// plays it on as its game then plays it, that one's `kind` on `object` as a
++// player playing them taps it, the talk it begins the same talk's menus and
++// steps; once its game hands its hold back, the first played again by its
++// game's own switch (global `script` with `back`), the step's end. Its lines
++// are said by who says them: the first as the one played, the other by
++// their cast's costume (kWorldCastActors). A talk that ends with another
++// played but by this, or switches to another, is not as its scripts have it
++// (warned; tools/export_worlds.py fails). Fate of Atlantis's Sophia on the
++// Azores (room 19; read with descumm, nothing copied): Indy's talk with her
++// (room 19's local 203) has its choice 121 start global 80 with 2, which
++// makes her the one played; she then opens Costa's door (209's Open with
++// VAR_EGO not 1: local 206, which chains her own talk with him, 209), whose
++// choice 126 sets bit 137, his word of a trade, which only that talk sets;
++// her talk with Indy (203 again) has its choice 120 start 80 with 1, Indy
++// played again. Before, the new engine never played her, and 137 was kept
++// only by a self-test.
++struct WorldTalkSwitch { short game, room; int object; short actor, kind; int on; short script, back; };
++static const WorldTalkSwitch kWorldTalkSwitches[] = {{4, 19, kWorldPersonThing + 12, 2, kWorldVerbOpen, 209, 80, 1}};
++inline const WorldTalkSwitch *worldTalkSwitch(int game, int room, int object) {
++	for (const WorldTalkSwitch &w : kWorldTalkSwitches) if (w.game == game && w.room == room && w.object == object) return &w;
++	return nullptr;
++}
+ // From 0318 a game whose talks' menus are icons, not verbs (its talks file
+ // "SVQ3": each choice's picture, Talks::Icon): its menu the things whose
+ // numbers its array `icons` holds (the array's variable; its first `slots`,
+@@ -6523,7 +6552,8 @@ struct WorldCastWhile { short game, room, costume; int var, unless; };
+ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue + 2, 0x8000 + 56},
+ 	{4, 76, 12, 0, 0}, {4, 77, 12, 0, 0}, {4, 77, 62, 0x8000 + 184, 0x8000 + 174}, // (from 0397)
+ 	{5, 32, 145, 0x8000 + 354, 0}, // (from 0409)
+-	{4, 1, 12, kWorldCarriedValue + 10, 238}}; // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
++	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
++	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]))) return nullptr;
+@@ -6944,6 +6974,13 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// from him) has him tell where the Lost Dialogue lies, one of bits 217 to
+ 	// 219 picked by chance (kWorldTalkChances) and 233 the hint, and go in.)
+ 	{4, 19, 209, kWorldVerbOpen, 0, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}},
++	// (From 0448 Indy's with Sophia on the Azores (room 19's talk script, 203,
++	// as its entry names it; read with descumm, nothing copied): its choice
++	// 121 has her played a while (kWorldTalkSwitches), Costa's door opened by
++	// her and her own talk with him, whose choice 126 sets 137. By 137 (with
++	// it her talk with him only his line of it), the figurine carried (her
++	// lines of it) and 233 (Costa then sends her off).)
++	{4, 19, kWorldPersonThing + 12, kWorldVerbTalk, 12, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}},
+ 	{1, 30, 301, kWorldVerbUse, 0, 0, 0, {}}, // (from 0407 Monkey Island 2's card catalog, a card written down there, its game's last: kWorldTalkTaps)
+ 	// (From 0421 Day of the Tentacle's George Washington's, the founding
+ 	// fathers' (room 13, 86; its Talk starts global script 15, read with
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1f68df8b..40761a98 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6968,6 +6968,10 @@ void ScummEngine::scummverseTimedSpot(int script) {
+ // (kWorldTalkTaps): its states its menus, its things and spots tapped as a
+ // player taps them, its verbs as any talk's; a step's pictures and touches
+ // those of the talk's place only (none of the close-up's own rooms).
++// From 0448 a step that has its game play another of its players
++// (kWorldTalkSwitches): played on as that one, their verb on its thing, the
++// talk it begins this talk's menus, then the first played again by its
++// game's own switch; their lines by their cast's costume.
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -7523,6 +7527,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	};
+ 	int endsVar = 0; // (from 0352: a script's talk's end value, kWorldScriptTalks)
+ 	const WorldScriptTalk *scriptedNow = nullptr; // (from 0373: the script's talk under way, its `opens`)
++	const WorldTalkSwitch *switchNow = nullptr; // (from 0448: the talk under way's switch of the one played, kWorldTalkSwitches)
+ 	// (From 0382 a class of kWorldValueClasses whose value a talk leaves (its
+ 	// row's `reads`): checked at each step leaving that value so, as the
+ 	// things export checks those its runs leave; none so, told below.)
+@@ -7625,7 +7630,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		l.text = printable(_charsetBuffer, sizeof(_charsetBuffer));
+ 		if (l.text.empty()) return;
+ 		const int actor = getTalkingActor();
+-		if (actor == VAR(VAR_EGO)) l.speaker = Talks::kSpeakerPlayed;
++		// (From 0448 a talk that plays another a while, kWorldTalkSwitches:
++		// the first played's lines as the one played's, the other's by their
++		// cast's costume.)
++		if (actor == (switchNow ? ego : VAR(VAR_EGO))) l.speaker = Talks::kSpeakerPlayed;
+ 		else if (actor > 0 && actor < _numActors && actor < 255 && worldTalkSpeakerCostume(gameIndex, actor, _actors[actor]->_costume)) { // (from 0397 kWorldCastActors' too)
+ 			l.speaker = Talks::kSpeakerSomeone; l.costume = worldTalkSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); l.color = _actors[actor]->_talkColor;
+ 		} else l.color = actor > 0 && actor < _numActors ? _actors[actor]->_talkColor : _string[0].color;
+@@ -7837,6 +7845,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		endsVar = scripted ? scripted->ends : 0;
+ 		scriptedNow = scripted; // (from 0373)
+ 		cameraTalk = worldTalkCamera(gameIndex, t.room, t.object); // (from 0425)
++		switchNow = worldTalkSwitch(gameIndex, t.room, t.object); // (from 0448)
++		int switched = 0; // (from 0448: 1 the other played, by its switch; 2 the first again)
+ 		// (From 0316 one its game plays in other rooms too, kWorldTalksElsewhere.)
+ 		const WorldTalkElsewhere *elsewhere = worldTalkElsewhere(gameIndex, t.room, t.object, t.kind);
+ 		auto talkPlace = [&](int r) { return r == t.room || (elsewhere && r && (r == elsewhere->rooms[0] || r == elsewhere->rooms[1])); };
+@@ -8237,6 +8247,25 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (handedBack && heldOff && heldNow) idle = 2; // (from 0332 its session on again: over at once, its clock's waits its own)
+ 			if (idle >= 2) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
++				// (From 0448 handed back with another played by its switch,
++				// kWorldTalkSwitches: their verb on its thing, as a player
++				// playing them taps it, played on as the talk's; handed back
++				// again, the first played again by its game's own switch.)
++				if (switchNow && !switched && VAR(VAR_EGO) == switchNow->actor) {
++					switched = 1; idle = 0;
++					doSentence(verbOf(switchNow->kind), switchNow->on, 0);
++					tookHold = false; // (walked there first: over only once its game has taken the hold and given it back)
++					continue;
++				}
++				if (switchNow && switched == 1 && VAR(VAR_EGO) == switchNow->actor) {
++					switched = 2; idle = 0;
++					int args[NUM_SCRIPT_LOCAL];
++					memset(args, 0, sizeof(args));
++					args[0] = switchNow->back;
++					runScript(switchNow->script, false, false, args);
++					continue;
++				}
++				if (switchNow && VAR(VAR_EGO) != ego) { r.failed = true; mismatch("a talk that ends with another played (kWorldTalkSwitches)", t.object, VAR(VAR_EGO)); break; }
+ 				after(b, t.room, s);
+ 				r.steps.push_back(s);
+ 				r.ended = true;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 74fc1258..0e33f377 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -19586,6 +19586,136 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	return c;
+ }
+ 
++// From 0448 the "verbs" check's (see verbsTest): Fate of Atlantis's Sophia
++// on the Azores (room 19) played a while as its game plays her, in Indy's
++// talk with her (kWorldTalks' row of her there, kWorldTalkSwitches,
++// kWorldCastWhiles). Room 19 entered from nothing: Sophia there. Talked to,
++// her choice 121 taken: lines of hers said by her cast's costume, then
++// Costa's menu up in the same talk (she has opened his door); his questions
++// taken as a player takes them, to his word of a trade (126): bit 137 kept,
++// the talk over, Indy still played; through a save and a load; then
++// Costa's door opened by Indy with the figurine: his trade (124) offered
++// (0400's). Talked to again with 137 kept: 121 taken, Costa's first menu,
++// whatever is chosen there the talk's end, 137 still kept. With 233 kept instead (Costa has told already): 121
++// taken, no menu of his, 137 not kept. Before, she was never played, and
++// 137 was kept only by a self-test.
++SandboxEngine::AtlantisSophia SandboxEngine::atlantisSophiaPlayed() {
++	AtlantisSophia c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's Sophia on the Azores: %s: %s", what, how); }
++		return ok;
++	};
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	const int sophia = 12, door = 209, figurine = 277, word = 0x8000 + 137, told = 233;
++	// (One of the cast on the stage here by their costume: -1 none.)
++	auto who = [&](int costume) {
++		const int key = g >= 0 ? worldAppearanceKey(g, costume) : 0;
++		for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	auto offered = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	// (A choice taken, its lines said: false, not offered. `hers` counts its
++	// lines said by Sophia's cast's costume.)
++	int hers = 0;
++	auto choose = [&](int id) {
++		const int index = offered(id);
++		if (index < 0) return false;
++		dialogChoose(index);
++		hers = 0;
++		for (int k = 0; k < TalksBridge::stepLines(); ++k) {
++			int speaker, costume, color;
++			char text[256];
++			if (TalksBridge::stepLine(k, speaker, costume, color, text, sizeof(text)) && speaker == Talks::kSpeakerSomeone && costume == sophia) ++hers;
++		}
++		c.talked += TalksBridge::stepLines();
++		c.hers += hers;
++		settle();
++		return true;
++	};
++	auto talkHer = [&]() {
++		const int n = who(sophia);
++		if (n < 0 || !dialogBegin(-1, kWorldVerbTalk, n, -1)) return false;
++		settle();
++		return _dialog.phase == kDialogChoosing;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	// (Costa's questions from his first menu to his word of a trade, as its
++	// talks file has them, each as a player taps it.)
++	static const int kToWord[] = {124, 124, 121, 122, 123, 125};
++	const bool exported = g >= 0 && installed(g, 19) && dialogLoad(g) && TalksBridge::find(g, 19, kWorldPersonThing + sophia, kWorldVerbTalk, sophia) >= 0 && worldTalkSwitch(g, 19, kWorldPersonThing + sophia);
++	if (exported) {
++		what = "Sophia talked to on the Azores, played a while, his word of a trade had (room 19)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 19, 0, problem) && at(19) && who(sophia) >= 0, "Sophia not there");
++		ok = ok && check(talkHer() && offered(121) >= 0, "her talk not begun, or her choice 121 not offered");
++		ok = ok && check(choose(121) && hers > 0 && _dialog.phase == kDialogChoosing, "121 taken: no line of hers, or no menu of Costa's after");
++		for (int id : kToWord) if (ok) ok = check(choose(id), "a question of Costa's not offered as its talks file has it");
++		ok = ok && check(choose(126) && hers > 0 && !_dialog.phase && keptValue(g, word) == 1 && at(19), "his word of a trade not had (her lines by her costume), or the talk not over in room 19");
++		ok = ok && check(saved() && keptValue(g, word) == 1 && enter(g, 19, 0, problem), "137 not kept through a save and a load");
++		ok = ok && check(carry(g, 26, figurine, "figurine", 0) && dialogBegin(door, kWorldVerbOpen, -1, -1) && (settle(), offered(124) >= 0), "Costa's door opened by Indy with the figurine: his trade not offered");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (exported) {
++		what = "Sophia talked to on the Azores again with his word had (room 19)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + word] = 1;
++		bool ok = check(enter(g, 19, 0, problem) && talkHer() && choose(121), "her talk not begun, or 121 not offered");
++		// (His first menu as before, whatever is chosen there his one line of
++		// it and the end: room 19's local 209 reads 137 only after it.)
++		int first = -1;
++		char text[8];
++		ok = ok && check(_dialog.phase == kDialogChoosing && TalksBridge::choice(0, first, text, sizeof(text)) && choose(first), "no menu of Costa's");
++		ok = ok && check(!_dialog.phase && keptValue(g, word) == 1 && at(19), "a second menu of Costa's, or 137 lost");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) ++c.played;
++	}
++	if (exported) {
++		what = "Sophia talked to on the Azores once Costa has told where it lies, 233 kept (room 19)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + told] = 1;
++		bool ok = check(enter(g, 19, 0, problem) && talkHer() && choose(121), "her talk not begun, or 121 not offered");
++		ok = ok && check(!_dialog.phase && keptValue(g, word) == 0 && keptValue(g, told) == 1 && at(19), "a menu of Costa's, or 137 kept, or 233 lost");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
+ // player leaves it, through its own controls, as its things file has it
+ // (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
+@@ -31261,6 +31391,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
+ 		lost.played, lost.cases, lost.talked, lost.picks[0], lost.picks[1], lost.picks[2], lost.kept, lost.failed);
+ 	failed += lost.failed;
++	// (From 0448) Sophia on the Azores played a while, his word of a trade
++	// had in her talk with Costa: see atlantisSophiaPlayed.
++	const AtlantisSophia azores = atlantisSophiaPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Sophia on the Azores: %d of %d played as a player plays them (Sophia there, talked to, played a while: her talk with Costa, his word of a trade had, Indy's trade with him offered then; again with it, one menu of his; once he has told, none and no word), %d lines said in its talk, %d of them hers, %d kept through saves and loads; %d failed",
++		azores.played, azores.cases, azores.talked, azores.hers, azores.kept, azores.failed);
++	failed += azores.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 05aa5e6a..f05e9e7b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1145,6 +1145,8 @@ private:
+ 	AtlantisPath atlantisPathPlayed();
+ 	struct AtlantisDialogue { int cases = 0, played = 0, talked = 0, picks[3] = {0, 0, 0}, kept = 0, failed = 0; }; // (from 0400)
+ 	AtlantisDialogue atlantisDialoguePlayed();
++	struct AtlantisSophia { int cases = 0, played = 0, talked = 0, hers = 0, kept = 0, failed = 0; }; // (from 0448)
++	AtlantisSophia atlantisSophiaPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)
