@@ -2682,6 +2682,16 @@ if __name__ == '__main__':
             dpg = re.search(r"selftest The Dig's things: .*?, (\d+) alcoves' plates set, (\d+) of them with the plates gathered, the tremor and Brink freed first", output)
             if not dpg or dpg.group(1) != '1' or dpg.group(2) != '1':
                 raise SystemExit('FAIL: The Dig\'s plates not gathered, Brink not freed, or the alcove\'s plates not set as its game plays them (bits 189, 20, 207, 206 and 118)\n' + output[-2000:])
+        # (From 0434, dig-v55: the crystal cave (room 105) exported, a place
+        # from room 57's platform; in the alcove with bit 206 set its ways back,
+        # the Pen Ultimate and the device answered by it; the rescue's tram car
+        # parked in room 94 and ridden from there; the nexus's second door.)
+        if armCase and exported_since(worlds, 'dig', 55) and not all((worlds/f'dig-{room}.svw').exists() for room in (105, 57, 81, 94, 60)):
+            raise SystemExit('FAIL: The Dig\'s crystal cave, room 57, 81, 94 or 60 not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 55):
+            dcv = re.search(r"selftest The Dig's things: .*?, (\d+) of them with the plates gathered, the tremor and Brink freed first, (\d+) of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave", output)
+            if not dcv or dcv.group(1) != '1' or dcv.group(2) != '1':
+                raise SystemExit('FAIL: The Dig\'s answers by bit 206, the nexus\'s second door, the tram from room 94 or the crystal cave not played as its game plays them\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

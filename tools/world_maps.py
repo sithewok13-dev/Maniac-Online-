@@ -280,6 +280,17 @@ NOT_DOORS |= {('dig', 64, 445)}
 # back; no talk leaves for room 22, which is reached from the town (15's
 # 415). Talks, not doors.
 NOT_DOORS |= {('comi', 21, 551), ('comi', 21, 556)}
+# From 0434 The Dig's crystal cave (room 105; read with descumm, nothing
+# copied), where the plates' script (global 262) puts Brink, which the
+# analysis left out (taller than a screen: build/foreign is gone): a scene,
+# in by the bat creature's cave's platform (room 57, 397: its verb 3,
+# loadRoomWithEgo onto 788) and back by 788 (loadRoomWithEgo onto 397). And
+# the nexus's second door (room 23, 196), which 262 opens with 176: its verb
+# 3 walks to 176 and plays 176's, loadRoomWithEgo onto room 81's 555, so a
+# door there as 176 is. engine/common/scummverse_world_maps.inc was edited
+# by hand to match: 69 rooms, 160 links for The Dig.
+HAND_ROOMS |= {('dig', 105)}
+HAND_DOORS |= {('dig', 57, 397): (105, 788), ('dig', 105, 788): (57, 397), ('dig', 23, 196): (81, 555)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

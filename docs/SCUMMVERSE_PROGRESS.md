@@ -27167,3 +27167,270 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0434 — The Dig: the crystal cave (room 105) a place, the nexus's second door, the answers by bit 206, the rescue's tram parked as the new engine rides it (dig export version 55)
+
+Stacked on 0433 (written on 0418, 0417, 0416, 0405 and 0404 as first made, on the live tree through 0403; dig11/work).
+
+Every
+number was read with descumm from the user's copy, or with the engine's own
+calls in the export; nothing was copied.
+
+### What was wrong
+0418's survey left four things after Brink's rescue and the plates set:
+
+1. **Room 105, the crystal cave,** where the plates' script (global 262)
+   puts Brink, was no place. The analysis had left it out (640 by 296,
+   taller than a screen), and with it its one way in: the bat creature's
+   cave's platform (room 57, 397). Its verb 3 is loadRoomWithEgo onto the
+   cave's 788, whose own verb 3 is loadRoomWithEgo back onto 397. Room 105's
+   790 (262 sets its picture 1) was in no place either.
+2. **The tram moved to room 94 by the rescue.** 0418 played it by setting
+   the car's pictures as a place's pictures: room 94's 698 and 938 at 1, room
+   60's 841 and 896 at 0, room 94's car (697) touchable and room 60's (420)
+   untouchable. But a tram's car and its pictures are the new engine's to
+   show as it rides (kWorldTramLines; the export leaves them out of answers
+   for that reason). So:
+   - room 94 drew the car as a picture of the place, besides the tram's own;
+   - once the tram was called and ridden to room 60, its car there was
+     untouchable: a tap on it was no tap on it.
+   The tram itself could be ridden from room 94: its ledge calls it, as for
+   any line.
+3. **The answers that read bit 206** (set by the rescue, global 220;
+   cleared by 262) were recorded with it at 0 only:
+   - the alcove's ways back to the nexus (room 90: 596, 598, 599, 600; verb
+     3, nothing held). Set: its local script 2001, Low's lines, and he
+     stays. Clear: actorFollowCamera(Low), back in the nexus, where 220 left
+     him;
+   - the Pen Ultimate (40) and the wreck's device (155) tapped in the grid
+     (global 65, as their own verb 3: room 1's 40, room 19's 155). Set:
+     Low's line, no screen, the device pointing nowhere. Clear: the Pen's
+     screen (room 79), the device's global 162;
+   - global 68: the same for the Pen's key ('c'), which the new engine has
+     not.
+
+   Room 19's 155 reads it only while it is carried (else its tap takes it).
+   While 206 is set the alcove's ways refuse Low, so in the original these
+   answers come only in the alcove.
+4. **The nexus's 196**, which 262 opens with 176, had no way of its own:
+   its verb 3 walks Low to 176 and plays 176's verb, loadRoomWithEgo onto
+   room 81's 555.
+
+Also found: the rescue's way back from the alcove (the arrow at the left)
+was the crevice (room 64), where the jaw bone was used. But 220 puts Low in
+the nexus (room 23, 1153,128) before loadRoom(90): the alcove is seen from
+there. Its ways back put the camera back on him in the nexus.
+
+Player's path, before: The Dig in the new engine, Brink freed, the plates
+set. In the alcove the arrow led back into the crevice. In room 94 the tram
+was drawn twice; ridden to room 60, its car there could not be tapped. The
+crystal cave could not be reached: room 57's platform was nothing. In the
+original: after the rescue Low stays in the alcove until the plates are set
+(his lines at its ways, the Pen and the device his line too). Then he is
+back in the nexus, its two doors (176, 196) lead to room 81, the tram waits
+in room 94, and the platform in room 57 leads into the crystal cave.
+
+### Now
+**The door map** (tools/world_maps.py, and common/scummverse_world_maps.inc
+edited by hand to match, as build/foreign is gone):
+- Room 105 is a hand room. Its doors are {57, 397} to 105 by 788, and back.
+- {23, 196} is a door to 81 by 555, as 176 is.
+- 69 rooms, 160 links for The Dig.
+
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders:** the alcove's four ways back (90; 596, 598, 599,
+  600; kWorldVerbAct), by bit 206 (kept since 0418).
+- **kWorldOwnTapPlaces** gains `var`, a value kept (0 none). The row's
+  answer is played by the export with it at 1, and by the new engine only
+  while it is set. New rows:
+  - `{8, 40, 90, 1, 0x8000 + 206}`, the Pen Ultimate in the alcove;
+  - `{8, 155, 90, 19, 0x8000 + 206}`, the device there.
+
+  The ramp's clearing's row is `var` 0, as before.
+- **kWorldGatherings:** its comment says the tram's things are the new
+  engine's (its numbers are unchanged; the export still checks them against
+  220).
+- **worldExportVersion:** The Dig 54 to 55 ("dig-v55").
+
+**engines/scumm/scummverse_world_export.inc:** an own tap where tapped
+(kWorldOwnTapPlaces) is played with its `var` set to 1. Its two warnings
+(not played, not recorded) now fail tools/export_worlds.py.
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- **`ownTap`:** a thing whose row here reads a value kept, while it is set,
+  plays that row's record (`ownTapHere`), not its screen. `ownTapHere`
+  plays a row with `var` only while it is set. So in the alcove with 206
+  set, the Pen and the device say Low's line, no screen shown, nothing
+  held.
+- **`rescueUsed`:** a picture or touch of a tram's station (its car or one
+  of its pictures, kWorldTramLines) is not set. A car's picture shown parks
+  that line's car at that station (`_tram.parked`, kept as the tram keeps
+  it): room 94's end of the line to room 60. The way back is the alcove's
+  own door in (the map's link into room 90: the nexus's 180), not the
+  crevice: `Going` gains `backRoom` and `backDoor`, which `goThere` uses for
+  the arrow when set. A way back kept from before is let go.
+- The verbs self-test's summary line ends ", N of them on to the nexus's
+  second door, the tram ridden from room 94 and the crystal cave".
+
+### Results
+- **The Dig's export:**
+  - new: dig-105.svw;
+  - changed: dig-things.svo and the marker (dig-v55);
+  - every other Dig file is the same as 0418's (dig10/w-A), byte for byte.
+- **dig-things.svo**, by the export's own debug counts against 0418's:
+  - value answers 52 to 60 (the four ways, by 206 at 0 and 1);
+  - the own taps where tapped 1 to 3 (the Pen: 1 line; the device: 2
+    lines);
+  - the plates' record (262) has 5 things where it had 4 (790, room 105's,
+    at its picture 1);
+  - room 105's things: 2 more answers of one thing, 6 more of two.
+- **Every other game's files:** byte for byte the same as 0418's full export (dig10/w-A).
+- **Two full exports with the patched build:** byte-identical (diff -r, 1250 files: 0418's 1249 and dig-105.svw).
+
+### Tests
+**Verbs self-test, "The Dig's things": 5 of 5, 0 failed.** The summary line
+ends "1 alcoves' plates set, 1 of them with the plates gathered, the tremor
+and Brink freed first, 1 of them on to the nexus's second door, the tram
+ridden from room 94 and the crystal cave". 0418's alcove case now also
+checks:
+1. **The rescue:** room 94's end of the tram line parked (its bits cleared
+   first). 698 not set as a picture of the place, and 420 not made
+   untouchable.
+2. **In the alcove with 206 set** (the Pen and the device carried):
+   - 596 tapped (where it is found and the way back's arrow is not): Low
+     stays, and its record by 206 is there;
+   - the Pen tapped in the grid: its record there said, no screen, nothing
+     held;
+   - the device tapped in the grid: its record there said (its last line),
+     still carried.
+3. **After the plates are set:**
+   - the alcove's way back is the nexus (room 23) and goes there;
+   - the nexus's 196 leads to room 81;
+   - room 94 is shown with its car parked. A tap on the car (697, a door)
+     calls the tram, which takes the one played to room 60, parked there
+     then;
+   - room 57's platform (397) leads into room 105, and its 788 back to 57.
+
+The tram's parking is restored after the case.
+
+**The doors self-test (The Dig and the mansion):** 223 tried, 222 through
+(219 of 219 at the door back), 1 short, 0 failed. 0418 had 220 and 219: the
+three new doors. The short one is the same.
+
+**tools/test_sandbox_engine.py:** at dig-v55 it wants rooms 105, 57, 81, 94
+and 60 exported, and "1 of them with the plates gathered, ..., 1 of them on
+to the nexus's second door, the tram ridden from room 94 and the crystal
+cave".
+
+**tools/export_worlds.py:** a kWorldOwnTapPlaces warning fails the export.
+
+**test_panel (ASan/UBSan):** all PASS (122). New: "The Dig's crystal cave,
+the nexus's second door, the answers by bit 206 and the rescue's tram in the
+catalog". It checks:
+- room 105 in the map, 397 and 788 each way, 196 to 81 by 176's arrival;
+- the four ways' rows by 206;
+- the Pen's and the device's rows in the alcove by 206, and the clearing's
+  by none (three rows);
+- each of the rescue's pictures, and two of its touches, a station's;
+- room 94 the line's end 0, to 60;
+- version 55.
+
+0335's, 0371's and 0372's counts of the door map are three links more, and
+0336's and 0372's one room more. The Dig's kWorldValueReaders rows are four
+more. 0345's check of kWorldOwnTapPlaces lets a row with `var` be of a
+thing with a screen, and of one filed in no place (the Pen, room 1).
+
+**test_world and test_stage (ASan/UBSan):** pass. They read the door map, which changed. Their modules are unchanged.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The Pen's tap in the alcove not by its row's value (sandbox `ownTap`) | the verbs case: "the Pen Ultimate tapped in the grid in the alcove while bit 206 is set not saying its record there (no screen)" |
+| The rescue setting the tram's pictures and touches as a place's (sandbox `rescueUsed`) | the verbs case: "the jaw bone used on Brink not playing his rescue (..., the tram's car parked in room 94 as the new engine rides it, ...)" |
+| The rescue's way back left as the crevice (sandbox `rescueUsed`) | the verbs case: "the alcove's way back after the rescue not the nexus's (room 23), ..." |
+| The own tap's value not set by the export (export) | the export's warning "40's own tap at room 90 not recorded (it leaves the place; kWorldOwnTapPlaces; ending in room 79, ...)", which tools/export_worlds.py now fails on (its pattern checked on that log) |
+| 196's link to room 80 (the door map) | test_panel |
+| 397's link to room 104 (the door map) | test_panel |
+| 596's row by bit 189, not 206 (catalog) | test_panel |
+| The Pen's row in the alcove by no value (catalog) | test_panel |
+| The version not bumped | test_panel |
+
+The three sandbox mutations each built a scratch binary, run on the verbs
+self-test of The Dig and the mansion; the export's built one, run on The
+Dig's export. The build after them is the same as this patch's binary but
+for its build date and build id.
+
+### What was run, and what was not
+- **Builds:** a scratch null build (dig10's build directory, copied and
+  moved to dig11's sources).
+- **Exports:** see the results above. The Dig was also exported with debug
+  output, by 0418's build and this one, to compare their counts.
+- **The verbs and doors self-tests** on The Dig and the mansion (this
+  build's export of them): "The Dig's things" 5 of 5, 0 failed. Of the
+  verbs run's "selftest" lines, three differ from 0418's run on the same
+  two games (dig10/run/v2):
+  - The Dig's two-things line (1330 records where there were 1324);
+  - its one-thing line (325 where there were 323);
+  - its things line (the new count).
+
+  The run's exit 17 ("2 failed" in the verbs line of a world of two games)
+  is as 0418's. Both runs were made with the build before the last comment
+  edits in the catalog (no code changed after them). The Dig's files of
+  that build's export are byte for byte those of the final build's.
+- **test_panel, test_world, test_stage** under ASan/UBSan.
+- **Patches:** checked with `git apply --check` on a copy of 0418's files
+  (dig10/src, dig10/root/tools); applied, every file matched this patch's
+  sources, byte for byte.
+- **tools/world_maps.py** was not run (build/foreign is gone); its lines and
+  the .inc were written to match by hand.
+- **Not run:**
+  - the verbs self-test on every game's export;
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole (its new block is a regex on the
+    verbs output);
+  - test_startup, test_world_visit, test_talks, test_duel;
+  - tools/test_dig_tram.py (the classic engine's tram, unchanged; it needs
+    the data suite's setup);
+  - the tour self-test.
+- **Not shown or not modelled:**
+  - room 105's own story: Brink there (the cast), its stash (789), the slot
+    (791), the crystal (792) and 790's pictures by what Maggie and Brink do;
+  - global 68's key;
+  - 2001's lines are played as recorded. The alcove's ways with 206 clear
+    are still unrecorded: the export has Low in the alcove, so
+    actorFollowCamera changes nothing there. The arrow is the way back.
+
+### Survey: the next dead ends toward the ending (not fixed here)
+1. **Room 105's entry** (its local scripts 2024 and 2007) reads Maggie's
+   class 25 (actor 4: set by global 198, cleared by 202), Brink's class 8
+   (following: cleared by 262, and by room 105's 2002, which sets his class
+   12),
+   and bits 118, 19, 128, 102, 103, 105, 106, 110 and 184. Bit 118 (kept
+   since 0418) matters only with Maggie's class 25 set. With it clear and
+   Brink not following (after 262), the entry does nothing but its boxes,
+   and the place is as exported. With Brink following (bit 103 clear) it
+   starts his scene, 2010. Its things (the stash 789, the slot 791, the
+   crystal 792, the relic 795) answer by Brink's classes 12 and 140, bits
+   106 and 128, and 790's and 791's pictures. None of these is kept.
+2. **Maggie's story:** global 305 (from 88, the tomb) starts 200: bits 71
+   and 72, the stash's 789 at 1, 790 at 2, 349 at 1. 200 starts 198, which
+   gives Maggie class 25 and puts her in room 44, clearing bit 59. Room 57's
+   entry and its bat creature (398, verb 3 with the life crystal 139, global
+   209) read her class 25 and Brink's class 8. Global 209 sets bits 106 and
+   184 and starts 210. None of these classes is kept; their rows would be
+   the next step.
+3. **Room 73's entry** starts 232, which puts Brink in room 105 (234,159).
+   Room 73 is no place of the map.
+4. **The other three locks** (rooms 97, 98, 99) are as 0417 left them.
+5. **The alcove with bit 206 clear:** its ways back are unrecorded (see
+   above). A row of kWorldPlayerArrivals' kind that puts Low in the nexus
+   would record them as going there.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0436 to 0434 (0429 as 0418, 0422 as 0417, 0417 as 0416, 0411 as 0405). Its version line's history after 0418's on The Dig's line; the door map's Dig counts 69 rooms and 160 links (its crystal cave and two links, the nexus's second door) beside the Curse's 142 (0430); its tools/world_maps.py rows after 0430's. Merged clean otherwise; no VAR of a row's variable. dig export version 54 to 55. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

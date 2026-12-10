@@ -2978,7 +2978,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool cockpit = false;
 		for (int i = 0; map && i < map->roomCount; ++i) cockpit = cockpit || map->rooms[i].room == 2;
-		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 + 2 - 1 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two; from 0417 the power room's two; from 0418 the crevice's Brink no door)
+		assert(map && cockpit && map->linkCount == 138 + 4 + 13 - 1 + 2 + 2 - 1 + 3 && // (from 0335 the tunnel's and the core's four; from 0336 thirteen more; from 0371 the water's gone; from 0372 the tomb's two; from 0417 the power room's two; from 0418 the crevice's Brink no door; from 0434 the crystal cave's two and the nexus's 196)
 			 !worldLinkFrom(dig, 19, 155) && worldLinkFrom(dig, 19, 151) && worldLinkFrom(dig, 19, 151)->target == 18);
 		assert(worldExportVersion("dig") >= 34);
 	}
@@ -3081,10 +3081,11 @@ int main() {
 			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
 			if (v.room == 88 && (v.object == 579 || v.object == 585)) continue; // (from 0372 the tomb's door; from 0404 its guardian's bones: see below)
 			if (v.room == 90 && v.reads == 0x8000 + 189) continue; // (from 0418 the alcove's holders: kWorldGatherings' case)
+			if (v.room == 90 && v.reads == 0x8000 + 206) continue; // (from 0434 the alcove's ways back to the nexus: see below)
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2 + 1 + 1 + 1 + 4); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders)
+		assert(rows == 5 + 1 + 2 + 1 + 1 + 1 + 4 + 4); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders; from 0434 its four ways back)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -3134,7 +3135,7 @@ int main() {
 		const WorldMap *map = worldMap(dig);
 		bool nine = false, ten = false;
 		for (int i = 0; map && i < map->roomCount; ++i) { nine = nine || map->rooms[i].room == 9; ten = ten || map->rooms[i].room == 10; }
-		assert(map && nine && ten && map->roomCount == 63 + 3 + 1 + 1); // (from 0336 the pedestal's, the squares' and the canyon's; from 0372 the tomb; from 0417 the power room)
+		assert(map && nine && ten && map->roomCount == 63 + 3 + 1 + 1 + 1); // (from 0336 the pedestal's, the squares' and the canyon's; from 0372 the tomb; from 0417 the power room; from 0434 the crystal cave)
 		const int doors[4][3] = {{8, 77, 10}, {10, 82, 8}, {10, 83, 9}, {9, 80, 10}};
 		for (const auto &d : doors) {
 			const WorldLink *l = worldLinkFrom(dig, d[0], d[1]);
@@ -3155,7 +3156,7 @@ int main() {
 		int dig = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
 		const WorldMap *map = worldMap(dig);
-		assert(map && map->roomCount == 66 + 1 + 1 && map->linkCount == 155 - 1 + 2 + 2 - 1); // (from 0371 the water's gone; from 0372 the tomb and its two; from 0417 the power room and its two; from 0418 the crevice's Brink no door)
+		assert(map && map->roomCount == 66 + 1 + 1 + 1 && map->linkCount == 155 - 1 + 2 + 2 - 1 + 3); // (from 0371 the water's gone; from 0372 the tomb and its two; from 0417 the power room and its two; from 0418 the crevice's Brink no door; from 0434 the crystal cave and its two, the nexus's 196)
 		const int doors[][3] = {{9, 79, 12}, {12, 101, 9}, {12, 104, 9}, {12, 105, 14}, {14, 111, 12}, {14, 114, 12}, {15, 119, 16}, {15, 120, 16}, {16, 133, 15}};
 		for (const auto &d : doors) { const WorldLink *l = worldLinkFrom(dig, d[0], d[1]); assert(l && l->target == d[2] && worldLinkTo(dig, d[2], d[0])); }
 		const WorldCompletion *w = worldCompletion(dig, 14, -1);
@@ -3209,7 +3210,9 @@ int main() {
 			const WorldMap *m = worldMap(p.game);
 			bool room = false, from = false;
 			for (int i = 0; m && i < m->roomCount; ++i) { room = room || m->rooms[i].room == p.room; from = from || m->rooms[i].room == p.from; }
-			assert(room && from && p.room != p.from && !worldOwnTap(p.game, p.object));
+			// (From 0434 a row by a value may be of a thing with a screen, or
+			// of one filed in no place: the Pen Ultimate, its code in room 1.)
+			assert(room && p.room != p.from && (p.var ? worldKeptValue(p.game, p.var) : from && !worldOwnTap(p.game, p.object)));
 		}
 		int between = 0;
 		for (const WorldAskedBetween &w : kWorldAskedBetween) between += w.game == dig ? 1 : 100;
@@ -3691,6 +3694,57 @@ int main() {
 		assert(worldExportVersion("dig") >= 54);
 	}
 	std::puts("PASS: The Dig's map plates gathered, the tremor, Brink trapped and freed, and 262's bits in the catalog");
+	// (From 0434) The Dig's crystal cave (room 105), where the plates' script
+	// puts Brink: a place, in from room 57's platform (397) and back by 788;
+	// the nexus's second door (196) a door to room 81 as 176 is. The answers
+	// by bit 206 (kept: from the rescue until the plates are set): the
+	// alcove's four ways back to the nexus (596, 598 to 600, their tap), and
+	// the Pen Ultimate (40, its code in room 1) and the device (155, of room
+	// 19) tapped in the alcove (kWorldOwnTapPlaces' `var`), the device's row
+	// at the ramp's clearing by none; the rescue's tram pictures and touches
+	// all of a station of kWorldTramLines (the new engine's to show). Version
+	// 55 on.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0);
+		const WorldMap *map = worldMap(dig);
+		bool cave = false;
+		for (int i = 0; map && i < map->roomCount; ++i) cave = cave || map->rooms[i].room == 105;
+		const WorldLink *in = worldLinkFrom(dig, 57, 397), *out = worldLinkFrom(dig, 105, 788), *second = worldLinkFrom(dig, 23, 196), *first = worldLinkFrom(dig, 23, 176);
+		assert(cave && in && in->target == 105 && in->arrival == 788 && out && out->target == 57 && out->arrival == 397);
+		assert(second && first && second->target == 81 && first->target == 81 && second->arrival == first->arrival);
+		const int ways[4] = {596, 598, 599, 600};
+		for (int w : ways) {
+			int found = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				found += v.game == dig && v.room == 90 && v.object == w && v.kind == kWorldVerbAct && !v.with && !v.need && v.reads == 0x8000 + 206;
+			assert(found == 1);
+		}
+		assert(worldKeptValue(dig, 0x8000 + 206));
+		const WorldOwnTapPlace *pen = worldOwnTapPlace(dig, 40, 90), *device = worldOwnTapPlace(dig, 155, 90), *pointing = worldOwnTapPlace(dig, 155, 21);
+		assert(pen && pen->from == 1 && pen->var == 0x8000 + 206 && worldOwnTap(dig, 40));
+		assert(device && device->from == 19 && device->var == 0x8000 + 206 && pointing && !pointing->var && !worldOwnTapPlace(dig, 40, 21));
+		assert(sizeof(kWorldOwnTapPlaces) / sizeof(kWorldOwnTapPlaces[0]) == 3);
+		// (The rescue's pictures and touches, each of a tram's station: its car
+		// or one of its pictures.)
+		const WorldGathering *g = worldGathering(dig);
+		assert(g);
+		auto ofStation = [&](int room, int thing) {
+			for (const WorldTramLine &l : kWorldTramLines)
+				for (const WorldTramStop &s : l.ends) if (l.game == dig && s.room == room && (s.car == thing || s.picture[0] == thing || s.picture[1] == thing)) return true;
+			return false;
+		};
+		for (const int *q : g->pictures) assert(ofStation(q[0], q[1]));
+		int cars = 0;
+		for (const int *q : g->touches) cars += ofStation(q[0], q[1]);
+		assert(cars == 2 && !ofStation(64, 445));
+		int line, end;
+		assert(worldTramStop(dig, 94, line, end) && end == 0 && kWorldTramLines[line].ends[1].room == 60);
+		assert(worldExportVersion("dig") >= 55);
+	}
+	std::puts("PASS: The Dig's crystal cave, the nexus's second door, the answers by bit 206 and the rescue's tram in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
