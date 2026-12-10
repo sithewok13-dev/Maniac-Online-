@@ -2918,7 +2918,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 43); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met, the last)
+		assert(classes == 48); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -4626,7 +4626,7 @@ int main() {
 		assert(indy3 >= 0 && worldExportVersion("indy3") >= 41);
 		const WorldKeptDraw *d = worldKeptDraw(indy3, 181);
 		assert(d && d->first == 164 && d->count == 3 && d->room == 22 && d->actor == 2 && !worldKeptDraw(indy3, 180) && !worldKeptDraw(indy3 == 0 ? 1 : 0, 181));
-		assert((int)(sizeof(kWorldKeptDraws) / sizeof(kWorldKeptDraws[0])) == 1 && worldKeptValue(indy3, 181) && !worldKeptStart(indy3, 181) && !worldKeptCount(indy3, 181));
+		assert((int)(sizeof(kWorldKeptDraws) / sizeof(kWorldKeptDraws[0])) == 3 && /* (from 0436 three: Monkey Island 2's two after) */ worldKeptValue(indy3, 181) && !worldKeptStart(indy3, 181) && !worldKeptCount(indy3, 181));
 		for (int v = 164; v <= 166; ++v) assert(worldKeptValueAs(indy3, 181, v) == v);
 		assert(worldKeptValueAs(indy3, 181, 0) == 0 && worldKeptValueAs(indy3, 181, 163) == -1 && worldKeptValueAs(indy3, 181, 167) == -1 && worldKeptValueAs(indy3, 181, 1) == -1);
 		const int found = 0x8000 + 1487;
@@ -4671,7 +4671,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 43 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 48 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -6004,7 +6004,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
-			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond)
+			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond; from 0436 `reads` several at once, kWorldValueBits, Monkey Island 2's statue and coffins)
 			alsoRows += v.game == dott || v.game == 3 || sameId(kWorldGames[v.game].gameid, "loom"); // (from 0338 the Last Crusade's torch's too; from 0356 Loom's too)
 		}
 		int alsoTable = 0;
@@ -6270,7 +6270,7 @@ int main() {
 		assert(pin && pin->var == 0 && pin->value == 0 && pin->to == 0 && pin->via == 0 && !worldComesBackVia(comi, 72) && !worldComesBack(comi, 222) && !worldComesBack(comi + 1, 223));
 		int rows = 0, unvalued = 0;
 		for (const WorldComesBack &c : kWorldComesBacks) { rows += c.game == comi; unvalued += !c.var; }
-		assert(rows == 1 && unvalued == 6); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86; from 0422 Day of the Tentacle's Dr. Fred hauled into his lab, global 64; from 0423 Dead Cousin Ted hauled up the chimney, global 63; from 0424 the opening's end, global 44)
+		assert(rows == 1 && unvalued == 7); // (and 0343's Full Throttle's, from 0365 its part brought to Mo, global 86; from 0422 Day of the Tentacle's Dr. Fred hauled into his lab, global 64; from 0423 Dead Cousin Ted hauled up the chimney, global 63; from 0424 the opening's end, global 44; from 0436 Monkey Island 2's statue, global 159)
 	}
 	std::puts("PASS: from 0344 an answer of one thing's cut-scene that comes back in the catalog (The Curse of Monkey Island's Voodoo Lady's pin)");
 	// (From 0369) The Curse of Monkey Island's small pirate's talk (room 9,
@@ -6392,7 +6392,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 43 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, last)
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 48 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
@@ -6617,7 +6617,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott);
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389))); // (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
@@ -7161,7 +7161,7 @@ int main() {
 		for (int a = 0; a < kWorldTalkAlso; ++a) assert(!her->also[a]);
 		const WorldKeptValue *card = nullptr, *out = nullptr;
 		for (const WorldKeptValue &k : kWorldKeptValues) { if (k.game == 1 && k.var == 333) card = &k; if (k.game == 1 && k.var == 334) out = &k; }
-		assert(card && card->values[0] == 150 && !card->values[1] && out && out->values[0] == 150 && out->values[1] == 192 && !out->values[2]); // (from 0420 334 at 192 too: Big Whoop's book)
+		assert(card && card->values[0] == 150 && !card->values[1] && out && out->values[0] == 150 && out->values[1] == 192 && out->values[2] == 147 && !out->values[3]); // (from 0420 334 at 192 too: Big Whoop's book; from 0436 at 147, Governor Phatt's)
 		assert(!worldKeptStart(1, 333) && !worldKeptStart(1, 334) && !worldKeptValue(1, 330) && worldCarriedRoom(1, 302) == 30);
 		bool cast = false;
 		for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == 1 && c.room == 30 && c.guest.costume == her->costume);
@@ -7242,11 +7242,64 @@ int main() {
 		const WorldAnswerShow *s = worldAnswerShow(1, 19, 191, kWorldVerbUse, 229);
 		static const int atX[5] = {94, 141, 190, 240, 293}, atY[5] = {108, 115, 105, 129, 133};
 		for (int k = 0; k < kWorldAnswerShowBys; ++k) assert(s && s->atX[k] == atX[k] && s->atY[k] == atY[k] && s->atX[k] > 0 && s->atY[k] > 0);
-		assert(worldKeptValue(1, 334) && worldKeptValueAs(1, 334, 192) == 192 && worldKeptValueAs(1, 334, 150) == 150 && worldKeptValueAs(1, 334, 147) == -1 && worldKeptValueAs(1, 334, 54) == -1);
+		assert(worldKeptValue(1, 334) && worldKeptValueAs(1, 334, 192) == 192 && worldKeptValueAs(1, 334, 150) == 150 && worldKeptValueAs(1, 334, 147) == 147 && worldKeptValueAs(1, 334, 54) == -1); // (from 0436 at 147 too)
 		assert(worldKeptValueAs(1, 333, 192) == -1); // (a card written down: her recipes' only, as before)
 		assert(worldExportVersion("monkey2") >= 55);
 	}
 	std::puts("PASS: from 0420 the one played where its game's walk leaves them by each coffin, Big Whoop's book kept, in the catalog");
+	// (From 0436) Governor Phatt's book swapped by both numbers (444 used
+	// with 302: by 334 and 493, 493 started at 147, kept xor it), the book
+	// read carried by 334; Rapp Scallion's coffin drawn (522, 182 to 186,
+	// numbering 499 on, its draw's bit 524) in room 18, each coffin opened by
+	// 558 and its epitaph read (kWorldBitsValue + 5 + k: 558, its class 19)
+	// and 522, looked into by 522; the statue by the shutters' and mirror
+	// frame's pictures (kWorldBitsValue + 4) and the brick drawn (251, 392
+	// on, five), each brick pushed by 755 and 251; the bar by bit 33; 302
+	// carried late; Monkey Island 2 at 56.
+	{
+		using namespace WorldCatalog;
+		const WorldValueReader *swap = nullptr, *read = nullptr, *statue = nullptr;
+		const WorldValueReader *open[5] = {}, *look[5] = {}, *push[6] = {};
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != 1) continue;
+			if (v.room == 43 && v.object == 444 && v.kind == kWorldVerbUse && v.with == 302) swap = &v;
+			if (v.room == 30 && v.object == 302 && v.kind == kWorldVerbLook && !v.with) read = &v;
+			if (v.room == 38 && v.object == 372 && v.kind == kWorldVerbUse && v.with == 696) statue = &v;
+			if (v.room == 18 && v.object >= 182 && v.object <= 186 && v.kind == kWorldVerbOpen) open[v.object - 182] = &v;
+			if (v.room == 18 && v.object >= 182 && v.object <= 186 && v.kind == kWorldVerbLook) look[v.object - 182] = &v;
+			if (v.room == 39 && v.object >= 392 && v.object <= 397 && v.kind == kWorldVerbPush) push[v.object - 392] = &v;
+		}
+		assert(swap && swap->reads == 334 && worldValueAlso(*swap) == 493 && !swap->need && worldKeptStart(1, 493) == 147);
+		assert(worldKeptValueAs(1, 493, 150 ^ 147) == (150 ^ 147) && worldKeptValueAs(1, 493, 192 ^ 147) == (192 ^ 147) && worldKeptValueAs(1, 493, 147) == -1);
+		assert(read && read->reads == 334 && read->need == kWorldCarriedNeed && !worldValueAlso(*read) && worldKeptValueAs(1, 0x8000 + 558, 1) == 1);
+		bool late = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) late = late || (l.game == 1 && l.thing == 302);
+		assert(late);
+		const WorldKeptDraw *coffin = worldKeptDraw(1, 522), *brick = worldKeptDraw(1, 251);
+		assert(coffin && coffin->first == 182 && coffin->count == 5 && coffin->room == 18 && coffin->slots == 499 && coffin->done == 0x8000 + 524 && !coffin->actor);
+		assert(brick && brick->first == 392 && brick->count == 5 && brick->room == 38 && !brick->slots && !brick->done);
+		assert(worldKeptDraw(3, 181) && !worldKeptDraw(3, 181)->slots && !worldKeptDraw(3, 181)->done);
+		for (int k = 0; k < 5; ++k) {
+			assert(worldKeptValueAs(1, 522, 182 + k) == 182 + k && worldKeptValueAs(1, 251, 392 + k) == 392 + k);
+			assert(open[k] && open[k]->reads == kWorldBitsValue + 5 + k && worldValueAlso(*open[k]) == 522);
+			const WorldValueBits *b = worldValueBits(1, open[k]->reads);
+			const WorldKeptClass *c = worldKeptClass(1, kWorldClassValue + 43 + k);
+			assert(b && b->vars[0] == 0x8000 + 558 && b->vars[1] == kWorldClassValue + 43 + k && !b->vars[2] && c && c->object == 182 + k && c->cls == 19);
+			assert(worldKeptValueAs(1, kWorldClassValue + 43 + k, 1) == 1);
+			assert(look[k] && look[k]->reads == 522 && !worldValueAlso(*look[k]));
+		}
+		assert(worldKeptValueAs(1, 522, 187) == -1 && worldKeptValueAs(1, 251, 397) == -1);
+		const WorldValueBits *lit = statue ? worldValueBits(1, statue->reads) : nullptr;
+		assert(lit && statue->reads == kWorldBitsValue + 4 && worldValueAlso(*statue) == 251 && lit->vars[0] == kWorldThingPicture + 386 && lit->vars[1] == kWorldThingPicture + 389 && !lit->vars[2]);
+		assert(worldPictureValue(1, kWorldThingPicture + 386) && worldPictureValue(1, kWorldThingPicture + 386)->room == 39 && worldPictureValue(1, kWorldThingPicture + 389)->room == 39);
+		for (int k = 0; k < 6; ++k) assert(push[k] && push[k]->reads == 0x8000 + 755 && worldValueAlso(*push[k]) == 251);
+		bool back = false, bar = false;
+		for (const WorldComesBack &w : kWorldComesBacks) back = back || (w.game == 1 && w.script == 159 && !w.var && !w.to);
+		for (const WorldValueArrival &a : kWorldValueArrivals) bar = bar || (a.game == 1 && a.room == 39 && a.var == 0x8000 + 33 && a.first == 1 && a.last == 1);
+		assert(back && bar && worldKeptValueAs(1, 0x8000 + 33, 1) == 1 && worldKeptValueAs(1, 0x8000 + 755, 1) == 1);
+		assert(worldExportVersion("monkey2") >= 56);
+	}
+	std::puts("PASS: from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin drawn and opened, the skeleton's brick lit and pushed, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds

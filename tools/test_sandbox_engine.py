@@ -2097,6 +2097,15 @@ if __name__ == '__main__':
         whoop = re.search(r"selftest Monkey Island 2's Largo's things: .*?the book her talk after the pins gives kept as Big Whoop's, (\d+) times[;)]", output)
         if largo55 and (not ghost or int(ghost.group(1)) < 1 or not whoop or int(whoop.group(1)) < 1 or not ml or int(ml.group(3)) < 69):
             raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s ghost not where its game stands him, or Big Whoop\'s book not kept from the voodoo lady\'s talk (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0436) where it is 0436's (monkey2-v56): Governor Phatt's book
+        # swapped by the library's book and read (bit 558), Rapp Scallion's
+        # coffin drawn and opened as a player opens it (its epitaph read
+        # first), the ghost's case by it; the skeleton's brick lit by the
+        # statue and pushed, down to room 40: each at least once.
+        largo56 = largo55 and exported_since(worlds, 'monkey2', 56)
+        phatt = re.search(r"selftest Monkey Island 2's Largo's things: .*?Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, (\d+) times; the skeleton's brick lit by the statue and pushed, (\d+) times[;)]", output)
+        if largo56 and (not phatt or int(phatt.group(1)) < 1 or int(phatt.group(2)) < 1 or not ghost or int(ghost.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s coffin not opened as a player opens it, or the skeleton\'s brick not pushed (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

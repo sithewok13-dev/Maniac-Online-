@@ -27611,3 +27611,123 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0436 — Monkey Island 2's Governor Phatt's book swapped and read, Rapp Scallion's coffin drawn and opened by a player, and the skeleton's brick lit by the statue and pushed down to room 40 (monkey2 export version 56)
+
+Stacked on 0435 (written on 0420, 0419, 0407 and 0406 as first made, on the live tree through 0403; mi2l/work).
+
+Read with descumm, nothing copied. Survey leads 2 to 5 of
+0420, in story order.
+- What the game does. (2) A book of the library used on Governor Phatt's book (room 43, 444; the
+  book's verb 7 hands it to 444's, room 43's local 200) swaps their numbers: 493 (147 as the game
+  starts it) takes the book's 334, the book takes 493's (bit 580 too, read only by a recap and that
+  script's own animation). (3) The book read (its verbs 2 and 8, global 64 by 334): numbered 147,
+  bit 558, global 89 started while bit 524 is clear (it draws Rapp Scallion's coffin: 499 to 503
+  numbered, 1 for his, 522 naming it, 524 set; room 18's entry and global 90 start it too), then
+  each quotation with whose it is. (4) A coffin opened (room 18's local 201): refused unless its
+  epitaph has been read (its class 19, set by its Look, local 200) and 558 is set; then a line for
+  any but 522's; his (bit 366 clear) the walk to 522's coffin, opened (local 204, its picture 1),
+  and into it (local 202, room 19). Looked into once open (Look from picture 1): local 202, by 522.
+  (5) The statue (room 38, 372) used with 696 (global 159, a cut-scene through room 39 and back):
+  251 drawn (392 to 396) while 0; with room 39's shutters (386) and mirror frame (389) each in its
+  picture 1, that brick's light (411 to 415) and bit 755; the shutters only, 410; shut, 382. Room
+  39's bricks (392 to 397) hand every verb to 398 (local 203): pushed or pulled, the brick 251
+  names with 755 set, global 44 (down to room 40, the skeleton); any other, global 43 (slid out to
+  room 37). The bricks are touchable only once the bartender is out (bit 33, set by room 39's local
+  206; the entry's 212, else 211 untouchable).
+- Before. No record read 334 at 147, 493, 558, 522's draw, the epitaphs' class, 251 or 755; book
+  302 was never carried by the export (given only by a talk), so 444 with it was never played; a
+  coffin's Open recorded only its refusal; Look into an open coffin was filed as the export's own
+  draw left 522 (183, whichever coffin); the self-test opened the coffin by hand; the bricks had no
+  answer but what-is.
+- Catalog. kWorldValueReaders: 444 Use with 302 by 334, its `also` 493 (kWorldValueAlsos); 302's
+  Look and Open, carried (kWorldCarriedNeed), by 334; each coffin's Open by kWorldBitsValue + 2 + k
+  (558 and its epitaph's class, kWorldValueBits) with `also` 522, and its Look by 522; the statue
+  with 696 by kWorldBitsValue + 1 (386's and 389's pictures) with `also` 251; each brick's Push by
+  755 with `also` 251. kWorldKeptValues: 334 at 147 too; 493 at 5 and 83 (150 and 192 xor 147,
+  kWorldKeptStarts {1, 493, 147}); 558, 522 (182 to 186), 755, 251 (392 to 396), 33, and the five
+  coffins' classes (kWorldKeptClasses + 40 to + 44, class 19, appended). kWorldKeptDraws: 522 (182,
+  five, room 18) and 251 (392, five, room 38), drawn by the new engine; new fields `slots` and
+  `done` (the Last Crusade's row 0, 0): 522's draw numbers 499 on and sets 524. kWorldValueBits:
+  its vars may be things' pictures (kWorldPictureValues: 386 and 389, room 39) or kept classes.
+  kWorldComesBacks {1, 159, 0, ...}. kWorldValueArrivals: room 39 by bit 33 (appended). 302 in
+  kWorldLateCarried.
+- Export. keptRead and keptWrite of a kWorldValueBits row read and write a picture var by the
+  thing's state and a class var by its class (no such row before: other games unchanged). Arriving
+  with a drawn value of `slots` (522), the export writes 499 on as the draw does and sets 524, so
+  room 18's entry does not draw again over it. The Open of each coffin at 558, its class and 522 at
+  that coffin goes to room 19 (its picture 1), the others' their lines; the swap leaves 334 and 493
+  swapped (each combination of 150, 192 and 147); the read at 147 leaves 558; the statue at both
+  pictures leaves 755 and the drawn brick's light in room 39; each brick goes to room 40 (the one
+  drawn, 755 set) or 37. 652 valued answers (was 214; kMostValued 1024). The read's lines: its
+  first only, as for every Monkey Island 2 answer, so the quotations' owners are not shown and the
+  read's rows do not read 522.
+- New engine. No code change but the self-test: what is kept, the draws (keptDraw, as the one
+  played enters rooms 18, 38 and 39) and the rows' answers do it.
+- VAR(x) on variables of 256 or more (0420's finding). No site on this path uses VAR(): the new
+  writes use writeVar and keptWrite. Not changed, for a later audit (each reads a catalog value
+  through VAR, a byte; which can be 256 or more depends on the rows): VAR(alsoVar) 3921,
+  VAR(readVar) 3922, VAR(boxUse->target) 4781, VAR(c.paid) 2907 2920 2964 2968, VAR(c.pressed)
+  2840 2841 2856 3424 3428 3431, VAR(c.sets) 3299 3300, VAR(c.turned) 2881 2907 2919 2926,
+  VAR(c.var) 3096, VAR(distaff->chosen) 9421 11704, VAR(distaff->learned) 9343 9347 9351 14090,
+  VAR(heldThing->held) 4758 11103 11751, VAR(k.var) 3764 3765, VAR(m.var) 3009 3020 3508,
+  VAR(row->sets) 3935, VAR(t.var) 3760 3806 3808, VAR(v.reads) 3686, VAR(v.var) 3571,
+  VAR(var) 2353 2357, VAR(waited->clock) 11790 (line numbers in scummverse_world_export.inc with
+  this patch).
+- monkey2 export version 55 to 56.
+- Tests. Verbs self-test, Part II's coffin case: the library's book now checked out first (0406's
+  and 0407's cases moved before the coffins, unchanged); then 302 used on 444 (334 at 147, 493 kept
+  5), read (558), used again (334 at 150, 493 kept 0), through a save and a load; room 18 entered:
+  522 drawn; his coffin opened before its epitaph is read: refused; each epitaph read (class kept);
+  each other coffin opened: refused; his opened: room 19, the arrow back to it, its picture 1. Every
+  later entry (lid shut from inside, the ashes, the ghost's case by his coffin as drawn, the talks)
+  looks into it open: nothing shown open by hand. A new case: 696 and the mirror carried (by the
+  test), bit 33 set by the test (the bar's scene not played), the shutters opened and the mirror
+  used on its frame, the statue used with 696: 251 drawn, its light shown, 755; another brick pushed:
+  room 37; the one drawn: room 40; through a save and a load. The Largo line adds "Governor Phatt's
+  book swapped and read, Rapp Scallion's coffin opened by it, N times; the skeleton's brick lit by
+  the statue and pushed, N times" (1, 1); 8 of 8, 69 choices. tools/test_sandbox_engine.py,
+  version-gated on monkey2-v56: both at least once and the ghost's line. test_panel: a new case
+  (every row above, the draws' slots, the bits' vars, 159's row, room 39's arrival, 302 carried
+  late, version 56) and the counts it checks of kWorldKeptClasses (45), kWorldKeptDraws (3),
+  kWorldComesBacks of no value (4), a picture value of Monkey Island 2's, a value-also row reading
+  a kWorldValueBits value, and 334 at 147: 121 passes under ASan/UBSan. test_talks under ASan/UBSan
+  and TSan, test_stage and test_world under ASan/UBSan: all pass.
+  Base: 0420's files (mi2k/src) built in a scratch null build, its binary mi2k's final one. Its full
+  export (every game, one at a time with the mansion, 11 of 11 exit 0, 1157 files) is byte for byte
+  0420's eA.
+  Two full exports with this patch's binary, run side by side: 11 of 11 exit 0 each, 1157 files each,
+  byte for byte the same as each other. Against the baseline every file is the same except
+  monkey2-things.svo and the version marker (monkey2-v56.svx for v55, same bytes): every other game,
+  and Monkey Island 2's scenes and talks files, byte for byte.
+  The verbs self-test on this export passes (rc 0); against 0420's binary on 0420's export, every
+  selftest line (140 of 140) is the same except Monkey Island 2's Largo's things (above), Monkey
+  Island 2's two things (12202 of 12308, 106 not tried: was 12204, 104; 444 with 302 from its two
+  pictures is now answered by a value kept, valuedNow), and random draws shifted by the new draws:
+  Monkey Island's sword fights (22 fights, 8 won; was 19, 8) and Full Throttle's ride (4 won, 4
+  lost; was 6, 5). tools/test_sandbox_engine.py's verbs block (run on the saved output) passes.
+  Mutations, each built (the export ones with Monkey Island 2 exported again): 
+  - The export not numbering 499 on for a drawn 522 (its `slots`): room 18's entry draws again
+    over it, so the coffin that opens is its draw's, not 522's ("one of the others opened"); the
+    self-test fails (rc 17) and the
+    python check fails.
+  - The export not writing a kept class in a kWorldValueBits row: every coffin's Open refused;
+    the self-test fails (rc 17), the python check fails.
+  - Room 39's arrival by bit 33 at another value: the bricks untouchable, not pushed; the
+    self-test fails (rc 17), the python check fails.
+  - 493's start (kWorldKeptStarts) at 0: test_panel fails.
+  Not caught by the export itself: none of the three makes tools/export_worlds.py fail (no
+  warning names them); the self-test is what checks them.
+- Not done: books 303 to 305 (335 to 337: her talk gives 302 only) and bit 580; the bricks pulled
+  (398's verb 6, the same as Push); his coffin opened once his talk is over (bit 366: refused in the
+  game, here as before 366); the read's other lines (the quotations' owners); the bar's scene (room
+  39's local 206, bit 33) and the ways to 696 and the mirror (the self-test carries them and sets
+  33); the skeleton's room (40) itself and its piece; the VAR() sites above. Not run:
+  tools/test_sandbox_engine.py itself, the data suite. Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0432 to 0436 (0424 as 0420, 0419 kept, 0413 as 0407, 0405 as 0406). Its five kept classes (Rapp Scallion's coffins' epitaphs, 182 to 186) written as kWorldClassValue + 40 to + 44 on its chain; here the live tree already holds + 40 (0414), + 41 (0418) and + 42 (0426), so they are + 43 to + 47, after 0426's ticket taker, in kWorldKeptClasses, kWorldKeptValues, kWorldValueBits, the new engine's coffins check and test_panel (its class counts 48). Its kWorldValueBits rows (the statue, written as kWorldBitsValue + 1, and the coffins, + 2 to + 6) after 0408's and 0409's Day of the Tentacle rows (+ 1 to + 3), so + 4 and + 5 to + 9, in kWorldValueReaders, kWorldValueAlsos and test_panel. Its kWorldComesBacks row (global 159) given 0408's `plays` (0), after 0383's as written; its kWorldValueArrivals row (the bar, bit 33) last, after 0429's; its version note before 0408's. test_panel's comes-backs count of rows with no value 7 (0422's, 0423's and 0424's beside it). monkey2 export version 55 to 56. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.
