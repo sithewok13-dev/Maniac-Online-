@@ -6047,8 +6047,12 @@ int main() {
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.object != kWorldArrivalAnswer) continue;
 			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && t.kind == kWorldVerbWalk && !t.costume && worldTalkChoices(t.game)); // (from 0369 by things carried too)
-			// (From 0370 none read only by a cannon's, kWorldTalkBoxesTable's `aimer`.)
-			assert(t.reads ? worldKeptValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads) : worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer);
+			// (From 0370 none read only by a cannon's, kWorldTalkBoxesTable's `aimer`.
+			// From 0445 or one begun only by a value kept, kWorldTalkBegins: The
+			// Curse's swamp, Murray's, by bit 366.)
+			bool begunByKept = false;
+			for (const WorldTalkBegin &b : kWorldTalkBegins) begunByKept = begunByKept || (b.game == t.game && b.room == t.room && b.object == kWorldArrivalAnswer && worldKeptValue(t.game, b.var));
+			assert(t.reads ? worldKeptValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads) : (worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer) || begunByKept);
 			assert(inMap(t.game, t.room) && worldArrivalTalkRow(t.game, t.room) == &t && worldArrivalTalk(t.game, t.room) && !worldArrivalTalk(t.game, t.room + 1000));
 		}
 		for (const WorldTalkElsewhere &e : kWorldTalksElsewhere) {
@@ -6423,6 +6427,7 @@ int main() {
 		const WorldSessionClock *kite = worldSessionClock(dott, kWorldSessionValue + 0);
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.game == 9 && b.room == 29) continue; // (from 0445 The Curse's Murray's, begun by a value kept, his arrival's reading nothing: see its own case)
 			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(((b.game == 1 && b.room == 19) || (b.game == 3 && (b.room == 46 || b.room == 39))) && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case; from 0425 Berlin's likewise; from 0426 the ticket taker's)
 			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
 			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72))); continue; } // (from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's)
@@ -6440,7 +6445,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 16); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 18); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -6669,7 +6674,7 @@ int main() {
 		int hold = 0;
 		for (int i = 0; map && i < map->roomCount; ++i) hold += map->rooms[i].room == 12 || map->rooms[i].room == 14;
 		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].room != 12);
-		assert(map && map->linkCount == 142 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
+		assert(map && map->linkCount == 141 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
 	}
 	std::puts("PASS: from 0415 The Curse of Monkey Island's Part I's end in the catalog (the cutlass and the gaff taken as the ship sinks; the ring on the porthole played on into Part II, the porthole no door)");
 	// (From 0430) Plunder Island's talks in the catalog, in its story's
@@ -6680,7 +6685,7 @@ int main() {
 	// value each); no talk of the sunbather (room 28, 684), the theater's
 	// actor (room 19, 493), Murray's (room 29, 703) nor the cabana boy's
 	// (room 26, 670); the barber and the dapper pirate no doors to room 22
-	// (its links gone, 142 of them); its export version 37 (from 0431 a later
+	// (its links gone, 142 of them; from 0445 141, the tongue's too); its export version 37 (from 0431 a later
 	// one, its other talks after them: see there).
 	{
 		using namespace WorldCatalog;
@@ -6715,21 +6720,20 @@ int main() {
 	// Blondebeard's, by their places: the theater's actor's (room 19, 493),
 	// the cabana boy's (room 26, 670, by bit 285) and the sunbather's (room
 	// 28, 684); each a thing's talk, its bit kept (one value); not yet
-	// Murray's (room 29, 703), nor his bit 374 kept; the theater's actor's moves (global scripts 170
+	// Murray's (room 29, 703), nor his bit 374 kept (from 0445 both: see there); the theater's actor's moves (global scripts 170
 	// and 171) the scripts its menus wait on, The Curse's alone; its export
 	// version 38.
 	{
 		using namespace WorldCatalog;
 		int comi = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 13);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 13); // (from 0445 a later one too)
 		struct Want { short room; int object, reads; };
 		static const Want kWant[] = {{16, 446, 0x8000 + 262}, {19, 493, 0}, {26, 670, 0x8000 + 285}, {28, 684, 0}};
 		int at = -1, found = 0;
 		for (int n = 0; n < (int)(sizeof(kWorldTalks) / sizeof(kWorldTalks[0])); ++n) {
 			const WorldTalk &t = kWorldTalks[n];
 			if (t.game != comi) continue;
-			assert(!(t.room == 29 && t.object == 703)); // (Murray's not yet: see kWorldTalks)
 			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
 				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
 				assert(w == at + 1 && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && !t.also[0] && !t.gives);
@@ -6737,16 +6741,59 @@ int main() {
 			}
 		}
 		assert(found == 4);
-		for (int var : {0x8000 + 285, 0x8000 + 374}) {
+		for (int var : {0x8000 + 285}) {
 			int rows = 0;
 			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == var) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
-			assert(rows == (var == 0x8000 + 285 ? 1 : 0)); // (Murray's 374 not kept)
+			assert(rows == 1); // (from 0445 Murray's 374 kept too: see there)
 		}
 		int settles = 0;
 		for (const WorldTalkSettle &w : kWorldTalkSettles) { assert(w.game == comi); settles += w.script == 170 || w.script == 171; }
 		assert(settles == 2 && (int)(sizeof(kWorldTalkSettles) / sizeof(kWorldTalkSettles[0])) == 2 && worldTalkSettles(comi) && !worldTalkSettles(comi - 1));
 	}
 	std::puts("PASS: from 0431 the rest of Plunder Island's talks in the catalog (the theater's actor's, the cabana boy's and the sunbather's, after Blondebeard's; the actor's moves its menus wait on; not yet Murray's)");
+	// (From 0445) Murray's talks in the swamp (room 29) and the Voodoo Lady's
+	// first (room 30) in the catalog, after the sunbather's: Murray's begun on
+	// arriving (kWorldArrivalAnswer) with bit 366 clear, the one played put in
+	// walk box 8 (kWorldTalkBegins), then his Talk to (703, by bit 374, begun
+	// with 366 set); the Voodoo Lady's by the hand on the alligator's tongue
+	// (711, reading nothing); 366 and 374 kept (one value), her 27 not; the
+	// tongue no door (141 links); its export version 39.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 14);
+		struct Want { short room; int object, kind, reads; };
+		static const Want kWant[] = {{28, 684, kWorldVerbTalk, 0}, {29, kWorldArrivalAnswer, kWorldVerbWalk, 0}, {29, 703, kWorldVerbTalk, 0x8000 + 374}, {30, 711, kWorldVerbHand, 0}};
+		int at = -1, found = 0;
+		for (int n = 0; n < (int)(sizeof(kWorldTalks) / sizeof(kWorldTalks[0])); ++n) {
+			const WorldTalk &t = kWorldTalks[n];
+			if (t.game != comi) continue;
+			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
+				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
+				assert(w == at + 1 && t.kind == kWant[w].kind && !t.costume && t.reads == kWant[w].reads && !t.also[0] && !t.gives);
+				at = w; ++found;
+			}
+		}
+		assert(found == 4);
+		for (int var : {0x8000 + 366, 0x8000 + 374, 0x8000 + 27}) {
+			int rows = 0;
+			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == var) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+			assert(rows == (var == 0x8000 + 27 ? 0 : 1));
+		}
+		int arrival = 0, talk = 0, other = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins) {
+			if (b.game != comi || (b.room != 29 && b.room != 30)) continue;
+			if (b.room == 29 && b.object == kWorldArrivalAnswer && b.var == 0x8000 + 366 && b.value == 0 && b.x >= 138 && b.x <= 202 && b.y >= 348 && b.y <= 354) ++arrival;
+			else if (b.room == 29 && b.object == 703 && b.var == 0x8000 + 366 && b.value == 1 && !b.x && !b.y) ++talk;
+			else ++other;
+		}
+		assert(arrival == 1 && talk == 1 && !other);
+		assert(!worldLinkFrom(comi, 30, 711) && worldLinkFrom(comi, 30, 706) && worldLinkFrom(comi, 30, 706)->target == 29 && worldLinkFrom(comi, 13, 368) && worldLinkFrom(comi, 13, 368)->target == 29);
+		const WorldMap *map = worldMap(comi);
+		assert(map && map->linkCount == 141);
+	}
+	std::puts("PASS: from 0445 Murray's talks in the swamp and the Voodoo Lady's first in the catalog (his on arriving in walk box 8 by bit 366, then his Talk to by 374; hers by the alligator's tongue, no door)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

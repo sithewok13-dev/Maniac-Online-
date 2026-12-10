@@ -969,8 +969,12 @@ int main() {
 			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
 			assert(!worldTalkPerson(t.game) || (worldTalkChoices(t.game) && !worldTalkIcons(t.game)));
 			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
-			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.)
-			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && (t.reads || (worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer)) && worldArrivalTalkRow(t.game, t.room) == &t)); // (from 0370 none read by a cannon's)
+			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.
+			// From 0445 or begun only by a value kept, kWorldTalkBegins: The
+			// Curse's swamp, Murray's, by bit 366.)
+			bool begunByKept = false;
+			for (const WorldTalkBegin &b : kWorldTalkBegins) begunByKept = begunByKept || (b.game == t.game && b.room == t.room && b.object == kWorldArrivalAnswer && worldKeptValue(t.game, b.var));
+			assert(t.object != kWorldArrivalAnswer || (t.kind == kWorldVerbWalk && !t.costume && (t.reads || (worldTalkBoxes(t.game, t.room) && worldTalkBoxes(t.game, t.room)->aimer) || begunByKept) && worldArrivalTalkRow(t.game, t.room) == &t)); // (from 0370 none read by a cannon's)
 			// (From 0304 its further values: kept, after its first, each once, none
 			// after a none.)
 			for (int k = 0; k < kWorldTalkAlso; ++k) {

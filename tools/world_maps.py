@@ -301,6 +301,10 @@ HAND_DOORS |= {('dig', 57, 397): (105, 788), ('dig', 105, 788): (57, 397), ('dig
 # cut-scene, none of them a way to room 36. Before, it was a door there.
 # The .inc edited by hand to match.
 NOT_DOORS |= {('indy3', 38, 582)}
+# (From 0445 the Voodoo Lady's alligator's tongue, room 30's 711: its hand begins
+# her talk (local scripts 2004, 2013), one of whose later choices (global 226)
+# shows room 14 a while; no way there.)
+NOT_DOORS |= {('comi', 30, 711)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
