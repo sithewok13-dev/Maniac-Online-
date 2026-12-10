@@ -373,6 +373,32 @@ def exported_since(worlds, game, version):
     return any(int(m.group(1)) >= version for m in (re.match(rf'{game}-v(\d+)\.svx$', p.name) for p in worlds.glob(f'{game}-v*.svx')) if m)
 
 
+def check_whole_vars(root=ROOT):
+    """(From 0432) The exports' game variables read whole: ScummVM's VAR
+    takes a byte (VAR(290) is variable 34), so in the SCUMMVERSE engine
+    files it names only a VAR_ slot or a number under 256; a catalog row's
+    variable goes through scummverseVar, which reads it whole, in range.
+    The count of uses checked."""
+    header = (root/'engine/engines/scumm/scumm.h').read_text(errors='replace')
+    if not re.search(r'int32\s*&\s*scummverseVar\(int var\)\s*\{\s*return var >= 0 && var < _numVariables \? _scummVars\[var\] : \(_scummverseNoVar = 0\);\s*\}', header):
+        raise SystemExit('FAIL: scumm.h: scummverseVar does not read a variable whole, in range')
+    count = 0
+    for path in sorted((root/'engine/engines/scumm').glob('scummverse_*')):
+        for n, line in enumerate(path.read_text(errors='replace').splitlines(), 1):
+            if line.lstrip().startswith('//'):
+                continue
+            for m in re.finditer(r'\bVAR\s*\(', line):
+                depth, end = 1, m.end()
+                while end < len(line) and depth:
+                    depth += {'(': 1, ')': -1}.get(line[end], 0)
+                    end += 1
+                arg = line[m.end():end - 1].strip()
+                if not re.fullmatch(r'(_vm->)?VAR_[A-Z0-9_]+', arg) and not (arg.isdigit() and int(arg) < 256):
+                    raise SystemExit(f'FAIL: {path.name}:{n}: VAR({arg}) reads its variable as a byte (use scummverseVar)')
+                count += 1
+    return count
+
+
 def check_arrivals(worlds):
     # (From 0285) Where a place's own scripts read the one played as it
     # starts, its export has them there, standing at the thing used, as a
@@ -1554,6 +1580,7 @@ if __name__ == '__main__':
     p.add_argument('--worlds', type=Path, default=ROOT/'build/worlds')
     p.add_argument('--frames', type=int, default=600, help="Maniac's frames before the switch")
     a = p.parse_args()
+    print(f'PASS: the exports\' {check_whole_vars()} uses of VAR name a byte\'s variable; a catalog row\'s is read whole (from 0432)')
     worlds = a.worlds.resolve()
     if not list(worlds.glob('*.svw')):
         print(f'SKIP: no exported places in {worlds} (run tools/export_worlds.py)')

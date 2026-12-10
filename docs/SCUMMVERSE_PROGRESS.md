@@ -26892,3 +26892,124 @@ Not tested on an iPhone.
 - Integrated (0416 to 0431 stacked on 0415): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0432 — the exports' game variables read whole: VAR's byte (290 read as 34) no longer used for a catalog row's variable (no export changes)
+
+Stacked on 0431 (written on the live tree at 0415 as first made; varaudit/work).
+
+From 0432. A review and fix, not new gameplay.
+
+### What was wrong
+ScummVM's `VAR(x)` is `scummVar(byte var, ...)`: its number is a byte, so
+`VAR(290)` is variable 34 and `VAR(392)` variable 136, with no warning (only
+255 is refused). The exporter (engines/scumm/scummverse_world_export.inc)
+used it with catalog rows' variables at 66 places on 56 lines. No other
+SCUMMVERSE file does: the other scummverse_*.inc and .h files, the engine
+files our patches touch, the new engine and the portable modules use
+`VAR(VAR_...)`, numbers under 256, `_scummVars[...]` of fixed numbers or
+readVar/writeVar, which take a uint. The things files keep a variable's
+number as a u16 (`leaves`); the new engine's `& 0xFF` are values (a
+things file's byte), not variables' numbers.
+
+What the other paths do, by version: readVar and writeVar take the whole
+number, but are not a plain read. v1-v2 (ScummEngine_v2): 14 to 16 read
+indirectly, Maniac's exploration answers and the three-kid picker, an
+assertRange. v3-v8 (ScummEngine::readVar): 0x8000 a bit variable (v3 and
+older: a bit of `_scummVars[n >> 4]`; later `_bitVars`; v8 0x80000000),
+0x4000 a local of the running script, 0x2000 (v5 and older) an index fetched
+from the running script, Monkey Island 2's 490 read as 518, the subtitles'
+variables from the settings, an assertRange (an error() out of range).
+None of that is what these sites mean (a plain global, as VAR reads one
+under 256), so the fix is a plain read, whole.
+
+### Each site, and whether a real row reached it
+Catalog rows checked with a small program over the tables (every field
+named below, every game): a variable of 256 or more, and whether its export
+branch runs for that game.
+
+| Site (line in the base file) | Table and field | Rows of 256 or more | Live? |
+|---|---|---|---|
+| 2371, 2375 putPicture/pictureAfter | kWorldVarThings.var | none | no |
+| 2858-2986, 3442-3453 views and keypads | kWorldCloseUps pressed, turned, paid, code + presses | none | no |
+| 3027, 3038 marks | kWorldMarks.var | none | no |
+| 3102 | kWorldTimed.var | none | no |
+| 3114 | kWorldCloseUps.var | none | no |
+| 3317, 3318 | kWorldCloseUps.sets | none | no |
+| 3526 | kWorldMarkReaders.var | none | no |
+| 3589, 3778, 3824, 3826 | kWorldVarThings.var | none | no |
+| 3704 | kWorldValueReaders.reads | Full Throttle 392 (rows 231, 232) | no: the mansion's (v1) branch only, its loop `v.game != gameIndex` |
+| 3782, 3783 leaves | kWorldKeptValues.var | Monkey Island 276; Monkey Island 2 333, 334; Full Throttle 392; The Dig 281, 315, 336, 343, 348, 356 (the mansion's 2960 is over its 800, refused) | no: the mansion's branch only, `k.game == gameIndex` |
+| 3939, 3940, 3953 | kWorldTimedValues also, reads, sets | none | no |
+| 4735, 4743; 6829, 6842; 8663, 8679 | Loom's drafts (kWorldDistaffs.drafts + 2 * draft: 50 to 80) | none | no |
+| 4778 | kWorldHeldThings.held | Full Throttle 290, The Curse 291 | no: Sam & Max's branch only (its 181) |
+| 4801 | kWorldBoxUses.target | none (Sam & Max's 7) | no |
+| 8939, 9229, 9426, 9435-9443, 9513, 11864, 14264-14314 | kWorldDistaffs drafts, learned (122), chosen (103) | none | no |
+| **11260** (a thing held, its sentence) | kWorldHeldThings.held | **Full Throttle 290, The Curse 291** | **yes** |
+| **11911** (a thing held used, from 0327) | kWorldHeldThings.held | **Full Throttle 290, The Curse 291** | **yes** |
+| 11950 | kWorldWaitedOns.clock | none (Monkey Island 2's 13) | no |
+
+The two live sites wrote the thing held into Full Throttle's variable 34
+(VAR_RANDOM_NR in v7) and The Curse's 35 (a script variable of its own),
+not 290 and 291, which kept whatever they had (413 and 105 at the first
+write). A scratch build that logged every read and write of 256 or more
+(once per site and variable, and once more if the whole and the byte values
+differed) saw only these two sites, both games, both differing.
+
+### What changed
+- engines/scumm/scumm.h: `scummverseVar(int)`, `_scummVars[n]` whole for
+  0 to `_numVariables - 1`, else a scratch value read as 0 (never another
+  variable). Not readVar/writeVar (above).
+- engines/scumm/scummverse_world_export.inc: every `VAR(` of a catalog row's
+  variable (the 66 above, live or not) now `scummverseVar(`. Every one in
+  range behaves as before but whole; the bounds checks before them kept.
+- tools/test_sandbox_engine.py: `check_whole_vars`, run first: every `VAR(`
+  in engines/scumm/scummverse_* names a `VAR_` slot or a number under 256,
+  and scumm.h's scummverseVar reads whole and in range. 501 uses checked.
+
+### The exports
+Every game exported by the base (0415) binary and by this one: all 1184
+files byte for byte the same, and the export logs line for line the same (timings aside).
+So no export version changes (none bumped): the sentences these runs make
+are made by the export itself (doSentence with the things), and neither
+game's scripts read the held variable, or the wrong one written, in a way
+any recorded answer shows. The fix is that the variable now holds what the
+row says, for any later answer that reads it.
+
+### Tests
+| Mutation | Caught by |
+|---|---|
+| 11260 back to `VAR(heldThing->held)` | check_whole_vars: line 11260 |
+| 11911 likewise | check_whole_vars: line 11911 |
+| 4778 likewise (latent) | check_whole_vars: line 4778 |
+| 3782 `VAR(k.var)` (latent) | check_whole_vars: line 3782 |
+| 3704 `VAR(v.reads)` (latent) | check_whole_vars: line 3704 |
+| a `VAR(290)` in scummverse_world_play.inc | check_whole_vars: line 128 |
+| scummverseVar reading `_scummVars[var & 0xFF]` | check_whole_vars: scumm.h |
+| scummverseVar without its upper bound | check_whole_vars: scumm.h |
+
+The base binary is the byte-truncating version: its export is the same as
+this one's, so no check of the exported files can tell them apart; the
+source check is the test that would have caught the bug.
+
+### What was run, and what was not
+- A scratch null build of the live tree at 0415 and with this patch; every
+  game exported by the base, by this patch (twice, from two builds of the same
+  source: identical, and the same
+  as the base) and by an instrumented copy (the table above).
+- The verbs, doors and tour self-tests on this patch's export, and
+  tools/test_sandbox_engine.py's checks of them (run block by block on
+  their output): all passing (doors 1881 of 1886 through, 1 elsewhere,
+  4 short; the tour 783 stops; verbs 12 panels).
+- test_panel (128 passes), test_world, test_stage and test_talks under
+  ASan/UBSan, -Werror.
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole,
+  test_startup, the TSan builds.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0434 to 0432. Written on the live tree at 0415; merged clean on 0431. Every `VAR(` in engines/scumm/scummverse_* still names a VAR_ slot or a number under 256 at 0431 (0416 to 0431 added none of a row's), so its check_whole_vars passes on the stack as it is, and each patch after it was checked by it too. No export version changes. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.
