@@ -28502,3 +28502,140 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0443 — Loom's halls as its game plays them: their first walk-in (room 37's box 8, global script 86 on to room 38, bit 217.10 kept, the ways on 602 and 603 shut until then), the straw spun to gold (bit 217.12) and room 37's 605 (bit 217.5) kept, the corpse's other drafts, in the new engine (loom export version 43)
+
+Stacked on 0442 (written on 0429, 0428, 0414, 0413 and 0412 as first made, on the live tree through 0403; loom11/work).
+
+From 0429's "not done", against the original's scripts (read with descumm,
+nothing copied). 
+- What the original does.
+  - Room 37's entry with bit 217.10 clear locks walk boxes 2, 3, 4 and 6,
+    makes its ways on (602 to room 38, 603 to room 41) untouchable and
+    starts local script 200, which chains global script 86 as Bobbin walks
+    into box 8 (the hall, x 50 to 168) from box 0 (the way in from room 36,
+    x 0 to 48): a cut-scene through room 58 and back that opens the boxes
+    and the ways (local 202), sets 217.10 and ends in room 38, Bobbin at
+    196,132. With 217.10 its entry runs 202 at once.
+  - Room 38's straw (610): Straw into Gold and backwards (local 202) set
+    and clear bit 217.12, the pile drawn gold (613, or 615 with its door
+    shut); its second tap reads 217.12 (a line), then 217.13 (a line), else
+    starts global 87, which clears 217.8 too.
+  - Room 37's 604: its second tap, Emptying and backwards read bit 217.5
+    (global 87 sets it); Emptying and backwards turn it (local 205), and
+    605 is drawn by it (also by the entry).
+  - Room 34's corpse (586): Sleep and backwards, any other draft and its
+    second tap a line, Reflection a short cut-scene with a line.
+- What was wrong.
+  - 602 and 603 were doors from the start; the walk-in never played and
+    217.10 was set only for the export's room 38.
+  - 217.12 and 217.5 were not kept (played clear): the gold's second tap
+    killed Rusty, and 605's picture was 87's for good.
+  - The corpse had no answer but its tap and Healing (586 is untouchable
+    as exported and named only by its event 0x39, so the arrival's verbs,
+    which play named things, never reached it).
+  - (Found on the way, in the new engine.) A walk that crosses a point in
+    no walk box (two boxes whose edges do not meet: room 37's boxes 0 and
+    8, room 25's 0 or 1 and 2) was taken as a walk from no box, so no
+    kWorldBoxAnswers row fired on it.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: bits 217.10 (0x8000 + 3482), 217.12 (3484) and 217.5
+    (3477).
+  - kWorldBoxAnswers: room 37's box 8 (`own`, from box 0) at 217.10 = 0,
+    filed under 604.
+  - kWorldComesBacks: global 86 (217.10 at 1, `to` 38).
+  - kWorldShutDoors: 602 and 603, `opens` 217.10 at 1.
+  - kWorldValueArrivals: room 37 at 217.5 = 1 (605 drawn, `also` 217.10:
+    no one reaches 604 before) first, then at 217.10 = 1 (the ways on
+    touchable); room 38 at 217.12 = 1 (613 drawn).
+  - kWorldValueBits: a second row (217.12, 217.13, 217.8; values 1, 4, 5,
+    2, 3) read by 610's second tap, its kWorldValueAlsos row gone.
+  - kWorldValueReaders: 610's Straw into Gold and backwards by 217.12;
+    604's second tap, Emptying and backwards by 217.5; 586's second tap and
+    27 more draft kinds by 220.7 (kWorldValueAlsos 217.13), as its Healing.
+  - The version is "loom-v43".
+- In the export (engines/scumm/scummverse_world_export.inc): a box answer
+  whose cut-scene is a global script of kWorldComesBacks with a `to` is
+  played on through its rooms (not skipped) until it settles there and is
+  filed going there (kScummverseGoes), with its own place's changes, not
+  the room it ends in; an arrival files a shut door open by its `also`
+  too; kWorldValuesWith by each bit of a kWorldValueBits value (Bobbin
+  dressed in Rusty's look for 610's runs with 217.8).
+- In the new engine (engines/scummverse/sandbox.cpp): boxStep keeps the
+  box the one played was in across a point in no box, as the game's actor
+  stays in its last walk box. Room 25 (Fleece's cottage) so too: come in
+  by its door after her story, the walk in through box 2 plays her talk on
+  the way, as the game does (0379's case expected nothing there).
+- Not followed (see survey-0433.md): bit 221.4 (3540) is set not by 98 but
+  by room 34's local 207, from 559's walk-onto in the castle branch (bit
+  215.11) only, and only moves Rusty's ghost (drawn) and box 6: left for
+  that branch. Drafts on the corpse while 220.7 is clear (in the game its
+  walk-onto, 98, first): the export files none, as for 0429's Healing.
+  Room 38's door bit 3459 not kept (the export has it open; 86 leaves it
+  shut): the gold drawn as with it open.
+- Results.
+  - Loom's things file: 436 answers with a value kept (0429's 357), 20
+    places arrived at with one (17). Box 8 at 217.10 = 0: 13 lines, 602 and
+    603 touchable, goes to room 38 at 196,132, 217.10 at 1. 610's second
+    tap at 0 and 4 global 87 (at 4 also 217.8 at 0), at 1, 2, 3 and 5 a
+    line; Straw into Gold at 0 the gold (217.12 at 1), at 1 a line;
+    backwards the other way. 604's Emptying at 0 605 drawn (217.5 at 1),
+    backwards at 1 not. The export's warnings as 0429's (53, none new).
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does): the two identical (1238 files, logs'
+    warnings the same), and every file but loom-things.svo and Loom's
+    version markers byte for byte as the base's full export (0429's, loom10's
+    f1, made again from 0429's sources here: Loom's the same), no warning
+    new in any game's log.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has a twelfth case (12 of 12,
+    12 kept, 0 failed): come into the halls from room 36, 602 and 603 no
+    doors, in box 0; a walk into box 8 the walk-in, on to room 38, 217.10
+    kept through a save and a load; the halls then with their ways on, the
+    walk-in not again, to rooms 41 and 38; Straw into Gold on the straw,
+    the gold kept and drawn, its second tap a line, backwards the straw;
+    room 37 with 217.5 drawing 605, Emptying backwards and forwards turning
+    it, through a save and a load; Sleep and Reflection on the corpse
+    changing nothing. 0379's Fleece case: the walk in from the door through
+    box 2 plays her talk (see above).
+  - tools/test_sandbox_engine.py requires 12 where Loom's export is 0443's
+    (loom-v43) with rooms 36, 37, 38 and 41 (11 for 0429's, as before).
+  - test_panel: a new catalog case (the kept bits, box 8's row, 86's row,
+    the shut ways on and their filing, room 37's two arrivals in order and
+    room 38's, the second bits row, 610's, 604's and 586's readers, the one
+    `always` row, the version); 0429's, 0379's, 0366's and 0380's cases take
+    the new rows. test_panel, test_world, test_stage and test_talks pass
+    under ASan/UBSan.
+  - The whole verbs self-test on this export: exit 0, PASS, every line as
+    the base binary's on the base export but Loom's tower line (12 of 12,
+    was 11 of 11).
+  - tools/test_sandbox_engine.py's own checks of the verbs, doors and tour
+    outputs (run on them as saved, through a harness): passed; the doors
+    and tour self-tests' lines the same as the base's.
+- Mutations, each caught:
+  - boxStep's box kept across a point in no box dropped (sandbox): "a walk
+    into the hall (box 8) not playing the first walk-in" and Fleece's "a
+    walk in from the door through box 2 then not playing her talk" (10 of
+    12).
+  - The box answer's comes-back `to` not followed (export): its own
+    warning, "the walk into box 8 from box 0 at 0 not played (not settled
+    there after 3002 frames, kWorldBoxAnswers)", which fails
+    tools/export_worlds.py; the verbs case not played (11 of 11, which
+    tools/test_sandbox_engine.py's 12 for loom-v43 fails).
+  - kWorldShutDoors' rows of 602 and 603 dropped (catalog): its warning,
+    "room 37 arrived at with 36250 at 1 as without it (kWorldValueArrivals)";
+    the case not played (11 of 11); test_panel's case too.
+  - 610's second tap read by 217.13 alone again (catalog): "the gold tapped
+    twice killing Rusty (global script 87), not a line", and 0429's "the
+    straw tapped twice not killing Rusty" (10 of 12).
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs, doors and tour outputs were run
+  on this patch's saved outputs).
+- Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0433 to 0443 (0428 as 0429, 0421 as 0428, 0418 as 0414, 0410 as 0413, 0408 as 0412). Its kWorldValueBits row (the straw's second tap), written as the second (kWorldBitsValue + 1), is the twelfth here, after 0436's and 0438's (+ 4 to + 10): kWorldBitsValue + 11 in kWorldValueReaders and test_panel (its check that no other Loom row follows reads + 12), "twelfth row" in their comments. Its corpse's drafts (SCUMMVERSE_LOOM_CORPSE_TOO) in kWorldValueAlsos in place of 0429's straw row, as written, before 0436's and 0437's Monkey Island 2 rows, its #undef after the table. Its kWorldValueArrivals rows (the halls, the straw room) after 0437's; its kWorldComesBacks row (global 86) given 0408's `plays` (0), after 0429's 98 as written. test_panel's count of kWorldValueArrivals' `also`s stays 1: since 0423 it counts only those not kept, and its `also` (217.10) is kept; its list of rows with a need takes its halls' row beside 0424's `also`. loom export version 42 to 43. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

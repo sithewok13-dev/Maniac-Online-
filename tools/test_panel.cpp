@@ -3253,7 +3253,7 @@ int main() {
 		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
 		int also = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0 && w.alsoValue && !worldKeptValue(w.game, w.also); // (from 0380 not one at 0: see below; from 0423 not one kept, which the new engine reads)
-		assert(nexus && also == 1 && worldExportVersion("dig") >= 43);
+		assert(nexus && also == 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted)
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
 	// (From 0357) The nexus's way up into the canyon (kWorldGoesOn, room 23,
@@ -5572,7 +5572,7 @@ int main() {
 		assert(first && first->var == open && first->first == 1 && !first->at && !worldArrivalNeed(*first));
 		const WorldValueArrival *second = first + 1;
 		assert(second < kWorldValueArrivals + sizeof(kWorldValueArrivals) / sizeof(kWorldValueArrivals[0]) && second->game == loom && second->room == 23 && second->var == out && second->first == 1 && second->at == 422 && worldArrivalNeed(*second) == out);
-		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476) || (w.game == loom && w.room == 34 && w.var == 0x8000 + 3485) || (w.also && worldArrivalNeed(w) == w.also))); // (from 0414 the dragon asleep's; from 0429 Rusty dead's; from 0424 or its `also`'s: Day of the Tentacle's lab)
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game != loom || w.room != 23) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476) || (w.game == loom && w.room == 34 && w.var == 0x8000 + 3485) || (w.game == loom && w.room == 37 && w.var == 0x8000 + 3482) || (w.also && worldArrivalNeed(w) == w.also))); // (from 0414 the dragon asleep's; from 0429 Rusty dead's; from 0424 or its `also`'s: Day of the Tentacle's lab; from 0443 the halls' walk-in had)
 		int walks = 0;
 		for (const WorldWalkPast &p : kWorldWalkPasts) {
 			assert(p.game == loom && p.room == 23 && p.var == out && p.unless == open && p.unlessValue == 1);
@@ -5625,7 +5625,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
 		const int bitsVar = kWorldBitsValue;
 		const WorldValueBits *bits = worldValueBits(loom, bitsVar);
-		assert(loom >= 0 && bits && !worldValueBits(loom + 1, bitsVar) && !worldValueBits(loom, bitsVar + 1) && !worldValueBits(loom, bitsVar - 1) && !worldKeptValue(loom, bitsVar));
+		assert(loom >= 0 && bits && !worldValueBits(loom + 1, bitsVar) && !worldValueBits(loom, bitsVar + 2) && !worldValueBits(loom, bitsVar - 1) && !worldKeptValue(loom, bitsVar));
 		const int want[kWorldBitsMost] = {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496};
 		for (int k = 0; k < kWorldBitsMost; ++k) assert(bits->vars[k] == want[k] && worldKeptValue(loom, want[k]) && worldKeptValueAs(loom, want[k], 1) == 1 && worldKeptValueAs(loom, want[k], 2) == -1);
 		// (Its values: those its script comes to, each at most all six bits, the
@@ -5635,7 +5635,7 @@ int main() {
 		assert(values == 8 && kWorldBitsValue >= kWorldDraftHeard + 16 && kWorldBitsValue + (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) <= kWorldAlsoCarried);
 		int lamb = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == loom && v.room == 25) { assert(v.object == 447 && v.kind == kWorldVerbLook && v.reads == bitsVar && !v.need && !worldValueAlso(v)); ++lamb; }
-		assert(lamb == 1);
+		assert(lamb == 1); // (from 0443 its twelfth row, bitsVar + 11, the straw's: see that case)
 		const int boxValue[5] = {-1, -1, 6, 2, 0};
 		int boxes = 0;
 		for (int box = 0; box < 5; ++box) {
@@ -5834,7 +5834,7 @@ int main() {
 		const int looks = 0x8000 + 3480, dead = 0x8000 + 3485, ghost = 0x8000 + 3527, healed = 0x8000 + 3528;
 		assert(worldKeptValueAs(loom, dead, 1) == 1 && worldKeptValueAs(loom, dead, 2) == -1 && worldKeptValueAs(loom, healed, 1) == 1 && !worldKeptValue(loom + 1, dead));
 		const WorldComesBack *killed = worldComesBack(loom, 87);
-		assert(killed && killed->var == dead && killed->value == 1 && !killed->to && !killed->via && !killed->keeps && !worldComesBack(loom, 86));
+		assert(killed && killed->var == dead && killed->value == 1 && !killed->to && !killed->via && !killed->keeps); // (from 0443 86 too: see below)
 		const WorldComesBack *vision = worldComesBack(loom, 98);
 		assert(vision && vision->var == ghost && vision->value == 1 && !vision->to && worldKeptValueAs(loom, ghost, 1) == 1);
 		const WorldValueWith *dressed = nullptr;
@@ -5847,9 +5847,9 @@ int main() {
 		int halls = 0, straw = 0, corpse = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != loom) continue;
-			if (v.room == 37) { assert(v.object == 601 && v.kind == kWorldVerbWalk && v.reads == looks && !v.need && !v.with && !worldValueAlso(v)); ++halls; }
-			if (v.room == 38) { assert(v.object == 610 && v.kind == kWorldVerbLook && v.reads == dead && !v.need && !v.with && worldValueAlso(v) == looks); ++straw; }
-			if (v.room == 34 && v.object == 586) { assert((v.kind == kWorldVerbDraft + 11 || v.kind == kWorldVerbWalk) && v.reads == ghost && !v.need && !v.with && worldValueAlso(v) == dead); ++corpse; }
+			if (v.room == 37 && v.object == 601) { assert(v.kind == kWorldVerbWalk && v.reads == looks && !v.need && !v.with && !worldValueAlso(v)); ++halls; } // (from 0443 604's too: see below)
+			if (v.room == 38 && v.kind == kWorldVerbLook) { assert(v.object == 610 && v.reads == kWorldBitsValue + 11 && !v.need && !v.with && !worldValueAlso(v)); ++straw; } // (from 0443 by 217.12 too, kWorldValueBits' twelfth row)
+			if (v.room == 34 && v.object == 586 && (v.kind == kWorldVerbDraft + 11 || v.kind == kWorldVerbWalk)) { assert(v.reads == ghost && !v.need && !v.with && worldValueAlso(v) == dead); ++corpse; } // (from 0443 its other drafts too)
 		}
 		assert(halls == 1 && straw == 1 && corpse == 2 && worldValueRevealed(loom, 34, 586) && !worldValueRevealed(loom, 34, 561));
 		assert(worldDraftUse(loom, 34, 586, kWorldVerbDraft + 11) && !worldDraftUse(loom, 34, 586, kWorldVerbDraft + 5));
@@ -5860,10 +5860,57 @@ int main() {
 			assert(w.var == (arrivals ? dead : healed) && w.first == 1 && w.last == 1 && !w.need && !w.wade && !w.at && !w.also);
 			++arrivals;
 		}
-		assert(arrivals == 2 && worldValueArrival(loom, 34)->var == healed && !worldValueArrival(loom, 38) && !worldValueArrival(loom, 37));
+		assert(arrivals == 2 && worldValueArrival(loom, 34)->var == healed); // (from 0443 rooms 37 and 38 too: see below)
 		assert(worldExportVersion("loom") >= 42);
 	}
 	std::puts("PASS: Loom's halls and Rusty's death in the catalog (bits 217.13 and 220.8 kept, 87 back to room 38, 98 back to the Forge, the way back by Bobbin's look, the straw's second tap and the corpse's Healing by 217.13, room 34's arrivals; the version)");
+	// (From 0443) Loom's halls' first walk-in and the straw spun to gold in
+	// the catalog: bits 217.10, 217.12 and 217.5 kept; room 37's box 8 an
+	// answer of its own at 217.10 = 0, from box 0, global script 86 on to room
+	// 38; its ways on (602, 603) shut, filed open by its arrival with 217.10,
+	// and by its arrival with 217.5 (605), first, by its `also`; the straw's
+	// second tap by kWorldValueBits' twelfth row (217.12, 217.13, 217.8), its
+	// Straw into Gold and backwards by 217.12, room 38's arrival with it;
+	// 604's three by 217.5; the corpse's other drafts by 220.7 and 217.13;
+	// the version.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int walkedIn = 0x8000 + 3482, gold = 0x8000 + 3484, drawn = 0x8000 + 3477, dead = 0x8000 + 3485, looks = 0x8000 + 3480, ghost = 0x8000 + 3527;
+		assert(worldKeptValueAs(loom, walkedIn, 1) == 1 && worldKeptValueAs(loom, gold, 1) == 1 && worldKeptValueAs(loom, drawn, 1) == 1 && worldKeptValueAs(loom, gold, 2) == -1);
+		const WorldBoxAnswer *hall = worldBoxAnswer(loom, 37, 8);
+		assert(hall && hall->own && hall->from == 0 && hall->var == walkedIn && hall->value == 0 && hall->object == 604 && hall->kind == kWorldVerbWalk && !worldBoxAnswer(loom, 37, 0) && !worldBoxAnswer(loom + 1, 37, 8));
+		const WorldComesBack *walkIn = worldComesBack(loom, 86);
+		assert(walkIn && walkIn->var == walkedIn && walkIn->value == 1 && walkIn->to == 38 && !walkIn->via && !walkIn->keeps);
+		for (int way : {602, 603}) {
+			const WorldShutDoor *d = worldShutDoor(loom, 37, way);
+			assert(d && d->opens == walkedIn && d->openValue == 1 && worldLinkFrom(loom, 37, way) && worldShutDoorOpens(loom, 37, way, walkedIn, 1) && !worldShutDoorOpens(loom, 37, way, drawn, 1));
+		}
+		assert(!worldShutDoor(loom, 37, 601) && worldLinkFrom(loom, 37, 602)->target == 38 && worldLinkFrom(loom, 37, 603)->target == 41);
+		const WorldValueArrival *first = worldValueArrival(loom, 37);
+		assert(first && first->var == drawn && first->first == 1 && first->also == walkedIn && first->alsoValue == 1 && !worldArrivalNeed(*first));
+		const WorldValueArrival *second = first + 1;
+		assert(second->game == loom && second->room == 37 && second->var == walkedIn && second->first == 1 && !second->also && worldArrivalNeed(*second) == walkedIn);
+		const WorldValueArrival *pile = worldValueArrival(loom, 38);
+		assert(pile && pile->var == gold && pile->first == 1 && pile->last == 1 && !pile->also && !worldArrivalNeed(*pile));
+		const WorldValueBits *bits = worldValueBits(loom, kWorldBitsValue + 11);
+		assert(bits && bits->vars[0] == gold && bits->vars[1] == dead && bits->vars[2] == looks && !bits->vars[3] && worldValueBits(loom, kWorldBitsValue) != bits && !worldValueBits(loom, kWorldBitsValue + 12) && !worldValueBits(loom + 1, kWorldBitsValue + 11));
+		int spun = 0, emptied = 0, corpse = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom) continue;
+			if (v.room == 38 && v.kind != kWorldVerbLook) { assert(v.object == 610 && (v.kind == kWorldVerbDraft + 1 || v.kind == kWorldVerbDraft + 1 + 16) && v.reads == gold && !worldValueAlso(v)); ++spun; }
+			if (v.room == 37 && v.object != 601) { assert(v.object == 604 && (v.kind == kWorldVerbLook || v.kind == kWorldVerbDraft + 6 || v.kind == kWorldVerbDraft + 6 + 16) && v.reads == drawn && !worldValueAlso(v)); ++emptied; }
+			if (v.room == 34 && v.object == 586) { assert(v.reads == ghost && worldValueAlso(v) == dead && !v.need && !v.with); ++corpse; }
+		}
+		assert(spun == 2 && emptied == 3 && corpse == 29);
+		int always = 0;
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always) { assert(a.room == 38 && a.var == walkedIn); ++always; }
+		assert(always == 1 && worldExportVersion("loom") >= 43);
+	}
+	std::puts("PASS: Loom's halls' first walk-in and the straw spun to gold in the catalog (bits 217.10, 217.12 and 217.5 kept, room 37's box 8 by 86 to room 38, its ways on shut and filed open, the straw's taps by three bits, 604's by 217.5, the corpse's other drafts; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.

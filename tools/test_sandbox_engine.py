@@ -3239,7 +3239,11 @@ if __name__ == '__main__':
         # 0429, where its export is 0429's (loom-v42), the halls (room 37):
         # their way back to the gate only in Rusty's look; room 38's straw
         # tapped twice, Rusty killed (global script 87) and back there; the
-        # Forge so, his corpse healed; through saves and loads.
+        # Forge so, his corpse healed; through saves and loads. From 0443,
+        # where its export is 0443's (loom-v43), the halls' first walk-in
+        # (room 37's box 8, from room 36, on to room 38; their ways on shut
+        # until then), the straw spun to gold and back, room 37's 605 by
+        # Emptying, the corpse's other drafts; through saves and loads.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -3258,6 +3262,8 @@ if __name__ == '__main__':
             levelCases = 10
         if levelCases == 10 and exported_since(worlds, 'loom', 42) and all((worlds/f'loom-{room}.svw').exists() for room in (37, 38)):
             levelCases = 11
+        if levelCases == 11 and exported_since(worlds, 'loom', 43) and all((worlds/f'loom-{room}.svw').exists() for room in (36, 37, 38, 41)):
+            levelCases = 12
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
