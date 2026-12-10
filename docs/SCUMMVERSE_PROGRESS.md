@@ -28398,3 +28398,107 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0442 — playing Henry on the Last Crusade's zeppelin, by its own verbs 33 and 34, his coins his own (indy3 export version 53)
+
+Stacked on 0441 (written on 0441, 0440, 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3q/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+- **What the original does** (read with descumm).
+  - **The verbs.** Global 96 makes verbs 33 (Indy) and 34 (Henry) at one spot, 256,168, both off.
+    - Global 2 plays the verb less 32: `VAR_EGO` 1 or 2.
+    - Global 113 turns on the other one's verb while variable 64 is set.
+  - **Where variable 64 is set.**
+    - Set by the entries of rooms 35 and 39, and by room 41's 597.
+    - Cleared by 35's exit, 41's entry and room 25's 363.
+    - So on the zeppelin it is on in rooms 35 and 38 to 40. Room 36 has it only on the way back from 39.
+  - **The coins.** Room 76's entry, which the start (global 1) loads, gives the coins (843) to actor 2, Henry.
+- **What was wrong.**
+  - The new engine played Indy alone.
+  - The coins were never carried. Henry's things (room 38's bowl's questions, then the radioman and global 79) could not begin.
+- **Now.**
+  - **`kWorldSwitches` (new).** Each player of a game's own switch:
+    - its verb, a `kWorldVerbs` row of `kWorldVerbNewKid` (33 and 34, new rows);
+    - its actor, and the costume the cast knows them by (Indy 2, Henry 7);
+    - `holds`, the thing its start gives them (Henry: 843).
+
+    `kWorldSwitchPlaces` (new) holds rooms 35 and 38 to 40. Room 36 is left out, and room 25 (after the capture) is not played.
+  - **The coins** are a new `kWorldStartThings` row, `{3, 76, 843}`, the game's second.
+    - The export's `codeIn` now reads a small-header room's object code as its engine does (`resetRoomObjects`), so it finds 843's code in room 76.
+    - The owner check also takes a `kWorldSwitches` actor (Henry). He stays a give target, as before.
+  - **The export's panel** takes each switch verb, off at the start:
+    - drawn lit as if on, then off again;
+    - left out of the picture, each with its own rectangle (not merged by kind as other verbs are).
+  - **The panel (`setOffered`, `tappable`, new).** Optional verbs (by id) are not drawn and not tapped, the finger's reach included, unless they are the one offered.
+    - The offered one is drawn in the verbs' usual colour, taken from another verb's lit drawing against the picture.
+    - A chosen verb is let go when it is no longer offered.
+    - `verbShown` and `verbRect` follow it. `verbId` is new.
+  - **The new engine.**
+    - **`switchStep`** runs each frame and on each arrival. In a switch place, while one of the game's players is played, it offers the verb of the other.
+    - **`switchTo`.** The verb plays that player in the same place, as the mansion's New kid does (`newKid`, now with `only`). The one before stays where they stand.
+    - **`switchBox`** runs on each arrival and switch, so the box is the one played's.
+      - What another player holds is kept aside, with the things of a place not installed (marked `aside`). It is saved with them, carried again by a load, then put aside again.
+      - While Henry is played, his coins alone are in the box. Everything else is aside until Indy is played.
+      - Room 81's first entry still takes what is aside (0441), as its script takes both players' things.
+    - **`switchLead`.** Arriving where the switch is not offered (another game too) plays the lead again.
+- **Not done.** See survey-0444.md.
+  - **Room 38's bowl's four questions (goal 2).** Local 202 can be begun by the talks export's `runScript` as a local script. The open point is global 66, which it starts at its end.
+  - **The radioman and global 79 (goal 3).**
+  - **Rooms 82 to 94 (goal 4).**
+  - **A limit of the box.** The coins used with things are filed as plain answers, 681 new ones, the bowl's among them, played with `VAR_EGO` 1 as every answer is. Their lines are the one played's.
+- **Results.**
+  - The Last Crusade's export is indy3-v53, with 1178 files in all (as 0441's).
+  - Only indy3's things file, its panel and its version marker changed:
+    - the panel has verbs 33 and 34, off its picture;
+    - the coins are named in the things file, and 681 answers of the coins used with things are filed.
+  - Talks summary: unchanged (19 talks, 1508 menus, 5837 choices, 5924 runs, 628563 bytes, 24 entries' values).
+  - No "not as" warnings.
+- **Tests.**
+  - **Exports.**
+    - Two full exports of every game (1178 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0441's baseline export (indy3p/exp/p1).
+  - **"verbs" self-test on the full export: it passes (exit 0, "selftest PASS").** "The Last Crusade's things" is 28 of 28, with a new zeppelin case:
+    - in room 38 as Indy, the coins are given by the start but put aside, and only verb 34 is shown;
+    - 34 chosen: Henry is played there, the coins alone are in the box, and 33 is offered;
+    - this is kept through a save and a load;
+    - 33 chosen: Indy again, the diary back, and the coins aside;
+    - Henry again, then room 36: Indy is played, and no switch is offered there.
+
+    The general verbs pass no longer taps a verb that is not offered. Before the fix it failed with "new kid not played".
+  - **`tools/test_sandbox_engine.py`:** new `check_switch`, gated on v53. It is 15 verbs on this export and 0 on 0441's. It checks that:
+    - verbs 33 and 34 are on the panel as "New kid" verbs, at 256,168, each with a rectangle;
+    - neither is drawn in the picture;
+    - there is one verb of every other kind.
+
+    `check_bowl` (38, was 36: the coins' Use filed), `check_checkpoints`, `check_checkpoint`, `check_berlin`, `check_zeppelin`, `check_flight`, `check_alarm` and `check_boxing` pass on this export too.
+  - **`test_panel`** (ASan/UBSan) passes. Its new 0442 case covers:
+    - an optional verb not offered: not drawn, not tapped, not even by the finger's reach, not lit when chosen;
+    - offered: drawn in the verbs' usual colour where its lit drawing differs, and tapped;
+    - chosen, then no longer offered: let go;
+    - the catalog's rows, places, verbs and the coins' start row.
+
+    0333's case now counts the Last Crusade's two start rows.
+  - **`test_world`** (ASan/UBSan) passes.
+- **A bug found by the new test and fixed.** A tap a few pixels off still reached an optional verb that was not offered: the panel's finger-reach fallback. It now skips those verbs.
+- **Mutations: 10 run, 10 caught.**
+  - **5 by `test_panel`:** every verb tappable, the reach fallback, the offered verb's ink, room 36 a switch place, and Henry's holds 842.
+  - **2 through the export:**
+    - the small-header object number read at the wrong offset gives a "not as its start gives it" warning, so `tools/export_worlds.py` fails;
+    - the switch verbs not captured: `check_switch` fails.
+  - **3 through "verbs"** (27 of 28 each): nothing put aside, no return to the lead, and `newKid` not limited to the one chosen.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole: its new check and the Last Crusade's others were run on this export;
+  - `test_talks`, `test_stage`, `test_duel`, `test_startup` and `test_world_setup` (their modules are not touched);
+  - the tour, keep and resume self-tests;
+  - a look at the panel on screen.
+- Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0444 to 0442 (0442 as 0441, 0435 as 0440). Its panel changes (common/scummverse_panel.cpp and .h, untouched since 0403) merged clean. indy3 export version 52 to 53. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+- 0442: the test script's switch count no longer named switch, which hid its switch() test (found by the coordinator's data suite).
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

@@ -1106,6 +1106,50 @@ def check_bowl(worlds):
     return len(bowl)
 
 
+def check_switch(worlds):
+    # (From 0442) The Last Crusade's switch between Indy and Henry (its verbs
+    # 33 and 34, kWorldSwitches), wherever its export is 0442's (indy3-v53):
+    # both on its panel as "New kid" verbs (kind 17), each with its rectangle
+    # and its lit drawing, neither drawn in its picture (its game turns them
+    # on only where it offers them; the new engine draws the one offered), at
+    # one spot (256,168 of its screen, as its global 96 puts both); every
+    # other verb as before (one of each kind).
+    panel = worlds/'indy3-ui.svi'
+    if not exported_since(worlds, 'indy3', 53) or not panel.exists():
+        return 0
+    data = panel.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] != b'SVI1':
+        raise SystemExit('FAIL: the Last Crusade\'s panel not "SVI1" (export indy3 again: tools/export_worlds.py)')
+    width, height, top, rows = struct.unpack_from('<4H', data, 4)
+    p = 12 + 768
+    picture = data[p:p + width * rows]
+    p += width * rows
+    verbs = {}
+    kinds = []
+    for _ in range(data[p] if p < len(data) else 0):
+        p += 1
+        kind, vid, x, y, w, h = struct.unpack_from('<BHhhHH', data, p)
+        p += 11
+        name_length = data[p]
+        p += 1 + name_length
+        lit = data[p:p + w * h]
+        p += w * h - 1
+        verbs[vid] = (kind, x, y, w, h, lit)
+        kinds.append(kind)
+    switches = [verbs.get(33), verbs.get(34)]
+    if not all(v and v[0] == 17 and v[3] and v[4] for v in switches):
+        raise SystemExit(f'FAIL: the Last Crusade\'s verbs 33 and 34 not on its panel as its switch (export indy3 again: tools/export_worlds.py)')
+    for kind, x, y, w, h, lit in switches:
+        drawn = bytes(picture[(y + r) * width + x + c] for r in range(h) for c in range(w))
+        if (x, y + top) != (256, 168) or drawn == lit:
+            raise SystemExit(f'FAIL: the Last Crusade\'s switch verb at {x},{y + top}, or drawn in its panel\'s picture (export indy3 again: tools/export_worlds.py)')
+    if len(kinds) - 2 != len(set(kinds) - {17}) or kinds.count(17) != 2:
+        raise SystemExit(f'FAIL: the Last Crusade\'s panel\'s verbs not one of each kind but its two switches ({len(kinds)} verbs)')
+    return len(kinds)
+
+
 def talk_tree(path, room, obj, kind):
     """(From 0425) A talks file's talk of that place, thing and verb kind as
     a graph: the value it reads, its openings and its menus, each opening a
@@ -1722,6 +1766,9 @@ if __name__ == '__main__':
         bowl = check_bowl(worlds)
         if bowl:
             print(f'PASS: the Last Crusade\'s zeppelin\'s bowl (room 38, 582) a thing, not a door, {bowl} answers (from 0441)')
+        henry = check_switch(worlds)
+        if henry:
+            print(f'PASS: the Last Crusade\'s switch to Henry and back (its verbs 34 and 33) on its panel, drawn only where offered, {henry} verbs (from 0442)')
         berlin = check_berlin(worlds)
         if berlin:
             print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')

@@ -44,7 +44,10 @@ static void put(std::vector<uint8_t> &v, std::initializer_list<int> bytes) { for
 // of 5 rows: 'A' 3 wide (advance 4: ink, one pixel colour 50), 'B' 2 wide.
 // (plainArrows: the arrows' rectangles one colour, 4, as the games' panels
 // are exported with nothing carried.)
-struct Spec { int slotKind = 1; bool trailing = false; int verbX = 2; int slotW = 8, slotH = 4; bool twiceA = false; bool emptySlot = false; bool plainArrows = false; };
+// (From 0442 `switchVerb`: a third, "New kid" 34 at 20,9 6x3, not drawn in
+// the picture, lit in 200 where its letters are, every other pixel of it, as
+// a verb its game turns on only where it offers it.)
+struct Spec { int slotKind = 1; bool trailing = false; int verbX = 2; int slotW = 8, slotH = 4; bool twiceA = false; bool emptySlot = false; bool plainArrows = false; bool switchVerb = false; };
 static std::vector<uint8_t> panelBytes(const Spec &s = Spec()) {
 	const int W = 64, rows = 16;
 	std::vector<uint8_t> d = {'S', 'V', 'I', '1'};
@@ -54,12 +57,17 @@ static std::vector<uint8_t> panelBytes(const Spec &s = Spec()) {
 		const int x = i % W, y = i / W;
 		d.push_back((uint8_t)(s.plainArrows && x >= 34 && x < 38 && ((y >= 6 && y < 10) || (y >= 11 && y < 15)) ? 4 : i % 5 + 1));
 	}
-	d.push_back(2);
+	d.push_back(s.switchVerb ? 3 : 2);
 	put(d, {kOpen}); put16(d, 1); for (int f : {s.verbX, 2, 12, 5}) put16(d, f);
 	d.push_back(4); d.insert(d.end(), {'O', 'p', 'e', 'n'});
 	for (int i = 0; i < 12 * 5; ++i) d.push_back(200);
 	put(d, {kWalk}); put16(d, 10); for (int f : {0, 0, 0, 0}) put16(d, f);
 	d.push_back(7); d.insert(d.end(), {'W', 'a', 'l', 'k', ' ', 't', 'o'});
+	if (s.switchVerb) {
+		put(d, {kNewKid}); put16(d, 34); for (int f : {20, 9, 6, 3}) put16(d, f);
+		d.push_back(5); d.insert(d.end(), {'H', 'e', 'n', 'r', 'y'});
+		for (int i = 0; i < 6 * 3; ++i) d.push_back(i % 2 ? 200 : (uint8_t)(((9 + i / 6) * W + 20 + i % 6) % 5 + 1));
+	}
 	put16(d, 32); put16(d, 0); put(d, {1, 9});
 	put(d, {s.slotKind, 7, 13, 4});
 	for (int k = 0; k < 4; ++k) {
@@ -4044,7 +4052,7 @@ int main() {
 		const WorldStartThing *whip = worldStartThing(indy3, 202);
 		int rows = 0;
 		for (const WorldStartThing &st : kWorldStartThings) rows += st.game == indy3;
-		assert(whip && whip->room == 15 && whip->entry == kWorldEntryOwned && !whip->before0308 && rows == 1 && worldStartBit(indy3, 202) == 0 && worldStartRows(indy3) == 1);
+		assert(whip && whip->room == 15 && whip->entry == kWorldEntryOwned && !whip->before0308 && rows == 2 && worldStartBit(indy3, 202) == 0 && worldStartRows(indy3) == 3); // (from 0442 Henry's coins its second row, kWorldSwitches)
 		assert(kWorldEntryOwned < 0 && worldStartGivenValue(indy3, kWorldStartGivenRows));
 		const int plug = kWorldClassValue + 19;
 		const WorldKeptClass *hooked = worldKeptClass(indy3, plug);
@@ -5105,6 +5113,60 @@ int main() {
 		assert(!worldLinkFrom(indy3, 38, 582) && worldLinkFrom(indy3, 38, 575) && worldLinkFrom(indy3, 38, 575)->target == 39);
 	}
 	std::puts("PASS: from 0441 the Last Crusade's room 81 taking all carried but the whip and the diary the first time, in the catalog; room 38's bowl no door");
+	// (From 0442) A verb its game turns on only where it offers it (its
+	// switch to another of its players): optional, not offered, neither drawn
+	// (the picture as it is there) nor tapped nor lit when chosen; offered,
+	// drawn in its verbs' usual colour (the picture's where Open's lit
+	// drawing differs: 1) where its own lit drawing differs from the picture,
+	// tapped; let go when no longer offered while chosen. The Last Crusade's
+	// rows: Indy (verb 33, actor 1, costume 2, its lead) and Henry (34, actor
+	// 2, costume 7, holding the coins, 843, which its start gives from room
+	// 76: a row of kWorldStartThings), offered in rooms 35 and 38 to 40, not
+	// 36 nor 41; both "New kid" verbs of its; its export's version 53 on.
+	{
+		const std::vector<uint8_t> data = panelBytes([] { Spec s; s.switchVerb = true; return s; }());
+		Panel::Panel p;
+		assert(p.load(data.data(), data.size(), error) && p.source().verbs.size() == 3 && p.source().verbs[2].kind == kNewKid && p.source().verbs[2].id == 34);
+		p.layout(400, 1000, 100, 3.0, 2.5); // (as above: from 120, panel x at 120 + 2.5x, y at 100 + 3y)
+		std::vector<uint32_t> before, canvas;
+		p.compose(before);
+		assert(p.tappable(p.source().verbs[2]) && p.hit(120 + 21 * 2.5, 100 + 10 * 3).verb == 2);
+		assert(p.setOffered({34}, 0) && !p.setOffered({34}, 0) && p.offered() == 0 && !p.tappable(p.source().verbs[2]) && p.tappable(p.source().verbs[0]));
+		assert(p.hit(120 + 21 * 2.5, 100 + 10 * 3).verb < 0 && p.hit(120 + 3 * 2.5, 100 + 3 * 3).verb == 0);
+		p.compose(canvas);
+		assert(canvas == before);
+		p.select(2);
+		p.compose(canvas);
+		assert(canvas == before);
+		assert(p.setOffered({34}, 34) && p.selected() == 2 && p.tappable(p.source().verbs[2]) && p.hit(120 + 21 * 2.5, 100 + 10 * 3).verb == 2);
+		p.select(-1);
+		p.compose(canvas);
+		for (int y = 9; y < 12; ++y)
+			for (int x = 20; x < 26; ++x) {
+				const int i = (y - 9) * 6 + x - 20;
+				assert(canvas[(size_t)y * 64 + x] == (i % 2 ? rgb(1) : rgb((y * 64 + x) % 5 + 1)));
+			}
+		for (size_t i = 0; i < canvas.size(); ++i) if (i % 64 < 20 || i % 64 >= 26 || i / 64 < 9 || i / 64 >= 12) assert(canvas[i] == before[i]);
+		p.select(2);
+		assert(p.setOffered({34}, 0) && p.selected() == -1);
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 53);
+		const WorldSwitch *indy = worldSwitch(indy3, 33), *henry = worldSwitch(indy3, 34);
+		assert(indy && indy->actor == 1 && indy->costume == 2 && !indy->holds && henry && henry->actor == 2 && henry->costume == 7 && henry->holds == 843);
+		assert(worldSwitchOf(indy3, 7) == henry && worldSwitchOf(indy3, 2) == indy && !worldSwitchOf(indy3, 4) && worldSwitchActor(indy3, 2) && !worldSwitchActor(indy3, 10));
+		assert(worldVerbKind(indy3, 33) == kWorldVerbNewKid && worldVerbKind(indy3, 34) == kWorldVerbNewKid && !worldSwitch(indy3, 13));
+		for (int room : {35, 38, 39, 40}) assert(worldSwitchPlace(indy3, room));
+		for (int room : {34, 36, 37, 41, 25, 81}) assert(!worldSwitchPlace(indy3, room));
+		bool lead = false;
+		for (const WorldLead &l : kWorldLeads) lead = lead || (l.game == indy3 && l.costume == indy->costume);
+		const WorldStartThing *coins = worldStartThing(indy3, 843);
+		assert(lead && coins && coins->room == 76 && !coins->entry && worldStartBit(indy3, 843) == 1 && worldStartBit(indy3, 202) == 0);
+		for (const WorldSwitch &w : kWorldSwitches) assert(w.game == indy3 || !worldSwitchPlace(w.game, 1));
+	}
+	std::puts("PASS: from 0442 a verb its game turns on only where it offers it drawn and tapped only then; the Last Crusade's switch to Henry and back, his coins, in the catalog");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
