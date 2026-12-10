@@ -295,6 +295,12 @@ NOT_DOORS |= {('comi', 21, 551), ('comi', 21, 556)}
 # by hand to match: 69 rooms, 160 links for The Dig.
 HAND_ROOMS |= {('dig', 105)}
 HAND_DOORS |= {('dig', 57, 397): (105, 788), ('dig', 105, 788): (57, 397), ('dig', 23, 196): (81, 555)}
+# From 0441 the Last Crusade's zeppelin's bowl (room 38, 582; read with
+# descumm, nothing copied): its Use (with the coins, 843: room 38's local
+# 202, the musician's questions), Look and Pick up are lines or a
+# cut-scene, none of them a way to room 36. Before, it was a door there.
+# The .inc edited by hand to match.
+NOT_DOORS |= {('indy3', 38, 582)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

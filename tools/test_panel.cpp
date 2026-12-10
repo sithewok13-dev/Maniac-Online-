@@ -5084,6 +5084,27 @@ int main() {
 		assert(radio == 3 && worldKeptValueAs(indy3, car->alarm, 3) == 3);
 	}
 	std::puts("PASS: from 0440 the Last Crusade's road's car and checkpoints 186 to 192 in the catalog (room 71's 793, global 110's map and the health it carries, each guard's talk, fight and way on, on to room 81; room 40's radio setting the alarm at 3)");
+	// (From 0441) Room 81's first entry: while bit 1502 is clear, every thing
+	// carried but the whip (202) and the diary (68) taken, 1502 set
+	// (kWorldEntryTakes: its gate a bit, no value kept of kWorldKeptValues nor
+	// a gate of kWorldEntryClears; the road's last way on goes there); room
+	// 38's bowl (582) no door, its doorway (575) still room 39's; its export's
+	// version 52 on.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 52);
+		const WorldEntryTake *t = worldEntryTake(indy3, 81);
+		assert(t && t->gate == 0x8000 + 1502 && worldEntryTakeGate(indy3, t->gate) && !worldEntryTakeGate(indy3, 0x8000 + 1494) && !worldEntryClearGate(indy3, t->gate));
+		assert(worldEntryTakeKeeps(*t, 202) && worldEntryTakeKeeps(*t, 68) && !worldEntryTakeKeeps(*t, 337) && !worldEntryTakeKeeps(*t, 0) && !worldKeptValue(indy3, t->gate));
+		assert(!worldEntryTake(indy3, 82) && !worldEntryTake(indy3 == 0 ? 1 : 0, 81) && (int)(sizeof(kWorldEntryTakes) / sizeof(kWorldEntryTakes[0])) == 1);
+		const WorldCatchOnward *last = worldCatchOnward(indy3, 192);
+		assert(last && last->to == 81 && last->x == 140 && last->y == 108);
+		assert(!worldLinkFrom(indy3, 38, 582) && worldLinkFrom(indy3, 38, 575) && worldLinkFrom(indy3, 38, 575)->target == 39);
+	}
+	std::puts("PASS: from 0441 the Last Crusade's room 81 taking all carried but the whip and the diary the first time, in the catalog; room 38's bowl no door");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

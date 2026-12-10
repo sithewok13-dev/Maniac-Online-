@@ -1088,6 +1088,24 @@ def check_checkpoints(worlds):
     return total + len(radio)
 
 
+def check_bowl(worlds):
+    # (From 0441) The Last Crusade's zeppelin's bowl (room 38, 582), wherever
+    # its export is 0441's (indy3-v52), as its scripts have it (read with
+    # descumm): a thing whose answers are filed (its Look and Pick up, lines;
+    # its Use with things carried), not a door to room 36 (which its answers
+    # left out); room 81, its first entry taking what is carried (checked by
+    # the export itself: kWorldEntryTakes), still a place.
+    things = worlds/'indy3-things.svo'
+    if not exported_since(worlds, 'indy3', 52) or not things.exists():
+        return 0
+    bowl = {key for key in answer_keys(things) if key[:2] == (38, 582)}
+    if not {(38, 582, LOOK, 0, 0), (38, 582, PICK_UP, 0, 0)} <= bowl or not any(key[2] == 8 and key[4] for key in bowl):
+        raise SystemExit(f'FAIL: the Last Crusade\'s bowl (room 38, 582) not filed as a thing ({len(bowl)} answers) (export indy3 again: tools/export_worlds.py)')
+    if not (worlds/'indy3-81.svw').exists():
+        raise SystemExit('FAIL: the Last Crusade\'s room 81 not exported (export indy3 again: tools/export_worlds.py)')
+    return len(bowl)
+
+
 def talk_tree(path, room, obj, kind):
     """(From 0425) A talks file's talk of that place, thing and verb kind as
     a graph: the value it reads, its openings and its menus, each opening a
@@ -1701,6 +1719,9 @@ if __name__ == '__main__':
         checkpoints = check_checkpoints(worlds)
         if checkpoints:
             print(f'PASS: the Last Crusade\'s road\'s checkpoints 186 to 192: each a place, its guard\'s talk ending in a fight or talked past, {checkpoints} steps (from 0440)')
+        bowl = check_bowl(worlds)
+        if bowl:
+            print(f'PASS: the Last Crusade\'s zeppelin\'s bowl (room 38, 582) a thing, not a door, {bowl} answers (from 0441)')
         berlin = check_berlin(worlds)
         if berlin:
             print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')

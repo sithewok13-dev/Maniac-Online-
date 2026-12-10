@@ -28310,3 +28310,91 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0441 — the Last Crusade's room 81 taking every thing carried but the whip and the diary the first time, and the zeppelin's bowl no door (indy3 export version 52)
+
+Stacked on 0440 (written on 0440, 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3p/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+- **What the original does** (read with descumm).
+  - **Room 81's entry**, with bit 1502 clear, starts local 202, a cut-scene.
+    - It sets every thing of actors 1 and 2 (Indy and Henry) to owner 0, except the whip (202) and the diary (68).
+    - It then sets 1502. So on coming back, nothing is taken.
+    - Its override puts Indy at 140,108, where 0440's last way on from checkpoint 192 already puts him.
+  - **Room 38's bowl (582).** Its events are Use (with the coins, 843: local 202, the musician's questions), Look and Pick up. None of them leads anywhere.
+- **What was wrong.**
+  - **Room 81 took nothing.** Everything carried on the road was still carried past room 81, into the temple.
+  - **The bowl was a door.** `kWorldMap_indy3Links` had `{38, 582, 36, 0, 0}`, from the lost door analysis.
+    - Tapping the bowl took Indy to room 36.
+    - The things export left out its answers, as a door's: its Look, its Pick up, its Use with things.
+- **Now.**
+  - **`kWorldEntryTakes` (new).** A place whose entry, while its gate (a bit its entry sets) is 0, takes every thing carried but its keeps, and sets the gate. Its one row is `{3, 81, 1502, {202, 68}}`.
+    - **The export** arrives at room 81 carrying the keeps and every thing of the game's `kWorldScriptTalks` rows (the passes, the tickets, the diary and the old book among them), once with 1502 at 0 and once at 1.
+      - At 0, all but the keeps must be owned by none after, and 1502 set.
+      - At 1, none may be taken.
+
+      A mismatch fails the export ("a place's first entry not taking what is carried as its script does").
+    - **The new engine (`entryValues`).** Arriving by a way of its game (here 192's way on, through `goThere`) with the gate kept 0:
+      - each thing of that game carried but the keeps is taken away, those of a place not installed too;
+      - the gate is kept 1.
+
+      The gate is read back on load (0 or 1), like `kWorldEntryClears`' gate. It is not a `kWorldKeptValues` row.
+  - **The bowl is a thing.**
+    - `tools/world_maps.py` has `NOT_DOORS |= {('indy3', 38, 582)}`.
+    - `scummverse_world_maps.inc` was edited by hand to match: the link was dropped, and the Last Crusade's links are 295 (was 296). build/foreign is gone, so `world_maps.py` cannot be run.
+    - The things export now files its 36 answers.
+- **Not done.** See survey-0442.md for exact findings.
+  - **Room 38's four questions (goal 1).** The coins (843) are Henry's:
+    - room 76's entry gives them to actor 2, and no other script sets their owner;
+    - the original plays Henry on the zeppelin by its verb 34 (rooms 35's and 39's entries).
+
+    The new engine plays Indy alone, so the bowl's talk has no way to begin. Its fit (a script talk begun by local 202 and `kWorldTalkUses`) is in the survey.
+  - **The radioman (global 66's walk to room 38, 67's return, his talk 78 and fight, global 79's 116 at 2; goal 2).** All of it follows the bowl's talk: 66 is chained only from local 202, and 67 only from 66 or room 39's hatch while 66 runs. Not filed.
+  - **The Grail temple (rooms 82 to 94; goal 4).** Not filed. The survey lists:
+    - room 82's entries by the way in;
+    - the trials' rooms 83 to 85, each a death back to 82 or a way on;
+    - rooms 86 to 94.
+- **Results.**
+  - The Last Crusade's export is indy3-v52, with 1178 files in all (as 0440's).
+  - Only indy3's things file and its version marker changed: the bowl's answers.
+  - Talks summary: unchanged (19 talks, 1508 menus, 5837 choices, 5924 runs, 628563 bytes); "24 entries' values" (was 22): room 81 arrived at with 1502 clear and set.
+- **Tests.**
+  - **Exports.**
+    - Two full exports of every game (1178 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0440's baseline export (indy3o/exp/o1).
+  - **"verbs" self-test on the full export: it passes (exit 0, "selftest PASS").**
+    - "The Last Crusade's things" is 27 of 27. 0440's road case now also:
+      - carries the whip, the diary and pass 337 on from 192;
+      - in room 81, the pass is taken, the whip and the diary are still carried, and 1502 is kept;
+      - 1502 is kept through a save and a load;
+      - carried there again, the pass is not taken.
+  - **`tools/test_sandbox_engine.py`:** new `check_bowl`, gated on v52. It is 36 on this export and 0 on 0440's.
+    - The bowl's Look and Pick up must be filed, with a Use with a thing.
+    - Room 81 must be a place.
+
+    `check_checkpoints`, `check_checkpoint`, `check_berlin`, `check_zeppelin`, `check_flight`, `check_alarm` and `check_boxing` pass on this export too.
+  - **`test_panel`** (ASan/UBSan) passes, with a new 0441 catalog case:
+    - room 81's row, its gate, its keeps, and its gate neither a value kept nor `kWorldEntryClears`';
+    - 192's way on to room 81 at 140,108;
+    - the bowl not a link, and room 38's doorway still room 39's.
+  - **`test_world`** (ASan/UBSan) passes.
+- **Mutations: 8 run, 8 caught.**
+  - **3 by `test_panel`:** a keep of 337 for 68, the gate 1503, and the bowl's link put back.
+  - **2 through the export**, with 2 and 3 "not as its scripts have it" warnings, so `tools/export_worlds.py` fails: the diary not kept (keeps `{202, 0}`), and the gate 1501.
+  - **3 through "verbs"** (26 of 27 each): taken on every arrival, nothing taken, and the gate not read back on load.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole: its new check and the Last Crusade's others were run on this export;
+  - `test_talks`, `test_stage`, `test_duel`, `test_startup` and `test_world_setup` (their modules are not touched);
+  - the tour, keep and resume self-tests.
+
+  `tools/world_maps.py` cannot run (build/foreign is gone). Its change is declarative and matches the hand edit.
+- Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0442 to 0441 (0435 as 0440). Its kWorldEntryTakes in the new engine's arrival after 0418's tremor; its gate among the kept values' gates beside 0411's, on the line with 0416's `dialled` and 0417's `programmed`. The door map's Last Crusade links 295 (its bowl no door) beside Loom's 41 and 89; its tools/world_maps.py rows after 0434's. indy3 export version 51 to 52. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.
