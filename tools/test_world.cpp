@@ -468,8 +468,10 @@ static void testMaps() {
 	// (From 0411 the Last Crusade's road's first checkpoint too, from room
 	// 77: no door out, its way on past its guard, kWorldCatchOnwards. From
 	// 0425 Berlin's rally (room 46) too, from it: no door out, its way on its
-	// talk's.)
-	assert(answerPlaces == 3 && worldNoWayBackInto(3, 46) && worldCatchOnward(3, 185)->to == 46 && answerDoors == 1 && worldNoWayBackInto(3, 185) && worldCatchOnward(3, 185) && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
+	// talk's. From 0440 the road's checkpoints 186 to 192 too, from room 71
+	// (its car): no door out, each one's way on past its guard, by the map.)
+	assert(worldCatchOnward(3, 192) && worldCatchOnward(3, 192)->to == 81 && !worldNoWayBackInto(3, 71) && worldNoWayBackInto(3, 186) && worldNoWayBackInto(3, 192));
+	assert(answerPlaces == 10 && worldNoWayBackInto(3, 46) && worldCatchOnward(3, 185)->to == 46 && answerDoors == 1 && worldNoWayBackInto(3, 185) && worldCatchOnward(3, 185) && hole && hole->target == 15 && hole->arrival == 178 && worldDoorVerb(3, 19, 278) == kWorldVerbWalk);
 	// (From 0339 Loom's beach, from its waterspout: a story place, no way
 	// back into either; the way on no door.)
 	int loomStory = 0;

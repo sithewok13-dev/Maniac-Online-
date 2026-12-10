@@ -232,7 +232,11 @@ HAND_ROOMS = {('dig', 88)}
 # script 117, chained past that guard, plays there and leads on to room 35
 # (the catalog's kWorldCatchOnwards and the talk of its kWorldCatches); no
 # door of its own.
-HAND_PSEUDO_ROOMS = {('indy3', 185): 72, ('indy3', 46): 46}
+# From 0440 the road's other checkpoints (rooms 186 to 192, instances of
+# room 72 as 185), each reached from room 71's car or the one before by
+# global 110's map (kWorldRoadCars, kWorldCatchOnwards); no door of their
+# own. The .inc edited by hand to match.
+HAND_PSEUDO_ROOMS = {('indy3', 185): 72, ('indy3', 46): 46, **{('indy3', r): 72 for r in range(186, 193)}}
 HAND_DOORS |= {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}  # (from 0415 added to, not put in place of, 0360's to 0370's)
 NOT_DOORS |= {('dig', 88, 579)}
 # From 0414 Loom's dark path (room 65; read with descumm, nothing copied),

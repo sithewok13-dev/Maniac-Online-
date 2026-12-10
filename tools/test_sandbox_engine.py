@@ -561,6 +561,10 @@ def check_boxing(worlds):
     # (From 0427, its export 0427's (indy3-v50), the road's guards (8 and 9)
     # timed: flag 4 and the ticks a frame after it, 6, as global 1 sets
     # VAR_TIMER_NEXT.)
+    # (From 0440, its export 0440's (indy3-v51), the checkpoints 186 to 192's
+    # guards (10 to 16), timed too: global 94's numbers inline in the branch
+    # each room takes (186 and 189 189's, 187 and 192 192's, 188 and 191
+    # 191's, 190 its own), the ring and the spots as 185's.)
     path = worlds/'indy3-box.svd'
     if not exported_since(worlds, 'indy3', 39) or not path.exists():
         return 0
@@ -582,14 +586,19 @@ def check_boxing(worlds):
     if exported_since(worlds, 'indy3', 49):
         kinds[9] = (1000, 12, 90, 20, 70, 25, 30, 10, 30, 50, 30, 10, 100)
     timed = exported_since(worlds, 'indy3', 50)
+    checkpoints = exported_since(worlds, 'indy3', 51)
+    if checkpoints:
+        n189, n190, n192 = (1000, 15, 80, 20, 70, 20, 30, 10, 30, 50, 30, 10, 100), (1000, 40, 10, 10, 50, 10, 30, 10, 8, 50, 10, 2, 90), (1000, 23, 50, 20, 100, 35, 30, 10, 20, 50, 15, 5, 100)
+        kinds.update({10: n189, 11: n192, 12: kinds[8], 13: n189, 14: n190, 15: kinds[8], 16: n192})
+    road_kinds = (8, 9) + ((10, 11, 12, 13, 14, 15, 16) if checkpoints else ())
     wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
     for kind, numbers in kinds.items():
-        (lo, hi), (at, them) = officer if kind == 7 else ((261, 355), (293, 325)) if kind == 8 else ((34, 220), (123, 155)) if kind == 9 else (ring, spots)
-        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, (0 if kind in (6, 7, 8, 9) else 1) | (4 if timed and kind in (8, 9) else 0)))
-        if timed and kind in (8, 9):
+        (lo, hi), (at, them) = officer if kind == 7 else ((34, 220), (123, 155)) if kind == 9 else ((261, 355), (293, 325)) if kind in road_kinds else (ring, spots)
+        wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, (0 if kind in (6, 7) + road_kinds else 1) | (4 if timed and kind in road_kinds else 0)))
+        if timed and kind in road_kinds:
             wanted.append(struct.pack('<B', 6))
     if data != b''.join(wanted):
-        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker) '
+        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker; from 0440 94\'s checkpoints) '
                          '(export indy3 again: tools/export_worlds.py)')
     return len(kinds)
 
@@ -1036,6 +1045,47 @@ def check_checkpoint(worlds):
     if ends != {1, 2}:
         raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk not ending both talked past and in a fight ({sorted(ends)}) (export indy3 again: tools/export_worlds.py)')
     return len(rides) + len(steps[1])
+
+
+def check_checkpoints(worlds):
+    # (From 0440) The Last Crusade's other checkpoints (rooms 186 to 192,
+    # instances of room 72 as 185), wherever its export is 0440's
+    # (indy3-v51), as its scripts have it (read with descumm): each a place
+    # (its scene); its guard's talk (global 95, filed under kWorldScriptTalk
+    # + 12 to 18 in its room) reading nothing, each step leaving only 115 at
+    # 1 or 2 and at most one of 99 and 100 with a fight, taking nothing, each
+    # ending in a fight and all but 187's and 191's talked past too; room 81,
+    # where the last leads, a place. Before, none of them.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 51) or not talks.exists():
+        return 0
+    total = 0
+    for k, room in enumerate(range(186, 193)):
+        scene = worlds/f'indy3-{room}.svw'
+        if not scene.exists() or scene.stat().st_size == 0:
+            raise SystemExit(f'FAIL: the Last Crusade\'s room {room} (a road checkpoint) not exported (export indy3 again: tools/export_worlds.py)')
+        steps = talk_steps(talks, room, 0x6C00 + 12 + k, 1, taken=True)
+        if not steps or steps[0]:
+            raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk (room {room}) not filed, or reading a value (export indy3 again: tools/export_worlds.py)')
+        ends = set()
+        for leaves, _gives, took in steps[1]:
+            left = dict(leaves)
+            if took or set(left) - {115, 99, 100} or left.get(115, 1) not in (1, 2) or (99 in left and 100 in left) or ((99 in left or 100 in left) and left.get(115) != 1):
+                raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk (room {room}): a step not as global 95 ends it ({sorted(left.items())}) (export indy3 again: tools/export_worlds.py)')
+            if 115 in left:
+                ends.add(left[115])
+        if ends != ({1} if room in (187, 191) else {1, 2}):
+            raise SystemExit(f'FAIL: the Last Crusade\'s road guard\'s talk (room {room}) not ending as global 95 ends it there ({sorted(ends)}) (export indy3 again: tools/export_worlds.py)')
+        total += len(steps[1])
+    if not (worlds/'indy3-81.svw').exists():
+        raise SystemExit('FAIL: the Last Crusade\'s room 81 not exported (export indy3 again: tools/export_worlds.py)')
+    # (The zeppelin's radio, room 40's 594: its Open, Push and Pull (4, 6
+    # and 7) in its picture 0 leave the alarm, 116, at 3, as its local 201
+    # sets it; in its picture 1 nothing.)
+    radio = {(kind, frm): dict(leaves) for room, obj, kind, frm, with_, value, goes, leaves, *_ in valued_answers(worlds/'indy3-things.svo', takes=True) if room == 40 and obj == 594}
+    if radio != {(k, f): ({116: 3} if f == 0 else {}) for k in (4, 6, 7) for f in (0, 1)}:
+        raise SystemExit(f'FAIL: the Last Crusade\'s radio (room 40, 594) not leaving the alarm at 3 as its local 201 does ({sorted(radio.items())}) (export indy3 again: tools/export_worlds.py)')
+    return total + len(radio)
 
 
 def talk_tree(path, room, obj, kind):
@@ -1648,6 +1698,9 @@ if __name__ == '__main__':
         checkpoint = check_checkpoint(worlds)
         if checkpoint:
             print(f'PASS: the Last Crusade\'s road\'s first checkpoint (room 185): the ride there with the diary taken, its guard\'s talk ending talked past or in a fight, {checkpoint} answers and steps (from 0411)')
+        checkpoints = check_checkpoints(worlds)
+        if checkpoints:
+            print(f'PASS: the Last Crusade\'s road\'s checkpoints 186 to 192: each a place, its guard\'s talk ending in a fight or talked past, {checkpoints} steps (from 0440)')
         berlin = check_berlin(worlds)
         if berlin:
             print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')

@@ -28176,3 +28176,137 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0440 — the Last Crusade's road from room 71's car through checkpoints 186 to 192 to room 81, Indy's health carried between them, and the zeppelin's radio setting the alarm to 3 (indy3 export version 51)
+
+Stacked on 0439 (written on 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3o/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+- **What the original does** (read with descumm).
+  - **Room 71's car (793).**
+    - Its Open (global 26) puts it in picture 1. Its Walk in picture 1 runs a cut-scene.
+    - The cut-scene clamps 117, the planes left, to 3..18 when not 0, and divides by 3.
+    - The first checkpoint (126) is 189 − that + 116 with bit 1499, else 192 − that.
+    - It sets 193, Indy's health, to 1000 and starts global 110.
+    - Its Use opens the door and walks there; that path is not filed.
+  - **Global 110 (the map, room 67).**
+    - Each time it runs, 193 gains 250, at most 1000.
+    - It puts Indy in room 126 when it is started from room 71. Started from a checkpoint, it puts him in the next one. Past 192 it goes to room 81.
+    - Room 72's entry puts Indy at 192,114. In room 81, its local 202 leaves him at 140,108.
+  - **Each checkpoint 186 to 192** is an instance of room 72, as 185 is (0411).
+    - Room 72's entry dresses the guard (actor 11, costume 79). His talk colour depends on the room: 186 9, 187 13, 188 11, 189 12, 190 3, 191 5, 192 7.
+    - The entry clears 99 to 101 and starts global 94.
+    - 94 adds one to 101 at 186, 187, 189 and 191. Then it begins the guard's talk, global 95, which reads the room and 101.
+    - A fight's numbers are set inline by `VAR_ROOM`:
+      - 186 and 189 use 189's;
+      - 187 and 192 use 192's;
+      - 188 and 191 use 191's (as 185 does);
+      - 190 has its own.
+    - Past the guard, by talk or by a fight won, 94 chains 110.
+    - The fight (global 35) leaves 193 as Indy's remaining health. A fight lost ends the game (global 81).
+  - **Room 40's radio (594).** Its Open, Push and Pull start local 201.
+    - In picture 0, 201 puts 594 in picture 1 and 595 in picture 0, stops 102, and sets 116 to 3 and 118 to 0.
+    - In picture 1 it gives a line.
+- **Before (0427).** Nothing past room 71 was played: the car did nothing, and rooms 186 to 192 were not places.
+- **Now.**
+  - **The checkpoints are places.** Rooms 186 to 192 are scenes of resource 72 with no door.
+    - `scummverse_world_maps.inc` was edited by hand. `tools/world_maps.py`'s `HAND_PSEUDO_ROOMS` says so, since build/foreign is gone.
+    - Each is a row of `kWorldAnswerPlaces` from room 71.
+    - Each guard's talk is a row of `kWorldScriptTalks` (12 to 18) and `kWorldTalks`.
+    - Each guard is a catch in his own place (`kWorldCatches`).
+      - It is passed by none: `passed` and `beaten` are 0, and `worldCatchBeaten` gives 0 for it. The place is left only forward, so his talk begins on every arrival.
+      - The new engine keeps no `passed` value for these catches.
+    - Each fight is a `kWorldRoadBoxers` row, kinds 10 to 16. The export finds the numbers by the existing branch search.
+      - The boxing file now holds 16 boxers, the module's limit. All the road kinds are timed (6 ticks).
+      - The floor-plan check skips road boxers.
+    - Each way on is a `kWorldCatchOnwards` row with global 110 as its chain: on to the next room, and past 192 to room 81 at 140,108.
+  - **`kWorldRoadCars` (new): the car and the map.**
+    - The fields are the car's thing, verb and picture, the values it reads, the two bases, the health and its gain and maximum, the map's script, the checkpoint range and the end room.
+    - Helpers: `worldRoadCarStart`, `worldRoadCarNext`, `worldRoadCarHealth`, `worldRoadCarValue`.
+    - **The export checks these in the bytes:**
+      - the car's object code: its picture test, the two clamps, the division, the bit test, both expressions, `193 = 1000` and `startScript(110)`;
+      - the map's `Local[0] = VAR_ROOM + 1`, its `193 → 81`, `putActorInRoom(1, Local[0])`, `+= 250` and the 1000 cap;
+      - each way on's spot, as the target room's resource puts Indy there.
+
+      A mismatch fails the export.
+  - **`kWorldTalkPlaceSets` (new).** It holds 101 as 94 sets it before each road guard's talk, for rooms 185 to 192.
+    - The export writes it before the talk.
+    - It also checks 94's first `VAR_ROOM` test of that room: does its branch, or the target of its goto, add one to 101?
+    - 185's talk is byte-identical to 0427's.
+  - **The new engine.**
+    - **The car** (`carBegin`, also offered by `walkGoes`):
+      - in its picture 1, Walk on 793 picks the checkpoint from the kept 117, 1499 and 116;
+      - the health is kept at 1000 (the car's 1000, plus the map's 250, capped);
+      - then Indy goes there for good, with anyone following.
+    - **The health (193)** is a new kind of kept value, read back on load within 0 to 1000. It is not a `kWorldKeptValues` row.
+      - A checkpoint's bout begins at the kept health.
+      - A won bout keeps the health it leaves.
+      - A lost bout leaves the health as it was, and the guard's talk begins again (0427's game end).
+    - **Going on** (`catchOnward`) adds the map's 250, capped at 1000.
+    - 185's and the ticket taker's bouts still begin at 1000, as globals 118 and 92 set it.
+  - **Room 40's radio.** Three `kWorldValueReaders` rows (594: Open, Push, Pull). The export files picture 0 as leaving 116 at 3.
+    - 118's 0 is not filed: the export's runs begin with 118 already at 0.
+- **Not done.**
+  - **Global 79's 116 = 2.** It is started after the radioman's fight in global 67, which is not played.
+  - **Room 38's four questions** (goal 2). Survey-0426's findings still hold.
+  - **Room 81 onward** (goal 4). Room 81's arrival cut-scene takes away every carried thing except 202 and 68. That is not played.
+  - **Not played:** the car's Use, the map's drawing, and the points from global 125.
+- **Results.**
+  - The Last Crusade's export is indy3-v51, with 1178 files in all (was 1171): rooms 186 to 192's scenes.
+  - The boxing file holds 16 kinds, 602 bytes. Kinds 10 to 16 are timed.
+  - Talks summary: 19 talks, 1508 menus, 5837 choices, 5924 runs, 628563 bytes; "22 entries' values" (was 6).
+  - Room 40's 594 is filed as Open, Push and Pull, each leaving 116 at 3 in picture 0.
+- **Tests.**
+  - **Exports.**
+    - Two full exports of every game (1178 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0427's baseline export (indy3n/exp/n1). Only indy3's box, talks, things and version files changed, plus the seven new scenes.
+    - Room 185's talk is unchanged.
+  - **"verbs" self-test on the full export: it passes.**
+    - "The Last Crusade's things" is 27 of 27 (was 26), with a new case:
+      - room 40's 594 pushed sets 116 to 3;
+      - room 71's 793 opened, then walked to with 6 planes left, 1499 and 116 at 1, goes on to 188 at 192,114 at health 1000, and the guard's talk begins;
+      - 188 talked past goes on to 189 at 1000;
+      - 189's bout (kind 13) begins at 1000, is won hard hit, and goes on to 190 at what it left plus 250 (below 1000);
+      - 190 at a kept 300: the bout begins at 300 and is lost; Indy stays there, 300 is kept, and the talk begins again; talked past, it goes on to 191 at 550;
+      - 191's bout (kind 15) is won, on to 192;
+      - 192 talked past goes on to room 81 at 140,108;
+      - the health is kept through a save and a load;
+      - the car in its other picture is not ridden.
+    - Two other lines changed by the shared random draws:
+      - Monkey Island's sword fighting: 52 fights, 29 won (was 17 and 7);
+      - Full Throttle's ride: 6 won, 7 lost (was 4 and 8).
+
+      Neither has a failure. Every other line is as 0427's.
+  - **`tools/test_sandbox_engine.py`:**
+    - new `check_checkpoints`, gated on v51: 1164 on this export, 0 on 0427's;
+    - `check_boxing` has kinds 10 to 16 from v51: 16 here, 9 on 0427's;
+    - `check_checkpoint`, `check_berlin`, `check_zeppelin`, `check_flight` and `check_alarm` pass.
+
+    `check_room77` fails on this export and on 0427's own baseline alike: the motorcycle's way into room 35 now also clears 116, kept since 0427. It is not caused here and was left alone. Report it to 0427's owner.
+  - **`test_panel`** (ASan/UBSan) passes, with a new 0440 catalog case:
+    - the car's start for every planes and alarm value within 186 to 192;
+    - the next room, the health gain, and each checkpoint's place, talk, catch, boxer, way on and 101;
+    - the radio's three rows.
+
+    The counts of catches (17), script talks (19), road boxers (9) and indy3 value readers (+3) are updated. The in-place catch invariants allow one passed by none.
+  - **`test_world`** (10 answer places) and **`test_stage`** (both ASan/UBSan) pass.
+- **Mutations: 9 run, 9 caught.**
+  - **3 by `test_panel`:** a duplicate kind (190 as 13), the car's base 190, and 192's way on to 82.
+  - **2 through the export**, each with 2 "not as its scripts have it" warnings, so `tools/export_worlds.py` fails: 186's 101 as 0, and the car's health 900.
+  - **4 through "verbs"** (26 of 27 each): the kept health ignored in a bout, the map's gain dropped, the car's picture not checked, and a won bout's health not kept.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole: its new and changed checks were run on this export;
+  - `test_talks`, `test_duel`, `test_startup` and `test_world_setup` (their modules are not touched);
+  - the tour, keep and resume self-tests.
+
+  `tools/world_maps.py` cannot run (build/foreign is gone). Its change is declarative and matches the hand edit.
+- Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0435 to 0440 (0431 as 0427, 0425 as 0426, 0420 as 0425, 0414 as 0411, 0407 as 0410). Its kWorldCatches rows (the road guards) after 0426's ticket taker's, which names its kept class as here (kWorldClassValue + 42); its kWorldScriptTalks rows stay + 12 to + 18 (none other here adds one). Its road car's health in the new engine's kept values before the line, which keeps 0416's `dialled` and 0417's `programmed`. The door map's Last Crusade rooms 119 (its seven checkpoints) beside Loom's 41 and 89 (0428, 0429); tools/world_maps.py's HAND_PSEUDO_ROOMS line as written, 0415's `|=` line for The Dig's doors kept after it. indy3 export version 50 to 51. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.
