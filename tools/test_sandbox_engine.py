@@ -2692,6 +2692,13 @@ if __name__ == '__main__':
             dcv = re.search(r"selftest The Dig's things: .*?, (\d+) of them with the plates gathered, the tremor and Brink freed first, (\d+) of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave", output)
             if not dcv or dcv.group(1) != '1' or dcv.group(2) != '1':
                 raise SystemExit('FAIL: The Dig\'s answers by bit 206, the nexus\'s second door, the tram from room 94 or the crystal cave not played as its game plays them\n' + output[-2000:])
+        # (From 0435, dig-v56: the crystal cave arrived at once the plates are
+        # set (bit 118) as its entry leaves it then, 790 in its picture 3,
+        # each time it is entered.)
+        if armCase and exported_since(worlds, 'dig', 56):
+            dca = re.search(r"selftest The Dig's things: .*?the tram ridden from room 94 and the crystal cave, (\d+) of them arriving there as the plates leave it", output)
+            if not dca or dca.group(1) != '1':
+                raise SystemExit('FAIL: The Dig\'s crystal cave not arrived at as the plates leave it (its entry\'s 790 in its picture 3)\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

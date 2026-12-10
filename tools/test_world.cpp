@@ -497,10 +497,15 @@ static void testMaps() {
 		// (From 0382 one whose value a talk leaves, kWorldTalks (Monkey Island
 		// 2's fisherman's boast heard: bit 38), its talk's to check: no value
 		// reader of it there.)
-		assert(worldTalkSets(c.game, c.var) || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
+		// (From 0435 one whose place is arrived at by that value instead
+		// (kWorldValueArrivals: The Dig's crystal cave by bit 118, 0435's row of
+		// Brink's class 8, which the export checks as it arrives there).)
+		bool arrived = false;
+		for (const WorldValueArrival &w : kWorldValueArrivals) arrived = arrived || (w.game == c.game && w.room == c.room && w.var == c.var && w.first <= c.value && c.value <= w.last);
+		assert(worldTalkSets(c.game, c.var) || arrived || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
 		++classRows;
 	}
-	assert(entryRows == 3 && classRows == 6); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's)
+	assert(entryRows == 3 && classRows == 7); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave)
 	std::printf("PASS: no door out of a thing given to by its own entry; no way back into a story place; %d entry pictures, %d classes with a value kept, each read\n", entryRows, classRows);
 	// Castle Brunwald (Last Crusade, game 3) on foot: its three floors are
 	// floor plans; every hall, room, corridor and tower room is reached from

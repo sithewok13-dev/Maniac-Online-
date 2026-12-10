@@ -27434,3 +27434,180 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0435 — The Dig: the crystal cave (room 105) arrived at as the plates leave it, Brink's class 8 cleared with bit 118 (dig export version 56)
+
+Stacked on 0434 (written on 0434, 0418, 0417, 0416, 0405 and 0404 as first made, on the live tree through 0403; dig12/work).
+
+Every number was read with descumm from the user's copy, or with the
+engine's own calls in the export. Nothing was copied.
+
+### What was wrong
+0434's survey misread every `ifClassOfIs` of room 105's entry. In SCUMM 7
+an `ifClassOfIs` of a class below 128 is true while that class is **clear**
+(128 + n is true while it is set), as `setClass` of n clears it. Read that
+way, the cave's entry (its local script 2024) does this once the plates are
+set:
+- bit 118 set (global script 262);
+- Maggie not taken by the creature (her class 25 clear);
+- Brink not following (his class 8 cleared by 262) and alive (his class 12
+  clear).
+
+Then it puts 790 in its picture 3 and Brink by it. The first time (bit 110
+clear) it plays his first scene there (local script 2011, which sets bit
+110), then his watch over the crystals (2012). So the entry does more than
+its boxes, which is what 0434 said.
+
+The export had the cave only as the game starts it:
+- it had no row of kWorldValueArrivals;
+- it arrives with Brink following, as the game starts him, and 2024 then
+  does nothing.
+
+So in the new engine, once the plates were set, the cave showed 790 in the
+picture the plates' record leaves it in (1), not 3.
+
+Player's path, before: The Dig in the new engine, Brink freed, the plates
+set, into the crystal cave from room 57's platform. 790 was in its picture
+1. In the original it is in its picture 3 each time the cave is entered.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueArrivals:** `{8, 105, 0x8000 + 118, 1, 1, 0, 0, 0, 0, 0, 0}`.
+  The cave is arrived at with bit 118 set (kept since 0418, by 262's record).
+- **kWorldValueClasses:** `{8, 0x8000 + 118, 1, 105, 5, 8, 0}`. The script
+  that sets bit 118 (262) clears Brink's (actor 5) class 8. The export
+  arrives with it so, as a player has him then.
+
+  Without this row the export warns "dig room 105 arrived at with 32886 at 1
+  as without it (kWorldValueArrivals)" and files nothing. That warning does
+  not fail tools/export_worlds.py; the verbs case below catches it.
+- **worldExportVersion:** The Dig 55 to 56 ("dig-v56").
+
+**engines/scummverse/sandbox.cpp, sandbox.h:** the new engine's code is
+unchanged; its arrival answers (`arrivalShown`) already show it. The verbs
+self-test's 0434 case goes on:
+- in the cave, through room 57's platform with bit 118 set: the cave is
+  arrived at by its row (`arrivedWith`), and 790 is in its picture 3;
+- 788 back to room 57;
+- the platform again: 790 still in its picture 3.
+
+`DigThings` gains `arrived`. The summary line ends ", N of them arriving
+there as the plates leave it".
+
+### Results
+- **The Dig's export:**
+  - changed: dig-things.svo and the marker (dig-v56);
+  - every other Dig file is byte for byte 0434's (dig11/w-A-new).
+- **dig-things.svo:** one more value answer (66 to 67): room 105's arrival,
+  790 in its picture 3. It has no lines (2011's are a cut-scene, not shown
+  here) and leaves nothing.
+- **Every other game's files:** byte for byte 0434's full export
+  (dig11/w-A-new).
+- **Two full exports with the final build:** byte-identical (diff -r, 1250
+  files, the same count as 0434's). Their dig-things.svo is the one the
+  verbs self-test ran on.
+
+### Tests
+- **Verbs self-test**, on The Dig and the mansion (this build's export):
+  - "The Dig's things": 5 of 5, 0 failed, "1 of them arriving there as the
+    plates leave it".
+  - Of the run's "selftest" lines only The Dig's things line differs from
+    0434's run (dig11/run/v2).
+  - The run's exit 17 ("2 failed" in the verbs line of a world of two
+    games) is as 0434's.
+- **tools/test_sandbox_engine.py:** at dig-v56 it wants "..., the tram
+  ridden from room 94 and the crystal cave, 1 of them arriving there as the
+  plates leave it". 0434's regex still matches the line.
+- **test_panel (ASan/UBSan):** all PASS (123). New: "The Dig's crystal cave
+  arrived at as the plates leave it in the catalog". It checks:
+  - the cave's one arrival row, by 118 at 1, with no `need`, `also` or `at`;
+  - the one value class by 118: Brink's class 8 cleared, in room 105;
+  - that 118 is the gathering's `done[1]` at 1;
+  - version 56.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| kWorldValueClasses' row removed (catalog; built, The Dig exported, verbs run) | the export's warning "arrived at with 32886 at 1 as without it", no arrival answer filed; the verbs case: "the crystal cave (room 105) arrived at with the plates set (bit 118) not as its entry leaves it then (790 in its picture 3)" |
+| The Dig's arrival pictures not shown (sandbox `arrivalShown`; built, verbs run on this patch's export) | the same verbs case |
+| The arrival row removed (catalog) | test_panel |
+| The arrival row by bit 206, not 118 (catalog) | test_panel |
+| Brink's class set, not cleared (catalog) | test_panel |
+| The version not bumped | test_panel |
+
+### What was run, and what was not
+- **Build:** a scratch null build (dig11's build directory, copied, moved to
+  dig12's own copy of the sources).
+- **Exports:** The Dig and the mansion; then two full exports of every game,
+  compared with each other and with 0434's (dig11/w-A-new).
+- **Self-tests:** the verbs self-test on The Dig and the mansion.
+- **Unit tests:** test_panel under ASan/UBSan, built without `-Werror
+  -Wshadow`: test_panel.cpp has older shadowing warnings, as in 0434's
+  build.
+- **Patches:** applied with `git apply` to copies of 0434's files
+  (dig11/src, dig11/root/tools); every file matched this patch's sources,
+  byte for byte.
+- **Not run:**
+  - the doors self-test (the door map is unchanged);
+  - test_world, test_stage, test_talks (their modules and the door map are
+    unchanged);
+  - the verbs self-test on every game's export;
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole (its new block is a regex on the
+    verbs output);
+  - tools/world_maps.py.
+- **Not shown or not modelled:**
+  - 2011's scene: its lines and Brink's and Maggie's moves;
+  - bit 110 (not kept: each arrival is filed with it clear, which changes
+    only the scene, not the things);
+  - Brink's actor in the cave (the cast);
+  - 2012's watch. While bit 128 is clear, Low walking left of x 375 starts
+    2014, Brink's warning, which walks Low back to x 450. The new engine
+    lets him walk there.
+
+### Survey: the next dead ends, read again (not fixed here)
+Every class test below uses the rule above.
+1. **Maggie taken** (global 305, reached from a tap on the tomb's actor 20,
+   room 88, through global 88's case 20; its part below runs while bit 96
+   is clear):
+   - 305 starts 200, which sets bits 71 and 72, the stash (789) in its
+     picture 1 and touchable, 790 in its picture 2, and 349 (room 44) in
+     its picture 1 and touchable;
+   - 200 starts 198, which sets Maggie's class 25 and puts her in room 44
+     (bit 59 cleared).
+
+   The new engine has no Maggie following and no tap on actor 20. This is
+   the next link: until her class 25 is set, the stash is untouchable and
+   the bat creature answers nothing.
+2. **Room 105 once Maggie is taken** (2024):
+   - bit 105 set: the stash untouchable;
+   - Brink not following, bit 106 set: the stash touchable;
+   - else, bit 184 and 103 clear: his scene 2010 (bit 103).
+
+   The stash's tap (verb 3) with bit 106 clear plays 2017: Brink's
+   confrontation, bit 184 cleared, then 2010 or 2016. With 106 set and
+   global 210 running it plays 2019: Low takes the crystals, global 18 and
+   73 give 661, bit 105 set, 106 cleared, Brink following again (class 8
+   set), bit 111.
+3. **Room 57's bat creature** (398): verb 3 with 139 (named the flashlight
+   in the things file's icons, not the life crystal 0434 named), while
+   Maggie is taken (class 25 set) and Brink is not following (class 8
+   clear). With bit 184 clear it plays global 209 (bits 106 and 184, the
+   stash touchable, starts 210), else room 57's 2000.
+4. **Brink's death**, room 105's 2002: his film, his class 12 set and 8
+   cleared, 791 at 0, 790 at 3, 171 given (global 18). The cave's entry
+   and 2012 read bit 128, set by global 99 (which makes 791, the slot,
+   touchable) or by room 22's 171.
+5. **Room 73's entry** starts 232 (Brink to room 105, 234,159). Room 73 is
+   no place of the map.
+6. **The alcove with bit 206 clear** and the other three locks are as 0434
+   left them.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0440 to 0435 (0436 as 0434). Its kWorldValueArrivals row (the crystal cave, bit 118) after 0418's crevice row (Brink's kept class here kWorldClassValue + 41), before 0379's, 0413's, 0414's, 0428's and 0429's; its kWorldValueClasses row (Brink's class 8 with bit 118) after 0406's Monkey Island row, before 0413's kWorldArrivalClasses. Its kWorldValueClasses row (Brink's class 8) failed test_world, on the stack and on its own tree: that test asks every such row for two value readers or a talk that sets it, and this one is read by its place's arrival (kWorldValueArrivals of room 105 by bit 118). The Dig's later fix of the test (dig13/work, its tools/test_world.cpp hunk only, renumbered) is folded in here: a row whose place is arrived at by that value passes too, and the count of class rows is 7 (carried through 0449). dig export version 55 to 56. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

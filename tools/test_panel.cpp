@@ -3745,6 +3745,28 @@ int main() {
 		assert(worldExportVersion("dig") >= 55);
 	}
 	std::puts("PASS: The Dig's crystal cave, the nexus's second door, the answers by bit 206 and the rescue's tram in the catalog");
+	// (From 0435) The Dig's crystal cave (room 105) arrived at once the plates
+	// are set (bit 118, kWorldValueArrivals: its entry's 790 in its picture
+	// 3), the export arriving with Brink's class 8 (following) cleared, as the
+	// plates' script (262) leaves it (kWorldValueClasses); the cave's only
+	// row; the version 56.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0);
+		const WorldValueArrival *cave = worldValueArrival(dig, 105);
+		assert(cave && cave->var == 0x8000 + 118 && cave->first == 1 && cave->last == 1 && !cave->need && !cave->also && !cave->at && !worldArrivalNeed(*cave));
+		int rows = 0, classes = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) rows += w.game == dig && w.room == 105;
+		for (const WorldValueClass &c : kWorldValueClasses)
+			if (c.game == dig && c.var == 0x8000 + 118) { ++classes; assert(c.value == 1 && c.room == 105 && c.object == 5 && c.cls == 8 && !c.set); }
+		assert(rows == 1 && classes == 1);
+		const WorldGathering *g = worldGathering(dig);
+		assert(g && g->done[1] == cave->var && g->doneValue[1] == 1);
+		assert(worldExportVersion("dig") >= 56);
+	}
+	std::puts("PASS: The Dig's crystal cave arrived at as the plates leave it in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
