@@ -29173,3 +29173,163 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0447 — Zak McKracken: Seattle's tree climbed as its game climbs it (the squirrel fed, kept; the bark pried loose; its door shut until then) and the blue crystal taken once its chamber is lit (zak export version 38)
+
+Stacked on 0446 (written on the live tree at 0415 as first made; zak5/work).
+
+Every number was read with descumm from the
+user's copy (room 12's and 13's things, room 14's entry and things, global scripts 20, 23, 33,
+62, 67, 119, 144, 147 and 148); nothing was copied. What comes next (room 13's fire and the
+door into the crystal's chamber, Annie and switching) is in scratchpad/zak5/work/survey-0447.md.
+
+### What was wrong
+1. **Seattle's tree was open to anyone.** Its loose bark (room 12, 267) is a door up into the
+   tree (room 13) in kWorldMap_zakLinks, not switched, so the new engine let anyone walk in. Its
+   game walks through only while 267 is in its picture 1 (267's Walk). Only global script 33
+   shows it: 267 used with a thing of class 2 (Zak's classOfIs: byte 6's mask) once the squirrel
+   is fed (Var[147] set by 268's entry 19 given the peanuts); before that, the squirrel's line.
+   - Var[147] was not kept, so nothing in the new engine knew the squirrel was fed.
+   - 267 had no answers of two that read it.
+2. **The blue crystal (room 129, 55) could never be taken.** Its Pick up runs 298's code, which
+   takes it (global 119) only while 298 is in its picture 1. Only global 23 shows 298: 21 (from
+   Zak's kitchen, room 2) used alone in room 129. 21's answer was recorded only where it lies
+   (room 2's branch of script 23), so it lit nothing.
+   - The chamber's entry clears 294 to 309 each time (and shows 298 again only where 23 has
+     cleared its lock bit), so a row's `need` 298 put before the arrival was gone again.
+   - The crystal's take starts global 147, which waits 108000 ticks and then (148) brings Annie
+     to the Society. The value runs end every wait at once, so the take ran on into 148's
+     cut-scene in room 5 and was dropped as leaving the place.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- kWorldKeptValues: Zak's 147 (1).
+- kWorldValueReaders, Zak's room 12:
+  - the squirrel (268) given the peanuts (51), reading 147;
+  - 267 used with each class-2 thing a player can carry (26, 29, 35, 38, 44, 52), reading 147.
+    The bobby pin sign (31) and 59 are never carried in the export, and the guitar (41)
+    answers alone.
+- kWorldValueReaders, Zak's room 129:
+  - 21 used alone, carried (kWorldCarriedNeed), with a new kWorldCarriedIns row
+    {11, 129, 21, Use};
+  - the crystal picked up with `need` 298.
+- New kWorldHeldStarts and worldHeldStart: a global script a row starts that waits long, kept
+  waiting by the export ({11, 129, 55, Pick up, 147}).
+- worldExportVersion: Zak 37 to 38 (12 to 13 over the base).
+
+**common/scummverse_world_maps.inc and tools/world_maps.py:** 267's link {12, 267, 13} is
+switched. world_maps.py has a new ZAK_SWITCHED set that load_zak reads. The include was edited
+by hand to match, since build/foreign is gone.
+
+**engines/scumm/scummverse_world_export.inc (scummverseExportOwnAnswers):**
+- An oldest game's row's `need` is shown again after the arrival, as its values already are
+  (0396).
+- A row's kWorldHeldStarts script is held: its waits are not ended.
+
+**engines/scummverse/sandbox.cpp:**
+- carriedAnswer: a home game's Use alone is answered by kWorldCarriedIns where it is used (21
+  in room 129), not only Open and the other verbs.
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change. Answers with a value kept go
+  from 196 to 221. Among them:
+  - the Give to the squirrel leaves 147 at 1;
+  - 267 used with each class-2 thing at 147 1 leaves 267 in its picture 1, with two lines (the
+    cut-scene's and Zak's); at 0, the squirrel's line;
+  - 21 in room 129 shows 298;
+  - the crystal picked up with 298 shown is taken, and 283 and 284 (room 13) are cleared.
+- **Not done (surveyed):**
+  - Room 13's door into the chamber (281) is still not switched. Gating it needs room 13's fire
+    (Var[153], 273 with 52, 53, 54 and the lighter) and its lights for the drawing (282 with
+    25).
+  - Annie's coming (148) is not played by the new engine.
+  - Switch (verb 45) is not on Zak's panel. The original adds it once global 62 has run (a
+    class-32 thing put in the Society's box, room 5, 169). The new engine plays Zak on Earth and
+    Melissa on Mars by place (kWorldPlayedIn).
+  - The crystal is not carried in answers of two (kWorldLateCarried). Adding it recorded Give
+    55 to Annie (global 20 to 119), but also a wrong answer for 21 used with 55 in the
+    chamber's other instances (rooms 130, 192, 193: 298 shown in room 129). The pair pass of the
+    verbs self-test caught that, so it was left out.
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends "; 1 of 1 of Seattle's
+tree climbed once the squirrel is fed; 1 of 1 of the blue crystal taken once lit".
+- **The tree:**
+  1. The peanuts and the golf club (44) carried, in room 12: 267 is no door.
+  2. The club used with 267: a line, 267 still in its picture 0, no door.
+  3. The peanuts given to the squirrel: used up, 147 kept at 1.
+  4. The club used again: 267 in its picture 1, a door, the club still carried.
+  5. A tap on 267: up in room 13.
+- **The crystal:**
+  1. 21 carried, in room 129: Pick up on 55 gives a line, not taken.
+  2. 21 used alone: 298 in its picture 1.
+  3. Pick up again: carried.
+- The whole verbs self-test passes on the final Zak export (with the mansion). Zak's records:
+  6006 of 6632 singles and 1356 of 1776 pairs, as 0396.
+- Doors self-test passes (mansion and Zak worlds: 312 tried, 312 through; the tree, shut, now "not shown here").
+- Tour self-test passes.
+
+**tools/test_sandbox_engine.py:**
+- At zak-v38 it wants the tree (1 of 1) where rooms 12 and 13 are exported, and the crystal
+  (1 of 1) where room 129 is.
+- Run with a small harness on this verbs output: PASS. "0 of 1", "0 of 0" and no new part all
+  fail.
+
+**test_panel (ASan/UBSan):**
+- New check: "Seattle's tree and the blue crystal in the catalog" (147 kept; the six bark
+  rows; the Give; 21's carried-in row; the crystal's `need` and held script; the only switched
+  door of a home game; version 38).
+- kWorldCarriedIns' check allows an oldest game's row that reads nothing, and counts six.
+- The Last Crusade's check counts four Use-alone carried rows, not three.
+- All 129 checks pass.
+
+**test_world and test_stage (ASan/UBSan):** pass (13 and 25).
+
+### Mutations
+Each one was caught by the test named, except the first. "Re-exported" means a fresh Zak
+export with the mutated binary.
+
+| Mutation | Caught by |
+|---|---|
+| Zak's version not bumped | test_panel |
+| 147 not kept (148 instead) | test_panel |
+| A bark row reading nothing | test_panel |
+| 267's door not switched | test_panel |
+| The carried-in row for 22, not 21 | test_panel |
+| The held script 148, not 147 | test_panel |
+| The crystal's `need` 297 | test_panel |
+| The held script not held (re-exported) | the Python check (0 of 0 crystal) |
+| The `need` not shown again after the arrival (re-exported) | the verbs case (not taken once lit) and the Python check |
+| carriedAnswer still refusing a home game's carried-in Use (sandbox) | the verbs case (21 not lighting) and the Python check |
+| A switched door always a door (sandbox) | the verbs case (the tree) and the Python check |
+| "0 of 1", "0 of 0", or no new part in the summary | the Python check |
+
+- A first draft also let an oldest game's value run play on while its cut-scene blanks the
+  screen (room 0).
+  - Mutating it away changed nothing: the export without it is byte for byte the same, and
+    script 33's answer is recorded either way.
+  - So it was removed.
+
+### Exports
+- **Zak:** two exports (with the mansion) are byte-identical. Against an export made with the
+  0415 base binary, only zak-things.svo and the marker (zak-v37 to zak-v38) differ.
+- **Every other game** (mansion, Monkey Island, Monkey Island 2, Loom, the Last Crusade, Fate
+  of Atlantis, Day of the Tentacle, Sam & Max, Full Throttle, The Dig, the Curse) was exported
+  with the binary of the final engine changes (1184 files), and once with the 0415 base binary
+  as the baseline.
+  - Every file of theirs is byte for byte the same as the baseline.
+  - The draft's removal above changes no export.
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- test_playthrough_zak: the classic engine is not changed.
+- test_talks: not touched.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Written on the live tree at 0415 (zak5/work), its number kept. Its kWorldKeptValues row (147) before 0410's diary row as written, 0426's and 0427's Last Crusade rows after; its kWorldValueReaders rows after 0440's zeppelin radio rows; its version note after 0439's. Merged clean otherwise (the door map's Zak counts as written). zak export version 37 to 38. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

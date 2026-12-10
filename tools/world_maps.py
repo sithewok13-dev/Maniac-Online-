@@ -411,6 +411,13 @@ def scene_objects(path):
     return {struct.unpack_from('<H', data, p + 2 + i * 16)[0] for i in range(count)}
 
 
+# Zak's doors its scripts open only while they show (From 0447, read with
+# descumm, nothing copied): Seattle's tree's loose bark (room 12, 267), whose
+# Walk goes up into the tree only once it is in its picture 1 (global script
+# 33: pried loose with a thing of class 2 once the squirrel is fed).
+ZAK_SWITCHED = {(12, 267)}
+
+
 def load_zak():
     """Zak's places and doors, from the original engine's Zak tables
     (scummverse_places.inc), which number Zak's rooms and objects as that
@@ -481,7 +488,7 @@ def load_zak():
             continue
         seen.add((a, o))
         visit[a] = resource(room); visit[b] = resource(target)
-        out.append((a, o, b, arrival if shows(b, arrival) else 0, 0))
+        out.append((a, o, b, arrival if shows(b, arrival) else 0, 1 if (a, o) in ZAK_SWITCHED else 0))
     return sorted((r, (0, res)) for r, res in visit.items()), out
 
 

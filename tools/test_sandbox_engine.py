@@ -1926,6 +1926,11 @@ if __name__ == '__main__':
         # cushion, the lighter, the bins and the oxygen tank, her rounds' ends,
         # landing) where Zak's home (room 2) is exported too, and the peanuts
         # given to Seattle's squirrel where Seattle (room 12) is: 1 of 1 each.
+        # (From 0447, zak-v38) Seattle's tree (room 12, 267) shut until its
+        # bark is pried loose with a thing of class 2 once the squirrel is fed
+        # (147 kept), then up into it (room 13) by a tap, where rooms 12 and 13
+        # are exported; the blue crystal (room 129, 55) refused in the dark and
+        # taken once 21 is used there, where room 129 is: 1 of 1 each.
         # (From 0292) Monkey Island's red herring as a player gets it: the
         # dock's door shut, a step on the plank sends nothing off; opened,
         # the herring refused while the seagull sits on it; each step sends
@@ -3296,7 +3301,8 @@ if __name__ == '__main__':
         print(f'PASS: {gm.group(1)} of Loom past the waterspout played as a player plays them (a sixth note; the waterspout\'s walk box; room 18\'s ways on after its talk), {gm.group(3)} kept')
         zp = re.search(r'selftest Zak McKracken given and placed: (\d+) of (\d+) answers .*?; (\d+) living room answered past its first cut-scene; (\d+) of (\d+) of Lou'
                        r'.*?; (\d+) of (\d+) given as its sentence gives(?:; (\d+) of (\d+) of the plane\'s cabin played aboard)?'
-                       r'(?:; (\d+) of (\d+) of its stewardess played as its scripts play her; (\d+) of (\d+) of the peanuts given to Seattle\'s squirrel)?', output)
+                       r'(?:; (\d+) of (\d+) of its stewardess played as its scripts play her; (\d+) of (\d+) of the peanuts given to Seattle\'s squirrel)?'
+                       r'(?:; (\d+) of (\d+) of Seattle\'s tree climbed once the squirrel is fed; (\d+) of (\d+) of the blue crystal taken once lit)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -3304,6 +3310,8 @@ if __name__ == '__main__':
         cabin = zakv >= 36 and (worlds/'zak-11.svw').exists() and any((worlds/f'zak-{r}.svw').exists() for r in range(141, 150))  # (from 0395)
         crew = zakv >= 37 and cabin and (worlds/'zak-2.svw').exists()  # (from 0396)
         fed = zakv >= 37 and (worlds/'zak-12.svw').exists()
+        tree = zakv >= 38 and all((worlds/f'zak-{r}.svw').exists() for r in (12, 13))  # (from 0447)
+        crystal = zakv >= 38 and (worlds/'zak-129.svw').exists()
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \
                 (zak33 and (worlds/'zak-2.svw').exists() and zp.group(3) != '1'):
             raise SystemExit('FAIL: Zak\'s CashCard\'s place once given, or its living room\'s answers (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3316,12 +3324,16 @@ if __name__ == '__main__':
         if zakv >= 37 and (zp.group(10) is None or zp.group(10) != zp.group(11) or zp.group(12) != zp.group(13) or (crew and zp.group(10) != '1') or (fed and zp.group(12) != '1')):  # (from 0396)
             raise SystemExit('FAIL: the plane\'s cabin\'s stewardess (Zak\'s room 11) not played as its scripts play her (the sink, the call, the galley, the cushion, the bins, the tank, the bathroom\'s door, the peanuts), '
                              'or the peanuts not given to Seattle\'s squirrel (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        if zakv >= 38 and (zp.group(14) is None or zp.group(14) != zp.group(15) or zp.group(16) != zp.group(17) or (tree and zp.group(14) != '1') or (crystal and zp.group(16) != '1')):  # (from 0447)
+            raise SystemExit('FAIL: Seattle\'s tree (Zak\'s room 12) not climbed as its game climbs it (the squirrel fed, the bark pried loose), '
+                             'or the blue crystal (room 129) not taken as its game takes it (21 used there first; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
               (f'; {zp.group(8)} of the plane\'s cabin played aboard (the toilet paper, the flight held, the seat)' if zp.group(8) is not None else '') +
               (f'; {zp.group(10)} of its stewardess played as its scripts play her (the sink, the call, the galley, the cushion and the lighter, the bins and the tank, '
-               f'the bathroom\'s door, the peanuts); {zp.group(12)} of the peanuts given to Seattle\'s squirrel' if zp.group(10) is not None else ''))
+               f'the bathroom\'s door, the peanuts); {zp.group(12)} of the peanuts given to Seattle\'s squirrel' if zp.group(10) is not None else '') +
+              (f'; {zp.group(14)} of Seattle\'s tree climbed once the squirrel is fed; {zp.group(16)} of the blue crystal taken once lit' if zp.group(14) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

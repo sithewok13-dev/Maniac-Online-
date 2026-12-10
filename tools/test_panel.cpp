@@ -3902,6 +3902,39 @@ int main() {
 		assert(readers == 15 && bins == 6 && cooks && line && worldExportVersion("zak") >= 37);
 	}
 	std::puts("PASS: the plane's cabin's stewardess and its peanuts in the catalog (the bathroom's box by its door, her stand at the galley, the values she leaves, the peanuts by the cabin's entry)");
+	// (From 0447) Seattle's tree and the blue crystal: Zak's 147 kept (the
+	// squirrel fed: its Give through 268 reads it), the tree's loose bark
+	// (room 12, 267) used with each of the things of class 2 a player can
+	// carry but the guitar, reading 147; its door into the tree switched (a
+	// door only while it shows); 21 used alone in the crystal's chamber (room
+	// 129) carried (kWorldCarriedIns, reading none); the crystal picked up
+	// with 298 shown, its 147 held (kWorldHeldStarts); nothing of the
+	// mansion's.
+	{
+		using namespace WorldCatalog;
+		const int zak = 11;
+		assert(sameId(kWorldGames[zak].gameid, "zak") && worldKeptValue(zak, 147) && !worldKeptValue(0, 147));
+		const int pried[] = {26, 29, 35, 38, 44, 52};
+		int bark = 0, fed = 0, lit = 0, taken = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || (v.room != 12 && v.room != 129)) continue;
+			if (v.room == 12 && v.object == 267) {
+				bool known = false;
+				for (int t : pried) known = known || v.with == t;
+				assert(known && v.kind == kWorldVerbUse && v.reads == 147 && !v.need && !v.bare && !v.later && !v.kids && !v.marks); ++bark;
+			} else if (v.room == 12) { assert(v.object == 268 && v.kind == kWorldVerbGive && v.with == 51 && v.reads == 147 && !v.need); ++fed; }
+			else if (v.object == 21) { assert(v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && !v.reads && worldCarriedIn(zak, 129, 21, kWorldVerbUse)); ++lit; }
+			else { assert(v.object == 55 && v.kind == kWorldVerbPickUp && v.need == 298 && !v.with && !v.reads && worldHeldStart(zak, 129, 55, kWorldVerbPickUp) == 147); ++taken; }
+		}
+		assert(bark == 6 && fed == 1 && lit == 1 && taken == 1 && !worldCarriedIn(zak, 2, 21, kWorldVerbUse) && !worldHeldStart(zak, 129, 55, kWorldVerbUse));
+		const WorldLink *tree = worldLinkFrom(zak, 12, 267), *down = worldLinkFrom(zak, 13, 272);
+		assert(tree && tree->target == 13 && tree->switched && down && !down->switched);
+		int switched = 0;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g)
+			for (int room = 1; room < 256; ++room) for (int o = 1; worldHome(g) && o < 800; ++o) { const WorldLink *l = worldLinkFrom(g, room, o); switched += l && l->room == room && l->object == o && l->switched; }
+		assert(switched == 1 && worldExportVersion("zak") >= 38);
+	}
+	std::puts("PASS: Seattle's tree and the blue crystal in the catalog (147 kept, the bark pried loose by it, its door switched, 21 lighting the chamber, the crystal taken then)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
@@ -4171,11 +4204,11 @@ int main() {
 			assert(c.game >= 0 && c.game < games && worldCarriedIn(c.game, c.room, c.object, c.kind) == &c && !worldCarriedIn(c.game, c.room, c.object, c.kind + 1));
 			assert(!c.screen || (worldCarriedInScreen(c.game, c.screen) && !worldLinkFrom(c.game, c.screen, 0) && worldRoomKind(c.game, c.screen) < 0));
 			int n = 0;
-			for (const WorldValueReader &v : kWorldValueReaders) n += v.game == c.game && v.room == c.room && v.object == c.object && v.kind == c.kind && !v.with && v.need == kWorldCarriedNeed && v.reads;
+			for (const WorldValueReader &v : kWorldValueReaders) n += v.game == c.game && v.room == c.room && v.object == c.object && v.kind == c.kind && !v.with && v.need == kWorldCarriedNeed && (v.reads || worldHome(c.game)); // (from 0447 Zak's reads none)
 			assert(n == 1);
 			pages += c.game == indy3 && c.room >= 179 && c.room <= 183 && c.object == 68 && c.kind == kWorldVerbOpen && c.screen == 75;
 		}
-		assert(pages == 5 && (int)(sizeof(kWorldCarriedIns) / sizeof(kWorldCarriedIns[0])) == 5 && !worldCarriedInScreen(indy3, 78) && !worldCarriedIn(indy3, 2, 68, kWorldVerbOpen));
+		assert(pages == 5 && (int)(sizeof(kWorldCarriedIns) / sizeof(kWorldCarriedIns[0])) == 6 && !worldCarriedInScreen(indy3, 78) && !worldCarriedIn(indy3, 2, 68, kWorldVerbOpen));
 		for (int room = 179; room <= 183; ++room) {
 			assert(rows(room, 68, kWorldVerbOpen, kWorldCarriedNeed, named) == 1 && rows(room, 250, kWorldVerbLook, 0, seen) == 1);
 			const WorldAwayAnswer *page = worldAwayAnswer(indy3, room, 68, kWorldVerbOpen, 0);
@@ -4431,10 +4464,10 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			uniform += v.game == indy3 && v.room == 27 && v.object == 405 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == 180;
 			stamp += v.game == indy3 && v.room == 26 && v.object == 395 && v.kind == kWorldVerbUse && v.with == 520 && !v.need && v.reads == kWorldClassValue + 27;
-			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed;
+			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed; // (from 0447 four: Zak's 21 in its crystal's chamber too)
 			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
 		}
-		assert(uniform == 1 && stamp == 1 && aloneUses == 3 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too)
+		assert(uniform == 1 && stamp == 1 && aloneUses == 4 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too)
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
