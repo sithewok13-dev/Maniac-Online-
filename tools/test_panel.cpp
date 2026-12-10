@@ -2882,7 +2882,7 @@ int main() {
 		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
 		int boxRows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == snm && v.room != 35) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below)
+			if (v.game == snm && v.room != 35 && v.room != 56) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's)
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
@@ -2907,7 +2907,7 @@ int main() {
 			for (int k = 0; k < 3; ++k)
 				if (t.room == rows[k][0] && t.object == kWorldPersonThing + rows[k][1]) { assert(!found[k] && t.costume == rows[k][1] && t.gives == rows[k][2]); found[k] = true; }
 		}
-		assert(found[0] && found[1] && found[2] && talks == 12 && giving == 2);
+		assert(found[0] && found[1] && found[2] && talks == 13 && giving == 2); // (from 0449 13: room 53's of costume 267)
 		assert(worldExportVersion("samnmax") >= 37);
 	}
 	std::puts("PASS: from 0401 Sam & Max's later talks in the catalog (the psychic repairman's tool, the bouncer's pamphlets, room 61's)");
@@ -2927,7 +2927,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 51); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47; from 0446 51: The Curse's three after, + 48 to + 50)
+		assert(classes == 53); // (from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47; from 0446 51: The Curse's three after, + 48 to + 50; from 0449 53: Sam & Max's 529 and 482 after, + 51 and + 52)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -2961,9 +2961,56 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int snm = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
-		assert(snm >= 0 && worldPlayerArrival(snm, 51) && worldExportVersion("samnmax") == kWorldExportVersion + 14);
+		assert(snm >= 0 && worldPlayerArrival(snm, 51) && worldExportVersion("samnmax") >= kWorldExportVersion + 14); // (from 0449 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0403 Sam & Max's jungle inn's things in the catalog (its arrival a row, export version 39)");
+	// (From 0449) Sam & Max's freezer of room 56 (529) no door (its Use an
+	// answer that goes on to room 55), kept by its class 18 given and 482's
+	// class 6 taken (kWorldClassValue + 51 and + 52, the two rows last), each
+	// a value kept of 1; its Use alone and with Max (35) reading its own;
+	// room 55's person (costume 228) there by 482's; room 53's person of
+	// costume 267 a talk; Sam taken off the World of Fish's big fish by a tap
+	// on anything else (kWorldTapEnds: + 39 kept by 324, not by Max's talk or
+	// use); none of another game; the version, 40.
+	{
+		using namespace WorldCatalog;
+		const int games = worldGameCount();
+		int snm = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		assert(classes == 53);
+		const WorldKeptClass &used = kWorldKeptClasses[51], &come = kWorldKeptClasses[52];
+		assert(used.game == snm && used.object == 529 && used.cls == 18 && come.game == snm && come.object == 482 && come.cls == -6);
+		assert(worldKeptClassValue(used, true) == 1 && worldKeptClassValue(come, false) == 1 && worldKeptClassValue(come, true) == 0);
+		int kept = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues)
+			if (k.var == kWorldClassValue + 51 || k.var == kWorldClassValue + 52) { assert(k.game == snm && k.values[0] == 1 && !k.values[1]); ++kept; }
+		assert(kept == 2);
+		int readers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.room != 56 || v.object != 529) continue;
+			assert(v.game == snm && v.kind == kWorldVerbUse && (v.with == 0 || v.with == 35) && v.reads == kWorldClassValue + 51 && !worldValueAlso(v) && !v.need && !v.later && !v.kids && !v.marks);
+			++readers;
+		}
+		assert(readers == 2);
+		const WorldMap *map = worldMap(snm);
+		assert(map && !worldLinkFrom(snm, 56, 529) && worldLinkFrom(snm, 56, 528));
+		int whiles = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) if (w.game == snm) { assert(w.room == 55 && w.costume == 228 && w.var == kWorldClassValue + 52 && !w.unless); ++whiles; }
+		assert(whiles == 1);
+		int talks53 = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == snm && t.room == 53) { assert(t.object == kWorldPersonThing + 267 && t.costume == 267 && !t.reads && !t.gives); ++talks53; }
+		assert(talks53 == 1);
+		int ends = 0;
+		for (const WorldTapEnd &t : kWorldTapEnds) {
+			assert(t.game == snm && t.room == 35 && t.var == kWorldClassValue + 39 && t.keeps == 324 && t.person == 3);
+			assert(t.kinds == (1 << kWorldVerbTalk | 1 << kWorldVerbUse));
+			++ends;
+		}
+		assert(ends == 1 && worldExportVersion("samnmax") == kWorldExportVersion + 15);
+	}
+	std::puts("PASS: from 0449 Sam & Max's freezer of room 56, room 55's person, room 53's talk and Sam off the big fish by another tap in the catalog (export version 40)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
@@ -4718,7 +4765,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 51 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48; from 0446 51) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 53 && /* (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48; from 0446 51; from 0449 53) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -6672,7 +6719,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 51 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins; from 0446 51, The Curse's three)
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 53 && &kWorldKeptClasses[32] == rope); // (from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins; from 0446 51, The Curse's three; from 0449 53, Sam & Max's two)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);

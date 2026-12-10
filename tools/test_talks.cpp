@@ -1097,7 +1097,7 @@ int main() {
 			assert(t.kind == kWorldVerbTalk && !t.reads && (!t.gives || (t.room == 30 && t.costume == 158 && t.gives == 298) || (t.room == 52 && t.costume == 253 && t.gives == 485)));
 			gives += t.gives != 0;
 		}
-		assert(people == 8 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving)
+		assert(people == 9 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267)
 	}
 	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
 	// game, one to four things each of a place of it, once, none a value

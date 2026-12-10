@@ -2700,11 +2700,22 @@ if __name__ == '__main__':
         # the place was left out.)
         innCases = 2 if fishCases and exported_since(worlds, 'samnmax', 39) and (worlds/'samnmax-51.svw').exists() else 0
         fishCases += innCases
+        # (From 0449, where its export is 0449's (samnmax-v40): also Sam taken
+        # off the big fish by a tap on its bolt (not by one on the fish), the
+        # freezer of room 56 (529, no door now) used alone, its lines in turn,
+        # on to room 55 where its person (costume 228) is there then and not
+        # before, its values kept through a save and a load; room 53's person
+        # of costume 267 talked to, a choice tapped. Before, the freezer was a
+        # door to room 53, room 55's person never came, Sam stayed on the fish
+        # whatever was tapped, and room 53's person was no talk.)
+        fishLater = 3 if innCases and exported_since(worlds, 'samnmax', 40) and all((worlds/f'samnmax-{room}.svw').exists() for room in (53, 55, 56)) else 0
+        fishCases += fishLater
         if (fishCases and not sfish) or (sfish and (sfish.group(5) != '0' or sfish.group(1) != sfish.group(2) or int(sfish.group(2)) < fishCases or
-                (fishCases and (int(sfish.group(3)) < (18 if innCases else 15) or int(sfish.group(4)) < 1)))):
+                (fishCases and (int(sfish.group(3)) < (28 if fishLater else 18 if innCases else 15) or int(sfish.group(4)) < (3 if fishLater else 1))))):
             raise SystemExit('FAIL: Sam & Max\'s World of Fish as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if fishCases:
             inn = ", the jungle inn's volcano and sign" if innCases else ''
+            inn += "; Sam off the fish by another tap, the freezer used on to room 55, room 53's person talked to" if fishLater else ''
             print(f'PASS: {sfish.group(1)} of Sam & Max\'s World of Fish played as a player plays it (Max on the big fish, the tool on its bolt, Sam on it, on to the deck; '
                   f'the vortex{inn} and the tar slide looked at), {sfish.group(3)} lines said in turn, {sfish.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its

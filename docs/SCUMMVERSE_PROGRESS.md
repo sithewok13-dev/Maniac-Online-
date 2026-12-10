@@ -29448,3 +29448,127 @@ edition (read with descumm, nothing copied). The rest are surveyed
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0449 — Sam & Max's freezer of room 56 no door: its Use plays on through rooms 53 and 55, room 55's person comes; room 53's person of costume 267 talked to; Sam taken off the big fish by another tap (samnmax export version 40)
+
+Stacked on 0448 (written on the live tree at 0415 as first made; snm5/work).
+
+This picks up 0403's "not done" (the dead ends in story order). It was checked
+against the original's scripts, read with descumm; nothing was copied.
+A v6 class test was checked against ScummVM's script_v6.cpp first: o6_setClass
+takes a class whose 0x80 bit is clear, and o6_ifClassOfIs tests such a class
+as absent. So room 55's person (costume 228) is there while 482 lacks class 6.
+482 starts with class 6, and room 55's local 201 takes it. 0403's survey had
+this backwards.
+- What was wrong, traced.
+  - Room 56's freezer (529) had no answers in the things file because the door
+    analysis made it a door to room 53. Its Use ends in loadRoom(53), and the
+    things export skips every door. Its Use alone or with Max, while it lacks
+    class 18 (and bit 95 is clear, as the game starts), runs local 204. That is
+    a long cut-scene that gives it class 18 and sets bit 94. Room 53's entry
+    reads bit 94 and plays its own cut-scene (local 204) on to room 55. Room
+    55's entry plays 201, which brings its person in, takes 482's class 6 and
+    clears bit 94. As a door, none of this was played and room 55's person
+    never came.
+  - Room 53's three people. The talk of costume 267 passes as a row. 265 is
+    culled by local 220 while the camera is on the left; with the camera moved
+    over it, its strip then has more than eight icons. 266 also has more than
+    eight. Neither is a row yet, since one failing row skips the whole talks
+    file.
+  - Sam on the World of Fish's big fish (room 35). Local 207 is the verb
+    script then. A click in the scene on anything but the fish (324) starts
+    local 204, which takes Sam off. The only other exception is Max (actor 3)
+    with the talk or use pointer (876 or 878 in variable 177, as global 48
+    names them). After 204, the click is played. The new engine kept Sam on
+    the fish until the fish was used again.
+- Doors (tools/world_maps.py): NOT_DOORS gets ('samnmax', 56, 529).
+  engine/common/scummverse_world_maps.inc was edited by hand to match, since
+  build/foreign is gone: Sam & Max's links go from 93 to 92.
+- Catalog (common/scummverse_world_catalog.h). All new rows are Sam & Max's:
+  - kWorldKeptClasses {6, 529, 18} and {6, 482, -6}, appended last as
+    kWorldClassValue + 41 and + 42, so no other index moves. Each is a
+    kWorldKeptValues row of 1.
+  - kWorldValueReaders: 529's Use alone and with Max (35), each reading + 41.
+  - kWorldCastWhiles {6, 55, 228, + 42}.
+  - kWorldTalks: room 53's person of costume 267 (local 205, global 104).
+  - A new table, kWorldTapEnds {game, room, var, keeps, person, kinds}: a
+    value kept that a tap in its place ends first. A tap on `keeps` leaves it,
+    and so does a tap on the cast's `person` with one of `kinds` and nothing
+    held. Its one row is {6, 35, + 39, 324, 3, Talk | Use}.
+  - samnmax 14 -> 15 (export version 40).
+- Export (engines/scumm/scummverse_world_export.inc), the Sam & Max part of
+  scummverseExportThings: an answer by a value kept that goes and settles in a
+  place now records what each value kept is left at once it settles, not as it
+  left. Room 55's entry takes 482's class 6 as it is entered. Every other
+  answer's record is the same as before (Max on the fish, to the deck, among
+  them).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h): tapEnds, called from
+  a scene tap once its verb is known, before it is played. It ignores taps on
+  the box and on the panel, as 207 takes only clicks in the scene.
+- Results. Sam & Max's things file:
+  - answers of one 1582 (was 1576; 529's own);
+  - answers by a value kept 26 (was 22). 529's Use alone and with Max, with
+    the class absent, give nine lines and go to room 55 at (88, 165), leaving
+    + 41 and + 42 at 1. With the class, they give its lines.
+  - Its talks file: 13 talks (was 12), 182 menus (was 150), 918 choices (was
+    745), 56 icons (was 49).
+- Not done (exact findings in snm5/work/survey-0449.md):
+  - the talks whose strips page: room 53's 265 and 266, room 54's, and room
+    55's 228, now that its person comes (global scripts 14 to 16 page by
+    var193);
+  - the tooth;
+  - bit 95 kept (room 52's answers that set it).
+- Tests.
+  - The verbs self-test's "Sam & Max's World of Fish" line: 8 of 8, 30 lines
+    said in turn, 3 kept (0403: 5 of 5, 20, 1). Its new cases:
+    - Sam on the fish through the use pointer, the fish looked at (he stays),
+      the bolt looked at (he is off first, the bolt's lines as recorded), and
+      still off through a save and a load;
+    - the freezer used through the use pointer, its lines in turn. The one
+      played goes to room 55 where the record leaves them, + 41 and + 42 are
+      kept, room 55's person is on its stage then and not before, and all of
+      it is kept through a save and a load;
+    - room 53's person of costume 267 talked to through its own controls, its
+      first choice tapped and its lines said in turn.
+  - Sam & Max's records of one: 1568 of 1578 (10 away, as before). Records of
+    two: 649 of 654 (5 away, as before).
+  - Every other verbs line is as the base binary's on the base export, except
+    Monkey Island's sword fighting and Full Throttle's ride, which vary with
+    the random draws before them as before.
+  - tools/test_sandbox_engine.py's check, gated on samnmax-v40 and rooms 53,
+    55 and 56, asks three more cases, at least 28 lines and 3 kept.
+    - On this export: passes.
+    - On the base export (v39) with its own output: passes and asks nothing
+      more.
+    - On the output changed five ways (a case fewer, fewer lines, fewer kept,
+      a failure, no line): each is caught.
+  - tools/test_panel.cpp: a new case (the two classes and their indexes,
+    their values, the readers, 529 no door, the cast row, the talk row, the
+    tap rule, version 40). Its counts are updated: kept classes 43, Sam &
+    Max's talks 13, box readers not room 56's, and 0403's version as at
+    least. tools/test_talks.cpp: Sam & Max's people 9.
+  - test_panel and test_talks pass (ASan/UBSan).
+  - Mutations, 9 of 9 caught:
+    - the catalog's 7 (version left at 14, Max's reader gone, the cast row
+      gone, 482's class as given, the tap rule kept by the bolt, room 53's
+      talk gone, 529 a door again): each by test_panel (the talk's by
+      test_talks too);
+    - the new engine's tapEnds not called: the line 7 of 8 (Sam not taken
+      off by the bolt), the python check fails;
+    - the export's leaves not read again once settled: the line 7 of 8
+      (482's class not kept), the python check fails.
+  - Two full exports (1184 files each) are identical. Every other game's
+    1102 files are byte for byte as the base binary's export. Of Sam & Max's
+    82, only its things and talks files and the version markers differ (its
+    scenes, characters and panel are the same), and they are as its export
+    run alone.
+  - Not run here: the data suite, test_startup, tools/test_sandbox_engine.py
+    itself, test_world and test_stage (their sources are not touched), TSan.
+  - Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Written on the live tree at 0415 (snm5/work), its number kept. Its two kept classes (the freezer used, room 55's person come) written as kWorldClassValue + 41 and + 42 on 0415; here + 41 to + 50 are taken (0418, 0426, 0436, 0446), so they are + 51 and + 52, the last two rows, in kWorldKeptClasses, kWorldKeptValues, kWorldValueReaders, kWorldCastWhiles, the new engine and test_panel (kWorldKeptClasses[51] and [52], its class counts 53). Its kWorldCastWhiles row before 0399's as written, 0448's after; its tools/world_maps.py row after 0445's. samnmax export version 39 to 40. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

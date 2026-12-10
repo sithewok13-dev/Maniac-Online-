@@ -305,6 +305,15 @@ NOT_DOORS |= {('indy3', 38, 582)}
 # her talk (local scripts 2004, 2013), one of whose later choices (global 226)
 # shows room 14 a while; no way there.)
 NOT_DOORS |= {('comi', 30, 711)}
+# From 0449 Sam & Max's freezer of room 56 (529; read with descumm,
+# nothing copied): its Use, while it lacks class 18, plays local script 204,
+# a long cut-scene that loads room 53 with bit 94 set, whose entry plays its
+# own on to room 55, where its person comes (local 201); with class 18, its
+# lines. An answer the new engine plays as such (the catalog's
+# kWorldValueReaders, its things file's "goes"), not a door into room 53.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('samnmax', 56, 529)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
