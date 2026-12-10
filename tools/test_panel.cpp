@@ -6702,7 +6702,7 @@ int main() {
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
 		assert(dott >= 0 && worldExportVersion("tentacle") >= 52);
 		const WorldValueBits *last = worldValueBits(dott, kWorldBitsValue + 2), *ordered = worldValueBits(dott, kWorldBitsValue + 3);
-		assert(last && ordered && !worldValueBits(dott, kWorldBitsValue + 4) && !worldKeptValue(dott, kWorldBitsValue + 2) && !worldKeptValue(dott, kWorldBitsValue + 3));
+		assert(last && ordered && !worldValueBits(dott, kWorldBitsValue + 11) && worldValueBits(dott, kWorldBitsValue + 10)->vars[0] == 0x8000 + 32 && !worldKeptValue(dott, kWorldBitsValue + 2) && !worldKeptValue(dott, kWorldBitsValue + 3)); // (from 0438 an eleventh row, the VCR's play: see 0438's below)
 		assert(last->vars[0] == 0x8000 + 40 && last->vars[1] == 0x8000 + 10 && !last->vars[2]);
 		assert(ordered->vars[0] == 0x8000 + 39 && ordered->vars[1] == 0x8000 + 9 && ordered->vars[2] == 0x8000 + 10 && !ordered->vars[3]);
 		auto seenOf = [](const WorldValueBits *b) {
@@ -6932,6 +6932,57 @@ int main() {
 		assert(asleepRow && awakeRow && asleepRow < awakeRow && worldArrivalNeed(*asleepRow) == 0 && worldArrivalNeed(*awakeRow) == asleep);
 	}
 	std::puts("PASS: from 0424 Day of the Tentacle's tape and the opening's end (the VCR's close-up by bit 30, its things by Use, the tape put in by bit 30, the record button by 223 with bit 32, room 29's 218 by 223 to room 11 as Hoagie, the lab awake by 223 with bit 36 clear, its own need) in the catalog");
+	// (From 0438) Day of the Tentacle's Dr. Fred out of his office in the
+	// catalog: room 28's 204 and 206 (where he paces) pushed, each by its
+	// door's picture (202's, kept as a thing's picture, kWorldPictureValues,
+	// at 1), no second thing, no `also`; the opening over (bit 31) preset
+	// for its export, a bit, not kept; The Dig's preset as before; export
+	// version 57.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 57);
+		const int door = kWorldThingPicture + 202, over = 0x8000 + 31;
+		const WorldPictureValue *p = worldPictureValue(dott, door);
+		assert(p && p->room == 28 && p->object == 202 && worldKeptValue(dott, door) && worldKeptValueAs(dott, door, 1) == 1 && !worldKeptStart(dott, door));
+		int pushes = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.reads != door) continue;
+			pushes += v.room == 28 && (v.object == 204 || v.object == 206) && v.kind == kWorldVerbPush && !v.with && !v.need && !v.later && !worldValueAlso(v);
+			++others;
+		}
+		assert(pushes == 2 && others == 2);
+		// (The VCR's other buttons and the safe: bits 87, 98, 99 and 46 kept;
+		// the play by kWorldValueBits' eleventh row, the tape in its first bit,
+		// each value with it set; the rewind and fast forward by bit 99 with
+		// bit 32, the speed by bit 98 alone, the eject by bit 32; the safe
+		// opened or pulled by bit 46.)
+		const int tapeIn = 0x8000 + 32, recorded = 0x8000 + 87, slow = 0x8000 + 98, atEnd = 0x8000 + 99, numbers = 0x8000 + 46;
+		for (int b : {recorded, slow, atEnd, numbers}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		const WorldValueBits *play = worldValueBits(dott, kWorldBitsValue + 10);
+		assert(play && play->vars[0] == tapeIn && play->vars[1] == atEnd && play->vars[2] == recorded && play->vars[3] == slow && !play->vars[4]);
+		for (int k = 0; k < kWorldBitsValues; ++k) assert(play->values[k] == 2 * k + 1);
+		int buttons = 0, safe = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.with || v.need) continue;
+			if (v.room == 35 && v.kind == kWorldVerbUse) {
+				const int also = worldValueAlso(v);
+				buttons += (v.object == 317 && v.reads == tapeIn && !also) + (v.object == 319 && v.reads == atEnd && also == tapeIn) + (v.object == 320 && v.reads == atEnd && also == tapeIn) +
+					(v.object == 323 && v.reads == slow && !also) + (v.object == 321 && v.reads == kWorldBitsValue + 10 && !also);
+			}
+			safe += v.room == 37 && v.object == 356 && (v.kind == kWorldVerbOpen || v.kind == kWorldVerbPull) && v.reads == numbers && !worldValueAlso(v);
+		}
+		assert(buttons == 5 && safe == 2);
+		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == dott && v.room == 35) assert(worldInsideScreen(dott, 35) && v.kind == worldInsideTap(dott, 35));
+		int presets = 0;
+		for (const WorldPresetVar &v : kWorldPresetVars) if (v.game == dott) { assert(v.var == over && v.value == 1); ++presets; }
+		assert(presets == 1 && !worldKeptValue(dott, over) && !worldKeptStart(dott, over));
+		const WorldInsideVerb *vcr = worldInsideVerb(dott, 28, 205, kWorldVerbUse), *tv = worldInsideVerb(dott, 28, 207, kWorldVerbLook);
+		assert(vcr && tv && vcr->var == 0x8000 + 30 && tv->var == 0x8000 + 30); // (the bit his push sets)
+	}
+	std::puts("PASS: from 0438 Day of the Tentacle's Dr. Fred out of his office (room 28's 204 and 206 pushed by its door's picture, 202 at 1, the opening over, bit 31, preset for its export), the VCR's other buttons (bits 32, 99, 87 and 98) and the safe by bit 46 in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

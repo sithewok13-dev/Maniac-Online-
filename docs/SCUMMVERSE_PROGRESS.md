@@ -27821,3 +27821,193 @@ Read with descumm, nothing copied. Survey leads 1, 2, 4 and 5 of 0436's
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0438 — Day of the Tentacle's Dr. Fred pushed out of his office (room 28's 204 and 206 by its door's picture, bit 31 preset for the export) and his tape played back (the VCR's other buttons by bits 32, 99, 87 and 98: bit 46, the safe in room 37 opened by it) (tentacle export version 57)
+
+Stacked on 0437 (written on 0424, 0423, 0422, 0421, 0409 and 0408 as first made, on the live tree through 0403; dott10/work).
+
+From 0438. The numbers were
+read with descumm from the user's copy. Nothing was copied, and the private
+dump is deleted.
+
+### What the original does
+- **Dr. Fred out of his office (bit 30).** The sentence script (global
+  121) first runs verb 13 of each thing in a sentence. Dr. Fred's two
+  things in room 28 (204 and 206, where he paces) use that hook on a push
+  (verb 5) while the office's door (202) is open, in picture 1.
+  - It stops the sentence.
+  - With bit 31 set, it starts local script 203: he is pushed out of the
+    door, bit 30 is set, and 204 and 206 become untouchable.
+  - With bit 31 clear, it starts local 202 instead, which brings him back.
+  - Bit 31 is set by the opening (global script 26) before a player plays.
+    The lobby (room 22) and room 28 read it.
+  - The door is open as the room starts it.
+  - So the verb that 0424 named, 13, is a push on Dr. Fred.
+- **The VCR's other buttons (room 35).** With the tape in (bit 32; without
+  it, a line):
+  - The eject (317) runs local 211: bit 32 clear, the tape carried again.
+  - The rewind (319), at the tape's end (bit 99), runs 208: bit 99 clear.
+  - The fast forward (320), not at the end, runs 213: bit 99 set.
+  - The speed (323) turns bit 98 over.
+  - The play (321), not at the end, sets bit 99. Then:
+    - with the tape recorded (bit 87, set by the record's 206) and slow
+      (bit 98), it runs 207: the safe's numbers seen, bit 46;
+    - otherwise it runs 206 or 210.
+- **The safe (room 37's 356).** Opened or pulled with bit 46, it runs local
+  203: the safe opens and the contract (347) and 348 become touchable.
+  Without bit 46, the one played says a line.
+
+### Before
+- The verbs self-test set bit 30.
+- The VCR's other buttons played as their plain records have them. Their
+  bits were not kept.
+- The safe was never opened in play.
+- Day of the Tentacle's rooms were exported as before its opening (bit 31
+  clear).
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 28:204 and 28:206 pushed, read by 202's picture (0x7000 + 202);
+  - 35:317, read by bit 32;
+  - 35:319 and 35:320, read by bit 99, with `also` bit 32
+    (kWorldValueAlsos);
+  - 35:323, read by bit 98;
+  - 35:321, read by kWorldBitsValue + 4;
+  - 37:356 opened and pulled, read by bit 46.
+- **kWorldPictureValues:** room 28's 202.
+- **kWorldKeptValues:** 202's picture, and bits 87, 98, 99 and 46.
+- **kWorldValueBits:** a fifth row, bits 32, 99, 87 and 98, played at 1,
+  3, 5 and so on up to 15 (each with the tape in).
+- **kWorldPresetVars:**
+  - `var` is an int now, so that it can hold a bit.
+  - New row: Day of the Tentacle's bit 31 at 1.
+- tentacle export version 56 to 57.
+
+**The export (engines/scumm/scummverse_world_export.inc):** a preset that
+is a bit is written with writeVar. The Dig's 430 is written as before.
+
+**The new engine (engines/scummverse/sandbox.cpp), the verbs self-test:**
+- Before a record of one thing is played, the value of its row of
+  kWorldInsideVerbs is put back to 0. This is done as 0301 already does for
+  a row's `reads`. Without it, Dr. Fred's push record leaves bit 30 set,
+  and the television's Look (28:207) then shows the close-up.
+
+### Results
+- **Day of the Tentacle's files.** Only its things file and its marker
+  changed.
+  - 28:204 and 28:206 pushed:
+    - at 202's picture 1: two lines, bit 30, both untouchable;
+    - at 0: the push's line.
+    - Their plain records are now the first of these (the room starts with
+      its door open).
+  - Room 22 now has the opening's after-lines:
+    - 150 and 151 used with 149 give a line (before: 149 gone);
+    - 151 gains four Pick up records;
+    - its arrival record changed.
+  - Room 28's 203 now has records from its picture 2, as its entry draws
+    it with bit 31. Fewer of 206's records are made from its picture 1.
+  - 35:321 at 13 (tape in, recorded, slow): eight lines, bits 46 and 99.
+  - 37:356 at bit 46: open (picture 1), 347 touchable, 348 in picture 2.
+  - No export warning for Day of the Tentacle.
+- **Every other game's files** are byte for byte the same as the base
+  export (dott9's final export F1).
+- **The verbs self-test,** exit 0. Its other lines are as the base's, but
+  for:
+  - Day of the Tentacle's records of one thing: 4206 of 4586, 380 away
+    (were 4206 of 4563, 357 away). The 23 new ones are room 35's valued
+    buttons, which are not played as records.
+  - Its records of two things: 7450 of 7750, 300 not tried (were 7435 of
+    7760, 325 not tried).
+  - Its touches: 90 of 90 (were 88).
+  - Its revealed things: 111 of 111 answers (were 119).
+  - Its speakers: 108 told over the place (were 110).
+  - Given through: 144 and 60 (were 142 and 61).
+  - Full Throttle's ride gave the same counts as the base run here.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 26 of 26** (was 24).
+It needs tentacle-v57.
+- **The twenty-fifth: Dr. Fred pushed out.** The test no longer sets bit
+  30.
+  - In room 28 he is shown at 204, with the door open (202 in picture 1).
+  - The door is shut and he is pushed: his line, bit 30 clear, still
+    there.
+  - The door is opened and he is pushed: bit 30, and 204 and 206 are not
+    shown.
+  - This is kept through a save and a load, and room 28 entered again
+    still does not show him.
+- **The twenty-sixth: the tape played back.** After the record, in the
+  close-up:
+  - bits 87 and 99 are set;
+  - the rewind tapped clears bit 99;
+  - the speed tapped sets bit 98;
+  - the play tapped sets bit 46 and bit 99, and the close-up stays.
+  - In room 37 the painting (355) is opened and the safe (356) is opened:
+    it is in picture 1 and 347 is touchable. The contract is carried by
+    then, from the stamp.
+  - This is kept through a save and a load.
+
+**tools/test_sandbox_engine.py:** wants 26 cases at tentacle-v57. Its Day
+of the Tentacle block passes on this output (26), and on the base output
+(24).
+
+**test_panel (ASan/UBSan):** 123 PASS lines. It gains "from 0438 Day of the
+Tentacle's Dr. Fred out of his office ... the VCR's other buttons ... and
+the safe by bit 46". It checks:
+- the push rows and 202's picture value, kept;
+- bit 31 preset, a bit, and neither kept nor a kept start;
+- bits 87, 98, 99 and 46 kept;
+- the fifth kWorldValueBits row and its values;
+- the five button rows and their `also`s;
+- the two safe rows;
+- that every room 35 row is of its inside's tap.
+
+One older check changed: 0409's "no fifth kWorldValueBits row" is now "no
+sixth", and the fifth's first bit is 32.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| 206's push read by 203's picture | test_panel |
+| bit 31 preset at 0 | test_panel |
+| The play's last value 14, not 15 | test_panel |
+| The safe by bit 45 | test_panel |
+| Bit 99 not kept | test_panel |
+| tentacle back to 56 | test_panel |
+| No kWorldPictureValues row for 202 | test_panel |
+| The rewind's `also` removed | test_panel |
+| The preset written as a plain variable (rebuilt, re-exported) | the verbs self-test and the Python check (19 cases) |
+| The kWorldInsideVerbs reset removed (rebuilt, re-exported) | the verbs self-test (28:207's Look "not as its game's own sentence answers", the selftest failed) |
+
+### What was run, and what was not
+- **Two full exports** of every game with the final binary: identical,
+  1169 files.
+- **The verbs self-test** on the first of them.
+- **The Python check,** the Day of the Tentacle block only.
+- **test_panel** under ASan/UBSan.
+- **Comment-only edits.** Two comments were edited after the final binary
+  was built: a blank line in the catalog, and the twenty-sixth case's
+  comment. The binary was not rebuilt for them.
+- **Checked against dott9's tree.** The patches were checked with git apply
+  against dott9's tree. They were not checked against the live tree.
+- **Not run:**
+  - tools/test_sandbox_engine.py whole, test_startup and the data suite;
+  - test_talks, test_world and test_stage.
+
+### Not done
+- **The present-day sweater and the quarters,** and the finale after room
+  32: see survey-0438.md.
+- **The eject (35:317)** is filed by bit 32, but it is not played in a
+  case.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0438 (kept; 0430 as 0424, 0426 as 0423, 0423 as 0422, 0416 as 0421, 0412 as 0409, 0406 as 0408). Its kWorldValueBits row (the VCR's play), written as the fifth (kWorldBitsValue + 4), is the eleventh here, after 0436's Monkey Island 2 rows (+ 4 to + 9): kWorldBitsValue + 10 in kWorldValueReaders and test_panel (whose check that no Day of the Tentacle row follows it reads + 11), "eleventh row" in their comments. Its kWorldPictureValues row (the office's door) after 0436's two. tentacle export version 56 to 57. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

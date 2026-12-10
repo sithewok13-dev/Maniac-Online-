@@ -2223,6 +2223,7 @@ if __name__ == '__main__':
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            26 if exported_since(worlds, 'tentacle', 57) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             24 if exported_since(worlds, 'tentacle', 56) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             22 if exported_since(worlds, 'tentacle', 55) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             21 if exported_since(worlds, 'tentacle', 54) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 29, 30, 31, 32, 33, 34, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
@@ -2240,6 +2241,11 @@ if __name__ == '__main__':
             8 if exported_since(worlds, 'tentacle', 39) and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 11, 16, 24, 30, 34)) else \
             7 if exported_since(worlds, 'tentacle', 38) and all((worlds/f'tentacle-{room}.svw').exists() for room in (16, 34)) else \
             5 if exported_since(worlds, 'tentacle', 37) else 4 if exported_since(worlds, 'tentacle', 36) else 0
+        # (From 0438, its export of 0438's (tentacle-v57): 26, Dr. Fred pushed
+        # out of his office (room 28's 204 with its door open, local script
+        # 203: bit 30) as a player plays it, no longer set by the test, and
+        # his tape played back (rewound, slow, played: bit 46) and the safe
+        # opened by it (room 37's 356).)
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)
