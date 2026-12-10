@@ -27013,3 +27013,157 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0433 — a review of the class rows of the v6, v7 and v8 games (Day of the Tentacle, Sam & Max, Full Throttle, The Dig, The Curse of Monkey Island): none the wrong way round; the export now fails on a class kept that its game's start has at 1
+
+Stacked on 0432 (written on the live tree at 0415 as first made; classrev/work).
+
+Every script was read with descumm from the user's copies.
+Nothing was copied.
+
+### The rule
+0435's review of The Dig's room 105 found that 0434's survey had read a
+class test the wrong way round. ScummVM 2.9.1 does this, the same way in
+every version that has classes:
+- **The test:**
+  - v5's `o5_ifClassOfIs` (script_v5.cpp);
+  - v6's `o6_ifClassOfIs` (script_v6.cpp), which the v7 opcode table
+    (Full Throttle, The Dig) uses, and the v8 table too (script_v8.cpp,
+    0xd0).
+
+  Each argument `cls` is tested with `getClass(obj, cls)`, which masks it
+  to `cls & 0x7F`. The condition fails if `cls` has 0x80 and the thing
+  lacks the class, or if `cls` lacks 0x80 and the thing has it. So:
+  - a class n below 128 is true while the thing is **without** class n;
+  - 128 + n is true while it **has** it.
+- **Setting a class:** `o5_setClass` and `o6_setClass` (v7 and v8 too) do
+  the same: `putClass(obj, cls, cls & 0x80)`. So setClass of n clears
+  class n, and setClass of 128 + n sets it. 0 clears every class (v6 to
+  v8: of `_classData[num]`, ScummVM's own slip, not used by these rows).
+- **What descumm prints:** the raw number, so `[134]` means class 6 set,
+  `[6]` class 6 clear, `[160]` untouchable, `[32]` touchable.
+
+The old games (v1 to v4 and the small-header v5 games) map a few class
+numbers (`GF_SMALL_HEADER`), but the sign works the same way.
+
+### What was checked (each against its scripts)
+Every row of common/scummverse_world_catalog.h that encodes a class
+condition read from these five games' scripts, and every survey claim in
+docs/SCUMMVERSE_PROGRESS.md for them. **No catalog row is the wrong way
+round.** For each kept class, the start column comes from the index's
+class data (DOBJ), read as ScummVM reads it.
+
+| Row | Script (set / test) | Start | Verdict |
+|---|---|---|---|
+| kWorldKeptClasses {5, 112, -6}, DOTT lab coat | Red Edison's local 204 (room 16) `setClass(112,[6])` clears 6. The coat's Pick up refuses while `[134]` (class 6 set). | has 6: kept 0 | right |
+| {5, 121, -32}, DOTT soap | room 18's local 200 `setClass(121,[32])` (touchable). Room 17's 201 and room 18's 202 set `[160]`. | has 32: 0 | right |
+| {6, 221, 6}, S&M toy flashlight | 221's verb with 63 `setClass(221,[134])` sets 6. Its icon reads `[134]`. | lacks: 0 | right |
+| {6, 242, 12}, {6, 242, 6}, {6, 242, 7}, S&M ball retriever | 242's verb with 152 sets `[140]` (12), only while the hand is `[6]` (clear). With 176 it sets `[134]` (6) and clears 7. With 135 it sets `[135]` (7) and clears 6. A `[12]` test (class 12 clear) refuses both. | lacks: 0 | right |
+| {6, 325, -6}, S&M bolt | 325's verb with 298 `setClass(325,[6,160])` clears 6. 324's verb, 203 and 206 test `[134]` (tight) and `[6]` (loose). | has 6: 0 | right |
+| {6, 324, 18}, S&M big fish, Sam on | room 35's 203 sets `[146,136]`, 204 clears `[18,8]`. 324 used alone tests `[18]`: clear runs 203 (climb on), else 204. | lacks: 0 | right |
+| {8, 58, 7}, Dig pig's hatch | 58's verb sets `[135]` while `[135]` is false. Room 4's entry tests `[7]` and `[135]`. kWorldActorThings' `openClass` 7 is read with getClass the same way. | lacks: 0 | right |
+| {8, 63, 17}, {8, 68, 17}, Dig charges armed | 63's and 68's verbs `setClass(...,[145])` (set 17). Global 154 needs both `[145]`. kWorldCalls' `needs` are both at 1. | lacks: 0 | right |
+| {8, 257, 17}, Dig canister used | 257's verb `setClass(257,[145])`. Global 180 reads `[145]` for the full revival. | lacks: 0 | right |
+| {8, 255, 24}, Dig creature alive | 180 sets `[152]` (24) and `[134]` (6) on 255. Room 32's entry and 2003 read `[152]`. | lacks: 0 | right |
+| {9, 282, -6}, Curse cannon's rope | room 9's local 2016 `setClass(282,[6])` clears 6 (cut). The rope's and the cannon's verbs test `[134]` (tied). | has 6: 0 | right |
+| kWorldValueClasses {5, 215, 5, 9, 34, 21, 1}, DOTT battery on the kite key | 114's verb with 34 sets 215 at 5 and `setClass(34,[149])` (set 21). 34's own Pick up `[21]` clears it at 4. Room 9's 206 and 201 read `[149]`. | | right (also checked by the export at every run) |
+| kWorldPresetClassesOff {8, 252/367/394/427/511, 32}, Dig bridges | Global 236 counts each beam `[32]` (class 32 clear = on) into var 430. Global 185 sets the bridge `[32]` (on) or `[160]` (off). The controls' local scripts 2000 to 2002 set `[160]`, and the cathedral's 2000 sets `[32]`. | all have 32: shut as the game starts them | right |
+| Dig cathedral nest (512, kWorldLightBridges' `nest`) | 514's verb runs 2001 (no bridge) while `[32]` (touchable), else 2000. The sandbox opens it only while 512 is untouchable. | | right |
+| Dig lens class 28 (export, `putClass(lens, 156, false)`) | Global 182 sets `[156]` (28) only for the fourth setting. Global 185 reads it with bit 17. The export clears it for settings 0 to 2. | | right |
+| Dig bones' screen (kWorldLaidPuzzles' `exits` and `spots`) | Room 36's 2000 treats `[152]` (24 set) as an exit. 2001 tests a free spot by `[20]` and `[24]` (both clear) and takes it with `[148]` (20). The export reads class 20 set as taken. Room 36's 2002 sets `[32]` (touchable) on 257 and `[160]` on 256. | | right |
+| kWorldWantsSecond {5, Use, 1, 4}, DOTT | Verb script 120 loops 129 to 132 (`[129..132]`, classes 1 to 4 set). | | right |
+| kWorldGivesThrough {5, 80, 0}, DOTT | no class | | n/a |
+| Curse room 11's debris and skull (arrival by bit 159) | Room 11's 2004 makes 334 `[32]` (touchable) only with 159 set and the cutlass not taken, and 337 only with bit 160 clear. | | right |
+| Full Throttle | No catalog row encodes a class. The siphon (room 76's 2010) sets the can's `[149]` (21, full), which global 257 reads. The rows read bits 72 and 73, and 0255's 573 has no setClass. | | right |
+
+Comments put right (cross-references only, not conditions):
+- 0402's fish: "its class 18, + 33" becomes "+ 39".
+- 0371's water: "+ 21" becomes "+ 31".
+- 0328's soap, twice: "kWorldKeptClasses' twelfth row" becomes "nineteenth".
+
+### Surveys read the wrong way round (docs only, not fixed in the old entries)
+- **0403's (and snm4's survey-0404) room 55** (Sam & Max). It says "its
+  person is there only once 482 has class 6, which takes ... room 55's
+  arrival cut-scene 201", and survey-0404 has 201 *set* that class. Read
+  by the rule, it is the other way round:
+  - 482 starts with class 6 (DOBJ);
+  - the entry puts actor 11 (costume 228) in place while `[6]` is true,
+    that is, while 482 is **without** class 6;
+  - local 201 (bit 94) **clears** it (`setClass(482,[6])`).
+
+  A future kWorldKeptClasses row for it must be `{6, 482, -6}` (kept 1
+  once cleared), and a kWorldCastWhiles row reads it at 1.
+- **0401's World of Fish** (Sam & Max). It says the tool on the bolt
+  "gives it class 6". It takes it: 325's verb `setClass(325,[6,160])`.
+  0402 already read it so, and the catalog row `{6, 325, -6}` is right.
+- Checked and right as written:
+  - 0306's street (95's class 6 set while the dead guy is there; room 9's
+    205 clears it);
+  - 0306's midway (140's class 6 cleared by room 15's 208);
+  - 0326's hand (152 without class 6 after the clerk's talk; global 67 and
+    room 11's 211 clear it);
+  - 0318's travel map (class 19 set, `[147]`);
+  - 0401's deck (315 "without class 24": room 32's entry tests `[24]`);
+  - 0404's 529 ("not of class 146": the else of `[146]`);
+  - 0322's battery (114 class 32 cleared, room 16's 210);
+  - 0365's siphon;
+  - 0371's and 0372's tomb door (579 `[134]`, class 6 set);
+  - 0415's ring (344 `[32]` by the bag's verb).
+
+### What changed
+**engines/scumm/scummverse_world_export.inc** has a new check in the things
+export. At its start (the game whole, as the export keeps it), it checks
+each kWorldKeptClasses row of the game. The new engine starts every kept
+value at 0, as its game's start. A row whose sign is the wrong way round
+(kept while with a class the game starts the thing with, or the other way)
+reads 1 there. The export then warns "... kept at 1 as its game starts
+it, not 0 (kWorldKeptClasses: kept while with/without it)".
+
+**tools/export_worlds.py** fails on that warning.
+
+**common/scummverse_world_catalog.h:** the three comment fixes above.
+
+No export file changes, so no export version is bumped.
+
+### Tests
+- **Build:** a scratch null build of the 0415 tree with this patch.
+- **Exports:** two full exports of every game with this patch (the 0415
+  door maps; the others, The Dig, then Zak, as the coordinator runs them).
+  - Byte for byte the same as each other (1172 files).
+  - Byte for byte the same as a full export of the unpatched 0415 build.
+  - No "(kWorldKeptClasses:" warning in any game.
+
+  The binary was rebuilt after the three comment fixes. Its export of Day
+  of the Tentacle, Sam & Max, The Curse and The Dig is byte for byte the
+  same again (443 files, no warning).
+- **Self-tests:** the verbs, doors and tour self-tests on that export, each
+  with tools/test_sandbox_engine.py's own checks run on its output: all
+  passed.
+- **Unit tests:** test_panel, test_world, test_stage and test_talks under
+  ASan/UBSan: all passed.
+- **Mutations** (catalog rows flipped, rebuilt, exported):
+
+| Mutation | Caught by |
+|---|---|
+| {5, 112, -6} as 6 (DOTT coat) | "tentacle 112's class 6 kept at 1 as its game starts it", export_worlds.py FAIL |
+| {6, 221, 6} as -6 (S&M flashlight) | "samnmax 221's class 6 kept at 1 ...", FAIL |
+| {9, 282, -6} as 6 (Curse rope) | "comi 282's class 6 kept at 1 ...", FAIL |
+| {8, 58, 7} as -7 (Dig hatch) | "dig 58's class 7 kept at 1 ..." |
+| The same Dig export with 0415's tools/export_worlds.py | not caught: the run passes (exit 0) with the warning, so the new tag is what fails it |
+
+- **Not run:**
+  - the data suite and tools/test_sandbox_engine.py as a whole (the
+    coordinator's);
+  - `git apply --check` against the live tree after the final patch. The
+    live tree was in use, so the check ran against copies of its 0415
+    files kept in scratch. An earlier version of the same patches passed
+    against the live tree.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0446 to 0433 (0436 as 0434, 0440 as 0435 in its doc). Written on the live tree at 0415. Its tools/export_worlds.py line for kWorldKeptClasses after 0419's kWorldAnswerShows (the comment, the warning names and the list of tables). No export version changes. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.
