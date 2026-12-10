@@ -28011,3 +28011,168 @@ Not tested on an iPhone.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0439 — Day of the Tentacle's present-day sweater (room 32's guest's bed by bits 57 and 58, the sweater put in room 33's dryer, 220 at 1) and quarters (room 31's 266 used with 364, bit 110, picked up; put in the dryer by global script 54, 220 at 2) (tentacle export version 58)
+
+Stacked on 0438 (written on 0438, 0424, 0423, 0422, 0421, 0409 and 0408 as first made, on the live tree through 0403; dott11/work).
+
+From 0439. The numbers
+were read with descumm from the user's copy. Nothing was copied, and the
+private dump is deleted.
+
+### What the original does
+- **The guest's bed (room 32's 276).** Used with a dime (room 34's 304, or
+  309), its local script 202 takes the dime.
+  - The first time (bit 57 clear) it sets bit 57: the bed shakes and the
+    guest stays.
+  - The second time it sets bit 58: he is thrown out. 281 and 277 become
+    untouchable, and 282 and 285 touchable.
+- **The sweater (275).** Picked up with bit 58 set, it is carried. With bit
+  57 alone, or neither, the one played says a line and it stays.
+- **The present's dryer (room 33's 289).** Used with the sweater, 220 goes
+  to 1, the sweater is used up, and the future's (room 58's 613) becomes
+  touchable. The dryer is shut, in its picture 2.
+- **The quarters.** Room 31's 266 used with 364 the first time sets bit 110
+  and runs global script 52, a cut-scene: the quarters (267) become
+  touchable. Picked up, 267 runs global script 50, a cut-scene that loads
+  room 31 again, and is carried.
+- **The quarters in the dryer.** 289 or its 294, used with 267 while 220 is
+  1, runs global script 54: 220 goes to 2, bits 20, 21 and 190 are set,
+  and 267 is used up. Otherwise a line.
+- 364 is given by an answer of two (279 given to room 38's person, its
+  local script 203). 309 is given by global script 56 (the gum chewed).
+
+### Before
+- The verbs self-test set 220 at 2, bit 190 and 613 touchable for the
+  0391 sweater case.
+- The bed, the sweater, the quarters and the dryer played as their plain
+  records have them. Bits 57, 58 and 110 were not kept.
+- The quarters put in the shut dryer (its picture 2) had no record, and
+  the 309 and 364 rows were "never carried".
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 32:276 used with 304, and with 309, read by bit 57;
+  - 32:275 picked up, read by bit 58, with `also` bit 57
+    (kWorldValueAlsos);
+  - 33:289 used with 275, read by 220;
+  - 31:266 used with 364, and 31:267 picked up, read by bit 110;
+  - 33:289 and 33:294 used with 267, read by 220.
+- **kWorldKeptValues:** bits 57, 58 and 110.
+- **kWorldValueRevealeds:** room 31's 267.
+- **kWorldPastPictures:** room 33's 289 at picture 2.
+- **kWorldLateCarried:** 275, 267, 364 and 309.
+- tentacle export version 57 to 58.
+
+267's pick up needed no kWorldComesBacks row: the export records it
+without a warning.
+
+**The new engine (engines/scummverse/sandbox.cpp), the verbs self-test:**
+a twenty-seventh case, `present`, gated on the new records. It plays the
+dimes, the sweater, the dryer, 364 on 266, the quarters and the dryer
+again, then saves and loads. The 0391 sweater case now sets 220, bit 190
+and 613 only when `present` is not played.
+
+### Results
+- **Day of the Tentacle's files.** Only its things file and its marker
+  changed. No export warning for Day of the Tentacle.
+- **Every other game's files** are byte for byte the same as the base
+  export (dott10's G1).
+- **The verbs self-test,** exit 0. Its other lines are as the base's, but
+  for:
+  - Day of the Tentacle's records of one thing: 4226 of 4622, 396 away
+    (were 4206 of 4586, 380 away);
+  - its records of two things: 8092 of 8454, 362 not tried (were 7450 of
+    7750, 300);
+  - its records of two by what its talks give: 452 played of 457 (were
+    454);
+  - its touches: 243 records of things it starts untouchable (were 223);
+  - its revealed things: 23 (were 21), and 127 of all games (were 125);
+  - given through: 61 to one of the cast (were 60);
+  - "never played there": 1 of 1 for Day of the Tentacle, 289's picture
+    2;
+  - the verbs panel: 3 carried (were 2).
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 27 of 27** (was 26).
+It needs tentacle-v58.
+- **The twenty-seventh: the present's sweater and quarters.**
+  - The dimes are carried (304 picked up in room 34; 309 as global script
+    56 leaves it).
+  - In room 32 the sweater picked up: its line, still there.
+  - The bed used with 304: bit 57, the dime used up, the guest still
+    there. The sweater picked up: its line again.
+  - The bed used with 309: bit 58, 281 untouchable, 282 touchable. The
+    sweater picked up: carried.
+  - In room 33 the sweater used with the dryer: 220 at 1, used up, room
+    58's 613 touchable.
+  - 364 carried (as room 38's local script 203 leaves it), used with room
+    31's 266: bit 110, 267 shown. 267 picked up: carried, still in room 31.
+  - The quarters used with the dryer: 220 at 2, bit 190, used up.
+  - This is kept through a save and a load. Then on to room 58 as before.
+
+**tools/test_sandbox_engine.py:** wants 27 cases at tentacle-v58. Its Day
+of the Tentacle block passes on this output (27), and on the base output
+(26).
+
+**test_panel (ASan/UBSan):** 124 PASS lines. It gains "from 0439 Day of the
+Tentacle's present-day sweater ... and quarters ... in the catalog". It
+checks:
+- the eight reader rows and the sweater's `also`, and that no other row
+  reads bits 57, 58 or 110;
+- bits 57, 58 and 110 kept, none a kept start;
+- the quarters revealed and the dryer's picture 2 past;
+- the four late-carried things;
+- the version at 58.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| Bit 110 not kept | test_panel |
+| The bed with 309 read by bit 58 | test_panel |
+| The sweater's `also` removed | test_panel |
+| The quarters not revealed (266 instead) | test_panel |
+| No past picture for the dryer | test_panel |
+| 364 not carried late | test_panel |
+| tentacle back to 57 | test_panel |
+| The dryer's 294 used with 275, not 267 | test_panel |
+| 364 not carried late (rebuilt, re-exported) | the verbs self-test (26 of 26, selftest failed) and the Python check |
+| The sweater's `also` removed (rebuilt, re-exported) | the verbs self-test (26 of 26, selftest failed) and the Python check |
+
+### What was run, and what was not
+- **Two full exports** of every game with the final binary: identical,
+  1169 files. Its export warnings are the base's.
+- **The verbs self-test** on the first of them.
+- **The Python check,** the Day of the Tentacle block only.
+- **test_panel** under ASan/UBSan.
+- **Checked against dott10's tree.** The patches were checked with git
+  apply against dott10's tree. They were not checked against the live tree.
+- **Not run:**
+  - tools/test_sandbox_engine.py whole, test_startup and the data suite;
+  - test_talks, test_world and test_stage.
+- Full Throttle's ride and Monkey Island 2's sword fights gave counts that
+  differ from the base run's; they have varied between earlier runs and
+  are not touched here.
+
+### Not done
+- **The gum used while carried (34:307, global script 56),** which gives
+  309 and 308. Here 309 is carried by the test. A kWorldCarriedNeed row
+  was tried and dropped: the export does not count 307 as carried (it is
+  given only by an answer of two), and listing it in kWorldLateCarried
+  carries it from the start, which breaks 364 used on it. See
+  survey-0443.md.
+- **The dryer after the quarters:** 289's Look, Use and Open read bit 20.
+  Bits 20 and 21 are not kept.
+- **The finale after room 32:** the tentacles and room 41.
+
+Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0443 to 0439 (0438 kept). Its kWorldValueRevealeds row (the quarters) after 0428's and 0429's Loom rows. tentacle export version 57 to 58. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

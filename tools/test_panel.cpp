@@ -6983,6 +6983,40 @@ int main() {
 		assert(vcr && tv && vcr->var == 0x8000 + 30 && tv->var == 0x8000 + 30); // (the bit his push sets)
 	}
 	std::puts("PASS: from 0438 Day of the Tentacle's Dr. Fred out of his office (room 28's 204 and 206 pushed by its door's picture, 202 at 1, the opening over, bit 31, preset for its export), the VCR's other buttons (bits 32, 99, 87 and 98) and the safe by bit 46 in the catalog");
+	// (From 0439) Day of the Tentacle's present-day sweater and quarters in
+	// the catalog: the guest's bed (room 32's 276) used with either dime, 304
+	// or 309, by bit 57; the sweater (275) picked up by bit 58, its `also`
+	// bit 57; the dryer (room 33's 289) used with the sweater by 220; room
+	// 31's 266 used with 364 and the quarters (267) picked up, each by bit
+	// 110; the dryer, 289 and its 294, used with the quarters by 220. Bits
+	// 57, 58 and 110 kept, none at the start; the quarters revealed, the
+	// dryer's picture 2 past; 275, 267, 364 and 309 carried late; export
+	// version 58.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 58);
+		const int shaken = 0x8000 + 57, thrown = 0x8000 + 58, shown = 0x8000 + 110;
+		for (int b : {shaken, thrown, shown}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		int bed = 0, sweater = 0, dryer = 0, quarters = 0, rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.need || v.later) continue;
+			const int also = worldValueAlso(v);
+			bed += v.room == 32 && v.object == 276 && v.kind == kWorldVerbUse && (v.with == 304 || v.with == 309) && v.reads == shaken && !also;
+			sweater += v.room == 32 && v.object == 275 && v.kind == kWorldVerbPickUp && !v.with && v.reads == thrown && also == shaken;
+			if (v.room == 33 && v.kind == kWorldVerbUse && v.reads == 220 && !also) dryer += v.with == 267 && (v.object == 289 || v.object == 294) ? 10 : v.with == 275 && v.object == 289 ? 100 : 1000;
+			quarters += v.room == 31 && ((v.object == 266 && v.kind == kWorldVerbUse && v.with == 364) || (v.object == 267 && v.kind == kWorldVerbPickUp && !v.with)) && v.reads == shown && !also;
+			rows += v.reads == shaken || v.reads == thrown || v.reads == shown;
+		}
+		assert(bed == 2 && sweater == 1 && dryer == 120 && quarters == 2 && rows == 5);
+		assert(worldValueRevealed(dott, 31, 267) && worldPastPicture(dott, 33, 289) == 2 && worldPastPicture(dott, 58, 613) == 2);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && (l.thing == 275 || l.thing == 267 || l.thing == 364 || l.thing == 309);
+		assert(late == 4);
+	}
+	std::puts("PASS: from 0439 Day of the Tentacle's present-day sweater (room 32's bed by bits 57 and 58, the dryer by 220) and quarters (room 31's 266 and 267 by bit 110, the dryer by 220) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
