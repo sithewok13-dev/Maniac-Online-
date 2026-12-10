@@ -3243,7 +3243,13 @@ if __name__ == '__main__':
         # where its export is 0443's (loom-v43), the halls' first walk-in
         # (room 37's box 8, from room 36, on to room 38; their ways on shut
         # until then), the straw spun to gold and back, room 37's 605 by
-        # Emptying, the corpse's other drafts; through saves and loads.
+        # Emptying, the corpse's other drafts; through saves and loads. From
+        # 0444, where its export is 0444's (loom-v44), the straw room's door
+        # (bit 3459): shut by the walk-in, its way back a line until Opening
+        # opens it, Closing shutting it, the pile drawn by it and the gold;
+        # Healing spun on the corpse on the way to it before the vision: the
+        # vision (global script 98) first, then the healing; through saves
+        # and loads.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -3264,6 +3270,8 @@ if __name__ == '__main__':
             levelCases = 11
         if levelCases == 11 and exported_since(worlds, 'loom', 43) and all((worlds/f'loom-{room}.svw').exists() for room in (36, 37, 38, 41)):
             levelCases = 12
+        if levelCases == 12 and exported_since(worlds, 'loom', 44) and all((worlds/f'loom-{room}.svw').exists() for room in (34, 36, 37, 38)):
+            levelCases = 14
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')

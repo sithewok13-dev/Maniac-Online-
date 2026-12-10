@@ -2424,6 +2424,7 @@ int main() {
 		using namespace WorldCatalog;
 		auto holds = [](int game, int var, int value) {
 			for (const WorldKeptValue &k : kWorldKeptValues) for (short x : k.values) if (k.game == game && k.var == var && x == value && x) return true;
+			if (const WorldValueBits *b = worldValueBits(game, var)) for (short x : b->values) if (x == value && x) return true; // (from 0444 several bits at once: Loom's room 38)
 			return false;
 		};
 		for (const WorldValueReader &v : kWorldValueReaders) {
@@ -2435,7 +2436,7 @@ int main() {
 			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && worldGivenAs(v.game, v.room, v.object - kWorldPersonThing))) && !v.kids && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
-			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && worldKeptValue(w.game, w.var) && w.first > 0 && w.first <= w.last);
+			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && (worldKeptValue(w.game, w.var) || worldValueBits(w.game, w.var)) && w.first > 0 && w.first <= w.last); // (from 0444 or several bits at once)
 			for (int x = w.first; x <= w.last; ++x) assert(holds(w.game, w.var, x));
 			// (From 0353 a place's later rows another value's: Loom's room 18.)
 			const WorldValueArrival *firstRow = worldValueArrival(w.game, w.room);
@@ -5625,7 +5626,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
 		const int bitsVar = kWorldBitsValue;
 		const WorldValueBits *bits = worldValueBits(loom, bitsVar);
-		assert(loom >= 0 && bits && !worldValueBits(loom + 1, bitsVar) && !worldValueBits(loom, bitsVar + 2) && !worldValueBits(loom, bitsVar - 1) && !worldKeptValue(loom, bitsVar));
+		assert(loom >= 0 && bits && !worldValueBits(loom + 1, bitsVar) && !worldValueBits(loom, bitsVar + 13) && !worldValueBits(loom, bitsVar - 1) && !worldKeptValue(loom, bitsVar));
 		const int want[kWorldBitsMost] = {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496};
 		for (int k = 0; k < kWorldBitsMost; ++k) assert(bits->vars[k] == want[k] && worldKeptValue(loom, want[k]) && worldKeptValueAs(loom, want[k], 1) == 1 && worldKeptValueAs(loom, want[k], 2) == -1);
 		// (Its values: those its script comes to, each at most all six bits, the
@@ -5895,13 +5896,13 @@ int main() {
 		const WorldValueArrival *second = first + 1;
 		assert(second->game == loom && second->room == 37 && second->var == walkedIn && second->first == 1 && !second->also && worldArrivalNeed(*second) == walkedIn);
 		const WorldValueArrival *pile = worldValueArrival(loom, 38);
-		assert(pile && pile->var == gold && pile->first == 1 && pile->last == 1 && !pile->also && !worldArrivalNeed(*pile));
+		assert(pile && pile->var == kWorldBitsValue + 12 && pile->first == 3 && pile->last == 3 && !pile->also && !worldArrivalNeed(*pile)); // (from 0444 by the door too: see below)
 		const WorldValueBits *bits = worldValueBits(loom, kWorldBitsValue + 11);
-		assert(bits && bits->vars[0] == gold && bits->vars[1] == dead && bits->vars[2] == looks && !bits->vars[3] && worldValueBits(loom, kWorldBitsValue) != bits && !worldValueBits(loom, kWorldBitsValue + 12) && !worldValueBits(loom + 1, kWorldBitsValue + 11));
+		assert(bits && bits->vars[0] == gold && bits->vars[1] == dead && bits->vars[2] == looks && !bits->vars[3] && worldValueBits(loom, kWorldBitsValue) != bits && !worldValueBits(loom, kWorldBitsValue + 13) && !worldValueBits(loom + 1, kWorldBitsValue + 11));
 		int spun = 0, emptied = 0, corpse = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != loom) continue;
-			if (v.room == 38 && v.kind != kWorldVerbLook) { assert(v.object == 610 && (v.kind == kWorldVerbDraft + 1 || v.kind == kWorldVerbDraft + 1 + 16) && v.reads == gold && !worldValueAlso(v)); ++spun; }
+			if (v.room == 38 && v.object == 610 && v.kind != kWorldVerbLook) { assert((v.kind == kWorldVerbDraft + 1 || v.kind == kWorldVerbDraft + 1 + 16) && v.reads == kWorldBitsValue + 12 && !worldValueAlso(v)); ++spun; } // (from 0444 by the door too)
 			if (v.room == 37 && v.object != 601) { assert(v.object == 604 && (v.kind == kWorldVerbLook || v.kind == kWorldVerbDraft + 6 || v.kind == kWorldVerbDraft + 6 + 16) && v.reads == drawn && !worldValueAlso(v)); ++emptied; }
 			if (v.room == 34 && v.object == 586) { assert(v.reads == ghost && worldValueAlso(v) == dead && !v.need && !v.with); ++corpse; }
 		}
@@ -5911,6 +5912,43 @@ int main() {
 		assert(always == 1 && worldExportVersion("loom") >= 43);
 	}
 	std::puts("PASS: Loom's halls' first walk-in and the straw spun to gold in the catalog (bits 217.10, 217.12 and 217.5 kept, room 37's box 8 by 86 to room 38, its ways on shut and filed open, the straw's taps by three bits, 604's by 217.5, the corpse's other drafts; the version)");
+	// (From 0444) Loom's straw room's door in the catalog: bit 3459 kept, as
+	// its negative (its start's 1, open); kWorldValueBits' thirteenth row (217.12,
+	// 3459) read and written so by the export; room 38's three arrivals by it
+	// in order (gold shut, shut, gold open); the straw's spins and the door's
+	// Closing and Opening by it, the way back (609) by 3459; 623 shut, filed
+	// by each arrival; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int shut = 0x8000 + 3459, gold = 0x8000 + 3484, pileBits = kWorldBitsValue + 12;
+		assert(worldKeptValueAs(loom, shut, 1) == 1 && worldKeptValueAs(loom, shut, 2) == -1 && worldKeptStart(loom, shut) == 1 && !worldKeptStart(loom, gold) && !worldKeptStart(loom + 1, shut));
+		const WorldValueBits *bits = worldValueBits(loom, pileBits);
+		assert(bits && bits->vars[0] == gold && bits->vars[1] == shut && !bits->vars[2] && bits->values[0] == 1 && bits->values[1] == 2 && bits->values[2] == 3 && !bits->values[3]);
+		const WorldValueArrival *row = worldValueArrival(loom, 38);
+		const short order[3] = {3, 2, 1};
+		for (int k = 0; k < 3; ++k) assert(row[k].game == loom && row[k].room == 38 && row[k].var == pileBits && row[k].first == order[k] && row[k].last == order[k] && !row[k].also && !row[k].need && !worldArrivalNeed(row[k]));
+		int rows = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == loom && w.room == 38) ++rows;
+		assert(rows == 3);
+		int pile = 0, doors = 0, way = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != loom || v.room != 38) continue;
+			if (v.object == 610 && v.kind != kWorldVerbLook) { assert(v.reads == pileBits); ++pile; }
+			if ((v.object == 616 && v.kind == kWorldVerbDraft + 16) || (v.object == 617 && v.kind == kWorldVerbDraft)) { assert(v.reads == pileBits && !worldValueAlso(v) && !v.need && !v.with); ++doors; }
+			if (v.object == 609) { assert(v.kind == kWorldVerbWalk && v.reads == shut && !worldValueAlso(v)); ++way; }
+		}
+		assert(pile == 2 && doors == 2 && way == 1 && worldValueTap(loom, 38, 609) && worldLinkFrom(loom, 38, 609) && !worldShutDoor(loom, 38, 609));
+		const WorldShutDoor *back = worldShutDoor(loom, 38, 623);
+		assert(back && back->thing == 617 && back->kind == kWorldVerbDraft && worldLinkFrom(loom, 38, 623) && worldLinkFrom(loom, 38, 623)->target == 37);
+		for (int v = 1; v <= 3; ++v) assert(worldShutDoorOpens(loom, 38, 623, pileBits, v));
+		assert(!worldShutDoorOpens(loom, 38, 623, pileBits, 0) && !worldShutDoorOpens(loom, 38, 623, shut, 1) && !worldShutDoorOpens(loom, 38, 609, pileBits, 1));
+		assert(worldExportVersion("loom") >= 44);
+	}
+	std::puts("PASS: Loom's straw room's door in the catalog (bit 3459 kept as its negative, the pile by it and the gold, room 38's arrivals in order, the door's drafts and the way back by it, 623 shut and filed by each arrival; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
