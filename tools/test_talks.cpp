@@ -992,7 +992,15 @@ int main() {
 			for (const WorldTalk &o : kWorldTalks) same += o.game == t.game && o.room == t.room && o.kind == t.kind && o.costume == t.costume && (t.costume || o.object == t.object);
 			assert(same == 1 && (!t.gives || worldTalkGives(t.game, t.gives)));
 		}
-		assert(sizeof(kWorldTalks) / sizeof(kWorldTalks[0]) <= (size_t)kMostTalks);
+		// (From 0437 each game's within a talks file's most, its talks and its
+		// scripts' talks: a file is a game's. All games' rows together are past
+		// it from 0437, Monkey Island 2's two more.)
+		for (int g = 0; g < games; ++g) {
+			int filed = 0;
+			for (const WorldTalk &t : kWorldTalks) filed += t.game == g;
+			for (const WorldScriptTalk &t : kWorldScriptTalks) filed += t.game == g;
+			assert(filed <= kMostTalks);
+		}
 		for (const WorldMoney &m : kWorldMoneys) {
 			assert(m.game >= 0 && m.game < games && m.var > 0 && m.object > 0 && m.names > 0 && worldMoney(m.game) == &m && worldMoneyValue(m.game, m.var));
 			assert(!worldKeptValue(m.game, m.var) && !worldKeptCount(m.game, m.var) && !worldDuelValue(m.game, m.var));

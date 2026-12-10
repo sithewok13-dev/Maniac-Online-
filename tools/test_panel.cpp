@@ -6652,8 +6652,9 @@ int main() {
 		assert(late == 1);
 		const WorldComesBack *vacuum = worldComesBack(dott, 22);
 		assert(vacuum && vacuum->var == 0x8000 + 14 && vacuum->value == 1 && !vacuum->to && !vacuum->via && !vacuum->keeps);
-		// (No other game's row of two carried, which its export files from 0 now.)
-		for (const WorldValueReader &v : kWorldValueReaders) assert(!(v.need == kWorldCarriedNeed && v.with) || (v.game == dott && v.room == 58 && v.object == 613));
+		// (No other game's row of two carried, which its export files from 0 now;
+		// from 0437 but Monkey Island 2's near-grog on the grog mug, room 39.)
+		for (const WorldValueReader &v : kWorldValueReaders) assert(!(v.need == kWorldCarriedNeed && v.with) || (v.game == dott && v.room == 58 && v.object == 613) || (v.game == 1 && v.room == 39 && v.object == 391 && v.with == 282));
 	}
 	std::puts("PASS: from 0391 Day of the Tentacle's sweater by 220 and bit 190, two things carried, and the vacuum's invention, in the catalog");
 	// (From 0408) Day of the Tentacle's ending in the catalog: the plug's
@@ -7284,7 +7285,7 @@ int main() {
 			assert(open[k] && open[k]->reads == kWorldBitsValue + 5 + k && worldValueAlso(*open[k]) == 522);
 			const WorldValueBits *b = worldValueBits(1, open[k]->reads);
 			const WorldKeptClass *c = worldKeptClass(1, kWorldClassValue + 43 + k);
-			assert(b && b->vars[0] == 0x8000 + 558 && b->vars[1] == kWorldClassValue + 43 + k && !b->vars[2] && c && c->object == 182 + k && c->cls == 19);
+			assert(b && b->vars[0] == 0x8000 + 558 && b->vars[1] == kWorldClassValue + 43 + k && (!b->vars[2] || b->vars[2] == 0x8000 + 366) && c && c->object == 182 + k && c->cls == 19); // (from 0437 366 third)
 			assert(worldKeptValueAs(1, kWorldClassValue + 43 + k, 1) == 1);
 			assert(look[k] && look[k]->reads == 522 && !worldValueAlso(*look[k]));
 		}
@@ -7300,6 +7301,50 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 56);
 	}
 	std::puts("PASS: from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin drawn and opened, the skeleton's brick lit and pushed, in the catalog");
+	// (From 0437) Monkey Island 2's bar scene (room 39): its arrival talk
+	// by bit 33 and 34, its own scene (local 205, its wait 207) by 458 unless
+	// 33, whose rows are the mug picked up and poured on the tree by 458 and
+	// the near-grog on it by 458 and 33, both carried late; the mirror's sale
+	// by 68 (the chow on the hook), the shop's arrival by 68; each brick
+	// pulled as pushed; each coffin's bits with 366 third, at 7 a refusal;
+	// Monkey Island 2 at 57.
+	{
+		using namespace WorldCatalog;
+		const WorldValueReader *mug = nullptr, *pour = nullptr, *nearGrog = nullptr, *hook = nullptr, *pull[6] = {};
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != 1) continue;
+			if (v.room == 39 && v.object == 391 && v.kind == kWorldVerbPickUp && !v.with) mug = &v;
+			if (v.room == 39 && v.object == 390 && v.kind == kWorldVerbUse && v.with == 391) pour = &v;
+			if (v.room == 39 && v.object == 391 && v.kind == kWorldVerbUse && v.with == 282) nearGrog = &v;
+			if (v.room == 48 && v.object == 516 && v.kind == kWorldVerbUse && v.with == 245) hook = &v;
+			if (v.room == 39 && v.object >= 392 && v.object <= 397 && v.kind == kWorldVerbPull) pull[v.object - 392] = &v;
+		}
+		assert(mug && mug->reads == 458 && !worldValueAlso(*mug) && pour && pour->reads == 458 && !worldValueAlso(*pour));
+		assert(nearGrog && nearGrog->reads == 458 && nearGrog->need == kWorldCarriedNeed && worldValueAlso(*nearGrog) == 0x8000 + 33);
+		assert(hook && hook->reads == 0x8000 + 68 && !worldValueAlso(*hook));
+		for (int k = 0; k < 6; ++k) assert(pull[k] && pull[k]->reads == 0x8000 + 755 && worldValueAlso(*pull[k]) == 251);
+		for (int v = 0; v <= 3; ++v) assert(worldKeptValueAs(1, 458, v) == v);
+		assert(worldKeptValueAs(1, 458, 4) == -1 && worldKeptValueAs(1, 0x8000 + 34, 1) == 1 && worldKeptValueAs(1, 0x8000 + 68, 1) == 1);
+		bool lateMug = false, lateNear = false, shop = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) { lateMug = lateMug || (l.game == 1 && l.thing == 391); lateNear = lateNear || (l.game == 1 && l.thing == 282); }
+		for (const WorldValueArrival &a : kWorldValueArrivals) shop = shop || (a.game == 1 && a.room == 48 && a.var == 0x8000 + 68 && a.first == 1 && a.last == 1);
+		assert(lateMug && lateNear && shop);
+		const WorldRowScene *scene = worldRowScene(1, 39, 458);
+		assert(scene && scene->unless == 0x8000 + 33 && scene->begins == 205 && scene->waits == 207 && worldRowSceneIn(1, 39) == scene);
+		assert(!worldRowScene(1, 39, 0x8000 + 33) && !worldRowScene(1, 39, 0) && !worldRowScene(1, 38, 458) && !worldRowSceneIn(0, 39) && !worldRowSceneIn(1, 48));
+		int bar = 0, sale = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game == 1 && t.room == 39 && t.object == kWorldArrivalAnswer && t.kind == kWorldVerbWalk && t.reads == 0x8000 + 33 && t.also[0] == 0x8000 + 34 && !t.gives) ++bar;
+			if (t.game == 1 && t.room == 48 && t.object == 514 && t.kind == kWorldVerbPickUp && t.reads == 0x8000 + 68 && t.gives == 514) ++sale;
+		}
+		assert(bar == 1 && sale == 1);
+		for (int k = 0; k < 5; ++k) {
+			const WorldValueBits *b = worldValueBits(1, kWorldBitsValue + 5 + k);
+			assert(b && b->vars[2] == 0x8000 + 366 && !b->vars[3] && b->values[0] == 1 && b->values[1] == 2 && b->values[2] == 3 && b->values[3] == 7 && !b->values[4]);
+		}
+		assert(worldExportVersion("monkey2") >= 57);
+	}
+	std::puts("PASS: from 0437 Monkey Island 2's bar scene, the mirror's sale, the bricks pulled and the coffin refused after Rapp Scallion's talk, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds

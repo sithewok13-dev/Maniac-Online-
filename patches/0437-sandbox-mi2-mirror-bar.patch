@@ -1,0 +1,421 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3d353b5b..d8a172e7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -614,7 +614,10 @@ static const int kWorldExportVersion = 25;
+ // at 192, Big Whoop's, kWorldKeptValues): "monkey2-v55"; from 0436 again
+ // (Governor Phatt's book swapped and read, Rapp Scallion's coffin drawn and
+ // opened, the skeleton's brick lit by the statue and pushed:
+-// kWorldValueReaders): "monkey2-v56".
++// kWorldValueReaders): "monkey2-v56"; from 0437 again (the bar's drinking
++// contest on Phatt Island won, the bricks pulled too, the coffin refused
++// once Rapp Scallion's talk is over: kWorldTalks, kWorldValueReaders):
++// "monkey2-v57".
+ // From 0408 Day of the Tentacle's again (the Chron-o-John's plug read by
+ // bits 22, 9 and 40 at once, kWorldValueBits' second row: with the battery
+ // and the diamond done too, global script 9 starts its ending, global script
+@@ -648,7 +651,7 @@ static const int kWorldExportVersion = 25;
+ // television, 223 at 39 and bit 329): "tentacle-v56".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 31 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+@@ -2416,6 +2419,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{3, 403}, {3, 406}, {3, 337}, // (from 0373 the Last Crusade's own clothes, given back only by the uniform's answer; its uniform 406, taken only off its hook; pass 337, given only by the officer)
+ 	{1, 269}, // (from 0382 the fishing pole, given only by the fish given to the fisherman by 38, room 28)
+ 	{1, 198}, {1, 200}, // (from 0383 Rapp Scallion's key and his piece of the map, given only by his talk, room 19)
++	{1, 391}, {1, 282}, // (from 0437 the bar's grog mug, room 39, picked up only once his grog is served, and the bottle of near-grog, room 29, given only by the vanilla envelope opened, global script 79: kWorldValueReaders)
+ 	{1, 302}, // (from 0436 a book of the library, given only by the librarian's talk (kWorldTalks), used on Governor Phatt's and read: kWorldValueReaders)
+ 	{1, 229}, // (from 0383 the Ashes-2-Go, given only by the voodoo lady's talk, room 21, once Rapp Scallion's ashes are shown her: kWorldTalkUses; from 0384 by her jar, kWorldTalks)
+ 	{5, 613}, // (from 0391 Day of the Tentacle's sweater, taken only by its row of kWorldValueReaders once dried, 220 at 2)
+@@ -3045,6 +3049,17 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{1, 493, {5, 83, 0, 0}}, {1, 0x8000 + 558, {1, 0, 0, 0}}, {1, kWorldClassValue + 43, {1, 0, 0, 0}}, {1, kWorldClassValue + 44, {1, 0, 0, 0}},
+ 	{1, kWorldClassValue + 45, {1, 0, 0, 0}}, {1, kWorldClassValue + 46, {1, 0, 0, 0}}, {1, kWorldClassValue + 47, {1, 0, 0, 0}}, {1, 522, {182, 183, 184, 185, 186, 0, 0, 0}},
+ 	{1, 0x8000 + 33, {1, 0, 0, 0}}, {1, 0x8000 + 755, {1, 0, 0, 0}}, {1, 251, {392, 393, 394, 395, 396, 0, 0, 0}},
++	// (From 0437 the bar's scene on Phatt Island (room 39; read with
++	// descumm, nothing copied): bit 34, its bartender talked to once (room
++	// 39's local script 200 the long way while clear, the short one once set),
++	// and 458, what the grog mug (391) holds (0 nothing, 1 near-grog, 2 grog,
++	// 3 a coloured drink), as its local scripts 201 and 202 and global
++	// scripts 73 and 74 leave it. See kWorldTalks and kWorldValueReaders.)
++	{1, 0x8000 + 34, {1, 0, 0, 0}}, {1, 458, {1, 2, 3, 0}},
++	// (From 0437 bit 68, the antique dealer's parrot fed: the parrot chow
++	// (245) used on the hook (room 48, 516: its local script 201), which
++	// takes the parrot (actor 8) off the mirror (514); see kWorldTalks.)
++	{1, 0x8000 + 68, {1, 0, 0, 0}},
+ 	{1, 0x8000 + 550, {1, 0, 0, 0}}, {1, 0x8000 + 549, {1, 0, 0, 0}}, {1, 0x8000 + 554, {1, 0, 0, 0}}, {1, 0x8000 + 551, {1, 0, 0, 0}}, // (from 0384 the voodoo lady's jar picked up, her talk of it heard, his ashes shown her, the Ashes-2-Go given: kWorldTalks)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+@@ -3206,10 +3221,12 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// (From 0436 Monkey Island 2's coffins (room 18, 182 to 186): bit 558
+ 	// and each one's epitaph read (its class 19, kWorldClassValue + 43 to +
+ 	// 47, kWorldKeptClasses), as room 18's local script 201 reads both:
+-	// kWorldBitsValue + 5 to + 9.)
+-	{1, {0x8000 + 558, 0x5000 + 43, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}, {1, {0x8000 + 558, 0x5000 + 44, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}},
+-	{1, {0x8000 + 558, 0x5000 + 45, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}, {1, {0x8000 + 558, 0x5000 + 46, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}},
+-	{1, {0x8000 + 558, 0x5000 + 47, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}};
++	// kWorldBitsValue + 5 to + 9. From 0437 Rapp Scallion's talk over too
++	// (bit 366), which it reads next: with all three, his coffin's refusal,
++	// as his talk leaves it shut, global script 98, at 7.)
++	{1, {0x8000 + 558, 0x5000 + 43, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}}, {1, {0x8000 + 558, 0x5000 + 44, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}},
++	{1, {0x8000 + 558, 0x5000 + 45, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}}, {1, {0x8000 + 558, 0x5000 + 46, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}},
++	{1, {0x8000 + 558, 0x5000 + 47, 0x8000 + 366, 0, 0, 0}, {1, 2, 3, 7, 0, 0, 0, 0}}};
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -4108,6 +4125,29 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{1, 39, 392, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 393, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
+ 	{1, 39, 394, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 395, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
+ 	{1, 39, 396, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 397, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
++	// (From 0437 each brick pulled alike: 398's verbs 5 and 6 are one script.)
++	{1, 39, 392, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 393, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
++	{1, 39, 394, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 395, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
++	{1, 39, 396, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0}, {1, 39, 397, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 755, 0, 0, 0},
++	// (From 0437 the bar's drinking contest, as its game plays it (room 39,
++	// read with descumm, nothing copied): the grog mug (391) picked up once
++	// served (its verb 9; untouchable as the export arrives, his grog not
++	// served then: by 458 so that its answer is had), carried and used
++	// on the tree (390, which hands it on to 391's Use: local script 202)
++	// while it holds anything (458 not 0): poured out, 458 at 0. The bottle
++	// of near-grog (282, carried) used on the mug carried while bit 33 is
++	// clear and it holds nothing or near-grog (458 at 0 or 1): global script
++	// 73, near-grog in it (458 at 1) and, there, 163 set, which ends his wait
++	// (local 207): the contest (local 206) by 458: with near-grog he drinks
++	// himself under the table (bit 33, the bricks behind the bar touchable,
++	// 458 at 0 again); with grog in it, the one played (that wait ended
++	// another way: not here). Grog or a coloured drink in it, a line.)
++	{1, 39, 391, kWorldVerbPickUp, 0, 0, 0, 0, 458, 0, 0, 0}, {1, 39, 390, kWorldVerbUse, 391, 0, 0, 0, 458, 0, 0, 0},
++	// (From 0437 the parrot chow (245) used on the antique dealer's hook
++	// (room 48, 516: its local script 201, the parrot fed): bit 68, which
++	// takes the parrot off the mirror; see kWorldTalks.)
++	{1, 48, 516, kWorldVerbUse, 245, 0, 0, 0, 0x8000 + 68, 0, 0, 0},
++	{1, 39, 391, kWorldVerbUse, 282, kWorldCarriedNeed, 0, 0, 458, 0, 0, 0},
+ 	// (From 0383 Rapp Scallion's stove (room 6, 31; its verbs 5 to 7 one
+ 	// script): with bit 518 set (on, as the game starts it), turned off,
+ 	// 518 cleared, as his talk asks (room 19's local 203, with his key, 198,
+@@ -4215,7 +4255,10 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{1, 18, 185, kWorldVerbOpen, 0, kWorldBitsValue + 8, 522}, {1, 18, 186, kWorldVerbOpen, 0, kWorldBitsValue + 9, 522},
+ 	{1, 38, 372, kWorldVerbUse, 696, kWorldBitsValue + 4, 251},
+ 	{1, 39, 392, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 393, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 394, kWorldVerbPush, 0, 0x8000 + 755, 251},
+-	{1, 39, 395, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPush, 0, 0x8000 + 755, 251}};
++	{1, 39, 395, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPush, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPush, 0, 0x8000 + 755, 251},
++	{1, 39, 392, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 393, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 394, kWorldVerbPull, 0, 0x8000 + 755, 251}, // (from 0437 pulled alike)
++	{1, 39, 395, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 396, kWorldVerbPull, 0, 0x8000 + 755, 251}, {1, 39, 397, kWorldVerbPull, 0, 0x8000 + 755, 251},
++	{1, 39, 391, kWorldVerbUse, 282, 458, 0x8000 + 33}}; // (from 0437 the near-grog on the mug by bit 33 too)
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+ // code reads of where they stand is so too: the export stands them there
+@@ -4932,8 +4975,43 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// 39's entry reads: its 212 makes the bricks behind the bar touchable,
+ 	// 392 to 397 and 398; else its 211 untouchable). Read with descumm,
+ 	// nothing copied. That script, the bar's own scene, not played here.)
+-	{1, 39, 0x8000 + 33, 1, 1, 0, 0, 0, 0, 0, 0}};
++	{1, 39, 0x8000 + 33, 1, 1, 0, 0, 0, 0, 0, 0},
++	// (From 0437 the antique shop (room 48) once his parrot is fed (bit 68):
++	// its entry leaves the parrot out (local script 203) and the chow on the
++	// hook (517 in its picture 1, as local 202 has it). Read with descumm,
++	// nothing copied.)
++	{1, 48, 0x8000 + 68, 1, 1, 0, 0, 0, 0, 0, 0}};
+ static const int kWorldArrivalAnswer = 0xFFFE;
++// From 0437 a place's own scene that its entry begins while `unless` is
++// clear (its local script `begins`), whose script waiting on the one played
++// (`waits`) the rows of kWorldValueReaders reading `var` there are played
++// in, as a player plays them once it has begun: the export, arrived there
++// (its arrival lets the place's scripts go), begins it again and plays its
++// frames on, its overrides skipped as a player skips them, until `waits` runs, then
++// writes the row's values again (its scene has set them) and plays it,
++// `waits` held meanwhile (a player's verb comes before its clock runs out:
++// the export's frames pass every wait at once), the scene going on after it
++// only as the row's scripts end that wait, as its game's does (else, not
++// reached, tools/export_worlds.py fails). Monkey Island 2's bar on Phatt Island (room 39; read with descumm,
++// nothing copied): its entry, bit 33 clear, starts local script 205, whose
++// 215 runs the bartender's talk (200), his grog served (201: the grog mug,
++// 391, in its picture 0, touchable, 458 at 2) and his wait (207), which
++// 163 ends: then the drinking contest (206) by what the mug holds (458).
++// Before, its rows were played with his talk's menu still up, the grog not
++// served, the mug's 458 put back to 0 by the entry and no contest after.
++// The place's arrival talk (kWorldTalks) is over, too, only once `waits`
++// runs: its steps that end there have what its game does after the talk
++// (his grog served), not only the talk's own.
++struct WorldRowScene { short game, room; int var, unless; short begins, waits; };
++static const WorldRowScene kWorldRowScenes[] = {{1, 39, 458, 0x8000 + 33, 205, 207}};
++inline const WorldRowScene *worldRowScene(int game, int room, int var) {
++	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var) return &w;
++	return nullptr;
++}
++inline const WorldRowScene *worldRowSceneIn(int game, int room) {
++	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room) return &w;
++	return nullptr;
++}
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+ 	return nullptr;
+@@ -6394,6 +6472,21 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// number, 150 (kWorldKeptValues): book 302 given, 334 at 150, which the
+ 	// voodoo lady's talk by her jar is begun by.)
+ 	{1, 30, 296, kWorldVerbTalk, 8, 333, 302, {}},
++	// (From 0437 the bar's scene on Phatt Island (room 39, read with descumm,
++	// nothing copied): its entry, while bit 33 is clear (its bartender not
++	// out), starts its local script 205, which puts him (actor 9) there and
++	// starts 215: his talk (local 200: the long one while bit 34 is clear,
++	// which sets it), then his grog served (201: the grog mug, 391, in its
++	// picture 0, touchable, 458 at 2), then his wait for the drinking contest
++	// (207), which goes on into the contest (206) once 163 is set. Begun on
++	// arriving, by 34 too.)
++	{1, 39, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 33, 0, {0x8000 + 34}},
++	// (From 0437 the antique dealer's mirror (room 48, 514; read with
++	// descumm, nothing copied): its Pick up, while his parrot (actor 8) is in
++	// the shop, his line (as room 48's entry, local script 203, puts it there
++	// while bit 68 is clear); once it is fed (68), his sale (local 211), as
++	// the saw's: its price 15 (its verb 32). By 68.)
++	{1, 48, 514, kWorldVerbPickUp, 0, 0x8000 + 68, 514, {}},
+ 	// (From 0332 Day of the Tentacle's kite's: its session's end,
+ 	// kWorldSessionClocks, and Franklin's offer once Hoagie has walked off,
+ 	// kWorldTalkBegins.)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 8a910cb9..00adfd87 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7818,6 +7818,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// it, nothing stopped: its entry's own scripts are the talk. From 0332
+ 		// a session's own talk so too, then the session begun there.)
+ 		const bool arrival = t.object == kWorldArrivalAnswer || endsClock;
++		const WorldRowScene *rowScene = arrival ? worldRowSceneIn(gameIndex, t.room) : nullptr; // (from 0437)
+ 		// (From 0352 one begun by a script, kWorldScriptTalks.)
+ 		const WorldScriptTalk *scripted = worldScriptTalk(gameIndex, t.object);
+ 		endsVar = scripted ? scripted->ends : 0;
+@@ -8208,7 +8209,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// (From 0316 an arrival's with the player's hold still taken under
+ 			// way, its own script freeze-resistant or not: Meathook's talk,
+ 			// global script 60, which his house's entry starts so.)
+-			idle = (busy() || (arrival && _userPut <= 0)) && !handedBack ? 0 : idle + 1;
++			// (From 0437 an arrival's in its place's own scene, kWorldRowScenes:
++			// not given back till that scene's waiting script runs (or the place
++			// is left), as what its game does once the talk is over (Monkey
++			// Island 2's bartender's grog served, room 39's local script 201,
++			// the player's hold not yet taken) is the step's too.)
++			const bool inScene = arrival && rowScene && _currentRoom == t.room && !keptRead(rowScene->unless) && !isScriptRunning(rowScene->waits);
++			idle = (busy() || (arrival && _userPut <= 0)) && (!handedBack || inScene) ? 0 : idle + 1;
+ 			if (handedBack && heldOff && heldNow) idle = 2; // (from 0332 its session on again: over at once, its clock's waits its own)
+ 			if (idle >= 2) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
+@@ -12741,6 +12748,30 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 					if (!there) { _scummverseStepBudget = -1; ++valuedMissed; continue; }
+ 					++valuedRuns;
++					// (From 0437 in its place's own scene, kWorldRowScenes: its frames
++					// played on, its overrides skipped as a player skips them, until
++					// its waiting script runs; the row's values written again.)
++					if (const WorldRowScene *scene = worldRowScene(gameIndex, v.room, v.reads)) {
++						if (!keptRead(scene->unless)) {
++							if (!isScriptRunning(scene->waits) && !isScriptRunning(scene->begins)) runScript(scene->begins, false, false, nullptr);
++							for (int f = 0; f < 1200 && _currentRoom == v.room && !isScriptRunning(scene->waits) && !shouldQuit(); ++f) {
++								for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++								scummverseSkipCutscene();
++								oneFrame();
++							}
++							if (!isScriptRunning(scene->waits) || _currentRoom != v.room) {
++								warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played in its place's scene: script %d not waiting (kWorldRowScenes)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, scene->waits);
++							}
++							keptWrite(v.reads, x);
++							if (worldValueAlso(v)) keptWrite(worldValueAlso(v), y);
++							// (Its wait held while the row plays, as a player's verb comes
++							// before its game's clock runs it out: the export's frames pass
++							// its waits at once. Its scene goes on past it only as the row's
++							// scripts end it.)
++							for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
++								if (vm.slot[sl].number == scene->waits && vm.slot[sl].where == WIO_LOCAL && vm.slot[sl].status != ssDead) { vm.slot[sl].status |= 0x80; ++vm.slot[sl].freezeCount; }
++						}
++					}
+ 					// (From 0396 an oldest game's values read written again once
+ 					// there, as its scripts set them only later: Zak's cabin's entry
+ 					// (room 11, global script 121) clears 248 and bit 1575 as a player
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index daed8ed0..9a6464c8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -21510,6 +21510,14 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 					ok = ok && check(talkTo(second, 200, "his talk again with his key, his stove off: no way in it to his piece") && keptValue(g, 0x8000 + 366) == 1, "his talk to his piece: not 366");
+ 					ok = ok && check(intoCoffin() && useWith(ashesItem(), 191) && !_dialog.phase && _room == 19, "the Ashes-2-Go on his ashes once his talk is over: his talk again");
+ 					ok = ok && check(saved() && carriedAny(200) && keptValue(g, 0x8000 + 366) == 1, "his piece not kept through a save and a load");
++					// (From 0437 his coffin shut once his talk is over and opened
++					// again: his line, as room 18's local script 201 refuses it with
++					// bit 366 set (kWorldValueBits' third), shut still.)
++					if (ok && phatt && PanelBridge::valueAnswered(g, 18, rappsCoffin, kWorldVerbOpen, 0, 0, 0, worldValueKey(7, rappsCoffin))) {
++						ok = check(enter(g, 18, 0, problem) && (pictureIn(g, 18, rappsCoffin) == 0 || doAt(kWorldVerbClose, rappsCoffin)) && pictureIn(g, 18, rappsCoffin) == 0,
++							"his coffin (room 18) not shut once his talk is over");
++						ok = ok && check(doAt(kWorldVerbOpen, rappsCoffin) && _room == 18 && pictureIn(g, 18, rappsCoffin) == 0, "his coffin opened once his talk is over: not refused");
++					}
+ 					if (ok) ++c.rapp;
+ 				}
+ 				_wayBack = WayBack();
+@@ -21526,12 +21534,100 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 			// and a load. Bit 33, the bartender out, which makes the bricks
+ 			// touchable (kWorldValueArrivals), set by the test: the bar's scene,
+ 			// room 39's local script 206, is not played.)
++			// (From 0437 the mirror bought and bit 33 got as a player gets them
++			// (read with descumm, nothing copied): the parrot chow (room 24, 245)
++			// picked up; the mirror picked up with the antique dealer's parrot on
++			// it (room 48): his line, nothing carried; the chow used on his hook
++			// (516): bit 68, the chow gone; the shop entered again: the parrot
++			// out, the mirror picked up: his sale's choice of two, the first
++			// taken: the mirror carried, its price (15) paid (the pieces of eight
++			// given by the test where none are carried: the job's wages, not
++			// played here). The bar (room 39) entered: its bartender's talk (by
++			// bit 33 clear, 34 clear), a way through it to his grog served (a step
++			// leaving 458 at 2, found in its file) taken: 34 set; the grog mug
++			// (391) picked up; used on the tree (390): poured out, 458 at 0; the
++			// bottle of near-grog (282: carried by the test, the vanilla envelope
++			// that gives it not played here) used on the mug: the drinking
++			// contest won, bit 33. 696 still carried by the test: the great
++			// tree's climb (room 60) to it is not played here. By hand, as
++			// before, only from an export before it.)
++			const bool since0439 = installed(g, 24) && installed(g, 48) && installed(g, 39) && dialogLoad(g) && TalksBridge::find(g, 48, 514, kWorldVerbPickUp, 0) >= 0 &&
++				TalksBridge::find(g, 39, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0 && PanelBridge::valueAnswered(g, 39, 391, kWorldVerbUse, 0, 282, kWorldCarriedNeed, worldValueKey(0, 0));
+ 			if (ok && installed(g, 37) && installed(g, 38) && installed(g, 39) && installed(g, 40) && installed(g, 48) && installed(g, 61) &&
+ 				PanelBridge::valueAnswered(g, 39, 392, kWorldVerbPush, 0, 0, 0, worldValueKey(1, 392))) {
+ 				auto itemOf = [&](int id) { for (int i = 0; i < (int)_carried.size(); ++i) if (_carried[i].game == g && _carried[i].id == id) return i; return -1; };
+-				ok = check(enter(g, 61, 0, problem) && (carriedAny(696) || carry(g, 61, 696, "", 0, false)) && enter(g, 48, 0, problem) && (carriedAny(514) || carry(g, 48, 514, "", 0, false)),
++				if (since0439) {
++					what = "Monkey Island 2's mirror and bit 33 (rooms 24, 48, 39)";
++					const WorldMoney *money = worldMoney(g);
++					ok = check(enter(g, 24, 0, problem) && shown(245) && doAt(kWorldVerbPickUp, 245) && carriedAny(245), "the parrot chow (room 24, 245) not picked up");
++					ok = ok && check(enter(g, 48, 0, problem) && shown(514) && doAt(kWorldVerbPickUp, 514) && !_dialog.phase && !carriedAny(514) && !keptValue(g, 0x8000 + 68),
++						"the mirror (room 48, 514) picked up with the parrot on it: not his line and nothing more");
++					ok = ok && check(useWith(itemOf(245), 516) && !carriedAny(245) && keptValue(g, 0x8000 + 68) == 1, "the parrot chow used on the hook (516): not bit 68, the chow gone");
++					if (ok && money && moneyNow(g) < 15) { _kept[g * 65536 + money->var] = 420; moneyShown(g); }
++					const int paid = moneyNow(g);
++					ok = ok && check(enter(g, 48, 0, problem) && shown(514) && doAt(kWorldVerbPickUp, 514) && choices() == 2 && choose(120) && !_dialog.phase && carriedAny(514) && moneyNow(g) == paid - 15,
++						"the mirror picked up with the parrot fed: not his sale, the first choice the mirror carried and 15 paid");
++					// (A way through the bartender's talk to his grog served.)
++					const int barTalk = TalksBridge::find(g, 39, kWorldArrivalAnswer, kWorldVerbWalk, 0);
++					Common::Array<int> served;
++					Common::Array<Common::Array<int> > ways(1);
++					Common::Array<int> seen;
++					const int none[2] = {0, 0};
++					auto replay = [&](const Common::Array<int> &way) {
++						if (!TalksBridge::begin(g, barTalk, none, 2, 0)) return false;
++						for (int id : way) {
++							int index = -1;
++							for (int k = 0; TalksBridge::menuUp() && k < TalksBridge::choices(); ++k) { int n; char text[4]; if (TalksBridge::choice(k, n, text, sizeof(text)) && n == id) index = k; }
++							if (index < 0 || !TalksBridge::choose(index)) return false;
++						}
++						return TalksBridge::menuUp();
++					};
++					if (replay(ways[0])) seen.push_back(TalksBridge::menuIndex());
++					for (uint w = 0; w < ways.size() && w < 256 && served.empty(); ++w)
++						for (int k = 0; served.empty() && replay(ways[w]) && k < TalksBridge::choices(); ++k) {
++							int id;
++							char text[4];
++							if (!TalksBridge::choice(k, id, text, sizeof(text)) || !TalksBridge::choose(k)) break;
++							Common::Array<int> further = ways[w];
++							further.push_back(id);
++							int both = 0;
++							for (int l = 0; l < TalksBridge::stepLeaves(); ++l) { int var, value; if (TalksBridge::stepLeave(l, var, value)) both |= (var == 458 && value == 2) | (var == 0x8000 + 34 && value == 1) << 1; }
++							if (both == 3) served = further;
++							if (TalksBridge::menuUp() && Common::find(seen.begin(), seen.end(), TalksBridge::menuIndex()) == seen.end()) { seen.push_back(TalksBridge::menuIndex()); ways.push_back(further); }
++						}
++					TalksBridge::end();
++					ok = ok && check(!served.empty(), "the bartender's talk (room 39's arrival): no way in it to his grog served (a step leaving 458 at 2 and 34 set)");
++					// (Walked into from the street, room 38, as a player walks in.)
++					const WorldMap *island = worldMap(g);
++					int door = -1;
++					for (int i = 0; island && i < island->linkCount; ++i) if (island->links[i].room == 38 && island->links[i].target == 39) door = i;
++					if (ok && door >= 0 && enter(g, 38, 0, problem)) { travel(door); settle(); }
++					ok = ok && check(door >= 0 && _room == 39 && _dialog.phase == kDialogChoosing && _dialog.talk == barTalk, "the bar (room 39) walked into with its bartender in: not his talk");
++					for (uint k = 0; ok && k < served.size(); ++k) ok = check(choose(served[k]), "the bartender's talk: a choice of the way found not there");
++					if (ok) settle();
++					if (_dialog.phase) dialogEnd(false);
++					ok = ok && check(keptValue(g, 458) == 2 && keptValue(g, 0x8000 + 34) == 1 && _room == 39 && shown(391), "his talk by the way to his grog: not 458 at 2 and 34, the mug shown");
++					ok = ok && check(doAt(kWorldVerbPickUp, 391) && carriedAny(391), "the grog mug (391) not picked up once served");
++					ok = ok && check(useWith(itemOf(391), 390) && keptValue(g, 458) == 0 && carriedAny(391), "the grog mug used on the tree (390): not poured out, 458 at 0");
++					ok = ok && check(carriedAny(282) || carry(g, 29, 282, "", 0, false), "the bottle of near-grog (282) not carried");
++					auto pairCarried = [&](int item, int with) {
++						if (item < 0 || with < 0) return false;
++						Pair p;
++						p.kind = kWorldVerbUse; p.item = item;
++						_holding = p; _pairing = Pair();
++						_speech.clear(); _notice.clear(); _saying.clear();
++						useItem(with, kWorldVerbUse);
++						settle();
++						return true;
++					};
++					ok = ok && check(pairCarried(itemOf(282), itemOf(391)) && keptValue(g, 0x8000 + 33) == 1 && _room == 39, "the near-grog used on the mug: not the contest won, bit 33");
++					ok = ok && check(saved() && keptValue(g, 0x8000 + 33) == 1 && carriedAny(514), "bit 33 and the mirror not kept through a save and a load");
++					if (ok) ++c.bar;
++				}
++				what = "Monkey Island 2's skeleton's way (rooms 38, 39, 40)";
++				ok = ok && check(enter(g, 61, 0, problem) && (carriedAny(696) || carry(g, 61, 696, "", 0, false)) && enter(g, 48, 0, problem) && (carriedAny(514) || carry(g, 48, 514, "", 0, false)),
+ 					"696 (room 61) and the mirror (room 48, 514) not carried");
+-				if (ok) _kept[g * 65536 + 0x8000 + 33] = 1;
++				if (ok && !since0439) _kept[g * 65536 + 0x8000 + 33] = 1;
+ 				ok = ok && check(enter(g, 39, 0, problem) && doAt(kWorldVerbOpen, 386) && pictureIn(g, 39, 386) == 1 && useWith(itemOf(514), 389) && pictureIn(g, 39, 389) == 1 && _room == 39,
+ 					"room 39's shutters (386) opened and the mirror used on its frame (389): not each in its picture 1");
+ 				ok = ok && check(enter(g, 38, 0, problem) && useWith(itemOf(696), 372) && _room == 38, "the statue (room 38, 372) used with 696: not room 38 after");
+@@ -21541,6 +21637,17 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 				const int other = brick == 397 ? 392 : 397;
+ 				ok = ok && check(enter(g, 39, 0, problem) && doAt(kWorldVerbPush, other) && _room == 37, "another brick (room 39) pushed: not room 37");
+ 				ok = ok && check(enter(g, 39, 0, problem) && doAt(kWorldVerbPush, brick) && _room == 40, "the brick lit pushed: not room 40, the skeleton's");
++				// (From 0437 pulled alike, its game's 398's verbs 5 and 6 one script;
++				// and the skeleton's piece (room 40, 424) picked up there: carried.)
++				if (ok && PanelBridge::valueAnswered(g, 39, other, kWorldVerbPull, 0, 0, 0, worldValueKey(1, brick))) {
++					ok = check(enter(g, 39, 0, problem) && doAt(kWorldVerbPull, other) && _room == 37, "another brick (room 39) pulled: not room 37");
++					// (The piece carried from the test's earlier case let go first, so
++					// that it is there to pick up.)
++					for (int k = itemOf(424); k >= 0; k = itemOf(424)) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++					ok = ok && check(enter(g, 39, 0, problem) && doAt(kWorldVerbPull, brick) && _room == 40, "the brick lit pulled: not room 40");
++					ok = ok && check(shown(424) && doAt(kWorldVerbPickUp, 424) && carriedAny(424) && !shown(424), "the skeleton's piece (room 40, 424) not picked up there");
++					if (ok) ++c.skeleton;
++				}
+ 				ok = ok && check(saved() && keptValue(g, 251) == brick && keptValue(g, 0x8000 + 755) == 1, "the brick drawn and 755 not kept through a save and a load");
+ 				if (ok) ++c.brick;
+ 			}
+@@ -22375,9 +22482,21 @@ SandboxEngine::Revealed SandboxEngine::revealedPlayed() {
+ 			}
+ 			return false;
+ 		};
++		// (From 0437 nor one of kWorldValueReaders whose value its place is
++		// arrived in anew by, kWorldValueArrivals: what it reveals answered by
++		// that value there, as the value checks play it, not by its record
++		// from the game's start (Monkey Island 2's parrot chow on the antique
++		// dealer's hook, room 48, 516, bit 68: the parrot, 518, fed).)
++		auto valuedPlace = [&](int room, int id, int kind, int with) {
++			for (const WorldValueReader &v : kWorldValueReaders)
++				if (v.game == g && v.room == room && v.object == id && v.kind == kind && v.with == with)
++					for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == g && w.room == room && w.var == v.reads) return true;
++			return false;
++		};
+ 		auto play = [&](int room, int id, int kind, int from, int with) {
+ 			reset();
+ 			if (!with && talked(room, id, kind)) return false;
++			if (valuedPlace(room, id, kind, with)) return false;
+ 			if (!enter(g, room, 0, problem)) return false;
+ 			int o = thingIn(id), found, answers;
+ 			const bool carriedToo = with && carryable.contains(id) && (o < 0 || !isThing(o));
+@@ -30314,8 +30433,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index b71e8083..25a6fb25 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1052,7 +1052,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

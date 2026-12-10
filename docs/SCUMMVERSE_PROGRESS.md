@@ -27731,3 +27731,93 @@ Read with descumm, nothing copied. Survey leads 2 to 5 of
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0437 — Monkey Island 2's mirror bought, the bar's drinking contest won as a player wins it, the bricks pulled to the skeleton's piece, and Rapp Scallion's coffin refused once his talk is over (monkey2 export version 57)
+
+Stacked on 0436 (written on 0436, 0420, 0419, 0407 and 0406 as first made, on the live tree through 0403; mi2m/work).
+
+Read with descumm, nothing copied. Survey leads 1, 2, 4 and 5 of 0436's
+"Not done", taken up from a paused agent's survey (survey-0439).
+- What the game does. (Mirror) The antique dealer's mirror (room 48, 514): its Pick up refuses
+  while his parrot (actor 8) is in the shop, as the entry (local 203) puts it there while bit 68
+  is clear. The parrot chow (245, room 24) used on the hook (516, local 201) sets 68, takes the
+  chow, and local 202 sends the parrot off (518 touchable, 513 not). Once 68 is set the mirror's
+  Pick up is his sale (local 211, price 15 from 514's verb 32), as the saw's. (Bar) Room 39's
+  entry, bit 33 clear, starts local 205: the bartender (actor 9) put there and 215 started. 215
+  runs his talk (200: the long one while bit 34 is clear, which sets it), then his grog served
+  (201: the grog mug 391 named, picture 0, touchable, 458 at 2), then his wait (207), which 163
+  ends; then the contest (206) by what the mug holds. 201 starts with the player's hold still
+  his. The mug picked up; used on the tree (390, handed on to 391's Use, local 202) while it holds
+  anything: poured out, 458 at 0. The near-grog (282) used on the mug with 33 clear and 458 at 0
+  or 1 (global 73): near-grog in it, 163 set; the contest won with near-grog (bit 33, the bricks
+  behind the bar touchable, 458 at 0); grog or a coloured drink in it, a line. (Bricks) Each of
+  392 to 397 hands every verb to 398 (local 203): Pull the same script as Push. (Room 40) The
+  skeleton's piece (424) picked up there. (Coffin) Room 18's local 201 refuses his coffin's Open
+  with a line once bit 366 is set (his talk over, global 98 leaving it shut).
+- Before. The mirror's Pick up was only the refusal; the self-test carried the mirror by its name
+  and set bit 33 by hand. The bar's talk was recorded to the end of local 200 only: the export's
+  talk step was over as soon as the player's hold came back, before 201 served the grog, so no
+  step left 458 at 2 (only the two leave choices did, by the room's exit code). The bricks had no
+  Pull answer. Rapp Scallion's coffin, his talk over, opened as before 366.
+- Catalog. kWorldKeptValues: bit 34, 458 (1 to 3), bit 68. kWorldValueReaders: (39, 391, Pick up)
+  and (39, 390, Use with 391) by 458; (39, 391, Use with 282, carried, kWorldCarriedNeed) by 458,
+  `also` bit 33; (48, 516, Use with 245) by 68; each brick's Pull by 755 with `also` 251, as Push.
+  kWorldValueArrivals: room 48 by 68. kWorldTalks: room 39's arrival by 33 and 34; 514's Pick up by
+  68, giving 514. kWorldLateCarried: 391 and 282. kWorldValueBits + 2 to + 6: 366 third, values
+  {1, 2, 3, 7} (at 7 the coffin's refusal). New kWorldRowScenes {1, 39, 458, unless 33, begins
+  205, waits 207} with worldRowScene and worldRowSceneIn. worldExportVersion: monkey2 32 (v57).
+- Export. A value row of a place with a kWorldRowScenes row, its `unless` clear: once arrived, its
+  scene begun again if neither script runs, frames played (paused scripts let go, overrides
+  skipped) until `waits` runs, the row's values written again, `waits` frozen while the row plays
+  (the export's instant waits would run his clock out). Not reached: a "(kWorldRowScenes)"
+  warning, which tools/export_worlds.py fails on. An arrival talk in such a place is not over
+  until `waits` runs or the place is left: its steps that end there now leave 458 at 2 too, with 34
+  set (the short opening, 34 already set, 458 at 2 alone).
+- New engine. Nothing new beyond the rows. Self-test (mi2LargoPlayed): the chow picked up, the
+  mirror refused with the parrot there, the chow on the hook (68), the mirror bought for 15 (the
+  pieces of eight given by the test only if fewer are carried); the bar walked into from room 38,
+  a way through his talk to a step leaving 458 at 2 and 34 found in its file and taken; the mug
+  picked up, poured on the tree, the near-grog (carried by the test) on it: bit 33, kept through a
+  save and a load. The bricks pulled (another: room 37; the lit one: room 40), the piece picked up
+  there (the one an earlier case carried let go first). At the Rapp case's end his coffin shut and
+  opened again: refused, shut still. The "revealed" check no longer plays a value row whose value
+  its place is arrived in anew by (kWorldValueArrivals): its revealed things are answered by that
+  value there, as the value checks play them (the chow on the hook reveals the parrot, 518, whose
+  Look then is the fed parrot's line, not the start's).
+- Tests. test_panel (ASan/UBSan): a 0437 case (the rows above, the scene, the talks, the coffins'
+  bits, version 57); 0436's coffin assert allows 366 third; 0391's "no other two carried" allows
+  the near-grog on the mug. 122 passes. test_talks (ASan/UBSan and TSan) passes. The python check
+  (tools/test_sandbox_engine.py, gated on monkey2-v57): "the mirror bought, the bar's drinking
+  contest won" and "the bricks pulled, the skeleton's piece picked up" at least once each, and the
+  Rapp case at least once; its verbs block run on the saved output passes. The verbs self-test
+  passes (rc 0); Largo's things 8 of 8, 0 failed.
+- Exports. Baseline: 0436's binary, a full export of every game one at a time with the mansion
+  (eA: 11 of 11 exit 0, 1157 files). Two full exports with this patch's binary, run one after the
+  other: 11 of 11 exit 0 each, 1157 files each, byte for byte the same as each other. Against the
+  baseline every file is the same except monkey2-things.svo, monkey2-talks.svq and the version
+  marker (monkey2-v57.svx for v56, same bytes): every other game byte for byte. The self-test's
+  Monkey Island 2 files are those of these exports.
+- Mutations, each built (the export ones with Monkey Island 2 exported again), each caught:
+  - An arrival talk over once the hold comes back, as before (no hold in its scene): no step of
+    the bartender's talk leaves 458 at 2; the self-test fails (rc 17), the python check fails.
+  - The scene's `waits` at 208: the export fails (tools/export_worlds.py, "(kWorldRowScenes)");
+    the self-test on it fails too.
+  - The hook's row with another thing (246 for 245): the chow on the hook not bit 68; the
+    self-test fails, the python check fails.
+  - The revealed check's new skip off: the parrot's Look not as recorded; the self-test fails.
+  - One coffin's bits without 366 (its 7 gone): test_panel fails.
+- Not done: the near-grog's own chain (the vanilla envelope 289 in the jail, room 29, global 79;
+  shown by global 78, the postman's cut-scene from room 27's doors, bit 372, the poster 263 in its
+  picture 2 by the leaflet 481): the self-test still carries 282; the telescope (696) by the great
+  tree's climb (room 60 to 61, no map link; planks and oars in its holes): carried by the test;
+  the time limit of 207's monologue (the export freezes it); the stool (422) and losing the
+  contest to room 37; room 40's bit 69 and global 109's count; books 303 to 305 and bit 580. Not
+  run: tools/test_sandbox_engine.py itself, the data suite, test_world and test_stage (not
+  touched). Not tested on an iPhone.
+- Stacked in stack11 (0432 to 0449 on the live tree through 0431): Renumbered 0439 to 0437 (0432 as 0436). Its coffins' kWorldValueBits rows (366 third) with 0436's kept classes as here, kWorldClassValue + 43 to + 47, and kWorldBitsValue + 5 to + 9, in the table, its comment and test_panel. Its tools/export_worlds.py line for kWorldRowScenes after 0433's kWorldKeptClasses. test_talks' check that the catalog's talks fit a talks file (kMostTalks, 64) counted every game's rows together, which its two more made 65 (63 on the live tree): it now counts each game's own, talks and scripts' talks, since a talks file is a game's (at most 32 here, the Last Crusade's at 0449); carried through 0449. monkey2 export version 56 to 57. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Werror; test_talks and test_duel under TSan too; test_panel 144 passes at 0432 and 0433, then one more each to 160 at 0449; test_world 13, test_stage 25, test_talks 15, test_duel 18 throughout); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (527 uses at 0449); the export version line checked at every tag (dig 55 and 56, monkey2 56 and 57, tentacle 57 and 58, indy3 51 to 53, loom 43 and 44, comi 39 and 40, zak 38, atlantis 40, samnmax 40; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1263 files), tools/export_worlds.py passing (0433's check of kept classes among its checks); every file of Full Throttle, Monkey Island and Maniac Mansion byte for byte as build/worlds, which only holds older version marks besides; every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (23); the verbs, doors and tour self-tests passing and tools/test_sandbox_engine.py's verbs, doors and tour checks all passing on them (verbs: Day of the Tentacle's records of two things 8315 of 8454 tried; doors 1874 of 1881 through, 1 elsewhere, 6 short, 80 not shown here, 0 failed; the tour 793 stops, every place, no close-up to add: 0434's crystal cave and 0440's checkpoints are places). The doors self-test was compared game by game with the live binary (0431) on build/worlds: The Dig three more through (0434's cave and the nexus's second door), the Last Crusade one fewer (0441's bowl no door), The Curse one fewer (0445's alligator's tongue), Sam & Max one fewer (0449's freezer), Zak one fewer tried and one not shown (0447's tree's door shut until the bark is pried), Loom one fewer tried and one more not shown (0444's straw room's door shut) and one more short: room 38's way back (609) is a line while that door is shut (0444), and room 37's way to 601 stopped farther off while the halls' walk boxes are locked before their first walk-in (0443); every other game the same. tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0432 to 0449 stacked on 0431): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (49 of 50; test_sandbox_engine failed on 0442's variable named
+  switch hiding its switch() test, fixed in 0442 and then passing alone)
+  and test_bootstrap. Not tested on an iPhone.

@@ -167,17 +167,18 @@ def main():
         # of its people an answer shows a while elsewhere not shown so, or
         # their costume not written, kWorldAnswerShows; from 0433 a class
         # kept that its game's start has kept at 1, a row the wrong way
-        # round, kWorldKeptClasses.)
+        # round, kWorldKeptClasses; from 0437 a row not played in its
+        # place's scene, kWorldRowScenes.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
                  '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or 'kWorldAnswerShows)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
-                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line)]
+                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line or '(kWorldRowScenes)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
-                  'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept, a draft used, a walk into a box, a thing given from no place or a class kept not as its scripts have it (common/scummverse_world_catalog.h, '
+                  'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept, a draft used, a walk into a box, a thing given from no place, a class kept or a row in its place\'s scene not as its scripts have it (common/scummverse_world_catalog.h, '
                   'kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, '
-                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses, kWorldNotesLearned, kWorldBoxAnswers, kWorldGivenFroms, kWorldAnswerShows, kWorldKeptClasses)')
+                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses, kWorldNotesLearned, kWorldBoxAnswers, kWorldGivenFroms, kWorldAnswerShows, kWorldKeptClasses, kWorldRowScenes)')
             return 1
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded

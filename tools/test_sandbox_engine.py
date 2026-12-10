@@ -2106,6 +2106,16 @@ if __name__ == '__main__':
         phatt = re.search(r"selftest Monkey Island 2's Largo's things: .*?Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, (\d+) times; the skeleton's brick lit by the statue and pushed, (\d+) times[;)]", output)
         if largo56 and (not phatt or int(phatt.group(1)) < 1 or int(phatt.group(2)) < 1 or not ghost or int(ghost.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s Rapp Scallion\'s coffin not opened as a player opens it, or the skeleton\'s brick not pushed (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0437) where it is 0437's (monkey2-v57): the mirror bought (the
+        # parrot fed first), the bar's drinking contest won (the bartender's
+        # talk to his grog served, the mug poured out, the near-grog in it),
+        # bit 33 so; the bricks pulled too, the skeleton's piece picked up in
+        # room 40: each at least once, the coffin's case with its refusal
+        # after his talk (Rapp Scallion's) at least once too.
+        largo57 = largo56 and exported_since(worlds, 'monkey2', 57)
+        bar = re.search(r"selftest Monkey Island 2's Largo's things: .*?the mirror bought, the bar's drinking contest won, (\d+) times; the bricks pulled, the skeleton's piece picked up, (\d+) times[;)]", output)
+        if largo57 and (not bar or int(bar.group(1)) < 1 or int(bar.group(2)) < 1 or not phatt or int(phatt.group(2)) < 1 or not rapp or int(rapp.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s bar contest not won as a player wins it, or the bricks not pulled to the skeleton\'s piece (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
