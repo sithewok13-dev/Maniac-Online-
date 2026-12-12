@@ -30340,3 +30340,113 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0455 — the Last Crusade's zeppelin's radioman: away by the bowl's talk, room 39's door to the radio room locked while he is in it, his talk and his fight there, global 79 after it (indy3 export version 55)
+
+Stacked on 0454 (written on 0454, 0442, 0441, 0440, 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3s/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+- **What the original does** (globals 66, 67, 78 and 79; room 39's 584; read with descumm).
+  - **Where he is.** Global 118 puts the radioman (actor 7) in room 40.
+  - **The lock.** Room 39's 584 (its Open, event 1) says a line while he is in room 40 and global 79 is not running. Otherwise it opens (global 26, with 592).
+  - **His walk away.** The bowl's talk (room 38's local 202) starts global 66 unless all four of its bits were set as it began. 66 walks him to the music, unless 593 has class 6 (79 has run). Global 67 walks him back after the music.
+  - **Finding Indy in room 40.**
+    - 67 puts him at 85,106 and opens 592, and global 68 walks Indy to 177,110 and him to 145,110.
+    - Then 67 begins his talk, global 78, and waits on 115.
+  - **Global 78, read whole** (past 0x7AE too).
+    - In room 40 with the radio whole, its first menu: 120 and 121 say a line and end at 0xAAD (115 at 2); 125 ends at 0xA96 (115 at 1).
+    - The other menus: the radio broken, 593 and 596 shown, and room 39. They add the show menu (124) and the bribe (122, by the marks, `Var[246]`: under 100, 150 or 10 by the menu, a line and 115 at 1; else 842's verb 250 pays and 115 at 2).
+    - A thing shown: 842 opens the bribe's menu; 519 by its class 6, a line and 1 or 2; 596 is given to 14, then 2; anything else, a line and 1.
+  - **115 at 2.** A cut-scene walks Indy out by 592 (`doSentence(10, 592)`), and global 27 shuts 592 and 584.
+  - **Else, a fight.** Global 35 with him, neither opening, with the numbers 67 sets at its head and the ring 124 to 190. Then global 79.
+  - **Global 79.**
+    - It stops 102 and gives 593 class 6.
+    - After 14400 ticks it raises 116, the alarm's count, to 2 where it is below 2.
+    - Once Indy is out of room 40, it puts the radioman back and shuts 592 and 584.
+- **What was wrong (0454).**
+  - Indy walked into room 40 with the radioman there, and nothing happened.
+  - The radioman had no talk and no fight, and global 79 was never played.
+- **Now.**
+  - **`kWorldCastAways` (new).** One of a game's cast who leaves his own place for a while. Its value is kept by the new engine alone: `kWorldCastAway` (0x7D00) plus his actor, at 1 while he is away.
+    - **In the export.** A row reading the value is played with him put in his `away` room at 1, and where the game put him at 0. The value is read back by the room he is in, in the things, talks and boxing exports' `keptRead` and `keptWrite`.
+    - **The talk that sends him away.** The bowl's talk's questions now each leave it at 1, as the export files them: 66 has him out of room 40 as the step ends.
+    - **When beaten.** The new engine takes that leave only from the row's `talk`, and not while its `unless` is kept (593's class 6: once he is beaten, 66 does not walk him).
+    - The Last Crusade's row is actor 7, room 40, away in 38, door 592, `after` 79, which raises 116 to 2.
+  - **The lock.** A `kWorldDoorLocks` row on room 39's 584, by that value, with no key, locked at 0. Its Open is a `kWorldValueReaders` row reading it.
+    - The export's lock check finds both ways: at 0 a line and nothing left; at 1 opened. 8 locks are as their scripts have them (was 7).
+  - **His talk.** It is `kWorldScriptTalks`' twenty-first row.
+    - Global 78, actor 7 in costume 37, talk colour 12, at 145,110, with the one played at 177,110. Its end value is 115.
+    - It is filed over room 40 (`kWorldTalks`), reading nothing.
+  - **His catch.** It is a catch in his own place (`kWorldCatches`, kind 17), passed by none and beaten by 593's class 6 (a new `kWorldKeptClasses` row, the 42nd, `kWorldClassValue + 41`, kept).
+    - **Talked past** (115 at 2): the new engine's `castAwaySends`. His value is let go, the one played goes out by 592 to room 39 at 584, and both doors are shut.
+    - **Lost:** as 0425 treats a game's end. There still, his talk begun again a while on.
+    - **Won:** beaten, and 116 raised to 2 where below it (`boutEnd`). He stays away: there is no clock to end 79's window, so 584 stays open.
+  - **His fight.** It is `kWorldRoadBoxers`' tenth row, kind 17. Two new fields:
+    - `ring`: the run with 222 at 124 (67's room-40 ring; its room-39 run, 26 to 220, comes first).
+    - `walker`: 68, the script that walks both, found as `startScript` with the actor and the x.
+    - The numbers are the run at 67's head. A script with no branch by this place (others aside) now takes its one run, which generalizes 0426's ticket taker rule. The existing rows are unchanged.
+    - The export also checks, in their bytes, that 67 starts 79 and that 79 raises 116 to 2.
+  - **The boxing file's limit.** `Duel::kMostBoxers` goes from 16 to 32 (`common/scummverse_duel_engine.h`). The seventeenth boxer made the file "not a whole boxing file" before.
+- **Results.**
+  - The Last Crusade's export is indy3-v55, 1178 files in all (as 0454's).
+  - Only indy3's boxing, talks and things files and its version marker changed.
+  - **Things.** Room 39's 584 Open by the radioman away: three answers (from picture 0 at 0, a line; at 1, opened; from picture 1 at 0). All other answer keys are the same (14132).
+  - **Talks summary.** 21 talks, 1524 menus, 5872 choices, 5976 runs, 636746 bytes (was 20, 1523, 5869, 5972, 636007).
+    - His talk: one opening, its first menu 120, 121 and 125.
+    - The bowl's four questions each leave the radioman away too.
+  - **Boxing.** 17 boxers, the radioman's kind 17 timed as the road's.
+  - No "not as" warnings.
+- **Tests.**
+  - **Exports.**
+    - Two full exports of every game (1178 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0454's export (indy3r/exp/r1).
+  - **"verbs" self-test.** "The Last Crusade's things" is 30 of 30, with a new case:
+    - room 39's 584 locked while the radioman is in room 40;
+    - 120 asked at the bowl by Henry: he is away;
+    - as Indy, through 584: his talk begun in room 40;
+    - 120: sent out into room 39, he is back and 584 is locked again;
+    - 121 asked, caught again, 125: his bout (kind 17) lost, there still, his talk again;
+    - 125 and the bout won: beaten, 116 from 1 to 2, away still;
+    - kept through a save and a load;
+    - room 40 again: no talk;
+    - beaten, 122 asked at the bowl: not away.
+  - **`tools/test_sandbox_engine.py`.**
+    - New `check_radioman`, gated on v55: 6 on this export, 0 on 0454's.
+    - `check_boxing` has kind 17 from v55 (17 boxers; 16 on 0454's).
+    - `check_bowl_talk` from v55 has each question also leaving the radioman away (48, as before).
+    - `check_bowl`, `check_switch`, `check_zeppelin`, `check_alarm`, `check_flight`, `check_checkpoint`, `check_checkpoints`, `check_berlin`, `check_officer`, `check_henry`, `check_captor`, `check_capture` and `check_tied` pass on this export.
+    - `check_room77` fails, as on 0454's (known since 0427).
+  - **`test_panel`** (ASan/UBSan) passes, 126 cases (was 125).
+    - Its new 0455 case covers the cast-away row, the lock and its Open row, the talk's row, the catch, the boxer's ring and walker, and the way out.
+    - 0352's catch invariant allows a cast-away's catch: passed by none, beaten by its `unless`, talked past sending out.
+    - The counts: 42 kept classes, 18 catches, 21 script talks, 10 road boxers, 117 Last Crusade value rows (was 116).
+  - **`test_world`** (`-Wall -Wextra -Werror`, ASan/UBSan) passes. The road boxers' rows are now written out in full (`-Wmissing-field-initializers`).
+  - **`test_duel`** (ASan/UBSan) passes.
+- **Mutations: 9 run, 9 caught.**
+  - **5 by `test_panel`:**
+    - the lock locked at 1;
+    - the ring at 26;
+    - the way out by 584;
+    - the away value left out of the kept values;
+    - the catch's `beaten` at 0.
+  - **2 through the export**, each with 2 "SCUMMVERSE world boxing: ... not as its script has it" lines (`tools/export_worlds.py` fails):
+    - the boxer's `walker` at 0;
+    - 79's raise at 3.
+  - **2 through "verbs"** (29 of 30 each):
+    - `castAwaySends` not letting the away value go: 120 not talked past and sent out;
+    - the raise skipped in `boutEnd`: 116 not raised.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole: its Last Crusade checks were run on this export;
+  - `test_talks`, `test_stage`, `test_startup` and `test_world_setup`;
+  - the tour, keep and resume self-tests.
+- Not tested on an iPhone.
+- **Not done.** See survey-0462.md.
+  - The radioman's other menus, the bribe, global 100 (the radio found broken), his catch in room 39, the hatch, 79's window ending, and the wrench.
+  - Rooms 82 to 94 and the ending (goals 2 and 3). The trials have their own verb scripts, and a failed trial sends Indy back to room 82: it is not a game end.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0462 to 0455 (0452 as 0454, 0444 as 0442, 0442 as 0441, 0435 as 0440). Its kept class (the radioman beaten, room 40's 593 class 6), written as kWorldClassValue + 41 on its chain (the ticket taker + 40 there), is + 54 here, the last row, after 0452's Maggie (+ 53), in kWorldKeptClasses, kWorldValueClasses, its radioman's talk's row, kWorldCastAways, the new engine and test_panel (its class counts 55, 0449's Sam & Max check's too); the ticket taker + 42 as 0426 has it. Its kWorldValueReaders row (room 39's door, 584) after 0447's Zak rows; its kWorldScriptTalks row the twenty-first (+ 20). indy3 export version 54 to 55. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

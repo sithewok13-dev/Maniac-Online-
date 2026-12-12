@@ -608,6 +608,9 @@ def check_boxing(worlds):
     # guards (10 to 16), timed too: global 94's numbers inline in the branch
     # each room takes (186 and 189 189's, 187 and 192 192's, 188 and 191
     # 191's, 190 its own), the ring and the spots as 185's.)
+    # (From 0455, its export 0455's (indy3-v55), the zeppelin's radioman (17),
+    # timed too: global 67's numbers at its head, its room-40 ring (124 to
+    # 190), Indy walked to 177 and him to 145 by global 68, no opening punch.)
     path = worlds/'indy3-box.svd'
     if not exported_since(worlds, 'indy3', 39) or not path.exists():
         return 0
@@ -633,15 +636,18 @@ def check_boxing(worlds):
     if checkpoints:
         n189, n190, n192 = (1000, 15, 80, 20, 70, 20, 30, 10, 30, 50, 30, 10, 100), (1000, 40, 10, 10, 50, 10, 30, 10, 8, 50, 10, 2, 90), (1000, 23, 50, 20, 100, 35, 30, 10, 20, 50, 15, 5, 100)
         kinds.update({10: n189, 11: n192, 12: kinds[8], 13: n189, 14: n190, 15: kinds[8], 16: n192})
-    road_kinds = (8, 9) + ((10, 11, 12, 13, 14, 15, 16) if checkpoints else ())
+    radioman = exported_since(worlds, 'indy3', 55)
+    if radioman:
+        kinds[17] = (1000, 30, 10, 20, 70, 50, 30, 10, 10, 50, 10, 3, 100)
+    road_kinds = (8, 9) + ((10, 11, 12, 13, 14, 15, 16) if checkpoints else ()) + ((17,) if radioman else ())
     wanted = [b'SVB1' + struct.pack('<6HB', *played, len(kinds))]
     for kind, numbers in kinds.items():
-        (lo, hi), (at, them) = officer if kind == 7 else ((34, 220), (123, 155)) if kind == 9 else ((261, 355), (293, 325)) if kind in road_kinds else (ring, spots)
+        (lo, hi), (at, them) = officer if kind == 7 else ((34, 220), (123, 155)) if kind == 9 else ((124, 190), (177, 145)) if kind == 17 else ((261, 355), (293, 325)) if kind in road_kinds else (ring, spots)
         wanted.append(struct.pack('<B17HB', kind, *numbers, lo, hi, at, them, (0 if kind in (6, 7) + road_kinds else 1) | (4 if timed and kind in road_kinds else 0)))
         if timed and kind in road_kinds:
             wanted.append(struct.pack('<B', 6))
     if data != b''.join(wanted):
-        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker; from 0440 94\'s checkpoints) '
+        raise SystemExit('FAIL: the Last Crusade\'s boxing not as its scripts set it (global 62\'s kinds, 107\'s officer, 35\'s and 54\'s Indy, 60\'s ring; from 0411 94\'s road guard; from 0426 92\'s ticket taker; from 0440 94\'s checkpoints; from 0455 67\'s radioman) '
                          '(export indy3 again: tools/export_worlds.py)')
     return len(kinds)
 
@@ -1209,6 +1215,10 @@ def check_bowl_talk(worlds):
     if not tree:
         raise SystemExit('FAIL: the Last Crusade\'s bowl\'s talk (room 38) not in its talks file (export indy3 again: tools/export_worlds.py)')
     reads, openings, menus = tree
+    # (From 0455, its export 0455's (indy3-v55), each question asked leaving
+    # the radioman away too (kWorldCastAway + 7): global 66, which it starts,
+    # has him out of room 40 as the step ends.)
+    away = [(0x7D00 + 7, 1)] if exported_since(worlds, 'indy3', 55) else []
     ends = [o for o in openings if o['next'] < 0]
     if reads or len(openings) != 16 or len(ends) != 1 or len(menus) != 15:
         raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: reads {reads}, {len(openings)} openings ({len(ends)} its end), {len(menus)} menus, not 0, 16 (1) and 15')
@@ -1219,11 +1229,46 @@ def check_bowl_talk(worlds):
             raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: a menu of {numbers}, not of its four questions')
         asked.add(tuple(sorted(numbers)))
         for number, step in menu:
-            if step['leaves'] != [(0x8000 + 1477 + number - 120, 1)] or step['next'] >= 0 or step['given'] or step['took'] or step['goes'][0]:
+            if sorted(step['leaves']) != sorted([(0x8000 + 1477 + number - 120, 1)] + away) or step['next'] >= 0 or step['given'] or step['took'] or step['goes'][0]:
                 raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s question {number}: leaves {step["leaves"]}, next {step["next"]}, not its bit set and the talk\'s end')
     if len(asked) != 15:
         raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: {len(asked)} menus told apart, not 15')
     return sum(len(m) for m in menus) + len(openings)
+
+
+def check_radioman(worlds):
+    # (From 0455) The Last Crusade's zeppelin's radioman (actor 7, room 40),
+    # wherever its export is 0455's (indy3-v55), as globals 67 and 78 and
+    # room 39's 584 have him (read with descumm): his talk (kWorldScriptTalks'
+    # twenty-first row) filed over room 40, reading nothing, begun once: his
+    # line, then his first menu (120, 121, 125); 120 and 121 a line each and
+    # 115 at 2 (talked past), 125 at 1 (a fight); nothing given, taken or gone
+    # to. Room 39's 584 opened by the radioman away (kWorldCastAway + 7): at
+    # 0 a line and nothing left, at 1 no line of refusal (opened).
+    talks, things = worlds/'indy3-talks.svq', worlds/'indy3-things.svo'
+    if not exported_since(worlds, 'indy3', 55):
+        return 0
+    tree = talk_tree(talks, 40, 0x6C00 + 20, 1)
+    if not tree or tree[0] or len(tree[1]) != 1:
+        raise SystemExit('FAIL: the Last Crusade\'s radioman\'s talk (room 40) not filed, begun otherwise than once, or reading a value (export indy3 again: tools/export_worlds.py)')
+    _reads, (opening,), menus = tree
+    if not opening['lines'] or opening['given'] or opening['took'] or opening['goes'][0] or not 0 <= opening['next'] < len(menus):
+        raise SystemExit(f'FAIL: the Last Crusade\'s radioman\'s talk: its opening ({opening}) not as global 78 has it')
+    first = dict(menus[opening['next']])
+    if sorted(first) != [120, 121, 125]:
+        raise SystemExit(f'FAIL: the Last Crusade\'s radioman\'s talk: its first menu {sorted(first)}, not 120, 121 and 125')
+    count = 1
+    for number, want in ((120, 2), (121, 2), (125, 1)):
+        st = first[number]
+        if st['next'] != -1 or dict(st['leaves']).get(115) != want or st['given'] or st['took'] or st['goes'][0] or (number != 125 and not st['lines']):
+            raise SystemExit(f'FAIL: the Last Crusade\'s radioman\'s {number}: {st}, not 115 at {want} and the talk\'s end as global 78 has it')
+        count += 1
+    away = 0x7D00 + 7
+    opens = {value: (lines, dict(leaves)) for room, obj, kind, frm, with_, value, goes, leaves, *rest in valued_answers(things, takes=True)
+             for lines in [rest[-1] if rest else 0] if room == 39 and obj == 584 and kind == 4 and not with_}
+    if sorted(opens) != [0, 1] or any(away in leaves for _, leaves in opens.values()):
+        raise SystemExit(f'FAIL: the Last Crusade\'s room 39\'s 584 opened not filed by the radioman away at 0 and 1 ({opens}) (export indy3 again: tools/export_worlds.py)')
+    return count + len(opens)
 
 
 def talk_tree(path, room, obj, kind):
@@ -1846,6 +1891,9 @@ if __name__ == '__main__':
         if henry:
             print(f'PASS: the Last Crusade\'s switch to Henry and back (its verbs 34 and 33) on its panel, drawn only where offered, {henry} verbs (from 0442)')
         bowl_talk = check_bowl_talk(worlds)
+        radioman = check_radioman(worlds)
+        if radioman:
+            print(f'PASS: the Last Crusade\'s zeppelin\'s radioman (room 40, global 78) by his talk\'s ends and room 39\'s 584 by him away, {radioman} steps and answers (from 0455)')
         if bowl_talk:
             print(f'PASS: the Last Crusade\'s zeppelin\'s bowl\'s talk (room 38, local 202) by its four questions, each kept, {bowl_talk} steps (from 0454)')
         berlin = check_berlin(worlds)
