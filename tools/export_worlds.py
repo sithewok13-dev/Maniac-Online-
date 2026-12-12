@@ -222,6 +222,12 @@ def main():
         if gathered:
             print('\n'.join(gathered) + '\nFAIL: things gathered not as their scripts play it (common/scummverse_world_catalog.h, kWorldGatherings)')
             return 1
+        # (From 0452 a taking not as its scripts play it: the revival, the talk's
+        # end, kWorldTakings.)
+        taken = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldTakings)' in line]
+        if taken:
+            print('\n'.join(taken) + '\nFAIL: a taking not as its scripts play it (common/scummverse_world_catalog.h, kWorldTakings)')
+            return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
         # device in the alcove by bit 206, kWorldOwnTapPlaces.)

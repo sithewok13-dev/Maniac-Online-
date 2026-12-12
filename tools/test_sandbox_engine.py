@@ -2911,6 +2911,17 @@ if __name__ == '__main__':
             dca = re.search(r"selftest The Dig's things: .*?the tram ridden from room 94 and the crystal cave, (\d+) of them arriving there as the plates leave it", output)
             if not dca or dca.group(1) != '1':
                 raise SystemExit('FAIL: The Dig\'s crystal cave not arrived at as the plates leave it (its entry\'s 790 in its picture 3)\n' + output[-2000:])
+        # (From 0452, dig-v57: Maggie taken as the talk with the creature revived
+        # in the sarcophagus chamber (room 46) ends, the life crystals used on
+        # its corpse with the pyramid open: her class 25 kept, the stash and
+        # the rock as its scripts leave them, the crystal cave then arrived at
+        # as its entry leaves it with her taken.)
+        if armCase and exported_since(worlds, 'dig', 57) and not all((worlds/f'dig-{room}.svw').exists() for room in (46, 89, 34)):
+            raise SystemExit('FAIL: The Dig\'s sarcophagus chamber, room 89 or the museum not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 57):
+            dmt = re.search(r"selftest The Dig's things: .*?(\d+) of them arriving there as the plates leave it, (\d+) of them on to Maggie taken", output)
+            if not dmt or dmt.group(1) != '1' or dmt.group(2) != '1':
+                raise SystemExit('FAIL: Maggie not taken as The Dig\'s scripts take her (the life crystals on the corpse in room 46 with the pyramid open)\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
