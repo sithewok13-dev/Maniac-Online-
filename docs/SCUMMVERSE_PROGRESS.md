@@ -30275,3 +30275,68 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0454 — the Last Crusade's zeppelin's bowl's talk, begun by Henry's coins, its four questions kept (indy3 export version 54)
+
+Stacked on 0453 (written on 0442, 0441, 0440, 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3r/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch. The lines are recorded from the user's data at export time, as every talk's are.
+
+- **What the original does** (room 38, read with descumm).
+  - **The bowl (582).** Its Use with the coins (843, Henry's: room 76's entry gives them to actor 2) starts room 38's local 202.
+  - **Local 202** is a cut-scene.
+    - A line by the one who used them, then one by the pianist (actor 10, costume 75, talk colour 13, at 92,72 as the room's entry puts him).
+    - With bits 1477 to 1480 all set, nothing more.
+    - Else its menu: verbs 120 to 123, each only while its bit is clear, by verb script 18 into 114. The choice's line, its bit set, the verb script given back.
+    - As it ends it sets 119 to 29. Unless all four bits were set as it began, it starts global 66: the radioman's walk from room 40 through 39 to the music, and, chained, 67, his walk back.
+- **What was wrong (0442).** The coins used on the bowl were a plain answer: its lines and nothing more. No question could be asked, and nothing was kept.
+- **Now.**
+  - **The talk.** It is `kWorldScriptTalks`' twentieth row: local 202 (a local script: ScummVM's `runScript` takes 200 and on as the loaded room's), actor 10 in costume 75, colour 13 at 92,72, the one played at the bowl's walk-to spot (129,88), carrying the coins (of room 76). It has no end value.
+    - It is filed over room 38 (`kWorldTalks`), reading nothing, by its four bits (`also`).
+    - The bits are kept (`kWorldKeptValues`, 1 each).
+    - It is begun by the coins used on the bowl (`kWorldTalkUses`' second row). The new engine already plays the answer, then begins the talk (`pairTalk`, from 0383).
+  - **The ticket taker met.** A `kWorldTalkBegins` row writes 583's class 6 (kept as `kWorldClassValue + 40`) for the export alone. Room 38 is reached only by room 39, whose entry starts global 92 until he is met. Without it, 92, started as 66 loads room 39, froze 66, and every question was "a talk that never ends" (seen: 15 such).
+  - **Global 66 and 67** then run to their end inside the talk's frames, the step's end there. Nothing they do is a value kept, so nothing more is filed.
+  - **Who speaks.** The script's `printEgo` lines are the one played's: Henry's, who carries the coins.
+- **Results.**
+  - The Last Crusade's export is indy3-v54, 1178 files in all (as 0442's).
+  - Only indy3's talks file and its version marker changed. The things file is as 0442's.
+  - Talks summary: 20 talks, 1523 menus, 5869 choices, 5972 runs, 636007 bytes (was 19, 1508, 5837, 5924, 628563).
+  - The bowl's talk: 16 openings by its four bits (with all four set, its end), 15 menus, each of the questions whose bit is clear; each question leaves its own bit at 1 and ends the talk; nothing given, taken or gone to. 122's step has its extra line.
+  - No "not as" warnings.
+- **Tests.**
+  - **Exports.**
+    - Two full exports of every game (1178 files each) are byte-identical.
+    - Every other game's files are byte for byte as 0442's export (indy3q/exp/q1), made from this tree's base.
+  - **"verbs" self-test on the full export: it passes (exit 0, "selftest PASS").** "The Last Crusade's things" is 29 of 29, with a new case:
+    - in room 38, 34 chosen: Henry played, his coins carried;
+    - the coins used on the bowl: its talk begun, its four questions offered;
+    - 120 asked: the talk over, 1477 kept, Henry and his coins still there;
+    - kept through a save and a load;
+    - the coins again: 120 not offered, 121 is; the other three asked in turn;
+    - all four asked: the coins begin no menu, and the talk is over.
+
+    Against 0442's binary on 0442's worlds, every "verbs" line is the same but this case's and Full Throttle's ride, whose won and lost counts moved with the random draws (1 and 1, was 2 and 2; 4 of 4, 0 failed either way).
+  - **`tools/test_sandbox_engine.py`:** new `check_bowl_talk`, gated on v54: 48 steps on this export, 0 on 0442's. `check_bowl` (38), `check_switch`, `check_zeppelin`, `check_checkpoint`, `check_checkpoints`, `check_berlin`, `check_flight`, `check_alarm`, `check_boxing`, `check_officer`, `check_henry`, `check_captor`, `check_capture` and `check_tied` pass on this export too. `check_room77` fails, as it does on 0442's export (known since 0427: 116 kept).
+  - **`test_panel`** (ASan/UBSan) passes, 125 cases (was 124). Its new 0454 case covers the talk's row, its `kWorldTalks` row and kept bits, its use (only by 843 with Use), and the begin row. 0352's invariant allows a script's talk with no end value when an answer of two begins it and it reads values of its own. The counts: 20 script talks, 17 talk begins, 2 talk uses.
+  - **`test_world`** (ASan/UBSan) passes, its output as before.
+- **Mutations: 7 run, 7 caught.**
+  - **4 by `test_panel`:** the one played at x 130; the use by 842; the fourth bit 1481 in the kept values; the ticket taker not met in the begin row.
+  - **2 through the export:**
+    - the begin row at 0: 16 "not as its scripts have it" (`tools/export_worlds.py` fails), and `check_bowl_talk` fails (1 opening, no menus);
+    - the fourth bit left out of the talk's `also`: `check_bowl_talk` fails (8 openings).
+  - **1 through "verbs"** (28 of 29): a script's talk with no end value never begun by an answer.
+- **Not run:**
+  - the data suite;
+  - `tools/test_sandbox_engine.py` as a whole: its new check and the Last Crusade's others were run on this export;
+  - `test_talks`, `test_stage`, `test_duel`, `test_startup` and `test_world_setup` (their modules are not touched);
+  - the tour, keep and resume self-tests.
+- Not tested on an iPhone.
+- **Not done.** See survey-0452.md.
+  - **The radioman (goal 2).** Global 66's walk and 67's return are played inside the talk's step and leave nothing; his being away from room 40, the lock on room 39's 584 while he is there, his talk (global 78), his fight (67's numbers) and global 79 (593's class 6, 116 at 2) are not filed.
+  - **Rooms 82 to 94 (goal 3).** As survey-0442 has them.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0452 to 0454 (0444 as 0442, 0442 as 0441, 0435 as 0440). Its talk's row in kWorldScriptTalks stays the twentieth (+ 19: none other here adds one). The ticket taker met, written as kWorldClassValue + 40 on its chain, is + 42 here (0426's) in its kWorldEntryValues row (after 0426's room 39 row) and test_panel. Its four questions' kWorldValueClasses rows after 0427's alarm; its kWorldTalkBegins row as written, test_panel's count of them 19 (0445's Murray's two beside it). Its tools/test_sandbox_engine.py check after 0442's (`henry`, as live 0442 named it). indy3 export version 53 to 54. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

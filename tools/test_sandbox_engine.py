@@ -1193,6 +1193,39 @@ def check_switch(worlds):
     return len(kinds)
 
 
+def check_bowl_talk(worlds):
+    # (From 0454) The Last Crusade's zeppelin's bowl's talk (room 38, its
+    # local 202, kWorldScriptTalks' twentieth row, begun by Henry's coins
+    # used on the bowl), wherever its export is 0454's (indy3-v54), as its
+    # script has it (read with descumm): reading nothing, by its four bits
+    # (1477 to 1480) an opening each (sixteen); with all four set its opening
+    # alone (its end); else a menu of the questions whose bit is clear (120 to
+    # 123), each asked setting its own bit (1477 + its number less 120) and
+    # ending the talk; nothing given, taken or gone to.
+    talks = worlds/'indy3-talks.svq'
+    if not exported_since(worlds, 'indy3', 54):
+        return 0
+    tree = talk_tree(talks, 38, 0x6C00 + 19, 1)
+    if not tree:
+        raise SystemExit('FAIL: the Last Crusade\'s bowl\'s talk (room 38) not in its talks file (export indy3 again: tools/export_worlds.py)')
+    reads, openings, menus = tree
+    ends = [o for o in openings if o['next'] < 0]
+    if reads or len(openings) != 16 or len(ends) != 1 or len(menus) != 15:
+        raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: reads {reads}, {len(openings)} openings ({len(ends)} its end), {len(menus)} menus, not 0, 16 (1) and 15')
+    asked = set()
+    for menu in menus:
+        numbers = [n for n, _ in menu]
+        if not menu or len(numbers) != len(set(numbers)) or not set(numbers) <= {120, 121, 122, 123}:
+            raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: a menu of {numbers}, not of its four questions')
+        asked.add(tuple(sorted(numbers)))
+        for number, step in menu:
+            if step['leaves'] != [(0x8000 + 1477 + number - 120, 1)] or step['next'] >= 0 or step['given'] or step['took'] or step['goes'][0]:
+                raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s question {number}: leaves {step["leaves"]}, next {step["next"]}, not its bit set and the talk\'s end')
+    if len(asked) != 15:
+        raise SystemExit(f'FAIL: the Last Crusade\'s bowl\'s talk: {len(asked)} menus told apart, not 15')
+    return sum(len(m) for m in menus) + len(openings)
+
+
 def talk_tree(path, room, obj, kind):
     """(From 0425) A talks file's talk of that place, thing and verb kind as
     a graph: the value it reads, its openings and its menus, each opening a
@@ -1812,6 +1845,9 @@ if __name__ == '__main__':
         henry = check_switch(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s switch to Henry and back (its verbs 34 and 33) on its panel, drawn only where offered, {henry} verbs (from 0442)')
+        bowl_talk = check_bowl_talk(worlds)
+        if bowl_talk:
+            print(f'PASS: the Last Crusade\'s zeppelin\'s bowl\'s talk (room 38, local 202) by its four questions, each kept, {bowl_talk} steps (from 0454)')
         berlin = check_berlin(worlds)
         if berlin:
             print(f'PASS: the Last Crusade\'s Berlin (room 46): global 117\'s cut-scenes, the diary given back, its choice, the things shown with no cancel, the game\'s end and the way on to room 35, {berlin} steps (from 0425)')

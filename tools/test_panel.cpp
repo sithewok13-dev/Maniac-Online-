@@ -4463,7 +4463,12 @@ int main() {
 			// (From 0425 or no end value where its place's steps may end its
 			// game, kWorldTalkGameEnds: the Last Crusade's Berlin, its ways out
 			// room 35 or its game's end.)
-			assert((t->reads ? worldKeptValue(s.game, t->reads) : worldTalkBegin(s.game, t->room, kWorldScriptTalk + k) != nullptr || (s.scripts[0] && !s.at[0] && !s.scripts[1] && !s.scripts[2])) && (s.ends > 0 || (!s.ends && worldTalkGameEnd(s.game, t->room))) && s.who > 0 && worldTalkChoices(s.game));
+			// (From 0454 or no end value where an answer of two begins it,
+			// kWorldTalkUses, the values it reads its own: the Last Crusade's
+			// bowl's, its four questions.)
+			bool used = false;
+			for (const WorldTalkUse &u : kWorldTalkUses) used = used || (u.game == s.game && u.room == t->room && u.talk == kWorldScriptTalk + k);
+			assert((t->reads ? worldKeptValue(s.game, t->reads) : worldTalkBegin(s.game, t->room, kWorldScriptTalk + k) != nullptr || (s.scripts[0] && !s.at[0] && !s.scripts[1] && !s.scripts[2])) && (s.ends > 0 || (!s.ends && (worldTalkGameEnd(s.game, t->room) || (used && t->also[0])))) && s.who > 0 && worldTalkChoices(s.game));
 			for (int w = 0; w < kWorldScriptTalkWays; ++w) {
 				if (!s.scripts[w]) continue;
 				int same = 0;
@@ -4849,7 +4854,7 @@ int main() {
 		// the old book its show menu's.)
 		const WorldScriptTalk *t = worldScriptTalk(indy3, kWorldScriptTalk + 7);
 		const WorldTalk *row = worldScriptTalkRow(indy3, kWorldScriptTalk + 7);
-		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 19 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg); // (from 0411 ten: the road guard's; from 0425 eleven: Berlin's; from 0426 twelve: the ticket taker's; from 0440 nineteen: the checkpoints')
+		assert((int)(sizeof(kWorldScriptTalks) / sizeof(kWorldScriptTalks[0])) == 20 && t && t->who == 6 && t->costume == 11 && t->color == 11 && !t->arg); // (from 0411 ten: the road guard's; from 0425 eleven: Berlin's; from 0426 twelve: the ticket taker's; from 0440 nineteen: the checkpoints'; from 0454 twenty: the bowl's)
 		assert(worldScriptTalkScript(*t, 0) == 104 && !t->scripts[1] && !t->scripts[2] && t->ends == 115 && !t->opens[0] && !t->opens[1]);
 		assert(t->carries[0] == 68 && t->from[0] == 2 && t->carries[1] == 136 && t->from[1] == 7 && worldScriptTalkFrom(indy3, 136) == 7);
 		assert(row && row->room == 31 && row->kind == kWorldVerbWalk && !row->reads && !row->also[0] && !row->gives);
@@ -5315,6 +5320,36 @@ int main() {
 		for (const WorldSwitch &w : kWorldSwitches) assert(w.game == indy3 || !worldSwitchPlace(w.game, 1));
 	}
 	std::puts("PASS: from 0442 a verb its game turns on only where it offers it drawn and tapped only then; the Last Crusade's switch to Henry and back, his coins, in the catalog");
+	// (From 0454) The Last Crusade's zeppelin's bowl (room 38, 582): its talk,
+	// room 38's local 202 (a local script: 200 on, its game's globals fewer),
+	// begun by Henry's coins (843, of room 76) used on it (kWorldTalkUses),
+	// over room 38 itself, the pianist (actor 10, costume 75, colour 13) at
+	// 92,72, the one played at the bowl's walk-to spot 129,88, carrying only
+	// the coins; reading nothing, its four questions' bits 1477 to 1480 its
+	// `also`, each kept (1); no end value; the coins Henry's (kWorldSwitches).
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 54);
+		const int bowl = kWorldScriptTalk + 19;
+		const WorldScriptTalk *s = worldScriptTalk(indy3, bowl);
+		const WorldTalk *t = worldScriptTalkRow(indy3, bowl);
+		assert(s && s->who == 10 && s->costume == 75 && s->color == 13 && s->whoX == 92 && s->whoY == 72 && s->x == 129 && s->y == 88 && !s->arg);
+		assert(worldScriptTalkScript(*s, 0) == 202 && !s->scripts[1] && !s->scripts[2] && !s->ends && !s->opens[0] && !s->opens[1]);
+		assert(s->carries[0] == 843 && s->from[0] == 76 && !s->carries[1] && worldScriptTalkFrom(indy3, 843) == 76);
+		assert(t && t->room == 38 && t->kind == kWorldVerbWalk && !t->reads && !t->gives && !t->costume && t->also[4] == 0 && t->also[5] == 0);
+		for (int k = 0; k < 4; ++k) assert(t->also[k] == 0x8000 + 1477 + k && worldKeptValue(indy3, t->also[k]) && worldKeptValueAs(indy3, t->also[k], 1) == 1);
+		const WorldTalkUse *use = worldTalkUse(indy3, 38, 582, kWorldVerbUse, 843);
+		assert(use && use->talk == bowl && !worldTalkUse(indy3, 38, 582, kWorldVerbUse, 842) && !worldTalkUse(indy3, 38, 582, kWorldVerbGive, 843) && !worldTalkUse(indy3, 39, 582, kWorldVerbUse, 843));
+		const WorldSwitch *henry = worldSwitch(indy3, 34);
+		assert(henry && henry->holds == s->carries[0] && worldSwitchPlace(indy3, t->room) && !worldTalkGameEnd(indy3, 38) && !worldCatchEnd(indy3, 38));
+		const WorldTalkBegin *met = worldTalkBegin(indy3, 38, bowl);
+		assert(met && met->var == kWorldClassValue + 42 && met->value == 1 && !met->x && !met->y && worldKeptClass(indy3, met->var) && worldKeptClass(indy3, met->var)->object == 583);
+		assert((int)(sizeof(kWorldTalkUses) / sizeof(kWorldTalkUses[0])) == 2);
+	}
+	std::puts("PASS: from 0454 the Last Crusade's zeppelin's bowl's talk in the catalog: room 38's local 202 begun by Henry's coins, its four questions kept");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -6575,7 +6610,7 @@ int main() {
 		assert(kite && kite->late == 5 * 60 && kite->over == 20 * 60 && kite->waited == 158 && kite->overVar == 159);
 		for (const WorldTalkBegin &b : kWorldTalkBegins) {
 			if (b.game == 9 && b.room == 29) continue; // (from 0445 The Curse's Murray's, begun by a value kept, his arrival's reading nothing: see its own case)
-			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(((b.game == 1 && b.room == 19) || (b.game == 3 && (b.room == 46 || b.room == 39))) && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case; from 0425 Berlin's likewise; from 0426 the ticket taker's)
+			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(((b.game == 1 && b.room == 19) || (b.game == 3 && (b.room == 46 || b.room == 39 || b.room == 38))) && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case; from 0425 Berlin's likewise; from 0426 the ticket taker's; from 0454 the bowl's)
 			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
 			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72))); continue; } // (from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
@@ -6592,7 +6627,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 18); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 19); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two; from 0454 19, the bowl's)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
