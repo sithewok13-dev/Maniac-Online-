@@ -31073,3 +31073,138 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0460 — Zak McKracken: the yellow crystal travelled by as its game travels (charged, a map drawn and carried, Zak only) and the crystals' map drawn with the crayons (zak export version 40)
+
+Stacked on 0459 (written on 0447 as first made, beside 0459, on the live tree at 0415; zak7/work).
+
+Every
+number was read with descumm from the user's copy (global scripts 45, 60 and 61, the crayons'
+and the crystal's code, room 29's entry and things 480 to 487); nothing was copied. What is
+left (the markings grid, the shaman, the Earth steps after) is in
+scratchpad/zak7/work/survey-0470.md. Zak's switching and room 13's fire are 0459's (zak6), not
+touched here.
+
+### What was wrong
+1. **The yellow crystal (81) was any thing carried.** Its Use alone (it has no preposition)
+   starts global script 60, the way between places after Seattle: Zak only (VAR_EGO 1), only
+   while it is charged (its state bit 4, which the shaman's script 45 sets), never from LFL room
+   19, and only with a map drawn and carried (the torn wallpaper 17 with Var[193] set, room 29
+   shown as 153; else the phone bill 15 with Var[194], as 154). The map's things send him to
+   129 (Seattle's chamber, at 309), 130 (Mexico's, at 309), 137 (Peru, at 632), 25 (the
+   crystalabra, at 437) and, only at the value 2, 193 (Mars, at 296); 483 and 485 lead nowhere.
+   - The new engine held it for a second thing, so nothing travelled.
+   - Nothing kept the crystal's charge.
+2. **The map was never drawn.** The crayons (25) used on the wallpaper or the bill run global
+   script 61: Var[193] or Var[194] at 1 the first time, at 2 once Zak has seen the crystals'
+   map in Egypt (bit 1455 + 1). Neither value was kept, and no answer read the bit.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- kWorldThingCharged (0x7400) and kWorldThingStates {11, 81}: a thing's state bit 4 as a value
+  kept (the crystal's charge).
+- kWorldKeptValues, Zak's: bit 1456 (1), 193 and 194 (1, 2), the charge (1).
+- kWorldValueReaders, Zak's: the crayons used with 17 and 15 (room 2) and 17 and 15 used with
+  the crayons (room 1), reading bit 1456.
+- New kWorldTripThings and kWorldTripPlaces: the crystal's gates (actor 1, not from room 19,
+  the charge, the two maps and their values) and its five places, each with the thing it
+  arrives at and the value it needs (Mars 2).
+- kWorldSandboxTripRequest (the sandbox's request + 5, + a place's index).
+- worldExportVersion: Zak 38 to 39 (13 to 14 over the base).
+
+**engines/scumm/scummverse_world_export.inc:** the three keptRead/keptWrite pairs read and write
+kWorldThingStates' bit (getState & kObjectStateLocked).
+
+**engines/scummverse/sandbox.cpp and sandbox.h:**
+- tripUse: the crystal used alone (useItem, before it would be held). Refused with the new
+  engine's own line (none of the game's is filed) when the one played is not Zak (by
+  kWorldPlayedIn: Melissa on Mars), it is not charged, in room 19, on a ride, or with no map
+  drawn and carried; else the iPhone's list of places ("Travel by the crystal to"), each
+  installed place its map's value shows but where Zak is.
+- tripChosen (a list request): the place entered, the one played at its thing; closing the list
+  takes him nowhere.
+- Not modelled: the map's names (its game names a place only once travelled to), the cut-scene
+  (sound and glow), and what script 60 stops on the way (switching allowed again, the sea's and
+  the biplane's scripts: Zak in the sea and the biplane are not played).
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change. The crayons' four rows are filed
+  with bit 1456 at 0 (193 or 194 left at 1, his line) and at 1 (left at 2).
+- The crystal is still never carried in play: Stonehenge's altar (room 134, loop 651) and the
+  shaman (room 151, script 45) are not played yet (survey-0470.md).
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends "; 1 of 1 of the
+crystals' map drawn once seen; 1 of 1 of the yellow crystal travelled by (7 refused)".
+- **The map:** the crayons and the wallpaper carried, in room 1: used together, a line, 193 at
+  1; bit 1456 set, again: 193 at 2, the wallpaper still carried; kept through a save and a load.
+- **The trips** (the iPhone's list replaced by a stand-in):
+  1. Refused (no list, still there, not held, a line): uncharged with no map; charged with
+     no map; with the wallpaper at 193 0; uncharged with the wallpaper at 2; at 2 in room 19;
+     at 2 in room 182 (Melissa played).
+  2. In room 144 at 2: a list of all five places; closed, nowhere.
+  3. Each place chosen in turn: entered, the one played at its thing, the crystal and the map
+     still carried; never the place he is in offered.
+  4. At 1: Mars not offered.
+  5. The wallpaper left behind: refused; the phone bill at 194 2: a list, and Mexico reached.
+- The whole verbs self-test passes on the final Zak export (with the mansion). Zak's records:
+  6006 of 6632 singles and 1356 of 1776 pairs, as 0447.
+- Doors self-test passes (312 tried, 312 through). Tour self-test passes.
+
+**tools/test_sandbox_engine.py:** at zak-v39 it wants the map (1 of 1) where rooms 1 and 2 are
+exported and the trips (1 of 1, 7 refused) where their places, 144, 19 and 182 are. Run with a
+small harness on this verbs output: PASS.
+
+**test_panel (ASan/UBSan):** new check "the crystals' map and the yellow crystal's trips in the
+catalog" (the kept values and their values, the charge's key and range, the four crayons' rows,
+the trip's gates and five places, the request range, version 39). All 130 checks pass.
+
+### Mutations
+Each was caught by the test named. "Re-exported" means a fresh Zak export with the mutated binary.
+
+| Mutation | Caught by |
+|---|---|
+| Zak's version not bumped | test_panel |
+| 193 kept at 2 only | test_panel |
+| A crayons' row reading bit 1455 | test_panel |
+| Mars offered at 1 | test_panel |
+| The charge's thing 80, not 81 | test_panel |
+| Not from room 20, not 19 | test_panel |
+| The charge not checked (sandbox) | the verbs case (uncharged with a map) and the Python check |
+| Room 19 not refused (sandbox) | the verbs case and the Python check |
+| Mars offered whatever the value (sandbox) | the verbs case and the Python check |
+| The crystal's Use not handed to tripUse (sandbox) | the verbs case and the Python check |
+| Arrived anywhere, not at the place's thing (sandbox) | the verbs case and the Python check |
+| The place Zak is in offered (sandbox) | the verbs case and the Python check |
+| Anyone travelling, not only Zak (sandbox) | the verbs case and the Python check |
+| A crayons' row left out (re-exported) | the Python check (0 of 0 map) |
+
+- The charge's mutation first passed: the only uncharged case had no map either. A case
+  uncharged with a map drawn was added; it then fails.
+
+### Exports
+- **Zak:** two exports (with the mansion) are byte-identical. Against the baseline, only
+  zak-things.svo and the marker (zak-v38 to zak-v39) differ.
+- **Every other game** (mansion, Monkey Island, Monkey Island 2, Loom, the Last Crusade, Fate of
+  Atlantis, Day of the Tentacle, Sam & Max, Full Throttle, The Dig, the Curse) exported with the
+  final engine changes (1184 files): every file of theirs is byte for byte the same as the
+  baseline (zak5's final binary, the 0447 tree; the same binary as zak6's baseline, whose export
+  was used).
+- The last change after that full export was to the sandbox's verbs case only (no export code).
+
+### Merging with 0459
+0459 (zak6) also bumps Zak from 38 to 39. Stacked, Zak's version must go one higher than
+the other's (40), with its comment and the Python checks' `zakv >= 39` kept where they are.
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- The rides self-test (not touched), test_talks, test_world, test_stage (not touched),
+  test_playthrough_zak (the classic engine is not changed).
+- The crystal in real play: it is never carried yet (Stonehenge and the shaman not played).
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0470 to 0460 (0447 kept). Written beside 0459 on zak5's tree (the live tree at 0415 plus 0447), both incremental on 0447; merged onto 0459 here. Its version note after 0459's, "zak-v40"; its kWorldValueReaders rows (the crayons and the maps) after 0459's fire rows; its thing-state readers and writer in the export after 0455's cast-away ones and 0425's thing owners. The new engine's Zak line takes its map and trips after 0459's fire, and tools/test_sandbox_engine.py reads them as groups 20 to 24 after 0459's 18 and 19, from zak 40 (0459's fire from 39); test_panel's check of its rows reads zak 40. zak export version 39 to 40. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

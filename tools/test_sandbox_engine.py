@@ -3523,7 +3523,8 @@ if __name__ == '__main__':
                        r'.*?; (\d+) of (\d+) given as its sentence gives(?:; (\d+) of (\d+) of the plane\'s cabin played aboard)?'
                        r'(?:; (\d+) of (\d+) of its stewardess played as its scripts play her; (\d+) of (\d+) of the peanuts given to Seattle\'s squirrel)?'
                        r'(?:; (\d+) of (\d+) of Seattle\'s tree climbed once the squirrel is fed; (\d+) of (\d+) of the blue crystal taken once lit)?'
-                       r'(?:; (\d+) of (\d+) of the fire in the tree lighting the way into the crystal\'s chamber)?', output)
+                       r'(?:; (\d+) of (\d+) of the fire in the tree lighting the way into the crystal\'s chamber)?'
+                       r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -3534,6 +3535,8 @@ if __name__ == '__main__':
         tree = zakv >= 38 and all((worlds/f'zak-{r}.svw').exists() for r in (12, 13))  # (from 0447)
         crystal = zakv >= 38 and (worlds/'zak-129.svw').exists()
         fire = zakv >= 39 and all((worlds/f'zak-{r}.svw').exists() for r in (13, 129))  # (from 0459)
+        drawn = zakv >= 40 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 2))  # (from 0460)
+        trips = zakv >= 40 and all((worlds/f'zak-{r}.svw').exists() for r in (129, 130, 137, 25, 193, 144, 19, 182))
         if not zp or zp.group(1) != zp.group(2) or (zak33 and (worlds/'zak-1.svw').exists() and zp.group(1) == '0') or \
                 (zak33 and (worlds/'zak-2.svw').exists() and zp.group(3) != '1'):
             raise SystemExit('FAIL: Zak\'s CashCard\'s place once given, or its living room\'s answers (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3552,6 +3555,9 @@ if __name__ == '__main__':
         if zakv >= 39 and (zp.group(18) is None or zp.group(18) != zp.group(19) or (fire and zp.group(18) != '1')):  # (from 0459)
             raise SystemExit('FAIL: the fire inside Seattle\'s tree (Zak\'s room 13) not laid and lit as its game lays it, or the way into the crystal\'s chamber '
                              'not shown by its light only (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        if zakv >= 40 and (zp.group(20) is None or zp.group(20) != zp.group(21) or zp.group(22) != zp.group(23) or (drawn and zp.group(20) != '1') or (trips and (zp.group(22) != '1' or zp.group(24) != '7'))):  # (from 0460, on 0459's)
+            raise SystemExit('FAIL: the crystals\' map (Zak\'s global script 61) not drawn as its game draws it (1, 2 once seen), or the yellow crystal (81, global script 60) not travelled by as its game '
+                             'travels (charged, a map drawn and carried, Zak only, not from room 19; each place at its thing; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -3559,7 +3565,8 @@ if __name__ == '__main__':
               (f'; {zp.group(10)} of its stewardess played as its scripts play her (the sink, the call, the galley, the cushion and the lighter, the bins and the tank, '
                f'the bathroom\'s door, the peanuts); {zp.group(12)} of the peanuts given to Seattle\'s squirrel' if zp.group(10) is not None else '') +
               (f'; {zp.group(14)} of Seattle\'s tree climbed once the squirrel is fed; {zp.group(16)} of the blue crystal taken once lit' if zp.group(14) is not None else '') +
-              (f'; {zp.group(18)} of the fire in the tree lighting the way into the crystal\'s chamber' if zp.group(18) is not None else ''))
+              (f'; {zp.group(18)} of the fire in the tree lighting the way into the crystal\'s chamber' if zp.group(18) is not None else '') +
+              (f'; {zp.group(20)} of the crystals\' map drawn (1, 2 once seen); {zp.group(22)} of the yellow crystal travelled by, {zp.group(24)} refused' if zp.group(20) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

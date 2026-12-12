@@ -4075,6 +4075,49 @@ int main() {
 		assert(laid == 3 && lines == 3 && drawing == 1 && late == 2 && door && door->target == 129 && door->switched && back && !back->switched && worldExportVersion("zak") >= 39);
 	}
 	std::puts("PASS: the fire inside Seattle's tree in the catalog (153 kept, laid and lit by its rows, the drawing lit by it, the chamber's door switched)");
+	// (From 0460) The crystals' map and the yellow crystal's trips: Zak's 193
+	// and 194 kept at 1 and 2, bit 1456 at 1, the crystal's charge (its state
+	// bit 4, kWorldThingCharged) at 1, of nobody else's; the crayons (25, room
+	// 2) used with the torn wallpaper (17) and the phone bill (15, room 1),
+	// either way round, reading 1456; the crystal (81) Zak's only, never from
+	// room 19, charged, by the wallpaper's 193 then the bill's 194; its five
+	// places, each one of Zak's places other than where it is used from and
+	// its thing there as room 29's code names it, Mars only at 2, every one
+	// a list request below the sandbox's game requests; version 40.
+	{
+		using namespace WorldCatalog;
+		const int zak = 11, charged = kWorldThingCharged + 81;
+		assert(worldKeptValue(zak, 193) && worldKeptValue(zak, 194) && worldKeptValue(zak, 0x8000 + 1456) && worldKeptValue(zak, charged) && !worldKeptValue(0, charged));
+		for (const WorldKeptValue &k : kWorldKeptValues) {
+			if (k.game != zak || (k.var != 193 && k.var != 194 && k.var != 0x8000 + 1456 && k.var != charged)) continue;
+			const bool map = k.var == 193 || k.var == 194;
+			assert(k.values[0] == 1 && k.values[1] == (map ? 2 : 0) && !k.values[2]);
+		}
+		const WorldThingState *st = worldThingState(zak, charged);
+		assert(st && st->object == 81 && !worldThingState(zak, charged + 1) && !worldThingState(0, charged) && !worldThingState(zak, kWorldThingPicture + 81) && !worldThingOwner(zak, charged));
+		assert(kWorldThingCharged > kWorldThingPicture + 0x3FF && kWorldThingCharged + 0x3FF < kWorldPieceValue && !worldPictureValue(zak, charged));
+		int drawn = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.reads != 0x8000 + 1456) continue;
+			const bool crayons = v.room == 2 && v.object == 25 && (v.with == 17 || v.with == 15);
+			const bool maps = v.room == 1 && (v.object == 17 || v.object == 15) && v.with == 25;
+			assert((crayons || maps) && v.kind == kWorldVerbUse && !v.need && !v.bare && !v.later && !v.kids && !v.marks); ++drawn;
+		}
+		assert(drawn == 4);
+		const WorldTripThing *t = worldTripThing(zak, 81);
+		assert(t && t->actor == 1 && t->notFrom == 19 && t->charged == charged && t->maps[0] == 17 && t->reads[0] == 193 && t->maps[1] == 15 && t->reads[1] == 194 && !worldTripThing(zak, 55) && !worldTripThing(0, 81));
+		const int rooms[] = {129, 130, 137, 25, 193}, at[] = {309, 309, 632, 437, 296};
+		assert(kWorldTripPlaceCount == 5 && kWorldTripPlaceCount <= 10 && kWorldSandboxTripRequest + 10 <= kWorldSandboxGameRequest && kWorldSandboxTripRequest > kWorldSandboxStayRequest);
+		const WorldMap *map = worldMap(zak);
+		for (int i = 0; i < kWorldTripPlaceCount; ++i) {
+			const WorldTripPlace &p = kWorldTripPlaces[i];
+			bool place = false;
+			for (int r = 0; map && r < map->roomCount; ++r) place = place || map->rooms[r].room == p.room;
+			assert(p.game == zak && p.thing == 81 && p.room == rooms[i] && p.arrival == at[i] && p.value == (p.room == 193 ? 2 : 1) && place && p.label && *p.label && p.room != t->notFrom);
+		}
+		assert(worldExportVersion("zak") >= 40);
+	}
+	std::puts("PASS: the crystals' map and the yellow crystal's trips in the catalog (193 and 194 kept at 1 and 2, the crayons' rows reading bit 1456, its charge kept, Zak only, never from room 19, five places at their things, Mars at 2)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
