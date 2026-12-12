@@ -4626,7 +4626,7 @@ int main() {
 		bool tower = false;
 		for (int i = 0; map && i < map->roomCount; ++i) tower = tower || map->rooms[i].room == 76;
 		const WorldLink *gate = worldLinkFrom(ft, 26, 175), *back = worldLinkFrom(ft, 76, 396);
-		assert(tower && gate && gate->target == 76 && gate->arrival == 396 && back && back->target == 26 && back->arrival == 175 && map->linkCount == 97);
+		assert(tower && gate && gate->target == 76 && gate->arrival == 396 && back && back->target == 26 && back->arrival == 175 && map->linkCount >= 97); // (from 0451 98: room 48's way to 49)
 		const WorldTimedSpot *spot = worldTimedSpot(ft, 262);
 		assert(spot && spot->room == 76 && spot->box == 13 && !worldTimedSpot(ft, 261) && !worldTimedSpot(ft + 1, 262));
 		assert(worldPastPicture(ft, 76, 400) == 2);
@@ -7882,19 +7882,19 @@ int main() {
 			for (const WorldRoadRide &o : kWorldRoadRides) same += o.game == r.game && o.room == r.room && o.object == r.object;
 			assert(r.game == ft && worldRoad(r.game) && same == 1 && r.object > 0 && worldRoadRideAt(r.game, r.room, r.object, r.kind ? (int)r.kind : (int)kWorldVerbWalk) == &r);
 			assert(r.first == r.room || (r.room == 12 && r.first == 12));
-			assert(r.second == 43 || r.second == 45 || (r.first == 12 && r.second == 12));
+			assert(r.second == 43 || r.second == 45 || (r.first == 12 && r.second == 12) || (r.first == 48 && r.second == 48)); // (from 0451 the mine road)
 			highway += r.room == 12 && r.object == 96 && r.kind == kWorldVerbTalk;
 			++rows;
 		}
-		assert(rows == 6 && highway == 1 && !worldRoadRideAt(ft, 12, 96, kWorldVerbLook) && worldRoadRideAt(ft, 43, 215, kWorldVerbLook));
+		assert(rows == 7 && highway == 1 && !worldRoadRideAt(ft, 12, 96, kWorldVerbLook) && worldRoadRideAt(ft, 43, 215, kWorldVerbLook));
 		const int pairs[10][2] = {{130, 43}, {144, 43}, {130, 45}, {144, 45}, {45, -1}, {43, -1}, {130, 43}, {130, 45}, {144, 130}, {12, -1}};
-		assert(worldRoadEndCount(ft) == 10);
+		assert(worldRoadEndCount(ft) == 11); // (from 0451 the cave's too)
 		for (int g = 0; g < games; ++g) assert(g == ft || (!worldRoadEndCount(g) && !worldRoadEnd(g, 0)));
 		for (int n = 0; n < 10; ++n) {
 			const WorldRoadEnd *e = worldRoadEnd(ft, n);
 			assert(e && e->first == pairs[n][0] && e->third == pairs[n][1] && e->met == (n == 9) && !(e->set & e->clear) && !(e->set & ~7) && !(e->clear & ~7));
 		}
-		assert(!worldRoadEnd(ft, 10) && worldRoadEnd(ft, 6)->set == 5 && worldRoadEnd(ft, 0)->clear == 1 && worldRoadEnd(ft, 1)->set == 2);
+		assert(!worldRoadEnd(ft, 11) && worldRoadEnd(ft, 6)->set == 5 && worldRoadEnd(ft, 0)->clear == 1 && worldRoadEnd(ft, 1)->set == 2);
 		int results = 0, both = 0;
 		for (const WorldRoadResult &x : kWorldRoadResults) {
 			int same = 0;
@@ -7945,9 +7945,46 @@ int main() {
 		assert(worldRoadValue(ft, 0x8000 + 141) && worldRoadValue(ft, 0x8000 + 180) && worldRoadValue(ft, 0x8000 + 181) && !worldRoadValue(ft, 0x8000 + 185));
 		assert(worldRoadThing(ft, 249) && !worldRoadThing(ft, 248));
 		for (int g = 0; g < games; ++g) assert(g == ft || (!worldRoadValue(g, 0x8000 + 141) && !worldRoadThing(g, 249)));
-		assert(worldExportVersion("ft") == kWorldExportVersion + 17);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 17); // (from 0451 a later version)
 	}
 	std::puts("PASS: from 0450 Full Throttle's forks brought third and the ride's [7] and [8] (bits 180 and 181, 141 and the goggles by them) in the catalog, at version 42");
+	// (From 0451) Full Throttle's ride's later ends: its gates (kWorldRoadGates)
+	// bits 179, 187 and 186 for [4] to [6], each a value kept, no other
+	// game's; the mine road's row (room 48's 251, 82 [48,48]) and the cave's
+	// end ([1] 47, by [8]); the limo's crash (8) clearing [4] and setting
+	// [5]; worldRoadEndReached as INSANE's film reaches them (from nothing
+	// kept the highway's and the ranch road's stops, the vista, Father Torque
+	// and the cave; the chase, [4], only while [5] is clear; the crash from
+	// [6] kept, never from [5]); worldRoadEndGates; version 43.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		const WorldRoadGates *gv = worldRoadGates(ft);
+		assert(gv && gv->vars[0] == 0x8000 + 179 && gv->vars[1] == 0x8000 + 187 && gv->vars[2] == 0x8000 + 186);
+		for (int k = 0; k < 3; ++k) assert(worldKeptValue(ft, gv->vars[k]) && worldKeptValueAs(ft, gv->vars[k], 1) == 1 && worldKeptValueAs(ft, gv->vars[k], 0) == 0);
+		for (int g = 0; g < games; ++g) assert(g == ft || !worldRoadGates(g));
+		const WorldRoadRide *mine = worldRoadRideAt(ft, 48, 251, kWorldVerbWalk);
+		assert(mine && mine->first == 48 && mine->second == 48 && !worldRoadRideAt(ft, 48, 250, kWorldVerbWalk));
+		const WorldRoadEnd *cave = worldRoadEnd(ft, 10), *crash = worldRoadEnd(ft, 8);
+		assert(cave && cave->first == 47 && cave->third == -1 && cave->set == 16 && !cave->clear && !cave->met && !cave->gives && !cave->takes);
+		assert(crash->gives == 2 && crash->takes == 1 && crash->set == 5 && crash->clear == 2);
+		for (int n = 0; n < 10; ++n) assert(n == 8 || (!worldRoadEnd(ft, n)->gives && !worldRoadEnd(ft, n)->takes));
+		auto reached = [&](int gates) { int m = 0; for (int n = 0; n < worldRoadEndCount(ft); ++n) if (worldRoadEndReached(*worldRoadEnd(ft, n), gates)) m |= 1 << n; return m; };
+		assert(reached(0) == (1 << 0 | 1 << 2 | 1 << 4 | 1 << 9 | 1 << 10));
+		assert(reached(4) == (1 << 0 | 1 << 2 | 1 << 4 | 1 << 6 | 1 << 7 | 1 << 8 | 1 << 9 | 1 << 10)); // ([6]: the chase on to the crash)
+		const int stops = 1 << 0 | 1 << 2 | 1 << 4, broken = 1 << 1 | 1 << 3 | 1 << 5;
+		assert(reached(2) == (stops | broken | 1 << 9 | 1 << 10)); // ([5]: no chase, the broken car)
+		assert(reached(6) == (stops | broken | 1 << 9 | 1 << 10)); // ([5] and [6]: the crash had)
+		assert(reached(7) == (stops | broken | 1 << 6 | 1 << 7 | 1 << 9 | 1 << 10)); // ([4] kept: on from it; the limo crashed once)
+		assert(worldRoadEndGates(*crash, 4) == 6 && worldRoadEndGates(*crash, 5) == 6 && worldRoadEndGates(*worldRoadEnd(ft, 6), 4) == 5);
+		assert(worldRoadEndGates(*cave, 0) == 16 && worldRoadEndGates(*cave, 5) == 21 && worldRoadEndGates(*worldRoadEnd(ft, 0), 1) == 0 && worldRoadEndGates(*worldRoadEnd(ft, 9), 3) == 3);
+		const WorldLink *ramp = worldLinkFrom(ft, 48, 250);
+		assert(ramp && ramp->target == 49 && !ramp->arrival && !worldLinkFrom(ft, 48, 251) && worldMap(ft)->linkCount == 98); // (room 48's way to 49; 251 the ride)
+		assert(worldExportVersion("ft") == kWorldExportVersion + 18);
+	}
+	std::puts("PASS: from 0451 Full Throttle's ride's later ends by its gates kept (179, 187, 186), the mine road and its cave in the catalog, at version 43");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

@@ -1067,6 +1067,16 @@ static Ride ride() {
 	a.ends.push_back(e);
 	e = RideEnd(); e.end = 9; e.room = 12; e.x = 156; e.y = 101; e.facing = 2; e.chained = 1;
 	a.ends.push_back(e);
+	// (From 0451 an end by other gates: the limo's crash from [4] and [6]
+	// kept, the fender made touchable in room 144; then the highway's stop
+	// again, end 0 under gates 5, after end 9 under gates 0.)
+	e = RideEnd(); e.end = 0; e.room = 130; e.gates = 5;
+	a.ends.push_back(e);
+	e = RideEnd(); e.end = 8; e.room = 45; e.x = 177; e.y = 62; e.gates = 5;
+	RideTouch t;
+	t.room = 144; t.thing = 648; t.touchable = true;
+	e.touches.push_back(t);
+	a.ends.push_back(e);
 	RideRow b;
 	b.room = 12; b.object = 96; b.first = 12; b.second = 12;
 	r.rows.push_back(a); r.rows.push_back(b);
@@ -1081,7 +1091,30 @@ static void testRideFile() {
 	Ride back;
 	std::string why;
 	CHECK(parseRide(bytes.data(), bytes.size(), back, why) && writeRide(back) == bytes && back.rows.size() == 2 && back.rows[0].ends[1].leaves[0].var == 0x8000 + 288 &&
-		back.rows[0].ends[2].chained == 1 && back.rows[0].ends[0].chained == -1 && back.names[0].second == "a chain");
+		back.rows[0].ends[2].chained == 1 && back.rows[0].ends[0].chained == -1 && back.names[0].second == "a chain" &&
+		back.rows[0].ends[4].gates == 5 && back.rows[0].ends[4].touches.size() == 1 && back.rows[0].ends[4].touches[0].thing == 648 && back.rows[0].ends[4].touches[0].touchable &&
+		!std::memcmp(bytes.data(), "SVR2", 4)); // (from 0451)
+	// (From 0451 a file of before, "SVRR": no gates or touches, every end of
+	// gates 0, read as it was.)
+	{
+		Ride old = ride();
+		old.rows[0].ends.resize(3);
+		std::vector<uint8_t> was = {'S', 'V', 'R', 'R'};
+		auto u8 = [&](int v) { was.push_back((uint8_t)v); };
+		auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
+		u8((int)old.rows.size());
+		for (const RideRow &row : old.rows) {
+			u16(row.room); u16(row.object); u8(row.first); u8(row.second); u8((int)row.ends.size());
+			for (const RideEnd &x : row.ends) {
+				u8(x.end); u16(x.room); u16(x.x); u16(x.y); u8(x.facing); u8(x.chained < 0 ? 255 : x.chained); u8((int)x.leaves.size());
+				for (const RideLeave &v : x.leaves) { u16(v.var); u16(v.value & 0xFFFF); }
+			}
+		}
+		u8((int)old.names.size());
+		for (const auto &n : old.names) { u16(n.first); u8((int)n.second.size()); for (char c : n.second) u8((uint8_t)c); }
+		Ride read;
+		CHECK(parseRide(was.data(), was.size(), read, why) && read.rows[0].ends.size() == 3 && read.rows[0].ends[1].gates == 0 && read.rows[0].ends[1].leaves.size() == 1 && writeRide(read) == writeRide(old));
+	}
 	for (size_t n = 0; n < bytes.size(); ++n) CHECK(!parseRide(bytes.data(), n, back, why));
 	std::vector<uint8_t> more = bytes;
 	more.push_back(0);
@@ -1096,6 +1129,10 @@ static void testRideFile() {
 	CHECK(refused([](Ride &x) { x.rows[1].first = 0; }));
 	CHECK(refused([](Ride &x) { x.rows[0].ends[1].leaves[0].var = 0; }));
 	CHECK(refused([](Ride &x) { x.names[0].second.clear(); }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[3].gates = 0; })); // (from 0451 gates out of order)
+	CHECK(refused([](Ride &x) { x.rows[0].ends[3].gates = 8; }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[4].touches[0].thing = 0; }));
+	CHECK(refused([](Ride &x) { x.rows[0].ends[4].touches[0].room = 0; }));
 	int flips = 0;
 	for (size_t n = 0; n < bytes.size(); ++n)
 		for (int bit = 0; bit < 8; ++bit) {
@@ -1168,8 +1205,15 @@ static void testRideBridge() {
 	char error[64];
 	CHECK(!DuelBridge::loadRide(7, bytes.data(), 3, error, sizeof(error)) && !DuelBridge::rideLoaded(7));
 	CHECK(DuelBridge::loadRide(7, bytes.data(), bytes.size(), error, sizeof(error)) && DuelBridge::rideLoaded(7) && DuelBridge::rideRows(7) == 2);
-	CHECK(DuelBridge::ride(7, 0, -1, "ends") == 3 && DuelBridge::ride(7, 0, 1, "room") == 45 && DuelBridge::ride(7, 0, 1, "y") == 119 && DuelBridge::ride(7, 0, 2, "chained") == 1);
-	CHECK(DuelBridge::ride(7, 0, 3, "room") == -1 && DuelBridge::ride(7, 2, -1, "room") == -1 && DuelBridge::ride(7, 0, -1, "nothing") == -1);
+	CHECK(DuelBridge::ride(7, 0, -1, "ends") == 5 && DuelBridge::ride(7, 0, 1, "room") == 45 && DuelBridge::ride(7, 0, 1, "y") == 119 && DuelBridge::ride(7, 0, 2, "chained") == 1);
+	// (From 0451 an end's gates and touches.)
+	CHECK(DuelBridge::ride(7, 0, 4, "gates") == 5 && DuelBridge::ride(7, 0, 4, "touches") == 1 && DuelBridge::ride(7, 0, 1, "gates") == 0 && DuelBridge::ride(7, 0, 1, "touches") == 0);
+	{
+		int room = 0, thing = 0;
+		bool on = false;
+		CHECK(DuelBridge::rideTouch(7, 0, 4, 0, room, thing, on) && room == 144 && thing == 648 && on && !DuelBridge::rideTouch(7, 0, 4, 1, room, thing, on) && !DuelBridge::rideTouch(7, 0, 0, 0, room, thing, on));
+	}
+	CHECK(DuelBridge::ride(7, 0, 5, "room") == -1 && DuelBridge::ride(7, 2, -1, "room") == -1 && DuelBridge::ride(7, 0, -1, "nothing") == -1);
 	int var = 0, value = 0;
 	CHECK(DuelBridge::rideLeave(7, 0, 1, 0, var, value) && var == 0x8000 + 288 && value == 1 && !DuelBridge::rideLeave(7, 0, 0, 0, var, value));
 	CHECK(DuelBridge::rideRowAt(7, 12, 96) == 1 && DuelBridge::rideRowAt(7, 12, 0) == -1 && DuelBridge::rideRowAt(7, 43, 216) == -1);
@@ -1194,7 +1238,11 @@ static void testRideBridge() {
 	DuelBridge::rideBegin();
 	for (const RideRow &row : r.rows) {
 		DuelBridge::rideRow(row.room, row.object, row.first, row.second);
-		for (const RideEnd &e : row.ends) { DuelBridge::rideEnd(e.end, e.room, e.x, e.y, e.facing, e.chained); for (const RideLeave &l : e.leaves) DuelBridge::rideLeaveAdd(l.var, l.value); }
+		for (const RideEnd &e : row.ends) {
+			DuelBridge::rideEnd(e.end, e.room, e.x, e.y, e.facing, e.chained, e.gates);
+			for (const RideLeave &l : e.leaves) DuelBridge::rideLeaveAdd(l.var, l.value);
+			for (const RideTouch &t : e.touches) DuelBridge::rideTouchAdd(t.room, t.thing, t.touchable); // (from 0451)
+		}
 	}
 	for (const auto &n : r.names) DuelBridge::rideNameAdd(n.first, n.second.c_str());
 	std::vector<uint8_t> out(DuelBridge::rideWritten(nullptr, 0));

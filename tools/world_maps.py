@@ -152,6 +152,14 @@ HAND_DOORS = {('ft', 91, 460): (28, 192)}
 # while the cops are not after the one played: bits 33 and 29), room 76
 # exported from 0365 (taller than the screen: from 0335).
 HAND_DOORS |= {('ft', 26, 175): (76, 396), ('ft', 76, 396): (26, 175)}
+# From 0451 the mine road's way on to the cave ramp (room 48, 250: on the
+# bike its sentence script 2000 runs 2002 or 2007, either way global script
+# 136, which loads room 49 and puts the one played there, at no thing of
+# it). Its other way, 251, is the mine road ridden (82 [48,48]: the
+# catalog's kWorldRoadRides), not a door. Read with descumm, nothing copied.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+HAND_DOORS |= {('ft', 48, 250): (49, 0)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,

@@ -510,7 +510,11 @@ def check_ride(worlds):
     data = path.read_bytes()
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:4] != b'SVRR':
+    # (From 0451, where its export is 0451's (ft-v43), "SVR2": each end by
+    # the gates kept as the ride began (bits 179, 187 and 186 for [4] to
+    # [6]) and the things it made touchable.)
+    gated = exported_since(worlds, 'ft', 43)
+    if data[:4] != (b'SVR2' if gated else b'SVRR'):
         raise SystemExit("FAIL: Full Throttle's ride file not a ride file")
     p, rows, read = 5, [], data[4]
     for _ in range(read):
@@ -518,10 +522,20 @@ def check_ride(worlds):
         p += 7
         ends = []
         for _ in range(count):
-            end, eroom, x, y, facing, chained, leaves = struct.unpack_from('<BHHHBBB', data, p)
-            marks = {struct.unpack_from('<Hh', data, p + 10 + 4 * k) for k in range(leaves)}
-            p += 10 + 4 * leaves
-            ends.append((end, eroom, marks))
+            end, eroom, x, y, facing, chained = struct.unpack_from('<BHHHBB', data, p)
+            p += 9
+            gates = 0
+            if gated:
+                gates = data[p]
+                p += 1
+            leaves = data[p]
+            marks = {struct.unpack_from('<Hh', data, p + 1 + 4 * k) for k in range(leaves)}
+            p += 1 + 4 * leaves
+            touches = set()
+            if gated:
+                touches = {struct.unpack_from('<HHB', data, p + 1 + 5 * k) for k in range(data[p])}
+                p += 1 + 5 * data[p]
+            ends.append((end, eroom, marks, gates, touches))
         rows.append(((room, obj, first, second), ends))
     names = {}
     for _ in range(data[p]):
@@ -530,9 +544,35 @@ def check_ride(worlds):
         p += 3 + length
     if p + 1 != len(data):
         raise SystemExit("FAIL: Full Throttle's ride file: bytes left over")
-    wanted = [(43, 215, 43, 45), (43, 216, 43, 45), (130, 544, 130, 43), (130, 556, 130, 45), (45, 233, 45, 43), (12, 96, 12, 12)]
+    wanted = [(43, 215, 43, 45), (43, 216, 43, 45), (130, 544, 130, 43), (130, 556, 130, 45), (45, 233, 45, 43), (12, 96, 12, 12)] + ([(48, 251, 48, 48)] if gated else [])
     if [r for r, _ in rows] != wanted:
         raise SystemExit(f"FAIL: Full Throttle's ride file's rows {[r for r, _ in rows]}, not its ways onto the road")
+    if gated:
+        # (Each row from each way its gates can be kept, the ends its film
+        # reaches: [4] set on the way while [5] is clear, cleared always; the
+        # limo's crash (8) only from [6] kept with [5] clear, to the gorge
+        # (45), 187 kept after, the road map's way to room 144 (117's 528)
+        # touchable; the cave (10) from each; the highway's stop as before.)
+        def reached(g):
+            r = {0, 2, 4, 9, 10} | ({1, 3, 5} if g & 2 else set())
+            if g & 4 and (g & 1 or not g & 2):
+                r |= {6, 7} | (set() if g & 2 else {8})
+            return r
+        for row, ends in rows:
+            by = {}
+            for e in ends:
+                by.setdefault(e[3], []).append(e)
+            for g in range(8):
+                got = by.get(g, [])
+                if [e[0] for e in got] != sorted(reached(g)) or any(not (worlds/f'ft-{e[1]}.svw').exists() for e in got):
+                    raise SystemExit(f"FAIL: Full Throttle's ride from room {row[0]} ({row[1]}) with gates {g} ends {[e[:2] for e in got]}, not as global 82 plays them on "
+                                     '(export ft again: tools/export_worlds.py)')
+                crash = [e for e in got if e[0] == 8]
+                if crash and (crash[0][1] != 45 or (0x8000 + 187, 1) not in crash[0][2] or (117, 528, 1) not in crash[0][4]):
+                    raise SystemExit(f"FAIL: Full Throttle's ride from room {row[0]} with gates {g}: the limo's crash {crash[0]}, not as global 307 leaves it")
+                if any(e[4] for e in got if e[0] != 8):
+                    raise SystemExit(f"FAIL: Full Throttle's ride from room {row[0]} with gates {g}: an end other than the limo's crash touching things")
+        rows = [(row, [e for e in ends if e[3] == 0 and e[0] != 10]) for row, ends in rows]
     for row, ends in rows:
         if [e[0] for e in ends] != [0, 2, 4, 9] or [e[1] for e in ends] != [130, 130, 45, 12] or \
                 any(not (worlds/f'ft-{e[1]}.svw').exists() for e in ends) or (0x8000 + 288, 1) in ends[0][2] or (0x8000 + 288, 1) not in ends[1][2]:
@@ -1786,7 +1826,7 @@ if __name__ == '__main__':
             print(f"PASS: Full Throttle's road as INSANE has it: {roads} enemies, 8 weapons and the bare hand, Ben's limit (from 0388)")
         rides = check_ride(worlds)
         if rides:
-            print(f"PASS: Full Throttle's road ridden as global 82 plays it on: 6 ways onto it, {rides} ends, the weapons named (from 0389)")
+            print(f"PASS: Full Throttle's road ridden as global 82 plays it on: {7 if exported_since(worlds, 'ft', 43) else 6} ways onto it, {rides} ends, the weapons named (from 0389; from 0451 by the gates kept, the mine road)")
         through = check_given_through(worlds)
         if through:
             print(f'PASS: {through} answers of people given to as their games give to them, through a thing, recorded (from 0294)')
@@ -3017,6 +3057,13 @@ if __name__ == '__main__':
         rideCases = 4 if exported_since(worlds, 'ft', 41) and (worlds/'ft-ride.svd').exists() else 0
         if rideCases and exported_since(worlds, 'ft', 42):
             rideCases = 5
+        # (From 0451, where its export is 0451's (ft-v43), a sixth: by the
+        # gates kept, the limo's crash only with 186 kept, taken (187 kept,
+        # room 144's fender touchable, through a save and a load), not again;
+        # the cave only with the goggles, into room 47; the mine road ridden
+        # from room 48: 3 kept.)
+        if rideCases and exported_since(worlds, 'ft', 43):
+            rideCases = 6
         if not fv or fv.group(7) != '0' or fv.group(1) != fv.group(2) or int(fv.group(2)) != rideCases or (rideCases and (fv.group(3) != '1' or fv.group(6) != str(rideCases - 3) or not int(fv.group(4)) or not int(fv.group(5)))):
             raise SystemExit("FAIL: Full Throttle's road not ridden by its ride file (export Full Throttle again: tools/export_worlds.py)\n" + output[-2000:])
         if rideCases:

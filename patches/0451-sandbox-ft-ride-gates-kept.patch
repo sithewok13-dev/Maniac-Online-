@@ -1,0 +1,631 @@
+diff --git a/common/scummverse_duel.cpp b/common/scummverse_duel.cpp
+index 310a64df..dd0d2c31 100644
+--- a/common/scummverse_duel.cpp
++++ b/common/scummverse_duel.cpp
+@@ -804,10 +804,11 @@ bool Ride::valid() const {
+ 		if (r.room < 1 || r.room > 999 || r.object < 0 || r.object > 0x7FFF || r.first < 1 || r.first > 255 || r.second < 0 || r.second > 255 || (int)r.ends.size() > kMostEnds) return false;
+ 		int last = -1;
+ 		for (const RideEnd &e : r.ends) {
+-			if (e.end <= last || e.end > 63 || e.room < 1 || e.room > 999 || e.x < 0 || e.x > 4095 || e.y < 0 || e.y > 4095 || e.facing < 0 || e.facing > 3 ||
+-				e.chained < -1 || e.chained >= (int)rows.size() || (int)e.leaves.size() > kMostLeaves) return false;
+-			last = e.end;
++			if (e.end < 0 || e.end > 63 || e.gates < 0 || e.gates >= kMostGates || e.gates * 64 + e.end <= last || e.room < 1 || e.room > 999 || e.x < 0 || e.x > 4095 || e.y < 0 || e.y > 4095 ||
++				e.facing < 0 || e.facing > 3 || e.chained < -1 || e.chained >= (int)rows.size() || (int)e.leaves.size() > kMostLeaves || (int)e.touches.size() > kMostTouches) return false;
++			last = e.gates * 64 + e.end; // (from 0451 by the gates, then the end)
+ 			for (const RideLeave &l : e.leaves) if (l.var < 1 || l.var > 0xFFFF || l.value < -32768 || l.value > 32767) return false;
++			for (const RideTouch &t : e.touches) if (t.room < 1 || t.room > 999 || t.thing < 1 || t.thing > 0x7FFF) return false;
+ 		}
+ 	}
+ 	for (const auto &n : names) if (n.first < 1 || n.first > 0x7FFF || n.second.empty() || n.second.size() > 63) return false;
+@@ -816,7 +817,8 @@ bool Ride::valid() const {
+ 
+ bool parseRide(const uint8_t *data, size_t size, Ride &out, std::string &error) {
+ 	out = Ride();
+-	if (!data || size < 4 || std::memcmp(data, "SVRR", 4)) { error = "not a ride file"; return false; }
++	if (!data || size < 4 || (std::memcmp(data, "SVRR", 4) && std::memcmp(data, "SVR2", 4))) { error = "not a ride file"; return false; }
++	const bool gated = !std::memcmp(data, "SVR2", 4); // (from 0451)
+ 	Reader r = {data + 4, data + size, true};
+ 	const int rows = r.u8();
+ 	for (int k = 0; r.ok && k < rows && k <= Ride::kMostRows; ++k) {
+@@ -827,8 +829,11 @@ bool parseRide(const uint8_t *data, size_t size, Ride &out, std::string &error)
+ 			RideEnd end;
+ 			end.end = r.u8(); end.room = r.u16(); end.x = r.u16(); end.y = r.u16(); end.facing = r.u8(); end.chained = r.u8();
+ 			if (end.chained == 255) end.chained = -1;
++			if (gated) end.gates = r.u8();
+ 			const int leaves = r.u8();
+ 			for (int l = 0; r.ok && l < leaves && l <= Ride::kMostLeaves; ++l) { RideLeave v; v.var = r.u16(); v.value = r.s16(); end.leaves.push_back(v); }
++			const int touches = gated ? r.u8() : 0;
++			for (int t = 0; r.ok && t < touches && t <= Ride::kMostTouches; ++t) { RideTouch v; v.room = r.u16(); v.thing = r.u16(); const int on = r.u8(); v.touchable = on == 1; if (on > 1) r.ok = false; end.touches.push_back(v); }
+ 			row.ends.push_back(end);
+ 		}
+ 		out.rows.push_back(row);
+@@ -847,15 +852,17 @@ bool parseRide(const uint8_t *data, size_t size, Ride &out, std::string &error)
+ }
+ 
+ std::vector<uint8_t> writeRide(const Ride &d) {
+-	std::vector<uint8_t> o = {'S', 'V', 'R', 'R'};
++	std::vector<uint8_t> o = {'S', 'V', 'R', '2'}; // (from 0451 "SVR2": the gates and touches too)
+ 	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
+ 	auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
+ 	u8((int)d.rows.size());
+ 	for (const RideRow &r : d.rows) {
+ 		u16(r.room); u16(r.object); u8(r.first); u8(r.second); u8((int)r.ends.size());
+ 		for (const RideEnd &e : r.ends) {
+-			u8(e.end); u16(e.room); u16(e.x); u16(e.y); u8(e.facing); u8(e.chained < 0 ? 255 : e.chained); u8((int)e.leaves.size());
++			u8(e.end); u16(e.room); u16(e.x); u16(e.y); u8(e.facing); u8(e.chained < 0 ? 255 : e.chained); u8(e.gates); u8((int)e.leaves.size());
+ 			for (const RideLeave &l : e.leaves) { u16(l.var); u16(l.value & 0xFFFF); }
++			u8((int)e.touches.size());
++			for (const RideTouch &t : e.touches) { u16(t.room); u16(t.thing); u8(t.touchable ? 1 : 0); }
+ 		}
+ 	}
+ 	u8((int)d.names.size());
+@@ -1490,7 +1497,8 @@ int ride(int game, int row, int end, const char *name) {
+ 	}
+ 	if (end >= (int)r.ends.size()) return -1;
+ 	const Duel::RideEnd &e = r.ends[end];
+-	const struct { const char *name; int value; } own[] = {{"end", e.end}, {"room", e.room}, {"x", e.x}, {"y", e.y}, {"facing", e.facing}, {"chained", e.chained}, {"leaves", (int)e.leaves.size()}};
++	const struct { const char *name; int value; } own[] = {{"end", e.end}, {"room", e.room}, {"x", e.x}, {"y", e.y}, {"facing", e.facing}, {"chained", e.chained}, {"leaves", (int)e.leaves.size()},
++		{"gates", e.gates}, {"touches", (int)e.touches.size()}}; // (from 0451 the gates and touches)
+ 	for (const auto &n : own) if (!std::strcmp(n.name, name)) return n.value;
+ 	return -1;
+ }
+@@ -1504,6 +1512,15 @@ bool rideLeave(int game, int row, int end, int k, int &var, int &value) {
+ 	return true;
+ }
+ 
++bool rideTouch(int game, int row, int end, int k, int &room, int &thing, bool &touchable) {
++	auto it = rides().find(game);
++	if (it == rides().end() || row < 0 || row >= (int)it->second.rows.size() || end < 0 || end >= (int)it->second.rows[row].ends.size()) return false;
++	const Duel::RideEnd &e = it->second.rows[row].ends[end];
++	if (k < 0 || k >= (int)e.touches.size()) return false;
++	room = e.touches[k].room; thing = e.touches[k].thing; touchable = e.touches[k].touchable;
++	return true;
++}
++
+ int rideRowAt(int game, int room, int object) {
+ 	auto it = rides().find(game);
+ 	for (int k = 0; it != rides().end() && object > 0 && k < (int)it->second.rows.size(); ++k)
+@@ -1542,10 +1559,10 @@ void rideRow(int room, int object, int first, int second) {
+ 	written().rows.push_back(r);
+ }
+ 
+-void rideEnd(int end, int room, int x, int y, int facing, int chained) {
++void rideEnd(int end, int room, int x, int y, int facing, int chained, int gates) {
+ 	if (written().rows.empty()) return;
+ 	Duel::RideEnd e;
+-	e.end = end; e.room = room; e.x = x; e.y = y; e.facing = facing; e.chained = chained;
++	e.end = end; e.room = room; e.x = x; e.y = y; e.facing = facing; e.chained = chained; e.gates = gates;
+ 	written().rows.back().ends.push_back(e);
+ }
+ 
+@@ -1556,6 +1573,13 @@ void rideLeaveAdd(int var, int value) {
+ 	written().rows.back().ends.back().leaves.push_back(l);
+ }
+ 
++void rideTouchAdd(int room, int thing, bool touchable) {
++	if (written().rows.empty() || written().rows.back().ends.empty()) return;
++	Duel::RideTouch t;
++	t.room = room; t.thing = thing; t.touchable = touchable;
++	written().rows.back().ends.back().touches.push_back(t);
++}
++
+ void rideNameAdd(int thing, const char *name) { if (name) written().names.push_back(std::make_pair(thing, std::string(name))); }
+ 
+ int rideWritten(unsigned char *out, int capacity) {
+diff --git a/common/scummverse_duel.h b/common/scummverse_duel.h
+index 68be94b3..b18e391a 100644
+--- a/common/scummverse_duel.h
++++ b/common/scummverse_duel.h
+@@ -467,11 +467,18 @@ private:
+ // (`torqueGone`, array 233's [58]) is made so first; the gone ones the list
+ // holds are let go by their number (INSANE's index, not the list's). -1:
+ // fewer than four not gone (INSANE's assert).
++// From 0451 ("SVR2") each end also by the gates kept as the ride began
++// (`gates`: array 233's [4] to [6] as 82 filled them, bit k for [4 + k]; a
++// row's ends in the order of gates, then end, each pair at most once), and
++// the things its end made touchable or untouchable (`touches`: a thing of
++// its game, the place it lies in). An "SVRR" file's ends are all of gates
++// 0, touching nothing.
+ struct RideLeave { int var = 0, value = 0; };
+-struct RideEnd { int end = 0, room = 0, x = 0, y = 0, facing = 0, chained = -1; std::vector<RideLeave> leaves; };
++struct RideTouch { int room = 0, thing = 0; bool touchable = false; };
++struct RideEnd { int end = 0, room = 0, x = 0, y = 0, facing = 0, chained = -1, gates = 0; std::vector<RideLeave> leaves; std::vector<RideTouch> touches; };
+ struct RideRow { int room = 0, object = 0, first = 0, second = 0; std::vector<RideEnd> ends; };
+ struct Ride {
+-	static const int kMostRows = 16, kMostEnds = 16, kMostLeaves = 16, kMostNames = 8;
++	static const int kMostRows = 16, kMostEnds = 128, kMostLeaves = 16, kMostNames = 8, kMostTouches = 16, kMostGates = 8; // (from 0451 ends 128, by the gates)
+ 	std::vector<RideRow> rows;
+ 	std::vector<std::pair<int, std::string> > names; // (thing, its name)
+ 	bool valid() const;
+diff --git a/common/scummverse_duel_engine.h b/common/scummverse_duel_engine.h
+index 640e175d..ef981fb1 100644
+--- a/common/scummverse_duel_engine.h
++++ b/common/scummverse_duel_engine.h
+@@ -185,7 +185,9 @@ bool roadFrameOf(int game, int enemy, int v[9][9], const int *actors, int *got,
+ // ("room", "object", "first", "second", "ends"; `end` -1) or one of its
+ // ends' ("end", "room", "x", "y", "facing", "chained", "leaves"), -1 none;
+ // an end's values kept left; the row begun at a place's thing (-1 none);
+-// a thing's name. The next met on the highway (Duel::chooseEnemy, by the
++// a thing's name. (From 0451 an end's "gates", the gates kept it was
++// ridden from, and "touches", the things it made touchable or not, each by
++// rideTouch.) The next met on the highway (Duel::chooseEnemy, by the
+ // game's met list, kept while the app runs; drawn from `seed`), -1 none;
+ // that list (oldest first) and let go.
+ bool loadRide(int game, const unsigned char *data, size_t size, char *error, int capacity);
+@@ -193,6 +195,7 @@ bool rideLoaded(int game);
+ int rideRows(int game);
+ int ride(int game, int row, int end, const char *name);
+ bool rideLeave(int game, int row, int end, int k, int &var, int &value);
++bool rideTouch(int game, int row, int end, int k, int &room, int &thing, bool &touchable);
+ int rideRowAt(int game, int room, int object);
+ bool rideName(int game, int thing, char *out, int capacity);
+ int rideEnemy(int game, const int *occurrences, int *empty, bool torqueGone, unsigned seed);
+@@ -203,8 +206,9 @@ void rideMetClear(int game);
+ // whole file).
+ void rideBegin();
+ void rideRow(int room, int object, int first, int second);
+-void rideEnd(int end, int room, int x, int y, int facing, int chained);
++void rideEnd(int end, int room, int x, int y, int facing, int chained, int gates);
+ void rideLeaveAdd(int var, int value);
++void rideTouchAdd(int room, int thing, bool touchable);
+ void rideNameAdd(int thing, const char *name);
+ int rideWritten(unsigned char *out, int capacity);
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index eb3c0fc5..56bf1ffc 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -692,10 +692,15 @@ static const int kWorldExportVersion = 25;
+ // brought third fix the bike; the ride's nitro Vulture and cavefish giving
+ // back array 233's [7] and [8], bits 180 and 181, with what 82 does by them,
+ // bit 141 and the goggles, kWorldRoadAfters): "ft-v42".
++// From 0451 Full Throttle's again (the ride's later ends: its ride file by
++// the gates kept, bits 179, 187 and 186, kWorldRoadGates, each end its film
++// can reach from them, and the things an end makes touchable, the road
++// map's way to room 144, 117's 528, by the limo's crash; the mine road ridden from room 48 and its
++// cave, by the goggles): "ft-v43".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
+-		same(gameid, "ft") ? 17 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
++		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
+ 		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+@@ -3108,6 +3113,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+ 	{7, 0x8000 + 85, {1, 0, 0, 0}}, // (from 0365 the bike fixed: global script 87)
++	{7, 0x8000 + 179, {1, 0, 0, 0}}, {7, 0x8000 + 187, {1, 0, 0, 0}}, {7, 0x8000 + 186, {1, 0, 0, 0}}, // (from 0451 the ride's gates, kWorldRoadGates)
+ 	{2, 198, {1, 2, 0, 0}}, {2, 0x8000 + 3509, {1, 0, 0, 0}}, {2, 0x8000 + 3514, {1, 0, 0, 0}}, // (from 0356 the sphere's visions; the chalice full, its story told)
+ 	{2, 0x8000 + 3451, {1, 0, 0, 0}}, // (from 0356 past the castle once: see kWorldEntryValues)
+ 	{1, 0x8000 + 43, {1, 0, 0, 0}}, {1, 0x8000 + 55, {1, 0, 0, 0}}, {1, 0x8000 + 178, {1, 0, 0, 0}}, // (from 0359)
+@@ -7767,9 +7773,12 @@ inline const WorldRoad *worldRoad(int game) {
+ // [12,12], the highway, where Father Torque's meeting leaves one). Room 48's mine road ([48,48], mode 6) and
+ // room 144's ([144,43], [144,45]: begun by global scripts the new engine
+ // does not play) are not rows.
++// From 0451 the mine road is (room 48's 251, its sentence script 2000 on the
++// bike: 2001 or 2006, either way 82 [48,48], mode 6: the mine road's film,
++// minedriv.san, from its frame 420).
+ struct WorldRoadRide { short game, room, object, kind, first, second; };
+ static const WorldRoadRide kWorldRoadRides[] = {{7, 43, 215, 0, 43, 45}, {7, 43, 216, 0, 43, 45}, {7, 130, 544, 0, 130, 43}, {7, 130, 556, 0, 130, 45},
+-	{7, 45, 233, 0, 45, 43}, {7, 12, 96, kWorldVerbTalk, 12, 12}};
++	{7, 45, 233, 0, 45, 43}, {7, 12, 96, kWorldVerbTalk, 12, 12}, {7, 48, 251, 0, 48, 48}}; // (from 0451 the mine road)
+ // Each end INSANE can leave a ride at (array 233's [1] and [3], `third` -1
+ // left as 82 put it): its films' writes, each where its film can reach it
+ // by the array 82 fills ([4] to [6], bits 179 to 181 as 82 copies them:
+@@ -7791,9 +7800,55 @@ static const WorldRoadRide kWorldRoadRides[] = {{7, 43, 215, 0, 43, 45}, {7, 43,
+ // - 9: Father Torque met: [1] 12.
+ // The cave's ([1] 47, scene 17, the mine road's alone) is not an end of a
+ // row here.
+-struct WorldRoadEnd { short game, first, third, set, clear; bool met; };
+-static const WorldRoadEnd kWorldRoadEnds[] = {{7, 130, 43, 0, 1, false}, {7, 144, 43, 2, 0, false}, {7, 130, 45, 0, 1, false}, {7, 144, 45, 2, 0, false},
+-	{7, 45, -1, 0, 1, false}, {7, 43, -1, 2, 0, false}, {7, 130, 43, 5, 0, false}, {7, 130, 45, 5, 0, false}, {7, 144, 130, 5, 0, false}, {7, 12, -1, 0, 0, true}};
++// From 0451 the gates are those at the end, not as the ride began, and the
++// export plays each row from each way the gates can be kept
++// (kWorldRoadGates), each end its film can reach from them
++// (worldRoadEndReached): INSANE's film sets [4] on its way (the chase,
++// scene 5's end with [4] and [5] clear: chasout.san, then on to the ranch
++// road) and clears it (a mine turn, scenes 7 and 8: tomine.san and
++// fishfear.san), so [4] is what the end needs while [5] is clear, and may
++// be cleared with it set; [5] and [6] are as they were kept. What the film
++// writes as it leaves (`gives` set, `takes` cleared, the same bits): the
++// limo's crash (8, scene 16's end) clears [4] and sets [5]; it needs [5]
++// clear (the limo is drawn on the vista's road, iactScene4's marks of
++// par3 2, only while [5] is clear: it crashes once). And the cave
++// (10): the dark road's mark 10 (_mineCaveIsNear, scene 17, the mine road's
++// film from the goggles put on: fishgogg.san, only with [8], bit 4 here)
++// then the first button: [1] 47, 82's branch 120 (bit 179 cleared) and 130
++// (room 47, the cave's door). The goggles are had or won on the way (the
++// cavefish beaten), so the export plays it with [8] set and the new engine
++// offers it while they are had.
++struct WorldRoadEnd { short game, first, third, set, clear; bool met; short gives, takes; };
++static const WorldRoadEnd kWorldRoadEnds[] = {{7, 130, 43, 0, 1, false, 0, 0}, {7, 144, 43, 2, 0, false, 0, 0}, {7, 130, 45, 0, 1, false, 0, 0}, {7, 144, 45, 2, 0, false, 0, 0},
++	{7, 45, -1, 0, 1, false, 0, 0}, {7, 43, -1, 2, 0, false, 0, 0}, {7, 130, 43, 5, 0, false, 0, 0}, {7, 130, 45, 5, 0, false, 0, 0}, {7, 144, 130, 5, 2, false, 2, 1}, {7, 12, -1, 0, 0, true, 0, 0},
++	{7, 47, -1, 16, 0, false, 0, 0}}; // (from 0451 the limo's crash's writes; the cave)
++// From 0451 the bits 82 fills [4] to [6] from and writes them back to
++// (kWorldRoadGates: 179, 187 and 186), kept values: [4] set by the chase,
++// cleared by 120 (the cave) and 307 (the limo's crash); [5] the limo
++// crashed (INSANE's scene 16, then 307); [6] room 130's trailer let loose
++// (its local 2009). A ride's gates are these as kept as it begins, bit k
++// for [4 + k].
++struct WorldRoadGates { short game; int vars[3]; };
++static const WorldRoadGates kWorldRoadGates[] = {{7, {0x8000 + 179, 0x8000 + 187, 0x8000 + 186}}};
++inline const WorldRoadGates *worldRoadGates(int game) {
++	for (const WorldRoadGates &g : kWorldRoadGates) if (g.game == game) return &g;
++	return nullptr;
++}
++// (From 0451 whether the end `e` can be reached from a ride begun with
++// `gates` kept: [5] and [6] as it needs them; [4] set while [5] is clear
++// (the chase sets it) or already set, clear always (a mine turn clears
++// it); [8] had or won on the way, as above.)
++inline bool worldRoadEndReached(const WorldRoadEnd &e, int gates) {
++	if ((gates & e.set & 6) != (e.set & 6) || (gates & e.clear & 6)) return false;
++	if ((e.set & 1) && !(gates & 1) && (gates & 2)) return false;
++	return true;
++}
++// (From 0451 the end's [4] to [8] as its film leaves them, from those it
++// began with: what it needs, then what it writes.)
++inline int worldRoadEndGates(const WorldRoadEnd &e, int gates) {
++	int now = (gates | (e.set & 1) | (e.set & 16)) & ~(e.clear & 1);
++	return (now | e.gives) & ~e.takes;
++}
+ // What a ride reads and gives back through array 233 (kWorldRoadResults):
+ // its `slot`, the thing (an object, owned by the one played) or bit
+ // (0x8000 + its number) 82 fills it from before the film (`in`) and sets
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index e8b01d91..f7b459c2 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -350,7 +350,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{20, 132, 26, 176, 0}, {20, 133, 21, 141, 0}, {20, 134, 27, 185, 0}, {20, 135, 27, 185, 0}, {21, 141, 20, 130, 0}, {21, 142, 23, 151, 0},
+ 	{23, 151, 21, 142, 0}, {25, 166, 23, 159, 0}, {26, 175, 76, 396, 0}, {26, 176, 20, 131, 0}, {26, 177, 20, 131, 0}, {27, 184, 20, 134, 0},
+ 	{27, 185, 20, 134, 0}, {27, 187, 91, 454, 0}, {28, 192, 91, 460, 0}, {28, 195, 91, 462, 0}, {43, 214, 131, 561, 0}, {45, 236, 51, 0, 0},
+-	{45, 237, 51, 0, 0}, {47, 246, 117, 527, 0}, {47, 247, 117, 527, 0}, {47, 248, 48, 251, 0}, {49, 258, 50, 0, 0}, {51, 272, 54, 284, 0},
++	{45, 237, 51, 0, 0}, {47, 246, 117, 527, 0}, {47, 247, 117, 527, 0}, {47, 248, 48, 251, 0}, {48, 250, 49, 0, 0}, {49, 258, 50, 0, 0}, {51, 272, 54, 284, 0},
+ 	{51, 273, 61, 320, 0}, {51, 275, 60, 315, 0}, {51, 276, 54, 284, 0}, {53, 280, 90, 452, 0}, {53, 281, 52, 0, 0}, {54, 284, 51, 272, 0},
+ 	{54, 285, 55, 296, 0}, {55, 296, 54, 285, 0}, {56, 304, 57, 0, 0}, {57, 312, 56, 0, 0}, {57, 313, 56, 0, 0}, {60, 315, 51, 275, 0},
+ 	{60, 316, 51, 275, 0}, {61, 320, 51, 273, 0}, {61, 321, 62, 337, 0}, {62, 337, 61, 321, 0}, {62, 338, 64, 349, 0}, {62, 339, 63, 0, 0},
+@@ -553,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
+-	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
++	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 98, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 69, kWorldMap_digLinks, 160, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 141, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 9f6fcd4a..827dbe47 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1667,8 +1667,8 @@ protected:
+ 	bool scummverseExportRide(int game, const Common::Path &dir, const Common::Path &file, Common::String &problem);
+ 	void scummverseRideFilm();
+ 	virtual int scummverseArrayItem(int array, int item, int value, bool write) { return 0; }
+-	struct ScummverseRide { bool armed = false; int films = 0, roadRoom = 0, array = 0, first = 0, third = -1, gates = 0, chainFirst = 0, chainSecond = 0; int ins[16] = {}; int outSet = -1; };
+-	ScummverseRide _scummverseRide;
++	struct ScummverseRide { bool armed = false; int films = 0, roadRoom = 0, array = 0, first = 0, third = -1, gates = 0, end = -1, chainFirst = 0, chainSecond = 0; int ins[16] = {}; int outSet = -1; };
++	ScummverseRide _scummverseRide; // (from 0451 `end`: its index in kWorldRoadEnds, whose film's writes are played; -1 none)
+ 	int _scummverseRideGame = -1;
+ 	// (From 0302 a game's conversations, kWorldTalks: "<game>-talks.svq".)
+ 	bool scummverseExportTalks(int game, const Common::Path &file, Common::String &problem);
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 5a68b939..2c94f2d8 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6646,6 +6646,13 @@ void ScummEngine::scummverseRideFilm() {
+ 		if (x.game == _scummverseRideGame && n < 16) r.ins[n++] = scummverseArrayItem(r.array, x.slot, 0, false);
+ 	scummverseArrayItem(r.array, 1, r.first, true);
+ 	if (r.third >= 0) scummverseArrayItem(r.array, 3, r.third, true);
++	// (From 0451 [4] to [6] and [8] as the end's film leaves them,
++	// worldRoadEndGates: the chase's [4], the limo's crash's [4] and [5],
++	// the cave's goggles. [7] is a result's.)
++	if (const WorldRoadEnd *e = r.end >= 0 ? worldRoadEnd(_scummverseRideGame, r.end) : nullptr) {
++		const int filled = r.gates | (scummverseArrayItem(r.array, 8, 0, false) ? 16 : 0), now = worldRoadEndGates(*e, filled);
++		for (int k = 0; k < 5; ++k) if (k != 3) scummverseArrayItem(r.array, 4 + k, now >> k & 1, true);
++	}
+ 	n = 0;
+ 	for (const WorldRoadResult &x : kWorldRoadResults)
+ 		if (x.game == _scummverseRideGame && n < 16) { if (r.outSet >= 0 && x.out) scummverseArrayItem(r.array, x.slot, r.outSet >> n & 1, true); ++n; }
+@@ -6671,6 +6678,14 @@ void ScummEngine::scummverseRideFilm() {
+ // not as its scripts have it"), and tools/export_worlds.py fails on it; so
+ // is a row none of whose ends settles. The things it gives are named as
+ // they are named carried then. Everything put back as it was after.
++// From 0451 each row from each way its gates can be kept (kWorldRoadGates:
++// bits 179, 187 and 186 set so before it begins, each checked as 82 fills
++// [4] to [6] from them), each end its film can reach from them
++// (worldRoadEndReached), the film's own writes to [4] to [8] as it leaves
++// played (worldRoadEndGates: the limo's crash's, the cave's goggles), each
++// end filed by those gates ("SVR2") with the things it made touchable or
++// untouchable, by their places (307's: the road map's way to room 144,
++// room 117's 528; its fender, 648, it leaves as its game starts it).
+ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, const Common::Path &file, Common::String &problem) {
+ 	namespace DuelBridge = ::Scummverse::DuelBridge;
+ 	const WorldRoad *w = worldRoad(gameIndex);
+@@ -6741,13 +6756,17 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 	// pattern (bit n for row n: its `in` thing given, its `out` slot set),
+ 	// -1 as they are. Where it settled, or false.)
+ 	struct Settled { int room = 0, x = 0, y = 0, facing = 0, chained = -1; bool gated = false; };
+-	auto play = [&](const WorldRoadRide &row, const WorldRoadEnd *e, int given, Settled &out) {
++	// (From 0451 `gates` the gates kept as it begins, kWorldRoadGates' bits
++	// set so first; -1 as they are.)
++	const WorldRoadGates *gateVars = worldRoadGates(gameIndex);
++	auto play = [&](const WorldRoadRide &row, const WorldRoadEnd *e, int given, Settled &out, int gates) {
+ 		out = Settled();
+ 		quiet();
+ 		scummverseRestore(kept);
+ 		_sentenceNum = 0; _drawObjectQueNr = 0;
+ 		_rnd.setSeed(0x5C0BE + row.room);
+ 		if (!arrive(row.room)) return false;
++		if (gates >= 0 && gateVars) for (int k = 0; k < 3; ++k) writeVar(gateVars->vars[k], gates >> k & 1);
+ 		int bit = 0;
+ 		for (const WorldRoadResult &x : kWorldRoadResults) {
+ 			if (x.game != gameIndex) continue;
+@@ -6758,7 +6777,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 		}
+ 		ScummverseRide &r = _scummverseRide;
+ 		r = ScummverseRide();
+-		r.armed = true; r.array = w->array; r.first = e->first; r.third = e->third; r.outSet = given;
++		r.armed = true; r.array = w->array; r.first = e->first; r.third = e->third; r.outSet = given; r.end = (int)(e - kWorldRoadEnds) - (int)(worldRoadEnd(gameIndex, 0) - kWorldRoadEnds);
+ 		int args[NUM_SCRIPT_LOCAL];
+ 		memset(args, 0, sizeof(args));
+ 		args[0] = row.first; args[1] = row.second;
+@@ -6769,7 +6788,10 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 		int lastFacing = 0;
+ 		Actor *a = _actors[ego];
+ 		for (int f = 0; f < 3000 && stable < 10 && r.films < 2 && _scummverseStepBudget && !shouldQuit(); ++f) {
+-			if (r.films == 1 && ((r.gates & e->set) != e->set || (r.gates & e->clear))) { out.gated = true; break; }
++			// (From 0451 by worldRoadEndReached from the gates 82 filled: those
++			// the film reaches on its way too.)
++			if (r.films == 1 && gates >= 0 && r.gates != gates) { mismatch("the gates 82 fills, as kept", gates, r.gates); out.gated = true; break; }
++			if (r.films == 1 && !worldRoadEndReached(*e, r.gates)) { out.gated = true; break; }
+ 			frame();
+ 			// (Where the one played is not in the place shown, as room 130's
+ 			// rider, 296's bike, at 0,0: the place's own way in.)
+@@ -6790,27 +6812,47 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 		}
+ 		return exported(out.room);
+ 	};
++	// (From 0451 the things whose untouchable class an end changed, by
++	// their own places, as the things export finds them: each global thing
++	// of a place exported.)
++	auto untouchables = [&]() {
++		Common::Array<bool> u;
++		for (int o = 1; o < _numGlobalObjects; ++o) u.push_back(getClass(o, kObjectClassUntouchable));
++		return u;
++	};
+ 	DuelBridge::rideBegin();
+ 	int ends = 0;
+ 	for (uint k = 0; k < rows.size() && !shouldQuit(); ++k) {
+ 		const WorldRoadRide &row = *rows[k];
+ 		DuelBridge::rideRow(row.room, row.object, row.first, row.second);
+ 		int settled = 0;
++		// (From 0451 from each way the gates can be kept, kWorldRoadGates;
++		// a game without them from them as they are.)
++		for (int gates = 0; gates < (gateVars ? 8 : 1) && !shouldQuit(); ++gates)
+ 		for (int n = 0; n < worldRoadEndCount(gameIndex); ++n) {
+ 			const WorldRoadEnd *e = worldRoadEnd(gameIndex, n);
+-			const Common::Array<int> before = (quiet(), scummverseRestore(kept), keptNow());
++			if (gateVars && !worldRoadEndReached(*e, gates)) continue;
++			quiet(); scummverseRestore(kept);
++			if (gateVars) for (int g = 0; g < 3; ++g) writeVar(gateVars->vars[g], gates >> g & 1);
++			const Common::Array<int> before = keptNow();
++			const Common::Array<bool> touchWas = untouchables();
+ 			Settled at;
+-			if (!play(row, e, -1, at)) {
+-				if (!at.gated) debug(1, "SCUMMVERSE world ride: %s room %d's %d [%d,%d] end %d not settling", gameid, row.room, row.object, row.first, row.second, n);
++			if (!play(row, e, -1, at, gateVars ? gates : -1)) {
++				if (!at.gated) debug(1, "SCUMMVERSE world ride: %s room %d's %d [%d,%d] end %d (gates %d) not settling", gameid, row.room, row.object, row.first, row.second, n, gates);
+ 				continue;
+ 			}
+-			DuelBridge::rideEnd(n, at.room, at.x, at.y, at.facing, at.chained);
++			DuelBridge::rideEnd(n, at.room, at.x, at.y, at.facing, at.chained, gateVars ? gates : 0);
+ 			const Common::Array<int> after = keptNow();
+ 			for (uint kv = 0; kv < watched.size() && kv < before.size() && kv < after.size(); ++kv)
+ 				if (before[kv] != after[kv]) DuelBridge::rideLeaveAdd(watched[kv], after[kv]);
++			const Common::Array<bool> touchNow = untouchables();
++			for (uint o = 0; o < touchNow.size() && o < touchWas.size(); ++o) {
++				const int thing = o + 1, place = _objectRoomTable ? _objectRoomTable[thing] : 0;
++				if (touchNow[o] != touchWas[o] && place > 0 && exported(place)) DuelBridge::rideTouchAdd(place, thing, !touchNow[o]);
++			}
+ 			++settled; ++ends;
+-			debug(1, "SCUMMVERSE world ride: %s room %d's %d [%d,%d] end %d ([1] %d, [3] %d): room %d at %d,%d facing %d%s", gameid, row.room, row.object, row.first, row.second,
+-				n, e->first, e->third, at.room, at.x, at.y, at.facing, at.chained >= 0 ? Common::String::format(", ridden again as row %d", at.chained).c_str() : "");
++			debug(1, "SCUMMVERSE world ride: %s room %d's %d [%d,%d] end %d ([1] %d, [3] %d) gates %d: room %d at %d,%d facing %d%s", gameid, row.room, row.object, row.first, row.second,
++				n, e->first, e->third, gates, at.room, at.x, at.y, at.facing, at.chained >= 0 ? Common::String::format(", ridden again as row %d", at.chained).c_str() : "");
+ 		}
+ 		if (!settled) mismatch("a ride's ends: none of room", row.room, row.object);
+ 	}
+@@ -6820,7 +6862,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 	const WorldRoadEnd *first = nullptr;
+ 	for (int n = 0; n < worldRoadEndCount(gameIndex) && !first && !rows.empty(); ++n) {
+ 		Settled at;
+-		if (!worldRoadEnd(gameIndex, n)->met && play(*rows[0], worldRoadEnd(gameIndex, n), -1, at)) first = worldRoadEnd(gameIndex, n);
++		if (!worldRoadEnd(gameIndex, n)->met && play(*rows[0], worldRoadEnd(gameIndex, n), -1, at, -1)) first = worldRoadEnd(gameIndex, n);
+ 	}
+ 	if (!first) mismatch("the results' check: no end of room", rows.empty() ? 0 : rows[0]->room, 0);
+ 	// (Each row given and not, apart from the others: all, none, then by
+@@ -6830,7 +6872,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 		if (rows.empty() || !first) break;
+ 		Settled at;
+ 		int ins[16];
+-		const bool ran = play(*rows[0], first, pattern, at);
++		const bool ran = play(*rows[0], first, pattern, at, -1);
+ 		memcpy(ins, _scummverseRide.ins, sizeof(ins));
+ 		if (!ran) { mismatch("the results' check: its ride not settling, its pattern", pattern, 0); continue; }
+ 		int n = 0;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c048cca4..9f4bd126 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -7329,6 +7329,8 @@ bool SandboxEngine::rideBegin(int id, int kind) {
+ 		if (x.slot == 7 && has) r.empty[6] = 1; // (from 0450)
+ 		if (x.slot == 8) r.goggles = has;
+ 	}
++	// (From 0451 the gates kept, kWorldRoadGates, as 82 fills [4] to [6].)
++	if (const WorldRoadGates *gv = worldRoadGates(_game)) for (int k = 0; k < 3; ++k) if (keptValue(_game, gv->vars[k])) r.gates |= 1 << k;
+ 	if (_holding.kind || _pairing.kind) letGo();
+ 	_going = Going();
+ 	_ride = r;
+@@ -7356,7 +7358,7 @@ void SandboxEngine::rideMeet() {
+ 	if (enemy == 8) {
+ 		for (int k = 0; k < DuelBridge::ride(r.game, r.row, -1, "ends"); ++k) {
+ 			const WorldRoadEnd *e = worldRoadEnd(r.game, DuelBridge::ride(r.game, r.row, k, "end"));
+-			if (e && e->met) { if (!_testing) announce("Father Torque rides up: the ride ends."); rideFinish(k); return; }
++			if (e && e->met && rideEndOpen(k)) { if (!_testing) announce("Father Torque rides up: the ride ends."); rideFinish(k); return; }
+ 		}
+ 		r.told = "Father Torque rides by.";
+ 		rideMenu();
+@@ -7369,9 +7371,21 @@ void SandboxEngine::rideMeet() {
+ 	rideMenu();
+ }
+ 
++// From 0451 whether the row's `k`th end may be taken on this ride: filed
++// under the gates kept as it began (its file's "gates"; a file of before,
++// all 0), and the goggles had for the cave's ([8]: had as it began or won
++// from the cavefish since).
++bool SandboxEngine::rideEndOpen(int k) const {
++	const WorldRoadEnd *e = worldRoadEnd(_ride.game, DuelBridge::ride(_ride.game, _ride.row, k, "end"));
++	if (!e || DuelBridge::ride(_ride.game, _ride.row, k, "gates") != _ride.gates) return false;
++	return !(e->set & 16) || _ride.goggles;
++}
++
+ // The menu: in a fight the weapons he may swing (the app's own words);
+ // else ride on (the next encounter) or turn off at one of the row's ends
+-// (not Father Torque's), by its place's name.
++// (not Father Torque's), by its place's name. (From 0451 those open by the
++// gates kept, rideEndOpen; one its film reaches after the chase, [4] set
++// on the way, said so.)
+ void SandboxEngine::rideMenu() {
+ 	static const char *const kWeapons[8] = {"Swing the chain", "Swing the chainsaw", "Swing the mace", "Swing the plank", "Swing the wrench", "Kick", "Punch", "Throw the dust"};
+ 	Common::Array<Common::String> texts;
+@@ -7385,12 +7399,13 @@ void SandboxEngine::rideMenu() {
+ 		_ride.listed.push_back(-1); texts.push_back("Ride on");
+ 		for (int k = 0; k < DuelBridge::ride(_ride.game, _ride.row, -1, "ends"); ++k) {
+ 			const WorldRoadEnd *e = worldRoadEnd(_ride.game, DuelBridge::ride(_ride.game, _ride.row, k, "end"));
+-			if (!e || e->met) continue;
++			if (!e || e->met || !rideEndOpen(k)) continue;
+ 			const int room = DuelBridge::ride(_ride.game, _ride.row, k, "room");
+ 			const char *name = nullptr;
+ 			for (int i = 0; i < kWorldGames[_ride.game].sceneCount; ++i) if (kWorldGames[_ride.game].scenes[i].room == room) name = kWorldGames[_ride.game].scenes[i].name;
++			const char *how = (e->gives & 2) ? " after the limo" : (e->set & 1) && !(_ride.gates & 1) ? " after the chase" : (e->set & 16) ? " by the dark road" : "";
+ 			_ride.listed.push_back(k);
+-			texts.push_back(name ? Common::String::format("Turn off: %s", name) : Common::String::format("Turn off (place %d)", room));
++			texts.push_back(name ? Common::String::format("Turn off%s: %s", how, name) : Common::String::format("Turn off%s (place %d)", how, room));
+ 		}
+ 		_ride.phase = kRoadRideChoosing;
+ 	}
+@@ -7494,6 +7509,14 @@ void SandboxEngine::rideFinish(int end) {
+ 		if (as > 0) _kept[g * 65536 + var] = as;
+ 		else if (!as) _kept.erase(g * 65536 + var);
+ 	}
++	// (From 0451 the things its end made touchable or untouchable, by their
++	// places: the road map's way to room 144, 117's 528, by the limo's
++	// crash.)
++	for (int k = 0; k < DuelBridge::ride(g, r.row, end, "touches"); ++k) {
++		int room = 0, thing = 0;
++		bool on = false;
++		if (DuelBridge::rideTouch(g, r.row, end, k, room, thing, on)) _touched[thingKey(g, room, thing)] = on ? kTouchedTouchable : kTouchedUntouchable;
++	}
+ 	const int room = DuelBridge::ride(g, r.row, end, "room"), x = DuelBridge::ride(g, r.row, end, "x"), y = DuelBridge::ride(g, r.row, end, "y"), facing = DuelBridge::ride(g, r.row, end, "facing");
+ 	Common::String problem;
+ 	if (room <= 0 || !installed(g, room) || !enter(g, room, 0, problem)) {
+@@ -15752,6 +15775,79 @@ SandboxEngine::FtRide SandboxEngine::ftRidePlayed() {
+ 		if (!ok) fail("the cavefish and the nitro Vulture beaten: not bits 181 and 180, 141 as 180 and the goggles carried at a turn-off (kept), or given without them");
+ 		else { ++c.played; ++c.kept; }
+ 	}
++	// (From 0451, a ride file filed by the gates kept, "SVR2": from nothing
++	// kept, neither the limo's crash (8) nor the cave (10) offered; with room
++	// 130's trailer let loose (186) the crash offered and taken: 187 kept,
++	// 179 clear, the road map's way to room 144 (room 117's 528) touchable,
++	// as 307 leaves it, through a save and a load; with the goggles had the
++	// cave offered, to where 82's branch of it (120, 130, 131) settles. And
++	// room 48's way 251 a ride of its own, the mine road.)
++	bool gated = false;
++	for (int k = 0; k < DuelBridge::ride(g, 0, -1, "ends"); ++k) gated = gated || DuelBridge::ride(g, 0, k, "gates") > 0;
++	if (gated && installed(g, 117) && installed(g, 48)) {
++		++c.cases;
++		auto offered = [&](int end) {
++			for (uint k = 0; _ride.phase == kRoadRideChoosing && k < _ride.listed.size(); ++k)
++				if (_ride.listed[k] >= 0 && DuelBridge::ride(g, _ride.row, _ride.listed[k], "end") == end) return (int)k;
++			return -1;
++		};
++		// (Father Torque met and gone, bit 236, [58]: else chooseEnemy may
++		// draw him again, and his meeting ends the ride at room 12.)
++		auto rideOut = [&]() {
++			_kept[g * 65536 + kWorldRoadMet + 8] = 1;
++			_kept[g * 65536 + 0x8000 + 236] = 1;
++			if (!enter(g, 43, 0, problem) || !rideBegin(215, kWorldVerbWalk) || !_ride.phase) return false;
++			if (_ride.phase == kRoadRideFighting) { DuelBridge::brawlEnd(); rideMenu(); }
++			return _ride.phase == kRoadRideChoosing;
++		};
++		fresh();
++		DuelBridge::rideMetClear(g);
++		int step = 0; // (the first step not so, for the failure's line)
++		bool ok = rideOut() && offered(8) < 0 && offered(10) < 0 && offered(6) < 0 && offered(0) >= 0;
++		if (ok) step = 1;
++		roadRideOff();
++		fresh();
++		DuelBridge::rideMetClear(g);
++		_kept[g * 65536 + 0x8000 + 186] = 1;
++		const int crash = rideOut() ? offered(8) : -1;
++		ok = ok && crash >= 0 && offered(6) >= 0 && offered(1) < 0;
++		if (ok) step = 2;
++		if (ok) rideChoose(crash);
++		ok = ok && !_ride.phase && keptValue(g, 0x8000 + 187) == 1 && !keptValue(g, 0x8000 + 179) && keptValue(g, 0x8000 + 186) == 1 && touchOf(g, 117, 528) == kTouchedTouchable;
++		if (ok) step = 3;
++		if (ok) {
++			saveState();
++			fresh();
++			_touched.clear();
++			int lg, lr;
++			double lx, ly;
++			ok = loadState(lg, lr, lx, ly) && keptValue(g, 0x8000 + 187) == 1 && touchOf(g, 117, 528) == kTouchedTouchable;
++		}
++		if (ok) step = 4;
++		// (After it the crash no more: [5] kept.)
++		roadRideOff();
++		DuelBridge::rideMetClear(g);
++		ok = ok && rideOut() && offered(8) < 0 && offered(1) >= 0;
++		if (ok) step = 5;
++		roadRideOff();
++		fresh();
++		DuelBridge::rideMetClear(g);
++		_kept[g * 65536 + 0x8000 + 181] = 1;
++		const int cave = rideOut() ? offered(10) : -1, caveRoom = cave >= 0 ? DuelBridge::ride(g, _ride.row, _ride.listed[cave], "room") : -1;
++		ok = ok && cave >= 0 && caveRoom > 0;
++		if (ok) rideChoose(cave);
++		ok = ok && !_ride.phase && _game == g && _room == caveRoom && keptValue(g, 0x8000 + 181) == 1;
++		if (ok) step = 6;
++		roadRideOff();
++		fresh();
++		DuelBridge::rideMetClear(g);
++		_kept[g * 65536 + kWorldRoadMet + 8] = 1;
++		_kept[g * 65536 + 0x8000 + 236] = 1;
++		ok = ok && enter(g, 48, 0, problem) && reach(251, kWorldVerbWalk) && _ride.phase && _ride.from == 48;
++		roadRideOff();
++		if (!ok) fail(Common::String::format("from 0451 the ride's later ends by the gates kept: the limo's crash only from 186 kept (187 kept after, the way to room 144 touchable), the cave only with the goggles, the mine road from room 48 (%d steps so)", step).c_str());
++		else { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 41f48ddf..37450f76 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -654,11 +654,12 @@ private:
+ 	// from a menu, see rideBegin.)
+ 	Common::HashMap<int, bool> _rideUnread;
+ 	bool rideLoad(int game);
+-	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0; int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
++	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0, gates = 0; /* (from 0451 the gates kept as it began, kWorldRoadGates) */ int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
+ 	RidePlay _ride;
+ 	bool rideBegin(int id, int kind);
+ 	void rideMeet();
+ 	void rideMenu();
++	bool rideEndOpen(int k) const;
+ 	void rideChoose(int index);
+ 	bool rideTapWhile(int screenX, int screenY);
+ 	void rideFinish(int end);

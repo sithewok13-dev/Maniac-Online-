@@ -29704,3 +29704,143 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0451 — Full Throttle's ride by the gates kept: its later ends (the chase, the limo's crash, the broken car), the cave by the goggles, the mine road ridden from room 48 (ft export version 43)
+
+Stacked on 0450 (written on 0450 as first made, on the live tree at 0415; ft6/work).
+
+The scripts were read with descumm from the user's copy, and INSANE in ScummVM's own source. Nothing was copied.
+
+### What was wrong
+- **The ride's later ends were never reached (0389).**
+  - Global 82 fills array 233's [4] to [6] from bits 179, 187 and 186, and writes them back after the film.
+  - The export played each way onto the road only from the game's start, with all three bits clear. So the ride file held only four ends: the two stops at room 130, the vista (45) and Father Torque (12).
+  - The limo's crash ([144,130]: global 307, which sets 187, clears 179 and makes the road map's way to room 144 touchable, room 117's 528), the broken car ([144,43], [144,45]), the chase's end at the cafe ([1] 43) and the mine turns ([130,43] and [130,45] with [4] and [6]) were never ends of any ride.
+  - The gates also did not model INSANE's own film:
+    - The film sets [4] on its way. At the chase (tovista2, scene 5), with [4] and [5] clear, it plays chasout and rides on to the ranch road.
+    - It clears [4] again at a mine turn (tomine and fishfear, scenes 7 and 8).
+    - The limo's crash (scene 16) clears [4] and sets [5].
+  - Player's path: the trailer at room 130 is let loose (186). On the next ride, the limo can never crash.
+- **The cave (room 47) was no end of the ride.**
+  - INSANE's dark road leaves at the cave: the goggles worn (fishgogg, scene 18, then 17, only with [8]), then mark 10 and the first button: [1] 47.
+  - 82 then runs 120 (clears 179) and 130 (room 47, then 131).
+  - The new engine never offered it, so the goggles from the cavefish (0450) led nowhere.
+- **The mine road (room 48) had no ride and no way on.**
+  - Its 251, on the bike, runs 82 [48,48] (local 2001 or 2006, mode 6: the mine road's film from frame 420).
+  - Its 250 runs global 136, to the cave ramp (room 49).
+  - Neither was in the catalog or the door map.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldRoadGates (new):** bits 179, 187 and 186 for [4] to [6], each a kept value (kWorldKeptValues).
+- **kWorldRoadEnds:**
+  - Its gates are now those at the end.
+  - New `gives` and `takes` hold what the film writes as it leaves. The limo's crash (8) sets [5] and clears [4], and needs [5] clear, since the limo crashes once.
+  - **A new end 10:** the cave, {47, -1}, needing [8] (gate bit 4).
+- **worldRoadEndReached:** whether an end is reached from the gates kept:
+  - [5] and [6] as kept;
+  - [4] set if it was kept, or if [5] is clear (the chase sets it);
+  - [4] clear always (a mine turn clears it).
+- **worldRoadEndGates:** [4] to [8] as the end's film leaves them.
+- **kWorldRoadRides:** a seventh row, {48, 251, [48,48]}.
+- **worldExportVersion:** Full Throttle 42 to 43 ("ft-v43").
+
+**common/scummverse_duel (the ride file, "SVR2"):**
+- Each end now carries the gates its ride began from, and the things it made touchable or untouchable (room, thing, touchable).
+- A row's ends are ordered by gates, then end. At most 128 ends and 16 touches each.
+- An "SVRR" file is still read, as gates 0 with no touches.
+- The bridge adds "gates", "touches", rideTouch and rideTouchAdd.
+
+**engines/scumm (the export):**
+- Each row is played from each of the eight ways the gates can be kept. The export sets the bits first and checks that 82 fills [4] to [6] from them. A mismatch is warned "not as its scripts have it", which tools/export_worlds.py fails on.
+- Each end is played that worldRoadEndReached allows from those gates. The film's stand-in writes [4] to [6] and [8] as worldRoadEndGates has them.
+- Each end is filed under its gates, with the kept values it leaves (179, 187 and 186 among them). It also records each global thing of an exported place whose untouchable class it changed.
+
+**engines/scummverse (the new engine):**
+- A ride reads the gates kept as it begins.
+- Its menu offers only the ends filed under those gates (rideEndOpen). The cave is offered only while the goggles are had, whether carried in or won from the cavefish.
+- Ends the film reaches after the chase or the limo, or by the dark road, are named so.
+- A turn-off applies the end's touches.
+
+**tools/world_maps.py and engine/common/scummverse_world_maps.inc:**
+- Room 48's 250 is a hand door to room 49 (global 136).
+- The .inc was edited by hand to match (98 links), since build/foreign is gone.
+
+### This is a turn-based form, said plainly
+- INSANE's road is driven in real time. The new engine keeps 0389's turn-based ride: a menu of fights, "Ride on", and turn-offs.
+- The chase and the mine turns are not shown as choices. They are folded into which turn-offs are open (worldRoadEndReached).
+  - For example, with 186 kept, "Turn off after the chase" (the mine turns at room 130) and "Turn off after the limo" (the crash, which ends at the gorge) are offered beside the plain stops.
+  - Each leads where 82's own code leads, and leaves what 82 leaves, as the export played it.
+
+### Results
+- **Full Throttle's export (FT alone):**
+  - "ft-ride.svd" is "SVR2", with 7 rows. Each row has the ends worldRoadEndReached allows under each of its 8 gates (60 per row).
+  - From nothing kept: ends 0, 2, 4, 9 and 10. The cave settles in room 48, where 82's 131 leaves the one played.
+  - The limo's crash, from [6] kept with [5] clear (gates 4 and 5):
+    - It ends at the gorge (room 45).
+    - It leaves 187 set, and 179 clear where it was kept.
+    - Its one touch is room 117's 528, touchable. Room 144's fender (648) is already touchable as the game starts, so 307 changes nothing there.
+  - The mine turns from gates 4 leave 179 set.
+  - No "not as its scripts" warning.
+- **tools/test_sandbox_engine.py's check_ride** on this export returns 28 (the old check on gates 0 without the cave). On the baseline export it returns 24.
+- **Two full exports with the final binary:**
+  - They are byte for byte the same (1172 files each), and every export passes (exit 0), with no "not as its scripts" warning in any log.
+  - Against ft5's baseline export (ft5/w-final-A, the 0450 tree), every file is the same except Full Throttle's ride file and its marker, ft-v43.svx in place of ft-v42.svx.
+  - Every other game is byte for byte the same. So are Full Throttle's things file and places: the three new kept values change no record.
+  - The full export's ride file is the same as the FT-only one, and check_ride returns 28 on it.
+
+### Tests
+- **The verbs self-test:** "Full Throttle's ride" gains a sixth case, gated on a ride file with gates (on the FT-only export: "Full Throttle's ride" 6 of 6, 3 kept, 0 failed; Full Throttle's opening 6 of 6 and road fights 6 of 6. The run's exit is 17, which 0450 found the unpatched binary gives on an FT-only folder too, from the mansion's lines; no FAIL line):
+  1. From nothing kept, neither the crash nor the cave nor the mine turns are offered.
+  2. With 186 kept, the crash and the mine turns are offered, and the crash is taken. 187 is kept, 179 is clear, and the way to room 144 (117's 528) is touchable, through a save and a load.
+  3. After that, the crash is no longer offered, but the broken car is.
+  4. With the goggles had, the cave is offered and taken, to where its ride file puts it.
+  5. Room 48's 251 begins a ride.
+- **tools/test_sandbox_engine.py**, gated on ft-v43:
+  - check_ride reads "SVR2" and checks every row's ends under each gate against the reachability rule.
+  - It also checks the crash's room, leave and touch, and that no other end touches anything.
+  - The ride line wants 6 cases and 3 kept.
+  - Not run whole: it is a coordinator test.
+- **tools/test_panel.cpp** (ASan/UBSan), a new case: the gates, their kept rows, the mine road's row, the cave and crash ends, worldRoadEndReached for gates 0, 2, 4, 6 and 7, worldRoadEndGates, room 48's link and version 43. 0389's and 0355's counts were updated (7 rows, 11 ends, 98 links).
+- **tools/test_duel.cpp** (ASan/UBSan and TSan): the ride file with gates and touches, written and read; an "SVRR" file still read; gates out of order or too high, and touches of no room or thing, refused; the bridge's "gates", "touches" and rideTouch.
+- test_world and test_stage pass (ASan/UBSan).
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| The crash's [5] clear dropped | test_panel |
+| worldRoadEndReached without the chase's rule | test_panel |
+| kWorldRoadGates' [5] and [6] swapped | test_panel |
+| 179 not a kept value | test_panel |
+| The version back at 42 | test_panel |
+| Room 48's link removed, its count with it | test_panel |
+| parseRide not reading the gates | test_duel |
+| The menu not reading the gates (rideEndOpen) | the verbs self-test ("Full Throttle's ride" 5 of 6, 1 failed) |
+| Room 48's link removed with its count kept | test_panel under ASan (a read past the links) |
+
+### Not done (see survey-0461.md)
+- **Room 130's trailer (186).** It is let loose by the semitrailer 550's push or pull while bits 154 to 156 are set (the wheels, 546 to 548, through global 297). It is not in the catalog. In play, 186 is never set, so the later ends are not yet reached by a player.
+- **The gorge (goal 3).** It is surveyed, with a design: 236 and 237 become answers of a kWorldValueBits row of the ramp's picture, 141 and 142, and room 51 becomes a story place. It is still a plain door.
+- **The minefield, the derby and the ending (goals 4 and 5).** These are surveyed only.
+
+### What was run, and what was not
+- **Run:**
+  - the scratch null build of ft5's tree with this patch;
+  - test_panel, test_duel (also TSan), test_world and test_stage;
+  - an export of Full Throttle alone, and check_ride on it and on the baseline;
+  - the verbs self-test on the FT-only export;
+  - two full exports, compared with each other and with ft5/w-final-A;
+  - the mutations above.
+- **Not run:**
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole;
+  - the verbs self-test on a full export;
+  - test_startup and test_talks (not touched);
+  - the doors and tour self-tests.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0461 to 0451 (0450 kept). Its version note after 0450's; the door map's Full Throttle links 98 beside The Dig's 69 and 160 and the Curse's 141. Its new `gives` and `takes` of kWorldRoadEnds given as 0 in the rows that had none (written without them: missing initializers under -Wextra -Werror, which test_panel, test_world and test_talks build with). Merged clean otherwise. ft export version 42 to 43. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
