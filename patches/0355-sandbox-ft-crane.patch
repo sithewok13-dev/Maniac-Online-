@@ -1,0 +1,505 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index bcfc7b43..79bf486b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -399,7 +399,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 22 :
+-		same(gameid, "ft") ? 11 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350)
++		same(gameid, "ft") ? 12 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 18 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354)
+ 		same(gameid, "indy3") ? 12 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352)
+@@ -2496,7 +2496,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 180, {5, 6, 0, 0}}, {3, kWorldClassValue + 26, {1, 0, 0, 0}}, {3, kWorldClassValue + 27, {1, 0, 0, 0}},
+ 	{3, 0x8000 + 1451, {1, 0, 0, 0}}, {3, 0x8000 + 1452, {1, 0, 0, 0}}, {3, 0x8000 + 1453, {1, 0, 0, 0}}, {3, 0x8000 + 1454, {1, 0, 0, 0}},
+ 	{3, 0x8000 + 1455, {1, 0, 0, 0}}, {3, 0x8000 + 1457, {1, 0, 0, 0}},
+-	{2, 113, {369, 0, 0, 0}}, {2, kWorldDraftHeard + 8, {1, 0, 0, 0}}}; // (from 0353 room 18's upper hall; Terror heard in its sphere)
++	{2, 113, {369, 0, 0, 0}}, {2, kWorldDraftHeard + 8, {1, 0, 0, 0}}, // (from 0353 room 18's upper hall; Terror heard in its sphere)
++	{7, 392, {11, 13, 0, 0}}, {7, 0x8000 + 96, {1, 0, 0, 0}}, {7, 0x8000 + 101, {1, 0, 0, 0}}, {7, 0x8000 + 277, {1, 0, 0, 0}}, // (from 0355 the crane cab: kWorldTalkBoxesTable)
++	{7, 0x8000 + 280, {1, 0, 0, 0}}, {7, 0x8000 + 72, {1, 0, 0, 0}}, {7, 0x8000 + 100, {1, 0, 0, 0}}, // (from 0355 the forks had, brought to Mo; the dog seen: the parts pile's row)
++	{7, 0x8000 + 73, {1, 0, 0, 0}}}; // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2905,6 +2908,18 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// goes elsewhere until it settles there.)
+ 	{7, 7, 80, kWorldVerbHand, 0, 0, 0, 0, 0, 0, 0, 0}, {7, 6, 60, kWorldVerbUse, 59, 0, 0, 0, 0, 0, 0, 0},
+ 	{7, 6, 60, kWorldVerbHand, 0, kWorldAlsoCarried + 59, 0, 0, 0, 0, 0, 0},
++	// (From 0355 Full Throttle's parts pile (room 91, 456) by the hand, by bit
++	// 101 (the dog's car held up by the crane: kWorldTalkBoxesTable) and 280
++	// (the forks had: kWorldValueAlsos): with neither, the dog (global script
++	// 267, bit 100, back in room 91); with 101, the forks found and brought
++	// to Mo (global 86 with 189: bit 280 and 72, room 19 shown, the one
++	// played left at her garage's door, room 18's 115); with 280 too, his
++	// line. Its local 456's verb 9, read with descumm, nothing copied.)
++	{7, 91, 456, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 101, 0, 0, 0},
++	// (From 0355 its torch in Todd's basement (room 25, 167) by the hand:
++	// brought to Mo the same way, global 86 with 167 (bit 73), its verb 9;
++	// read by 73, which it sets.)
++	{7, 25, 167, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 73, 0, 0, 0},
+ #define SCUMMVERSE_INDY3_SLAB(room, slab) {3, room, slab, kWorldVerbUse, 272, kWorldAlsoCarried + 68, 0, 0, 0, 0, 0, 0}
+ #define SCUMMVERSE_INDY3_SLABS(room) SCUMMVERSE_INDY3_SLAB(room, 253), SCUMMVERSE_INDY3_SLAB(room, 254), SCUMMVERSE_INDY3_SLAB(room, 255), \
+ 	SCUMMVERSE_INDY3_SLAB(room, 256), SCUMMVERSE_INDY3_SLAB(room, 257), SCUMMVERSE_INDY3_SLAB(room, 258), SCUMMVERSE_INDY3_SLAB(room, 259), \
+@@ -2950,6 +2965,7 @@ struct WorldValueAlso { short game, room; int object; short kind, with; int read
+ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 98, 213, 0x8000 + 7},
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
++	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, 0x8000 + 280}, // (from 0355 the parts pile, its forks once had)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+ 	{5, 29, 233, kWorldVerbUse, 197, 0x8000 + 36, 0x8000 + 45}, // (from 0351 the coffee on Dr. Fred asleep, his mouth open or not)
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+@@ -4086,6 +4102,57 @@ inline const WorldTalkIcons *worldTalkIcons(int game) {
+ 	for (const WorldTalkIcons &c : kWorldTalkIcons) if (c.game == game) return &c;
+ 	return nullptr;
+ }
++// From 0355 a place whose controls are walk boxes its verb script reads
++// under the pointer, not things nor verbs (a talk of its own begun by
++// arriving there, kWorldTalks' arrivals): its menus are its states, each
++// told apart by `state` (variables; 0x8000 + a bit) and what its arrays
++// `stacks` hold (variables naming arrays of 4 by 4), whatever else its
++// scripts do meanwhile; its choices its buttons, `boxes`, each its walk box
++// tapped as a player taps it (the pointer on the box's middle, the button
++// let go: one move each), its text ours (`labels`: no text of its game),
++// and `leave`, a thing of the place tapped so (its text `leaveLabel`). A
++// menu is up while its verb script is `verbScript`, no cut-scene, nothing
++// waiting and none of its moves' scripts (`busyFirst` to `busyLast`,
++// `busyAlso`) running. Begun by the value it reads, `dogVar` (kWorldTalks'
++// `reads`): the actor its game's dog is in, put there as a player puts it
++// (the export plays it: `footBit` set, the place arrived at on foot, the
++// thing `meat` carried and used on that actor with its verb `meatVerb`, its
++// cut-scene played on, the place left as its exit script leaves it), then
++// `footBit` clear and the place arrived at again, the cab's. A step that
++// leaves `held` another actor than the dog's, or what lies where otherwise
++// than as the game starts it (but the dog's car lifted off its place, or
++// set back on it), is not played on: that choice is set aside there (a car
++// moved about is not modelled). Full Throttle's crane cab (room 28; its
++// entry's local script 2031, its verb script 2009, read with descumm,
++// nothing copied): walk boxes 1 to 4 move the magnet one cell over a grid
++// of 4 by 4 (variables 404, 405; local scripts 2000 to 2003), 5 and 6 raise
++// and lower it ten (408, 0 to 30; 2004, 2005), 7 switches it on and off
++// (bit 103; 2008), its loop (2028) taking up what lies under it there
++// (409, the car held; 2018, bit 277 with the dog's) or letting it go
++// (2019); held raised to 20 or more with the dog in it, bit 101 (2011); the
++// cab left by 192. The dog put in a car (392: actor 10 to 13) by the meat
++// (155, room 23's) used on it on foot (bit 95: the car's script 2023, its
++// verb 47: bit 99, the car's costume 120 to 123), within the while its
++// local script 2024 waits before the dog's chase (global 109, the one
++// played chased out to room 91: `timer`); before that, the dog runs
++// about the cab's yard at random, not played here (no way of beginning).
++static const int kWorldTalkBoxesMost = 8;
++struct WorldTalkBoxes {
++	short game, room; int verbScript;
++	short boxes[kWorldTalkBoxesMost]; const char *labels[kWorldTalkBoxesMost];
++	int leave; const char *leaveLabel;
++	int busyFirst, busyLast, busyAlso[2];
++	int state[6], stacks[4];
++	int held, dogVar, footBit, meat, meatRoom, meatVerb, timer;
++};
++static const WorldTalkBoxes kWorldTalkBoxesTable[] = {{7, 28, 2009, {1, 2, 3, 4, 5, 6, 7, 0},
++	{"Magnet one row back", "Magnet one column right", "Magnet one row forward", "Magnet one column left", "Raise the magnet", "Lower the magnet", "Magnet on or off", nullptr},
++	192, "Leave the cab", 2000, 2008, {2018, 2019}, {404, 405, 408, 409, 0x8000 + 103, 0x8000 + 101}, {417, 418, 419, 420},
++	409, 392, 0x8000 + 95, 155, 23, 7, 2024}};
++inline const WorldTalkBoxes *worldTalkBoxes(int game, int room) {
++	for (const WorldTalkBoxes &b : kWorldTalkBoxesTable) if (b.game == game && b.room == room) return &b;
++	return nullptr;
++}
+ static const int kWorldTalkAlso = 6; // (from 0304: as Talks::kMostAlso; 4 from 0342, 6 from 0347)
+ // From 0330 a value a talk reads that is things carried (a talk's `reads` or
+ // `also` kWorldCarriedValue and its row here): 1 while every one of them is
+@@ -4279,7 +4346,8 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{3, 132, kWorldScriptTalk + 2, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+ 	{3, 132, kWorldScriptTalk + 3, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+ 	{3, 132, kWorldScriptTalk + 4, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+-	{3, 132, kWorldScriptTalk + 5, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}}};
++	{3, 132, kWorldScriptTalk + 5, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
++	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 0, 392, 0, {}}}; // (from 0355 the crane cab, by the dog's car: kWorldTalkBoxesTable)
+ // From 0320 a talk's own values its game sets as a choice is taken, each
+ // read only to set that choice aside from then on (a question asked once):
+ // menus are told apart without them (where they alone differ, one menu),
+@@ -4333,7 +4401,8 @@ inline bool worldTalkAnimated(int game, int room, int object) {
+ }
+ struct WorldTalkElsewhere { short game, room; int object; short kind, least; short rooms[2]; };
+ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}},
+-	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}}; // (from 0332)
++	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0332)
++	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 11, {0, 0}}}; // (from 0355 the crane cab: once the dog is in a car)
+ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 627bde90..ff2a7d1c 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -347,7 +347,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{6, 54, 5, 41, 0}, {6, 55, 7, 63, 0}, {7, 63, 6, 55, 0}, {7, 82, 132, 0, 0}, {10, 89, 6, 50, 0}, {17, 105, 18, 115, 0},
+ 	{18, 115, 17, 105, 0}, {18, 116, 20, 128, 0}, {18, 122, 20, 128, 0}, {20, 128, 18, 116, 0}, {20, 130, 21, 141, 0}, {20, 131, 26, 176, 0},
+ 	{20, 132, 26, 176, 0}, {20, 133, 21, 141, 0}, {20, 134, 27, 185, 0}, {20, 135, 27, 185, 0}, {21, 141, 20, 130, 0}, {21, 142, 23, 151, 0},
+-	{23, 151, 21, 142, 0}, {25, 166, 23, 159, 0}, {25, 167, 18, 115, 0}, {26, 176, 20, 131, 0}, {26, 177, 20, 131, 0}, {27, 184, 20, 134, 0},
++	{23, 151, 21, 142, 0}, {25, 166, 23, 159, 0}, {26, 176, 20, 131, 0}, {26, 177, 20, 131, 0}, {27, 184, 20, 134, 0},
+ 	{27, 185, 20, 134, 0}, {27, 187, 91, 454, 0}, {28, 192, 91, 460, 0}, {28, 195, 91, 462, 0}, {43, 214, 131, 561, 0}, {45, 236, 51, 0, 0},
+ 	{45, 237, 51, 0, 0}, {47, 246, 117, 527, 0}, {47, 247, 117, 527, 0}, {47, 248, 48, 251, 0}, {49, 258, 50, 0, 0}, {51, 272, 54, 284, 0},
+ 	{51, 273, 61, 320, 0}, {51, 275, 60, 315, 0}, {51, 276, 54, 284, 0}, {53, 280, 90, 452, 0}, {53, 281, 52, 0, 0}, {54, 284, 51, 272, 0},
+@@ -355,7 +355,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{60, 316, 51, 275, 0}, {61, 320, 51, 273, 0}, {61, 321, 62, 337, 0}, {62, 337, 61, 321, 0}, {62, 338, 64, 349, 0}, {62, 339, 63, 0, 0},
+ 	{64, 349, 62, 338, 0}, {64, 350, 65, 355, 0}, {64, 351, 65, 355, 0}, {64, 353, 66, 363, 0}, {65, 355, 64, 351, 0}, {65, 356, 66, 362, 0},
+ 	{65, 357, 62, 337, 0}, {65, 359, 62, 337, 0}, {65, 360, 62, 337, 0}, {66, 362, 65, 356, 0}, {66, 363, 64, 350, 0}, {70, 372, 99, 0, 0},
+-	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {90, 452, 52, 0, 0}, {91, 454, 27, 187, 0}, {91, 456, 18, 115, 0}, {91, 462, 28, 195, 0},
++	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {90, 452, 52, 0, 0}, {91, 454, 27, 187, 0}, {91, 462, 28, 195, 0},
+ 	{95, 467, 54, 0, 0}, {99, 487, 70, 0, 0}, {99, 488, 123, 0, 0}, {99, 493, 123, 0, 0}, {107, 499, 7, 63, 0}, {107, 500, 115, 515, 0},
+ 	{107, 501, 115, 515, 0}, {115, 510, 7, 63, 0}, {115, 514, 116, 517, 0}, {116, 517, 115, 514, 0}, {117, 524, 45, 0, 0}, {117, 526, 130, 0, 0},
+ 	{117, 528, 144, 0, 0}, {131, 561, 43, 214, 0}, {131, 569, 43, 0, 0}, {131, 572, 43, 0, 0}, {132, 575, 7, 0, 0}, {174, 667, 129, 0, 0},
+@@ -551,7 +551,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+-	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 96, kWorldMap_ftAreas, 10},
++	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 94, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 155, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 52, kWorldMap_comiLinks, 143, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 46765280..4d8adaba 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5976,6 +5976,11 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ // value filed as its last step leaves it. And a menu of things carried to
+ // show (kWorldTalkShows): its choices the things its slots show (numbered
+ // as the things) and its cancel, each tapped as a player taps its slot.
++// From 0355 a place whose controls are walk boxes (kWorldTalkBoxesTable):
++// its states its menus, its buttons its choices, each tapped as a player
++// taps its walk box; a way of beginning by its dog's car played as a player
++// puts the dog there (the meat used on that car on foot); a step that would
++// move a car about set aside (see there).
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -6181,7 +6186,19 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (int v = shows->first; v <= shows->last; ++v) if (verbUp(v) && readVar(shows->slots + v - shows->first) == id) return v;
+ 		return 0;
+ 	};
++	// (From 0355 a place whose controls are walk boxes, kWorldTalkBoxesTable:
++	// the talk under way's, else none.)
++	const WorldTalkBoxes *boxed = nullptr;
++	auto boxesBusy = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
++			if (vm.slot[s].status == ssDead || vm.slot[s].where != WIO_LOCAL) continue;
++			const int n = vm.slot[s].number;
++			if ((n >= boxed->busyFirst && n <= boxed->busyLast) || n == boxed->busyAlso[0] || n == boxed->busyAlso[1] || n == boxed->verbScript) return true; // (its verb script too: a tap's own wait under way)
++		}
++		return false;
++	};
+ 	auto shownUp = [&]() {
++		if (boxed) return _currentRoom == boxed->room && VAR(VAR_VERB_SCRIPT) == boxed->verbScript && !vm.cutSceneStackPointer && !_sentenceNum && _userPut > 0 && !boxesBusy();
+ 		if (icons) {
+ 			Common::Array<int> ids, slots;
+ 			bool paged = false;
+@@ -6190,12 +6207,17 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		return verbsUp() || showUp();
+ 	};
+-	auto menuUp = [&]() { return shownUp() && readVar(choiceVar) == 0; };
++	auto menuUp = [&]() { return shownUp() && (boxed || readVar(choiceVar) == 0); };
+ 	// (Its choices in the order shown: down the screen, as its script places
+ 	// them; from 0318 a game of icons, across its strip, no texts.)
+ 	struct Shown { Common::Array<int> ids; Common::Array<Common::String> texts; bool paged = false; };
+ 	auto menuOf = [&]() {
+ 		Shown m;
++		if (boxed) {
++			for (int k = 0; k < kWorldTalkBoxesMost && boxed->boxes[k]; ++k) { m.ids.push_back(boxed->boxes[k]); m.texts.push_back(boxed->labels[k]); }
++			m.ids.push_back(boxed->leave); m.texts.push_back(boxed->leaveLabel);
++			return m;
++		}
+ 		if (icons) {
+ 			Common::Array<int> slots;
+ 			slotted(m.ids, slots, m.paged);
+@@ -6223,13 +6245,28 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// ---- What the game has (a menu's, to tell menus apart). ----
+ 	struct Has {
+ 		int room = 0;
++		Common::Array<int32> crane; // (from 0355: kWorldTalkBoxesTable's state and stacks)
+ 		Common::Array<int32> vars, slots;
+ 		Common::Array<byte> bits, owners, states;
+ 		Common::Array<uint32> classes;
+ 	};
++	// (From 0355 what lies where, kWorldTalkBoxesTable's `stacks`: each array's
++	// 4 by 4.)
++	auto stacksNow = [&]() {
++		Common::Array<int32> at;
++		for (int a = 0; a < 4 && boxed && boxed->stacks[a]; ++a)
++			for (int k = 0; k < 16; ++k) at.push_back(scummverseReadArray(boxed->stacks[a], k));
++		return at;
++	};
+ 	auto hasNow = [&]() {
+ 		Has h;
+ 		h.room = _currentRoom;
++		if (boxed) {
++			for (int k = 0; k < 6 && boxed->state[k]; ++k) h.crane.push_back(readVar(boxed->state[k]));
++			h.crane.push_back(_actors[ego]->_room);
++			const Common::Array<int32> at = stacksNow();
++			for (int32 v : at) h.crane.push_back(v);
++		}
+ 		h.vars = Common::Array<int32>(_scummVars, _numVariables);
+ 		h.bits = Common::Array<byte>(_bitVars, _numBitVariables >> 3);
+ 		h.owners = Common::Array<byte>(_objectOwnerTable, _numGlobalObjects);
+@@ -6249,6 +6286,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (uint n = 0; n < a.bits.size() * 8 && n < b.bits.size() * 8; ++n) if ((a.bits[n >> 3] ^ b.bits[n >> 3]) & (1 << (n & 7))) noiseBits[n] = true;
+ 	};
+ 	auto sameHas = [&](const Has &a, const Has &b) {
++		if (boxed) return a.room == b.room && a.crane == b.crane; // (from 0355: its state alone)
+ 		if (a.room != b.room || a.slots != b.slots || a.owners != b.owners || a.states != b.states || a.classes != b.classes || a.vars.size() != b.vars.size() || a.bits.size() != b.bits.size()) return false;
+ 		for (uint v = 0; v < a.vars.size(); ++v) if (a.vars[v] != b.vars[v] && !noiseVars[v] && (int)v != choiceVar) return false;
+ 		for (uint n = 0; n < a.bits.size() * 8; ++n) if (((a.bits[n >> 3] ^ b.bits[n >> 3]) & (1 << (n & 7))) && !noiseBits[n] && !worldTalkOnce(gameIndex, 0x8000 + (int)n)) return false;
+@@ -6409,7 +6447,47 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		++runs;
+ 		fresh(seed + t.room);
+ 		const int verb = verbOf(t.kind);
+-		if (t.reads) keptWrite(t.reads, value);
++		// (From 0355 a place of walk boxes, kWorldTalkBoxesTable: begun by its
++		// dog's car as a player puts the dog in it, the meat used on it on
++		// foot, the place then left and arrived at again, the cab's.)
++		boxed = t.object == kWorldArrivalAnswer ? worldTalkBoxes(gameIndex, t.room) : nullptr;
++		if (boxed && t.reads == boxed->dogVar && value) {
++			writeVar(boxed->footBit, 1);
++			// (Arrived at on foot as on arriving, its dog's timer (`timer`: its
++			// chase begun after a while) stopped, as a player uses the meat in
++			// that while: the export's frames take no time.)
++			quiet();
++			_EXCD_offs = 0;
++			const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0;
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			_actors[ego]->putActor(t.room);
++			startScene(t.room, nullptr, 0);
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++			_scummverseStepBudget = 4000000;
++			for (int f = 0; f < 60 && _currentRoom == t.room && !shouldQuit(); ++f) {
++				if (isScriptRunning(boxed->timer)) stopScript(boxed->timer);
++				frame(); VAR(VAR_HAVE_MSG) = 0; scummverseSkipCutscene();
++				if (isScriptRunning(boxed->timer)) stopScript(boxed->timer);
++				if (!vm.cutSceneStackPointer && !_sentenceNum && f > 4) break;
++			}
++			bool fed = _currentRoom == t.room && _actors[value]->isInCurrentRoom();
++			if (fed) {
++				if (whereIsObject(boxed->meat) != WIO_INVENTORY) addObjectToInventory(boxed->meat, boxed->meatRoom);
++				putOwner(boxed->meat, ego);
++				_scummverseStepBudget = 4000000;
++				doSentence(boxed->meatVerb, boxed->meat, value);
++				for (int f = 0; f < kSegmentFrames && _scummverseStepBudget && !shouldQuit() && _currentRoom == t.room && (_sentenceNum || vm.cutSceneStackPointer || readVar(boxed->dogVar) != value || f < 2); ++f) {
++					if (isScriptRunning(boxed->timer)) stopScript(boxed->timer);
++					frame(); VAR(VAR_HAVE_MSG) = 0; scummverseSkipCutscene();
++				}
++				fed = readVar(boxed->dogVar) == value && getOwner(boxed->meat) != ego;
++				if (fed) runExitScript();
++				_scummverseStepBudget = -1;
++			}
++			quiet();
++			writeVar(boxed->footBit, 0);
++			if (!fed) { r.failed = true; mismatch("the dog not put in a car as its game puts it (kWorldTalkBoxesTable)", t.room, value); return; }
++		} else if (t.reads) keptWrite(t.reads, value);
+ 		for (int k = 0; k < kWorldTalkAlso; ++k) if (t.also[k]) keptWrite(t.also[k], also[k]); // (from 0304)
+ 		setMoney(count);
+ 		// (From 0332 one begun only with a value so, kWorldTalkBegins: written
+@@ -6539,7 +6617,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			++frames;
+ 			// (Taken: its choice variable so, or the menu put away, as its verb
+ 			// script takes a tap.)
+-			if (tapped && (readVar(choiceVar) == tapped || !shownUp())) taken = true;
++			if (tapped && (boxed || readVar(choiceVar) == tapped || !shownUp())) taken = true;
+ 			if (!_scummverseStepBudget || frames > kSegmentFrames || shouldQuit()) {
+ 				Common::String running;
+ 				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
+@@ -6659,6 +6737,41 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_Y) = icons->stripY + (_screenHeight - icons->stripY) / 2;
+ 					runInputScript(kSceneClickArea, 0, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
++				} else if (boxed) {
++					// (From 0355 a walk box tapped as a player taps it, the pointer on
++					// its middle, the button let go (one move); its thing to leave by
++					// at its middle so.)
++					int x = 0, y = 0;
++					if (id == boxed->leave) {
++						const int i = getObjectIndex(id);
++						if (i > 0) { x = _objs[i].x_pos + _objs[i].width / 2; y = _objs[i].y_pos + _objs[i].height / 2; }
++					} else {
++						// (A point its verb script finds that box at, as its game's
++						// kernel finds the box under the pointer: the boxes from the
++						// last down, the first holding it, none past one for the
++						// one played alone; the first so in its bounds, row by row.)
++						const BoxCoords bc = getBoxCoordinates(id);
++						const int left = MIN(MIN(bc.ul.x, bc.ur.x), MIN(bc.ll.x, bc.lr.x)), right = MAX(MAX(bc.ul.x, bc.ur.x), MAX(bc.ll.x, bc.lr.x));
++						const int top = MIN(MIN(bc.ul.y, bc.ur.y), MIN(bc.ll.y, bc.lr.y)), bottom = MAX(MAX(bc.ul.y, bc.ur.y), MAX(bc.ll.y, bc.lr.y));
++						auto boxAt = [&](int px, int py) {
++							for (int i = getNumBoxes() - 1; i >= 0; --i) {
++								const byte flag = getBoxFlags(i);
++								if (!(flag & kBoxInvisible) && (flag & kBoxPlayerOnly)) return -1;
++								if (checkXYInBoxBounds(i, px, py)) return i;
++							}
++							return -1;
++						};
++						x = (left + right) / 2; y = (top + bottom) / 2;
++						bool found = boxAt(x, y) == id;
++						for (int py = top; py <= bottom && !found; ++py)
++							for (int px = left; px <= right && !found; ++px) if (boxAt(px, py) == id) { x = px; y = py; found = true; }
++						if (!found) mismatch("a walk box of its controls not to be tapped (kWorldTalkBoxesTable)", t.room, id);
++					}
++					const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
++					VAR(VAR_VIRT_MOUSE_X) = x; VAR(VAR_VIRT_MOUSE_Y) = y;
++					if (VAR_LEFTBTN_HOLD != 0xFF) VAR(VAR_LEFTBTN_HOLD) = 0;
++					runInputScript(kSceneClickArea, 0, 1);
++					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else if (_game.version >= 7) {
+ 					// (From 0350 a later game's verb script, which reads the verb under
+ 					// the pointer (Full Throttle's global 12: getVerbFromXY): the
+@@ -6673,7 +6786,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else runInputScript(kVerbClickArea, showUp() ? shownVerb(id) : id, 1); // (from 0352 a show menu's thing by its slot)
+ 				heard(s);
+-				if (readVar(choiceVar) == id || !shownUp()) taken = true;
++				if (boxed || readVar(choiceVar) == id || !shownUp()) taken = true;
+ 				continue;
+ 			}
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+@@ -6697,7 +6810,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		quiet();
+ 	};
+ 	// ---- A talk's graph from a way of beginning: its opening, its menus. ----
+-	struct Menu { Shown shown; Has has; Common::Array<int> path; Common::Array<Step> steps; };
++	struct Menu { Shown shown; Has has; Common::Array<int> path; Common::Array<Step> steps; Common::Array<bool> off; }; // (from 0355 `off`: see kWorldTalkBoxesTable)
+ 	struct Back { int menu; Common::Array<int> set, ids, path; }; // (from 0320: a menu come back to with own values set, its game's choices then, the path there)
+ 	struct Graph { Step opening; Common::Array<Menu> menus; Common::Array<Back> backs; bool failed = false; };
+ 	// (From 0320 a choice set aside by own values set, kWorldTalkOnces, as the
+@@ -6716,7 +6829,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto sameGraph = [&](const Graph &a, const Graph &b) {
+ 		if (!(a.opening == b.opening) || a.menus.size() != b.menus.size()) return false;
+ 		for (uint m = 0; m < a.menus.size(); ++m) {
+-			if (a.menus[m].shown.ids != b.menus[m].shown.ids || a.menus[m].steps.size() != b.menus[m].steps.size()) return false;
++			if (a.menus[m].shown.ids != b.menus[m].shown.ids || a.menus[m].steps.size() != b.menus[m].steps.size() || a.menus[m].off != b.menus[m].off) return false;
+ 			for (uint k = 0; k < a.menus[m].shown.texts.size(); ++k) if (a.menus[m].shown.texts[k] != b.menus[m].shown.texts[k]) return false;
+ 			for (uint k = 0; k < a.menus[m].steps.size(); ++k) if (!(a.menus[m].steps[k] == b.menus[m].steps[k])) return false;
+ 		}
+@@ -6763,6 +6876,21 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		if (r.failed || r.steps.empty()) { g.failed = true; return; }
+ 		g.opening = r.steps.back();
+ 		g.opening.next = place(r, path);
++		// (From 0355 a place of walk boxes: a step that leaves another actor
++		// held than the dog's, or what lies where otherwise than its start has
++		// it but the dog's car lifted, not played on: set aside.)
++		const Common::Array<int32> startCrane = r.has.crane;
++		int heldAt = -1, states = 0;
++		for (int k = 0; boxed && k < 6 && boxed->state[k]; ++k) { if (boxed->state[k] == boxed->held) heldAt = k; ++states; }
++		auto modelled = [&](const Run &run) {
++			if (!boxed || run.ended) return true;
++			const Common::Array<int32> &now = run.has.crane;
++			if (now.size() != startCrane.size() || heldAt < 0) return false;
++			const int held = now[heldAt];
++			if (held && held != value) return false;
++			for (uint k = states + 1; k < now.size(); ++k) if (now[k] != startCrane[k] && !(startCrane[k] == value && !now[k] && held == value)) return false;
++			return true;
++		};
+ 		for (uint m = 0; m < g.menus.size() && !g.failed && !shouldQuit(); ++m) {
+ 			if ((int)g.menus[m].path.size() >= kMostPath || runs - talkRuns > kMostRuns) { mismatch("a talk with no end to its menus", t.object, (int)g.menus[m].path.size()); g.failed = true; break; }
+ 			for (uint k = 0; k < g.menus[m].shown.ids.size() && !g.failed; ++k) {
+@@ -6771,8 +6899,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				play(t, value, also, count, further, r);
+ 				if (r.failed || r.steps.size() != further.size() + 1) { g.failed = true; break; }
+ 				Step s = r.steps.back();
+-				s.next = place(r, further);
++				const bool off = !modelled(r);
++				s.next = off ? Talks::kEnd : place(r, further);
+ 				g.menus[m].steps.push_back(s);
++				g.menus[m].off.push_back(off);
+ 			}
+ 		}
+ 		// (From 0320 each menu come back to with own values set: its game's
+@@ -6962,6 +7092,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (uint m = 0; m < graphs[gi].menus.size(); ++m) {
+ 				const Menu &menu = graphs[gi].menus[m];
+ 				for (uint k = 0; k < menu.shown.ids.size() && k < menu.steps.size(); ++k) {
++					if (k < menu.off.size() && menu.off[k]) continue; // (from 0355)
+ 					const int c = TalksBridge::fileChoice(talk, firstMenu[gi] + m, menu.shown.ids[k], menu.shown.texts[k].c_str());
+ 					fileStep(moved(menu.steps[k], gi));
+ 					TalksBridge::fileChoiceStep(talk, firstMenu[gi] + m, c);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3bf449ef..357c7c44 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -12115,6 +12115,69 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 			"Mo talked to again: not her talk from its first menu, or it not over by its goodbye");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0355 the crane cab (room 28, its talks file's arrival by the dog's
++	// car, kWorldTalkBoxesTable), its buttons tapped where its list shows
++	// them; the parts pile (room 91, 456) and the torch (room 25, 167) by the
++	// hand: see above.)
++	const int dogCar = 392, dogUp = 0x8000 + 101, dogHeld = 0x8000 + 277, forksHad = 0x8000 + 280, forksMo = 0x8000 + 72, torchMo = 0x8000 + 73;
++	if (installed(g, 28) && installed(g, 91) && installed(g, 18) && dialogLoad(g) && TalksBridge::find(g, 28, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0 &&
++		PanelBridge::valueAnswered(g, 91, 456, kWorldVerbHand, 0, 0, 0, 1)) {
++		what = "the crane cab, the dog's car held up, the forks brought to Mo (rooms 28, 91 and 18)";
++		++c.cases;
++		fresh();
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto offers = [&](int number) {
++			for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return k;
++			}
++			return -1;
++		};
++		// (A button tapped where its list shows it.)
++		auto press = [&](int number) {
++			const int index = offers(number);
++			int x, y, cw, ch;
++			for (int turn = 0; index >= 0 && turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++				int bx, by, bw, bh;
++				if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++				tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++			}
++			if (index < 0 || !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++			tap(x + cw / 2, y + ch / 2);
++			talkSettle();
++			return true;
++		};
++		auto cab = [&]() {
++			if (!enter(g, 28, 0, problem)) return false;
++			if (_dialog.phase == kDialogOff) arrivalTalk();
++			talkSettle();
++			return _dialog.phase == kDialogChoosing;
++		};
++		bool ok = check(!cab(), "the cab played with the dog in no car (its game's dog runs about at random there: not played)");
++		fresh();
++		_kept[g * 65536 + dogCar] = 11; // (as the meat used on car 11 on foot leaves it: no such answer in the new engine yet)
++		ok = ok && check(cab() && offers(192) >= 0 && offers(7) >= 0, "the cab not begun with the dog in car 11, or its buttons not offered");
++		// (Over the dog's car, a row back and a column over from where the
++		// magnet starts (its buttons 1 and 4), lowered twice, switched on,
++		// lowered onto it (it holds it: bit 277), raised twice (bit 101): the
++		// shortest way its talks file has for car 11.)
++		ok = ok && check(press(1) && press(4) && press(6) && press(6) && _dialog.phase == kDialogChoosing && !keptValue(g, dogHeld), "the magnet not moved over the dog's car and lowered");
++		ok = ok && check(press(7) && press(6) && keptValue(g, dogHeld) == 1 && !keptValue(g, dogUp), "the dog's car not taken up by the magnet switched on and lowered onto it (bit 277)");
++		ok = ok && check(press(5) && press(5) && keptValue(g, dogUp) == 1 && keptValue(g, dogHeld) == 1, "the dog's car not held up (bit 101)");
++		ok = ok && check(press(192) && !_dialog.phase && at(91), "the cab not left for the parts pile's yard (room 91)");
++		ok = ok && check(saved() && keptValue(g, dogUp) == 1 && keptValue(g, dogCar) == 11 && enter(g, 91, 0, problem), "the dog's car held up not kept through a save and a load");
++		ok = ok && check(there(456) && coinOn(kWorldVerbHand, 456) && at(18) && keptValue(g, forksHad) == 1 && keptValue(g, forksMo) == 1,
++			"the parts pile taken by the hand with the dog's car held up: not the forks brought to Mo (bits 280 and 72, at her garage's door)");
++		ok = ok && check(enter(g, 91, 0, problem) && coinOn(kWorldVerbHand, 456) && at(91) && keptValue(g, forksHad) == 1, "the parts pile taken by the hand again, the forks had: not his line there (no way elsewhere)");
++		if (installed(g, 25)) {
++			ok = ok && check(enter(g, 25, 0, problem) && there(167) && coinOn(kWorldVerbHand, 167) && at(18) && keptValue(g, torchMo) == 1, "the torch (room 25) taken by the hand: not brought to Mo (bit 73)");
++		}
++		fresh();
++		ok = ok && check(enter(g, 91, 0, problem) && there(456) && coinOn(kWorldVerbHand, 456) && at(91) && keptValue(g, 0x8000 + 100) == 1 && !keptValue(g, forksHad),
++			"the parts pile taken by the hand before the crane: not its dog (bit 100), or the forks given");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -23219,7 +23282,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car, its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:

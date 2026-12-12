@@ -1,0 +1,165 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4cf6d9ba..be546ab4 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -332,7 +332,10 @@ static const int kWorldExportVersion = 25;
+ // answer played by it, the full revival leaving the creature alive,
+ // kWorldKeptClasses, kWorldValueReaders): "dig-v47"; from 0371 The Dig's
+ // again (the water's tap by the creature alive, room 33 ridden to, the
+-// water no door, kWorldValueReaders): "dig-v48".
++// water no door, kWorldValueReaders): "dig-v48"; from 0372 The Dig's
++// again (the tomb, room 88, exported: its slot used with the wreck's rod,
++// its door's tap by bit 95, kWorldValueReaders, kWorldKeptValues):
++// "dig-v49".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -442,7 +445,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 21 : same(gameid, "tentacle") ? 23 : /* (monkey2 20 from 0359, 21 from 0363; tentacle 23 from 0357) */
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+-		same(gameid, "dig") ? 23 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371)
++		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 14 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -2572,6 +2575,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, 336, {1, 2, 3, 0}}, {8, 281, {1, 2, 3, 4, 5}}, // (from 0361 the light bridges' setting, one past it, and their devices' count: kWorldLightBridges)
+ 	{8, 343, {1, 2, 3, 0}}, {8, 356, {1, 2, 3, 0}}, {8, 348, {1, 2, 3, 0}}, // (from 0367 the other spires' settings, likewise)
+ 	{8, kWorldClassValue + 30, {1, 0, 0, 0}}, {8, kWorldClassValue + 31, {1, 0, 0, 0}}, // (from 0368 the canister used, the creature alive: kWorldKeptClasses)
++	{8, 0x8000 + 95, {1, 0, 0, 0}}, // (from 0372 the tomb's guardian dealt with: see kWorldValueReaders)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+@@ -3033,6 +3037,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// the creature (costume 99) to room 33's 259; without it, his lines, the
+ 	// one played still at the pool. Read with descumm, nothing copied.)
+ 	{8, 32, 255, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 31, 0, 0, 0},
++	// (From 0372 the tomb's door (room 88, 579; its verb 3), by bit 95, which
++	// the tomb's own cut-scenes set (its local scripts 2001, the life crystals
++	// on 585, and the walk-in ones before it, 2000 and 2002; not played by the
++	// new engine): with it set and the door in its picture 1 (opened by the
++	// wreck's rod in the slot beside it, 588, local script 2011), back to the
++	// pyramid's room's 589 (room 89); otherwise lines, the one played still
++	// in the tomb. Not a door (tools/world_maps.py's NOT_DOORS). Read with
++	// descumm, nothing copied.)
++	{8, 88, 579, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 95, 0, 0, 0},
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index d1dcb7cc..20646ff1 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -378,8 +378,8 @@ static const WorldRoom kWorldMap_digRooms[] = {
+ 	{24, 0, 24}, {25, 0, 25}, {26, 0, 26}, {29, 0, 29}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {37, 0, 37},
+ 	{38, 0, 38}, {39, 0, 39}, {41, 0, 41}, {42, 0, 42}, {43, 0, 43}, {44, 0, 44}, {46, 0, 46}, {48, 0, 48}, {49, 0, 49}, {53, 0, 53},
+ 	{54, 0, 54}, {56, 0, 56}, {57, 0, 57}, {58, 0, 58}, {60, 0, 60}, {61, 0, 61}, {62, 0, 62}, {63, 0, 63}, {64, 0, 64}, {65, 0, 65},
+-	{68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {89, 0, 89},
+-	{90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
++	{68, 0, 68}, {70, 0, 70}, {75, 0, 75}, {77, 1, 77}, {78, 0, 78}, {80, 0, 80}, {81, 0, 81}, {82, 0, 82}, {83, 0, 83}, {88, 0, 88},
++	{89, 0, 89}, {90, 0, 90}, {91, 0, 91}, {92, 0, 92}, {94, 0, 94}, {95, 0, 95}, {101, 0, 101},
+ };
+ static const WorldLink kWorldMap_digLinks[] = {
+ 	{2, 44, 4, 54, 0}, {2, 46, 4, 54, 0}, {2, 47, 5, 59, 0}, {2, 48, 6, 64, 0}, {2, 49, 7, 70, 0}, {3, 53, 11, 98, 0},
+@@ -405,14 +405,13 @@ static const WorldLink kWorldMap_digLinks[] = {
+ 	{68, 464, 61, 424, 0}, {68, 467, 65, 446, 0}, {68, 468, 63, 437, 0}, {70, 494, 81, 556, 0}, {75, 511, 77, 524, 0}, {77, 523, 56, 394, 0},
+ 	{77, 524, 75, 511, 0}, {77, 525, 91, 606, 0}, {77, 526, 49, 367, 0}, {77, 527, 31, 252, 0}, {77, 528, 61, 427, 0}, {78, 534, 91, 611, 0},
+ 	{80, 552, 23, 173, 0}, {80, 553, 37, 315, 0}, {81, 555, 23, 176, 0}, {81, 556, 70, 494, 0}, {82, 558, 29, 244, 0}, {83, 561, 23, 177, 0},
+-	{83, 562, 53, 382, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0}, {91, 607, 77, 0, 0}, {91, 608, 77, 0, 0},
+-	{91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0}, {94, 696, 23, 183, 0}, {94, 697, 60, 420, 0},
+-	{95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
++	{83, 562, 53, 382, 0}, {88, 580, 58, 0, 0}, {89, 589, 88, 579, 0}, {89, 590, 46, 887, 0}, {89, 592, 46, 887, 0}, {91, 606, 77, 0, 0},
++	{91, 607, 77, 0, 0}, {91, 608, 77, 0, 0}, {91, 609, 77, 0, 0}, {91, 610, 77, 0, 0}, {91, 611, 78, 534, 0}, {92, 612, 34, 261, 0},
++	{94, 696, 23, 183, 0}, {94, 697, 60, 420, 0}, {95, 699, 23, 175, 0}, {95, 700, 29, 242, 0}, {101, 784, 62, 429, 0}, {101, 785, 60, 421, 0},
+ };
+ static const WorldArea kWorldMap_digAreas[] = {
+ 	{46, "Sarcophagus chamber"},
+ 	{8, "Asteroid"},
+-	{58, "Tomb"},
+ 	{24, "Cavern beyond the pool"},
+ };
+ static const WorldRoom kWorldMap_comiRooms[] = {
+@@ -553,7 +552,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+-	{kWorldMap_digRooms, 66, kWorldMap_digLinks, 154, kWorldMap_digAreas, 4},
++	{kWorldMap_digRooms, 67, kWorldMap_digLinks, 156, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 145, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b22a0345..4ff52d10 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6740,7 +6740,9 @@ bool SandboxEngine::backSign(int &x0, int &y0, int &x1, int &y1) const {
+ 	int left, top, width, height;
+ 	double rowScale, colScale;
+ 	StageBridge::view(left, top, width, height, rowScale, colScale);
+-	const int bottom = PanelBridge::loaded() && !PanelBridge::over() ? MIN(top + height, PanelBridge::top()) : top + height;
++	// (From 0372 no lower than the screen: a scene taller than it, The Dig's
++	// tomb (room 88), drew its arrow below it, out of sight.)
++	const int bottom = MIN(PanelBridge::loaded() && !PanelBridge::over() ? MIN(top + height, PanelBridge::top()) : top + height, _height);
+ 	const int h = CLIP((bottom - top) / 5, 24, 160), w = MAX(20, h * 2 / 3);
+ 	x0 = CLIP(left, 0, _width) + 4; x1 = x0 + w;
+ 	y0 = top + (bottom - top - h) / 2; y1 = y0 + h;
+@@ -14653,6 +14655,34 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 										"the pyramid's room (89) not as the rod leaves it (the pyramid in its picture 0, no way; the dead creature in its picture 1, the way)");
+ 									good = good && check(throughDoor(592, 46), "the dead creature (592) not the way into the chamber once the rod is used");
+ 									if (good) ++c.locks;
++									// (From 0372 the tomb (room 88, taller than the screen), in by
++									// the pyramid's room's 589. Its door (579) no door: tapped shut,
++									// its lines, the one played still there. The rod used on its
++									// slot (588; local script 2011, read with descumm, nothing
++									// copied) opens it (its picture 1), the rod kept; kept through a
++									// save and a load. Open, its tap by bit 95 (kWorldValueReaders):
++									// clear, still lines there; set, as the tomb's own cut-scenes
++									// leave it (not played here: set as they set it), back to room
++									// 89 where its record has the one played, kept so. Then in again
++									// and on through 580 into the tomb's inner room, 58.)
++									if (good && installed(g, 88) && installed(g, 58)) {
++										const int bit95 = 0x8000 + 95, guarded[2] = {0, 1};
++										auto stays = [&](int id) { const int o = thingIn(id); return o >= 0 && !isDoor(o) && tapIt(id) && _game == g && _room == 88; };
++										int tr = 0, tx = 0, ty = 0, tf = 0;
++										good = check(throughDoor(887, 89) && throughDoor(589, 88) && pictureIn(g, 88, 579) == 0 && stays(579), "the tomb (room 88) not reached by the pyramid's room's 589, or its door (579) a door, or its tap taking the one played away shut");
++										good = good && check(useOnClear(156, 588) && _room == 88 && pictureIn(g, 88, 579) == 1 && carriedCount(19, 156) == 1, "the engraved rod used on the tomb's slot (588) not opening its door (579 in its picture 1), or the rod not kept");
++										good = good && check(saved() && _room == 88 && pictureIn(g, 88, 579) == 1, "the tomb's door not kept open through a save and a load");
++										good = good && check(!keptValue(g, bit95) && stays(579), "the tomb's open door taking the one played away before bit 95 is set");
++										good = good && check(PanelBridge::answerGoes(g, 88, 579, kWorldVerbAct, 1, 0, tr, tx, ty, tf, guarded) && tr == 89, "the tomb's open door with bit 95 set not recorded going back to room 89");
++										_kept[g * 65536 + bit95] = 1;
++										double rx = 0, ry = 0;
++										good = good && check(tapIt(579), "the tomb's open door not touchable");
++										StageBridge::position(_player, rx, ry);
++										good = good && check(_game == g && _room == 89 && fabs(rx - tx) < 2 && fabs(ry - ty) < 2, "the tomb's open door with bit 95 set not taking the one played back to room 89 where its record has them");
++										good = good && check(saved() && _room == 89 && keptValue(g, bit95) == 1 && pictureIn(g, 88, 579) == 1, "not kept in room 89 after the tomb's door through a save and a load");
++										good = good && check(throughDoor(589, 88) && throughDoor(580, 58), "the tomb's 580 not leading on into its inner room (58)");
++										if (good) ++c.tombs;
++									}
+ 								}
+ 							}
+ 						}
+@@ -24560,8 +24590,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 33dab639..7901cc41 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -953,7 +953,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

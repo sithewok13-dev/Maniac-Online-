@@ -1,0 +1,670 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 53f502ad..edf24ce6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -271,10 +271,18 @@ static const int kWorldExportVersion = 25;
+ // a close-up's scene, kWorldOwnTaps; Miles called from it, the Flying Pig
+ // released, kWorldCalls): "dig-v35"; from 0318 Sam & Max's again (its
+ // talks, menus of icons, kWorldTalkIcons, in its first talks file, "SVQ3":
+-// each choice's picture): "samnmax-v34".
++// each choice's picture): "samnmax-v34"; from 0319
++// Day of the Tentacle's again (its founding fathers' story: Dwayne's letter,
++// the lighters swapped, the salesman's talk and its cigar, the chattering
++// teeth chased into the grate, both given to George Washington, the blanket
++// on the chimney, the cut-scenes of global scripts 21 and 28 played on
++// through the rooms they show, the quill pen; kWorldValueReaders,
++// kWorldKeptValues, kWorldTalks, kWorldChases, kWorldComesBacks,
++// kWorldLiveEntries, kWorldValuesWith, kWorldAlsoCarried, its talks file):
++// "tentacle-v39".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 14 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 10 : // (from 0310; 10 from 0317)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -963,7 +971,12 @@ static const WorldCastThing kWorldCastThings[] = {{10, 16, 51, 45}, {0, 31, 41,
+ // (its prow's curls, the water it stirs): what is within it is drawn.
+ // Before, the boat was never shown and never touchable.
+ struct WorldActorThing { short game, room; int object; short costume, x, y, facing; };
+-static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}, {2, 10, 295, 19, 228, 120, 270}};
++// From 0319 Day of the Tentacle's chattering teeth caught in the grate (room
++// 26, 182): room 26's local script 203, catching them (kWorldChases), walks
++// actor 6 in costume 115 to 187, 103, where its entry's 207 puts it while bit
++// 69 is set; 182's own image is none of them.
++static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139, 90}, {2, 10, 295, 19, 228, 120, 270},
++	{5, 26, 182, 115, 187, 103, 270}}; // (from 0319)
+ inline const WorldActorThing *worldActorThing(int game, int room, int object) {
+ 	for (const WorldActorThing &t : kWorldActorThings) if (t.game == game && t.room == room && t.object == object) return &t;
+ 	return nullptr;
+@@ -1777,11 +1790,18 @@ inline bool worldPutBack(int game, int room, int thing) {
+ // the Last Crusade's wine bottle (room 15, 203: its Pick up refused until it
+ // is looked at, kWorldValueReaders), never carried in them before. From 0307
+ // Fate of Atlantis's spiral design (room 77, 1056: taken only by its rows of
+-// kWorldValueReaders, once loosened).
++// kWorldValueReaders, once loosened). From 0319 Day of the Tentacle's gag
++// lighter (room 30, 252: taken only once Dwayne has gone,
++// kWorldValueReaders), the real one (room 26, 187: taken only as the gag one
++// is swapped for it), the cigar (184: given only by the salesman's talk,
++// kWorldTalks), the chattering teeth (182: picked up only once caught in
++// the grate) and the blanket (room 13, 88: shown only once the teeth are
++// given to George Washington).
+ struct WorldLateCarried { short game; int thing; };
+ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{3, 203}, // (from 0305)
+-	{4, 1056}}; // (from 0307)
++	{4, 1056}, // (from 0307)
++	{5, 252}, {5, 187}, {5, 184}, {5, 182}, {5, 88}}; // (from 0319)
+ // From 0304 a thing of a later game's place that its answers leave in a
+ // picture past 1, whose rows of kWorldValueReaders are played from it too
+ // (else from its pictures 0 and 1), as the new engine answers them from it:
+@@ -2105,7 +2125,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, kWorldClassValue + 8, {1, 0, 0, 0}}, // (from 0313)
+ 	{0, 276, {1, 2, 3, 4, 5}}, {0, 0x8000 + 449, {1, 0, 0, 0}}, {0, 0x8000 + 304, {1, 0, 0, 0}},
+ 	{0, 0x8000 + 88, {1, 0, 0, 0}}, {0, 0x8000 + 89, {1, 0, 0, 0}}, {0, 0x8000 + 51, {1, 0, 0, 0}},
+-	{0, kWorldClassValue + 9, {1, 0, 0, 0}}, {0, kWorldClassValue + 10, {1, 0, 0, 0}}}; // (from 0316)
++	{0, kWorldClassValue + 9, {1, 0, 0, 0}}, {0, kWorldClassValue + 10, {1, 0, 0, 0}}, // (from 0316)
++	{5, 216, {2, 4, 5, 6}}, {5, 0x8000 + 41, {1, 0, 0, 0}}, {5, 0x8000 + 61, {1, 0, 0, 0}}, {5, 0x8000 + 52, {1, 0, 0, 0}}, {5, 0x8000 + 75, {1, 0, 0, 0}}, {5, 0x8000 + 69, {1, 0, 0, 0}}, {5, 0x8000 + 70, {1, 0, 0, 0}}}; // (from 0319)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2260,6 +2281,14 @@ inline int worldKeptValueAs(int game, int var, int value) {
+ // filed under it; the new engine answers it so only while the thing is
+ // carried, never where it lies (there, its usual answer).
+ static const int kWorldCarriedNeed = 0x7FF0;
++// From 0319 a later game's row whose `need` is kWorldAlsoCarried and a
++// thing (of any place): its verb answered so only while the one played
++// carries that thing too, as its game's script reads who has it (Day of the
++// Tentacle's cigar given to George Washington: room 13's local script 204
++// lights it only while Hoagie has the lighter, 187); the export plays it with
++// that thing carried, and the new engine answers it so only while it is
++// carried (else the next row, else its plain answer).
++static const int kWorldAlsoCarried = 0x6000;
+ struct WorldValueReader { short game, room; int object; short kind, with; int need; short bare, powered; int reads; short later, kids, marks; }; // (from 0296 `reads` an int, as kWorldKeptValues' `var`)
+ static const WorldValueReader kWorldValueReaders[] = {
+ 	{10, 17, 366, kWorldVerbUse, 32, 30, 0, 0, 0, 0, 0, 0}, {10, 17, 366, kWorldVerbUse, 188, 30, 0, 0, 0, 0, 0, 0},
+@@ -2347,6 +2376,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{2, 2, 156, 35, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
+ 	// (From 0313 Day of the Tentacle's lab coat: see below.)
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 300, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}, {5, 16, 112, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0},
++	// (From 0319 Day of the Tentacle's founding fathers: see below.)
++	{5, 30, 253, kWorldVerbUse, 26, 0, 0, 0, 0x8000 + 41, 0, 0, 0}, {5, 30, 252, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 41, 0, 0, 0},
++	{5, 26, 187, kWorldVerbUse, 252, 0, 0, 0, 0x8000 + 61, 0, 0, 0},
++	{5, 13, 86, kWorldVerbGive, 184, kWorldAlsoCarried + 187, 0, 0, 216, 0, 0, 0}, {5, 13, 86, kWorldVerbGive, 182, 0, 0, 0, 216, 0, 0, 0},
++	{5, 24, 168, kWorldVerbUse, 88, 0, 0, 0, 216, 0, 0, 0}, {5, 13, 82, kWorldVerbPickUp, 0, 0, 0, 0, 216, 0, 0, 0},
++	{5, 26, 182, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 69, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -2563,6 +2598,9 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // for (Ben Franklin's kite, room 9, not played).
+ // (From 0286 a row's `need`, a thing or one of its game's cast.)
+ inline bool worldValueNeedsPerson(const WorldValueReader &v) { return v.need >= kWorldPersonThing; }
++// (From 0319 a row's `need` of a thing carried too, kWorldAlsoCarried: that
++// thing, else 0.)
++inline int worldValueAlsoCarried(const WorldValueReader &v) { return v.need > kWorldAlsoCarried && v.need < kWorldAlsoCarried + 0x1000 ? v.need - kWorldAlsoCarried : 0; }
+ // (From 0288 what a row's answer is filed under besides its thing: its
+ // `need`; with none, its `kids` (kWorldKidsNeed and them), so rows of one
+ // answer for different kids are told apart; else 0.)
+@@ -2642,6 +2680,80 @@ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ struct WorldValueClass { short game; int var; short value, room; int object; short cls, set; };
+ static const WorldValueClass kWorldValueClasses[] = {
+ 	{0, 0x8000 + 76, 1, 31, 414, 12, 0}, {0, 0x8000 + 76, 1, 31, 416, 12, 0}, {0, 0x8000 + 134, 1, 31, 415, 12, 0}, {0, 0x8000 + 134, 1, 31, 417, 12, 0}};
++// From 0319 the variables of its game that the script setting a value kept
++// from `from` to `value` sets with it (`also` to `alsoValue`), which no
++// answer reads alone (kWorldValueClasses' kind, for variables): the export's
++// runs with the value at `value` set them so too, as a player has them then,
++// and checks each against the runs that set it from `from` (a mismatch, or
++// none run, fails tools/export_worlds.py). Day of the Tentacle's founding
++// fathers (global scripts 21 and 28, read with descumm, nothing copied): 21
++// sets 216 from 2 (3 on its way) to 4 with bit 11 (the fire wanted: room
++// 24's chimney, 168, reads both); 28 sets it from 4 to 5 with bit 135 (the
++// fire lit), bit 11 still set.
++struct WorldValueWith { short game; int var; short from, value; int also; short alsoValue; };
++static const WorldValueWith kWorldValuesWith[] = {{5, 216, 2, 4, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 11, 1}, {5, 216, 4, 5, 0x8000 + 135, 1}};
++// From 0319 a place whose answers wait on what the scripts its entry starts
++// do as a player finds them running there (someone turned to the one
++// played): the export's runs with a value kept (kWorldValueReaders) start
++// its entry again once arrived (the arrival stops every script), so they run
++// on with the answer. Day of the Tentacle's room 13 (read with descumm,
++// nothing copied): George Washington given to (local scripts 204 and 209)
++// waits until he faces Hoagie, which his local script 206, started by the
++// entry's 203, turns him to. Before, such an answer stopped at its first
++// line, everything else frozen by its cut-scene.
++struct WorldLiveEntry { short game, room; };
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}};
++inline bool worldLiveEntry(int game, int room) {
++	for (const WorldLiveEntry &l : kWorldLiveEntries) if (l.game == game && l.room == room) return true;
++	return false;
++}
++// From 0319 a global script whose cut-scene leaves the place it is started
++// in for other rooms and comes back to it, leaving the value kept `var` at
++// `value`: the export's runs with a value kept (kWorldValueReaders) play it on
++// through those rooms as its game shows it (not skipped: its lines heard; at
++// most 2400 frames, within its steps) until it has settled back in the place
++// (no cut-scene, the hold back, the one played standing there, ten frames on
++// end); as one that stays, what it leaves so. One that does not come back so
++// is told (tools/export_worlds.py fails); one run with `var` at `value`
++// already (its rooms another's then: no player sees it so) is none, as
++// before. Before, such an answer left the place and was none. Day of the
++// Tentacle's founding fathers (read with descumm, nothing copied): 21, which
++// the chattering teeth given to George Washington start (room 13's local
++// script 209), through room 24 back to 13 (216 at 4); 28, which the blanket
++// used on room 24's chimney (168) starts, through rooms 13, 66 and 11 back to
++// 24 (216 at 5; with it at 5 already, the fathers are in room 11 as its entry
++// puts them, and its scenes there never end).
++// From 0319 one of its game's actors (`costume`) that its place's own
++// scripts let the one played chase into a thing of the place (`need`, in its
++// picture 1), which catches it: `thing` of the place made touchable then.
++// The export arrives there (its entry's scripts running, as a player finds
++// them), the one played from `fromX`, `fromY`, and plays its game's frames,
++// walking at the chased one from below on its right (20 and 12 pixels off,
++// every 8 frames: what drives it off up the other way) until `thing` is
++// touchable, then on until its scripts settle: the answer of kWorldVerbWalk
++// on `thing` from its picture then, filed under kWorldChaseAnswer, with the
++// values kept it leaves; the one played then within `reach` of `x`, `y`
++// (else told), and with `need` in its picture 0 never caught within 6000
++// frames (else told: tools/export_worlds.py fails). The new engine plays
++// that answer once the one played comes within `reach` of `x`, `y` there,
++// `need` in its picture 1, while the values `caught` and `gone` are clear and
++// `thing` is not carried. Day of the Tentacle's chattering teeth (room 26,
++// read with descumm, nothing copied): its entry's local 207 puts them (actor
++// 6, costume 115) in their box, 205 lets them loose once Bernard comes near
++// (bit 68), 203 keeps them off him (208, 40 pixels away) and, while the
++// air-conditioning grate (190) is open, catches them within 12 pixels of it
++// (bit 69: in the grate, 182 touchable); picked up, they are carried (bit 70,
++// gone for good). Before, 182 was never touchable. (The loose teeth are not
++// drawn here: only caught, kWorldActorThings.)
++struct WorldChase { short game, room; int thing; short costume; int need; short fromX, fromY, x, y, reach; int caught, gone; };
++static const WorldChase kWorldChases[] = {{5, 26, 182, 115, 190, 467, 136, 222, 117, 24, 0x8000 + 69, 0x8000 + 70}};
++static const int kWorldChaseAnswer = 0xFFFC;
++struct WorldComesBack { short game, script; int var; short value; };
++static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4}, {5, 28, 216, 5}};
++inline const WorldComesBack *worldComesBack(int game, int script) {
++	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && c.script == script) return &c;
++	return nullptr;
++}
+ // From 0297 things carried that one at a time hold what their game fills
+ // them with, and lose it on its clock (Monkey Island's mugs of grog: its
+ // global scripts 65, 66 and 67, the SCUMM Bar's entry and the kitchen's
+@@ -2722,9 +2834,13 @@ struct WorldCastGone { short game, costume; int var; };
+ // class 6, kWorldKeptClasses' third row) and once in the soup (bit 74), as
+ // room 14's local script 202 puts it in only while neither (and while 135 is
+ // not carried: kWorldCastThings).
++// From 0319 Day of the Tentacle's Dwayne, costume 157, once given the letter
++// (room 30's 253 used with 26: its local script 205 walks him out, bit 41,
++// and its entry's 206 puts him in only while it is clear).
+ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76}, {0, 42, 0x8000 + 134}, {1, 25, 0x8000 + 361},
+ 	{1, 29, 0x8000 + 71}, {1, 73, kWorldClassValue + 2}, {1, 73, 0x8000 + 74},
+-	{0, 25, 0x8000 + 89}}; // (from 0316 the Sword Master, her crew's bit set)
++	{0, 25, 0x8000 + 89}, // (from 0316 the Sword Master, her crew's bit set)
++	{5, 157, 0x8000 + 41}}; // (from 0319)
+ // From 0313 one of a game's cast drawn in another animation of its own
+ // costume while a value kept is set, as its place's entry draws them then:
+ // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
+@@ -2991,7 +3107,8 @@ inline bool worldDuelValue(int game, int var) {
+ // played put on the ship's deck (room 19, 110,110), global 119 started (the
+ // journey's titles; the things it takes away taken).
+ struct WorldTalkChoices { short game; int choice; short first, last; };
+-static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193, 120, 128}}; // (from 0316 Monkey Island's)
++static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193, 120, 128}, // (from 0316 Monkey Island's)
++	{5, 177, 120, 128}}; // (from 0319 Day of the Tentacle's)
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+@@ -3042,7 +3159,8 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{6, 11, kWorldPersonThing + 63, kWorldVerbTalk, 63, 0, 0, {}}, {6, 15, kWorldPersonThing + 67, kWorldVerbTalk, 67, 0, 0, {}},
+ 	{6, 16, kWorldPersonThing + 78, kWorldVerbTalk, 78, 0, 0, {}}, {6, 16, 153, kWorldVerbTalk, 0, 0, 0, {}}, {6, 16, 154, kWorldVerbTalk, 0, 0, 0, {}},
+ 	{6, 16, 155, kWorldVerbTalk, 0, 0, 0, {}}, {6, 17, 174, kWorldVerbTalk, 81, 0, 0, {}},
+-	{6, 23, kWorldPersonThing + 102, kWorldVerbTalk, 102, 0, 0, {}}, {6, 24, kWorldPersonThing + 109, kWorldVerbTalk, 109, 0, 0, {}}};
++	{6, 23, kWorldPersonThing + 102, kWorldVerbTalk, 102, 0, 0, {}}, {6, 24, kWorldPersonThing + 109, kWorldVerbTalk, 109, 0, 0, {}},
++	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}}; // (from 0319)
+ // From 0316 a talk not begun with the value it reads below `least` (another's
+ // then: the Sword Master's fight, kWorldDuels), and one its game plays in
+ // other rooms too (`rooms`: a close-up, a clearing; 0 none), the one played
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6896ebaf..4e7a3271 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6793,6 +6793,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// kWorldValueClasses: Monkey Island's jail's cells, a prisoner freed.)
+ 		for (const WorldValueClass &c : kWorldValueClasses)
+ 			if (valueSet.var && c.game == gameIndex && c.var == valueSet.var && c.value == valueSet.value && c.object > 0 && c.object < _numGlobalObjects) putClass(c.object, c.cls, c.set != 0);
++		// (From 0319 with the variables the script setting it sets with it,
++		// kWorldValuesWith: Day of the Tentacle's bit 11 with 216 at 4, and
++		// with bit 135 at 5.)
++		for (const WorldValueWith &w : kWorldValuesWith)
++			if (valueSet.var && w.game == gameIndex && w.var == valueSet.var && w.value == valueSet.value) writeVar(w.also, w.alsoValue);
+ 		if (valueSet.need > 0 && valueSet.need < _numGlobalObjects) showAs(valueSet.need, 1);
+ 		// (From no place: no exit scripts. From 0302, for a game of
+ 		// kWorldScrollStarts, nor its start's place's own scroll script, a
+@@ -8577,6 +8582,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	valuedOut.clear();
+ 	Common::HashMap<int, bool> valuedTouch; // (from 0296: see below)
+ 	bool valueClassesSeen[ARRAYSIZE(kWorldValueClasses)] = {}; // (from 0300: checked by the holders' runs below)
++	// (From 0319 kWorldValuesWith's rows against the runs that set their value:
++	// 1 seen so, 2 seen otherwise.)
++	int valuesWithSeen[ARRAYSIZE(kWorldValuesWith)] = {};
+ 	{
+ 		const uint filed = answers.size(), todoBefore = todo.size();
+ 		auto revealedBy = [&](const Common::Array<int> &others) {
+@@ -8652,8 +8660,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// its pick up leaves it (its picture 1, from which the new engine
+ 			// answers it carried), never where it lies.)
+ 			const bool carriedThing = v.need == kWorldCarriedNeed;
+-			if (!verb || (v.with && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object))) {
+-				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, carriedThing ? v.object : v.with);
++			const int alsoCarried = worldValueAlsoCarried(v); // (from 0319)
++			if (!verb || (v.with && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
++				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with,
++					carriedThing ? v.object : alsoCarried && !carryable.contains(alsoCarried) ? alsoCarried : v.with);
+ 				continue;
+ 			}
+ 			Common::Array<int> values(1, 0);
+@@ -8669,7 +8679,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					ego = played > 0 && played < _numActors ? played : startEgo;
+ 					_rnd.setSeed(0x5C0BE + v.room);
+ 					_scummverseStepBudget = kRunSteps;
+-					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person ? 0 : v.need;
++					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person || alsoCarried ? 0 : v.need;
+ 					bool there = arrive(v.room, as ? 0 : (int)v.object) && getObjectIndex(on) > 0;
+ 					valueSet = ValueSet();
+ 					// (One given to through a thing: the one standing under it, the
+@@ -8692,6 +8702,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const int shownRoom = here(v.room);
+ 					if (!as) showAs(v.object, from);
+ 					if (v.with) carry(v.with, ego);
++					// (From 0319 a thing it needs carried too, kWorldAlsoCarried: carried
++					// so, as its script reads who has it.)
++					if (alsoCarried) carry(alsoCarried, ego);
+ 					// (From 0304 its thing or `need` one its game puts back here once
+ 					// used (kWorldPutBacks): lying there so, its owner the place,
+ 					// touchable, in the picture the row plays it in; and a value one of
+@@ -8737,6 +8750,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						}
+ 						if (!chosen) { quiet(); _scummverseStepBudget = -1; --valuedRuns; ++valuedMissed; continue; }
+ 					}
++					// (From 0319 its entry's scripts running again, kWorldLiveEntries.)
++					if (worldLiveEntry(gameIndex, v.room)) runEntryScript();
+ 					Common::Array<int> varsWere;
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
+ 					const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+@@ -8797,6 +8812,35 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// within its steps): as one that stays, what it left so. Opening
+ 					// spun on the sky over the cliff, room 2: the boat called, its
+ 					// voyage shown in rooms 11, 3 and 10.)
++					// (From 0319 a cut-scene of kWorldComesBacks likewise, not skipped:
++					// played on through the rooms it shows, its lines heard, until it
++					// settles back in the place (at most 2400 frames); else told.)
++					const int cutSlot = vm.cutSceneStackPointer > 0 ? vm.cutSceneScript[vm.cutSceneStackPointer] : -1;
++					const WorldComesBack *back = !controls && _currentRoom != shownRoom && cutSlot >= 0 && cutSlot < NUM_SCRIPT_SLOT && vm.slot[cutSlot].status != ssDead &&
++						vm.slot[cutSlot].where == WIO_GLOBAL ? worldComesBack(gameIndex, vm.slot[cutSlot].number) : nullptr;
++					const bool comesBack = back && _scummverseStepBudget && !(back->var == v.reads && back->value == x);
++					if (comesBack) {
++						const int script = vm.slot[cutSlot].number, leftFor = _currentRoom;
++						int frame = 0, stable = 0;
++						for (; frame < 2400 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++							checkAndRunSentenceScript();
++							for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++							heard(e);
++							if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++							_talkDelay = 0; _drawObjectQueNr = 0;
++							runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++							for (int n = 1; n < _numActors; ++n)
++								if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++							scummverseDropAnimCommands(); dropTexts();
++							const bool settled = _currentRoom == shownRoom && !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && a->_room == shownRoom && !a->_moving;
++							stable = settled ? stable + 1 : 0;
++						}
++						if (stable < 10)
++							warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: global script %d's cut-scene, gone to room %d, not back (room %d after %d frames, kWorldComesBacks)",
++								kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, script, leftFor, (int)_currentRoom, frame);
++						else debug(1, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d at %d: global script %d's cut-scene through room %d back after %d frames",
++							kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, x, script, leftFor, frame);
++					}
+ 					if (controls && _currentRoom != shownRoom && vm.cutSceneStackPointer > 0 && vm.cutScenePtr[vm.cutSceneStackPointer] && _scummverseStepBudget) {
+ 						scummverseSkipCutscene();
+ 						for (int frame = 0, stable = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
+@@ -8894,6 +8938,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						const int now = keptRead(k.var), before = varsWere[kv++];
+ 						if (now != before && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - before : now); }
+ 					}
++					// (From 0319 what it sets with a value it leaves, against
++					// kWorldValuesWith.)
++					for (uint wn = 0; wn < ARRAYSIZE(kWorldValuesWith); ++wn) {
++						const WorldValueWith &w = kWorldValuesWith[wn];
++						for (uint l = 0; w.game == gameIndex && l + 1 < leaves.size(); l += 2)
++							if (leaves[l] == w.var && leaves[l + 1] == w.value && v.reads == w.var && x == w.from) valuesWithSeen[wn] |= readVar(w.also) == w.alsoValue ? 1 : 2;
++					}
+ 					if (going) {
+ 						int goesRoom = 0, goesX = 0, goesY = 0, goesFacing = 0;
+ 						if (!arrives(v.room, v.object, v.kind, from, a, goesRoom, goesX, goesY, goesFacing)) { quiet(); ++valuedLeft; continue; }
+@@ -8907,6 +8958,97 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					keep(e, worldValueNeed(v), x, leaves);
+ 				}
+ 		}
++		// (From 0319 its chases, kWorldChases: the chased one driven into the
++		// thing that catches it, as a player drives it, with that thing in its
++		// picture 1 and, checked, in its picture 0.)
++		for (uint cn = 0; !old && !heldThing && cn < ARRAYSIZE(kWorldChases) && !shouldQuit(); ++cn) {
++			const WorldChase &w = kWorldChases[cn];
++			if (w.game != gameIndex || w.need <= 0 || w.need >= _numGlobalObjects || w.thing <= 0 || w.thing >= _numGlobalObjects) continue;
++			for (int shut = 0; shut < 2 && !shouldQuit(); ++shut) {
++				putBack();
++				const int played = worldPlayedIn(gameIndex, w.room);
++				ego = played > 0 && played < _numActors ? played : startEgo;
++				_rnd.setSeed(0x5C0BE + w.room);
++				_scummverseStepBudget = kRunSteps;
++				valueSet.need = shut ? 0 : w.need;
++				const bool there = arrive(w.room, 0) && _currentRoom == here(w.room) && getObjectIndex(w.thing) > 0;
++				valueSet = ValueSet();
++				if (!there) { quiet(); _scummverseStepBudget = -1; warning("SCUMMVERSE world things: %s room %d not arrived at for %d's chase (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing); break; }
++				if (shut) showAs(w.need, 0);
++				runEntryScript();
++				Actor *a = _actors[ego];
++				a->putActor(w.fromX, w.fromY, _currentRoom);
++				const int from = pictureOf(w.thing);
++				Common::Array<int> varsWere;
++				for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
++				const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
++				const Common::Array<bool> was = untouchables();
++				Common::Array<int> set;
++				_scummverseStatesSet = &set;
++				_charsetBuffer[0] = 0;
++				for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++				round = false;
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				ScummverseAnswer e;
++				e.room = w.room; e.id = w.thing; e.kind = kWorldVerbWalk; e.from = from;
++				int frame = 0, caught = -1, settled = 0;
++				Common::Point at;
++				for (; frame < 6000 && caught < 0 && _scummverseStepBudget && _currentRoom == here(w.room) && !shouldQuit(); ++frame) {
++					Actor *t = nullptr;
++					for (int n = 1; n < _numActors && !t; ++n) if (n != ego && _actors[n]->isInCurrentRoom() && _actors[n]->_costume == w.costume) t = _actors[n];
++					if (t && (frame % 8 == 0 || !a->_moving)) { const Common::Point to = t->getRealPos(); a->startWalkActor(to.x + 20, to.y + 12, -1); }
++					heard(e);
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					stepFrame();
++					if (!untouchable(w.thing)) { caught = frame; at = a->getRealPos(); }
++				}
++				for (; caught >= 0 && frame < 6600 && settled < 10 && _scummverseStepBudget && !shouldQuit(); ++frame) {
++					heard(e);
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					stepFrame();
++					bool moving = a->_moving;
++					for (int n = 1; n < _numActors; ++n) moving = moving || (_actors[n]->isInCurrentRoom() && _actors[n]->_costume == w.costume && _actors[n]->_moving);
++					settled = !vm.cutSceneStackPointer && _userPut >= userPut && !moving ? settled + 1 : 0;
++				}
++				heard(e);
++				_scummverseStatesSet = nullptr;
++				const bool spent = _scummverseStepBudget == 0;
++				_scummverseStepBudget = -1;
++				if (shut) {
++					quiet();
++					if (caught >= 0) warning("SCUMMVERSE world things: %s room %d: %d caught with %d shut, at frame %d (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need, caught);
++					else debug(1, "SCUMMVERSE world things: %s room %d: %d not caught with %d shut in %d frames, as named", kWorldGames[gameIndex].gameid, w.room, w.thing, w.need, frame);
++					continue;
++				}
++				if (caught < 0 || spent || settled < 10 || _currentRoom != here(w.room) || ABS(at.x - w.x) >= w.reach || ABS(at.y - w.y) >= w.reach) {
++					quiet();
++					warning("SCUMMVERSE world things: %s room %d: %d %s (kWorldChases)", kWorldGames[gameIndex].gameid, w.room, w.thing,
++						caught < 0 ? "never caught" : spent || settled < 10 || _currentRoom != here(w.room) ? "caught, its scripts not settling there" : "caught away from where it is named");
++					break;
++				}
++				debug(1, "SCUMMVERSE world things: %s room %d: %d caught at frame %d, the one played at %d,%d, as named", kWorldGames[gameIndex].gameid, w.room, w.thing, caught, at.x, at.y);
++				e.line = e.lines.empty() ? Common::String() : e.lines[0].text;
++				e.after = pictureOf(w.thing);
++				Common::HashMap<int, bool> listed;
++				for (int other : set) {
++					const int o = other < 0 ? -other : other;
++					if (o <= 0 || o == w.thing || listed.contains(o) || !placeOf.contains(o) || ridden.contains(o) || e.others.size() >= 3 * 64) continue;
++					listed[o] = true;
++					e.others.push_back(placeIn(o, w.room)); e.others.push_back(o); e.others.push_back(pictureOf(o));
++				}
++				touches(e.others, w.room, w.thing, false, Common::Array<int>(), was, set, owned);
++				while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++				Common::Array<int> leaves;
++				uint kv = 0;
++				for (const WorldKeptValue &k : kWorldKeptValues) {
++					if (k.game != gameIndex) continue;
++					const int now = keptRead(k.var), before = varsWere[kv++];
++					if (now != before && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - before : now); }
++				}
++				quiet();
++				keep(e, kWorldChaseAnswer, 0, leaves);
++			}
++		}
+ 		// (From 0297 this game's holders, kWorldHolders: first their clock
+ 		// against its script, one of them held (its classes so, carried, its
+ 		// first time's line said before) with the room its script reads that
+@@ -9177,6 +9319,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (valueClassesSeen[cn2]) debug(1, "SCUMMVERSE world things: %s room %d: %d's class %d %s once %d is %d, as named", kWorldGames[gameIndex].gameid, c.room, c.object, c.cls, c.set ? "set" : "clear", c.var, c.value);
+ 			else warning("SCUMMVERSE world things: %s room %d: %d's class %d not checked: no run set %d to %d (kWorldValueClasses)", kWorldGames[gameIndex].gameid, c.room, c.object, c.cls, c.var, c.value);
+ 		}
++		// (From 0319 a row of kWorldValuesWith no run set its value with, or one
++		// set otherwise.)
++		for (uint wn = 0; !old && !heldThing && wn < ARRAYSIZE(kWorldValuesWith); ++wn) {
++			const WorldValueWith &w = kWorldValuesWith[wn];
++			if (w.game != gameIndex) continue;
++			if (valuesWithSeen[wn] == 1) debug(1, "SCUMMVERSE world things: %s %d from %d at %d with %d at %d, as named", kWorldGames[gameIndex].gameid, w.var, w.from, w.value, w.also, w.alsoValue);
++			else warning("SCUMMVERSE world things: %s %d from %d at %d with %d at %d %s (kWorldValuesWith)", kWorldGames[gameIndex].gameid, w.var, w.from, w.value, w.also, w.alsoValue,
++				valuesWithSeen[wn] ? "not as its scripts leave it" : "not checked: no run set it");
++		}
+ 		for (const ScummverseValuedAnswer &a : valuedOut) revealedBy(a.others);
+ 		for (uint wn = 0; !old && !heldThing && wn < ARRAYSIZE(kWorldValueArrivals) && !shouldQuit(); ++wn) {
+ 			const WorldValueArrival &w = kWorldValueArrivals[scummverseRunAt(wn, ARRAYSIZE(kWorldValueArrivals), reversed)];
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index caa1b7a3..127f1003 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1338,6 +1338,35 @@ void SandboxEngine::stepAwayStep() {
+ 	}
+ }
+ 
++// From 0319 (kWorldChases), each tick: its catch played once the one played
++// comes within its reach of where its export's chase caught the chased one
++// (as its game's scripts catch it as a player drives it there), there, its
++// `need` in its picture 1, the values `caught` and `gone` clear and its thing
++// not carried, where its things file has that catch: its lines in turn, its
++// thing's picture after (one drawn as an actor, kWorldActorThings, shown
++// so), what it makes touchable and the values it leaves. Not while touring,
++// nor while an answer is under way.
++void SandboxEngine::chaseStep() {
++	if (_game < 0 || _player < 0 || _touring.on || _action || !_saying.empty() || _going.room) return;
++	double px, py;
++	StageBridge::position(_player, px, py);
++	for (const WorldChase &w : kWorldChases) {
++		if (w.game != _game || w.room != _room || keptValue(_game, w.caught) || keptValue(_game, w.gone) || isCarried(_game, _room, w.thing)) continue;
++		if (fabs(px - w.x) >= w.reach || fabs(py - w.y) >= w.reach || pictureOf(_room, w.need) != 1) continue;
++		const int key[2] = {kWorldChaseAnswer, 0}, from = pictureOf(_room, w.thing);
++		int after, flags, others[4 * 64], count, lines;
++		if (!PanelBridge::thingAnswer(_game, _room, w.thing, kWorldVerbWalk, from, 0, after, flags, others, count, 64, lines, key)) continue;
++		sayAnswer(_game, _room, w.thing, kWorldVerbWalk, from, 0, lines, key);
++		setPicture(_room, w.thing, after);
++		for (int k = 0; k < count; ++k)
++			if (!others[4 * k + 3] && !isCarried(_game, others[4 * k], others[4 * k + 1])) setPicture(others[4 * k], others[4 * k + 1], others[4 * k + 2]);
++		touchesAfter(_game, _room, w.thing, kWorldVerbWalk, from, 0, key);
++		WorldValueReader v = {w.game, w.room, w.thing, kWorldVerbWalk, 0, 0, 0, 0, 0, 0, 0, 0};
++		valuesAfter(_game, v, from, key);
++		_dirty = true;
++	}
++}
++
+ int SandboxEngine::stepAwayWith(int id, int kind) const {
+ 	if (_stepAway.row < 0 || _stepAway.game != _game || _stepAway.room != _room || _clock - _stepAway.at >= (uint32)_stepAway.lasts) return 0;
+ 	const WorldStepAway &w = kWorldStepAways[_stepAway.row];
+@@ -4511,7 +4540,11 @@ const WorldValueReader *SandboxEngine::valueReader(int game, int room, int id, i
+ 		if (worldPutBack(game, room, v.object) && isCarried(game, room, v.object)) continue;
+ 		// (From 0307 one of kWorldCarriedNeed only while its thing is carried:
+ 		// Fate of Atlantis's kerosene lamp.)
+-		if (v.need == kWorldCarriedNeed ? !isCarried(game, room, id) :
++		// (From 0319 one of kWorldAlsoCarried only while that thing is
++		// carried too, wherever it was had: Day of the Tentacle's lighter.)
++		bool also = false;
++		for (const Carried &c : _carried) also = also || (c.game == game && c.id == worldValueAlsoCarried(v));
++		if (v.need == kWorldCarriedNeed ? !isCarried(game, room, id) : worldValueAlsoCarried(v) ? !also :
+ 			worldValueNeedsPerson(v) ? !personHere(game, room, v.need - kWorldPersonThing) : v.need && pictureIn(game, room, v.need) != 1) continue;
+ 		if (v.kids && !(v.kids & 1 << playedKid(game))) continue;
+ 		// (From 0288 filed under its kids where it has no `need`: worldValueNeed.)
+@@ -6147,6 +6180,7 @@ void SandboxEngine::step(int ticks) {
+ 	dialogStep(ticks); // (from 0302)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
++	chaseStep(); // (from 0319)
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+ 	if (_noteGap > 0) _noteGap -= ticks;
+ 	cabinPan(ticks);
+@@ -10314,6 +10348,120 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(!dressed(), "the horse not dressed awake again where it is as bit 104 is let go");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0319, where its export has them, "tentacle-v39": the founding
++	// fathers' story as a player plays it, through the rooms its game takes
++	// it to. A damaged state's 216 at 3 (never kept: 209 sets it on its way to
++	// 4) let go first. Dwayne's letter (room 7, 26) taken from 24 opened; the gag lighter
++	// (room 30, 252) out of reach with Dwayne there; the letter used on him
++	// (used up, bit 41), he gone (on entering again), the gag lighter taken.
++	// The lighters swapped (room 26: 252 used on the salesman's, 187: 187
++	// carried, 252 used up, bit 61); the salesman talked to: his cigar given
++	// (choices 120 and 120, bit 52). The chattering teeth: not caught with the
++	// air-conditioning grate (190) shut, caught with it open as the one played
++	// comes where its export's chase drove them in (kWorldChases: 182 shown
++	// touchable in its picture 1, bit 69), picked up (carried, bit 70, not
++	// caught again). In the past (room 13): the teeth given to George
++	// Washington (86) refused first (216 at 0: his line, kept); the cigar
++	// refused without the real lighter carried (kWorldAlsoCarried), given with
++	// it (used up, 216 at 2); the teeth given (used
++	// up, 216 at 4: more than ten lines, those global script 21 shows through
++	// room 24 among them; the blanket, 88, shown touchable in its picture 1),
++	// not caught again in room 26 once given away, through a save and a load; the blanket taken, used on room 24's
++	// chimney (168: used up, 216 at 5, global script 28's cut-scene through
++	// rooms 13, 66 and 11 played: the fathers off room 13, 85 to 87
++	// untouchable, room 11's 47 to 49 touchable); the quill pen (room 13, 82)
++	// picked up (carried, 216 at 6, the one played taken to room 12 as its
++	// local script 211 does), through a save and a load.)
++	const int founding = 216, dwayneGone = 0x8000 + 41, swapped = 0x8000 + 61, cigarGot = 0x8000 + 52, caught = 0x8000 + 69, teethGone = 0x8000 + 70;
++	const WorldChase *chase = nullptr;
++	for (const WorldChase &w : kWorldChases) if (w.game == g && w.thing == 182) chase = &w;
++	const bool fathers = exported && chase && installed(g, 7) && installed(g, 30) && installed(g, 24) && installed(g, 11) && dialogLoad(g) &&
++		PanelBridge::valueAnswered(g, 26, 182, kWorldVerbWalk, 0, 0, kWorldChaseAnswer, 0) && PanelBridge::valueAnswered(g, 24, 168, kWorldVerbUse, 0, 88, 0, 4) &&
++		PanelBridge::valueAnswered(g, 13, 86, kWorldVerbGive, 0, 182, 0, 2) && PanelBridge::valueAnswered(g, 13, 82, kWorldVerbPickUp, 1, 0, 0, 5);
++	if (fathers) {
++		what = "Day of the Tentacle's founding fathers (rooms 7, 30, 26, 13 and 24)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + founding] = 3; // (as a damaged state has it: let go)
++		bool ok = check(saved() && !_kept.contains(g * 65536 + founding), "216 at 3 kept from a damaged state");
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++		auto someone = [&](int costume) {
++			for (uint i = 0; i < _onStage.size(); ++i) if ((int)i != _player && _onStage[i] == worldAppearanceKey(g, costume) && !StageBridge::hidden(i)) return (int)i;
++			return -1;
++		};
++		// (A choice tapped as a player taps it: as Monkey Island 2's.)
++		auto choose = [&](int number) {
++			if (_dialog.phase != kDialogChoosing) return false;
++			int index = -1;
++			for (int k = 0; k < TalksBridge::choices(); ++k) {
++				int id;
++				char text[8];
++				if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k;
++			}
++			int x, y, cw, ch;
++			for (int turn = 0; index >= 0 && turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++				int bx, by, bw, bh;
++				if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++				this->tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++			}
++			if (index < 0 || !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++			this->tap(x + cw / 2, y + ch / 2);
++			settleAll();
++			return true;
++		};
++		ok = ok && check(enter(g, 7, 0, problem) && !shown(26) && tap(kWorldVerbOpen, 24) && tap(kWorldVerbPickUp, 26) && carriedCount(7, 26) == 1, "Dwayne's letter not taken from what holds it, opened (room 7, 24)");
++		ok = ok && check(enter(g, 30, 0, problem) && personHere(g, 30, 157) && tap(kWorldVerbPickUp, 252) && !carriedCount(30, 252), "the gag lighter taken with Dwayne there");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(7, 26), 253) && !carriedCount(7, 26) && keptValue(g, dwayneGone) == 1, "the letter not given to Dwayne as its game has him go (used up, bit 41)");
++		ok = ok && check(enter(g, 26, 0, problem) && enter(g, 30, 0, problem) && !personHere(g, 30, 157) && tap(kWorldVerbPickUp, 252) && carriedCount(30, 252) == 1,
++			"Dwayne still there on entering again, or the gag lighter not taken once he is gone");
++		ok = ok && check(enter(g, 26, 0, problem) && useWith(kWorldVerbUse, carriedAt(30, 252), 187) && carriedCount(26, 187) == 1 && !carriedCount(30, 252) && keptValue(g, swapped) == 1,
++			"the lighters not swapped (the real one carried, the gag one used up, bit 61)");
++		const int salesman = ok ? someone(110) : -1;
++		if (ok && check(salesman >= 0, "the salesman not there to talk to")) { useOnPerson(kWorldVerbTalk, -1, salesman); settleAll(); }
++		ok = ok && check(salesman >= 0 && choose(120) && choose(120) && !_dialog.phase && carriedCount(26, 184) == 1 && keptValue(g, cigarGot) == 1,
++			"the salesman's talk not as its game has it with the lighters swapped (his cigar given, bit 52)");
++		// (The teeth: the grate shut, nothing; open, caught where the chase drove them.)
++		auto teethShown = [&]() { return shown(182) && pictureHere(182) == 1; };
++		ok = ok && check(enter(g, 26, 0, problem) && pictureHere(190) == 0 && !teethShown(), "the grate not shut, or the teeth caught, as room 26 is first shown");
++		if (ok) { StageBridge::place(_player, chase->x, chase->y); for (int t = 0; t < 30; ++t) step(1); }
++		ok = ok && check(!keptValue(g, caught) && !teethShown(), "the teeth caught with the grate shut");
++		ok = ok && check(tap(kWorldVerbOpen, 190) && pictureHere(190) == 1, "the grate not opened");
++		if (ok) { StageBridge::place(_player, chase->fromX, chase->fromY); for (int t = 0; t < 30; ++t) step(1); }
++		ok = ok && check(!keptValue(g, caught) && !teethShown(), "the teeth caught away from where the chase drives them");
++		if (ok) { StageBridge::place(_player, chase->x, chase->y); for (int t = 0; t < 30; ++t) step(1); settleAll(); }
++		ok = ok && check(keptValue(g, caught) == 1 && teethShown(), "the teeth not caught in the open grate where the chase drives them (182 shown touchable, bit 69)");
++		ok = ok && check(saved() && enter(g, 26, 0, problem) && teethShown() && tap(kWorldVerbPickUp, 182) && carriedCount(26, 182) == 1 && keptValue(g, teethGone) == 1 && !keptValue(g, caught),
++			"the teeth caught not kept through a save and a load, or not taken (bit 70)");
++		if (ok) { StageBridge::place(_player, chase->x, chase->y); for (int t = 0; t < 30; ++t) step(1); }
++		ok = ok && check(carriedCount(26, 182) == 1 && !keptValue(g, caught) && !teethShown(), "the teeth caught again once taken");
++		// (The past.)
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int byTeeth[2] = {0, 2};
++		PanelBridge::thingAnswer(g, 13, 86, kWorldVerbGive, 0, 182, after, flags, others, count, 64, lines, byTeeth);
++		ok = ok && check(enter(g, 13, 0, problem) && useWith(kWorldVerbGive, carriedAt(26, 182), 86) && carriedCount(26, 182) == 1 && !keptValue(g, founding),
++			"the teeth taken by George Washington before the cigar");
++		// (Without the real lighter it is not lit: room 13's 204 reads who has it.)
++		const int real = ok ? carriedAt(26, 187) : -1;
++		if (real >= 0) { PanelBridge::removeItem(real); _carried.remove_at(real); }
++		ok = ok && check(real >= 0 && useWith(kWorldVerbGive, carriedAt(26, 184), 86) && carriedCount(26, 184) == 1 && !keptValue(g, founding),
++			"the cigar given as lit without the real lighter carried");
++		ok = ok && check(carry(g, 26, 187, "", 0, false) && useWith(kWorldVerbGive, carriedAt(26, 184), 86) && !carriedCount(26, 184) && carriedCount(26, 187) == 1 && keptValue(g, founding) == 2,
++			"the cigar not given as its game has it lit with the real lighter carried (used up, 216 at 2)");
++		ok = ok && check(lines > 10 && useWith(kWorldVerbGive, carriedAt(26, 182), 86) && !carriedCount(26, 182) && keptValue(g, founding) == 4 && shown(88) && pictureHere(88) == 1,
++			"the teeth not given as its game has them (used up, 216 at 4, global script 21's lines through room 24, the blanket shown)");
++		if (ok && enter(g, 26, 0, problem)) { StageBridge::place(_player, chase->x, chase->y); for (int t = 0; t < 30; ++t) step(1); }
++		ok = ok && check(!keptValue(g, caught) && !teethShown() && pictureHere(190) == 1, "the teeth caught again once given away (bit 70)");
++		ok = ok && check(saved() && keptValue(g, founding) == 4 && enter(g, 13, 0, problem) && shown(88) && tap(kWorldVerbPickUp, 88) && carriedCount(13, 88) == 1,
++			"216 at 4 or the blanket not kept through a save and a load, or the blanket not taken");
++		ok = ok && check(enter(g, 24, 0, problem) && useWith(kWorldVerbUse, carriedAt(13, 88), 168) && !carriedCount(13, 88) && keptValue(g, founding) == 5,
++			"the blanket not used on the chimney as its game has it (used up, 216 at 5)");
++		ok = ok && check(enter(g, 13, 0, problem) && !shown(85) && !shown(86) && !shown(87) && enter(g, 11, 0, problem) && shown(47) && shown(48) && shown(49),
++			"the fathers not off room 13 and in room 11 as global script 28 leaves them");
++		ok = ok && check(enter(g, 13, 0, problem) && tap(kWorldVerbPickUp, 82) && carriedCount(13, 82) == 1 && keptValue(g, founding) == 6 && _room == 12,
++			"the quill pen not taken with 216 at 5 (216 at 6, the one played taken to room 12)");
++		ok = ok && check(saved() && carriedCount(13, 82) == 1 && keptValue(g, founding) == 6, "the quill pen or 216 at 6 not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -18884,6 +19032,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 					int room, id, kind, from, with = 0;
+ 					if (PanelBridge::effectAt(g, k, room, id, kind, from, &with) && !with && id == l.thing) { carryable[id] = room; carriedOnes.push_back(id); break; }
+ 				}
++				// (From 0319 one with no record of its own but a row of
++				// kWorldValueReaders picking it up: from that row's place, Day of
++				// the Tentacle's chattering teeth.)
++				for (const WorldValueReader &v : kWorldValueReaders)
++					if (v.game == g && v.object == l.thing && v.kind == kWorldVerbPickUp && !v.with && !carryable.contains(l.thing)) { carryable[l.thing] = v.room; carriedOnes.push_back(l.thing); }
+ 			}
+ 			for (int k = 0; k < c->count; ++k) {
+ 				const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
+@@ -19868,7 +20021,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		++dott.failed;
+ 		warning("SCUMMVERSE sandbox Day of the Tentacle's things: the random draws, the strolls' clock or the later steps not left as found, for the checks after");
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen), %d kept through saves and loads; %d failed",
+ 		dott.played, dott.cases, dott.kept, dott.failed);
+ 	failed += dott.failed;
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 44f48c7a..bd100d55 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -999,6 +999,7 @@ private:
+ 	StepAway _stepAway;
+ 	Common::HashMap<int, int> _stepsAway;
+ 	void stepAwayStep();
++	void chaseStep(); // (from 0319: kWorldChases)
+ 	int stepAwayWith(int id, int kind) const;
+ 	void stepAwayKeeper(bool hidden);
+ 	bool goThere();

@@ -1,0 +1,203 @@
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 562e1454..390705e3 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -17,11 +17,14 @@ namespace Talks {
+ // before read as before. From 0347 ways of beginning 128, was 32 (16
+ // before 0342), menus of one 4096: her talk by 341 and 259 too. From 0407
+ // choices of a menu 32, was 16: Monkey Island 2's card catalog's drawer,
+-// its twenty cards and its verbs; a file of before read as before.)
++// its twenty cards and its verbs; a file of before read as before. From 0446
++// menus of one 8192: The Curse's barber's talk by its rubber tree blown up
++// too, its graph's some 2050 menus again with it; a file of before read as
++// before.)
+ // The most a file holds: talks, the ways one begins, menus of one, choices
+ // of a menu, lines of a step (what an opening or a choice does), the values
+ // kept it leaves, things it gives, takes or shows anew, a text's bytes.
+-static const int kMostTalks = 64, kMostOpenings = 128, kMostMenus = 4096, kMostChoices = 32, kMostStepLines = 48,
++static const int kMostTalks = 64, kMostOpenings = 128, kMostMenus = 8192, kMostChoices = 32, kMostStepLines = 48,
+ 	kMostLeaves = 8, kMostGiven = 8, kMostTaken = 8, kMostPictures = 16, kMostTextBytes = 255;
+ // (From 0304 the further values kept a talk reads besides its first, each
+ // way of beginning by them all.)
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8f84c99a..3940c004 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -424,6 +424,9 @@ static const int kWorldExportVersion = 25;
+ // From 0445 The Curse of Monkey Island's again (Murray's talks in the swamp,
+ // on arriving and by his Talk to, and the Voodoo Lady's first, kWorldTalks,
+ // kWorldTalkBegins; room 30's tongue no door): "comi-v39".
++// From 0446 The Curse of Monkey Island's again (the caber toss: room 23's
++// keg and rubber tree, kWorldValueReaders, their classes kept,
++// kWorldKeptClasses; the barber's talk by the tree): "comi-v40".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -677,7 +680,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+-		same(gameid, "comi") ? 14 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445)
++		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+@@ -2868,7 +2871,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{2, 828, 24}, // (from 0414 Loom's dark path's 828 once Night Vision is spun on it, kWorldClassValue + 40: see kWorldValueWays)
+ 	{8, 5, 25}, // (from 0418 The Dig's Brink (actor 5) trapped in the crevice, room 64, kWorldClassValue + 41: see kWorldGatherings)
+ 	{3, 583, 6}, // (from 0426 the Last Crusade's zeppelin's ticket taker met, room 39's 583, kWorldClassValue + 42: global 92 gives it class 6 as it begins; see kWorldCatches)
+-	{1, 182, 19}, {1, 183, 19}, {1, 184, 19}, {1, 185, 19}, {1, 186, 19}}; // (from 0436 Monkey Island 2's coffins' epitaphs read, + 43 to + 47: see kWorldValueReaders)
++	{1, 182, 19}, {1, 183, 19}, {1, 184, 19}, {1, 185, 19}, {1, 186, 19}, // (from 0436 Monkey Island 2's coffins' epitaphs read, + 43 to + 47: see kWorldValueReaders)
++	{9, 628, 32}, {9, 626, 32}, {9, 551, -6}}; // (from 0446 The Curse's keg rolled off the sawhorse, its rubber tree blown up, the barber won over by the caber toss: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3138,6 +3142,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, 0x8000 + 285, {1, 0, 0, 0}}, // (from 0431 the cabana boy's: kWorldTalks)
+ 	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
+ 	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}, // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
++	{9, kWorldClassValue + 48, {1, 0, 0, 0}}, {9, kWorldClassValue + 49, {1, 0, 0, 0}}, {9, kWorldClassValue + 50, {1, 0, 0, 0}}, // (from 0446 the caber toss: kWorldKeptClasses)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+ 	// his fight), and pass 337 once handed over by his talk (bit 1527, the
+ 	// value his talk reads): see kWorldScriptTalks and kWorldCatches.)
+@@ -4162,6 +4167,28 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// 0415 131 takes the cutlass and the gaff (their owner none), played
+ 	// with both carried: kWorldRowCarries.)
+ 	{9, 9, 282, kWorldVerbUse, 335, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0}, {9, 9, 289, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0},
++	// (From 0446 the caber toss's tree (Plunder Island's jungle, room 23;
++	// read with descumm, nothing copied). The serrated breadknife (454, from
++	// Blondebeard's restaurant, room 16) used on the sawhorse (629: its verb
++	// 62, local script 2004) rolls the keg of rum off it: the keg (628) and
++	// the sawhorse untouchable (628's class 32 kept, kWorldKeptClasses), the
++	// keg by the rubber tree (630) and its trail of rum (631) shown and
++	// touchable. The glowing ember (385, room 14) used on that trail (its
++	// verb 63, global script 208) blows the tree up: a cut-scene through room
++	// 22 that ends with the one played thrown into town (room 15), the ember
++	// gone, bit 422 set and the rubber tree (626) untouchable (its class 32
++	// kept). Room 22's entry (local 2002) then makes the caber's rubber tree
++	// trunk (586) touchable while 626 is untouchable and 586 has class 6, its
++	// game's start's, which the toss won clears; global script 197, the toss
++	// shown from the barber's talk, wins by 586 touchable (199: the barber's
++	// class 6 cleared, kept as its negative; bit 521; global 180 counts the
++	// crew by its pirates' class 6 cleared) and loses else (198). Before,
++	// neither use was played (the knife's never filed, the trail untouchable
++	// until the keg rolls), and the toss was always lost. The trail's answer is
++	// filed from its picture 1 too, as the keg's leaves it, and the ember's
++	// own value read once it has taken the one played on (see
++	// scummverseExportOwnAnswers).)
++	{9, 23, 629, kWorldVerbUse, 454, 0, 0, 0, kWorldClassValue + 48, 0, 0, 0}, {9, 23, 631, kWorldVerbUse, 385, 0, 0, 0, kWorldClassValue + 49, 0, 0, 0},
+ 	// (From 0373 the uniform taken off: Indy's own clothes (403) used alone
+ 	// once carried (its event 8, global 52 with 403: the uniform worn given
+ 	// back, 403 worn, its owner 14, 180 at 403), by the outfit; 403 carried
+@@ -6787,7 +6814,14 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// actor's (room 19, 493: 2010, whose play runs on), Murray's (room 29,
+ 	// 703: 2006, a scale slot its place's entry leaves unset) and the cabana
+ 	// boy's (room 26, 670: 2010 first, which runs on).)
+-	{9, 21, 552, kWorldVerbTalk, 0, 0, 0, {}}, {9, 21, 551, kWorldVerbTalk, 0, 0x8000 + 31, 0, {0x8000 + 311}},
++	// (From 0446 the barber's by the rubber tree blown up too (room 23's
++	// 626 untouchable, kWorldKeptClasses: see kWorldValueReaders), as the
++	// caber toss his talk shows (global script 197) reads it through room
++	// 22's entry: won with it, leaving him won over (551's class 6 cleared,
++	// kept as its negative); lost without it. Not read: him won over (his
++	// talk's own later parts by 551's class 6), nor bit 521 (the toss tried,
++	// its loss's first line).)
++	{9, 21, 552, kWorldVerbTalk, 0, 0, 0, {}}, {9, 21, 551, kWorldVerbTalk, 0, 0x8000 + 31, 0, {0x8000 + 311, kWorldClassValue + 49}},
+ 	{9, 21, 556, kWorldVerbTalk, 0, 0x8000 + 200, 0, {}}, {9, 21, 553, kWorldVerbTalk, 0, 0x8000 + 206, 0, {}},
+ 	{9, 16, 446, kWorldVerbTalk, 0, 0x8000 + 262, 0, {}},
+ 	// (From 0431 the rest of Plunder Island's, by their places: the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index a4eac15b..6899a26b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -13452,6 +13452,18 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						// (From 0411 its room exported, the one played there: at its spot.)
+ 						if (away) { goesRoom = away->to; goesFacing = 2; if (_currentRoom == away->to && a->_room == _currentRoom) { const Common::Point at = feet(a); goesX = at.x; goesY = at.y; } }
+ 						else if (!arrives(v.room, v.object, v.kind, from, a, goesRoom, goesX, goesY, goesFacing)) { quiet(); ++valuedLeft; continue; }
++						// (From 0446 its own value set only once it has taken the one
++						// played on, as its script plays on to its end there: left so,
++						// the thing used with it used up then too. The Curse's ember on
++						// the trail of rum (room 23, 631): global script 208 blows the
++						// rubber tree up (626's class 32) and takes the ember once the
++						// one played is in room 15. Before, both read as it left: none.)
++						bool ownListed = false;
++						for (uint n = 0; n + 1 < leaves.size(); n += 2) ownListed = ownListed || leaves[n] == v.reads;
++						if (!ownListed && worldKeptValue(gameIndex, v.reads) && !worldKeptCount(gameIndex, v.reads) && keptRead(v.reads) != x && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) {
++							leaves.push_back(v.reads); leaves.push_back(keptRead(v.reads));
++							e.secondGone = v.with && !lying && getOwner(v.with) != ego;
++						}
+ 						// (From 0342 a value its way there leaves set, kWorldGoesWith, its
+ 						// place's entry clearing it at once: so, else warned.)
+ 						for (const WorldGoesWith &w : kWorldGoesWith) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0075234c..fe24a1a6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17523,6 +17523,59 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		ok = ok && check(saved() && enter(g, lady, 0, problem) && there(tongue) && coinOn(kWorldVerbHand, tongue) && leaveTalk() && _room == lady, "her talk not begun again through a save and a load, or not left again");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0446 the caber toss (read with descumm, nothing copied): in the
++	// jungle (room 23) the breadknife (454) held from the chest and tapped on
++	// the sawhorse (629, its local script 2004): the keg rolled off it (628's
++	// class 32 kept), the sawhorse untouchable, the trail of rum (631) shown
++	// and touchable; the glowing ember (385) tapped on that trail (global
++	// script 208): into town (room 15), the rubber tree blown up (626's class
++	// 32 kept), the ember used up; through a save and a load. In the
++	// barbershop (room 21) with Rottingham gone (bit 31, as global script 179
++	// leaves it) the barber's talk, its choices tapped to the toss (global
++	// 197, room 22's entry making its trunk touchable by the tree): won, the
++	// barber won over (551's class 6 cleared, kept as its negative), through
++	// a save and a load; without the tree the same choices lose it, the
++	// barber not won over. Before, the knife and the ember on them did
++	// nothing and the toss was always lost.)
++	const int jungle = 23, sawhorse = 629, trail = 631, knife = 454, ember = 385, town = 15, barbershop = 21, barber = 551;
++	const int kegRolled = kWorldClassValue + 48, blown = kWorldClassValue + 49, wonOver = kWorldClassValue + 50, rottinghamGone = 0x8000 + 31;
++	static const int kToss[] = {502, 500, 502}; // (its choices to the toss: about joining his crew, the contest, the caber toss)
++	auto settled = [&]() { for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	auto heldOn = [&](int room, int id, int on) {
++		Pair p;
++		p.kind = kWorldVerbUse;
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) p.item = (int)n;
++		if (p.item < 0 || thingIn(on) < 0) return false;
++		_holding = p;
++		useOn(kWorldVerbUse, -1, thingIn(on));
++		settled();
++		return true;
++	};
++	auto toss = [&]() {
++		_kept[g * 65536 + rottinghamGone] = 1;
++		bool ok = enter(g, barbershop, 0, problem) && there(barber) && coinOn(kWorldVerbTalk, barber) && _dialog.phase == kDialogChoosing;
++		for (int k = 0; ok && k < (int)ARRAYSIZE(kToss); ++k) ok = choose(kToss[k]);
++		for (int t = 0; ok && t < 40000 && _dialog.phase; ++t) step(1);
++		settled();
++		return ok && !_dialog.phase && _game == g;
++	};
++	if (dialogLoad(g) && installed(g, jungle) && installed(g, town) && installed(g, barbershop) && enter(g, barbershop, 0, problem) && dialogOf(barber, kWorldVerbTalk, -1) >= 0) {
++		what = "the caber toss: the keg, the rubber tree and the barber's talk (rooms 23, 15 and 21)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, jungle, 0, problem) && there(sawhorse) && !there(trail) && keptValue(g, kegRolled) == 0 && keptValue(g, blown) == 0 &&
++			carry(g, 16, knife, "", 0, false) && carry(g, 14, ember, "", 0, false), "the jungle not shown with the sawhorse, the trail touchable before the keg rolls, or the knife and the ember not carried");
++		ok = ok && check(heldOn(16, knife, sawhorse) && _room == jungle && keptValue(g, kegRolled) == 1 && there(trail) && !there(sawhorse) && carriedCount(16, knife) == 1,
++			"the knife on the sawhorse: the keg not rolled (628's class 32 kept), the trail not touchable, or the sawhorse still touchable");
++		ok = ok && check(heldOn(14, ember, trail) && _game == g && _room == town && keptValue(g, blown) == 1 && carriedCount(14, ember) == 0,
++			"the ember on the trail of rum: not into town with the rubber tree blown up (626's class 32 kept), or the ember still carried");
++		ok = ok && check(saved() && keptValue(g, kegRolled) == 1 && keptValue(g, blown) == 1 && carriedCount(14, ember) == 0, "the keg rolled and the tree blown up not kept through a save and a load");
++		ok = ok && check(keptValue(g, wonOver) == 0 && toss() && keptValue(g, wonOver) == 1, "the barber's talk to the toss with the tree blown up: not won (551's class 6 kept cleared)");
++		ok = ok && check(saved() && keptValue(g, wonOver) == 1 && keptValue(g, blown) == 1, "the barber won over not kept through a save and a load");
++		if (ok) fresh();
++		ok = ok && check(keptValue(g, blown) == 0 && toss() && keptValue(g, wonOver) == 0, "the barber's talk to the toss without the tree blown up: won");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -31110,7 +31163,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see

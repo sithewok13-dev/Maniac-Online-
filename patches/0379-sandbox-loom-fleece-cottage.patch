@@ -1,0 +1,461 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 6f1ec30d..40cbfa6b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -451,7 +451,11 @@ static const int kWorldExportVersion = 25;
+ // and own need, kWorldValueArrivals): "loom-v35"; from 0378 Loom's again
+ // (room 20's glassmakers no door, Invisibility backwards on them by bit
+ // 216.15, kWorldValueReaders; Bobbin dressed as a glassmaker there while it
+-// is set, kWorldLeadDresses, his costume 88 written): "loom-v36".
++// is set, kWorldLeadDresses, his costume 88 written): "loom-v36"; from 0379
++// Loom's again (Fleece's cottage, room 25: the lamb's tap by six bits at
++// once, kWorldValueBits; the walk boxes' own answers by them,
++// kWorldBoxAnswers' `own`; the way to room 24 setting 219.11 by three,
++// kWorldValueWays): "loom-v37".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -469,7 +473,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 19 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+-		same(gameid, "loom") ? 11 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378)
++		same(gameid, "loom") ? 12 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -2446,7 +2450,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{9, 282, -6}, // (from 0370 The Curse's cannon's rope cut, kept as its negative: see kWorldValueReaders)
+ 	{3, 357, 6}, // (from 0373 the Last Crusade's key of room 147 looked at, which opens the uniform's hook: see kWorldValueReaders)
+ 	{3, 467, 10}, // (from 0375 the Last Crusade's alarm by Henry's cell let go: see kWorldValueReaders)
+-	{3, 361, 6}}; // (from 0377 the Last Crusade's room 25's door locked by the capture: see kWorldDoorLocks)
++	{3, 361, 6}, // (from 0377 the Last Crusade's room 25's door locked by the capture: see kWorldDoorLocks)
++	{2, 433, -24}}; // (from 0379 Loom's lamb's ledge touchable, Fleece's story told: see kWorldValueArrivals)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -2668,7 +2673,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 0x8000 + 1430, {1, 0, 0, 0}}, {3, 0x8000 + 1431, {1, 0, 0, 0}},
+ 	// (From 0377 room 25's door locked (361 given class 6 by the capture:
+ 	// see kWorldDoorLocks).)
+-	{3, kWorldClassValue + 35, {1, 0, 0, 0}}};
++	{3, kWorldClassValue + 35, {1, 0, 0, 0}},
++	{2, 0x8000 + 3474, {1, 0, 0, 0}}, {2, 0x8000 + 3475, {1, 0, 0, 0}}, {2, 0x8000 + 3494, {1, 0, 0, 0}}, // (from 0379 Fleece's cottage: see kWorldValueBits)
++	{2, 0x8000 + 3495, {1, 0, 0, 0}}, {2, 0x8000 + 3496, {1, 0, 0, 0}}, {2, 0x8000 + 3515, {1, 0, 0, 0}},
++	{2, 196, {444, 0, 0, 0}}, {2, kWorldClassValue + 36, {1, 0, 0, 0}}}; // (from 0379 Fleece's story told: see kWorldValueArrivals)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -2710,6 +2718,28 @@ inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
+ 	for (const WorldKeptDraw &k : kWorldKeptDraws) if (k.game == game && k.var == var) return &k;
+ 	return nullptr;
+ }
++// From 0379 a value that is several values kept of its game at once (`vars`,
++// each a variable or bit of its game at 0 or 1, kWorldKeptValues'; 0 ends
++// them), as its game's script reads them in turn: kWorldBitsValue and the
++// row's index, its bit k set while vars[k] is. Not kept itself: read from them (the new engine's keptValue,
++// the export's keptRead) and written to them (the export's keptWrite, bit by
++// bit). A row of kWorldValueReaders or kWorldBoxAnswers reading it is played
++// by the export with it at 0 and at each of `values` (the ones its game
++// comes to, its script's order: none other is filed). Loom's Fleece's
++// cottage (room 25; its entry, local scripts 200 and 204 to 208 and the
++// lamb's, 447's, read with descumm, nothing copied): the lamb tapped reads
++// in turn 219.11 (the visit over: a line), 217.2 (Fleece's greeting had:
++// else nothing more), 217.3 (her story told: else global script 69, which
++// tells it and sets it), 218.6, 218.7 and 218.8 (each else one of local
++// scripts 204, 205 and 206, each a cut-scene of her talk that sets its own);
++// all set, a line.
++static const int kWorldBitsValue = 0x5A00, kWorldBitsMost = 6, kWorldBitsValues = 8;
++struct WorldValueBits { short game; int vars[kWorldBitsMost]; short values[kWorldBitsValues]; };
++static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496}, {2, 6, 14, 30, 62, 15, 31, 63}}};
++inline const WorldValueBits *worldValueBits(int game, int var) {
++	const int n = var - kWorldBitsValue;
++	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
++}
+ // From 0297 a value kept that its game's scripts only ever add to, whatever
+ // it holds (Monkey Island's trials done, 195: its global script 68 adds one
+ // for each trial, `+= 1`, and sets that trial's own bit, 83 + its number:
+@@ -2999,6 +3029,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (From 0362 room 16's workers: see below.)
+ 	{2, 16, 350, 39, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 16, 350, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (39 and 55: Invisibility, and backwards)
+ 	{2, 20, 390, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 20, 391, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (from 0378 room 20's glassmakers: see below)
++	{2, 25, 447, kWorldVerbLook, 0, 0, 0, 0, kWorldBitsValue + 0, 0, 0, 0}, // (from 0379 Fleece's lamb: see kWorldValueBits)
+ 	{2, 22, 405, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 3514, 0, 0, 0}, {2, 22, 405, 38, 0, 0, 0, 0, 0x8000 + 3509, 0, 0, 0}, {2, 22, 405, 54, 0, 0, 0, 0, 0x8000 + 3509, 0, 0, 0}, // (38 and 54: Emptying, and backwards)
+ 	{2, 18, 367, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 25, 0, 0, 0}, {2, 18, 368, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 25, 0, 0, 0},
+ 	// (From 0313 Day of the Tentacle's lab coat: see below.)
+@@ -3855,6 +3886,12 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+ // him; at a shepherd (422) they stay out. Aggregate init leaves it 0 for
+ // every other row.
+ struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade, drawn; int also; short alsoValue; int at; };
++// From 0379 Loom's meadow (room 24; its entry and global script 69, read
++// with descumm, nothing copied) once Fleece's story is told: at its end 69
++// clears class 24 of 433, the lamb's ledge (kWorldKeptClasses' row of 433,
++// its negative: 1 while touchable), and sets 196 at 444 (kept). Arrived at
++// with the ledge touchable, its answers filed so. Not followed: the entry
++// by 196 drawing 436 over 435 (435's state 0), the lamb gone from it.
+ // From 0304 Monkey Island 2's Bloody Lip kitchen (room 11; its entry, read
+ // with descumm, nothing copied) once the cook's job is offered (bit 94, set
+ // by the bartender's local script 203): the cook (98) untouchable, his actor
+@@ -3881,7 +3918,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// and the first chamber's group had no way out.)
+ 	{8, 15, 0x8000 + 45, 1, 1, 0, 0, 0, 0x8000 + 37, 1, 0},
+ 	{2, 23, kWorldClassValue + 29, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 23, kWorldClassValue + 28, 1, 1, 0, 0, 0, 0, 0, 422}, // (from 0366 the meadow's way open, first; the shepherds out, at one)
+-	{9, 11, 0x8000 + 159, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0370 outside the hull once the cannon's four are hit: the debris and the floating skull touchable, its entry's local script 2004)
++	{9, 11, 0x8000 + 159, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0370 outside the hull once the cannon's four are hit: the debris and the floating skull touchable, its entry's local script 2004)
++	{2, 24, kWorldClassValue + 36, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0379 the meadow once Fleece's story is told: see below)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -3952,8 +3990,23 @@ static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}}; // (from 0
+ // carries Bobbin off to the beach (global script 53), as the way on's tap
+ // does (kWorldValueReaders). Not on arriving in that box: on walking into
+ // it, as its script waits for the box to change.
+-struct WorldBoxAnswer { short game, room, box; int object; short kind; int var; short value; };
+-static const WorldBoxAnswer kWorldBoxAnswers[] = {{2, 13, 2, 323, kWorldVerbWalk, kWorldClassValue + 23, 0}};
++// From 0379 `own`, 1: an answer of the walk into the box itself, no thing's
++// tap's (filed under that thing and kind by the need kWorldBoxNeed and the
++// box, its value the row's): the export arrives with the value so, the one
++// played in box `from`, and steps them into the box, the place's scripts
++// running on (a cut-scene that shows another room skipped as a player skips
++// it) until it has settled back there, ten frames on end; its lines, what it
++// changes and the values it leaves. Loom's Fleece's cottage (room 25; its
++// local script 200, read with descumm, nothing copied), by its six bits
++// (kWorldValueBits): box 4, by the lamb, with none set, her greeting (bit
++// 217.2 set); box 3 with 217.2 only, her story (global script 69, as the
++// lamb's tap then); box 2 with 217.2 and 217.3, her talk of local script 204
++// (as the lamb's tap then, but for its first lines). The waterspout's row
++// has `own` and `from` 0.
++struct WorldBoxAnswer { short game, room, box; int object; short kind; int var; short value, own, from; };
++static const int kWorldBoxNeed = 0xFFE0;
++static const WorldBoxAnswer kWorldBoxAnswers[] = {{2, 13, 2, 323, kWorldVerbWalk, kWorldClassValue + 23, 0, 0, 0},
++	{2, 25, 4, 447, kWorldVerbWalk, kWorldBitsValue + 0, 0, 1, 3}, {2, 25, 3, 447, kWorldVerbWalk, kWorldBitsValue + 0, 2, 1, 4}, {2, 25, 2, 447, kWorldVerbWalk, kWorldBitsValue + 0, 6, 1, 3}}; // (from 0379)
+ inline const WorldBoxAnswer *worldBoxAnswer(int game, int room, int box) {
+ 	for (const WorldBoxAnswer &b : kWorldBoxAnswers) if (b.game == game && b.room == room && b.box == box) return &b;
+ 	return nullptr;
+@@ -4376,7 +4429,13 @@ static const WorldValueWay kWorldValueWays[] = {
+ 	// its way in, 639, to room 45 at 655 once bit 215.11 is set (see
+ 	// kWorldEntryValues), else to 44 as its map has it; with bit 218.3 too a
+ 	// cut-scene of its story, global script 96, not played here.)
+-	{2, 43, 639, 45, 655, 0x8000 + 3451, 1, {0x8000 + 3451}, {1}}};
++	{2, 43, 639, 45, 655, 0x8000 + 3451, 1, {0x8000 + 3451}, {1}},
++	// (From 0379 Fleece's cottage, room 25, read with descumm, nothing copied:
++	// its door, 446, to room 24 at 430 as its map has it; with bits 217.2,
++	// 217.3 and 218.6 set (kWorldValueBits) through her farewell, local script
++	// 208, which sets 219.11, the visit over. Not followed: 214.4, which 208
++	// sets too.)
++	{2, 25, 446, 24, 430, 0x8000 + 3515, 1, {0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494}, {1, 1, 1}}};
+ inline bool worldValueWayDoor(int game, int room, int door) {
+ 	for (const WorldValueWay &w : kWorldValueWays) if (w.game == game && w.room == room && w.door == door) return true;
+ 	return false;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1e4d6d95..e6f6f598 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7833,7 +7833,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// (From 0347 things carried, kWorldCarriedValues, as the talks export
+ 	// reads and writes them (0330): 1 while each is carried; set so, each
+ 	// carried. Monkey Island 2's pieces of the map to Big Whoop.)
++	// (From 0379 one of several bits at once, kWorldValueBits: read from those
++	// variables and written to them, bit by bit.)
+ 	auto keptRead = [&](int var) {
++		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
++			int bits = 0;
++			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) if (readVar(b->vars[k])) bits |= 1 << k;
++			return bits;
++		}
+ 		if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
+ 		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+ 			bool all = true;
+@@ -7847,7 +7854,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		int slot = 0;
+-		if (const WorldSession *k = worldSession(gameIndex, var)) {
++		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
++			for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) writeVar(b->vars[k], value >> k & 1);
++		} else if (const WorldSession *k = worldSession(gameIndex, var)) {
+ 			if (value && _currentRoom == k->room && !isScriptRunning(k->script)) runScript(k->script, false, false, nullptr);
+ 			else if (!value && isScriptRunning(k->script)) stopScript(k->script);
+ 		} else if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
+@@ -10598,6 +10607,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// (0330): with them carried too. Monkey Island 2's pieces of the map
+ 			// to Big Whoop given to Wally.)
+ 			if (v.reads && worldCarriedValue(gameIndex, v.reads)) values.push_back(1);
++			if (const WorldValueBits *b = worldValueBits(gameIndex, v.reads)) for (short x : b->values) if (x) values.push_back(x); // (from 0379)
+ 			// (From 0322 with each value of its `also` too, for each of those.)
+ 			Common::Array<int> alsos(1, 0);
+ 			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && worldValueAlso(v) && k.var == worldValueAlso(v)) for (short y : k.values) if (y) alsos.push_back(y);
+@@ -11752,6 +11762,101 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				else if (walked) debug(1, "SCUMMVERSE world things: %s room %d: %d set to %d walking past x %d, not short of it, as named", kWorldGames[gameIndex].gameid, p.room, p.var, p.value, p.x);
+ 			}
+ 		}
++		// (From 0379 a walk box's own answer, kWorldBoxAnswers' `own`: the place
++		// arrived at with its value so and its entry run again (its watchers
++		// started again), the one played put in box `from` for two frames, then
++		// in the box, its scripts run on as a frame runs them (a cut-scene that
++		// shows another room skipped as a player skips it) until it has settled
++		// back there (no cut-scene, the hold back, the one played standing
++		// there, ten frames on end; at most 3000); its lines, the pictures and
++		// touches it changes there and the values it leaves, filed under its
++		// thing and kind by kWorldBoxNeed and the box, at its value. None (told)
++		// that is not so, or changes and leaves nothing.)
++		int boxedSo = 0;
++		for (const WorldBoxAnswer &b : kWorldBoxAnswers) {
++			if (old || heldThing || b.game != gameIndex || !b.own || shouldQuit()) continue;
++			putBack();
++			const int played = worldPlayedIn(gameIndex, b.room);
++			ego = played > 0 && played < _numActors ? played : startEgo;
++			_rnd.setSeed(0x5C0BE + b.room);
++			_scummverseStepBudget = kRunSteps;
++			valueSet.var = b.var; valueSet.value = b.value;
++			bool there = arrive(b.room, 0) && _currentRoom == here(b.room) && b.from < getNumBoxes() && b.box < getNumBoxes() && getObjectIndex(b.object) > 0;
++			valueSet = ValueSet();
++			const int shownRoom = _currentRoom;
++			ScummverseAnswer e;
++			e.room = b.room; e.id = b.object; e.kind = b.kind;
++			Common::Array<int> leaves;
++			int frame = 0, stable = 0;
++			if (there) {
++				runEntryScript();
++				Actor *a = _actors[ego];
++				auto middle = [&](int box) {
++					const BoxCoords c = getBoxCoordinates(box);
++					return Common::Point((c.ul.x + c.ur.x + c.ll.x + c.lr.x) / 4, (c.ul.y + c.ur.y + c.ll.y + c.lr.y) / 4);
++				};
++				e.from = pictureOf(b.object);
++				Common::Array<int> varsWere;
++				for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
++				const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
++				const Common::Array<bool> was = untouchables();
++				Common::Array<int> set;
++				_scummverseStatesSet = &set;
++				_charsetBuffer[0] = 0;
++				for (int n = 1; n < _numActors; ++n) costumes[n] = _actors[n]->isInCurrentRoom() ? _actors[n]->_costume : 0;
++				round = false;
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				const Common::Point first = middle(b.from), in = middle(b.box);
++				for (int f = -2; f < 3000 && stable < 10 && _scummverseStepBudget && !shouldQuit(); ++f, ++frame) {
++					if (f == -2) a->putActor(first.x, first.y, shownRoom);
++					if (f == 0) a->putActor(in.x, in.y, shownRoom);
++					for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++					heard(e);
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++					runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++					for (int n = 1; n < _numActors; ++n)
++						if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++					scummverseDropAnimCommands(); dropTexts();
++					if (_currentRoom != shownRoom && vm.cutSceneStackPointer > 0 && vm.cutScenePtr[vm.cutSceneStackPointer]) scummverseSkipCutscene();
++					const bool settled = f > 0 && _currentRoom == shownRoom && !vm.cutSceneStackPointer && _userPut >= userPut && a->_room == shownRoom && !a->_moving;
++					stable = settled ? stable + 1 : 0;
++				}
++				heard(e);
++				_scummverseStatesSet = nullptr;
++				there = stable >= 10;
++				if (there) {
++					e.after = pictureOf(b.object);
++					e.line = e.lines.empty() ? Common::String() : e.lines[0].text;
++					Common::HashMap<int, bool> listed;
++					for (int other : set) {
++						if (other <= 0 || other == b.object || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 64) continue;
++						listed[other] = true;
++						e.others.push_back(placeIn(other, b.room)); e.others.push_back(other); e.others.push_back(pictureOf(other));
++					}
++					touches(e.others, b.room, b.object, false, Common::Array<int>(), was, set, owned);
++					while (e.others.size() > 3 * 64) e.others.resize(e.others.size() - 3);
++					uint kv = 0;
++					for (const WorldKeptValue &k : kWorldKeptValues) {
++						if (k.game != gameIndex) continue;
++						const int now = keptRead(k.var), before = varsWere[kv++];
++						if (now != before && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - before : now); }
++					}
++				}
++			}
++			_scummverseStepBudget = -1;
++			quiet();
++			if (!there || (e.after == e.from && e.others.empty() && leaves.empty())) {
++				warning("SCUMMVERSE world things: %s room %d: the walk into box %d from box %d at %d not played (%s after %d frames, kWorldBoxAnswers)", kWorldGames[gameIndex].gameid, b.room, b.box, b.from, b.value,
++					there ? "changing and leaving nothing" : "not settled there", frame);
++				continue;
++			}
++			debug(1, "SCUMMVERSE world things: %s room %d: the walk into box %d from box %d at %d: %d lines, %d others, %d values left changed, settled after %d frames", kWorldGames[gameIndex].gameid, b.room, b.box, b.from, b.value,
++				(int)e.lines.size(), (int)e.others.size() / 3, (int)leaves.size() / 2, frame);
++			keep(e, kWorldBoxNeed + b.box, b.value, leaves);
++			++boxedSo;
++		}
++		if (boxedSo) debug(1, "SCUMMVERSE world things: %s %d answers of walks into a box (kWorldBoxAnswers)", kWorldGames[gameIndex].gameid, boxedSo);
+ 		// (From 0316 the doors of a place whose entry reads where the one played
+ 		// came from, kWorldEntriesFrom: by each side, as its entry leaves them.)
+ 		for (const WorldEntryFrom &f : kWorldEntriesFrom) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 97c075c5..af636f0f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1302,7 +1302,7 @@ void SandboxEngine::takenFrom(int room, int id) {
+ // (sayAnswer), and a thing given carried by its own inventory picture where
+ // its place has none of it (carry). No record (one that says and changes
+ // nothing): the plain rules.
+-bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound) {
++bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound, const int *keyed) {
+ 	const int from = pictureNow(target, id);
+ 	int after, flags, others[4 * 64], count, lines;
+ 	// (From 0292 while its keeper is away, sent off by a step on a spot
+@@ -1317,9 +1317,10 @@ bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound) {
+ 	// arrived at with a value kept (kWorldValueArrivals: the SCUMM Bar's mugs
+ 	// once the trials are done), where its things file has it so; else as
+ 	// before.)
++	// (From 0379 `keyed`, a walk box's own answer, kWorldBoxAnswers' `own`.)
+ 	int key[2];
+-	const WorldValueReader *reader = from >= 0 && !with ? valueReader(_game, _room, id, kind, from, 0, key) : nullptr;
+-	const int *valued = reader ? key : nullptr;
++	const WorldValueReader *reader = from >= 0 && !with && !keyed ? valueReader(_game, _room, id, kind, from, 0, key) : nullptr;
++	const int *valued = keyed ? keyed : reader ? key : nullptr;
+ 	if (!valued && from >= 0 && !with && arrivedWith(_game, _room, key)) {
+ 		key[0] = kWorldArrivalAnswer;
+ 		if (PanelBridge::valueAnswered(_game, _room, id, kind, from, 0, key[0], key[1])) valued = key;
+@@ -1365,7 +1366,7 @@ bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound) {
+ 	// values kept changed: so too. Loom's egg hatched, room 9: its value 0.)
+ 	else if (valued) {
+ 		const WorldValueReader arrived = {(short)_game, (short)_room, id, (short)kind, 0, 0, 0, 0, 0, 0, 0, 0};
+-		valuesAfter(_game, arrived, from, key);
++		valuesAfter(_game, arrived, from, valued);
+ 	}
+ 	// (From 0283 one that takes the one played to another place, as its
+ 	// game's script does: there once its lines are said (step, goThere).)
+@@ -5012,6 +5013,12 @@ bool SandboxEngine::markedEffect(int game, int room, int id, int kind, int from,
+ // ---- Values kept (from 0282; kWorldKeptValues, kWorldValueReaders) ----
+ 
+ int SandboxEngine::keptValue(int game, int var) const {
++	// (From 0379 one of several bits at once, kWorldValueBits: read from them.)
++	if (const WorldValueBits *b = worldValueBits(game, var)) {
++		int bits = 0;
++		for (int k = 0; k < kWorldBitsMost && b->vars[k]; ++k) if (keptValue(game, b->vars[k])) bits |= 1 << k;
++		return bits;
++	}
+ 	const Common::HashMap<int, int>::const_iterator kept = _kept.find(game * 65536 + var);
+ 	return kept != _kept.end() ? kept->_value : 0;
+ }
+@@ -7375,6 +7382,8 @@ void SandboxEngine::step(int ticks) {
+ // box whose answer is so now, from another box of the place: their walk
+ // stopped, that answer played, as a tap of its thing plays it (ownAnswer).
+ // Not on coming into the place there, nor while an answer goes elsewhere.
++// From 0379 one of its own (`own`): the answer filed under the box, played
++// so.
+ void SandboxEngine::boxStep() {
+ 	if (_game < 0 || _player < 0 || _touring.on || _going.room || !_saying.empty()) { _boxWas = -1; return; }
+ 	double x, y;
+@@ -7394,7 +7403,8 @@ void SandboxEngine::boxStep() {
+ 	if (object < 0) return;
+ 	StageBridge::stop(_player);
+ 	_action = 0; _target = -1; _door = -1; _opening = 0;
+-	ownAnswer(b->object, b->kind, object);
++	const int keyed[2] = {kWorldBoxNeed + box, b->value};
++	ownAnswer(b->object, b->kind, object, false, b->own ? keyed : nullptr);
+ 	_dirty = true;
+ }
+ 
+@@ -16003,7 +16013,20 @@ SandboxEngine::LoomIsland SandboxEngine::loomCrystalgardPlayed() {
+ // on one: the bit cleared, Bobbin himself, sent down to room 18; kept
+ // through a save and a load, room 20 again with him himself; backwards
+ // again undisguised: room 18 still. Before, they were doors to room 18 and
+-// he was never dressed.
++// he was never dressed. From 0379 Fleece's cottage (room 25;
++// kWorldValueBits, kWorldBoxAnswers' `own`, kWorldValueWays' row of 446,
++// kWorldValueArrivals' of room 24): come into directly, none of its bits
++// set; its door to room 24 and back, the visit not over, the lamb's ledge
++// (433) there untouchable; a walk into box 4: her greeting (217.2 alone);
++// into box 3: her story (217.3; 196 at 444); kept through a save and a load;
++// room 24 then with the ledge touchable; boxes 4 and 3 again: nothing; box
++// 2: her talk (218.6); the lamb tapped: her next talk (218.7), again her
++// last (218.8), again nothing; kept through a save and a load; the door:
++// the visit over (219.11); kept, nothing played after it. Afresh, the lamb
++// tapped first: the greeting on the way into box 4, tapped again her story.
++// Room 24 come into afresh: the ledge untouchable; with its touch kept, as
++// its arrival files it, touchable. Before, a walk into those boxes did nothing, the lamb's tap was its first
++// line only, and the door never ended the visit.
+ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 	LoomIsland c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -16166,6 +16189,60 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(chosen(391) && spun(invisibility + 16) && _room == 18 && keptValue(g, seen) == 0, "Invisibility backwards on them undisguised not sending Bobbin down to room 18");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0379 Fleece's cottage, room 25: its walk boxes and the lamb by six
++	// bits at once, the way to room 24 by three.)
++	const WorldValueBits *bits = g >= 0 ? worldValueBits(g, kWorldBitsValue) : nullptr;
++	const WorldBoxAnswer *greeting = g >= 0 ? worldBoxAnswer(g, 25, 4) : nullptr;
++	if (bits && greeting && greeting->own && installed(g, 24) && installed(g, 25) && worldLinkFrom(g, 25, 446) && worldLinkFrom(g, 24, 430) &&
++		PanelBridge::valueAnswered(g, 25, 447, kWorldVerbWalk, 0, 0, kWorldBoxNeed + 4, 0) && PanelBridge::valueAnswered(g, 25, 447, kWorldVerbLook, 0, 0, 0, 14)) {
++		what = "Fleece's cottage: her greeting, her story and her talk by its walk boxes, the lamb tapped in turn, the way to room 24 (rooms 24 and 25)";
++		++c.cases;
++		fresh();
++		const int visit = bits->vars[0], greeted = bits->vars[1], told = bits->vars[2], talk1 = bits->vars[3], talk2 = bits->vars[4], talk3 = bits->vars[5];
++		auto walkBox = [&](int box) {
++			double bx, by;
++			if (!StageBridge::sourceBoxMiddle(box, bx, by)) return false;
++			quiet();
++			StageBridge::walkTo(_player, bx, by);
++			settle();
++			return true;
++		};
++		auto mask = [&]() { return keptValue(g, kWorldBitsValue); }; // (its first row, Loom's)
++		int ledge = 0;
++		for (int k = 0; k < (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])); ++k)
++			if (kWorldKeptClasses[k].game == g && kWorldKeptClasses[k].object == 433 && kWorldKeptClasses[k].cls == -24) ledge = kWorldClassValue + k;
++		// (The lamb tapped as a player taps it: chosen, walked up to, and tapped
++		// again.)
++		auto lamb = [&]() { return (_chosen == thingIn(447) || chosen(447)) && tapMiddle(447) && (settle(), true); };
++		double px, py;
++		bool ok = check(enter(g, 25, 0, problem) && shown(447) && doorIn(446) && mask() == 0 && (StageBridge::position(_player, px, py), StageBridge::sourceBoxAt(px, py) != 4),
++			"room 25 not showing the lamb and its door, none of its bits set");
++		ok = ok && check(through(25, 446) && _room == 24 && keptValue(g, visit) == 0 && !shown(433) && through(24, 430) && _room == 25, "its door not leading to room 24 and back, the visit over before the greeting, or the lamb's ledge there touchable");
++		ok = ok && check(walkBox(4) && _room == 25 && keptValue(g, greeted) == 1 && keptValue(g, told) == 0 && mask() == 2, "a walk into box 4 not playing Fleece's greeting (217.2 alone)");
++		ok = ok && check(walkBox(3) && _room == 25 && keptValue(g, told) == 1 && keptValue(g, talk1) == 0 && mask() == 6, "a walk into box 3 then not playing her story (217.3)");
++		ok = ok && check(saved() && _room == 25 && mask() == 6 && keptValue(g, 196) == 444 && ledge && keptValue(g, ledge) == 1, "the greeting and the story (the ledge touchable) not kept through a save and a load");
++		ok = ok && check(through(25, 446) && _room == 24 && keptValue(g, visit) == 0 && shown(433) && through(24, 430) && _room == 25, "room 24 after the story not showing the lamb's ledge (433) touchable, or the visit over");
++		ok = ok && check(walkBox(4) && walkBox(3) && mask() == 6, "a walk into box 4 or 3 again playing them again");
++		ok = ok && check(walkBox(2) && _room == 25 && keptValue(g, talk1) == 1 && mask() == 14, "a walk into box 2 then not playing her talk (218.6)");
++		ok = ok && check(lamb() && keptValue(g, talk2) == 1 && mask() == 30, "the lamb tapped then not playing her next talk (218.7)");
++		ok = ok && check(lamb() && keptValue(g, talk3) == 1 && mask() == 62, "the lamb tapped again not playing her last talk (218.8)");
++		ok = ok && check(lamb() && _room == 25 && mask() == 62, "the lamb tapped once all are told changing anything");
++		ok = ok && check(saved() && mask() == 62 && through(25, 446) && _game == g && _room == 24 && keptValue(g, visit) == 1 && mask() == 63, "her talks not kept through a save and a load, or the door then not ending the visit (219.11)");
++		ok = ok && check(saved() && mask() == 63 && through(24, 430) && _room == 25 && lamb() && walkBox(4) && walkBox(2) && mask() == 63, "the visit over not kept, or anything played again after it");
++		// (The lamb tapped first: walked up to it, into box 4, her greeting on
++		// the way; tapped again, her story.)
++		fresh();
++		ok = ok && check(enter(g, 25, 0, problem) && chosen(447) && _room == 25 && mask() == 2, "the lamb tapped before the greeting not playing it on the way into box 4");
++		ok = ok && check(lamb() && _room == 25 && mask() == 6, "the lamb tapped after the greeting not playing her story (217.3)");
++		// (Room 24 come into afresh with the ledge touchable by its value alone:
++		// as its arrival files it; without it, not.)
++		fresh();
++		ok = ok && check(enter(g, 24, 0, problem) && !shown(433), "room 24 come into afresh showing the ledge touchable");
++		fresh();
++		if (ledge) _kept[g * 65536 + ledge] = 1;
++		ok = ok && check(enter(g, 24, 0, problem) && shown(433), "room 24 come into with the ledge's touch kept not showing it touchable");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -25255,7 +25332,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f74d5a60..7768e376 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -206,7 +206,7 @@ private:
+ 	void thingFollows(int id, int picture);
+ 	int thingSets(int id, int kind);        // another shown so by this one on this verb (1; 2: itself too, done)
+ 	bool effectOf(int id, int kind, int from, int target); // as its own script answers this verb from this picture (done)
+-	bool ownAnswer(int id, int kind, int target, bool onlyFound = false); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done)
++	bool ownAnswer(int id, int kind, int target, bool onlyFound = false, const int *keyed = nullptr); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done. From 0379 `keyed`: the answer filed under that key, {need, value}, instead)
+ 	int pictureNow(int object, int id) const; // the picture it is in now (stage, kept, else where its game puts it)
+ 	int placeWithout(int game, int room, int id, int picture); // its place's picture without it (its box picture drawn against)
+ 	bool effectRefuses(int id, int kind, int from) const; // its script only says a line to it

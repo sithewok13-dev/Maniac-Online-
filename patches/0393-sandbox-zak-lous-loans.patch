@@ -1,0 +1,318 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ccdf1286..8ea4a231 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -498,10 +498,12 @@ static const int kWorldExportVersion = 25;
+ // hamster carried, both carried, by 219 and bit 190: global script 84, 219
+ // at 4; the flier used with the suggestion box, global script 22 coming
+ // back, bit 14, the shop vac shown): "tentacle-v50".
++// From 0393 Zak's again (Lou's Loans, room 7: its things sold by Pick up,
++// played as its entry's verb 17, kWorldSoldThings): "zak-v34".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+-		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389)
++		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 9 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+@@ -1797,6 +1799,32 @@ struct WorldOwnVerb { short game, kind, verb; };
+ // that verb itself (kWorldValueReaders' row of 663). (From 0382 room 28 is
+ // exported, kWorldAnswerScenes, and the pole used on 663 has its row too.)
+ static const WorldOwnVerb kWorldOwnVerbs[] = {{8, kWorldVerbAct, 3}, {1, kWorldVerbOwn, 20}};
++// From 0393 a thing a place sells by a verb its own entry adds to the panel,
++// which the new engine's panel has not: a kind played on it as that verb,
++// where the thing has one (the export plays it so; the new engine answers
++// the kind from it). Zak's Lou's Loans (room 7; read with descumm, nothing
++// copied): its entry's object 183 adds verb 17, and the tool kit (34), the
++// wet suit (39), the nose glasses (40), the guitar (41), the hat (43) and the
++// golf club (44) each answer 17 with their price (variable 47) and global
++// script 24, which has Lou ring it up against the one played's money (61 +
++// the actor) and hands it over (the tool kit's things, 35 to 38, in it).
++// None of them answers Pick up (its sentence script's line). Before, nothing
++// in the shop could be had: Pick up is played as 17 there now. The Lotto
++// (189: its own game, scripts 15 and 73) is not listed.
++struct WorldSoldThing { short game, room; int object; short kind, verb; };
++static const WorldSoldThing kWorldSoldThings[] = {{11, 7, 34, kWorldVerbPickUp, 17}, {11, 7, 39, kWorldVerbPickUp, 17}, {11, 7, 40, kWorldVerbPickUp, 17},
++	{11, 7, 41, kWorldVerbPickUp, 17}, {11, 7, 43, kWorldVerbPickUp, 17}, {11, 7, 44, kWorldVerbPickUp, 17}};
++// From 0393 the things a thing its game sells holds once had (by `owner`,
++// first to last), as the answer that gives it leaves them: the export plays
++// that thing's rows of kWorldCarriedNeed with them so. Zak's tool kit (34):
++// script 24 puts 35 to 38 with owner 12 as it is bought; script 138's Open
++// hands each held so to the one played.
++struct WorldHeldIn { short game; int thing; short first, last, owner; };
++static const WorldHeldIn kWorldHeldIns[] = {{11, 34, 35, 38, 12}};
++inline int worldSoldVerb(int game, int room, int object, int kind) {
++	for (const WorldSoldThing &t : kWorldSoldThings) if (t.game == game && t.room == room && t.object == object && t.kind == kind) return t.verb;
++	return 0;
++}
+ // Who is played where (from 0253, for its things' export), in a game whose
+ // places each belong to one of its players: from room `first` to `last`,
+ // the actor played there (else the one its start plays). Day of the
+@@ -2172,7 +2200,11 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 269}, // (from 0382 the fishing pole, given only by the fish given to the fisherman by 38, room 28)
+ 	{1, 198}, {1, 200}, // (from 0383 Rapp Scallion's key and his piece of the map, given only by his talk, room 19)
+ 	{1, 229}, // (from 0383 the Ashes-2-Go, given only by the voodoo lady's talk, room 21, once Rapp Scallion's ashes are shown her: kWorldTalkUses; from 0384 by her jar, kWorldTalks)
+-	{5, 613}}; // (from 0391 Day of the Tentacle's sweater, taken only by its row of kWorldValueReaders once dried, 220 at 2)
++	{5, 613}, // (from 0391 Day of the Tentacle's sweater, taken only by its row of kWorldValueReaders once dried, 220 at 2)
++	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
++	// Lou's things (bought only by rows of kWorldValueReaders) and the tool
++	// kit's (35 to 38, kWorldHeldIns).)
++	{11, 18}, {11, 34}, {11, 35}, {11, 36}, {11, 37}, {11, 38}, {11, 39}, {11, 40}, {11, 41}, {11, 43}, {11, 44}};
+ // From 0343 a thing carried with no name of its own and no picture in any
+ // place, named for its things file's icon as another thing of its game is
+ // named in `room` (read there by the export, nothing copied): carried by that
+@@ -3510,7 +3542,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// script): with bit 518 set (on, as the game starts it), turned off,
+ 	// 518 cleared, as his talk asks (room 19's local 203, with his key, 198,
+ 	// carried). Read with descumm, nothing copied.)
+-	{1, 6, 31, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 518, 0, 0, 0}};
++	{1, 6, 31, kWorldVerbPush, 0, 0, 0, 0, 0x8000 + 518, 0, 0, 0},
++	// (From 0393 Zak's Lou's Loans, room 7, its things sold (kWorldSoldThings):
++	// global script 24 sells only to the one played holding their own
++	// CashCard, as object 182's entry code (verb 253) sets bit 848 + the
++	// actor for one who does not (Zak's, 18; read with descumm, nothing
++	// copied); without it, Lou's refusal, the thing's usual answer.)
++	{11, 7, 34, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0}, {11, 7, 39, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0},
++	{11, 7, 40, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0}, {11, 7, 41, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0},
++	{11, 7, 43, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0}, {11, 7, 44, kWorldVerbPickUp, 0, kWorldAlsoCarried + 18, 0, 0, 0, 0, 0, 0},
++	// (The tool kit opened carried, global script 138: the monkey wrench,
++	// the duct tape, the rope and the wire cutters (35 to 38) in it, held
++	// by owner 12 (kWorldHeldIns), handed to the one played.)
++	{11, 7, 34, kWorldVerbOpen, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7eefe38c..aafc4edf 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8531,6 +8531,22 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	for (const WorldNamedAs &n : kWorldNamedAs)
+ 		if (n.game == gameIndex && !scummverseUnlistedNames().contains(n.thing))
+ 			warning("SCUMMVERSE world things: %s %d not named as %d of room %d (kWorldNamedAs)", kWorldGames[gameIndex].gameid, n.thing, n.as, n.room);
++	// (From 0393 the oldest game's (Zak's) things kept in one it sells,
++	// kWorldHeldIns, none of a place: named so from that one's place, as
++	// given there. Its tool kit's, room 7.)
++	for (const WorldHeldIn &h : kWorldHeldIns) {
++		if (!old || h.game != gameIndex || !placeOf.contains(h.thing) || shouldQuit()) continue;
++		const int room = placeOf[h.thing];
++		putBack();
++		ego = startEgo;
++		_rnd.setSeed(0x5C0BE + room);
++		if (!arrive(room, 0)) continue;
++		for (int in = h.first; in <= h.last; ++in) {
++			if (placeOf.contains(in) || unlisted.contains(in) || getObjectIndex(in) <= 0) continue;
++			const Common::String name = scummverseObjectName(in);
++			if (!name.empty()) { unlisted[in] = room; scummverseUnlistedNames()[in] = name; }
++		}
++	}
+ 	putBack();
+ 	ego = startEgo;
+ 	auto placeIn = [&](int other, int room) {
+@@ -9020,7 +9036,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		_scummverseStatesSet = &set;
+ 		_charsetBuffer[0] = 0;
+ 		if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+-		if (!distaff) doSentence(verbs[v], obj, 0);
++		// (From 0393 a thing its place sells by a verb its entry adds,
++		// kWorldSoldThings: that verb, where the thing has it.)
++		const int sold = worldSoldVerb(gameIndex, room, obj, kinds[v]);
++		if (!distaff) doSentence(sold && getVerbEntrypoint(obj, sold) ? sold : verbs[v], obj, 0);
+ 		else if (kinds[v] >= kWorldVerbDraft) spin(kinds[v] - kWorldVerbDraft);
+ 		else click(cx, cy);
+ 		ScummverseAnswer e;
+@@ -10232,14 +10251,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// answers of two (no place of the new engine's it is carried from).)
+ 	int lateGiven = 0, lateUnlisted = 0;
+ 	for (const WorldLateCarried &l : kWorldLateCarried) {
+-		if (old || !pairs || l.game != gameIndex || carryable.contains(l.thing)) continue;
+-		int from = worldScriptTalkFrom(gameIndex, l.thing);
++		if (!pairs || l.game != gameIndex || carryable.contains(l.thing)) continue; // (from 0393 Zak's too, by its place only)
++		int from = old ? 0 : worldScriptTalkFrom(gameIndex, l.thing);
+ 		if (!from && (placeOf.contains(l.thing) || unlisted.contains(l.thing))) {
+ 			// (From 0342 one its place lists not, as a talk's `gives` (0316):
+ 			// from where its game gives it, by its name there: Monkey Island 2's
+ 			// pins, the voodoo lady's talk giving them with the doll.)
+ 			carryable[l.thing] = placeOf.contains(l.thing) ? placeOf[l.thing] : unlisted[l.thing]; carriedOnes.push_back(l.thing); ++lateGiven; continue;
+ 		}
++		if (old) continue;
+ 		for (const WorldValueReader &v : kWorldValueReaders) if (!from && v.game == gameIndex && v.object == l.thing && v.need == kWorldCarriedNeed) from = v.room;
+ 		if (from) { carryable[l.thing] = from; ++lateUnlisted; }
+ 	}
+@@ -10938,7 +10958,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// (revealed) or one played from a picture of kWorldPairPictures
+ 		// touchable then, as the answer that shows it leaves it. The Dig's;
+ 		// before, no game whose grid holds things had rows.)
+-		for (uint vn = 0; !old && vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
++		// (From 0393 Zak's too, the oldest game played here, whose first rows
++		// these are (kWorldSoldThings' CashCard: kWorldAlsoCarried); the
++		// mansion's are its own, above.)
++		for (uint vn = 0; vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
+ 			const WorldValueReader &v = kWorldValueReaders[scummverseRunAt(vn, ARRAYSIZE(kWorldValueReaders), reversed)];
+ 			// (From 0313 one of its cast given to through a thing of the place
+ 			// (kWorldGivenAs: Day of the Tentacle's Red Edison, by his 113),
+@@ -10963,6 +10986,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// (From 0380 a verb of its game's own scripts no panel verb is,
+ 			// kWorldVerbOwn: by its number there, kWorldOwnVerbs.)
+ 			for (const WorldOwnVerb &own : kWorldOwnVerbs) if (!verb && own.game == gameIndex && own.kind == v.kind && v.kind == kWorldVerbOwn) verb = own.verb;
++			if (const int sold = worldSoldVerb(gameIndex, v.room, (int)v.object, v.kind)) verb = sold; // (from 0393: kWorldSoldThings)
+ 			// (From 0338 a door's own walk, by its game's own verb for it, as
+ 			// its walk to the door plays it: the Last Crusade's catacombs' gap
+ 			// and its pit's hole. Not Loom's, whose controls have no verbs.)
+@@ -11080,6 +11104,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// played, as the answer that gives it back leaves it (the Last
+ 					// Crusade's own clothes, 403: room 27's entry wears them).)
+ 					if (carriedThing && whereIsObject(v.object) == WIO_INVENTORY && getOwner(v.object) != ego) putOwner(v.object, ego);
++					// (From 0393 what its game keeps in it once had, kWorldHeldIns:
++					// held by their owner so, as the answer that gives it leaves
++					// them. Zak's tool kit's things, by 12.)
++					for (const WorldHeldIn &h : kWorldHeldIns)
++						if (carriedThing && h.game == gameIndex && h.thing == (int)v.object)
++							for (int in = h.first; in <= h.last; ++in) if (in > 0 && in < _numGlobalObjects) putOwner(in, h.owner);
+ 					// (From 0311 one of its cast it needs beside the one played, as its
+ 					// entries put them in, dressed so: Sternhart at the lamp.)
+ 					if (person) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 008fc5f2..52c0b3b1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -1587,7 +1587,9 @@ bool SandboxEngine::carriedAnswer(int item, int kind) {
+ 	// carried by a value kept (a row of kWorldCarriedNeed: Fate of Atlantis's
+ 	// kerosene lamp lit and put out), from the picture its pick up leaves it
+ 	// in, as its things file has it so.)
+-	if (c.game >= 0 && c.game < worldGameCount() && !worldHome(c.game)) {
++	// (From 0393 Zak's too, whose own sentences answer it (ownSentences):
++	// its tool kit opened carried, its things handed over.)
++	if (c.game >= 0 && c.game < worldGameCount() && (!worldHome(c.game) || ownSentences(c.game))) {
+ 		bool carriedRow = false;
+ 		for (const WorldValueReader &v : kWorldValueReaders)
+ 			carriedRow = carriedRow || (v.game == c.game && v.room == c.room && v.object == c.id && v.kind == kind && !v.with && v.need == kWorldCarriedNeed);
+@@ -2734,8 +2736,9 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		if (!(flags & 8)) flags &= ~6;
+ 		if (!(flags & 8) && !lines && !count && !touchedCount && !self && !(flags & 1) && (t.thing < 0 || after == from)) continue;
+ 		// (From 0260 a later game's one here taken: carried, as its one-thing
+-		// answers take one.)
+-		if (later && (flags & 1) && t.thing >= 0 && game == _game && room == _room && !isCarried(game, room, id)) {
++		// answers take one. From 0393 Zak's too (ownSentences): its bobby pin
++		// sign (room 5, 31) cut down with the wire cutters, before left there.)
++		if ((later || ownSentences(game)) && (flags & 1) && t.thing >= 0 && game == _game && room == _room && !isCarried(game, room, id)) {
+ 			char name[80];
+ 			StageBridge::objectName(t.thing, name, sizeof(name));
+ 			if (!carry(game, room, id, name, from)) { say("I can't pick that up."); return true; }
+@@ -11181,6 +11184,7 @@ SandboxEngine::Trials SandboxEngine::trialsPlayed() {
+ 					Pair p;
+ 					p.kind = kWorldVerbUse; p.item = carriedAt(28, 373); p.withItem = carriedAt(28, 374);
+ 					_holding = Pair();
++					_speech.clear();
+ 					pairUp(p);
+ 					settle();
+ 					ok = check(heldNow() == 374 && keptValue(g, kWorldHeldFor) < melting && !isCarried(g, 28, 373) && isCarried(g, 28, 374), "the grog not poured into the second mug (its clock from the start), the first not put back");
+@@ -11446,6 +11450,7 @@ SandboxEngine::AfterTrials SandboxEngine::afterTrialsPlayed() {
+ 				if ((int)n != _player && _onStage[n] == worldAppearanceKey(g, master) && !StageBridge::hidden((int)n)) {
+ 					Pair p;
+ 					p.kind = kWorldVerbTalk; p.person = n;
++					_speech.clear();
+ 					pairUp(p);
+ 					settle();
+ 					return true;
+@@ -24695,7 +24700,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -24815,7 +24820,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 			pairUp(p);
+ 			const bool own = (flags & 8) != 0;
+ 			bool same = (*said ? _speech == said : _speech.empty()) && (carried || thingBit(o, id) == after) &&
+-				isCarried(zak, carryable[first], first) == !(own && (flags & 4)) && (!carried || isCarried(zak, room, id) == !(own && (flags & 2)));
++				isCarried(zak, carryable[first], first) == !(own && (flags & 4)) && (!carried || isCarried(zak, room, id) == !(own && (flags & 2))) &&
++				(carried || isCarried(zak, room, id) == ((flags & 1) != 0)); // (from 0393 one it takes carried: pairOwn)
+ 			for (int i = 0; i < count; ++i)
+ 				same = same && (others[3 * i + 2] == 2 ? isCarried(zak, others[3 * i], others[3 * i + 1]) : isCarried(zak, others[3 * i], others[3 * i + 1]) || pictureOf(others[3 * i], others[3 * i + 1]) == others[3 * i + 2]) &&
+ 					!filedElsewhere(zak, room, others[3 * i], others[3 * i + 1]);
+@@ -24825,7 +24831,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				fail("two things not as Zak's own sentence answers", zak);
+ 			}
+ 			putBack(carryable[first], first);
+-			if (carried) putBack(room, id); else forgetThing(thingKey(zak, room, id));
++			if (carried) putBack(room, id);
++			else { if (isCarried(zak, room, id)) putBack(room, id); forgetThing(thingKey(zak, room, id)); }
+ 			for (int i = 0; i < count; ++i) { putBack(others[3 * i], others[3 * i + 1]); forgetThing(thingKey(zak, others[3 * i], others[3 * i + 1])); }
+ 			if (count || !carried) afresh(room);
+ 		}
+@@ -24893,6 +24900,61 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (ok) ++zakArrived;
+ 			else fail("its living room (room 2) not answered as its game answers it once its first cut-scene is skipped (export Zak again: tools/export_worlds.py)", zak);
+ 		}
++		// (From 0393 Lou's Loans, room 7, its things sold by Pick up as its
++		// entry's verb 17 sells them (kWorldSoldThings), only to the one
++		// played holding their CashCard (kWorldAlsoCarried + 18): each without
++		// it refused, kept there; with it bought, carried. The tool kit (34)
++		// opened carried hands over its four things (kWorldHeldIns, by their
++		// names); its wire cutters (38) used on the bobby pin sign (room 5,
++		// 31) take it, as the original's route has it; all kept through a save
++		// and a load. Wherever Zak's export is of this version.)
++		if (installed(zak, 7) && installed(zak, 5) && installed(zak, 1) && _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists()) {
++			const TouchedKept touchedKept{_touched, _touched};
++			auto itemAt = [&](int room, int id) {
++				for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].room == room && _carried[c].id == id) return (int)c;
++				return -1;
++			};
++			_carried.clear(); PanelBridge::clearItems(); forgetThings();
++			bool ok = PanelBridge::valueAnswered(zak, 7, 34, kWorldVerbOpen, 1, 0, kWorldCarriedNeed, 0);
++			if (!ok) fail("Lou's tool kit (room 7, 34) has no answer opened carried (export Zak again: tools/export_worlds.py)", zak);
++			for (const WorldSoldThing &t : kWorldSoldThings) {
++				if (!ok || t.game != zak) continue;
++				++zakSoldAll;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				bool sold = PanelBridge::valueAnswered(zak, t.room, t.object, t.kind, 0, 0, kWorldAlsoCarried + 18, 0) && enter(zak, t.room, 0, problem) &&
++					doAt(t.kind, thingIn(t.object)) && !isCarried(zak, t.room, t.object) && thingIn(t.object) >= 0;
++				// (Refused by Lou, not by the plain rules: its first line the
++				// one played's asking to buy it, as with the CashCard.)
++				const Common::String refused = _speech;
++				sold = sold && carry(zak, 1, 18, "", 0, false) && enter(zak, t.room, 0, problem) && doAt(t.kind, thingIn(t.object)) && !_speech.empty() && _speech == refused && isCarried(zak, t.room, t.object);
++				if (sold) ++zakSold;
++				else fail(Common::String::format("Lou's %d (room %d) not refused without the CashCard and sold with it, as its game sells it", t.object, t.room).c_str(), zak);
++			}
++			if (ok && zakSold == zakSoldAll) {
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				bool kit = carry(zak, 1, 18, "", 0, false) && enter(zak, 7, 0, problem) && doAt(kWorldVerbPickUp, thingIn(34)) && itemAt(7, 34) >= 0;
++				if (kit) { _speech.clear(); useItem(itemAt(7, 34), kWorldVerbOpen); }
++				for (int in = 35; in <= 38; ++in) kit = kit && isCarried(zak, 7, in);
++				if (kit && enter(zak, 5, 0, problem) && thingIn(31) >= 0) {
++					Pair p;
++					p.kind = kWorldVerbUse; p.item = itemAt(7, 38); p.withThing = thingIn(31);
++					_speech.clear();
++					pairUp(p);
++					settle();
++				} else kit = false;
++				kit = kit && isCarried(zak, 5, 31);
++				if (kit) {
++					saveState();
++					_carried.clear(); PanelBridge::clearItems(); forgetThings();
++					int sg, sr;
++					double sx, sy;
++					kit = loadState(sg, sr, sx, sy) && isCarried(zak, 7, 34) && isCarried(zak, 7, 35) && isCarried(zak, 7, 38) && isCarried(zak, 5, 31) && isCarried(zak, 1, 18);
++				}
++				if (kit) ++zakSold;
++				else fail("Lou's tool kit not opened carried as its game opens it (its four things handed over), or its wire cutters not taking the bobby pin sign (room 5, 31), or not kept", zak);
++			}
++			_carried.clear(); PanelBridge::clearItems(); forgetThings();
++		}
+ 		_carried.clear(); PanelBridge::clearItems(); forgetThings();
+ 		for (const Carried &kept : placedCarried) carry(kept.game, kept.room, kept.id, kept.name, kept.picture, false);
+ 		_pictures = placedPictures;
+@@ -24927,7 +24989,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried; %d a usual answer, %d using up, %d with both carried)",
+ 		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+-		"%d living room answered past its first cut-scene", zakPlaced, zakPlacedAll, zakArrived);
++		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut", zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0));
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the

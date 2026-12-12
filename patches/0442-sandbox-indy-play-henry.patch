@@ -1,0 +1,535 @@
+diff --git a/common/scummverse_panel.cpp b/common/scummverse_panel.cpp
+index 89fdc70e..3e545fde 100644
+--- a/common/scummverse_panel.cpp
++++ b/common/scummverse_panel.cpp
+@@ -633,6 +633,17 @@ bool Panel::load(const uint8_t *data, size_t size, std::string &error) {
+ 	return true;
+ }
+ 
++bool Panel::setOffered(const std::vector<int> &optional, int offered) {
++	if (optional == _optional && offered == _offered) return false;
++	_optional = optional; _offered = offered;
++	if (_selected >= 0 && _selected < (int)_source.verbs.size() && !tappable(_source.verbs[_selected])) _selected = -1;
++	return true;
++}
++
++bool Panel::tappable(const Verb &v) const {
++	return v.id == _offered || std::find(_optional.begin(), _optional.end(), v.id) == _optional.end();
++}
++
+ uint32_t Panel::color(int index) const {
+ 	const uint8_t *c = _source.palette + 3 * (index & 255);
+ 	return 0xFF000000u | (uint32_t)c[0] << 16 | (uint32_t)c[1] << 8 | c[2];
+@@ -678,7 +689,7 @@ Panel::Hit Panel::hit(int screenX, int screenY) const {
+ 		if (_source.coin && _source.up.contains(x, y)) { h.arrow = -1; return h; }
+ 		if (_source.coin && _source.down.contains(x, y)) { h.arrow = 1; return h; }
+ 		if (!_source.mask[(size_t)y * _source.screenWidth + x] || _source.close.contains(x, y)) { h.close = true; h.icon = _source.close.contains(x, y); return h; }
+-		for (size_t i = 0; i < _source.verbs.size() && !_source.coin; ++i) if (_source.verbs[i].rect.contains(x, y)) { h.verb = (int)i; return h; }
++		for (size_t i = 0; i < _source.verbs.size() && !_source.coin; ++i) if (_source.verbs[i].rect.contains(x, y) && tappable(_source.verbs[i])) { h.verb = (int)i; return h; }
+ 		// (More than its cells, no arrows of its own: the last cell turns the page.)
+ 		const int page = pageSize();
+ 		for (size_t c = 0; c < _source.slots.size(); ++c) {
+@@ -693,7 +704,7 @@ Panel::Hit Panel::hit(int screenX, int screenY) const {
+ 	if (screenX < _left || screenX >= _left + _columns || _rowScale <= 0 || _colScale <= 0) return h;
+ 	const int x = std::min(_source.screenWidth - 1, (int)((screenX - _left) / _colScale));
+ 	const int y = std::min(_source.rows - 1, (int)((screenY - _top) / _rowScale));
+-	for (size_t i = 0; i < _source.verbs.size(); ++i) if (_source.verbs[i].rect.contains(x, y)) { h.verb = (int)i; return h; }
++	for (size_t i = 0; i < _source.verbs.size(); ++i) if (_source.verbs[i].rect.contains(x, y) && tappable(_source.verbs[i])) { h.verb = (int)i; return h; }
+ 	if (_source.up.contains(x, y)) { h.arrow = -1; return h; }
+ 	if (_source.down.contains(x, y)) { h.arrow = 1; return h; }
+ 	for (size_t s = 0; s < _source.slots.size(); ++s)
+@@ -704,7 +715,7 @@ Panel::Hit Panel::hit(int screenX, int screenY) const {
+ 	int best = -1, bestAway = kVerbReach * kVerbReach + 1;
+ 	for (size_t i = 0; i < _source.verbs.size(); ++i) {
+ 		const Rect &r = _source.verbs[i].rect;
+-		if (!r.width || !r.height) continue;
++		if (!r.width || !r.height || !tappable(_source.verbs[i])) continue; // (from 0442 an optional one only offered)
+ 		const int dx = x < r.x ? r.x - x : x >= r.x + r.width ? x - (r.x + r.width - 1) : 0;
+ 		const int dy = y < r.y ? r.y - y : y >= r.y + r.height ? y - (r.y + r.height - 1) : 0;
+ 		if (dx * dx + dy * dy < bestAway) { bestAway = dx * dx + dy * dy; best = (int)i; }
+@@ -1042,7 +1053,29 @@ void Panel::compose(std::vector<uint32_t> &canvas) const {
+ 					c = (c & 0xFF000000u) | grey << 16 | grey << 8 | grey;
+ 				}
+ 		}
+-	if (_selected >= 0 && _selected < (int)_source.verbs.size() && !_source.coin) {
++	// (From 0442 the optional verb offered, in its verbs' usual colour: their
++	// ink where their lit drawing differs from the picture; where its own
++	// lit drawing differs from the picture, that ink.)
++	if (_offered && !_source.coin && !_source.over)
++		for (const Verb &v : _source.verbs) {
++			if (v.id != _offered || !tappable(v) || v.lit.size() != (size_t)v.rect.width * v.rect.height || v.rect.x + v.rect.width > W || v.rect.y + v.rect.height > H) continue;
++			int ink = -1;
++			for (const Verb &o : _source.verbs) {
++				if (ink >= 0 || std::find(_optional.begin(), _optional.end(), o.id) != _optional.end() || o.lit.size() != (size_t)o.rect.width * o.rect.height) continue;
++				for (int y = 0; y < o.rect.height && ink < 0; ++y)
++					for (int x = 0; x < o.rect.width && ink < 0; ++x) {
++						const uint8_t p = _source.pixels[(size_t)(o.rect.y + y) * W + o.rect.x + x];
++						if (o.lit[(size_t)y * o.rect.width + x] != p) ink = p;
++					}
++			}
++			if (ink < 0) continue;
++			for (int y = 0; y < v.rect.height; ++y)
++				for (int x = 0; x < v.rect.width; ++x) {
++					const size_t at = (size_t)(v.rect.y + y) * W + v.rect.x + x;
++					if (v.lit[(size_t)y * v.rect.width + x] != _source.pixels[at]) canvas[at] = color(ink);
++				}
++		}
++	if (_selected >= 0 && _selected < (int)_source.verbs.size() && !_source.coin && tappable(_source.verbs[_selected])) {
+ 		const Verb &v = _source.verbs[_selected];
+ 		for (int y = 0; y < v.rect.height; ++y)
+ 			for (int x = 0; x < v.rect.width; ++x) canvas[(size_t)(v.rect.y + y) * W + v.rect.x + x] = color(v.lit[(size_t)y * v.rect.width + x]);
+@@ -1469,7 +1502,8 @@ int verbCount() { return (int)panel().source().verbs.size(); }
+ int verbKind(int verb) { return panel().kindOf(verb); }
+ int walkVerb() { return panel().walkVerb(); }
+ int verbName(int verb, char *name, int capacity) { return copy(panel().verbName(verb), name, capacity); }
+-bool verbShown(int verb) { return verb >= 0 && verb < verbCount() && !panel().coin() && panel().source().verbs[verb].rect.width > 0; }
++bool verbShown(int verb) { return verb >= 0 && verb < verbCount() && !panel().coin() && panel().source().verbs[verb].rect.width > 0 && panel().tappable(panel().source().verbs[verb]); } // (from 0442 an optional one only offered)
++int verbId(int verb) { return verb >= 0 && verb < verbCount() ? panel().source().verbs[verb].id : 0; } // (from 0442)
+ static bool screenRect(const Panel::Rect &source, int &x, int &y, int &width, int &height) {
+ 	const Panel::Rect r = panel().onScreen(source);
+ 	x = r.x; y = r.y; width = r.width; height = r.height;
+@@ -1561,6 +1595,10 @@ int play(int verb) { return panel().play(verb); }
+ int playedNotes() { return panel().played(); }
+ void clearPlayed() { panel().clearPlayed(); }
+ void setNotesKnown(int known) { panel().setNotesKnown(known); } // (from 0348)
++bool setOffered(const int *optional, int count, int offered) { // (from 0442)
++	return panel().setOffered(std::vector<int>(optional, optional + (optional && count > 0 ? count : 0)), offered);
++}
++int offered() { return panel().offered(); }
+ int notesKnown() { return panel().notesKnown(); }
+ int draftCount() { return (int)panel().source().drafts.size(); }
+ int draftName(int draft, char *name, int capacity) {
+diff --git a/common/scummverse_panel.h b/common/scummverse_panel.h
+index aac2ee88..20b107e6 100644
+--- a/common/scummverse_panel.h
++++ b/common/scummverse_panel.h
+@@ -458,6 +458,14 @@ public:
+ 	// those not known yet (global script 18).
+ 	void setNotesKnown(int known) { _notesKnown = known < 0 ? 0 : known > 8 ? 8 : known; }
+ 	int notesKnown() const { return _notesKnown; }
++	// From 0442 the verbs its game turns on only where it offers them
++	// (`optional`, by id: a switch to another of its players, the catalog's
++	// kWorldSwitches), left out of its picture: each as if not there (not
++	// drawn, not tapped) but the one `offered` (0 none), drawn as its other
++	// verbs are (its lit drawing in their usual colour). False: as it was.
++	bool setOffered(const std::vector<int> &optional, int offered);
++	int offered() const { return _offered; }
++	bool tappable(const Verb &v) const;
+ 	void choose(const Item &thing) { _chosen = thing; _hasChosen = true; }
+ 	void unchoose() { _chosen = Item(); _hasChosen = false; }
+ 	bool hasChosen() const { return _hasChosen; }
+@@ -580,6 +588,8 @@ private:
+ 	std::string _coinName;
+ 	std::vector<int> _played; // (Loom's notes played, as their ids)
+ 	int _notesKnown = 8; // (from 0348: see setNotesKnown)
++	std::vector<int> _optional; // (from 0442: see setOffered)
++	int _offered = 0;
+ 	Item _chosen;
+ 	bool _hasChosen = false;
+ 	int _screenWidth = 0, _top = 0, _screenRows = 0, _left = 0, _columns = 0;
+diff --git a/common/scummverse_panel_engine.h b/common/scummverse_panel_engine.h
+index 6fe30929..a3154ab1 100644
+--- a/common/scummverse_panel_engine.h
++++ b/common/scummverse_panel_engine.h
+@@ -70,6 +70,7 @@ int selected();
+ int verbCount();
+ int verbKind(int verb);
+ bool verbShown(int verb);
++int verbId(int verb); // (from 0442 its game's own number)
+ // Where a verb and an inventory slot are on screen (false: not shown).
+ bool verbRect(int verb, int &x, int &y, int &width, int &height);
+ int slotCount();
+@@ -118,6 +119,11 @@ int playedNotes();
+ void clearPlayed();
+ void setNotesKnown(int known); // (from 0348: the others greyed; 8 every note)
+ int notesKnown();
++// From 0442 the verbs its game turns on only where it offers them (its
++// switch to another of its players), as if not there but the one offered (0
++// none); true where that changed (see Panel::setOffered).
++bool setOffered(const int *optional, int count, int offered);
++int offered();
+ int draftCount();
+ int draftName(int draft, char *name, int capacity);
+ bool draftNotes(int draft, int notes[4]);
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3651e397..2e95a6da 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -492,7 +492,10 @@ static const int kWorldExportVersion = 25;
+ // inline numbers, Indy's health carried between them, then on to room 81:
+ // kWorldRoadCars, kWorldTalkPlaceSets): "indy3-v51"; from 0441 the Last
+ // Crusade's again (room 81's first entry taking every thing carried but the
+-// whip and the diary, kWorldEntryTakes; room 38's bowl no door): "indy3-v52".
++// whip and the diary, kWorldEntryTakes; room 38's bowl no door): "indy3-v52";
++// from 0442 the Last Crusade's again (its verbs 33 and 34 on its panel,
++// drawn only where offered, and Henry's coins carried as his,
++// kWorldSwitches): "indy3-v53".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -667,7 +670,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+-		same(gameid, "indy3") ? 27 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441)
++		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+ 		same(gameid, "loom") ? 17 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429)
+@@ -1953,7 +1956,7 @@ static const WorldVerb kWorldVerbs[] = {
+ 	{3, 1, kWorldVerbOpen}, {3, 2, kWorldVerbClose}, {3, 3, kWorldVerbGive}, {3, 4, kWorldVerbTurnOn},
+ 	{3, 5, kWorldVerbTurnOff}, {3, 6, kWorldVerbPush}, {3, 7, kWorldVerbPull}, {3, 8, kWorldVerbUse},
+ 	{3, 9, kWorldVerbLook}, {3, 10, kWorldVerbWalk}, {3, 11, kWorldVerbPickUp}, {3, 12, kWorldVerbWhatIs},
+-	{3, 13, kWorldVerbTalk},
++	{3, 13, kWorldVerbTalk}, {3, 33, kWorldVerbNewKid}, {3, 34, kWorldVerbNewKid}, // (from 0442 its two players', kWorldSwitches)
+ 	// Monkey Island 2, Day of the Tentacle: nine (walking is a tap).
+ 	{1, 2, kWorldVerbOpen}, {1, 3, kWorldVerbClose}, {1, 4, kWorldVerbGive}, {1, 5, kWorldVerbPush},
+ 	{1, 6, kWorldVerbPull}, {1, 7, kWorldVerbUse}, {1, 8, kWorldVerbLook}, {1, 9, kWorldVerbPickUp},
+@@ -2044,6 +2047,42 @@ inline int worldPlayedIn(int game, int room) {
+ 	for (const WorldPlayedIn &p : kWorldPlayedIn) if (p.game == game && room >= p.first && room <= p.last) return p.actor;
+ 	return 0;
+ }
++// From 0442 the players its game's own verb switches between where its
++// scripts offer it (`verb`, a row of kWorldVerbs of kWorldVerbNewKid): the
++// actor it plays, by the costume its cast knows them by, and a thing its
++// start gives them (`holds`, a row of kWorldStartThings; 0 none), carried
++// as theirs: in the box only while they are played (the one played's own
++// box, as its game keeps one for each). Offered in kWorldSwitchPlaces, the
++// verb of each of them not played while one of them is. The Last Crusade
++// (read with descumm, nothing copied): its global 96 makes verbs 33 (Indy,
++// actor 1) and 34 (Henry, actor 2, costume 7); global 2 plays the verb
++// less 32 and global 113 turns on the other's while variable 64 is set.
++// Rooms 35's and 39's entries set it, 35's exit and 41's entry clear it,
++// so on the zeppelin it is offered in rooms 35 and 38 to 40 (room 36 has it
++// only on the way back from 39; room 25's, after the capture, is not
++// played). Henry holds the coins (843), which room 76's entry, loaded by
++// the start (global 1), gives actor 2. Before, Indy alone was played, and
++// nothing of Henry's (room 38's bowl's talk, the radioman) could begin.
++struct WorldSwitch { short game, verb, actor, costume; int holds; };
++static const WorldSwitch kWorldSwitches[] = {{3, 33, 1, 2, 0}, {3, 34, 2, 7, 843}};
++struct WorldSwitchPlace { short game, first, last; };
++static const WorldSwitchPlace kWorldSwitchPlaces[] = {{3, 35, 35}, {3, 38, 40}};
++inline const WorldSwitch *worldSwitch(int game, int verb) {
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.verb == verb) return &w;
++	return nullptr;
++}
++inline const WorldSwitch *worldSwitchOf(int game, int costume) {
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.costume == costume) return &w;
++	return nullptr;
++}
++inline bool worldSwitchActor(int game, int actor) {
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.actor == actor) return true;
++	return false;
++}
++inline bool worldSwitchPlace(int game, int room) {
++	for (const WorldSwitchPlace &p : kWorldSwitchPlaces) if (p.game == game && room >= p.first && room <= p.last) return true;
++	return false;
++}
+ // From 0303 a thing its game's start gives one of its players (the one it
+ // plays, or another of kWorldPlayedIn) where its code lies in a room no
+ // place exports (`room`): never carried before, as the export carried only
+@@ -2133,7 +2172,8 @@ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 6
+ 	{8, 1, 40, false, 0}, {8, 2, 43, false, 0}, {8, 17, 139, false, 0}, // (from 0310: The Dig's three)
+ 	{6, 16, 151, false, 0x8000 + 32}, // (from 0314: Sam & Max's free ride pass)
+ 	{3, 15, 202, false, kWorldEntryOwned}, // (from 0333: the Last Crusade's whip)
+-	{11, 11, 51, false, 0x8000 + 1476}}; // (from 0396: Zak's peanuts, see below)
++	{11, 11, 51, false, 0x8000 + 1476}, // (from 0396: Zak's peanuts, see below)
++	{3, 76, 843, false, 0}}; // (from 0442: the Last Crusade's coins, Henry's, kWorldSwitches)
+ static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
+ inline const WorldStartThing *worldStartThing(int game, int object) {
+ 	for (const WorldStartThing &s : kWorldStartThings) if (s.game == game && s.object == object) return &s;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index dd2f59e2..61c1d4a7 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11752,6 +11752,23 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// one given that its place's scene lists not (scummverseExportThings).
+ 	// From 0310 that room a place too, its scene not listing it: listedIn.)
+ 	auto codeIn = [&](int obj, int room) {
++		// (From 0442 a game of small headers too, its room loaded: the Last
++		// Crusade's coins, room 76's, its objects' code numbered as its
++		// engine reads them, resetRoomObjects.)
++		if (room > 0 && room < _numRooms && _game.version >= 3 && _game.version <= 5 && (_game.features & GF_SMALL_HEADER) && !(_game.features & GF_OLD_BUNDLE)) {
++			ensureResourceLoaded(rtRoom, room);
++			const byte *roomptr = getResourceAddress(rtRoom, room);
++			const RoomHeader *roomhdr = roomptr ? (const RoomHeader *)findResourceData(MKTAG('R','M','H','D'), roomptr) : nullptr;
++			if (!roomhdr) return false;
++			const int numobj = READ_LE_UINT16(&roomhdr->old.numObjects);
++			ResourceIterator obcds(roomptr, true);
++			for (int i = 0; i < numobj; ++i) {
++				const byte *obcd = obcds.findNext(MKTAG('O','B','C','D'));
++				if (!obcd) return false;
++				if (READ_LE_UINT16(obcd + 6) == obj) return true;
++			}
++			return false;
++		}
+ 		if (_game.version < 5 || _game.version > 7 || (_game.features & GF_SMALL_HEADER) || room <= 0 || room >= _numRooms) return false;
+ 		const byte *roomptr = getResourceAddress(rtRoom, room);
+ 		const RoomHeader *roomhdr = roomptr ? (const RoomHeader *)findResourceData(MKTAG('R','M','H','D'), roomptr) : nullptr;
+@@ -11842,7 +11859,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			continue;
+ 		}
+ 		const bool inHand = o > 0 && o < (int)owners.size() && whereIsObject(o) == WIO_INVENTORY;
+-		const bool asStarted = o > 0 && o < (int)owners.size() && (inHand ? player(owners[o]) : !owners[o]) && !placeOf.contains(o) && !carryable.contains(o) &&
++		// (From 0442 one of kWorldSwitches' players' too: the Last Crusade's
++		// coins, Henry's; he is given to still, as before.)
++		const bool asStarted = o > 0 && o < (int)owners.size() && (inHand ? player(owners[o]) || worldSwitchActor(gameIndex, owners[o]) : !owners[o]) && !placeOf.contains(o) && !carryable.contains(o) &&
+ 			!listedIn(o, s.room) && codeIn(o, s.room);
+ 		Common::String name;
+ 		if (asStarted) {
+@@ -14667,7 +14686,14 @@ bool ScummEngine::scummverseExportPanel(int gameIndex, const Common::Path &file,
+ 	for (int i = 1; i < _numVerbs; ++i) {
+ 		VerbSlot &v = _verbs[i];
+ 		const int kind = worldVerbKind(gameIndex, v.verbid);
++		// (From 0442 a verb its game turns on only where it offers it,
++		// kWorldSwitches' (off at its start): drawn lit as if on, then off
++		// again, left out of the picture taken before; the new engine draws
++		// it where it is offered.)
++		const bool offered = kind == kWorldVerbNewKid && worldSwitch(gameIndex, v.verbid) && !v.curmode && v.type == kTextVerbType;
++		if (offered) v.curmode = 1;
+ 		const bool shown = v.curmode && onPanel(v);
++		if (offered && !shown) v.curmode = 0;
+ 		if (!kind || (!shown && kind != kWorldVerbWalk)) continue;
+ 		bool known = false;
+ 		for (const Verb &k : verbs) known = known || (k.id == v.verbid && k.width);
+@@ -14694,12 +14720,13 @@ bool ScummEngine::scummverseExportPanel(int gameIndex, const Common::Path &file,
+ 			const int y0 = CLIP<int>(drawn.top - top, 0, rows), y1 = CLIP<int>(drawn.bottom - top, y0, rows);
+ 			verb.x = x0; verb.y = y0; verb.width = x1 - x0; verb.height = y1 - y0;
+ 			for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) verb.lit.push_back(at(x, y));
++			if (offered) v.curmode = 0;
+ 			drawVerb(i, 0);
+ 		}
+-		// (One shown wins over one only named.)
++		// (One shown wins over one only named; each of kWorldSwitches its own.)
+ 		bool replaced = false;
+-		for (Verb &k : verbs) if (k.kind == verb.kind && !k.width && verb.width) { k = verb; replaced = true; }
+-		if (!replaced) for (const Verb &k : verbs) replaced = replaced || k.kind == verb.kind;
++		for (Verb &k : verbs) if (k.kind == verb.kind && !k.width && verb.width && !offered) { k = verb; replaced = true; }
++		if (!replaced && !offered) for (const Verb &k : verbs) replaced = replaced || k.kind == verb.kind;
+ 		if (!replaced) verbs.push_back(verb);
+ 	}
+ 	_charset->setCurID(_verbs[sentence].charset_nr);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index ea8ce4c9..1886596f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -456,6 +456,8 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's)
+ 	Common::Array<byte> data;
+ 	char error[128];
++	// (From 0442 its game's switch not offered there: its lead played again.)
++	if (!_enteringCloseUp) switchLead(game, room);
+ 	// (The one played must be there before the stage changes.)
+ 	if (_broken.contains(_playerKey) || !readCharacter(_playerKey, data)) {
+ 		problem = "the one played is not installed"; return false;
+@@ -587,6 +589,8 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	arrivalShown(); // (from 0296)
+ 	bridgeStep(); // (from 0361: a light bridge as its scripts leave it, on entering)
+ 	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game, room); // (from 0303; from 0314 the place too)
++	if (!_enteringCloseUp) switchBox(); // (from 0442 the box the one played's)
++	switchStep(); // (from 0442 its panel's switch as offered here)
+ 	_going = Going(); // (from 0283: somewhere else now, an answer's way let go)
+ 	// (From 0298 a duel let go; the master back from her house.)
+ 	PanelBridge::clearChoices(); _duel = DuelPlay(); _duelGone = false; _duelPirates.clear();
+@@ -4028,7 +4032,12 @@ void SandboxEngine::chooseVerb(int verb) {
+ 		PanelBridge::select(-1); sentence(""); return;
+ 	}
+ 	// (The mansion's "New kid": someone else of the game played, here.)
+-	if (PanelBridge::verbKind(verb) == kWorldVerbNewKid) { PanelBridge::select(-1); sentence(""); newKid(); return; }
++	if (PanelBridge::verbKind(verb) == kWorldVerbNewKid) {
++		PanelBridge::select(-1); sentence("");
++		// (From 0442 its game's own switch, to the player it names.)
++		if (_game >= 0 && worldSwitch(_game, PanelBridge::verbId(verb))) switchTo(PanelBridge::verbId(verb)); else newKid();
++		return;
++	}
+ 	char name[40];
+ 	PanelBridge::verbName(verb, name, sizeof(name));
+ 	PanelBridge::select(verb);
+@@ -4144,7 +4153,7 @@ bool SandboxEngine::loomOwn() const {
+ // to the kid chosen; the one played before stays where they stand (out
+ // among the wanderers here; without them, while the place is shown). Here
+ // already, the next stays where they stood.
+-void SandboxEngine::newKid() {
++void SandboxEngine::newKid(int only) {
+ 	if (_closeUp.index >= 0) closeUpLeave(); // (from where it was shown)
+ 	Common::Array<int> keys;
+ 	for (const WorldCastGuest &c : kWorldCast)
+@@ -4162,13 +4171,15 @@ void SandboxEngine::newKid() {
+ 	// (One who cannot be shown is passed over for the next.)
+ 	for (uint step = 1; step <= keys.size(); ++step) {
+ 		const int key = keys[(at + step) % keys.size()];
+-		if (key == before) continue;
++		if (key == before || (only && key != only)) continue;
+ 		int game = fromGame, room = fromRoom, home, shown = -1;
+ 		for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key) shown = n;
+ 		double kx = x, ky = y;
+ 		if (shown >= 0) StageBridge::position(shown, kx, ky);
+-		const int there = _wanderers ? WanderBridge::where(key) : 0;
+-		if (there && Wander::placeKind(there) == Wander::kWorld && installed(Wander::placeGame(there), Wander::placeRoom(there)) && place(Wander::placeGame(there), Wander::placeRoom(there))) {
++		const int there = _wanderers && !only ? WanderBridge::where(key) : 0;
++		if (only) {
++			// (From 0442 one its game's switch plays: here, with the one before.)
++		} else if (there && Wander::placeKind(there) == Wander::kWorld && installed(Wander::placeGame(there), Wander::placeRoom(there)) && place(Wander::placeGame(there), Wander::placeRoom(there))) {
+ 			game = Wander::placeGame(there); room = Wander::placeRoom(there);
+ 		} else if (!_wanderers && castHome(key, home)) {
+ 			game = worldAppearanceGame(key); room = home;
+@@ -4203,6 +4214,70 @@ void SandboxEngine::newKid() {
+ 	say("There's no one else here to play.");
+ }
+ 
++// From 0442 its game's own switch between its players (kWorldSwitches):
++// offered in its places (kWorldSwitchPlaces) while one of them is played,
++// the verb of the first other (the Last Crusade's Henry's, 34, while Indy
++// is played; Indy's, 33, while Henry is).
++int SandboxEngine::switchOffered() const {
++	if (_game < 0 || !worldSwitchPlace(_game, _room) || _touring.on || _closeUp.index >= 0) return 0;
++	const WorldSwitch *played = worldAppearanceGame(_playerKey) == _game ? worldSwitchOf(_game, worldAppearanceCostume(_playerKey)) : nullptr;
++	if (!played) return 0;
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == _game && &w != played && hasCharacter(worldAppearanceKey(_game, w.costume))) return w.verb;
++	return 0;
++}
++
++// The player its verb plays, here (newKid's way: the one before stays where
++// they stand), the box theirs.
++void SandboxEngine::switchTo(int verb) {
++	const WorldSwitch *w = _game >= 0 ? worldSwitch(_game, verb) : nullptr;
++	if (!w || switchOffered() != verb) { say("There's no one else here to play."); return; }
++	newKid(worldAppearanceKey(_game, w->costume));
++	switchBox(); switchStep();
++	if (!_testing) saveState();
++}
++
++// Each frame: the panel's optional verbs as offered here.
++void SandboxEngine::switchStep() {
++	Common::Array<int> optional;
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == _game) optional.push_back(w.verb);
++	if (PanelBridge::loaded() && PanelBridge::setOffered(optional.empty() ? nullptr : &optional[0], optional.size(), switchOffered())) _dirty = true;
++}
++
++// The box the one played's, on each arrival and switch: what each other
++// player holds (kWorldSwitches' `holds`) kept aside with those of a place
++// not installed (saved with them, carried again by a load, then put aside
++// again) while they are not played; while one but their game's lead is,
++// all but theirs; back in it (those put aside only) as they are played.
++void SandboxEngine::switchBox() {
++	const int pg = worldAppearanceGame(_playerKey);
++	const WorldSwitch *played = pg >= 0 ? worldSwitchOf(pg, worldAppearanceCostume(_playerKey)) : nullptr;
++	bool asLead = true;
++	for (const WorldLead &l : kWorldLeads) if (played && l.game == pg) asLead = l.costume == played->costume;
++	auto theirs = [&](const Carried &c) {
++		for (const WorldSwitch &w : kWorldSwitches) if (w.game == c.game && w.holds == c.id) return played == &w;
++		return asLead;
++	};
++	bool changed = false;
++	for (uint n = _carried.size(); n-- > 0;)
++		if (!theirs(_carried[n])) { _carriedAway.push_back(_carried[n]); _carriedAway.back().aside = true; PanelBridge::removeItem(n); _carried.remove_at(n); changed = true; }
++	for (uint n = 0; n < _carriedAway.size();) {
++		const Carried c = _carriedAway[n];
++		if (c.aside && theirs(c) && !isCarried(c.game, c.room, c.id) && carry(c.game, c.room, c.id, c.name, c.picture, false)) { _carriedAway.remove_at(n); changed = true; } else ++n;
++	}
++	if (changed) _dirty = true;
++}
++
++// (Arriving where the one played's game's switch is not offered (in
++// another game too), the one played one of its players but its lead: the
++// lead played again, as its scripts leave the switch there to the lead.)
++void SandboxEngine::switchLead(int game, int room) {
++	const int pg = worldAppearanceGame(_playerKey);
++	if (pg < 0 || pg >= worldGameCount() || (pg == game && worldSwitchPlace(game, room))) return;
++	const WorldSwitch *played = worldSwitchOf(pg, worldAppearanceCostume(_playerKey));
++	for (const WorldLead &l : kWorldLeads)
++		if (played && l.game == pg && l.costume != played->costume && worldSwitchOf(pg, l.costume) && hasCharacter(worldAppearanceKey(pg, l.costume))) _playerKey = worldAppearanceKey(pg, l.costume);
++}
++
+ // A right click (two fingers on the iPhone): over the scene, as in Sam &
+ // Max, the next verb for the pointer (where the click was), or the box shut;
+ // Full Throttle's box opened or shut.
+@@ -8663,6 +8738,7 @@ void SandboxEngine::step(int ticks) {
+ 		}
+ 	}
+ 	if (PanelBridge::distaff() && PanelBridge::notesKnown() != notesKnown(_game)) { PanelBridge::setNotesKnown(notesKnown(_game)); _dirty = true; } // (from 0348: the others greyed)
++	switchStep(); // (from 0442)
+ 	bridgeStep(); // (from 0361)
+ 	chaseStep(); // (from 0319)
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+@@ -15361,6 +15437,40 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		}
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0442 the zeppelin's switch, kWorldSwitches: in room 38 as Indy,
++	// the coins (843, room 76's) given as its start gives them but put aside,
++	// Henry's verb (34) offered, Indy's (33) not; 34 chosen, Henry played
++	// there, the coins alone in the box, 33 offered; kept through a save and
++	// a load; 33 chosen, Indy again, his things back, the coins aside; Henry
++	// again, then room 36 (where it is not offered): Indy again, neither verb
++	// offered.)
++	what = "the zeppelin's switch to Henry and back (rooms 38 and 36)";
++	const int indy = worldAppearanceKey(g, 2), henry = worldAppearanceKey(g, 7);
++	if (installed(g, 38) && installed(g, 36) && installed(g, 2) && hasCharacter(indy) && hasCharacter(henry)) {
++		++c.cases;
++		fresh();
++		const int was = _playerKey;
++		const Common::Array<Carried> awayKept = _carriedAway;
++		_carriedAway.clear();
++		_playerKey = indy;
++		auto verbOf = [&](int id) { for (int v = 0; v < PanelBridge::verbCount(); ++v) if (PanelBridge::verbId(v) == id) return v; return -1; };
++		auto offers = [&](int id) {
++			switchStep();
++			const int on = verbOf(id), off = verbOf(id == 34 ? 33 : 34);
++			return switchOffered() == id && PanelBridge::offered() == id && on >= 0 && off >= 0 && PanelBridge::verbShown(on) && !PanelBridge::verbShown(off);
++		};
++		bool ok = check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0 && enter(g, 38, 0, problem) && (startCarried(g, 38), switchBox(), carriedAt(76, 843) < 0) &&
++			_carriedAway.size() == 1 && _carriedAway[0].id == 843 && offers(34), "in room 38 as Indy: the coins not put aside, or Henry's verb (34) not offered alone");
++		ok = ok && check((chooseVerb(verbOf(34)), _playerKey == henry) && _game == g && _room == 38 && carriedAt(76, 843) >= 0 && _carried.size() == 1 && offers(33),
++			"34 chosen: Henry not played there, the coins not his box alone, or Indy's verb (33) not offered");
++		ok = ok && check(saved() && enter(g, 38, 0, problem) && _playerKey == henry && carriedAt(76, 843) >= 0 && _carried.size() == 1 && offers(33), "Henry played and his box not kept through a save and a load");
++		ok = ok && check((chooseVerb(verbOf(33)), _playerKey == indy) && carriedAt(2, 68) >= 0 && carriedAt(76, 843) < 0 && offers(34), "33 chosen: Indy not played again, the diary not back, or the coins not put aside");
++		ok = ok && check((chooseVerb(verbOf(34)), _playerKey == henry) && enter(g, 36, 0, problem) && _playerKey == indy && carriedAt(2, 68) >= 0 && carriedAt(76, 843) < 0 &&
++			(switchStep(), !switchOffered() && !PanelBridge::offered() && !PanelBridge::verbShown(verbOf(33)) && !PanelBridge::verbShown(verbOf(34))), "room 36 entered as Henry: Indy not played again there, or a switch offered");
++		if (ok) { ++c.played; ++c.kept; }
++		_playerKey = was;
++		_carriedAway = awayKept;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -30731,7 +30841,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 9bf41c81..e3825a2f 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -109,7 +109,16 @@ private:
+ 	void sentence(const Common::String &text);
+ 	void chooseVerb(int verb);
+ 	void rightClick(int screenX, int screenY);
+-	void newKid();
++	void newKid(int only = 0); // (from 0442 `only` that one, here: switchTo)
++	// From 0442 its game's own switch between its players (kWorldSwitches):
++	// the verb offered here (0 none), the player its verb plays, played here;
++	// the panel's verbs kept so each frame, the box on each arrival and
++	// switch; the one played back to its lead where no switch is offered.
++	int switchOffered() const;
++	void switchTo(int verb);
++	void switchStep();
++	void switchBox();
++	void switchLead(int game, int room);
+ 	void useItem(int item, int kind = 0); // (kind 0: the verb chosen)
+ 	void useOn(int kind, int verb, int thing); // walked to, then the verb
+ 	// A sentence of two things (from 0170, the panels under the scene: "Use
+@@ -1353,7 +1362,7 @@ private:
+ 	int _noteGap = 0;                       // (ticks till a note begins a draft again)
+ 	int _noteToTell = 0;                    // (from 0339: notes known its answer taught, told once there where it goes)
+ 	static const int kNoteGap = 150;
+-	struct Carried { int game, room, id, picture; Common::String name; };
++	struct Carried { int game, room, id, picture; Common::String name; bool aside = false; }; // (from 0442 `aside`: another player's, switchBox)
+ 	Common::Array<Carried> _carried;        // things carried, in order
+ 	Common::Array<Carried> _carriedAway;    // carried from a place no longer installed: kept, not shown
+ 	bool isFlashlight(const Carried &c) const;

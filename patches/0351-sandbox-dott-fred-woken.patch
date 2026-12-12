@@ -1,0 +1,112 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 2215f41c..45b6f2e4 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -387,7 +387,7 @@ static const int kWorldExportVersion = 25;
+ // kWorldKeptStarts): "indy3-v36".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 21 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 22 :
+ 		same(gameid, "ft") ? 11 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+ 		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
+@@ -2457,6 +2457,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 37, {1, 0, 0, 0}}, {5, 221, {1, 2, 0, 0}}, {5, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0341 the contract)
+ 	{5, 0x8000 + 39, {1, 0, 0, 0}}, {5, 0x8000 + 331, {1, 0, 0, 0}}, // (from 0341 the diamond)
+ 	{5, 0x8000 + 198, {1, 0, 0, 0}}, {5, 0x8000 + 40, {1, 0, 0, 0}}, {5, 0x8000 + 66, {1, 0, 0, 0}}, // (from 0346 Dr. Fred's talk, the diamond delivered, the stamps inked)
++	{5, 0x8000 + 36, {1, 0, 0, 0}}, {5, 0x8000 + 45, {1, 0, 0, 0}}, // (from 0351 Dr. Fred asleep, his mouth open)
+ 	{1, 0x8000 + 72, {1, 0, 0, 0}}, {1, 0x8000 + 62, {1, 0, 0, 0}}, {1, 0x8000 + 107, {1, 0, 0, 0}}, {1, 0x8000 + 509, {1, 0, 0, 0}}, // (from 0330)
+ 	{1, 0x8000 + 63, {1, 0, 0, 0}}, {1, 0x8000 + 64, {1, 0, 0, 0}}, {1, 0x8000 + 65, {1, 0, 0, 0}}, {1, 0x8000 + 66, {1, 0, 0, 0}},
+ 	{2, kWorldClassValue + 20, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 1, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 2, {1, 0, 0, 0}},
+@@ -2815,6 +2816,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// 41, as room 30's 253 used with 26 leaves it): its advertisement, the
+ 	// diamond's number known (bit 39).)
+ 	{5, 30, 249, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 41, 0, 0, 0}, {5, 30, 249, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 41, 0, 0, 0},
++	// (From 0351 Dr. Fred asleep in his lab (room 29, 233; bit 36, kWorldValueArrivals;
++	// their own scripts, global script 43, read with descumm, nothing copied):
++	// 290 used on him opens his mouth (bit 45, 239 touchable); the coffee (room
++	// 27, 197) used on it, or on him with it open, wakes him (global 43: bit 36
++	// clear, bit 198, 222 touchable, 233 not).)
++	{5, 29, 233, kWorldVerbUse, 290, 0, 0, 0, 0x8000 + 36, 0, 0, 0}, {5, 29, 239, kWorldVerbUse, 197, 0, 0, 0, 0x8000 + 36, 0, 0, 0},
++	{5, 29, 233, kWorldVerbUse, 197, 0, 0, 0, 0x8000 + 36, 0, 0, 0},
+ 	// (From 0316 the Sword Master given the note: see below; Meathook's
+ 	// island's cable ridden with the rubber chicken, either way: see
+ 	// kWorldEntriesFrom.)
+@@ -2911,6 +2919,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
++	{5, 29, 233, kWorldVerbUse, 197, 0x8000 + 36, 0x8000 + 45}, // (from 0351 the coffee on Dr. Fred asleep, his mouth open or not)
+ 	{5, 9, 34, kWorldVerbPush, 0, 215, kWorldSessionValue + 0}, {5, 9, 33, kWorldVerbPush, 0, 215, kWorldSessionValue + 0},
+ 	{3, 51, 669, kWorldVerbUse, 203, kWorldClassValue + 21, kWorldClassValue + 5}, // (from 0338 the bottle used with the torch: its water, else its wine)
+ 	{5, 7, 24, kWorldVerbUse, 347, 221, 0x8000 + 37}, // (from 0341 the contract by Dr. Fred's word)
+@@ -3408,7 +3417,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
+ 	{3, 61, 118, 2, 2, 0, 0, 1}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
+ 	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
+-	{2, 18, kWorldClassValue + 25, 1, 1, 0, 0, 0}}; // (from 0348 Loom's room 18, Mandible and Crucible gone)
++	{2, 18, kWorldClassValue + 25, 1, 1, 0, 0, 0}, // (from 0348 Loom's room 18, Mandible and Crucible gone)
++	{5, 29, 0x8000 + 36, 1, 1, 0, 0, 0}}; // (from 0351 Dr. Fred asleep in his lab: its local script 206, with his talk's begins, kWorldTalkBegins)
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 325e9fe3..1edfe651 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7277,6 +7277,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		if (valueSet.var) keptWrite(valueSet.var, valueSet.value); // (from 0296; from 0301 a class, kWorldKeptClasses)
+ 		if (valueSet.also) keptWrite(valueSet.also, valueSet.alsoValue); // (from 0322 a row's `also`)
++		// (From 0351 a place's value of kWorldValueArrivals at its `first`:
++		// the talks of its things begun with their values too, as their rows
++		// of kWorldTalkBegins have them (who is there). Dr. Fred asleep in his
++		// lab: him there, 223 at 29, 256 at 0.)
++		if (const WorldValueArrival *va = valueSet.var || valueSet.also ? worldValueArrival(gameIndex, room) : nullptr)
++			if ((valueSet.var == va->var && valueSet.value == va->first) || (valueSet.also == va->var && valueSet.alsoValue == va->first))
++				for (const WorldTalkBegin &tb : kWorldTalkBegins) if (tb.game == gameIndex && tb.room == room && tb.object != kWorldArrivalAnswer) keptWrite(tb.var, tb.value);
+ 		// (From 0316 where the one played came from, as that value says, before
+ 		// the entry reads it: kWorldEntriesFrom, Meathook's island's far side.)
+ 		for (const WorldEntryFrom &f : kWorldEntriesFrom)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index e7e193c6..744f1b20 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11201,6 +11201,8 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		what = "Day of the Tentacle's stamp, Dr. Fred's word and the diamond (rooms 30, 42, 43, 29, 7 and 37)";
+ 		++c.cases;
+ 		fresh();
++		const bool woken = installed(g, 27) && installed(g, 33) && PanelBridge::valueAnswered(g, 29, 239, kWorldVerbUse, 0, 197, 0, 1) && PanelBridge::valueAnswered(g, 29, 233, kWorldVerbUse, 0, 290, 0, 1); // (from 0351)
++		const int asleep = 0x8000 + 36, mouth = 0x8000 + 45;
+ 		const int inked = 0x8000 + 66, filled = 221, met = 0x8000 + 198, word = 0x8000 + 37, mailed = 0x8000 + 38, on = 0x8000 + 41, number = 0x8000 + 39, ordered = 0x8000 + 331, delivered = 0x8000 + 40;
+ 		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
+ 		auto choose = [&](int number) {
+@@ -11227,8 +11229,25 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(_room == 43 && keptValue(g, inked) == 1 && shown(439) && pictureHere(439) == 0, "the stamps inked not as its game has it (room 43, bit 66, the stamp 439 touchable in its picture 0)");
+ 		ok = ok && check(carry(g, 37, 347, "", 0, false) && useWith(kWorldVerbUse, carriedAt(37, 347), 439) && keptValue(g, filled) == 1 && carriedCount(37, 347) == 1,
+ 			"the contract not used on the stamp as its game has it (221 at 1, still carried)");
+-		if (ok) _kept[g * 65536 + met] = 1;
+-		ok = ok && check(enter(g, 29, 0, problem) && dialogBegin(222, kWorldVerbTalk, -1, -1), "Dr. Fred's talk not begun with the contract carried");
++		// (From 0351, where its export has them, "tentacle-v47": Dr. Fred
++		// asleep in his lab (bit 36, as global scripts 42 then 64 leave him)
++		// woken by the coffee as a player wakes him, then tapped; before, bit
++		// 198 was set and his talk begun as the tap begins it.)
++		if (woken) ++c.cases; // (counted on its own: one case more)
++		if (ok && woken) {
++			_kept[g * 65536 + asleep] = 1;
++			ok = check(carry(g, 33, 290, "", 0, false) && carry(g, 27, 197, "", 0, false) && enter(g, 29, 0, problem) && shown(233) && !shown(222), "Dr. Fred not shown asleep in his lab (233, bit 36)");
++			ok = ok && check(useWith(kWorldVerbUse, carriedAt(33, 290), 233) && keptValue(g, mouth) == 1 && shown(239), "290 not used on Dr. Fred asleep as its game has it (bit 45, 239 touchable)");
++			ok = ok && check(useWith(kWorldVerbUse, carriedAt(27, 197), 239) && keptValue(g, met) == 1 && !keptValue(g, asleep) && shown(222) && !shown(233),
++				"Dr. Fred not woken by the coffee as its game has it (global 43: bit 198, bit 36 clear, 222 touchable)");
++			if (ok) settleAll();
++			ok = ok && check(saved() && enter(g, 30, 0, problem) && enter(g, 29, 0, problem) && shown(222) && keptValue(g, met) == 1, "Dr. Fred woken not kept through a save and a load, or not there on entering again");
++			ok = ok && check(tap(kWorldVerbTalk, 222) && _dialog.phase != 0, "Dr. Fred's talk not begun by tapping him with the contract carried");
++			if (ok) { ++c.played; ++c.kept; }
++		} else {
++			if (ok) _kept[g * 65536 + met] = 1;
++			ok = ok && check(enter(g, 29, 0, problem) && dialogBegin(222, kWorldVerbTalk, -1, -1), "Dr. Fred's talk not begun with the contract carried");
++		}
+ 		if (ok) settleAll();
+ 		ok = ok && check(choose(123) && !keptValue(g, word) && choose(120) && !_dialog.phase && keptValue(g, word) == 1, "Dr. Fred's talk not as its game has it (choices 123 then 120: his word, bit 37)");
+ 		ok = ok && check(saved() && keptValue(g, word) == 1 && enter(g, 7, 0, problem) && useWith(kWorldVerbUse, carriedAt(37, 347), 24) && keptValue(g, mailed) == 1 && !carriedCount(37, 347),

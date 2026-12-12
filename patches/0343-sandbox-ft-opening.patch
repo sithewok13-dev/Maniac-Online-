@@ -1,0 +1,367 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 90d7fe72..1adb00f9 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -359,10 +359,15 @@ static const int kWorldExportVersion = 25;
+ // cut-scene's lines, bits 56 and 535, the one played taken to the voodoo
+ // lady's place; her talk there by 535, its local script 206; Largo gone
+ // from Scabb once driven off): "monkey2-v43".
++// From 0343 Full Throttle's (its opening as a player plays it: the
++// bartender's keys, kWorldValueReaders, kWorldComesBacks, kWorldLetGoValues,
++// kWorldLateCarried, kWorldNamedAs; the bike ridden to Mo's garage, an
++// answer that goes there):
++// "ft-v35".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 18 : same(gameid, "tentacle") ? 20 :
+-		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
++		same(gameid, "ft") ? 10 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 : // (ft 10 from 0343)
+ 		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+ 		same(gameid, "indy3") ? 10 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+@@ -1771,7 +1776,12 @@ inline bool worldEntryWithPlayed(int game) {
+ // it ends; Opening spun on its sky (global script 49) waits for it clear
+ // before it calls the boat.
+ struct WorldLetGoValue { short game, room; int var, value; };
+-static const WorldLetGoValue kWorldLetGoValues[] = {{2, 2, 0x8000 + 3450, 0}};
++// From 0343 Full Throttle's bar (room 7; read with descumm, nothing copied):
++// its bartender's idle script (local 2003) sets bit 104 while he wipes the
++// bar and clears it a few waits later; each of his answers (his object, 80)
++// waits for it clear before he says a word, so with it left set no line of
++// his was ever heard, and the hand's scene (global script 68) never began.
++static const WorldLetGoValue kWorldLetGoValues[] = {{2, 2, 0x8000 + 3450, 0}, {7, 7, 0x8000 + 104, 0}};
+ // A verb its game wants a second thing for (from 0253, for its things'
+ // export: no sentence runs until one is chosen, so none is recorded): on a
+ // thing of one of its classes `first` to `last` (0 0: on any thing). Day of
+@@ -1930,7 +1940,21 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 442}, {5, 82}, // (from 0322 the vinegar and the quill pen, taken only by rows of kWorldValueReaders, given to Red Edison)
+ 	{8, 108}, {8, 109}, // (from 0336)
+ 	{5, 347}, {5, 352}, // (from 0341 Dr. Fred's contract, the credit card)
+-	{1, 118}}; // (from 0342 the pins, given with the doll by the voodoo lady's talk)
++	{1, 118}, // (from 0342 the pins, given with the doll by the voodoo lady's talk)
++	{7, 59}}; // (from 0343 Full Throttle's keys, given only by its bartender's row)
++// From 0343 a thing carried with no name of its own and no picture in any
++// place, named for its things file's icon as another thing of its game is
++// named in `room` (read there by the export, nothing copied): carried by that
++// name, held from its box and used as any thing carried. Full Throttle's
++// keys (room 6's 59, an object of its box only, its skull's picture another
++// object's, 420), named as the keys its bartender hands over (room 7, 83).
++// Before, they were never carried: no picture to carry them by, no name.
++struct WorldNamedAs { short game; int thing; short room; int as; };
++static const WorldNamedAs kWorldNamedAs[] = {{7, 59, 7, 83}};
++inline const WorldNamedAs *worldNamedAs(int game, int thing) {
++	for (const WorldNamedAs &n : kWorldNamedAs) if (n.game == game && n.thing == thing) return &n;
++	return nullptr;
++}
+ // From 0304 a thing of a later game's place that its answers leave in a
+ // picture past 1, whose rows of kWorldValueReaders are played from it too
+ // (else from its pictures 0 and 1), as the new engine answers them from it:
+@@ -2769,6 +2793,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{3, 61, 749, kWorldVerbUse, 676, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0}, {3, 61, 749, kWorldVerbUse, 202, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
+ 	{3, 61, 749, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0}, {3, 61, 749, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
+ 	{3, 61, 749, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 19, 0, 0, 0},
++	// (From 0343 Full Throttle's opening, read with descumm, nothing copied:
++	// the bartender (room 7, 80) taken by the hand, his scene through room
++	// 77 (global script 68, kWorldComesBacks) handing over the keys (59,
++	// kWorldLateCarried, kWorldNamedAs), him untouchable then and his other
++	// object (85) touchable; the keys used on the bike (room 6, 60: the
++	// keys' verb 7 hands its 44 to it), or the hand on it with them carried
++	// (its 9 hands the same on), ridden out to the ambush up the road and on
++	// to Mo's garage (room 17): its local 2001, global 64, 79 and 82 (the
++	// road, room 13, left outside a cut-scene; the ride's film and INSANE
++	// passed over by the export), 81 and 280, played on as an answer that
++	// goes elsewhere until it settles there.)
++	{7, 7, 80, kWorldVerbHand, 0, 0, 0, 0, 0, 0, 0, 0}, {7, 6, 60, kWorldVerbUse, 59, 0, 0, 0, 0, 0, 0, 0},
++	{7, 6, 60, kWorldVerbHand, 0, kWorldAlsoCarried + 59, 0, 0, 0, 0, 0, 0},
+ #define SCUMMVERSE_INDY3_SLAB(room, slab) {3, room, slab, kWorldVerbUse, 272, kWorldAlsoCarried + 68, 0, 0, 0, 0, 0, 0}
+ #define SCUMMVERSE_INDY3_SLABS(room) SCUMMVERSE_INDY3_SLAB(room, 253), SCUMMVERSE_INDY3_SLAB(room, 254), SCUMMVERSE_INDY3_SLAB(room, 255), \
+ 	SCUMMVERSE_INDY3_SLAB(room, 256), SCUMMVERSE_INDY3_SLAB(room, 257), SCUMMVERSE_INDY3_SLAB(room, 258), SCUMMVERSE_INDY3_SLAB(room, 259), \
+@@ -3414,10 +3451,18 @@ static const int kWorldChaseAnswer = 0xFFFC;
+ // kite's session (bit 13 clear); the kite's string pulled in that session
+ // (room 9's local 201), which goes to its sky (room 10, outside a cut-scene)
+ // and back by the lightning (global script 13; 215 at 6).
++// From 0343 Full Throttle's (read with descumm, nothing copied): its
++// bartender's scene (global script 68, room 7's 80 taken by the hand), in
++// his close-up (room 77) and back to the bar, the keys handed over. It
++// leaves no value its game keeps (`var` 0): played on whatever is kept.
++// (Its ride out of the opening needs no row: it leaves the Kickstand for
++// the road outside a cut-scene, so is played on as any answer that goes
++// elsewhere until it settles in Mo's garage.)
+ struct WorldComesBack { short game, script; int var; short value, to, via; };
+ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0}, {5, 28, 216, 5, 0, 0}, {5, 10, 0x8000 + 8, 1, 0, 0},
+ 	{5, 11, 0x8000 + 13, 0, 9, 0}, {5, 0, 215, 6, 0, 10}, // (from 0331)
+-	{5, 7, 0x8000 + 38, 1, 0, 0}}; // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
++	{5, 7, 0x8000 + 38, 1, 0, 0}, // (from 0341 the contract in the mailbox: global script 7, by Dr. Fred's office, room 37)
++	{7, 68, 0, 0, 0, 0}}; // (from 0343)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1f4a189c..18517f11 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7491,7 +7491,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			unlisted[o.obj_nr] = room;
+ 			scummverseUnlistedNames()[o.obj_nr] = name;
+ 		}
++		// (From 0343 a thing named as another of this place, kWorldNamedAs:
++		// that one's name, as its game names it here.)
++		for (const WorldNamedAs &n : kWorldNamedAs) {
++			if (n.game != gameIndex || n.room != room || getObjectIndex(n.as) <= 0 || scummverseUnlistedNames().contains(n.thing)) continue;
++			const Common::String name = scummverseObjectName(n.as);
++			if (!name.empty()) scummverseUnlistedNames()[n.thing] = name;
++		}
+ 	}
++	for (const WorldNamedAs &n : kWorldNamedAs)
++		if (n.game == gameIndex && !scummverseUnlistedNames().contains(n.thing))
++			warning("SCUMMVERSE world things: %s %d not named as %d of room %d (kWorldNamedAs)", kWorldGames[gameIndex].gameid, n.thing, n.as, n.room);
+ 	putBack();
+ 	ego = startEgo;
+ 	auto placeIn = [&](int other, int room) {
+@@ -8893,7 +8903,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// (From 0310 one its start gives, kWorldStartThings, kept: carried
+ 			// by its name, as its things file's icons have it (above). Before,
+ 			// The Dig's three, in no place's scene, were never held.)
+-			if ((!data.empty() && WorldBridge::objectPictured(data.data(), data.size(), o)) || (worldStartThing(gameIndex, o) && scummverseUnlistedNames().contains(o))) pictured.push_back(o);
++			// (From 0343 one named as another, kWorldNamedAs, likewise.)
++			if ((!data.empty() && WorldBridge::objectPictured(data.data(), data.size(), o)) || ((worldStartThing(gameIndex, o) || worldNamedAs(gameIndex, o)) && scummverseUnlistedNames().contains(o))) pictured.push_back(o);
+ 			else ++unpictured;
+ 		}
+ 		carriedOnes = pictured;
+@@ -9776,7 +9787,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0331 one leaving for a room of a row's `via` (outside any
+ 					// cut-scene: what that room's entry starts may be one).)
+ 					if (!back && !controls && _currentRoom != shownRoom) back = worldComesBackVia(gameIndex, _currentRoom);
+-					const bool comesBack = back && _scummverseStepBudget && !(back->var == v.reads && back->value == x) && !(back->var == worldValueAlso(v) && back->value == y);
++					// (From 0343 one leaving no value kept, `var` 0: whatever is kept.)
++					const bool comesBack = back && _scummverseStepBudget && (!back->var || (!(back->var == v.reads && back->value == x) && !(back->var == worldValueAlso(v) && back->value == y)));
+ 					if (comesBack) {
+ 						const int script = back->script, leftFor = _currentRoom;
+ 						// (From 0331 `to`: settled there, or a session of that room on.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 27f6c7e1..6c97bc03 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11484,6 +11484,172 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 	return c;
+ }
+ 
++// From 0343 the "verbs" check's (see verbsTest): Full Throttle's opening as
++// a player plays it, through its own controls (its coin held over a thing,
++// let go on a part; its skull of things carried opened by a right click, a
++// tap on a cell, a tap on a thing), as its things file has it. The
++// bartender (room 7, 80) taken by the hand: his scene's lines said in turn
++// (global script 68, played through his close-up), the keys (room 6's 59)
++// carried by their name, its game's own (kWorldNamedAs, its things file's
++// icon), him untouchable then and his other object (85) touchable, nothing
++// given twice, each kept through a save and a load. The bike outside the
++// Kickstand (room 6, 60): the hand on it without the keys, here still; the
++// keys held from the skull and tapped on it, ridden out to Mo's garage (room
++// 17), the keys used up, kept so through a save and a load; the hand on it
++// with the keys carried, the same ride. Before, the bartender's lines
++// stopped at Ben's first (bit 104 left set), no keys were ever given, and
++// the bike was never ridden: the opening's places were cut off from the
++// rest of the game.
++SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
++	FtThings c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "ft")) g = k;
++	if (g < 0) return c;
++	loadThings(g);
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++		PanelBridge::open(false); PanelBridge::shutCoin();
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto settle = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Full Throttle's opening: %s: %s", what, how); }
++		return ok;
++	};
++	auto carriedAt = [&](int room, int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == room && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto keys = [&]() { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == 59; return n; };
++	auto at = [&](int room) { return _game == g && _room == room && !_going.room; };
++	// (A point of a thing's where a tap finds it.)
++	auto thingPoint = [&](int id, int &sx, int &sy) {
++		int oid, ox, oy, ow, oh, wx, wy, st;
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, st)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		Common::Array<int> things;
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++		for (int a = 0; a < 81; ++a) {
++			const double x = a ? ox + ow * (a % 9 + 0.5) / 9.0 : ox + ow / 2.0, y = a ? oy + oh * (a / 9 + 0.5) / 9.0 : oy + oh / 2.0;
++			StageBridge::toScreen(x, y, sx, sy);
++			if (sx < 0 || sx >= _width || sy < 0 || sy >= _height || personAt(sx, sy) >= 0) continue;
++			double tx, ty;
++			StageBridge::toScene(sx, sy, tx, ty);
++			if (StageBridge::objectAt(tx, ty, things.data(), things.size(), 2) == o) return true;
++		}
++		return false;
++	};
++	// (Its coin held over a thing, the pointer onto a part (lit), let go.)
++	auto coinOn = [&](int kind, int id) {
++		int v = -1;
++		for (int k = 0; k < PanelBridge::verbCount(); ++k) if (PanelBridge::verbKind(k) == kind) v = k;
++		int sx, sy, x, y, w, h, cx, cy, cw, ch;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		if (v < 0 || !thingPoint(id, sx, sy)) return false;
++		press(sx, sy);
++		hold();
++		if (!PanelBridge::coinOpen() || !PanelBridge::partRect(v, x, y, w, h)) { release(sx, sy); _action = 0; _target = -1; _door = -1; return false; }
++		int px = -1, py = -1;
++		for (int r = 0; r < MAX(w, h) && px < 0; ++r)
++			for (int dy = -r; dy <= r && px < 0; ++dy)
++				for (int dx = -r; dx <= r && px < 0; ++dx) {
++					const int tx = x + w / 2 + dx, ty = y + h / 2 + dy;
++					if (tx >= x && ty >= y && tx < x + w && ty < y + h && PanelBridge::coinVerb(tx, ty) == v) { px = tx; py = ty; }
++				}
++		if (px < 0) { release(sx, sy); _action = 0; _target = -1; _door = -1; return false; }
++		PanelBridge::coinRect(cx, cy, cw, ch);
++		drag(cx, cy);
++		drag(px, py);
++		if (PanelBridge::coinLit() != v) return false;
++		release(px, py);
++		settle();
++		return true;
++	};
++	// (Held as a player holds it: the skull opened by a right click, a tap on
++	// its cell; then a tap on the thing.)
++	auto holdOn = [&](int item, int id) {
++		int x, y, w, h, sx, sy;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		if (item < 0) return false;
++		rightClick(_width / 2, _height / 2);
++		if (!PanelBridge::isOpen()) return false;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		press(x + w / 2, y + h / 2); release(x + w / 2, y + h / 2);
++		if (_holding.item != item || PanelBridge::heldItem() != item || PanelBridge::isOpen() || !thingPoint(id, sx, sy)) return false;
++		_speech.clear(); _notice.clear(); _saying.clear();
++		press(sx, sy); release(sx, sy);
++		settle();
++		return true;
++	};
++	// (The last line of the bartender's scene, as its things file has it.)
++	auto spokeLast = [&](int room, int id, int kind, int from, int with, const int *valued) {
++		int after, flags, others[4 * 64], count, lines, speaker, costume, color;
++		char text[256];
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valued) || lines < 2 ||
++			!PanelBridge::answerLine(g, room, id, kind, from, with, lines - 1, speaker, costume, color, text, sizeof(text), valued)) return false;
++		c.said += lines;
++		return (!_speech.empty() ? _speech : _notice) == text;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int plain[2] = {0, 0};
++	const bool filed = PanelBridge::valueAnswered(g, 7, 80, kWorldVerbHand, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 6, 60, kWorldVerbUse, 0, 59, 0, 0) &&
++		PanelBridge::valueAnswered(g, 6, 60, kWorldVerbHand, 0, 0, kWorldAlsoCarried + 59, 0);
++	// (The keys from the bartender, room 7, by his own coin.)
++	auto bartender = [&]() {
++		return enter(g, 7, 0, problem) && there(80) && !there(85) && keys() == 0 && coinOn(kWorldVerbHand, 80) && at(7);
++	};
++	if (installed(g, 6) && installed(g, 7) && installed(g, 17) && filed) {
++		what = "the bartender's keys (room 7)";
++		++c.cases;
++		fresh();
++		bool ok = check(bartender(), "the bartender not there as the bar starts, or his coin's hand not let go on him") &&
++			check(spokeLast(7, 80, kWorldVerbHand, 0, 0, plain), "his scene's lines not said in turn to its last") &&
++			check(keys() == 1 && carriedAt(6, 59) >= 0 && !_carried[carriedAt(6, 59)].name.empty(), "the keys not carried by their name") &&
++			check(!there(80) && there(85), "the bartender not untouchable once the keys are handed over, or his other object not touchable");
++		ok = ok && check(saved() && keys() == 1 && enter(g, 7, 0, problem) && !there(80) && there(85), "the keys, or the bartender's touch, not kept through a save and a load") &&
++			check(coinOn(kWorldVerbHand, 85) && keys() == 1 && at(7), "the bartender's other object taken by the hand: the keys given twice, or the one played gone");
++		if (ok) { ++c.played; ++c.kept; }
++		what = "the bike ridden out to Mo's garage (rooms 6 and 17)";
++		++c.cases;
++		fresh();
++		ok = check(enter(g, 6, 0, problem) && there(60) && coinOn(kWorldVerbHand, 60) && at(6) && keys() == 0, "the bike taken by the hand without the keys: not here still");
++		fresh();
++		ok = ok && check(bartender() && enter(g, 6, 0, problem) && there(60), "the keys not had from the bartender, or the bike not there") &&
++			check(holdOn(carriedAt(6, 59), 60) && at(17) && keys() == 0, "the keys held from the skull and tapped on the bike: not ridden to Mo's garage, the keys used up");
++		ok = ok && check(saved() && at(17) && keys() == 0 && enter(g, 6, 0, problem) && !there(60), "the ride not kept through a save and a load (the garage, the keys used up, the bike gone from the Kickstand)");
++		fresh();
++		ok = ok && check(bartender() && enter(g, 6, 0, problem) && coinOn(kWorldVerbHand, 60) && at(17), "the bike taken by the hand with the keys: not ridden to Mo's garage");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0306 the "verbs" check's (see verbsTest): Sam & Max's Max as a
+ // player plays him, as its things file has him. Max (35), whom its start
+ // gives Sam in room 1, which no place exports (kWorldStartThings): a damaged
+@@ -19678,6 +19844,21 @@ Common::Error SandboxEngine::verbsTest() {
+ 			for (int i = 0; i < count; ++i)
+ 				if (others[4 * i + 3] && !carryable.contains(others[4 * i + 1]) && startUsed(g, others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
+ 		}
++		// (From 0343 one named as another, kWorldNamedAs, which only a row of
++		// kWorldValueReaders gives: from the place that answer gives it in, as
++		// its export carries it into its answers of two. Full Throttle's keys.)
++		bool named = false;
++		for (const WorldNamedAs &n : kWorldNamedAs) named = named || n.game == g;
++		for (const WorldValueReader &v : kWorldValueReaders) {
++			if (!named || v.game != g) continue;
++			const int valued[2] = {v.need, 0};
++			for (int from = 0; from < 2; ++from) {
++				int after, flags, others[4 * 64], count, lines;
++				if (!PanelBridge::thingAnswer(g, v.room, v.object, v.kind, from, v.with, after, flags, others, count, 64, lines, valued)) continue;
++				for (int i = 0; i < count; ++i)
++					if (others[4 * i + 3] && worldNamedAs(g, others[4 * i + 1]) && !carryable.contains(others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
++			}
++		}
+ 		// (Where a tap is the box's button or the way back's sign: not the scene's.)
+ 		auto controlAt = [&](int x, int y) {
+ 			int bx, by, bw, bh, x0, y0, x1, y1;
+@@ -22029,6 +22210,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed);
+ 	failed += digThings.failed;
++	// (From 0343) Full Throttle's opening as a player plays it: see
++	// ftThingsPlayed.
++	const FtThings ftThings = ftThingsPlayed();
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride), %d lines said in turn, %d kept through saves and loads; %d failed",
++		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
++	failed += ftThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+ 	// atlantisTemplePlayed.
+ 	const AtlantisTemple temple = atlantisTemplePlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 37f1f8fe..94c1ac03 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -908,6 +908,10 @@ private:
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+ 	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
+ 	DigThings digThingsPlayed();
++	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
++	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
++	struct FtThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0; };
++	FtThings ftThingsPlayed();
+ 	// (From 0307 the "verbs" check's: Fate of Atlantis's Tikal temple as a
+ 	// player plays it: the kerosene lamp lit carried, the spiral design
+ 	// loosened with it and taken, set in the animal head, the elephant's nose

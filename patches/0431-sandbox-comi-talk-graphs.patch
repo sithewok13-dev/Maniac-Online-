@@ -1,0 +1,434 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 545bbc82..c4071d58 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -640,7 +640,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 30 : same(gameid, "tentacle") ? 31 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+-		same(gameid, "comi") ? 12 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430)
++		same(gameid, "comi") ? 13 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431)
+ 		same(gameid, "dig") ? 29 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418)
+ 		same(gameid, "indy3") ? 25 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+@@ -3024,6 +3024,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+ 	{9, 0x8000 + 193, {1, 0, 0, 0}}, {9, 0x8000 + 197, {1, 0, 0, 0}}, // (from 0369 his questions asked once: kWorldTalkOnces)
+ 	{9, 0x8000 + 31, {1, 0, 0, 0}}, {9, 0x8000 + 311, {1, 0, 0, 0}}, {9, 0x8000 + 200, {1, 0, 0, 0}}, {9, 0x8000 + 206, {1, 0, 0, 0}}, {9, 0x8000 + 262, {1, 0, 0, 0}}, // (from 0430 Plunder Island's talks' bits: kWorldTalks)
++	{9, 0x8000 + 285, {1, 0, 0, 0}}, // (from 0431 the cabana boy's: kWorldTalks)
+ 	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
+ 	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}, // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+@@ -6316,6 +6317,19 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{9, 21, 552, kWorldVerbTalk, 0, 0, 0, {}}, {9, 21, 551, kWorldVerbTalk, 0, 0x8000 + 31, 0, {0x8000 + 311}},
+ 	{9, 21, 556, kWorldVerbTalk, 0, 0x8000 + 200, 0, {}}, {9, 21, 553, kWorldVerbTalk, 0, 0x8000 + 206, 0, {}},
+ 	{9, 16, 446, kWorldVerbTalk, 0, 0x8000 + 262, 0, {}},
++	// (From 0431 the rest of Plunder Island's, by their places: the
++	// theater's actor's (room 19, 493: 2010, a menu waiting on his moves,
++	// kWorldTalkSettles), the cabana boy's (room 26, 670: with bit 285 clear
++	// 2010's lines, once each line is over as its game ends one; set by
++	// global script 71, 2004, 2008 or 2013 by bit 271 and his class 134), the
++	// sunbather's (room 28, 684: 2005, the moment its game reads one fixed in
++	// the export: see o6_getDateTime). Not yet Murray's (room 29, 703: 2006
++	// by bit 374, which it sets): exported, but with 374 set the one played
++	// stands in walk box 5, whose scale slot 2 nothing has set then (room
++	// 29's own data leaves it unset), and the new engine's self-test does not
++	// find him there.)
++	{9, 19, 493, kWorldVerbTalk, 0, 0, 0, {}}, {9, 26, 670, kWorldVerbTalk, 0, 0x8000 + 285, 0, {}},
++	{9, 28, 684, kWorldVerbTalk, 0, 0, 0, {}},
+ 	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
+ 	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
+ 	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
+@@ -6434,6 +6448,19 @@ inline bool worldTalkOnce(int game, int var) {
+ // Island's (read with descumm, nothing copied): 235, the count of its talk
+ // animations' loops; 598, a choice's measured width as its menus lay them
+ // out; 14, the actor who spoke last (its engine's).
++// From 0431 a game's scripts a menu of its talks waits on, as a player
++// reading it does, until neither runs: The Curse of Monkey Island's
++// theater's actor's moves (read with descumm, nothing copied: global script
++// 170 waits for 171 and starts it, 171 moves him a moment), which his
++// talk's lines start (room 19's local script 2010). Tapped at once, a
++// choice that begins a cut-scene (504) froze the 171 still running, which
++// the cut-scene then waits for: its scene never ended.
++struct WorldTalkSettle { short game; int script; };
++static const WorldTalkSettle kWorldTalkSettles[] = {{9, 170}, {9, 171}};
++inline bool worldTalkSettles(int game) {
++	for (const WorldTalkSettle &w : kWorldTalkSettles) if (w.game == game) return true;
++	return false;
++}
+ struct WorldTalkScratch { short game; int var; };
+ static const WorldTalkScratch kWorldTalkScratches[] = {{9, 14}, {9, 235}, {9, 598}};
+ inline bool worldTalkScratch(int game, int var) {
+diff --git a/engines/scumm/boxes.cpp b/engines/scumm/boxes.cpp
+index 3fe077d3..b3b7b1ac 100644
+--- a/engines/scumm/boxes.cpp
++++ b/engines/scumm/boxes.cpp
+@@ -280,6 +280,15 @@ int ScummEngine::getScaleFromSlot(int slot, int x, int y) {
+ 	int scaleX = 0, scaleY = 0;
+ 	ScaleSlot &s = _scaleSlots[slot-1];
+ 
++	// (SCUMMVERSE, from 0431: in the export, where its scripts run out of
++	// their story's order, a slot nothing set is read as full size and told
++	// (the talks export drops the talk run so, as not as its scripts have
++	// it), rather than the whole export stopped.)
++	if (s.y1 == s.y2 && s.x1 == s.x2 && _scummverseExporting) {
++		if (!_scummverseUnsetScale) warning("SCUMMVERSE world export: room %d: scale slot %d read, nothing having set it", _currentRoom, slot);
++		_scummverseUnsetScale = slot;
++		return 255;
++	}
+ 	if (s.y1 == s.y2 && s.x1 == s.x2)
+ 		error("Invalid scale slot %d", slot);
+ 
+diff --git a/engines/scumm/script_v6.cpp b/engines/scumm/script_v6.cpp
+index 0cd7dcd6..fdf6af17 100644
+--- a/engines/scumm/script_v6.cpp
++++ b/engines/scumm/script_v6.cpp
+@@ -3659,6 +3659,16 @@ void ScummEngine_v6::o6_pickVarRandom() {
+ void ScummEngine_v6::o6_getDateTime() {
+ 	TimeDate t;
+ 	_system->getTimeAndDate(t);
++	// (SCUMMVERSE, from 0431: in the export of a version 8 game, one moment
++	// whatever the clock, its game's November 1997 (its first of the month,
++	// noon): The Curse of Monkey Island's sunbather's talk (room 28's local
++	// script 2005) reads the month for a line and keeps the moment in its
++	// variables, which told its menus apart by the second they were come to,
++	// so that two exports had its menus otherwise.)
++	if (_scummverseExporting && _game.version == 8) {
++		t = TimeDate();
++		t.tm_year = 97; t.tm_mon = 10; t.tm_mday = 1; t.tm_hour = 12;
++	}
+ 
+ 	VAR(VAR_TIMEDATE_YEAR) = t.tm_year;
+ 	VAR(VAR_TIMEDATE_MONTH) = t.tm_mon;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 7951dd78..e1c6c619 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1708,6 +1708,7 @@ protected:
+ 	virtual void scummverseDrawBlast(int obj) {}
+ 	int _scummverseMusicTimer = -1; // The panel export's own music clock (-1: the music's).
+ 	bool _scummverseExporting = false; // In the other worlds' export (scripts run out of their story's order).
++	int _scummverseUnsetScale = 0; // (From 0431) In the export, a scale slot read that nothing set (its number): see getScaleFromSlot.
+ 	bool _scummverseAuditedManiac = false; // (Maniac Mansion DOS V1 English, its tables checked against)
+ 	bool _scummverseAuditedZak = false; // (Zak McKracken DOS V1 English, likewise)
+ 	bool _scummverseNoEntryScript = false; // (Exporting a room without its entry script.)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 5f153ef5..31d6db4f 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7589,6 +7589,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto heard = [&](Step &s) {
+ 		if (!VAR(VAR_HAVE_MSG)) return;
+ 		VAR(VAR_HAVE_MSG) = 0;
++		// (From 0431, a version 8 game's, the line over once heard, as its
++		// game ends a line said: its talking actor none again, which its
++		// scripts wait for (The Curse's cabana boy's first talk, room 26's
++		// local script 2010, waits until actor 2 no longer talks). Before,
++		// the line let go but its actor talking still: that talk never ended.)
++		struct Over { ScummEngine *e; bool on; ~Over() { if (on) e->stopTalk(); } } over = {this, _game.version == 8};
+ 		Said l;
+ 		l.text = printable(_charsetBuffer, sizeof(_charsetBuffer));
+ 		if (l.text.empty()) return;
+@@ -7660,8 +7666,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	const bool resumable = worldTalkResumes(gameIndex) && !icons;
+ 	Common::HashMap<Common::String, Snap> snaps;
+ 	int resumed = 0;
++	// (From 0431 the way of beginning a run is of, `wayAt` in `begun`: a talk
++	// whose ways are explored into one graph (see the ways below), each menu
++	// played from by its own way, its saved states by it.)
++	struct Begun { int value, count; int also[kWorldTalkAlso]; };
++	Common::Array<Begun> begun;
++	int wayAt = 0;
+ 	auto pathKey = [&](const Common::Array<int> &path, uint size) {
+-		Common::String key;
++		Common::String key = Common::String::format("%d:", wayAt);
+ 		for (uint k = 0; k < size && k < path.size(); ++k) key += Common::String::format("%d.", path[k]);
+ 		return key;
+ 	};
+@@ -7916,7 +7928,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (int idle : idles) if (!snap && _currentRoom == t.room && worldTalkIdle(gameIndex, t.room, idle)) runScript(idle, true, false, nullptr); // (from 0421: kWorldTalkIdles, the talk's place's)
+ 		uint fed = snap ? snap->fed : 0;
+ 		int putRoom = 0, putX = 0, putY = 0, putFacing = 0, putFrames = 0; // (from 0316: see below)
+-		int idle = 0, frames = 0, tapped = 0;
++		int idle = 0, frames = 0, tapped = 0, read = 0; // (from 0431 `read`: frames a menu has waited, kWorldTalkSettles)
+ 		bool taken = true;
+ 		// (From 0332 the session of the talk's place (kWorldSessions): on again
+ 		// once it has been off, the talk given back to its session.)
+@@ -8038,6 +8050,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (menuUp()) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
+ 				tookHold = tookHold || taps; // (from 0407 a close-up's menu up: its own verb script's, kWorldTalkTaps)
++				// (From 0431 waiting, as a player reads it, while a script of
++				// kWorldTalkSettles runs, up to 300 frames.)
++				bool settling = false;
++				for (uint sl = 0; !resuming && read < 300 && worldTalkSettles(gameIndex) && sl < NUM_SCRIPT_SLOT; ++sl)
++					for (const WorldTalkSettle &w : kWorldTalkSettles)
++						if (w.game == gameIndex && vm.slot[sl].status != ssDead && vm.slot[sl].where == WIO_GLOBAL && vm.slot[sl].number == w.script) settling = true;
++				if (settling) { ++read; continue; }
+ 				if (resuming) { resuming = false; r.steps = snap->steps; }
+ 				else { after(b, t.room, s); r.steps.push_back(s); }
+ 				s = Step();
+@@ -8064,7 +8083,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				if (Common::find(up.ids.begin(), up.ids.end(), id) == up.ids.end()) { r.failed = true; mismatch("a choice not on its menu", t.object, id); break; }
+ 				b = before();
+ 				cutAway = false; // (from 0421)
+-				frames = 0; idle = 0; tapped = id; taken = false;
++				frames = 0; idle = 0; tapped = id; taken = false; read = 0;
+ 				if (icons) {
+ 					// (From 0318 a click on its slot of the strip, as a player's,
+ 					// through its verb script; where the pointer was put back
+@@ -8190,9 +8209,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		quiet();
+ 	};
+ 	// ---- A talk's graph from a way of beginning: its opening, its menus. ----
+-	struct Menu { Shown shown; Has has; Common::Array<int> path; Common::Array<Step> steps; Common::Array<bool> off; }; // (from 0355 `off`: see kWorldTalkBoxesTable)
+-	struct Back { int menu; Common::Array<int> set, ids, path; }; // (from 0320: a menu come back to with own values set, its game's choices then, the path there)
+-	struct Forgot { int menu; Common::Array<int> path; Has has; }; // (from 0369: a menu come to again told apart without a phase's forgotten values, the path there, what the game has there)
++	struct Menu { Shown shown; Has has; Common::Array<int> path; Common::Array<Step> steps; Common::Array<bool> off; int way = 0; }; // (from 0355 `off`: see kWorldTalkBoxesTable; from 0431 `way`, of `begun`, the path's)
++	struct Back { int menu; Common::Array<int> set, ids, path; int way = 0; }; // (from 0320: a menu come back to with own values set, its game's choices then, the path there)
++	struct Forgot { int menu; Common::Array<int> path; Has has; int way = 0; }; // (from 0369: a menu come to again told apart without a phase's forgotten values, the path there, what the game has there)
+ 	struct Graph { Step opening; Common::Array<Menu> menus; Common::Array<Back> backs; Common::Array<Forgot> forgots; bool failed = false; };
+ 	// (From 0320 a choice set aside by own values set, kWorldTalkOnces, as the
+ 	// new engine sets it aside (Talks::setAside): its step leaves one of them
+@@ -8216,13 +8235,27 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		return true;
+ 	};
+-	auto explore = [&](const WorldTalk &t, int value, const int *also, int count, Graph &g) {
+-		g = Graph();
++	// (From 0431 `onto`: the way explored onto the graph of the talk's ways
++	// before it, `g`, rather than a graph of its own: a menu it comes to that
++	// is one of theirs (as two menus of one graph are one) not played again,
++	// its new menus played from by it. What changes by itself then as found
++	// by them all. Its menus, comings back and comings again from `first`,
++	// `firstBack` and `firstForgot`.)
++	auto exploreIn = [&](const WorldTalk &t, int value, const int *also, int count, Graph &g, uint first, uint firstBack, uint firstForgot) {
+ 		readForgotten = 0;
+-		// (What changes by itself, found anew for each: the same whatever
+-		// the order of the runs.)
+-		for (uint v = 0; v < noiseVars.size(); ++v) noiseVars[v] = false;
+-		for (uint n = 0; n < noiseBits.size(); ++n) noiseBits[n] = false;
++		wayAt = begun.size();
++		Begun way = {value, count, {}};
++		for (int k = 0; k < kWorldTalkAlso; ++k) way.also[k] = also[k];
++		begun.push_back(way);
++		// (From 0431 a run reading a scale slot nothing set, its place's walk
++		// boxes as its scripts would not leave them: failed, told.)
++		auto playFrom = [&](int w, const Common::Array<int> &path, Run &r) {
++			wayAt = w;
++			_scummverseUnsetScale = 0;
++			play(t, begun[w].value, begun[w].also, count, path, r);
++			if (_scummverseUnsetScale && !r.failed) { mismatch("a talk's run reading a scale slot nothing set", t.room, _scummverseUnsetScale); r.failed = true; }
++			_scummverseUnsetScale = 0;
++		};
+ 		snaps.clear();
+ 		// (From 0369 its saved state kept where a run will go on from it: a
+ 		// new menu's, one come back to, one past forgotten values.)
+@@ -8233,7 +8266,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// fewer: that menu, checked once the graph is whole.)
+ 			const Common::Array<int> set = onceSet(r.has);
+ 			Back back;
+-			back.set = set; back.ids = r.shown.ids; back.path = path;
++			back.set = set; back.ids = r.shown.ids; back.path = path; back.way = wayAt;
+ 			for (uint m = 0; !set.empty() && m < g.menus.size(); ++m)
+ 				if (g.menus[m].shown.ids != r.shown.ids && onceSet(g.menus[m].has).empty() && sameHas(g.menus[m].has, r.has)) { back.menu = m; g.backs.push_back(back); keepSnap(r, path); return (int)m; }
+ 			for (uint m = 0; m < g.menus.size(); ++m)
+@@ -8243,7 +8276,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					for (uint k = 0; k < r.shown.texts.size(); ++k) texts = texts && (drawn || g.menus[m].shown.texts[k] == r.shown.texts[k]); // (from 0381 one of kWorldTalkDrawsTable: by its score alone)
+ 					// (From 0369 one come to again told apart without its phase's
+ 					// forgotten values, kWorldTalkPhases: each so checked, below.)
+-					if (texts && !sameHasAs(g.menus[m].has, r.has, false)) { Forgot f; f.menu = m; f.path = path; f.has = r.has; g.forgots.push_back(f); keepSnap(r, path); }
++					if (texts && !sameHasAs(g.menus[m].has, r.has, false)) { Forgot f; f.menu = m; f.path = path; f.has = r.has; f.way = wayAt; g.forgots.push_back(f); keepSnap(r, path); }
+ 					if (texts) return (int)m;
+ 				}
+ 			if ((int)g.menus.size() >= Talks::kMostMenus || (int)r.shown.ids.size() > Talks::kMostChoices || r.shown.ids.empty()) {
+@@ -8252,7 +8285,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				return (int)Talks::kEnd;
+ 			}
+ 			Menu m;
+-			m.shown = r.shown; m.has = r.has; m.path = path;
++			m.shown = r.shown; m.has = r.has; m.path = path; m.way = wayAt;
+ 			keepSnap(r, path);
+ 			for (const Common::String &text : r.shown.texts) if (text.empty() && !icons) { mismatch("a choice with no text", t.object, (int)g.menus.size()); g.failed = true; }
+ 			// (From 0318 a strip of icons paged: more than it holds, not played.)
+@@ -8262,7 +8295,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		};
+ 		Run r;
+ 		Common::Array<int> path;
+-		play(t, value, also, count, path, r);
++		playFrom(wayAt, path, r);
+ 		if (r.failed || r.steps.empty()) { g.failed = true; return; }
+ 		g.opening = r.steps.back();
+ 		g.opening.next = place(r, path);
+@@ -8281,12 +8314,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (uint k = states + 1; k < now.size(); ++k) if (now[k] != startCrane[k] && !(startCrane[k] == value && !now[k] && held == value)) return false;
+ 			return true;
+ 		};
+-		for (uint m = 0; m < g.menus.size() && !g.failed && !shouldQuit(); ++m) {
++		for (uint m = first; m < g.menus.size() && !g.failed && !shouldQuit(); ++m) {
+ 			if ((int)g.menus[m].path.size() >= kMostPath || runs - talkRuns > kMostRuns) { mismatch("a talk with no end to its menus", t.object, (int)g.menus[m].path.size()); g.failed = true; break; }
+ 			for (uint k = 0; k < g.menus[m].shown.ids.size() && !g.failed; ++k) {
+ 				Common::Array<int> further = g.menus[m].path;
+ 				further.push_back(g.menus[m].shown.ids[k]);
+-				play(t, value, also, count, further, r);
++				playFrom(g.menus[m].way, further, r);
+ 				if (r.failed || r.steps.size() != further.size() + 1) { g.failed = true; break; }
+ 				Step s = r.steps.back();
+ 				const bool off = !modelled(r);
+@@ -8294,6 +8327,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				g.menus[m].steps.push_back(s);
+ 				g.menus[m].off.push_back(off);
+ 			}
++			wayAt = g.menus[m].way;
+ 			snaps.erase(pathKey(g.menus[m].path, g.menus[m].path.size())); // (from 0369 its choices played: its state let go)
+ 		}
+ 		// (From 0320 each menu come back to with own values set: its game's
+@@ -8306,7 +8340,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			for (uint k = 0; m >= 0 && k < g.menus[m].shown.ids.size(); ++k) if (!Aside::of(g, m, k, set, 0)) left.push_back(g.menus[m].shown.ids[k]);
+ 			return left;
+ 		};
+-		for (const Back &b : g.backs) {
++		for (uint bn = firstBack; bn < g.backs.size(); ++bn) {
++			const Back b = g.backs[bn];
+ 			if (g.failed || shouldQuit()) break;
+ 			++cameBack;
+ 			if (leftOf(b.menu, b.set) != b.ids) { mismatch("a talk's own values not setting its choices aside as its scripts do (kWorldTalkOnces)", t.object, b.menu); g.failed = true; break; }
+@@ -8314,7 +8349,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				if (Aside::of(g, b.menu, k, b.set, 0)) continue;
+ 				Common::Array<int> further = b.path;
+ 				further.push_back(g.menus[b.menu].shown.ids[k]);
+-				play(t, value, also, count, further, r);
++				playFrom(b.way, further, r);
+ 				const Step &s = g.menus[b.menu].steps[k];
+ 				Common::Array<int> set = b.set;
+ 				for (uint n = 0; n + 1 < s.leaves.size(); n += 2) {
+@@ -8336,13 +8371,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// forgotten values: each of its choices played from there, its step
+ 		// and the menu it leads to as recorded. That nothing reads them
+ 		// there, every run's frames tell: see `readForgotten`.)
+-		for (const Forgot &f : g.forgots) {
++		for (uint fn = firstForgot; fn < g.forgots.size(); ++fn) {
++			const Forgot f = g.forgots[fn];
+ 			if (g.failed || shouldQuit()) break;
+ 			++forgotten;
+ 			for (uint k = 0; k < g.menus[f.menu].steps.size() && !g.failed; ++k) {
+ 				Common::Array<int> further = f.path;
+ 				further.push_back(g.menus[f.menu].shown.ids[k]);
+-				play(t, value, also, count, further, r);
++				playFrom(f.way, further, r);
+ 				const Step &s = g.menus[f.menu].steps[k];
+ 				Step played = r.failed || r.steps.size() != further.size() + 1 ? Step() : r.steps.back();
+ 				played.next = s.next;
+@@ -8354,11 +8390,28 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				}
+ 				r.snapped = false;
+ 			}
++			wayAt = f.way;
+ 			snaps.erase(pathKey(f.path, f.path.size()));
+ 		}
+ 		if (readForgotten && !g.failed) { mismatch("a phase's forgotten value read by its scripts (kWorldTalkPhases)", t.object, readForgotten); g.failed = true; }
+ 		snaps.clear();
+ 	};
++	// (Its own graph, `onto` clear: what changes by itself found anew for
++	// it, the same whatever the order of the runs; else onto `g`, which a
++	// way failing leaves as it was. Whether it was explored.)
++	auto explore = [&](const WorldTalk &t, int value, const int *also, int count, Graph &g, bool onto) {
++		if (!onto) {
++			g = Graph();
++			begun.clear();
++			for (uint v = 0; v < noiseVars.size(); ++v) noiseVars[v] = false;
++			for (uint n = 0; n < noiseBits.size(); ++n) noiseBits[n] = false;
++		}
++		const uint first = g.menus.size(), firstBack = g.backs.size(), firstForgot = g.forgots.size();
++		exploreIn(t, value, also, count, g, first, firstBack, firstForgot);
++		if (!g.failed) return true;
++		if (onto) { g.menus.resize(first); g.backs.resize(firstBack); g.forgots.resize(firstForgot); g.failed = false; }
++		return false;
++	};
+ 	// ---- The money's names, as its thing's verb names it. ----
+ 	Common::String one, manyBefore, manyAfter;
+ 	if (money) {
+@@ -8470,6 +8523,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		Common::Array<Graph> found;
+ 		struct Way { int value, from, to; uint graph; int also[kWorldTalkAlso]; uint opened; }; // (from 0430 `opened`: its own graph's, for its opening)
+ 		Common::Array<Way> ways;
++		const bool sharedGraph = worldTalkResumes(gameIndex) && !money;
++		Graph one;
++		bool any = false;
+ 		for (uint cn = 0; cn < combinations && !shouldQuit(); ++cn) {
+ 			uint c = scummverseRunAt(cn, combinations, reversed);
+ 			int at[1 + kWorldTalkAlso] = {};
+@@ -8477,8 +8533,22 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			const int value = at[0], *also = at + 1;
+ 			static const int kPlenty = 30000;
+ 			Graph none, plenty;
+-			explore(t, value, also, 0, none);
+-			if (money) explore(t, value, also, kPlenty, plenty);
++			// (From 0431, a game's of kWorldTalkResumes and no money, each way
++			// explored onto one graph of the talk's: The Curse's, whose talks
++			// begun anew and again come to the same menus after their
++			// greetings (the barber's, by bit 311), each menu played once.)
++			if (sharedGraph) {
++				if (!explore(t, value, also, 0, one, any)) continue;
++				any = true;
++				Graph opened;
++				opened.opening = one.opening;
++				Way w = {value, 0, Talks::kNoMost, found.size(), {}, 0};
++				for (int k = 0; k < kWorldTalkAlso; ++k) w.also[k] = also[k];
++				ways.push_back(w); found.push_back(opened);
++				continue;
++			}
++			explore(t, value, also, 0, none, false);
++			if (money) explore(t, value, also, kPlenty, plenty, false);
+ 			if (none.failed || (money && plenty.failed)) continue;
+ 			auto wayOf = [&](int from, int to) {
+ 				Way w = {value, from, to, found.size(), {}, 0};
+@@ -8494,11 +8564,11 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			while (lo < hi && !shouldQuit()) {
+ 				const int mid = lo + (hi - lo) / 2;
+ 				Graph between;
+-				explore(t, value, also, mid, between);
++				explore(t, value, also, mid, between, false);
+ 				if (!between.failed && sameGraph(between, plenty)) hi = mid; else lo = mid + 1;
+ 			}
+ 			Graph below;
+-			explore(t, value, also, hi - 1, below);
++			explore(t, value, also, hi - 1, below, false);
+ 			if (below.failed || !sameGraph(below, none)) { mismatch("a talk's money not told apart at one count", t.object, hi); continue; }
+ 			++banded;
+ 			ways.push_back(wayOf(0, hi - 1)); found.push_back(none);
+@@ -8517,8 +8587,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// talks begun anew and again, the same menus after their greetings.)
+ 		const bool shared = worldTalkResumes(gameIndex);
+ 		Common::Array<Graph> graphs;
++		if (sharedGraph && any) graphs.push_back(one); // (from 0431 its one graph, every way's)
+ 		for (Way &w : ways) {
+ 			w.opened = w.graph;
++			if (sharedGraph) { w.graph = 0; continue; }
+ 			uint same = 0;
+ 			auto sameMenus = [&](const Graph &a, const Graph &b) { Graph c = b; c.opening = a.opening; return sameGraph(a, c); };
+ 			while (same < graphs.size() && !(shared ? sameMenus(graphs[same], found[w.graph]) : sameGraph(graphs[same], found[w.graph]))) ++same;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2e319e21..36aa60f8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17001,11 +17001,17 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 	// talked to with its coin's parrot, its last choice tapped as a player
+ 	// taps it (leaving, in each) until it ends; its bit kept once its talk has
+ 	// set it, through a save and a load; then talked to again and left again.
+-	// Before, no talk of Part II was exported: each was one line.)
++	// Before, no talk of Part II was exported: each was one line. From 0431
++	// the rest, by their places: the theater's actor's (room 19, 493), the
++	// cabana boy's (room 26, 670) and the sunbather's (room 28, 684), each
++	// talked to and left, through a save and a load, talked to and left
++	// again; none's bit read here.)
+ 	struct PlunderTalk { int room, object, met; const char *what; };
+ 	static const PlunderTalk kPlunderTalks[] = {{21, 552, 0, "Captain Rottingham's talk in the barbershop (room 21, 552)"},
+ 		{21, 551, 0, "the barber's talk (room 21, 551)"}, {21, 556, 0x8000 + 200, "the dapper pirate's talk (room 21, 556)"},
+-		{21, 553, 0x8000 + 206, "the salty pirate's talk (room 21, 553)"}, {16, 446, 0x8000 + 262, "Captain Blondebeard's talk (room 16, 446)"}};
++		{21, 553, 0x8000 + 206, "the salty pirate's talk (room 21, 553)"}, {16, 446, 0x8000 + 262, "Captain Blondebeard's talk (room 16, 446)"},
++		{19, 493, 0, "the theater's actor's talk (room 19, 493)"}, {26, 670, 0, "the cabana boy's talk (room 26, 670)"},
++		{28, 684, 0, "the sunbather's talk (room 28, 684)"}};
+ 	auto leaveTalk = [&]() {
+ 		for (int turn = 0; turn < 40 && _dialog.phase == kDialogChoosing; ++turn) {
+ 			int id = -1;

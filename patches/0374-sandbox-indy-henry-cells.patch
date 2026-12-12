@@ -1,0 +1,402 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5db10fcb..23b5295a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -419,7 +419,11 @@ static const int kWorldExportVersion = 25;
+ // again (its officer's talk over room 140, kWorldScriptTalks' `opens`, his
+ // catch in place and his fight, kWorldCatches' `beaten`, `search`; pass 337
+ // given by both; Indy's own clothes put on again, the uniform 406 off its
+-// hook, kWorldValueReaders, kWorldLateCarried): "indy3-v40".
++// hook, kWorldValueReaders, kWorldLateCarried): "indy3-v40"; from 0374
++// the Last Crusade's again (Henry's cell drawn, kWorldKeptDraws; its
++// cells' doors locked, kWorldDoorLocks, and the key's Use; Henry found as
++// his cell is left, the guards' passes let go and the knock-outs a while
++// later, kWorldKeptLaters): "indy3-v41".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -450,7 +454,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+-		same(gameid, "indy3") ? 15 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373)
++		same(gameid, "indy3") ? 16 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 10 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366)
+@@ -2636,7 +2640,12 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+ 	// his fight), and pass 337 once handed over by his talk (bit 1527, the
+ 	// value his talk reads): see kWorldScriptTalks and kWorldCatches.)
+-	{3, 0x8000 + 1496, {1, 0, 0, 0}}, {3, 0x8000 + 1527, {1, 0, 0, 0}}, {3, kWorldClassValue + 33, {1, 0, 0, 0}}};
++	{3, 0x8000 + 1496, {1, 0, 0, 0}}, {3, 0x8000 + 1527, {1, 0, 0, 0}}, {3, kWorldClassValue + 33, {1, 0, 0, 0}},
++	// (From 0374 Henry's cell (181, kWorldKeptDraws: room 164, 165 or 166),
++	// the three cells' doors unlocked (bits 1437 to 1439, kWorldDoorLocks),
++	// and Henry found (bit 1487, as his cell's door left sets it).)
++	{3, 181, {164, 165, 166, 0}}, {3, 0x8000 + 1437, {1, 0, 0, 0}}, {3, 0x8000 + 1438, {1, 0, 0, 0}}, {3, 0x8000 + 1439, {1, 0, 0, 0}},
++	{3, 0x8000 + 1487, {1, 0, 0, 0}}};
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -2661,6 +2670,23 @@ inline int worldKeptStart(int game, int var) {
+ 	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
+ 	return 0;
+ }
++// From 0374 a value kept that its game draws at random (`first` and on,
++// `count` values): the new engine draws it itself, by its own draws, as the
++// one played arrives at `room` (where its game draws it) or at a place a
++// row of kWorldValueReaders of reads it, while it is kept 0 (not drawn
++// yet); the export plays each of its rows with each value it lists
++// (kWorldKeptValues), whatever its own start drew. The Last Crusade's
++// Henry's cell (181: the castle chapter's start, global 54, which room
++// 22's entry starts while bit 1493 is set, draws getRandomNr(2) + 164 and
++// puts Henry, actor 2, there; read with descumm, nothing copied). Its
++// `actor`, put in the room drawn (0: none): the export puts them so as it
++// plays a row with each value; never filed as an answer or a talk leaves it.
++struct WorldKeptDraw { short game; int var; short first, count, room, actor; };
++static const WorldKeptDraw kWorldKeptDraws[] = {{3, 181, 164, 3, 22, 2}};
++inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
++	for (const WorldKeptDraw &k : kWorldKeptDraws) if (k.game == game && k.var == var) return &k;
++	return nullptr;
++}
+ // From 0297 a value kept that its game's scripts only ever add to, whatever
+ // it holds (Monkey Island's trials done, 195: its global script 68 adds one
+ // for each trial, `+= 1`, and sets that trial's own bit, 83 + its number:
+@@ -2682,6 +2708,14 @@ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+ }
++// From 0374 a value not kept that its game adds to a count kept
++// (kWorldKeptCounts' `count`) a while later: what an answer adds to it is
++// filed as added to that count (kWorldValueReaders' leaves), as the new
++// engine adds it at once. The Last Crusade's fights won since (183: global
++// 74 adds it to the knock-outs, 182, every half a minute, at most 4, and
++// clears it; read with descumm, nothing copied).
++struct WorldKeptLater { short game; int var, count; };
++static const WorldKeptLater kWorldKeptLaters[] = {{3, 183, 182}};
+ // From 0301 what a value kept read back from a state keeps (a holder's and
+ // a fight's are their own: not here): 0 or a value its row lists, as an
+ // answer's leaving it keeps one (SandboxEngine::valuesAfter); one its game
+@@ -3209,7 +3243,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// nothing copied.)
+ 	{3, 142, 357, kWorldVerbLook, 0, kWorldCarriedNeed, 0, 0, kWorldClassValue + 33, 0, 0, 0},
+ 	{3, 27, 407, kWorldVerbUse, 357, 0, 0, 0, kWorldClassValue + 33, 0, 0, 0},
+-	{3, 26, 395, kWorldVerbUse, 337, 0, 0, 0, kWorldClassValue + 26, 0, 0, 0}};
++	{3, 26, 395, kWorldVerbUse, 337, 0, 0, 0, kWorldClassValue + 26, 0, 0, 0},
++	// (From 0374 the cells' doors, by the bit that locks each
++	// (kWorldDoorLocks): Open (room 33's 500, its event 1; room 21's 311,
++	// its event 1: while it is clear, a line) and the key (359) used with
++	// either (event 8: global 116, which turns the bit); and the cell's own
++	// door walked out of (500's event A, from its picture 1), by Henry's
++	// cell (181, kWorldKeptDraws): in his, the guards' passes let go (bits
++	// 1450 to 1457 cleared), the fights won since at 4 (183,
++	// kWorldKeptLaters: the knock-outs, 182, at 4 a while later) and Henry
++	// found (bit 1487), then out to its corridor. Read with descumm, nothing
++	// copied.)
++#define SCUMMVERSE_INDY3_CELL(cell, corridor, bit) {3, cell, 500, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + bit, 0, 0, 0}, {3, cell, 500, kWorldVerbUse, 359, 0, 0, 0, 0x8000 + bit, 0, 0, 0}, \
++	{3, cell, 500, kWorldVerbWalk, 0, 0, 0, 0, 181, 0, 0, 0}, {3, corridor, 311, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + bit, 0, 0, 0}, {3, corridor, 311, kWorldVerbUse, 359, 0, 0, 0, 0x8000 + bit, 0, 0, 0}
++	SCUMMVERSE_INDY3_CELL(164, 131, 1437), SCUMMVERSE_INDY3_CELL(165, 130, 1438), SCUMMVERSE_INDY3_CELL(166, 129, 1439)};
++#undef SCUMMVERSE_INDY3_CELL
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+ // kWorldTalkTouches), untouchable as its game starts: its rows of
+ // kWorldValueReaders played with the thing touchable, as the talk's end
+@@ -3333,7 +3381,15 @@ inline bool worldCarriedInScreen(int game, int screen) {
+ // entry starts their local script 205 while it is set, which clears it), as
+ // it has been by the time a slab is broken open.
+ struct WorldRowVar { short game, room; int object; short kind; int var, value; };
+-static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 180}, {3, 19, 278, kWorldVerbWalk, 119, 253}, {3, 19, 278, kWorldVerbWalk, 0x8000 + 1495, 0}};
++// From 0374 the castle's guards passed (bits 1451 to 1455 and 1457, kept:
++// kWorldCatches), set as each cell's door walked out of is played, so that
++// Henry's lets them go (room 33's 500, its event A, clears 1450 to 1457 in
++// his cell: kWorldValueReaders), as it does whichever were passed.
++#define SCUMMVERSE_INDY3_PASSED(cell) {3, cell, 500, kWorldVerbWalk, 0x8000 + 1451, 1}, {3, cell, 500, kWorldVerbWalk, 0x8000 + 1452, 1}, {3, cell, 500, kWorldVerbWalk, 0x8000 + 1453, 1}, \
++	{3, cell, 500, kWorldVerbWalk, 0x8000 + 1454, 1}, {3, cell, 500, kWorldVerbWalk, 0x8000 + 1455, 1}, {3, cell, 500, kWorldVerbWalk, 0x8000 + 1457, 1}
++static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 180}, {3, 19, 278, kWorldVerbWalk, 119, 253}, {3, 19, 278, kWorldVerbWalk, 0x8000 + 1495, 0},
++	SCUMMVERSE_INDY3_PASSED(164), SCUMMVERSE_INDY3_PASSED(165), SCUMMVERSE_INDY3_PASSED(166)};
++#undef SCUMMVERSE_INDY3_PASSED
+ inline int worldValueAlso(const WorldValueReader &v) {
+ 	for (const WorldValueAlso &a : kWorldValueAlsos)
+ 		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
+@@ -5087,6 +5143,26 @@ inline bool worldScrollStart(int game) {
+ }
+ struct WorldDoorValue { short game, room; int door, var; short value; int sets; short to; };
+ static const WorldDoorValue kWorldDoorValues[] = {{1, 14, 126, 166, 1, 0x8000 + 361, 1}};
++// From 0374 a door its game keeps locked while a value kept is 0 (`var`),
++// that its key (`key`, carried) used with it turns (kWorldValueReaders'
++// rows of Use with it, reading it): not gone through while it is 0, its
++// Open's answer at 0 said (a row of Open on it reading it) or, with none,
++// told so; on the tour's way, gone through. Checked by the export: its
++// Use with the key leaving `var` 1 at 0 and 0 at 1, its Open at 0 leaving
++// it alone. The Last Crusade's three cells (rooms 164 to 166, instances of
++// the template room 33, its door 500; their corridors, rooms 129 to 131,
++// instances of 21, their door 311; read with descumm, nothing copied):
++// each locked by bit 1437 + the cell's number (164's 0: room 33's entry
++// sets 101 to the room less 164, room 21's 105 to its cell's), opened only
++// while it is set (else a line), the key (359) used with either side
++// starting global 116, which turns it (set: the door opened; clear: shut).
++struct WorldDoorLock { short game, room; int door, var, key; };
++static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359}, {3, 130, 311, 0x8000 + 1438, 359}, {3, 131, 311, 0x8000 + 1437, 359},
++	{3, 164, 500, 0x8000 + 1437, 359}, {3, 165, 500, 0x8000 + 1438, 359}, {3, 166, 500, 0x8000 + 1439, 359}};
++inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
++	for (const WorldDoorLock &l : kWorldDoorLocks) if (l.game == game && l.room == room && l.door == door) return &l;
++	return nullptr;
++}
+ struct WorldEntryValue { short game, room; int var; short value; };
+ // From 0356 Loom's bit 215.11 (0x8000 + 3451), set by the entries of rooms
+ // 26, 45, 46 and 47 (and 49, no place here) each time: the castle's way in
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 01c6db2b..e64e7c26 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6601,6 +6601,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (const WorldKeptValue &k : kWorldKeptValues) {
+ 			if (k.game != gameIndex) continue;
+ 			const int now = keptRead(k.var), was = b.values[kv++];
++			// (From 0374 not one its game draws, kWorldKeptDraws: the new
++			// engine's own draw, not the export's start's. The Last Crusade's
++			// butler's opening, whose arrival starts global 54.)
++			if (worldKeptDraw(gameIndex, k.var)) continue;
+ 			if (now != was && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(k.var); s.leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - was : now); }
+ 		}
+ 		if (endsVar && !worldKeptValue(gameIndex, endsVar) && readVar(endsVar) && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(endsVar); s.leaves.push_back(readVar(endsVar)); }
+@@ -7868,6 +7872,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			_actors[ego]->putActor(logical);
+ 		}
+ 		if (valueSet.var) keptWrite(valueSet.var, valueSet.value); // (from 0296; from 0301 a class, kWorldKeptClasses)
++		// (From 0374 one its game draws, kWorldKeptDraws: its actor in the room
++		// drawn (none at 0), as its draw puts them: Henry, actor 2, in his
++		// cell, as rooms 21's and 33's entries read him.)
++		if (const WorldKeptDraw *d = valueSet.var ? worldKeptDraw(gameIndex, valueSet.var) : nullptr)
++			if (d->actor > 0 && d->actor < _numActors) _actors[d->actor]->_room = valueSet.value;
+ 		if (valueSet.also) keptWrite(valueSet.also, valueSet.alsoValue); // (from 0322 a row's `also`)
+ 		// (From 0351 a place's value of kWorldValueArrivals at its `first`:
+ 		// the talks of its things begun with their values too, as their rows
+@@ -10705,6 +10714,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (distaff && v.kind < kWorldVerbDraft && k.game == gameIndex && worldDraftHeard(k.var) >= 0 && k.var != v.reads && k.var != worldValueAlso(v)) keptWrite(k.var, 0);
+ 					for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex) varsWere.push_back(keptRead(k.var));
+ 					const int usedWere = draftsUsed(); // (from 0339)
++					Common::Array<int> latersWere; // (from 0374: kWorldKeptLaters)
++					for (const WorldKeptLater &l : kWorldKeptLaters) latersWere.push_back(l.game == gameIndex ? readVar(l.var) : 0);
+ 					const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 					const Common::Array<bool> was = untouchables();
+ 					Common::Array<int> set;
+@@ -10989,8 +11000,22 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					for (const WorldKeptValue &k : kWorldKeptValues) {
+ 						if (k.game != gameIndex) continue;
+ 						const int now = keptRead(k.var), before = varsWere[kv++];
++						if (worldKeptDraw(gameIndex, k.var)) continue; // (from 0374: the new engine's own draw, as the talks')
+ 						if (now != before && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(worldKeptCount(gameIndex, k.var) ? now - before : now); }
+ 					}
++					// (From 0374 what it adds to a value its game adds to a count kept
++					// a while later, kWorldKeptLaters: added to that count, as the new
++					// engine adds it at once. The Last Crusade's cell left in Henry's:
++					// the fights won since at 4, the knock-outs at 4 half a minute on.)
++					for (uint ln = 0; ln < ARRAYSIZE(kWorldKeptLaters); ++ln) {
++						const WorldKeptLater &l = kWorldKeptLaters[ln];
++						const int added = l.game == gameIndex ? readVar(l.var) - latersWere[ln] : 0;
++						if (added <= 0) continue;
++						uint slot = 0;
++						while (slot + 1 < leaves.size() && leaves[slot] != l.count) slot += 2;
++						if (slot + 1 < leaves.size()) leaves[slot + 1] += added;
++						else if (leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(l.count); leaves.push_back(added); }
++					}
+ 					// (From 0331 a class it sets with a value it leaves, against
+ 					// kWorldValueClasses, as the holders' runs check theirs.)
+ 					for (uint cn2 = 0; cn2 < ARRAYSIZE(kWorldValueClasses); ++cn2) {
+@@ -11046,6 +11071,28 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					teachesNotes(v.room, v.object, v.kind, v.reads, x); // (from 0348)
+ 				}
+ 		}
++		// (From 0374 each door its game keeps locked, kWorldDoorLocks, against
++		// its rows' answers: its key used with it leaving its value 1 at 0 and
++		// 0 at 1, its Open at 0 saying something and leaving it alone; else
++		// told ("not as its script has it": tools/export_worlds.py fails).)
++		int locksSo = 0;
++		for (const WorldDoorLock &l : kWorldDoorLocks) {
++			if (l.game != gameIndex || old) continue;
++			auto leaves = [&](int kind, int with, int value) {
++				for (const ScummverseValuedAnswer &a : valuedOut)
++					if (a.room == l.room && a.id == l.door && a.kind == kind && a.with == with && a.value == value) {
++						int turnedTo = -1;
++						for (uint k = 0; k + 1 < a.leaves.size(); k += 2) if (a.leaves[k] == l.var) turnedTo = a.leaves[k + 1];
++						return kind == kWorldVerbOpen && a.lines.empty() && a.line.empty() ? -2 : turnedTo;
++					}
++				return -3;
++			};
++			const int turned = leaves(kWorldVerbUse, l.key, 0), back = leaves(kWorldVerbUse, l.key, 1), refused = leaves(kWorldVerbOpen, 0, 0);
++			if (turned == 1 && back == 0 && refused == -1) ++locksSo;
++			else warning("SCUMMVERSE world things: %s room %d: door %d's lock %d not as its script has it (its key %d at 0 leaves %d, at 1 %d; Open at 0 %d; kWorldDoorLocks)",
++				kWorldGames[gameIndex].gameid, l.room, l.door, l.var, l.key, turned, back, refused);
++		}
++		if (locksSo) debug(1, "SCUMMVERSE world things: %s %d doors' locks as their scripts have them (kWorldDoorLocks)", kWorldGames[gameIndex].gameid, locksSo);
+ 		// (From 0319 its chases, kWorldChases: the chased one driven into the
+ 		// thing that catches it, as a player drives it, with that thing in its
+ 		// picture 1 and, checked, in its picture 0.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b6fdc2dc..bc6d5e37 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -157,7 +157,7 @@ static bool keptBool(const char *key, bool otherwise) {
+ 	return ConfMan.hasKey(key) && Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
+ 
+-SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse") {
++SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws") {
+ 	_phone = {scummverseTalkAppearance, scummverseTalkVisitor, scummverseTalkScene, scummverseTalkPicking, scummverseTalkPick, scummverseTravelScene,
+ 		scummverseCastGame, scummverseCastMember, scummverseCastShow, scummversePlacesBegin, scummversePlacesItem, scummversePlacesCancel, scummversePlacesShow, scummversePlacesHide,
+ 		scummverseAIRemark, scummverseAIPoll};
+@@ -566,6 +566,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		if (!at) _kept[game * 65536 + f.var] = f.value;
+ 		break;
+ 	}
++	if (!_enteringCloseUp && !_touring.on) keptDraw(game, room); // (from 0374, before what it shows reads it)
+ 	arrivalShown(); // (from 0296)
+ 	bridgeStep(); // (from 0361: a light bridge as its scripts leave it, on entering)
+ 	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game, room); // (from 0303; from 0314 the place too)
+@@ -6315,6 +6316,27 @@ bool SandboxEngine::arrivalTalk() {
+ // otherwise (another game, Story mode, someone else played) applies no
+ // door's value either: on coming back its value is still there, and its door
+ // (the laundry's only way out) does what its script does.
++// From 0374 a value its game draws at random, kWorldKeptDraws: drawn by
++// the new engine's own draws as the one played arrives where its game draws
++// it, or at a place a row of kWorldValueReaders of reads it, while it is
++// kept 0; kept from then on. The Last Crusade's Henry's cell, as global 54
++// draws it at the castle's start.
++void SandboxEngine::keptDraw(int game, int room) {
++	for (const WorldKeptDraw &d : kWorldKeptDraws) {
++		if (d.game != game || d.count <= 0 || keptValue(game, d.var)) continue;
++		bool here = d.room == room;
++		for (const WorldValueReader &v : kWorldValueReaders) here = here || (v.game == game && v.room == room && (v.reads == d.var || worldValueAlso(v) == d.var));
++		if (here) _kept[game * 65536 + d.var] = d.first + (int)_draws.getRandomNumber(d.count - 1);
++	}
++}
++
++// (From 0374 the row of kWorldDoorLocks of a door of the place here, while
++// its value is 0; null: none, or unlocked.)
++const WorldDoorLock *SandboxEngine::doorLocked(int room, int door) const {
++	const WorldDoorLock *l = _game >= 0 ? worldDoorLock(_game, room, door) : nullptr;
++	return l && !keptValue(_game, l->var) ? l : nullptr;
++}
++
+ void SandboxEngine::entryValues(int game, int room, int from) {
+ 	for (const WorldEntryValue &e : kWorldEntryValues)
+ 		if (e.game == game && e.room == room) {
+@@ -6822,6 +6844,19 @@ bool SandboxEngine::travel(int index) {
+ 	// (Kept shut by its game until something is so: not gone through, but
+ 	// on the tour's way.)
+ 	if ((!_touring.on || _touring.paused) && !doorAllowed(link.room, link.object)) return false;
++	// (From 0374 one its game keeps locked, kWorldDoorLocks: not gone
++	// through while its value is 0, its Open's answer then said (the Last
++	// Crusade's cells' doors, until the key is used with them); on the
++	// tour's way, gone through.)
++	if ((!_touring.on || _touring.paused) && doorLocked(link.room, link.object)) {
++		int key[2], after, flags, others[4 * 64], count, lines = 0;
++		const int from = pictureIn(_game, _room, link.object);
++		if (valueReader(_game, _room, link.object, kWorldVerbOpen, from, 0, key) &&
++			PanelBridge::thingAnswer(_game, _room, link.object, kWorldVerbOpen, from, 0, after, flags, others, count, 64, lines, key) && lines > 0)
++			sayAnswer(_game, _room, link.object, kWorldVerbOpen, from, 0, lines, key);
++		else if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way is locked."));
++		return false;
++	}
+ 	// (From 0316 one whose script takes the one played elsewhere by values
+ 	// kept, kWorldValueWays: there, the value its place's entry reads set
+ 	// first; not on the tour's way.)
+@@ -12431,6 +12466,46 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 				"the uniform 406 worn, or the hook open, not kept through a save and a load");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0374, before 0358's uniform case too: Henry's cell
++		// (kWorldKeptDraws, kWorldDoorLocks). The key (359) given in room 142;
++		// the corridor's cell door (room 131's 311) refused while locked,
++		// its Open's line said; the key used with it (bit 1437 kept); through
++		// it into the cell (room 164), Henry's cell drawn on arriving there
++		// (164 to 166). In another's cell, left by its door: nothing found, the
++		// guards still passed; arrived at again, not drawn again. In Henry's
++		// (181 at 164), left by its door: Henry
++		// found (bit 1487), the guards' passes let go (1451 and 1452 cleared),
++		// the knock-outs at 4 (182, as 183 at 4 becomes half a minute on);
++		// through a save and a load; the key used again locks it.)
++		what = "Henry's cell drawn, its door unlocked with the key and left (rooms 142, 131 and 164)";
++		const int henry = 181, henryFound = 0x8000 + 1487, cellOpen = 0x8000 + 1437;
++		if (installed(g, 131) && installed(g, 164) && installed(g, 142) && PanelBridge::valueAnswered(g, 164, 500, kWorldVerbWalk, 1, 0, 0, 164)) {
++			++c.cases;
++			fresh();
++			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + first] = 1; _kept[g * 65536 + second] = 1;
++			// (The key given as it lies in room 142, by its name there: where its
++			// game first shows it is not traced; no place exported shows it.)
++			char keyName[80] = "";
++			ok = check(enter(g, 142, 0, problem) && thingIn(359) >= 0 && (StageBridge::objectName(thingIn(359), keyName, sizeof(keyName)), carry(g, 142, 359, keyName, 0)) &&
++				carriedAt(142, 359) >= 0, "the key (359) not carried from room 142");
++			ok = ok && check(enter(g, 131, 0, problem) && !keptValue(g, henry) && !through(131, 311) && _room == 131 && spoke(131, 311, kWorldVerbOpen, picture(311), 0, 0, 0),
++				"the cell's door gone through while locked, or its line not said (or Henry's cell drawn in the corridor)");
++			ok = ok && check(useWith(carriedAt(142, 359), 311) && keptValue(g, cellOpen) == 1 && carriedAt(142, 359) >= 0, "the key used with the cell's door: not unlocked (bit 1437)");
++			const int drawn = ok && through(131, 311) && _room == 164 ? keptValue(g, henry) : 0;
++			ok = ok && check(drawn >= 164 && drawn <= 166, "through the door unlocked: not in the cell, or Henry's cell not drawn there (164 to 166)");
++			_kept[g * 65536 + henry] = 165;
++			ok = ok && check(through(164, 500) && _room == 131 && !keptValue(g, henryFound) && keptValue(g, first) == 1 && keptValue(g, second) == 1 && !keptValue(g, 182),
++				"another's cell left: Henry found, or the guards' passes let go");
++			ok = ok && check(through(131, 311) && _room == 164 && keptValue(g, henry) == 165, "Henry's cell drawn again on arriving: not kept as drawn");
++			_kept[g * 65536 + henry] = 164;
++			ok = ok && check(through(164, 500) && _room == 131 && keptValue(g, henryFound) == 1 && !keptValue(g, first) && !keptValue(g, second) &&
++				keptValue(g, 182) == 4, "Henry's cell left: Henry not found (bit 1487), the guards' passes not let go, or the knock-outs not at 4");
++			ok = ok && check(saved() && keptValue(g, henryFound) == 1 && keptValue(g, henry) == 164 && keptValue(g, cellOpen) == 1 && keptValue(g, 182) == 4 && carriedAt(142, 359) >= 0,
++				"Henry found, his cell or its door unlocked not kept through a save and a load");
++			ok = ok && check(enter(g, 131, 0, problem) && useWith(carriedAt(142, 359), 311) && !keptValue(g, cellOpen) && !through(131, 311) && _room == 131,
++				"the key used again: the cell's door not locked");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+@@ -24709,7 +24784,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+@@ -28022,6 +28097,9 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				// (A door its game keeps shut until something is so: made so first,
+ 				// as the game would; the pool drained for its ladder.)
+ 				const bool needed = mansion && meetDoorNeed(link.room, link.object);
++				// (From 0374 one its game keeps locked, kWorldDoorLocks: unlocked
++				// first, as its key leaves it; the Last Crusade's cells.)
++				if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) _kept[g * 65536 + locked->var] = 1;
+ 				// (From 0280 one its game starts untouchable until the answer there
+ 				// that opens it (startShut): that answer given first, below.)
+ 				const bool shutAtStart = !_touched.contains(thingKey(g, link.room, link.object)) && startShut(g, link.room, link.object);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 835a2aa7..660e647c 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -518,6 +518,11 @@ private:
+ 	void moneyShown(int game);
+ 	void doorValues(int game, int room, int door);
+ 	void entryValues(int game, int room, int from); // (from 0316 `from`, the place left)
++	// (From 0374 a value its game draws at random drawn, arrived at a place
++	// where it is drawn or read, kWorldKeptDraws; and whether a door of the
++	// place here is kept locked now, kWorldDoorLocks.)
++	void keptDraw(int game, int room);
++	const WorldCatalog::WorldDoorLock *doorLocked(int room, int door) const;
+ 	bool arrivalTalk(); // (from 0316)
+ 	// (From 0352 a guard's catch under way, kWorldCatches: its place, the
+ 	// value it sets once passed, its talk's end value and the one that passes,
+@@ -1202,6 +1207,7 @@ private:
+ 	Common::Array<Carried> _carriedAway;    // carried from a place no longer installed: kept, not shown
+ 	bool isFlashlight(const Carried &c) const;
+ 	Common::RandomSource _random;
++	Common::RandomSource _draws; // (from 0374 kWorldKeptDraws' own, so that _random's draws stay as they were)
+ };
+ 
+ } // End of namespace Scummverse

@@ -1,0 +1,180 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 9e4be6e8..10136dcc 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -319,7 +319,10 @@ static const int kWorldExportVersion = 25;
+ // taken; the pictures asked for between the answers of one and the answers
+ // of two played: the grave's tusk picked up): "dig-v42"; from 0354 The
+ // Dig's again (the canyon's small hole into the nexus, kWorldValueArrivals,
+-// kWorldPairPictures): "dig-v43".
++// kWorldPairPictures): "dig-v43"; from 0357 every game's pictures asked for
++// between its answers of one and of two played (Day of the Tentacle's Oozo's
++// shreds, room 26, 191): "tentacle-v48"; and The Dig's again (the nexus's way
++// up into the canyon, kWorldGoesOn): "dig-v44".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -402,10 +405,10 @@ static const int kWorldExportVersion = 25;
+ // kWorldEntryValues, kWorldValueWays): "loom-v33".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 22 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 23 : /* (23 from 0357) */
+ 		same(gameid, "ft") ? 12 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+-		same(gameid, "dig") ? 18 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354)
++		same(gameid, "dig") ? 19 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357)
+ 		same(gameid, "indy3") ? 12 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -4914,7 +4917,9 @@ inline const WorldOwnTap *worldOwnTap(int game, int object) {
+ // one are played and before its answers of two's reveals are (by the runs
+ // between: the answers of two themselves, a step's) are played with those
+ // reveals; the other games' exports are left as they were (Day of the
+-// Tentacle's would gain answers: not checked here); and the picture an
++// Tentacle's would gain answers: not checked here; from 0357 every game's,
++// Day of the Tentacle's Oozo's shreds' answers with them, this table only
++// for what follows); and the picture an
+ // answer of two leaves the thing it is used on in, played on from there.
+ // The Dig's grave's tusk (room 20, 159), shown by the shovel used on the
+ // grave, and its small mound dug up (room 21, 169, picture 1), whose tap
+@@ -4948,7 +4953,8 @@ inline bool worldPlayerArrival(int game, int room) {
+ // 23), and gone down once dug (its local script 2012; the nexus's entry
+ // plays 2018 as they arrive).
+ struct WorldGoesOn { short game, room; int object, with; };
+-static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0}};
++static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
++	{8, 23, 174, 0}}; // (from 0357 the nexus's way up into the canyon)
+ inline bool worldGoesOnAny(int game, int room, int object) {
+ 	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1fc98f05..a7fc7624 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8956,12 +8956,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (ran.contains(Common::String::format("%d %d %d", f.room, f.obj, f.picture))) continue;
+ 		for (uint vn = 0; vn < kinds.size() && !shouldQuit(); ++vn) run(f.room, f.obj, f.picture, scummverseRunAt(vn, kinds.size(), reversed), nullptr);
+ 	}
+-	// (From 0345 where the pictures asked for stood once those were played,
+-	// for a game of kWorldAskedBetween: those asked for after, by the runs
+-	// below before the answers of two's reveals are played on (the answers
+-	// of two themselves), played there too. Before, they were left unplayed:
+-	// The Dig's tusk, room 20, 159, shown by the shovel used on the grave,
+-	// never picked up.)
++	// (From 0345 where the pictures asked for stood once those were played:
++	// those asked for after, by the runs below before the answers of two's
++	// reveals are played on (the answers of two themselves), played there
++	// too. Before, they were left unplayed: The Dig's tusk, room 20, 159,
++	// shown by the shovel used on the grave, never picked up. From 0357 every
++	// game's, not only kWorldAskedBetween's: Day of the Tentacle's Oozo's
++	// shreds, room 26, 191, gain their answers too.)
+ 	const uint todoPlayed = todo.size();
+ 	const bool askedBetween = worldAskedBetween(gameIndex);
+ 	// (From 0292 each thing of this game's whose keeper a step sends away
+@@ -9891,7 +9892,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// 1 seen so, 2 seen otherwise.)
+ 	int valuesWithSeen[ARRAYSIZE(kWorldValuesWith)] = {};
+ 	{
+-		const uint filed = answers.size(), todoBefore = askedBetween ? MIN<uint>(todoPlayed, todo.size()) : todo.size(); // (from 0345 todoPlayed, see above)
++		const uint filed = answers.size(), todoBefore = MIN<uint>(todoPlayed, todo.size()); // (from 0345 todoPlayed, see above; from 0357 every game's)
+ 		auto revealedBy = [&](const Common::Array<int> &others) {
+ 			for (uint k = 0; k + 2 < others.size(); k += 3) {
+ 				const int value = others[k + 2], other = others[k + 1];
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7cc7555b..7ab058a2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -10844,6 +10844,37 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			check(useWith(kWorldVerbUse, carriedAt(61, 709), 186) && pictureHere(191) == 1 && !oozoHere() && shown(185) && pictureHere(185) == 1, "Oozo not gone at once once popped (191 in its picture 1), or his box not shown in its picture 1") &&
+ 			check(saved() && enter(g, 21, 0, problem) && enter(g, 26, 0, problem) && !oozoHere() && shown(185) && pictureHere(185) == 1, "Oozo back, or his box not shown, on entering again") &&
+ 			check(tap(kWorldVerbPickUp, 185) && carriedCount(26, 185) == 1 && _carried[carriedAt(26, 185)].picture == 1 && !shown(185) && pictureHere(185) == 0 && !oozoHere(), "Oozo's box not carried from its picture 1 as its pick up takes it");
++		// (From 0357 Oozo's shreds (191), with its export of this version: the
++		// answers from its picture 0 it files now (the pictures asked for
++		// between its answers of one and of two played, for every game), one
++		// of each of eight kinds, there only while his game keeps it
++		// untouchable (none reachable before he is popped); and once popped,
++		// from its picture 1, each of those kinds played as a player plays it,
++		// its first line said as its record has it.)
++		const bool v48 = _folder.getChild(Common::String::format("%s-v%d.svx", kWorldGames[g].gameid, worldExportVersion(kWorldGames[g].gameid))).exists();
++		if (ok && v48) {
++			const int shredKinds[8] = {2, 3, 4, 5, 6, 7, 8, 10};
++			int zero = 0, played = 0;
++			for (int kind : shredKinds) {
++				int after, flags, others[4 * 64], count, lines, speaker, costume, color;
++				char text[256];
++				zero += PanelBridge::thingAnswer(g, 26, 191, kind, 0, 0, after, flags, others, count, 64, lines);
++				if (!PanelBridge::thingAnswer(g, 26, 191, kind, 1, 0, after, flags, others, count, 64, lines) || lines <= 0 ||
++					!PanelBridge::answerLine(g, 26, 191, kind, 1, 0, 0, speaker, costume, color, text, sizeof(text))) continue;
++				const int o = thingIn(191);
++				if (o < 0 || !isThing(o) || pictureHere(191) != 1) continue;
++				_holding = Pair(); _pairing = Pair();
++				_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++				useOn(kind, -1, o);
++				// (Walked up to it first, as a player is: said once there.)
++				for (int t = 0; t < 600 && _speech.empty() && _notice.empty(); ++t) step(1);
++				played += (!_speech.empty() ? _speech : _notice) == text;
++				settle();
++			}
++			if (zero != 8 || played != 8) warning("SCUMMVERSE sandbox: Oozo's shreds: %d answers from its picture 0, %d played from its picture 1", zero, played);
++			ok = check(zero == 8 && played == 8, "Oozo's shreds' eight answers not filed from its picture 0, or not played from its picture 1 as a player plays them");
++			c.shreds += played;
++		}
+ 		// (A state of 0303's with Oozo popped, his box touchable as its answer
+ 		// left it then, in its picture 0: read back in its picture 1, carried
+ 		// from it; once carried, or made untouchable, not.)
+@@ -13748,6 +13779,13 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 									StageBridge::position(_player, nx, ny);
+ 									good = good && check(_room == 23 && fabs(nx - x23) < 2 && fabs(ny - y23) < 2 && !StageBridge::hidden(_player), "the small hole dug not taking the one played down into the nexus (room 23) where its record has them");
+ 									good = good && check(saved() && _room == 23 && pictureIn(g, 15, 121) == 1, "not kept in the nexus, or the hole not kept dug");
++									// (From 0357 back up to the canyon by the nexus's way up
++									// (174, kWorldGoesOn), as a player goes: the hole shown dug
++									// there, kept so; its tap goes down into the nexus again.)
++									good = good && check(there(174) && tapIt(174), "the nexus's way up to the canyon (174) not there");
++									good = good && check(_room == 15 && pictureIn(g, 15, 121) == 1 && there(121), "the nexus's way up not leading to the canyon, or the canyon not shown with its hole dug on coming back");
++									good = good && check(saved() && _room == 15 && pictureIn(g, 15, 121) == 1, "the canyon's hole not kept dug through a save and a load");
++									good = good && check(tapIt(121) && _room == 23, "the dug hole's tap not going down into the nexus again");
+ 								}
+ 								// (From 0345 the first engraved rods: the orange one in the
+ 								// cavern's view (room 24, 213) and the red one in the museum
+@@ -13757,6 +13795,16 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 									good = good && check(shownAsPlayed(34) && tapIt(264) && carriedCount(34, 264) == 1, "the red engraved rod not taken in the museum (room 34)");
+ 									good = good && check(saved() && carriedCount(24, 213) == 1 && carriedCount(34, 264) == 1, "the engraved rods not kept through a save and a load");
+ 								}
++								// (From 0357 the map (room 77, a map: its spires travelled to at
++								// a tap): each spire's way out into its place, as its door map
++								// has it, the one played arriving at the door back.)
++								if (good && current54 && installed(g, 77)) {
++									const int spires[5][2] = {{523, 56}, {524, 75}, {526, 49}, {527, 31}, {528, 61}};
++									for (const auto &sp : spires) {
++										if (!good || !installed(g, sp[1])) continue;
++										good = check(shownAsPlayed(77) && throughDoor(sp[0], sp[1]), "a spire of the map (room 77) not leading into its place");
++									}
++								}
+ 							}
+ 						}
+ 					}
+@@ -23397,8 +23445,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		++dott.failed;
+ 		warning("SCUMMVERSE sandbox Day of the Tentacle's things: the random draws, the strolls' clock or the later steps not left as found, for the checks after");
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery, the rain, the kite's session), %d talks of a session played, %d kept through saves and loads; %d failed",
+-		dott.played, dott.cases, dott.sessionTalks, dott.kept, dott.failed);
++	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep, the founding fathers' story to the quill pen, Red Edison's battery, the rain, the kite's session), %d talks of a session played, %d kept through saves and loads; %d failed; %d answers of Oozo's shreds played",
++		dott.played, dott.cases, dott.sessionTalks, dott.kept, dott.failed, dott.shreds);
+ 	failed += dott.failed;
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 44d573b0..1174f5ca 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -888,7 +888,7 @@ private:
+ 	// in the past's, either order; from 0308 the horse asleep
+ 	// and Oozo popped, his box drawn. Counted; `failed` where one is not as
+ 	// its things file has it.)
+-	struct TentacleThings { int cases = 0, played = 0, kept = 0, failed = 0, sessionTalks = 0; }; // (from 0332 `sessionTalks`: the kite's session's talks played)
++	struct TentacleThings { int cases = 0, played = 0, kept = 0, failed = 0, sessionTalks = 0, shreds = 0; }; // (from 0332 `sessionTalks`: the kite's session's talks played; from 0357 `shreds`: Oozo's shreds' answers played)
+ 	TentacleThings tentacleThingsPlayed();
+ 	// (From 0305 the "verbs" check's: the Last Crusade's things shown by what
+ 	// its game keeps, as a player plays them (Henry's house: the table cloth

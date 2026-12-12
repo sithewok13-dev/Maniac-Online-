@@ -1,0 +1,163 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a061f57e..1db8948a 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -396,6 +396,9 @@ static const int kWorldExportVersion = 25;
+ // room 9, 277: kWorldTalks, kWorldTalkChoices, kWorldTalkOnces,
+ // kWorldTalkScratches, kWorldTalkPhases, recorded from saved states,
+ // kWorldTalkResumes): "comi-v34".
++// From 0415 The Curse of Monkey Island's again (the cannon's hand with the
++// rope cut taking the cutlass and the gaff, kWorldRowCarries; room 12's
++// porthole no door, the ring used on it, kWorldGoesOn): "comi-v36".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -576,7 +579,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 27 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+-		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
++		same(gameid, "comi") ? 11 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415)
+ 		same(gameid, "dig") ? 26 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405)
+ 		same(gameid, "indy3") ? 22 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+@@ -3706,8 +3709,9 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// middle. With the rope tied its answers are filed not (they leave
+ 	// nothing): the map's way into room 10, its aiming only while 159 is
+ 	// clear (kWorldTalkBegins). Its game's, with 159 set, is a while in the
+-	// cannon and back on the deck (local script 2010), and 131 takes the
+-	// cutlass and the gaff (the export's run carries neither): not played.)
++	// cannon and back on the deck (local script 2010): not played. From
++	// 0415 131 takes the cutlass and the gaff (their owner none), played
++	// with both carried: kWorldRowCarries.)
+ 	{9, 9, 282, kWorldVerbUse, 335, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0}, {9, 9, 289, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 32, 0, 0, 0},
+ 	// (From 0373 the uniform taken off: Indy's own clothes (403) used alone
+ 	// once carried (its event 8, global 52 with 403: the uniform worn given
+@@ -4055,7 +4059,10 @@ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 18
+ // following).
+ static const int kWorldRowCarriedMost = 8;
+ struct WorldRowCarried { short game, room; int object; short kind; int things[kWorldRowCarriedMost]; short actor, costume; };
+-static const WorldRowCarried kWorldRowCarries[] = {{3, 25, 363, kWorldVerbWalk, {403, 405, 406, 337, 520, 402, 359, 357}, 2, 7}};
++// From 0415 The Curse of Monkey Island's cannon (room 9, 289) by the hand
++// with its rope cut, global script 131 (read with descumm, nothing copied),
++// which takes the cutlass (335) and the gaff (281) as it sinks the ship.
++static const WorldRowCarried kWorldRowCarries[] = {{3, 25, 363, kWorldVerbWalk, {403, 405, 406, 337, 520, 402, 359, 357}, 2, 7}, {9, 9, 289, kWorldVerbHand, {335, 281}, 0, 0}};
+ inline const WorldRowCarried *worldRowCarried(int game, int room, int object, int kind) {
+ 	for (const WorldRowCarried &r : kWorldRowCarries) if (r.game == game && r.room == room && r.object == object && r.kind == kind) return &r;
+ 	return nullptr;
+@@ -7076,10 +7083,20 @@ struct WorldGoesOn { short game, room; int object, with; };
+ // ashes (191; 192 and 193 hand theirs to it) picked up, 98 with 2 (190
+ // carried: bit 556), and the lid (195, 196) shut from inside, 98 with 1.
+ // Before, filed "a cut-scene", none: the arrow back the only way out.
++// From 0415 The Curse of Monkey Island's LeChuck's hold (room 12; read with
++// descumm, nothing copied): the ring (344), touchable once the bag (343)
++// over it is taken, used on the porthole (342). The ring's own verb hands it
++// on as the porthole's verb 25 (local script 2005): Guybrush out through
++// it, the ring taken (its owner none), global script 141 (its film, room 5
++// a while, then Part II's opening on the beach) into room 14 by 376. Before,
++// filed "not settling", none; the porthole is no door now (its hand's line
++// only: tools/world_maps.py's NOT_DOORS), where its hand went to room 14
++// and the ring was kept.
+ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
+ 	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
+-	{6, 32, 315, 35}}; // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
++	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
++	{9, 12, 342, 344}}; // (from 0415 The Curse's ring on the porthole, above)
+ inline bool worldGoesOnAny(int game, int room, int object) {
+ 	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 23b79373..7472fe5c 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -423,7 +423,7 @@ static const WorldRoom kWorldMap_comiRooms[] = {
+ 	{81, 0, 81}, {86, 0, 86},
+ };
+ static const WorldLink kWorldMap_comiLinks[] = {
+-	{9, 289, 10, 0, 0}, {9, 278, 11, 333, 0}, {10, 290, 9, 276, 0}, {11, 333, 9, 278, 0}, {12, 342, 14, 376, 0}, {13, 366, 28, 687, 0}, {13, 367, 33, 767, 0}, {13, 368, 29, 701, 0},
++	{9, 289, 10, 0, 0}, {9, 278, 11, 333, 0}, {10, 290, 9, 276, 0}, {11, 333, 9, 278, 0}, {13, 366, 28, 687, 0}, {13, 367, 33, 767, 0}, {13, 368, 29, 701, 0},
+ 	{13, 369, 26, 664, 0}, {13, 370, 15, 406, 0}, {13, 371, 15, 0, 0}, {13, 372, 15, 417, 0}, {13, 373, 14, 378, 0}, {14, 375, 13, 373, 0},
+ 	{14, 378, 13, 373, 0}, {15, 397, 16, 0, 0}, {15, 401, 21, 544, 0}, {15, 402, 18, 469, 0}, {15, 406, 13, 370, 0}, {15, 407, 13, 370, 0},
+ 	{15, 415, 22, 582, 0}, {15, 416, 13, 371, 0}, {15, 417, 13, 372, 0}, {16, 440, 15, 397, 0}, {18, 469, 15, 402, 0}, {18, 470, 20, 0, 0},
+@@ -553,7 +553,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 67, kWorldMap_digLinks, 156, kWorldMap_digAreas, 3},
+-	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 145, kWorldMap_comiAreas, 6},
++	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 144, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+ 	{kWorldMap_zakRooms, 99, kWorldMap_zakLinks, 240, kWorldMap_zakAreas, 7},
+ };
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b489fcf6..bdab4c6b 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -15966,7 +15966,40 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 					sunk2 = sunk2 && check(keptValue(g, cut) == 1 && keptValue(g, 0x8000 + 168) == 1 && _room == deck, "the cutlass on the rope: not cut (282's class 6 kept cleared, bit 168)");
+ 					sunk2 = sunk2 && check(saved() && keptValue(g, cut) == 1, "the rope cut not kept through a save and a load");
+ 					sunk2 = sunk2 && check(door(deck, cannon, wreck) && _dialog.phase != kDialogChoosing, "the cannon's hand with the rope cut: not into room 12");
++					// (From 0415 global script 131 takes the cutlass and the gaff
++					// as it sinks the ship: neither carried in room 12, nor after a
++					// save and a load. Before, both were kept.)
++					sunk2 = sunk2 && check(carriedCount(hull, cutlass) == 0 && carriedCount(deck, gaff) == 0 && saved() && carriedCount(hull, cutlass) == 0 && carriedCount(deck, gaff) == 0,
++						"the ship sunk: the cutlass or the gaff still carried");
+ 					if (sunk2) { ++c.played; ++c.kept; }
++					// (From 0415 LeChuck's hold (room 12; read with descumm, nothing
++					// copied): the porthole's (342) hand no door, its line only; the
++					// bag (343) taken with the hand, the ring (344) under it then
++					// touchable and taken; the ring held from the chest and tapped on
++					// the porthole (its verb 25, local script 2005, global 141): into
++					// Part II (room 14), the ring no longer carried, kept so through
++					// a save and a load. Before, the porthole's hand was a door into
++					// room 14 and the ring was kept.)
++					const int porthole = 342, bag = 343, ring = 344, cove = 14;
++					if (sunk2 && installed(g, cove)) {
++						what = "LeChuck's hold: the ring on the porthole (room 12, 342)";
++						++c.cases;
++						bool held = check(_room == wreck && there(porthole) && there(bag) && !there(ring), "the hold not shown with its porthole and bag, the ring not yet touchable");
++						held = held && check(coinOn(kWorldVerbHand, porthole) && _game == g && _room == wreck, "the porthole's hand: not its line, the one played gone from the hold");
++						held = held && check(coinOn(kWorldVerbHand, bag) && carriedCount(wreck, bag) == 1 && there(ring), "the bag not taken, or the ring under it not touchable then");
++						held = held && check(coinOn(kWorldVerbHand, ring) && carriedCount(wreck, ring) == 1 && !there(ring), "the ring not taken with the hand");
++						if (held) {
++							Pair p;
++							p.kind = kWorldVerbUse;
++							for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].room == wreck && _carried[n].id == ring) p.item = (int)n;
++							_holding = p;
++							useOn(kWorldVerbUse, -1, thingIn(porthole));
++							settle();
++						}
++						held = held && check(_game == g && _room == cove && carriedCount(wreck, ring) == 0 && carriedCount(wreck, bag) == 1, "the ring on the porthole: not into room 14, or the ring still carried");
++						held = held && check(saved() && carriedCount(wreck, ring) == 0 && carriedCount(wreck, bag) == 1, "the ring taken not kept through a save and a load");
++						if (held) { ++c.played; ++c.kept; }
++					}
+ 				}
+ 			}
+ 		}
+@@ -26045,9 +26078,17 @@ Common::Error SandboxEngine::verbsTest() {
+ 			int by = 0, unpictured = 0, offStage = 0, overThem = 0;
+ 			if (there) {
+ 				_speech.clear(); _saying.clear(); _notice.clear(); _noticeClock = 0;
++				// (From 0415 no one strolling off while the one played walks up
++				// to them: one of the cast given to who strolled away meanwhile
++				// was given nothing, by the draws alone (Sam & Max's doorman of
++				// room 15 given its 63, once The Curse's door map lost a door).
++				// Their clock let run again after, as it was.)
++				const int strollWas = _strollClock;
++				if (person) _strollClock = 1 << 30;
+ 				tapAt(sx, sy);
+ 				same = _pairing.kind && (person ? _pairing.person == n : _pairing.withThing == o) && !_holding.kind && PanelBridge::heldItem() < 0;
+ 				settle();
++				if (person) _strollClock = strollWas;
+ 				if (!person) same = same && pictureNow(o, id) == after && isCarried(g, room, id) == ((flags & 1) != 0);
+ 				same = same && isCarried(g, carryable[first], first) == !(flags & 4);
+ 				for (int i = 0; i < count; ++i) {
+@@ -28649,7 +28690,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see

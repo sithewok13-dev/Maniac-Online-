@@ -1,0 +1,433 @@
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index 33ecf6ed..367a8732 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -15,11 +15,13 @@ namespace Talks {
+ // (From 0330 menus of one 1024, was 256: the voodoo lady's talk's sixteen
+ // ways of beginning, by Largo's four things carried among them; a file of
+ // before read as before. From 0347 ways of beginning 128, was 32 (16
+-// before 0342), menus of one 4096: her talk by 341 and 259 too.)
++// before 0342), menus of one 4096: her talk by 341 and 259 too. From 0407
++// choices of a menu 32, was 16: Monkey Island 2's card catalog's drawer,
++// its twenty cards and its verbs; a file of before read as before.)
+ // The most a file holds: talks, the ways one begins, menus of one, choices
+ // of a menu, lines of a step (what an opening or a choice does), the values
+ // kept it leaves, things it gives, takes or shows anew, a text's bytes.
+-static const int kMostTalks = 64, kMostOpenings = 128, kMostMenus = 4096, kMostChoices = 16, kMostStepLines = 48,
++static const int kMostTalks = 64, kMostOpenings = 128, kMostMenus = 4096, kMostChoices = 32, kMostStepLines = 48,
+ 	kMostLeaves = 8, kMostGiven = 8, kMostTaken = 8, kMostPictures = 16, kMostTextBytes = 255;
+ // (From 0304 the further values kept a talk reads besides its first, each
+ // way of beginning by them all.)
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index b9dc54a7..1d1cff6c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -535,10 +535,12 @@ static const int kWorldExportVersion = 25;
+ // takes the one played): "samnmax-v39".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+-// kWorldTalks): "monkey2-v52".
++// kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
++// rooms 31 and 32, a card written down there: kWorldTalkTaps):
++// "monkey2-v53".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 27 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 28 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 26 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405)
+@@ -5286,6 +5288,47 @@ inline const WorldTalkBoxes *worldTalkBoxes(int game, int room) {
+ 	for (const WorldTalkBoxes &b : kWorldTalkBoxesTable) if (b.game == game && b.room == room) return &b;
+ 	return nullptr;
+ }
++// From 0407 a talk of a thing whose game shows a close-up of rooms of its own
++// (`rooms`: neither a place; kWorldTalksElsewhere's row has them) read by
++// its verb script (`verbScript`, the same in both) under the pointer: its
++// menus are the close-up as it stands (in `rooms[0]` that room alone; in
++// `rooms[1]` its variables `state` and which of its game's talk verbs
++// (kWorldTalkChoices) are shown), its choices each tapped as a player taps
++// there (a click in the room, the pointer put back after): in `rooms[0]` each
++// of its things `first` to `last` touchable there (at its middle, as its
++// game finds a thing under the pointer; numbered as the thing, its text
++// ours, `thingLabel` and its count from 1) and a spot where none is
++// (`leave`, its text `leaveLabel`); in `rooms[1]` each of its `spots` its
++// own script `spotScript` finds under the pointer (leaving its count from 1
++// in `spotVar`; the export runs it at points of the screen to find each
++// one's, by what the close-up shows then: numbered kWorldTalkTapSpot and its
++// count, its text ours, `spotLabel` and its count), then its game's talk
++// verbs shown, each as any talk's. Monkey Island 2's card catalog (room 30's
++// 301, Use or Look: loadRoom 31; read with descumm, nothing copied): room
++// 31's local script 200 takes a click on one of its twelve drawers (307 to
++// 318) into variable 329 (the drawer, 0 to 11) and loadRoom 32, elsewhere
++// the library again (actorFollowCamera); room 32's entry turns on its verbs
++// 120 (another drawer: room 31 again) and 121 (the library again), its local
++// 200 a click: its local 204 finds the card under the pointer (variable 106,
++// 1 to 20, by where room 32's local 205 shows the card shown, 160), shown
++// by 205 (its line, the card's heading and book, global script 63 naming
++// 325 by its number, 329 * 20 + the card), or put back if it was the one
++// shown; a book's card (325's class 9) turns verb 122 on ("I'll have to
++// remember that"), whose click writes the number down (local 206, as
++// kWorldTalkNames tells: 330 to 333). Its arrows to the drawers beside
++// (345 to 349) not offered: another drawer by verb 120 and room 31.
++static const int kWorldTalkTapSpot = 1000;
++struct WorldTalkTaps {
++	short game, room; int object; short kind; short rooms[2]; int verbScript;
++	int first, last; const char *thingLabel; int leave; const char *leaveLabel;
++	int spotScript, spotVar; short spots; const char *spotLabel;
++	int state[2];
++};
++static const WorldTalkTaps kWorldTalkTapsTable[] = {{1, 30, 301, kWorldVerbUse, {31, 32}, 200, 307, 318, "Drawer", 999, "Back to the library", 204, 106, 20, "Card", {329, 160}}};
++inline const WorldTalkTaps *worldTalkTaps(int game, int room, int object, int kind) {
++	for (const WorldTalkTaps &t : kWorldTalkTapsTable) if (t.game == game && t.room == room && t.object == object && t.kind == kind) return &t;
++	return nullptr;
++}
+ static const int kWorldTalkAlso = 6; // (from 0304: as Talks::kMostAlso; 4 from 0342, 6 from 0347)
+ // From 0330 a value a talk reads that is things carried (a talk's `reads` or
+ // `also` kWorldCarriedValue and its row here): 1 while every one of them is
+@@ -5675,7 +5718,8 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// offered (choice 124) asks what Indy has; the figurine given (120, taken
+ 	// from him) has him tell where the Lost Dialogue lies, one of bits 217 to
+ 	// 219 picked by chance (kWorldTalkChances) and 233 the hint, and go in.)
+-	{4, 19, 209, kWorldVerbOpen, 0, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}}};
++	{4, 19, 209, kWorldVerbOpen, 0, 0x8000 + 137, 0, {kWorldCarriedValue + 11, 233, 0}},
++	{1, 30, 301, kWorldVerbUse, 0, 0, 0, {}}}; // (from 0407 Monkey Island 2's card catalog, a card written down there, its game's last: kWorldTalkTaps)
+ // From 0400 values of a game its script sets one of by chance, each as
+ // likely, the others cleared: a talk's step that leaves any of them set has
+ // the new engine set one of them so (its own pick, each as likely), the
+@@ -5802,7 +5846,8 @@ struct WorldTalkElsewhere { short game, room; int object; short kind, least; sho
+ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}},
+ 	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0332)
+ 	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 11, {0, 0}}, // (from 0355 the crane cab: once the dog is in a car)
+-	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}}; // (from 0399 Indy's office: only with the Lost Dialogue carried)
++	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0399 Indy's office: only with the Lost Dialogue carried)
++	{1, 30, 301, kWorldVerbUse, 0, {31, 32}}}; // (from 0407 Monkey Island 2's card catalog's close-up: kWorldTalkTaps)
+ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 18ac09d9..4c507944 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6693,6 +6693,10 @@ void ScummEngine::scummverseTimedSpot(int script) {
+ // taps its walk box; a way of beginning by its dog's car played as a player
+ // puts the dog there (the meat used on that car on foot); a step that would
+ // move a car about set aside (see there).
++// From 0407 a thing's close-up its verb script reads under the pointer
++// (kWorldTalkTaps): its states its menus, its things and spots tapped as a
++// player taps them, its verbs as any talk's; a step's pictures and touches
++// those of the talk's place only (none of the close-up's own rooms).
+ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace Talks = ::Scummverse::Talks;
+ 	namespace TalksBridge = ::Scummverse::TalksBridge;
+@@ -6947,7 +6951,57 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		return false;
+ 	};
++	// (From 0407 a thing's close-up read under the pointer, kWorldTalkTaps:
++	// the talk under way's, else none; where its script finds each of its
++	// spots, by the spot shown (its `state[1]`): each spot's point, x then y,
++	// -1 none; a spot of none in its first room (`leave`) likewise.)
++	const WorldTalkTaps *taps = nullptr;
++	Common::HashMap<int, Common::Array<int> > tapSpots;
++	auto tapsIn = [&](int k) { return taps && _currentRoom == taps->rooms[k]; };
++	auto tapsSpots = [&]() {
++		const int shownSpot = readVar(taps->state[1]);
++		if (tapSpots.contains(shownSpot)) return tapSpots[shownSpot];
++		Common::Array<int> at(2 * (taps->spots + 1), -1), sums(3 * (taps->spots + 1), 0);
++		const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y), was = readVar(taps->spotVar), budget = _scummverseStepBudget;
++		const int left = MAX<int>(0, camera._cur.x - _screenWidth / 2);
++		Common::Array<int> hits;
++		for (int y = 0; y < _roomHeight; y += 2)
++			for (int x = left; x < left + _screenWidth && x < _roomWidth; x += 2) {
++				VAR(VAR_VIRT_MOUSE_X) = x; VAR(VAR_VIRT_MOUSE_Y) = y;
++				_scummverseStepBudget = 4000000;
++				runScript(taps->spotScript, false, false, nullptr);
++				const int k = readVar(taps->spotVar);
++				if (k >= 1 && k <= taps->spots) { sums[3 * k] += x; sums[3 * k + 1] += y; ++sums[3 * k + 2]; hits.push_back(k); hits.push_back(x); hits.push_back(y); }
++			}
++		// (Each spot's hit nearest the middle of its hits: a point its script
++		// finds it at.)
++		Common::Array<int> best(taps->spots + 1, -1);
++		for (uint h = 0; h + 2 < hits.size(); h += 3) {
++			const int k = hits[h], mx = sums[3 * k] / sums[3 * k + 2], my = sums[3 * k + 1] / sums[3 * k + 2];
++			const int d = ABS(hits[h + 1] - mx) + ABS(hits[h + 2] - my);
++			if (best[k] < 0 || d < best[k]) { best[k] = d; at[2 * k] = hits[h + 1]; at[2 * k + 1] = hits[h + 2]; }
++		}
++		VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY; writeVar(taps->spotVar, was); _scummverseStepBudget = budget;
++		tapSpots[shownSpot] = at;
++		return at;
++	};
++	// (Its spot of no thing in its first room: the first, row by row.)
++	auto tapsLeave = [&](int &x, int &y) {
++		const int left = MAX<int>(0, camera._cur.x - _screenWidth / 2);
++		for (y = 0; y < _roomHeight; y += 2)
++			for (x = left; x < left + _screenWidth && x < _roomWidth; x += 2) if (!findObject(x, y)) return true;
++		return false;
++	};
++	// (Its things touchable in its first room, each at its middle as its game
++	// finds it under the pointer.)
++	auto tapsThing = [&](int obj, int &x, int &y) {
++		const int i = getObjectIndex(obj);
++		if (i <= 0 || getClass(obj, kObjectClassUntouchable)) return false;
++		x = _objs[i].x_pos + _objs[i].width / 2; y = _objs[i].y_pos + _objs[i].height / 2;
++		return findObject(x, y) == obj;
++	};
+ 	auto shownUp = [&]() {
++		if (taps) return (tapsIn(0) || tapsIn(1)) && VAR(VAR_VERB_SCRIPT) == taps->verbScript && _userPut > 0 && !busy();
+ 		if (boxed) return _currentRoom == boxed->room && VAR(VAR_VERB_SCRIPT) == boxed->verbScript && !vm.cutSceneStackPointer && !_sentenceNum && (_userPut > 0 || boxed->aimer) && !boxesBusy(); // (from 0370 a cannon's with the hold taken)
+ 		if (icons) {
+ 			Common::Array<int> ids, slots;
+@@ -6957,7 +7011,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		}
+ 		return verbsUp() || showUp();
+ 	};
+-	auto menuUp = [&]() { return shownUp() && (boxed || readVar(choiceVar) == 0); };
++	auto menuUp = [&]() { return shownUp() && (boxed || taps || readVar(choiceVar) == 0); };
+ 	// (Its choices in the order shown: down the screen, as its script places
+ 	// them; from 0318 a game of icons, across its strip, no texts.)
+ 	struct Shown { Common::Array<int> ids; Common::Array<Common::String> texts; bool paged = false; };
+@@ -6974,6 +7028,20 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			m.texts.resize(m.ids.size());
+ 			return m;
+ 		}
++		// (From 0407 a close-up's, kWorldTalkTaps: its things or its spots,
++		// then its verbs shown.)
++		if (tapsIn(0)) {
++			for (int o = taps->first; o <= taps->last; ++o) {
++				int x, y;
++				if (tapsThing(o, x, y)) { m.ids.push_back(o); m.texts.push_back(Common::String::format("%s %d", taps->thingLabel, o - taps->first + 1)); }
++			}
++			int x, y;
++			if (tapsLeave(x, y)) { m.ids.push_back(taps->leave); m.texts.push_back(taps->leaveLabel); }
++		} else if (tapsIn(1)) {
++			const Common::Array<int> at = tapsSpots();
++			for (int k = 1; k <= taps->spots; ++k) if (at[2 * k] >= 0) { m.ids.push_back(kWorldTalkTapSpot + k); m.texts.push_back(Common::String::format("%s %d", taps->spotLabel, k)); }
++		}
++		const uint base = m.ids.size();
+ 		Common::Array<int> tops;
+ 		const bool showing = showUp();
+ 		for (int id = showing ? shows->first - 1 : how->first; id <= (showing ? shows->last : how->last); ++id) {
+@@ -7001,7 +7069,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			byte shown[512];
+ 			memset(shown, 0, sizeof(shown));
+ 			if (t && (_game.version == 8 || coded)) convertMessageToString(t, shown, sizeof(shown) - 1);
+-			m.ids.insert_at(at, number); m.texts.insert_at(at, !t ? Common::String() : _game.version == 8 || coded ? printable(shown, sizeof(shown)) : printable(t, sizeOf(rtVerb, slot)));
++			m.ids.insert_at(base + at, number); m.texts.insert_at(base + at, !t ? Common::String() : _game.version == 8 || coded ? printable(shown, sizeof(shown)) : printable(t, sizeOf(rtVerb, slot)));
+ 		}
+ 		return m;
+ 	};
+@@ -7024,6 +7092,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto hasNow = [&]() {
+ 		Has h;
+ 		h.room = _currentRoom;
++		// (From 0407 a close-up's, kWorldTalkTaps: in its second room its
++		// state and its verbs shown, in its first nothing.)
++		if (tapsIn(1)) {
++			for (int k = 0; k < 2 && taps->state[k]; ++k) h.crane.push_back(readVar(taps->state[k]));
++			for (int v = how->first; v <= how->last; ++v) h.crane.push_back(verbUp(v));
++		}
+ 		if (boxed) {
+ 			for (int k = 0; k < 6 && boxed->state[k]; ++k) h.crane.push_back(readVar(boxed->state[k]));
+ 			h.crane.push_back(_actors[ego]->_room);
+@@ -7063,7 +7137,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// (From 0369 not by a game's scratch, kWorldTalkScratches, nor, where
+ 	// `forgetting`, by its phase's forgotten values.)
+ 	auto sameHasAs = [&](const Has &a, const Has &b, bool forgetting) {
+-		if (boxed) return a.room == b.room && a.crane == b.crane; // (from 0355: its state alone)
++		if (boxed || taps) return a.room == b.room && a.crane == b.crane; // (from 0355: its state alone; from 0407 a close-up's, kWorldTalkTaps, so too)
+ 		if (drawn) return a.room == b.room && a.vars.size() == b.vars.size() && drawn->score < (int)a.vars.size() && a.vars[drawn->score] == b.vars[drawn->score]; // (from 0381: its score alone)
+ 		if (a.room != b.room || a.slots != b.slots || a.owners != b.owners || a.states != b.states || a.classes != b.classes || a.vars.size() != b.vars.size() || a.bits.size() != b.bits.size()) return false;
+ 		for (uint v = 0; v < a.vars.size(); ++v)
+@@ -7190,13 +7264,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// own loaded here to be drawn, are none of its place's.)
+ 			bool strip = false;
+ 			for (int i = 1; icons && i < _numLocalObjects && !strip; ++i) strip = _objs[i].obj_nr == o && _objs[i].fl_object_index;
+-			if (!has && !strip && b.states[o] != _objectStateTable[o] && inPlace(o) && !worldTalkAnimated(gameIndex, room, o) && s.pictures.size() < 2 * (uint)Talks::kMostPictures) { s.pictures.push_back(o); s.pictures.push_back(_objectStateTable[o]); }
++			const bool ownPlace = !taps || _currentRoom == room; // (from 0407 none of a close-up's rooms, kWorldTalkTaps)
++			if (!has && !strip && ownPlace && b.states[o] != _objectStateTable[o] && inPlace(o) && !worldTalkAnimated(gameIndex, room, o) && s.pictures.size() < 2 * (uint)Talks::kMostPictures) { s.pictures.push_back(o); s.pictures.push_back(_objectStateTable[o]); }
+ 			// (From 0320 one of its place it makes touchable or untouchable, as
+ 			// its scripts clear or set its untouchable class, in a game of
+ 			// kWorldTalkTouches: Monkey Island 2's spit on the Bloody Lip's wall,
+ 			// 74, shown by Largo's business.)
+ 			const bool away = getClass(o, kObjectClassUntouchable);
+-			if (touching && !has && !strip && away != b.away[o] && inPlace(o) && s.touches.size() < 2 * (uint)Talks::kMostPictures) { s.touches.push_back(o); s.touches.push_back(away ? Talks::kUntouchable : Talks::kTouchable); }
++			if (touching && !has && !strip && ownPlace && away != b.away[o] && inPlace(o) && s.touches.size() < 2 * (uint)Talks::kMostPictures) { s.touches.push_back(o); s.touches.push_back(away ? Talks::kUntouchable : Talks::kTouchable); }
+ 		}
+ 	};
+ 	auto heard = [&](Step &s) {
+@@ -7337,6 +7412,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// dog's car as a player puts the dog in it, the meat used on it on
+ 		// foot, the place then left and arrived at again, the cab's.)
+ 		boxed = t.object == kWorldArrivalAnswer ? worldTalkBoxes(gameIndex, t.room) : nullptr;
++		taps = worldTalkTaps(gameIndex, t.room, t.object, t.kind); // (from 0407)
+ 		drawn = worldTalkDraws(gameIndex, t.room, t.object); // (from 0381)
+ 		if (!snap && boxed && t.reads == boxed->dogVar && value) {
+ 			writeVar(boxed->footBit, 1);
+@@ -7544,7 +7620,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			}
+ 			// (Taken: its choice variable so, or the menu put away, as its verb
+ 			// script takes a tap.)
+-			if (tapped && (boxed || readVar(choiceVar) == tapped || !shownUp())) taken = true;
++			if (tapped && (boxed || taps || readVar(choiceVar) == tapped || !shownUp())) taken = true;
+ 			if (!_scummverseStepBudget || frames > kSegmentFrames || shouldQuit()) {
+ 				Common::String running;
+ 				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
+@@ -7631,6 +7707,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			}
+ 			if (menuUp()) {
+ 				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
++				tookHold = tookHold || taps; // (from 0407 a close-up's menu up: its own verb script's, kWorldTalkTaps)
+ 				if (resuming) { resuming = false; r.steps = snap->steps; }
+ 				else { after(b, t.room, s); r.steps.push_back(s); }
+ 				s = Step();
+@@ -7731,6 +7808,18 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					if (VAR_LEFTBTN_HOLD != 0xFF) VAR(VAR_LEFTBTN_HOLD) = 0;
+ 					runInputScript(kSceneClickArea, 0, 1);
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
++				} else if (taps && (tapsIn(0) || id >= kWorldTalkTapSpot)) {
++					// (From 0407 a close-up's thing, spot or spot of none tapped as a
++					// player taps there (kWorldTalkTaps), the pointer put back after.)
++					int x = -1, y = -1;
++					if (tapsIn(0) && id == taps->leave) tapsLeave(x, y);
++					else if (tapsIn(0)) tapsThing(id, x, y);
++					else if (id - kWorldTalkTapSpot <= taps->spots) { const Common::Array<int> at = tapsSpots(); x = at[2 * (id - kWorldTalkTapSpot)]; y = at[2 * (id - kWorldTalkTapSpot) + 1]; }
++					if (x < 0) mismatch("a close-up's thing or spot not to be tapped (kWorldTalkTaps)", t.object, id);
++					const int mouseX = VAR(VAR_VIRT_MOUSE_X), mouseY = VAR(VAR_VIRT_MOUSE_Y);
++					VAR(VAR_VIRT_MOUSE_X) = x; VAR(VAR_VIRT_MOUSE_Y) = y;
++					runInputScript(kSceneClickArea, 0, 1);
++					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else if (_game.version >= 7) {
+ 					// (From 0350 a later game's verb script, which reads the verb under
+ 					// the pointer (Full Throttle's global 12: getVerbFromXY): the
+@@ -7745,7 +7834,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					VAR(VAR_VIRT_MOUSE_X) = mouseX; VAR(VAR_VIRT_MOUSE_Y) = mouseY;
+ 				} else runInputScript(kVerbClickArea, showUp() ? shownVerb(id) : id, 1); // (from 0352 a show menu's thing by its slot)
+ 				heard(s);
+-				if (boxed || readVar(choiceVar) == id || !shownUp()) taken = true;
++				if (boxed || taps || readVar(choiceVar) == id || !shownUp()) taken = true;
+ 				continue;
+ 			}
+ 			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 611f23d8..6ba2f383 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18913,7 +18913,7 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 	// (A choice tapped as a player taps it, by its number in its game:
+ 	// its page turned to it first; its step's first line the choice, said
+ 	// by the one played.)
+-	bool unsaid = false;
++	bool unsaid = false, tapped = false;
+ 	auto choose = [&](int number) {
+ 		if (_dialog.phase != kDialogChoosing) return false;
+ 		int index = -1;
+@@ -18938,7 +18938,9 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 		char first[256] = "";
+ 		// (From 0330 one its game says not, its cut-scene's lines at once:
+ 		// `unsaid`, the voodoo lady's doll made.)
+-		if (_dialog.phase != kDialogSaying || !TalksBridge::stepLine(0, speaker, costume, color, first, sizeof(first)) || (!unsaid && (speaker != Talks::kSpeakerPlayed || strcmp(first, chosen)))) return false;
++		// (From 0407 a close-up's tap, `tapped`: its step says the choice
++		// not, nor perhaps anything.)
++		if (!tapped && (_dialog.phase != kDialogSaying || !TalksBridge::stepLine(0, speaker, costume, color, first, sizeof(first)) || (!unsaid && (speaker != Talks::kSpeakerPlayed || strcmp(first, chosen))))) return false;
+ 		++c.choices;
+ 		settle();
+ 		return true;
+@@ -19305,7 +19307,9 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 						return doAt(kWorldVerbLook, 182) && _room == 19;
+ 					};
+ 					// (A way through his talk, begun by these values, to a step giving `wanted`, as found in its file.)
+-					auto wayTo = [&](const int *values, int wanted, int talk = -1, int count = 4) {
++					// (From 0407 to a step leaving the kept value `leaves` at `wanted`
++					// where `leaves` is given, else to one giving that thing.)
++					auto wayTo = [&](const int *values, int wanted, int talk = -1, int count = 4, int leaves = 0) {
+ 						Common::Array<int> found;
+ 						Common::Array<Common::Array<int> > ways;
+ 						Common::Array<int> seen;
+@@ -19327,7 +19331,8 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 								if (!TalksBridge::choice(k, id, text, sizeof(text)) || !TalksBridge::choose(k)) break;
+ 								Common::Array<int> further = ways[w];
+ 								further.push_back(id);
+-								for (int l = 0; l < TalksBridge::stepGiven(); ++l) { int room, object; char name[4]; if (TalksBridge::stepGive(l, room, object, name, sizeof(name)) && object == wanted) found = further; }
++								for (int l = 0; !leaves && l < TalksBridge::stepGiven(); ++l) { int room, object; char name[4]; if (TalksBridge::stepGive(l, room, object, name, sizeof(name)) && object == wanted) found = further; }
++								for (int l = 0; leaves && l < TalksBridge::stepLeaves(); ++l) { int var, value; if (TalksBridge::stepLeave(l, var, value) && var == leaves && value == wanted) found = further; }
+ 								if (TalksBridge::menuUp() && Common::find(seen.begin(), seen.end(), TalksBridge::menuIndex()) == seen.end()) { seen.push_back(TalksBridge::menuIndex()); ways.push_back(further); }
+ 							}
+ 						TalksBridge::end();
+@@ -19373,8 +19378,51 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 						// carried, 334 at 150, the card's 333 at 0. By a name of the
+ 						// test's own only from an export before it.)
+ 						const int librarian = TalksBridge::find(g, 30, 296, kWorldVerbTalk, 8);
++						// (From 0407 the card written down as a player writes it: the
++						// card catalog (room 30's 301) used, a way through its close-up
++						// (rooms 31 and 32, kWorldTalkTaps; found in its file) to the
++						// step that writes her recipes' number, 150, into 333 taken:
++						// its drawer, its card shown, "I'll have to remember that".
++						// By hand only from an export before it.)
++						const int catalog = TalksBridge::find(g, 30, 301, kWorldVerbUse, 0);
++						if (librarian >= 0 && catalog >= 0) {
++							const int none[1] = {0};
++							const Common::Array<int> written = wayTo(none, 150, catalog, 1, 333);
++							// (Its card shown a menu of its own, as its game tells it apart by
++							// the card shown (160): in the drawer the way goes by, a card
++							// that is no book's (no "remember" verb, 122) leads to a menu
++							// not the drawer's, and tapped again puts it back, the drawer's.)
++							bool apart = false;
++							for (int k = 1; ok && !written.empty() && !apart && k <= 20; ++k) {
++								auto at = [&](int n) {
++									if (!TalksBridge::begin(g, catalog, none, 1, 0)) return -1;
++									const int ids[3] = {written[0], kWorldTalkTapSpot + k, kWorldTalkTapSpot + k};
++									for (int i = 0; i < n; ++i) {
++										int index = -1;
++										for (int q = 0; TalksBridge::menuUp() && q < TalksBridge::choices(); ++q) { int id; char text[4]; if (TalksBridge::choice(q, id, text, sizeof(text)) && id == ids[i]) index = q; }
++										if (index < 0 || !TalksBridge::choose(index)) return -1;
++									}
++									return TalksBridge::menuUp() ? TalksBridge::menuIndex() : -1;
++								};
++								const int drawer = at(1), shownCard = at(2);
++								bool remember = false;
++								for (int q = 0; shownCard >= 0 && q < TalksBridge::choices(); ++q) { int id; char text[4]; remember = remember || (TalksBridge::choice(q, id, text, sizeof(text)) && id == 122); }
++								if (shownCard >= 0 && !remember) apart = drawer >= 0 && shownCard != drawer && at(3) == drawer;
++								TalksBridge::end();
++							}
++							ok = ok && check(apart, "the card catalog's talk: a card shown no menu of its own, or not put back by a tap again");
++							ok = ok && check(!written.empty() && enter(g, 30, 0, problem) && doAt(kWorldVerbUse, 301) && _dialog.phase == kDialogChoosing && _dialog.talk == catalog,
++								"the card catalog (room 30's 301) used: not its talk, or no way in it to her recipes' card written down");
++							// (Its taps said by no one: a drawer, a card, a line of its own.)
++							tapped = true;
++							for (uint k = 0; ok && k < written.size(); ++k) ok = check(choose(written[k]), "the card catalog's talk: a choice of the way found not there");
++							tapped = false;
++							if (ok) settle();
++							if (_dialog.phase) dialogEnd(false);
++							ok = ok && check(keptValue(g, 333) == 150 && _room == 30, "the card catalog's way: not 333 at 150, or not back in the library");
++							if (ok) ++c.card;
++						} else if (librarian >= 0) _kept[g * 65536 + 333] = 150;
+ 						if (librarian >= 0) {
+-							_kept[g * 65536 + 333] = 150;
+ 							const int card[1] = {150};
+ 							const Common::Array<int> checkout = wayTo(card, 302, librarian, 1);
+ 							int her = -1;
+@@ -28167,8 +28215,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 8e67cbd7..edaa8754 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1005,7 +1005,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

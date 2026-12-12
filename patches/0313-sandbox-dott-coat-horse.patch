@@ -1,0 +1,570 @@
+diff --git a/common/scummverse_stage.cpp b/common/scummverse_stage.cpp
+index ea434f53..37be00ce 100644
+--- a/common/scummverse_stage.cpp
++++ b/common/scummverse_stage.cpp
+@@ -430,6 +430,19 @@ int Scene::addActor(const uint8_t *data, size_t size, double height, double pixe
+ 	return (int)_actors.size() - 1;
+ }
+ 
++bool Scene::dress(int n, const uint8_t *data, size_t size, std::string &error) {
++	if (n < 0 || n >= (int)_actors.size()) { error = "no such actor"; return false; }
++	World::SourceSprite sprite;
++	if (!World::parseSprite(data, size, sprite, error)) return false;
++	Actor &a = _actors[n];
++	a.sprite = std::move(sprite);
++	for (int c = 0; c < 256; ++c)
++		a.colors[c] = 0xFF000000u | (uint32_t)a.sprite.palette[c * 3] << 16 | (uint32_t)a.sprite.palette[c * 3 + 1] << 8 | a.sprite.palette[c * 3 + 2];
++	a.drawnFrame = -1;
++	_seen.valid = false; // (drawn anew whole: its frame's number may be the same)
++	return true;
++}
++
+ void Scene::place(int n, Point at) {
+ 	if (n < 0 || n >= (int)_actors.size()) return;
+ 	Actor &a = _actors[n];
+@@ -1525,6 +1538,12 @@ int addActor(const unsigned char *data, size_t size, double height, double pixel
+ 	if (n < 0) report(problem, error, capacity);
+ 	return n;
+ }
++bool dress(int actor, const unsigned char *data, size_t size, char *error, int capacity) {
++	std::string problem;
++	const bool ok = stage().dress(actor, data, size, problem);
++	if (!ok) report(problem, error, capacity);
++	return ok;
++}
+ int actorCount() { return stage().actorCount(); }
+ void place(int actor, double x, double y) { stage().place(actor, {x, y}); }
+ void seat(int actor, double x, double y) { stage().seat(actor, {x, y}); }
+diff --git a/common/scummverse_stage.h b/common/scummverse_stage.h
+index 23331cc1..6e3bdef2 100644
+--- a/common/scummverse_stage.h
++++ b/common/scummverse_stage.h
+@@ -167,6 +167,10 @@ class Scene {
+ public:
+ 	bool load(const uint8_t *data, size_t size, double pixelAspect, int gameScreenWidth, int screenWidth, int screenHeight, std::string &error);
+ 	int addActor(const uint8_t *data, size_t size, double height, double pixelAspect, std::string &error); // its number, -1 on error
++	// From 0313 drawn from another character's art (bytes of a .svc file:
++	// one of the cast posed, WorldCatalog::kWorldCastPoses), where it is, as
++	// tall, the same way; false (with `error`, as it was) when malformed.
++	bool dress(int actor, const uint8_t *data, size_t size, std::string &error);
+ 	void place(int actor, Point at);
+ 	// Exactly there, as it is (not moved into the walk boxes): someone
+ 	// seated where no one walks (a plane's seat).
+diff --git a/common/scummverse_stage_engine.h b/common/scummverse_stage_engine.h
+index fed2c22e..d2154aa9 100644
+--- a/common/scummverse_stage_engine.h
++++ b/common/scummverse_stage_engine.h
+@@ -19,6 +19,8 @@ bool load(const unsigned char *data, size_t size, double pixelAspect, int gameSc
+ // A character (bytes of a .svc file) `height` times the scene's people's
+ // height; its number, -1 when malformed.
+ int addActor(const unsigned char *data, size_t size, double height, double pixelAspect, char *error, int capacity);
++// (From 0313 another character's art, where it is, as tall: Scene::dress.)
++bool dress(int actor, const unsigned char *data, size_t size, char *error, int capacity);
+ int actorCount();
+ void place(int actor, double x, double y);     // feet, source pixels (moved into the walk boxes)
+ void seat(int actor, double x, double y);      // exactly there (someone seated where no one walks)
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 423885c6..595d4d31 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -250,10 +250,16 @@ static const int kWorldExportVersion = 25;
+ // draft, its cut-scene skipped, bit 3450 let go, kWorldLetGoValues, bits
+ // 3493 and 3530 kept; the shore waded into with the boat called,
+ // kWorldValueArrivals' `wade`; the boat drawn as an actor in its costume 19,
+-// kWorldActorThings, its tap sailing to the waterspout): "loom-v28".
++// kWorldActorThings, its tap sailing to the waterspout): "loom-v28"; from
++// 0313 Day of the Tentacle's again (its lab coat, room
++// 16's 112, taken once Red Edison is given the help-wanted sign: its class 6
++// kept as a class its game starts it with taken, kWorldKeptClasses' negative,
++// the sign given to him a row of kWorldValueReaders filed under him, given to
++// through his thing as kWorldGivenAs has it; its horse drawn asleep once read
++// to, its costume's own animation, kWorldCastPoses): "tentacle-v38".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 12 :
++	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 16 : same(gameid, "monkey2") ? 15 : same(gameid, "tentacle") ? 13 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+ 		same(gameid, "dig") ? 9 : // (from 0310)
+ 		same(gameid, "indy3") ? 7 : // (from 0305)
+@@ -1984,11 +1990,16 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
+ // carried (its Close gives it again), and its temple's spiral design (room
+ // 77, 1056) with class 6 (stuck in the wall), which the lamp lit used on it
+ // clears: kept as kWorldClassValue + 6 (the lamp lit) and + 7 (the spiral
+-// loose).
++// loose). From 0313 Day of the Tentacle's lab coat (room 16, 112, read with
++// descumm, nothing copied), which its game starts with class 6 (Red
++// Edison's: only employees may take it), cleared by his local script 204 as
++// he is given the help-wanted sign (room 34, 300): kept as kWorldClassValue
++// + 8 (the coat free to take).
+ struct WorldKeptClass { short game; int object; short cls; };
+ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
+ 	{3, 133, 6}, {3, 135, -6}, {3, 203, 6}, // (from 0305)
+-	{4, 1050, -6}, {4, 1056, -6}}; // (from 0307)
++	{4, 1050, -6}, {4, 1056, -6}, // (from 0307)
++	{5, 112, -6}}; // (from 0313)
+ static const int kWorldClassValue = 0x5000;
+ inline const WorldKeptClass *worldKeptClass(int game, int var) {
+ 	const int k = var - kWorldClassValue;
+@@ -2029,7 +2040,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, kWorldClassValue + 3, {1, 0, 0, 0}}, {3, kWorldClassValue + 4, {1, 0, 0, 0}}, {3, kWorldClassValue + 5, {1, 0, 0, 0}}, // (from 0305)
+ 	{4, kWorldClassValue + 6, {1, 0, 0, 0}}, {4, kWorldClassValue + 7, {1, 0, 0, 0}}, // (from 0307)
+ 	{5, 0x8000 + 104, {1, 0, 0, 0}}, // (from 0308)
+-	{2, 0x8000 + 3493, {1, 0, 0, 0}}, {2, 0x8000 + 3530, {1, 0, 0, 0}}}; // (from 0312)
++	{2, 0x8000 + 3493, {1, 0, 0, 0}}, {2, 0x8000 + 3530, {1, 0, 0, 0}}, // (from 0312)
++	{5, kWorldClassValue + 8, {1, 0, 0, 0}}}; // (from 0313)
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -2268,7 +2280,9 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (From 0312 Loom's sky over the cliff, by its drafts' kinds
+ 	// (kWorldVerbDraft, 32, and its index; backwards 16 more): see below.)
+ 	{2, 2, 156, 32, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0}, {2, 2, 156, 48, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
+-	{2, 2, 156, 35, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0}};
++	{2, 2, 156, 35, 0, 0, 0, 0, 0x8000 + 3493, 0, 0, 0},
++	// (From 0313 Day of the Tentacle's lab coat: see below.)
++	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 300, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}, {5, 16, 112, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 8, 0, 0, 0}};
+ // From 0296 a later game's rows too (a thing of its place, no `kids`,
+ // `marks`, `powered` or `later`): the export plays each as it plays an answer
+ // of two (or of one, no `with`) with the value it reads at each it can hold,
+@@ -2463,7 +2477,18 @@ static const WorldValueReader kWorldValueReaders[] = {
+ // not 204's cut-scene and the horse's talk. Before, each was played as its
+ // game starts it: read to again, the horse fell asleep again and the
+ // dentures were shown in the glass again, though carried. (Its entry draws
+-// the horse asleep then: not shown here.)
++// the horse asleep then: not shown here; from 0313 kWorldCastPoses.)
++// From 0313 Day of the Tentacle's lab coat (room 16, read with descumm,
++// nothing copied), by its class 6 (kWorldKeptClasses' ninth row, as its
++// negative: 1 once it is cleared). Red Edison (his cast's costume 83, given
++// to through his thing 113, kWorldGivenAs; a later game's row of one of its
++// cast is filed under them, kWorldPersonThing and the costume, `with` the
++// thing given) given the help-wanted sign (300, room 34's), his local script
++// 202 hands it to 204: the sign used up, his lines, the coat's class 6
++// cleared (at 0 and 1 alike). The coat's Pick up: at 0 his refusal (only his
++// employees may take it, its cut-scene's lines), at 1 taken. Before, its
++// class was never kept: the coat could never be taken, nor anything it is
++// for (Ben Franklin's kite, room 9, not played).
+ // (From 0286 a row's `need`, a thing or one of its game's cast.)
+ inline bool worldValueNeedsPerson(const WorldValueReader &v) { return v.need >= kWorldPersonThing; }
+ // (From 0288 what a row's answer is filed under besides its thing: its
+@@ -2626,6 +2651,22 @@ struct WorldCastGone { short game, costume; int var; };
+ // not carried: kWorldCastThings).
+ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76}, {0, 42, 0x8000 + 134}, {1, 25, 0x8000 + 361},
+ 	{1, 29, 0x8000 + 71}, {1, 73, kWorldClassValue + 2}, {1, 73, 0x8000 + 74}};
++// From 0313 one of a game's cast drawn in another animation of its own
++// costume while a value kept is set, as its place's entry draws them then:
++// the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
++// standing, walking and talking in that animation alone: no one of the cast
++// to play, nor a character of its own), and the new engine dresses them so
++// where they are (not the one played), standing still meanwhile. Day of the
++// Tentacle's horse (room 21, costume 89; its entry, read with descumm, nothing
++// copied, animates its actor 5 in animation 9 once bit 104 is set: asleep,
++// as its local script 202 leaves it, the textbook read to it). Before, it
++// stood as awake whatever it was read.
++struct WorldCastPose { short game, costume; int var; short pose; };
++static const WorldCastPose kWorldCastPoses[] = {{5, 89, 0x8000 + 104, 9}};
++inline const WorldCastPose *worldCastPose(int game, int costume) {
++	for (const WorldCastPose &p : kWorldCastPoses) if (p.game == game && p.costume == costume) return &p;
++	return nullptr;
++}
+ // From 0297 places only a place's answer takes the one played to (0283's
+ // answers that go elsewhere), no door of its map leading in: kept with their
+ // own doors by tools/world_maps.py (its STORY_PLACES), reached from `from`.
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 8a8d9b2c..f43a23de 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1670,7 +1670,7 @@ protected:
+ 	bool scummverseObjectDrawable(const ObjectData &o, int state);
+ 	int scummverseExportWorld(const Common::Path &dir);
+ 	bool scummverseTravelPad(int index);
+-	bool scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem);
++	bool scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose = -1); // (from 0313 `pose`: kWorldCastPoses)
+ 	bool scummverseExportPanel(int game, const Common::Path &file, Common::String &problem);
+ 	// (The oldest games' panel: their engine's own sentence line and inventory.)
+ 	virtual bool scummverseExportPanelOld(int game, const Common::Path &file, Common::String &problem) { problem = "no verb panel"; return false; }
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 42cf2c8d..21367d1f 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1598,7 +1598,10 @@ bool ScummEngine::scummverseGraftGuest(int costume, Common::Array<ScummverseGues
+ // Renders one of the running game's costumes, with its own costume
+ // renderer, in the room exported last. Each pose is drawn twice over
+ // different fills: a pixel is opaque when both passes agree.
+-bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem) {
++// From 0313 `pose` (-1: none), an animation of the costume its stand and
++// walk alike, with no talk of its own, as a variant naming one draws it
++// (kWorldCastPoses: Day of the Tentacle's horse asleep).
++bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose) {
+ 	const WorldGame *game = worldGame(_game.gameid);
+ 	const int gameIndex = game ? (int)(game - kWorldGames) : -1;
+ 	// (The oldest games draw their people in their colours only while the
+@@ -1636,6 +1639,8 @@ bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, C
+ 		a->_initFrame = variant->init; a->_walkFrame = variant->walk; a->_standFrame = variant->stand;
+ 		a->_talkStartFrame = variant->talkStart; a->_talkStopFrame = variant->talkStop;
+ 	}
++	const bool ownStand = (variant && variant->init >= 0) || pose >= 0; // (a stand of its own named: see below)
++	if (pose >= 0) { a->_walkFrame = a->_standFrame = pose; a->_talkStartFrame = a->_talkStopFrame = -1; }
+ 	// In another room's colors: that room's palette, as the game sets it,
+ 	// and this room's again once the guest is written.
+ 	struct PaletteKeep {
+@@ -1689,7 +1694,7 @@ bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, C
+ 	auto setUp = [&](int facing) { a->_cost.reset(); a->setDirection(facing); a->startAnimActor(a->_initFrame); };
+ 	const int tries[] = {a->_standFrame, a->_initFrame, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+ 	// A stand the catalog names is the only one tried.
+-	const int tryCount = variant && variant->init >= 0 ? 1 : ARRAYSIZE(tries);
++	const int tryCount = ownStand ? 1 : ARRAYSIZE(tries);
+ 	static const int spotsX[] = {0, -1, 1, -2, 2, -3, 3, -4, 4}; // Half screens left or right.
+ 	const int spotsY[] = {H - 4, H / 2, 0, -H / 2, -H, -2 * H};
+ 	const int homeX = a->getPos().x;
+@@ -1723,7 +1728,7 @@ bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, C
+ 	for (int dir = 0; dir < 4; ++dir) for (int kind = 0; kind < 3; ++kind) {
+ 		if (only >= 0 && dir != only) continue;
+ 		// No talk of its own (a variant's -1): it talks standing.
+-		if (kind == 2 && variant && variant->init >= 0 && variant->talkStart < 0) continue;
++		if (kind == 2 && ((variant && variant->init >= 0 && variant->talkStart < 0) || pose >= 0)) continue;
+ 		// A walk drawn under one facing serves them all.
+ 		const bool sideways = kind == 1 && side && !remote;
+ 		// A variant's own animations each start from its set-up (a chore keeps
+@@ -1889,6 +1894,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			const Common::Path sprite = dir.appendComponent(Common::String::format("%s-c%d.svc", game->gameid, guest->costume));
+ 			if (scummverseExportGuest(guest->costume, sprite, problem)) warning("SCUMMVERSE_WORLD_GUEST %s %s", game->gameid, guest->name);
+ 			else warning("SCUMMVERSE world export: %s %s skipped (%s)", game->gameid, guest->name, problem.c_str());
++			// (From 0313 as its place's entry draws them while a value kept is
++			// set, kWorldCastPoses, beside it: its horse asleep.)
++			if (const WorldCastPose *pose = worldCastPose(gameIndex, guest->costume)) {
++				const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, guest->costume, pose->pose));
++				if (scummverseExportGuest(guest->costume, posed, problem, pose->pose)) warning("SCUMMVERSE_WORLD_GUEST %s %s posed %d", game->gameid, guest->name, pose->pose);
++				else warning("SCUMMVERSE world export: %s %s posed %d skipped (%s)", game->gameid, guest->name, pose->pose, problem.c_str());
++			}
+ 		}
+ 	}
+ 	// (The mansion's things file goes with its places (what each thing is
+@@ -8000,7 +8012,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		};
+ 		for (uint vn = 0; !old && !heldThing && vn < ARRAYSIZE(kWorldValueReaders) && !shouldQuit(); ++vn) {
+ 			const WorldValueReader &v = kWorldValueReaders[scummverseRunAt(vn, ARRAYSIZE(kWorldValueReaders), reversed)];
+-			if (v.game != gameIndex || v.object >= kWorldPersonThing || v.kids || v.marks || v.later) continue;
++			// (From 0313 one of its cast given to through a thing of the place
++			// (kWorldGivenAs: Day of the Tentacle's Red Edison, by his 113),
++			// filed under them: given to that thing, the one played beside the
++			// one who stands under it, as its answers of two give to them.)
++			const WorldGivenAs *as = v.game == gameIndex && v.object >= kWorldPersonThing && v.kind == kWorldVerbGive && v.with ? worldGivenAs(gameIndex, v.room, v.object - kWorldPersonThing) : nullptr;
++			if (v.game != gameIndex || (v.object >= kWorldPersonThing && !as) || v.kids || v.marks || v.later) continue;
++			const int on = as ? (int)as->object : (int)v.object;
+ 			// (From 0311 a `need` of its game's cast: the actor its entries make
+ 			// them (kWorldCastActors), else one wearing their costume; none, not
+ 			// played.)
+@@ -8031,7 +8049,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == gameIndex && v.reads && k.var == v.reads) for (short x : k.values) if (x) values.push_back(x);
+ 			// (From 0304 from a picture past 1 too where its game's answers leave
+ 			// the thing so, kWorldPastPictures: Monkey Island 2's box opened.)
+-			const int pastOne = worldPastPicture(gameIndex, v.room, v.object), froms = carriedThing ? 1 : pastOne > 1 ? 3 : 2;
++			const int pastOne = worldPastPicture(gameIndex, v.room, v.object), froms = carriedThing || as ? 1 : pastOne > 1 ? 3 : 2;
+ 			for (int fn = 0; fn < froms; ++fn)
+ 				for (uint xn = 0; xn < values.size() && !shouldQuit(); ++xn) {
+ 					const int fromAt = carriedThing ? 1 : scummverseRunAt(fn, froms, reversed), from = fromAt < 2 ? fromAt : pastOne, x = values[scummverseRunAt(xn, values.size(), reversed)];
+@@ -8041,12 +8059,27 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					_rnd.setSeed(0x5C0BE + v.room);
+ 					_scummverseStepBudget = kRunSteps;
+ 					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person ? 0 : v.need;
+-					const bool there = arrive(v.room, v.object) && getObjectIndex(v.object) > 0;
++					bool there = arrive(v.room, as ? 0 : (int)v.object) && getObjectIndex(on) > 0;
+ 					valueSet = ValueSet();
++					// (One given to through a thing: the one standing under it, the
++					// nearest, as the answers of two find them.)
++					int under = 0;
++					if (there && as) {
++						const ObjectData &od = _objs[getObjectIndex(on)];
++						int nearest = -1;
++						for (int n = 1; n < _numActors; ++n) {
++							const Actor *b = _actors[n];
++							if (!b->isInCurrentRoom() || !b->_costume || n == ego || player(n)) continue;
++							const Common::Point at = b->getRealPos();
++							const int far = worldStandsUnder(at.x, at.y, od.x_pos, od.y_pos, od.width, od.height);
++							if (far >= 0 && (nearest < 0 || far < nearest)) { nearest = far; under = n; }
++						}
++						there = under > 0;
++					}
+ 					if (!there) { _scummverseStepBudget = -1; ++valuedMissed; continue; }
+ 					++valuedRuns;
+ 					const int shownRoom = here(v.room);
+-					showAs(v.object, from);
++					if (!as) showAs(v.object, from);
+ 					if (v.with) carry(v.with, ego);
+ 					// (From 0304 its thing or `need` one its game puts back here once
+ 					// used (kWorldPutBacks): lying there so, its owner the place,
+@@ -8060,9 +8093,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					for (const WorldLyingValue &l : kWorldLyingValues)
+ 						if (l.game == gameIndex && l.room == v.room && getObjectIndex(l.object) > 0 && getOwner(l.object) == OF_OWNER_ROOM && pictureOf(l.object) == l.picture) writeVar(l.var, l.value);
+ 					int ox = 0, oy = 0, dir = 0;
+-					getObjectXYPos(v.object, ox, oy, dir);
++					if (as) {
++						const Common::Point at = _actors[under]->getRealPos();
++						ox = at.x + (at.x < _roomWidth / 2 ? 40 : -40); oy = at.y;
++					} else getObjectXYPos(v.object, ox, oy, dir);
+ 					Actor *a = _actors[ego];
+ 					a->putActor(ox, oy, shownRoom);
++					if (as) a->adjustActorPos();
+ 					if (carriedThing) carry(v.object, ego);
+ 					// (From 0311 one of its cast it needs beside the one played, as its
+ 					// entries put them in, dressed so: Sternhart at the lamp.)
+@@ -8100,7 +8137,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					round = false;
+ 					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 					if (controls) { if (v.kind >= kWorldVerbDraft) spin(v.kind - kWorldVerbDraft); else click(cx, cy); }
+-					else if (v.with) doSentence(verb, v.with, v.object); else doSentence(verb, v.object, 0);
++					else if (v.with) doSentence(verb, v.with, on); else doSentence(verb, v.object, 0);
+ 					ScummverseAnswer e;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					Common::String theirs, someone, anything;
+@@ -8193,8 +8230,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (ek < things.size() && ei + 2 < things[ek].size() && (things[ek][ei + 2] & Scummverse::PanelBridge::kThingAway)) wasBefore[o] = true;
+ 					}
+ 					const uint most = 3 * (going ? 62 : 64);
+-					e.after = pictureOf(v.object);
+-					e.taken = getOwner(v.object) != owned[v.object] && getOwner(v.object) == ego;
++					e.after = as ? 0 : pictureOf(v.object);
++					e.taken = !as && getOwner(v.object) != owned[v.object] && getOwner(v.object) == ego;
+ 					e.secondGone = v.with && getOwner(v.with) != ego;
+ 					Common::HashMap<int, bool> listed;
+ 					for (int other : setBefore) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7615c748..d29f8004 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -538,7 +538,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		else { _wayBack.atGame = game; _wayBack.atRoom = room; }
+ 		wayBackKeep();
+ 	}
+-	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _seatedActors.clear();
++	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _seatedActors.clear(); _dressed.clear();
+ 	arrivalShown(); // (from 0296)
+ 	if (!_enteringCloseUp && !_touring.on && (!_testing || _startGiving)) startCarried(game); // (from 0303)
+ 	_going = Going(); // (from 0283: somewhere else now, an answer's way let go)
+@@ -658,6 +658,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_beamSet = false;
+ 	_strollClock = 120 + _random.getRandomNumber(240);
+ 	duelMap(); // (from 0298: the map's pirates)
++	dressPoses(); // (from 0313)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -2579,21 +2580,38 @@ static int personAnswerRoom(int game, int room, int costume, int thing) {
+ // that says and changes nothing: none (the plain answer). From 0265 read
+ // from the place personAnswerRoom finds, and whole, as pairOwn reads a later
+ // game's (an other in a picture past 1 too, its lines in turn).
++// From 0313 as its script answers by a value kept where a row of
++// kWorldValueReaders is theirs (a later game's, filed under them and given
++// to through their thing, kWorldGivenAs): where they are, else where its
++// cast puts them; what it leaves kept (Day of the Tentacle's Red Edison given
++// the help-wanted sign: the lab coat free to take).
+ bool SandboxEngine::pairPerson(const Pair &p) {
+ 	if (p.item < 0 || p.item >= (int)_carried.size() || p.person < 0 || p.person >= (int)_onStage.size() || !pairsAnswered(_game) || worldHome(_game)) return false;
+ 	const Carried c = _carried[p.item];
+ 	const int key = _onStage[p.person], costume = worldAppearanceCostume(key);
+ 	if (c.game != _game || worldAppearanceGame(key) != _game || costume < 0 || kWorldPersonThing + costume >= 0xFFFF) return false;
+ 	loadThings(_game);
+-	const int room = personAnswerRoom(_game, _room, costume, c.id), id = kWorldPersonThing + costume;
++	const int id = kWorldPersonThing + costume;
++	int valued[2], room = _room;
++	bool dead = false;
++	const WorldValueReader *reader = valueReader(_game, room, id, kWorldVerbGive, 0, c.id, valued, &dead);
++	for (const WorldCastGuest &cast : kWorldCast) {
++		if (reader || dead) break;
++		if (cast.game != _game || cast.guest.costume != costume || cast.room == _room) continue;
++		room = cast.room;
++		reader = valueReader(_game, room, id, kWorldVerbGive, 0, c.id, valued, &dead);
++	}
++	if (dead) return true;
++	const int *keyed = reader ? valued : nullptr;
++	if (!reader) room = personAnswerRoom(_game, _room, costume, c.id);
+ 	int after, others[4 * 64], count, flags, lines;
+-	if (room < 0 || !PanelBridge::thingAnswer(_game, room, id, kWorldVerbGive, 0, c.id, after, flags, others, count, 64, lines)) return false;
++	if (room < 0 || !PanelBridge::thingAnswer(_game, room, id, kWorldVerbGive, 0, c.id, after, flags, others, count, 64, lines, keyed)) return false;
+ 	// (From 0267 what it makes touchable or untouchable is a change too.)
+ 	int touched[3 * 64], touchedCount = 0, self = 0;
+-	PanelBridge::answerTouches(_game, room, id, kWorldVerbGive, 0, c.id, touched, touchedCount, 64, self);
++	PanelBridge::answerTouches(_game, room, id, kWorldVerbGive, 0, c.id, touched, touchedCount, 64, self, keyed);
+ 	if (!(flags & 8)) flags &= ~6;
+ 	if (!(flags & 8) && !lines && !count && !touchedCount) return false;
+-	sayAnswer(_game, room, id, kWorldVerbGive, 0, c.id, lines);
++	sayAnswer(_game, room, id, kWorldVerbGive, 0, c.id, lines, keyed);
+ 	if (flags & 4) useUp(p.item); // (from 0276 untouchable where it was taken from)
+ 	for (int k = 0; k < count; ++k) {
+ 		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
+@@ -2601,14 +2619,15 @@ bool SandboxEngine::pairPerson(const Pair &p) {
+ 		if (others[4 * k + 3]) carryGiven(_game, others, count, k); // (from 0281 its place as its game leaves it)
+ 		else setPicture(r, o, picture);
+ 	}
+-	touchesAfter(_game, room, id, kWorldVerbGive, 0, c.id);
++	touchesAfter(_game, room, id, kWorldVerbGive, 0, c.id, keyed);
++	if (reader) valuesAfter(_game, *reader, 0, valued); // (from 0313)
+ 	// (From 0292 one that takes the one played to another place (its things
+ 	// file's "SVOA", answerGoes, recorded for one its game is given to as a
+ 	// thing of the place, kWorldGivenAs: Monkey Island's troll given the red
+ 	// herring, across the bridge), as an answer of one thing's: there once
+ 	// its lines are said (step, goThere).)
+ 	int place, x, y, facing;
+-	if (room == _room && PanelBridge::answerGoes(_game, room, id, kWorldVerbGive, 0, c.id, place, x, y, facing)) {
++	if (room == _room && PanelBridge::answerGoes(_game, room, id, kWorldVerbGive, 0, c.id, place, x, y, facing, keyed)) {
+ 		_going.game = _game; _going.from = _room; _going.id = id; _going.room = place;
+ 		_going.x = x; _going.y = y; _going.facing = facing;
+ 	}
+@@ -4496,6 +4515,29 @@ void SandboxEngine::holderBack(int game, int id) {
+ 	_dirty = true;
+ }
+ 
++// From 0313 each of the cast here (not the one played) whose row of
++// kWorldCastPoses its value kept now says is posed, dressed in that pose's
++// art where they are, standing still; one no longer so, in their own again.
++// One whose art could not be read stays as drawn. Day of the Tentacle's
++// horse asleep once read to (bit 104), at once and on every entry after.
++void SandboxEngine::dressPoses() {
++	for (uint n = 0; n < _onStage.size(); ++n) {
++		if ((int)n == _player) continue;
++		const int key = _onStage[n], game = worldAppearanceGame(key);
++		const WorldCastPose *pose = game >= 0 && game < worldGameCount() ? worldCastPose(game, worldAppearanceCostume(key)) : nullptr;
++		if (!pose) continue;
++		const bool want = keptValue(game, pose->var) != 0, was = _dressed.contains(n) && _dressed[n];
++		if (want == was) continue;
++		Common::Array<byte> data;
++		const bool read = want ? this->read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[game].gameid, (int)pose->costume, (int)pose->pose), data) : readCharacter(key, data);
++		char error[128];
++		if (!read || !StageBridge::dress(n, data.data(), data.size(), error, sizeof(error))) continue;
++		_dressed[n] = want;
++		if (want) StageBridge::stop(n);
++		_dirty = true;
++	}
++}
++
+ // One of a game's cast gone for good once a value kept is set
+ // (kWorldCastGones: Otis freed).
+ bool SandboxEngine::castGone(int key) const {
+@@ -5896,7 +5938,8 @@ void SandboxEngine::stroll(int ticks) {
+ 	if ((_strollClock -= ticks) > 0 || _onStage.size() < 2 || _aboard) return;
+ 	_strollClock = 180 + _random.getRandomNumber(420);
+ 	const int n = 1 + _random.getRandomNumber(_onStage.size() - 2);
+-	if (n == _player || n == _showOff.actor || StageBridge::moving(n) || StageBridge::acting(n) || StageBridge::switching(n) || following(_onStage[n]) || (actorSlot(n, _player) < kTalkSlots && (_chatting & (1ULL << (kTalkVisitor + actorSlot(n, _player)))))) return;
++	// (From 0313 nor one of the cast posed, kWorldCastPoses: the horse asleep.)
++	if (n == _player || n == _showOff.actor || (_dressed.contains(n) && _dressed[n]) || StageBridge::moving(n) || StageBridge::acting(n) || StageBridge::switching(n) || following(_onStage[n]) || (actorSlot(n, _player) < kTalkSlots && (_chatting & (1ULL << (kTalkVisitor + actorSlot(n, _player)))))) return;
+ 	// (From 0298 nor the one in a talk or a fight with the one played, nor a
+ 	// pirate of the map: they stand where they are, off its places.)
+ 	if (_duel.phase && n == _duel.opponent) return;
+@@ -5927,6 +5970,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (!_touring.on) holderStep(ticks); // (from 0297)
+ 	duelStep(ticks); // (from 0298)
+ 	dialogStep(ticks); // (from 0302)
++	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
+ 	if (_noteClock > 0 && (_noteClock -= ticks) <= 0) { PanelBridge::select(-1); _dirty = true; }
+ 	if (_noteGap > 0) _noteGap -= ticks;
+@@ -9702,6 +9746,84 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(enter(g, 44, 0, problem) && pictureHere(441) == 0 && vinegarNone(), "the vinegar shown with the capsule shut");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0313, where its export has them, "tentacle-v38": the lab coat
++	// (room 16, 112) refused while Red Edison has not been given the
++	// help-wanted sign (room 34, 300), the sign given to him (used up, the
++	// coat's class kept as freed: kWorldKeptClasses' ninth row at 1), through
++	// a save and a load, the coat then taken; a damaged state's at 2 let go
++	// first. The horse (room 21, costume 89) drawn asleep once read to
++	// (kWorldCastPoses, bit 104): not while awake, at once as the textbook
++	// puts it to sleep, on entering again and through a save and a load, not
++	// strolling about, not as the one played; awake again with the bit let
++	// go.)
++	const int coatFree = kWorldClassValue + 8;
++	const bool coat = exported && worldKeptClass(g, coatFree) && worldKeptClass(g, coatFree)->object == 112 && PanelBridge::valueAnswered(g, 16, 112, kWorldVerbPickUp, 0, 0, 0, 1) &&
++		PanelBridge::valueAnswered(g, 16, kWorldPersonThing + 83, kWorldVerbGive, 0, 300, 0, 0);
++	if (coat) {
++		what = "Day of the Tentacle's lab coat by the help-wanted sign given to Red Edison (rooms 34 and 16)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + coatFree] = 2; // (as a damaged state has it: let go)
++		bool ok = check(saved() && !_kept.contains(g * 65536 + coatFree), "the coat's class at 2 kept from a damaged state");
++		auto edison = [&]() {
++			for (uint i = 0; i < _onStage.size(); ++i) if ((int)i != _player && _onStage[i] == worldAppearanceKey(g, 83) && !StageBridge::hidden(i)) return (int)i;
++			return -1;
++		};
++		ok = ok && check(shownAsPlayed(34) && tap(kWorldVerbPickUp, 300) && carriedCount(34, 300) == 1, "the help-wanted sign not taken");
++		ok = ok && check(enter(g, 16, 0, problem) && shown(112) && tap(kWorldVerbPickUp, 112) && !carriedCount(16, 112) && shown(112) && !keptValue(g, coatFree),
++			"the lab coat taken before Red Edison was given the sign");
++		const int n = ok ? edison() : -1;
++		if (ok && check(n >= 0, "Red Edison not there to give to")) {
++			Pair p;
++			p.kind = kWorldVerbGive; p.item = carriedAt(34, 300);
++			_holding = p;
++			giveTo(n);
++			settle();
++			ok = check(!carriedCount(34, 300) && keptValue(g, coatFree) == 1, "the sign not given to Red Edison as its game has him take it (used up, the coat freed)");
++		} else ok = false;
++		ok = ok && check(saved() && keptValue(g, coatFree) == 1 && enter(g, 16, 0, problem) && tap(kWorldVerbPickUp, 112) && carriedCount(16, 112) == 1 && !shown(112),
++			"the coat's class not kept through a save and a load, or the coat not taken once freed");
++		ok = ok && check(saved() && carriedCount(16, 112) == 1, "the coat not kept carried");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	Common::Array<byte> posedArt;
++	const bool posed = asleep && read("tentacle-c89-p9.svc", posedArt) && worldCastPose(g, 89);
++	if (posed) {
++		what = "Day of the Tentacle's horse drawn asleep (room 21)";
++		++c.cases;
++		fresh();
++		const int horse = 0x8000 + 104;
++		auto horseAt = [&]() {
++			for (uint i = 0; i < _onStage.size(); ++i) if ((int)i != _player && _onStage[i] == worldAppearanceKey(g, 89)) return (int)i;
++			return -1;
++		};
++		auto dressed = [&]() { const int n = horseAt(); return n >= 0 && _dressed.contains(n) && _dressed[n]; };
++		bool ok = check(shownAsPlayed(21) && horseAt() >= 0 && !dressed(), "the horse not there, or drawn asleep while awake");
++		ok = ok && check(useWith(kWorldVerbUse, carriedAt(61, 710), 145) && keptValue(g, horse) == 1 && dressed(), "the horse not drawn asleep at once as the textbook puts it to sleep");
++		if (ok) {
++			// (Asleep, it stays where it lies: no stroll.)
++			double x0, y0, x1, y1;
++			StageBridge::position(horseAt(), x0, y0);
++			for (int t = 0; t < 3000; ++t) { _strollClock = 0; step(1); }
++			StageBridge::position(horseAt(), x1, y1);
++			ok = check(x0 == x1 && y0 == y1 && !StageBridge::moving(horseAt()), "the horse asleep walking about");
++		}
++		ok = ok && check(saved() && enter(g, 26, 0, problem) && enter(g, 21, 0, problem) && dressed(), "the horse not drawn asleep on entering again, through a save and a load");
++		// (Played, it is not dressed: the one played walks.)
++		const int playedKey = _playerKey;
++		_playerKey = worldAppearanceKey(g, 89);
++		ok = ok && check(enter(g, 21, 0, problem) && _player >= 0 && !(_dressed.contains(_player) && _dressed[_player]), "the horse played drawn asleep");
++		_playerKey = playedKey;
++		_kept.erase(g * 65536 + horse);
++		ok = ok && check(enter(g, 21, 0, problem) && !dressed(), "the horse drawn asleep with bit 104 clear");
++		_kept[g * 65536 + horse] = 1;
++		step(1);
++		ok = ok && check(dressed(), "the horse not dressed asleep where it is as bit 104 is set");
++		_kept.erase(g * 65536 + horse);
++		step(1);
++		ok = ok && check(!dressed(), "the horse not dressed awake again where it is as bit 104 is let go");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -18835,7 +18957,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		++dott.failed;
+ 		warning("SCUMMVERSE sandbox Day of the Tentacle's things: the random draws, the strolls' clock or the later steps not left as found, for the checks after");
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Day of the Tentacle's things: %d of %d played as a player plays them (the kids' own things from its start carried, each once, the horse's dentures by the textbook, the horse asleep after, Oozo's box by the scalpel, Oozo gone and his box drawn, the vinegar of the future's time capsule by the wine put in the past's, either order, the lab coat once Red Edison is given the help-wanted sign, the horse drawn asleep), %d kept through saves and loads; %d failed",
+ 		dott.played, dott.cases, dott.kept, dott.failed);
+ 	failed += dott.failed;
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 4a70f1ac..a215a099 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -413,6 +413,11 @@ private:
+ 	void holderStep(int ticks);
+ 	void holderBack(int game, int id);
+ 	bool castGone(int key) const;
++	// (From 0313 those here of the cast drawn in a pose of their own while a
++	// value kept says so, kWorldCastPoses: dressed so, or as before, where
++	// they are; by stage actor, whether so now.)
++	void dressPoses();
++	Common::HashMap<int, bool> _dressed;
+ 	// From 0298 insult sword fighting by its game's own rules (kWorldDuels;
+ 	// its fight file, common/scummverse_duel_engine.h): a talk or a fight
+ 	// under way with the master (her talk, then her fight where it says so)

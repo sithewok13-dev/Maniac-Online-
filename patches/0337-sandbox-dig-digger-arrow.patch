@@ -1,0 +1,191 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 207ea220..ad86c365 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -312,7 +312,9 @@ static const int kWorldExportVersion = 25;
+ // Dig's again (the core's pedestal, room 12, and its squares, room 14, in its
+ // door map; the squares' last plate set taking the asteroid to Cocytus,
+ // kWorldCompletions; its canyon, room 15, 528 rows, and its way into the
+-// first chamber, room 16): "dig-v40".
++// first chamber, room 16): "dig-v40"; from 0337 The Dig's again (the
++// squares' script taking the zero-G digger, kWorldCompletions' `takes`):
++// "dig-v41".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -339,7 +341,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 17 : same(gameid, "tentacle") ? 19 :
+ 		same(gameid, "ft") ? 9 : same(gameid, "zak") ? 8 : same(gameid, "comi") ? 7 :
+-		same(gameid, "dig") ? 15 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336)
++		same(gameid, "dig") ? 16 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337)
+ 		same(gameid, "indy3") ? 8 : // (from 0305; 8 from 0333)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -4200,8 +4202,13 @@ inline const WorldCall *worldCall(int game, int screen, int button) {
+ // which, with all four set, plays the asteroid's flight (a film, not shown
+ // here) and ends on Cocytus, the canyon (room 15), taking the zero-G digger
+ // (global script 19). Before, the squares were no place.
+-struct WorldCompletion { short game, room; short things[4]; int script; };
+-static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158}};
++// From 0337 `takes`, a thing carried its script takes (0 none): the export
++// plays it with that one carried as its game files one picked up (its owner
++// the one played, its inventory script run) and checks its script lets it
++// go; the new engine no longer carries it once it has played. The Dig's
++// zero-G digger (140: global script 19, then 74, sets its owner to none).
++struct WorldCompletion { short game, room; short things[4]; int script; int takes; };
++static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158, 140}}; // (from 0337 the digger taken)
+ inline const WorldCompletion *worldCompletion(int game, int room, int script) {
+ 	for (const WorldCompletion &w : kWorldCompletions) if (w.game == game && w.room == room && (script < 0 || w.script == script)) return &w;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 2ec184c5..c98a3292 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8429,6 +8429,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			continue;
+ 		}
+ 		for (short t : w.things) if (t > 0 && getObjectIndex(t) > 0) showAs(t, 1);
++		// (From 0337 what it takes, `takes`, carried as its game files one
++		// picked up: its owner the one played, its inventory script run.)
++		if (w.takes > 0 && w.takes < _numGlobalObjects) setOwnerOf(w.takes, VAR(VAR_EGO));
+ 		const Common::Array<byte> owned(_objectOwnerTable, _numGlobalObjects);
+ 		const Common::Array<bool> was = untouchables();
+ 		Common::Array<int> set;
+@@ -8473,6 +8476,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const bool spent = _scummverseStepBudget == 0;
+ 		_scummverseStepBudget = -1;
+ 		const int endedIn = _currentRoom;
++		// (From 0337 what it takes let go of, as its row has it.)
++		const bool tookSo = !w.takes || (w.takes < (int)owned.size() && owned[w.takes] == VAR(VAR_EGO) && getOwner(w.takes) != VAR(VAR_EGO));
+ 		Common::HashMap<int, bool> listed;
+ 		for (int other : set) {
+ 			if (other <= 0 || listed.contains(other) || !placeOf.contains(other) || ridden.contains(other) || e.others.size() >= 3 * 62) continue;
+@@ -8486,8 +8491,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			e.others.push_back(passedRoom); e.others.push_back(passedY); e.others.push_back(kScummverseGoesY);
+ 		}
+ 		quiet();
+-		if (spent || (e.lines.empty() && e.others.empty())) {
+-			warning("SCUMMVERSE world things: %s room %d: script %d with its things so not recorded (%s; kWorldCompletions)", kWorldGames[gameIndex].gameid, w.room, w.script, spent ? "its steps spent" : "it says and changes nothing");
++		if (spent || !tookSo || (e.lines.empty() && e.others.empty())) {
++			warning("SCUMMVERSE world things: %s room %d: script %d with its things so not recorded (%s; kWorldCompletions)", kWorldGames[gameIndex].gameid, w.room, w.script,
++				spent ? "its steps spent" : !tookSo ? "what it takes not taken" : "it says and changes nothing");
+ 			continue;
+ 		}
+ 		answers.push_back(e); ++completions;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6e278555..465e983e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2934,8 +2934,10 @@ bool SandboxEngine::screenCall(const CloseUp &c, int button) {
+ // (kWorldCompletions: The Dig's squares, room 14): as an answer there makes
+ // the last of them so, its record (filed under the place and the script):
+ // its lines in turn, what it sets and makes touchable or untouchable, and
+-// where it takes the one played (Cocytus's canyon, room 15). Not on
+-// arriving with them so, nor again while they stay so; not while touring.
++// where it takes the one played (Cocytus's canyon, room 15); from 0337 what
++// it takes no longer carried (the zero-G digger), and no arrow back from
++// there (its story leaves the asteroid for good). Not on arriving with them
++// so, nor again while they stay so; not while touring.
+ void SandboxEngine::completionStep() {
+ 	const WorldCompletion *w = _game >= 0 && _closeUp.index < 0 && !_touring.on ? worldCompletion(_game, _room, -1) : nullptr;
+ 	bool all = w != nullptr;
+@@ -2956,10 +2958,14 @@ void SandboxEngine::completionStep() {
+ 		else setPicture(r, o, picture);
+ 	}
+ 	touchesAfter(_game, _room, w->script, kWorldVerbAct, 0, 0);
++	// (From 0337 what it takes, `takes`: no longer carried, the digger.)
++	for (uint k = 0; w->takes && k < _carried.size(); ++k)
++		if (_carried[k].game == _game && _carried[k].id == w->takes) { PanelBridge::removeItem(k); _carried.remove_at(k); break; }
+ 	int to, x, y, facing;
+ 	if (PanelBridge::answerGoes(_game, _room, w->script, kWorldVerbAct, 0, 0, to, x, y, facing)) {
+ 		_going.game = _game; _going.from = _room; _going.id = w->script; _going.room = to;
+ 		_going.x = x; _going.y = y; _going.facing = facing;
++		_going.final = true; // (from 0337: the asteroid left for good)
+ 	}
+ }
+ 
+@@ -6320,7 +6326,11 @@ bool SandboxEngine::goThere() {
+ 	// the ladder onto the dock, whose own two ends lead to the harbour
+ 	// street). Before, the arrow led back into the water, where no door leads
+ 	// out, and stayed on every place of the game.)
+-	if (_wayBack.game < 0 && !reaches(g.game, g.room, g.from) && !worldNoWayBackInto(g.game, g.from)) {
++	// (From 0337 one its story leaves for good, `final`: none, and any way
++	// back kept from before let go; before, The Dig's arrow on Cocytus led
++	// back to the Flying Pig's cockpit, under the clearings' ways at the left.)
++	if (g.final) { _wayBack = WayBack(); wayBackKeep(); }
++	if (!g.final && _wayBack.game < 0 && !reaches(g.game, g.room, g.from) && !worldNoWayBackInto(g.game, g.from)) {
+ 		_wayBack.game = g.game; _wayBack.room = g.from; _wayBack.door = g.id; _wayBack.atGame = g.game; _wayBack.atRoom = g.room;
+ 		_noWayOn = true;
+ 		if (!_touring.on) announce("No way back from here: tap the arrow at the left to go back.");
+@@ -12480,9 +12490,12 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 						// clearing into the first chamber (room 16) and back.)
+ 						const WorldCompletion *squares = worldCompletion(g, 14, -1);
+ 						int sqAfter, sqFlags, sqOthers[4 * 64], sqCount, sqLines, to15, x15, y15, f15;
+-						if (good && squares && installed(g, 12) && installed(g, 14) && installed(g, 15) &&
+-							PanelBridge::thingAnswer(g, 14, squares->script, kWorldVerbAct, 0, 0, sqAfter, sqFlags, sqOthers, sqCount, 64, sqLines) &&
+-							PanelBridge::answerGoes(g, 14, squares->script, kWorldVerbAct, 0, 0, to15, x15, y15, f15)) {
++						const bool squaresFiled = squares && PanelBridge::thingAnswer(g, 14, squares->script, kWorldVerbAct, 0, 0, sqAfter, sqFlags, sqOthers, sqCount, 64, sqLines) &&
++							PanelBridge::answerGoes(g, 14, squares->script, kWorldVerbAct, 0, 0, to15, x15, y15, f15);
++						// (From 0337 its export of this version: the squares' record
++						// wanted, not only played where it has one.)
++						if (good && squares && current) good = check(squaresFiled && installed(g, 12) && installed(g, 14) && installed(g, 15), "the squares' record or their places not exported (export The Dig again)");
++						if (good && squaresFiled && installed(g, 12) && installed(g, 14) && installed(g, 15)) {
+ 							const int plates[4] = {106, 107, 108, 109}, squaresOf[4] = {900, 903, 902, 901};
+ 							auto revealed = [&](int plate) { return pictureIn(g, 12, plate) == 1 && touchOf(g, 12, plate) != kTouchedUntouchable; };
+ 							auto tapIt = [&](int id) { quiet(); const bool t = tapThing(id); settle(); return t; };
+@@ -12501,11 +12514,38 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 							double cx, cy;
+ 							StageBridge::position(_player, cx, cy);
+ 							good = good && check(_room == 15 && fabs(cx - x15) < 2 && fabs(cy - y15) < 2 && !StageBridge::hidden(_player), "the last plate not taking the one played to Cocytus's canyon (room 15) where its record has it");
++							int bx0, by0, bx1, by1; // (from 0337)
++							good = good && check(_wayBack.game < 0 && !backSign(bx0, by0, bx1, by1), "an arrow back to the asteroid from Cocytus");
+ 							int left, top, width, height, x0, y0, x1, y1;
+ 							double rowScale, colScale;
+ 							StageBridge::view(left, top, width, height, rowScale, colScale);
+ 							good = good && check(height > _height && StageBridge::drawnRect(_player, x0, y0, x1, y1) && y0 < _height && y1 > 0, "the canyon not scrolled to the one played, or not taller than the stage");
+ 							good = good && check(saved() && _room == 15 && throughDoor(119, 16) && throughDoor(133, 15), "the canyon's clearing not leading into the first chamber (room 16) and back, or not kept");
++							// (From 0337 the zero-G digger taken by the squares' script,
++							// kWorldCompletions' `takes`; and on beyond the first chamber,
++							// as Cocytus's things files have it: the derelict ship's
++							// clearing (room 18) and its wreck (room 19), its hanging wire
++							// tapped showing the wire and the engraved rod, both taken, its
++							// chest opened showing the device, taken; the grave's clearing
++							// (room 20), the shovel used on the grave showing the jaw bone,
++							// taken; the ramp's clearing (room 21) and back. Each kept
++							// through a save and a load.)
++							good = good && check(squares->takes && carriedCount(inside->screen, squares->takes) == 0 && carriedCount(inside->screen, shovel) == 1, "the zero-G digger not taken by the squares' script, or the shovel gone");
++							const bool beyond = installed(g, 18) && installed(g, 19) && installed(g, 20) && installed(g, 21);
++							if (good && current) good = check(beyond, "the clearings beyond the first chamber not exported (export The Dig again)");
++							if (good && beyond) {
++								good = check(throughDoor(119, 16) && throughDoor(134, 18) && throughDoor(148, 19), "the first chamber's way not leading to the derelict ship (room 18) and its wreck (room 19)");
++								good = good && check(!there(153) && !there(156) && tapIt(152) && there(153) && there(156), "the wreck's hanging wire not showing the wire and the engraved rod");
++								good = good && check(tapIt(156) && carriedCount(19, 156) == 1 && tapIt(153) && carriedCount(19, 153) == 1, "the engraved rod or the wire not taken");
++								good = good && check(!there(155) && tapIt(154) && there(155) && tapIt(155) && carriedCount(19, 155) == 1, "the wreck's chest not showing its device, or the device not taken");
++								good = good && check(saved() && _room == 19 && carriedCount(19, 155) == 1 && !there(156), "the wreck's things not kept through a save and a load");
++								good = good && check(throughDoor(151, 18) && throughDoor(147, 16) && throughDoor(135, 20), "the first chamber's way not leading to the grave's clearing (room 20)");
++								good = good && check(!there(164) && useOnThing(shovel, 163) && there(164) && tapIt(164) && carriedCount(20, 164) == 1, "the shovel used on the grave not showing the jaw bone, or it not taken");
++								good = good && check(saved() && _room == 20 && carriedCount(20, 164) == 1 && !there(164), "the jaw bone not kept taken through a save and a load");
++								good = good && check(throughDoor(157, 16), "the grave's clearing not leading back into the first chamber");
++								good = good && check(throughDoor(136, 21), "the first chamber's way not leading to the ramp's clearing (room 21)");
++								good = good && check(throughDoor(167, 16), "the ramp's clearing not leading back into the first chamber");
++							}
+ 						}
+ 					}
+ 				}
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 48136c64..99bc0797 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1012,7 +1012,10 @@ private:
+ 	// feet are there and the way they face (0 left, 1 right, 2 front, 3
+ 	// back). Let go by any other way to another place (enter). goThere: there
+ 	// now, as a door takes them (travel).
+-	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; };
++	// (From 0337 `final`, a way its story leaves for good (kWorldCompletions:
++	// The Dig's asteroid flown to Cocytus): no arrow back from there, any
++	// way back let go.)
++	struct Going { int game = -1, from = 0, id = 0, room = 0, facing = 2; double x = 0, y = 0; bool final = false; };
+ 	Going _going;
+ 	// From 0292 a thing's keeper sent away a while by the one played stepping
+ 	// on a spot of its place (kWorldStepAways: Monkey Island's seagull, off

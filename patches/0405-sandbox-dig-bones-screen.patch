@@ -1,0 +1,813 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3f02d599..a3f85fa2 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -337,7 +337,9 @@ static const int kWorldExportVersion = 25;
+ // its door's tap by bit 95, kWorldValueReaders, kWorldKeptValues):
+ // "dig-v49"; from 0404 The Dig's again (the life crystals used on the
+ // tomb's guardian's bones, room 88's 585, by bit 95: kWorldValueReaders):
+-// "dig-v50".
++// "dig-v50"; from 0405 The Dig's again (the bones' screen, room 36,
++// exported with its pieces, the drag played: kWorldLaidPuzzles,
++// kWorldInsides): "dig-v51".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -536,7 +538,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 26 : same(gameid, "tentacle") ? 25 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384; tentacle 23 from 0357, 24 from 0385, 25 from 0391) */
+ 		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 12 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+-		same(gameid, "dig") ? 25 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404)
++		same(gameid, "dig") ? 26 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405)
+ 		same(gameid, "indy3") ? 20 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386)
+ 		same(gameid, "samnmax") ? 14 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403)
+ 		same(gameid, "atlantis") ? 14 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400)
+@@ -6740,8 +6742,41 @@ inline bool worldPlaysOnWith(int game, int with) {
+ // the export had the bones and the creature untouchable, as its game
+ // starts them (DOBJ class 32), and neither was ever played: no script but
+ // the screen's check makes 257 touchable.
+-struct WorldLaidPuzzle { short game, room; int thing; short from, screen; int var, shown; short check, pieces, firstPiece; int spots[13]; };
+-static const WorldLaidPuzzle kWorldLaidPuzzles[] = {{8, 32, 256, 1, 36, 0x8000 + 129, 257, 2002, 13, 6, {289, 290, 291, 292, 293, 294, 295, 296, 310, 311, 312, 313, 314}}};
++// From 0405 the drag played as its game plays it (the bones' screen's entry
++// and its local scripts 2001, 2002, 2004, 2006 and 2007, read with descumm,
++// nothing copied): the thing's tap shows the screen (kWorldInsides), its
++// pieces drawn there (each its costume `costume`'s animation of its own
++// actor's number, exported as a pose of it: "<game>-c<costume>-p<n>.svc")
++// where the entry lays them while its game has not yet (each on its start,
++// `starts`, turned to `facings`; the starts untouchable) or where they were
++// left. A tap with none held on a piece (the one drawn there, then of them
++// all the one whose feet are nearest, as 2007 picks it) takes it up: drawn
++// at the tap, the spot it was on free again (2006: the first spot where it
++// stands, if taken). A tap with one held on a free spot (`spots`, in the
++// screen's order: the first whose rectangle holds the tap) puts it there,
++// turned as it is, the spot taken; on a taken spot or an exit nothing; on
++// none of them it is let go there. A right click (two fingers on the
++// iPhone, the original's other button) turns the one held a quarter back
++// (2004: 270, 180, 90, 0). A tap with none held on an exit (`exits`, class
++// 24) leaves the screen, the thing in its picture by the pieces right
++// (var441, 2002's count: one more for each of `steps` it reaches, as the
++// screen's exit script shows it; the game counts them in `count`), nothing
++// else. After each piece let go,
++// the check (2002) as before. Spots and starts are where the export files
++// their walk points (where the game puts an actor at them); the export
++// checks them, the facings and these rules against the scripts themselves
++// (tools/export_worlds.py fails on a mismatch). Kept as values
++// (kWorldPieceValue: one per piece, 0 on its start, else 1 + x + 1024 *
++// (y + 1024 * facing / 90); then the spots taken, a bit each; then the one
++// held, one past its index). Laid once and found back in its picture
++// `from`, touchable (the revival without the canister: global script 180
++// clears bit 136 and the count), they are on their starts again, as its
++// entry lays them then. Before, the thing's tap laid them all at once.
++struct WorldLaidPuzzle { short game, room; int thing; short from, screen; int var, shown; short check, pieces, firstPiece; int spots[13];
++	short costume; int starts[13]; short facings[13]; int exits[4]; short right, turn, steps[4]; int count; }; // (from 0405)
++static const WorldLaidPuzzle kWorldLaidPuzzles[] = {{8, 32, 256, 1, 36, 0x8000 + 129, 257, 2002, 13, 6, {289, 290, 291, 292, 293, 294, 295, 296, 310, 311, 312, 313, 314},
++	121, {297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309}, {270, 90, 90, 180, 270, 0, 0, 180, 90, 90, 270, 90, 180}, {288, 286, 287, 834}, 180, -90, {4, 6, 9, 11}, 441}};
++static const int kWorldPieceValue = 0x7A00, kWorldPiecesMost = 13; // (from 0405; not kWorldRoadMet's 0x7E00)
+ inline const WorldLaidPuzzle *worldLaidPuzzle(int game, int room, int thing) {
+ 	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) if (p.game == game && p.room == room && p.thing == thing) return &p;
+ 	return nullptr;
+@@ -6750,6 +6785,98 @@ inline const WorldLaidPuzzle *worldLaidPuzzleShown(int game, int room, int shown
+ 	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) if (p.game == game && p.room == room && p.shown == shown) return &p;
+ 	return nullptr;
+ }
++inline const WorldLaidPuzzle *worldLaidPuzzleScreen(int game, int screen) {
++	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) if (p.game == game && p.screen == screen) return &p;
++	return nullptr;
++}
++// (From 0405 a puzzle's pieces as its scripts move them, kWorldLaidPuzzles:
++// the screen's spots and starts where it has them (`spotX`...), each piece's
++// feet and facing, the spots taken (a bit each) and the one held (-1 none);
++// its kept values, `kept`: one per piece, the spots taken, the one held.)
++struct WorldPieces { int spotX[kWorldPiecesMost], spotY[kWorldPiecesMost], startX[kWorldPiecesMost], startY[kWorldPiecesMost];
++	int x[kWorldPiecesMost], y[kWorldPiecesMost], facing[kWorldPiecesMost], taken, held; };
++inline int worldPiecesClip(int v) { return v < 0 ? 0 : v > 1023 ? 1023 : v; }
++inline int worldPiecesApart(int x0, int y0, int x1, int y1) { const int across = x0 > x1 ? x0 - x1 : x1 - x0, down = y0 > y1 ? y0 - y1 : y1 - y0; return across > down ? across : down; }
++// (Its kept values by its row's place among them, told by its game and
++// screen: k a piece; 13 the spots taken; 14 the one held.)
++inline int worldPieceKept(const WorldLaidPuzzle &p, int k) {
++	int row = 0;
++	while (row < (int)(sizeof(kWorldLaidPuzzles) / sizeof(kWorldLaidPuzzles[0])) - 1 && !(kWorldLaidPuzzles[row].game == p.game && kWorldLaidPuzzles[row].screen == p.screen)) ++row;
++	return kWorldPieceValue + 16 * row + k;
++}
++inline void worldPiecesSet(const WorldLaidPuzzle &p, WorldPieces &s, const int *kept) {
++	for (int k = 0; k < p.pieces && k < kWorldPiecesMost; ++k) {
++		const int v = kept[k];
++		if (v <= 0) { s.x[k] = s.startX[k]; s.y[k] = s.startY[k]; s.facing[k] = p.facings[k]; continue; }
++		s.x[k] = (v - 1) % 1024; s.y[k] = (v - 1) / 1024 % 1024; s.facing[k] = (v - 1) / (1024 * 1024) % 4 * 90;
++	}
++	s.taken = kept[13]; s.held = kept[14] > 0 && kept[14] <= p.pieces ? kept[14] - 1 : -1;
++}
++inline void worldPiecesKept(const WorldLaidPuzzle &p, const WorldPieces &s, int *kept) {
++	for (int k = 0; k < p.pieces && k < kWorldPiecesMost; ++k)
++		kept[k] = s.x[k] == s.startX[k] && s.y[k] == s.startY[k] && s.facing[k] == p.facings[k] ? 0 : 1 + worldPiecesClip(s.x[k]) + 1024 * (worldPiecesClip(s.y[k]) + 1024 * (s.facing[k] / 90 % 4));
++	kept[13] = s.taken; kept[14] = s.held + 1;
++}
++// (Whether a game's variable is one of a puzzle's kept values: a state's
++// read back only so.)
++inline bool worldPiecesValue(int game, int var) {
++	for (int row = 0; row < (int)(sizeof(kWorldLaidPuzzles) / sizeof(kWorldLaidPuzzles[0])); ++row)
++		if (kWorldLaidPuzzles[row].game == game && var >= kWorldPieceValue + 16 * row && var < kWorldPieceValue + 16 * row + 15) return true;
++	return false;
++}
++// The pieces right (2002's var441: on its own spot, turned to `right`) and
++// whether all are on their own spots so (its `var`).
++inline int worldPiecesRight(const WorldLaidPuzzle &p, const WorldPieces &s) {
++	int right = 0;
++	for (int k = 0; k < p.pieces && k < kWorldPiecesMost; ++k) right += s.x[k] == s.spotX[k] && s.y[k] == s.spotY[k] && s.facing[k] == p.right;
++	return right;
++}
++// The thing's picture as the screen's exit leaves it, by the pieces right.
++inline int worldPiecesPicture(const WorldLaidPuzzle &p, int right) {
++	int picture = 1;
++	for (short step : p.steps) picture += step && right >= step;
++	return picture;
++}
++// A tap at x, y (2001's left click): `object` the first exit or spot whose
++// rectangle holds it (0 none), `piece` one drawn there (-1 none). 1: a piece
++// taken up; 2: put on a spot; 3: let go there; 4: the screen left; 0
++// nothing. The check runs after 2 and 3 (and after a tap with one held on a
++// taken spot or an exit: nothing changes then).
++inline int worldPiecesTap(const WorldLaidPuzzle &p, WorldPieces &s, int x, int y, int object, int piece) {
++	int spot = -1;
++	for (int j = 0; j < p.pieces && j < kWorldPiecesMost; ++j) if (object && p.spots[j] == object) spot = j;
++	if (s.held >= 0) {
++		const int k = s.held;
++		if (object) {
++			if (spot < 0 || (s.taken & 1 << spot)) return 0;
++			s.x[k] = s.spotX[spot]; s.y[k] = s.spotY[spot]; s.taken |= 1 << spot; s.held = -1;
++			return 2;
++		}
++		s.x[k] = x; s.y[k] = y; s.held = -1;
++		return 3;
++	}
++	if (piece >= 0 && piece < p.pieces) {
++		// (2007: of them all, the one whose feet are nearest the tap, the
++		// game's distance: the larger of across and down.)
++		int best = worldPiecesApart(s.x[piece], s.y[piece], x, y);
++		for (int k = 0; k < p.pieces && k < kWorldPiecesMost; ++k) {
++			const int d = worldPiecesApart(s.x[k], s.y[k], x, y);
++			if (d < best) { best = d; piece = k; }
++		}
++		for (int j = 0; j < p.pieces && j < kWorldPiecesMost; ++j)
++			if (s.spotX[j] == s.x[piece] && s.spotY[j] == s.y[piece]) { s.taken &= ~(1 << j); break; }
++		s.held = piece; s.x[piece] = x; s.y[piece] = y;
++		return 1;
++	}
++	for (int exit : p.exits) if (object && exit == object) return 4;
++	return 0;
++}
++// A right click: the one held turned a quarter (`turn`); false: none held.
++inline bool worldPiecesTurn(const WorldLaidPuzzle &p, WorldPieces &s) {
++	if (s.held < 0) return false;
++	s.facing[s.held] = ((s.facing[s.held] + p.turn) % 360 + 360) % 360;
++	return true;
++}
+ struct WorldOwnTapPlace { short game; int object; short room, from; };
+ static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19}};
+ inline const WorldOwnTapPlace *worldOwnTapPlace(int game, int object, int room) {
+@@ -6885,7 +7012,8 @@ inline const WorldPairPicture *worldPairPicture(int game, int room, int object,
+ struct WorldInside { short game, room; int object; short screen; };
+ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
+ 	{8, 31, 250, 35}, // (from 0361 the light bridge's controls: see kWorldLightBridges)
+-	{8, 49, 369, 51}, {8, 56, 392, 59}, {8, 61, 425, 69}, {8, 75, 510, 76}}; // (from 0367 the other spires' controls, likewise)
++	{8, 49, 369, 51}, {8, 56, 392, 59}, {8, 61, 425, 69}, {8, 75, 510, 76}, // (from 0367 the other spires' controls, likewise)
++	{8, 32, 256, 36}}; // (from 0405 the pool's loose bones, their screen: see kWorldLaidPuzzles)
+ inline const WorldInside *worldInside(int game, int room, int object) {
+ 	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
+ 	return nullptr;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 65348abb..c2efaadd 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1684,7 +1684,7 @@ protected:
+ 	bool scummverseObjectDrawable(const ObjectData &o, int state);
+ 	int scummverseExportWorld(const Common::Path &dir);
+ 	bool scummverseTravelPad(int index);
+-	bool scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose = -1); // (from 0313 `pose`: kWorldCastPoses)
++	bool scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose = -1, bool asDrawn = false); // (from 0313 `pose`: kWorldCastPoses; from 0405 `asDrawn`: kWorldLaidPuzzles)
+ 	bool scummverseExportPanel(int game, const Common::Path &file, Common::String &problem);
+ 	// (The oldest games' panel: their engine's own sentence line and inventory.)
+ 	virtual bool scummverseExportPanelOld(int game, const Common::Path &file, Common::String &problem) { problem = "no verb panel"; return false; }
+@@ -1725,7 +1725,7 @@ protected:
+ 	bool scummverseGraftGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, Common::String &problem);
+ 	void scummverseCapturePose(int costume, int facing, int kind, int most, uint32 limbs, Common::Array<ScummverseGuestFrame> &out);
+ 	void scummverseSideViews(int costume, Common::Array<ScummverseGuestFrame> &frames);
+-	bool scummverseWriteGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, bool remote, const Common::Path &file, Common::String &problem);
++	bool scummverseWriteGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, bool remote, const Common::Path &file, Common::String &problem, bool asDrawn = false);
+ 	// Drops animation commands queued for the main loop (AKOS editions).
+ 	virtual void scummverseDropAnimCommands() {}
+ 	// Other worlds in the sandbox (scummverse_world_play.inc).
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e87b112c..ece88527 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1220,7 +1220,16 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 		// Its state only where the room's script set it up, or a preset look
+ 		// (shown otherwise).
+ 		const int state = !scripted && !staged ? 1 : old ? (getState(o.obj_nr) & kObjectStateIntrinsic ? 1 : 0) : getState(o.obj_nr);
+-		const int fields[8] = {o.obj_nr, o.x_pos - left, o.y_pos, o.width, o.height, o.walk_x || o.walk_y ? o.walk_x - left : 0, o.walk_y, state};
++		int fields[8] = {o.obj_nr, o.x_pos - left, o.y_pos, o.width, o.height, o.walk_x || o.walk_y ? o.walk_x - left : 0, o.walk_y, state};
++		// (From 0405 a puzzle's spots and starts, kWorldLaidPuzzles: where its
++		// game puts an actor at them, its hotspot.)
++		if (const WorldLaidPuzzle *laid = worldGame(_game.gameid) ? worldLaidPuzzleScreen((int)(worldGame(_game.gameid) - kWorldGames), room) : nullptr)
++			for (int k = 0; k < laid->pieces; ++k)
++				if (laid->spots[k] == o.obj_nr || laid->starts[k] == o.obj_nr) {
++					int hx, hy, hdir, hw;
++					getObjectXYPos(o.obj_nr, hx, hy, hdir, hw);
++					fields[5] = hx - left; fields[6] = hy;
++				}
+ 		for (int f : fields) scummverseWrite16(out, f);
+ 	}
+ 	// Per box, the scale the game gives characters at its top and bottom edges.
+@@ -1667,7 +1676,9 @@ bool ScummEngine::scummverseGraftGuest(int costume, Common::Array<ScummverseGues
+ // From 0313 `pose` (-1: none), an animation of the costume its stand and
+ // walk alike, with no talk of its own, as a variant naming one draws it
+ // (kWorldCastPoses: Day of the Tentacle's horse asleep).
+-bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose) {
++// From 0405 `asDrawn`: its feet where its game has them, never set on its
++// own bottom (a puzzle's piece, kWorldLaidPuzzles).
++bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose, bool asDrawn) {
+ 	const WorldGame *game = worldGame(_game.gameid);
+ 	const int gameIndex = game ? (int)(game - kWorldGames) : -1;
+ 	// (The oldest games draw their people in their colours only while the
+@@ -1849,15 +1860,17 @@ bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, C
+ 				break;
+ 			}
+ 	// Written in this room's colors (or the variant's room, till we return).
+-	return scummverseWriteGuest(named, frames, remote, file, problem);
++	return scummverseWriteGuest(named, frames, remote, file, problem, asDrawn);
+ }
+ 
+-bool ScummEngine::scummverseWriteGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, bool remote, const Common::Path &file, Common::String &problem) {
++bool ScummEngine::scummverseWriteGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, bool remote, const Common::Path &file, Common::String &problem, bool asDrawn) {
+ 	if (frames.empty()) { problem = "costume draws nothing"; return false; }
+ 	// A picture that does not stand on the actor's feet (a remote one, or
+ 	// one drawn beside or well below them) stands on its own bottom center.
+ 	const ScummverseGuestFrame &base = frames[0];
+-	if (remote || base.dy + base.height > 8 || base.dx > 0 || base.dx + base.width <= 0) {
++	// (From 0405 not one drawn as its game draws it, `asDrawn`: a puzzle's
++	// piece, put where the game puts it.)
++	if (!asDrawn && (remote || base.dy + base.height > 8 || base.dx > 0 || base.dx + base.width <= 0)) {
+ 		const int footX = base.dx + base.width / 2, footY = base.dy + base.height;
+ 		for (auto &f : frames) { f.dx -= footX; f.dy -= footY; }
+ 	}
+@@ -1968,6 +1981,17 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				warning("SCUMMVERSE world export: %s room %d car skipped (%s)", game->gameid, room, problem.c_str());
+ 			for (int i = 0; i < 2; ++i) if (stop.picture[i]) putState(stop.picture[i], states[i]);
+ 		}
++		// (From 0405 a puzzle's screen, kWorldLaidPuzzles: its pieces, each its
++		// costume's animation of its own actor's number, as a pose of it, in
++		// the screen's colours, its feet where the game's are, not set on its
++		// bottom as a character's.)
++		if (const WorldLaidPuzzle *laid = worldLaidPuzzleScreen(gameIndex, room))
++			for (int k = 0; k < laid->pieces; ++k) {
++				const int pose = laid->firstPiece + k;
++				const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, laid->costume, pose));
++				if (scummverseExportGuest(laid->costume, posed, problem, pose, true)) warning("SCUMMVERSE_WORLD_GUEST %s puzzle %d piece %d", game->gameid, laid->thing, pose);
++				else warning("SCUMMVERSE world export: %s puzzle %d piece %d skipped (%s)", game->gameid, laid->thing, pose, problem.c_str());
++			}
+ 		for (int k = 0; k < kWorldMaxGuests; ++k) {
+ 			const WorldGuest *guest = worldGuestAt(worldPlaceKey(gameIndex, room), k);
+ 			bool done = !guest;
+@@ -9916,6 +9940,150 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (wrong) warning("SCUMMVERSE world things: %s room %d's puzzle %d: %d of 3 not as its check lays it, or its revivals not as named (kWorldLaidPuzzles)", kWorldGames[gameIndex].gameid, p.room, p.thing, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d laid as named", kWorldGames[gameIndex].gameid, p.room, p.thing);
+ 	}
++	// (From 0405 each puzzle's drag against kWorldLaidPuzzles' rules,
++	// worldPiecesTap and worldPiecesTurn: its screen entered as its game
++	// enters it the first time, each piece on its start turned as named, the
++	// spots and starts where its scene files them; then taps and right clicks
++	// given to its input script (VAR_VERB_SCRIPT, its pointer there) and to
++	// the rules alike, with what its game finds there (its own findObject,
++	// and the actor under the pointer, the pieces drawn as a frame draws
++	// them first): each piece's feet and facing, the one held and the spots
++	// taken compared after each. A right click with none held; a piece taken
++	// up, kept over an exit, let go off the spots; each piece taken up, turned
++	// to `right` and put on its own spot (one tried on a taken spot first,
++	// one taken off its spot and put back); then the count and the check's
++	// value, the shown thing touchable, the thing gone; the exit's picture by
++	// each count; a tap on an exit leaving for the one played's place. Told
++	// where one is not as named, tools/export_worlds.py failing.)
++	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) {
++		if (p.game != gameIndex || old || shouldQuit() || VAR_VERB_SCRIPT == 0xFF || p.firstPiece + p.pieces > _numActors || p.firstPiece + p.pieces > 96) continue;
++		int wrong = 0, given = 0;
++		putBack(); quiet();
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_EXCD_offs = 0;
++		_actors[VAR(VAR_EGO)]->putActor(160, 150, p.room);
++		startScene(p.screen, nullptr, 0);
++		const int input = VAR(VAR_VERB_SCRIPT);
++		quiet();
++		WorldPieces s;
++		memset(&s, 0, sizeof(s));
++		for (int k = 0; k < p.pieces; ++k) {
++			int dir;
++			if (getObjectIndex(p.spots[k]) < 0 || getObjectIndex(p.starts[k]) < 0) { ++wrong; continue; }
++			getObjectXYPos(p.spots[k], s.spotX[k], s.spotY[k], dir);
++			getObjectXYPos(p.starts[k], s.startX[k], s.startY[k], dir);
++			wrong += dir != p.facings[k] || getClass(p.starts[k], kObjectClassUntouchable) == 0;
++		}
++		const int none[16] = {};
++		worldPiecesSet(p, s, none);
++		auto same = [&]() {
++			bool ok = true;
++			for (int k = 0; k < p.pieces; ++k) {
++				const int actor = p.firstPiece + k;
++				if (k != s.held) ok = ok && getObjX(actor) == s.x[k] && getObjY(actor) == s.y[k];
++				ok = ok && getObjNewDir(actor) == s.facing[k] && (getClass(actor, kObjectClassUntouchable) != 0) == (k == s.held);
++				ok = ok && (getClass(p.spots[k], 20) != 0) == ((s.taken >> k & 1) != 0);
++			}
++			return ok;
++		};
++		wrong += !same();
++		auto drawPieces = [&]() {
++			for (int n = 1; n < _numActors && n <= 96; ++n) for (int strip = 0; strip < 410; ++strip) clearGfxUsageBit(strip, n);
++			for (int k = 0; k < p.pieces; ++k) {
++				Actor *a = _actors[p.firstPiece + k];
++				if (a->isInCurrentRoom()) { a->_needRedraw = true; a->drawActorCostume(); }
++			}
++		};
++		auto give = [&](int x, int y, int button) {
++			drawPieces();
++			int object = 0, piece = -1;
++			if (button == 1) {
++				const int found = findObject(x, y);
++				for (int k = 0; k < p.pieces; ++k) if (found && found == p.spots[k]) object = found;
++				for (int exit : p.exits) if (found && found == exit) object = found;
++				const int actor = getActorFromPos(x, y);
++				if (actor >= p.firstPiece && actor < p.firstPiece + p.pieces) piece = actor - p.firstPiece;
++			}
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			args[0] = 2; args[2] = button;
++			VAR(VAR_VIRT_MOUSE_X) = x; VAR(VAR_VIRT_MOUSE_Y) = y;
++			_scummverseStepBudget = kRunSteps;
++			runScript(input, false, false, args);
++			for (int frame = 0; frame < 60 && _scummverseStepBudget && !shouldQuit() && _currentRoom == p.screen; ++frame) {
++				bool running = false;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) running = running || vm.slot[k].status != ssDead;
++				if (!running) break;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				runAllScripts(); _sound->stopAllSounds(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++			const int did = button == 1 ? worldPiecesTap(p, s, x, y, object, piece) : worldPiecesTurn(p, s) ? 5 : 0;
++			++given;
++			if (_currentRoom == p.screen && !same()) { ++wrong; debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d: input %d (%d at %d, %d) not as its rules play it", kWorldGames[gameIndex].gameid, p.room, p.thing, given, button, x, y); }
++			return did;
++		};
++		// (A point of an exit's or spot's rectangle the game finds it at; one
++		// none of them holds.)
++		auto pointOf = [&](int obj, int &x, int &y) {
++			const int i = getObjectIndex(obj);
++			for (int py = i > 0 ? _objs[i].y_pos : 0; i > 0 && py < _objs[i].y_pos + _objs[i].height; ++py)
++				for (int px = _objs[i].x_pos; px < _objs[i].x_pos + _objs[i].width; ++px)
++					if (findObject(px, py) == obj) { x = px; y = py; return true; }
++			return false;
++		};
++		int ex = 0, ey = 0;
++		Common::Array<Common::Point> frees;
++		for (int py = 4; py < _roomHeight && frees.size() < 4; py += 4)
++			for (int px = 4; px < _roomWidth && frees.size() < 4; px += 4) {
++				bool apart = !findObject(px, py);
++				for (const Common::Point &f : frees) apart = apart && ABS(f.x - px) + ABS(f.y - py) >= 24;
++				if (apart) frees.push_back(Common::Point(px, py));
++			}
++		wrong += !pointOf(p.exits[0], ex, ey) || frees.size() < 4;
++		const int fx = frees.empty() ? 0 : frees[0].x, fy = frees.empty() ? 0 : frees[0].y;
++		auto atFeet = [&](int k) { return give(s.x[k], s.y[k], 1); };
++		auto turnRight = [&](int k) { for (int t = 0; t < 4 && s.held == k && s.facing[k] != p.right; ++t) give(ex, ey, 2); };
++		auto putOn = [&](int k, int j) { int x, y; return pointOf(p.spots[j], x, y) ? give(x, y, 1) : -1; };
++		wrong += give(ex, ey, 2) != 0;
++		wrong += atFeet(0) != 1 || s.held != 0;
++		wrong += give(ex, ey, 1) != 0 || s.held != 0;
++		wrong += give(fx, fy, 1) != 3 || s.held >= 0;
++		// (Three taken up away from their feet, in the middle of where each is
++		// drawn: what the game finds there, and of them all the nearest (its
++		// 2007); each let go at a point of its own.)
++		for (uint n = 1; n < frees.size() && !wrong; ++n) {
++			const int actor = p.firstPiece + 3 * n + 2;
++			drawPieces();
++			int first = -1, last = -1;
++			for (int strip = 0; strip < 410; ++strip) if (testGfxUsageBit(strip, actor)) { if (first < 0) first = strip; last = strip; }
++			if (first < 0) { ++wrong; break; }
++			wrong += give((first + last) / 2 * 8 + 4, (_actors[actor]->_top + _actors[actor]->_bottom) / 2, 1) != 1 || s.held < 0;
++			wrong += give(frees[n].x, frees[n].y, 1) != 3 || s.held >= 0;
++		}
++		for (int k = 0; k < p.pieces && !wrong && !shouldQuit(); ++k) {
++			wrong += atFeet(k) != 1 || s.held != k;
++			turnRight(k);
++			if (k == 1) wrong += putOn(k, 0) != 0 || s.held != k;
++			wrong += putOn(k, k) != 2 || s.held >= 0;
++			if (k == 2) { wrong += atFeet(0) != 1 || s.held != 0 || (s.taken & 1); wrong += putOn(0, 0) != 2 || !(s.taken & 1); }
++		}
++		const int right = worldPiecesRight(p, s);
++		wrong += right != p.pieces || readVar(p.count) != right || readVar(p.var) != 1 || getClass(p.shown, kObjectClassUntouchable) || !getClass(p.thing, kObjectClassUntouchable) || getState(p.thing) != 0;
++		for (int count = 0; count <= p.pieces && !shouldQuit(); ++count) {
++			writeVar(p.count, count);
++			runExitScript();
++			wrong += getState(p.thing) != worldPiecesPicture(p, count);
++			quiet();
++		}
++		wrong += give(ex, ey, 1) != 4 || _currentRoom != p.room;
++		debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d: %d inputs, %d right, %d wrong", kWorldGames[gameIndex].gameid, p.room, p.thing, given, right, wrong);
++		quiet();
++		putBack();
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's puzzle %d: %d not as its drag's rules play it (kWorldLaidPuzzles)", kWorldGames[gameIndex].gameid, p.room, p.thing, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's puzzle %d dragged as named", kWorldGames[gameIndex].gameid, p.room, p.thing);
++	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+ 		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
+ 		++tapsTried;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c7d8771a..d489de1a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3086,6 +3086,7 @@ bool SandboxEngine::screenShow(int screen, int id) {
+ // (screenCall). Nowhere to be back (that place not shown again): somewhere
+ // else as a launch would start, as a view's end.
+ void SandboxEngine::screenTap(int screenX, int screenY) {
++	if (piecesTap(screenX, screenY)) return; // (from 0405 a puzzle's screen, kWorldLaidPuzzles)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -3304,7 +3305,8 @@ bool SandboxEngine::bridgeInLine(int room) const {
+ // From 0367 a puzzle laid at its thing's tap (kWorldLaidPuzzles: The Dig's
+ // pool creature's bones), as its screen's check leaves it laid: the thing
+ // gone (its picture 0, untouchable), the one it shows touchable. Its
+-// screen's drag is not played here.
++// screen's drag is not played here. (From 0405 only where its screen is not
++// exported: shown, its drag is played there, piecesTap.)
+ void SandboxEngine::layPuzzle(int room, int thing) {
+ 	const WorldLaidPuzzle *laid = worldLaidPuzzle(_game, room, thing);
+ 	if (!laid) return;
+@@ -3316,6 +3318,161 @@ void SandboxEngine::layPuzzle(int room, int thing) {
+ 	if (!_testing) saveState();
+ }
+ 
++// From 0405 a puzzle's screen shown with its pieces on the stage
++// (kWorldLaidPuzzles: The Dig's bones' screen, room 36).
++const WorldLaidPuzzle *SandboxEngine::piecesHere() const {
++	const WorldLaidPuzzle *p = _game >= 0 && _closeUp.index >= 0 && _closeUp.screen ? worldLaidPuzzleScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	return p && _piecesScreen == _closeUp.game * 1024 + _closeUp.screen && (int)_pieceActors.size() == p->pieces ? p : nullptr;
++}
++
++// (Its pieces as kept, with its spots and starts where its screen files
++// them: their walk points, where its game puts an actor at them.)
++void SandboxEngine::piecesRead(const WorldLaidPuzzle &p, WorldPieces &s) const {
++	s = WorldPieces();
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int id, ox, oy, w, h, wx, wy, state;
++		if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state)) continue;
++		for (int k = 0; k < p.pieces; ++k) {
++			if (id == p.spots[k]) { s.spotX[k] = wx; s.spotY[k] = wy; }
++			if (id == p.starts[k]) { s.startX[k] = wx; s.startY[k] = wy; }
++		}
++	}
++	int kept[16] = {};
++	for (int k = 0; k < 15; ++k) kept[k] = keptValue(_closeUp.game, worldPieceKept(p, k));
++	worldPiecesSet(p, s, kept);
++}
++
++void SandboxEngine::piecesKeep(const WorldLaidPuzzle &p, const WorldPieces &s) {
++	int kept[16] = {};
++	worldPiecesKept(p, s, kept);
++	for (int k = 0; k < 15; ++k) {
++		const int key = _closeUp.game * 65536 + worldPieceKept(p, k);
++		if (kept[k]) _kept[key] = kept[k];
++		else _kept.erase(key);
++	}
++	_dirty = true;
++}
++
++// (On its screen, just shown: each piece's pose, its costume's animation of
++// its own actor's number, as large as its game draws it; laid once and the
++// thing tapped again (the revival without the canister: kWorldLaidPuzzles),
++// on their starts.)
++bool SandboxEngine::piecesShow(const WorldLaidPuzzle &p) {
++	_pieceActors.clear(); _piecesScreen = -1;
++	if (_closeUp.index < 0 || _closeUp.screen != p.screen) return false;
++	WorldPieces s;
++	piecesRead(p, s);
++	if (worldPiecesRight(p, s) == p.pieces) {
++		for (int k = 0; k < 15; ++k) _kept.erase(_closeUp.game * 65536 + worldPieceKept(p, k));
++		piecesRead(p, s);
++	}
++	for (int k = 0; k < p.pieces; ++k) {
++		Common::Array<byte> data;
++		char error[128] = "";
++		const int n = read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[_closeUp.game].gameid, (int)p.costume, p.firstPiece + k), data) ?
++			StageBridge::addActor(data.data(), data.size(), 1.0, pixelAspect(_closeUp.game), error, sizeof(error)) : -1;
++		if (n < 0) { warning("SCUMMVERSE sandbox: %s puzzle %d's piece %d not shown (%s)", kWorldGames[_closeUp.game].gameid, p.thing, p.firstPiece + k, error); _pieceActors.clear(); return false; }
++		_pieceActors.push_back(n);
++	}
++	_piecesScreen = _closeUp.game * 1024 + p.screen;
++	piecesDraw(p, s);
++	return true;
++}
++
++// (Each where it lies, turned its way: 270 its left, 90 its right, 180 to
++// the front, 0 away.)
++void SandboxEngine::piecesDraw(const WorldLaidPuzzle &p, const WorldPieces &s) {
++	for (int k = 0; k < p.pieces && k < (int)_pieceActors.size(); ++k) {
++		const int facing = s.facing[k];
++		StageBridge::seat(_pieceActors[k], s.x[k], s.y[k]);
++		StageBridge::pose(_pieceActors[k], facing == 270 ? 0 : facing == 90 ? 1 : facing == 180 ? 2 : 3, 0, 0);
++	}
++	_dirty = true;
++}
++
++// (A tap there, as its input script plays a left click: the first exit or
++// spot whose rectangle holds it, in the screen's order, and the piece drawn
++// in front there; its check after one let go; the screen left by an exit.)
++bool SandboxEngine::piecesTap(int screenX, int screenY) {
++	const WorldLaidPuzzle *p = piecesHere();
++	if (!p) return false;
++	double sx, sy;
++	StageBridge::toScene(screenX, screenY, sx, sy);
++	const int x = (int)floor(sx), y = (int)floor(sy);
++	int object = 0;
++	for (int o = 0; o < StageBridge::objectCount() && !object; ++o) {
++		int id, ox, oy, w, h, wx, wy, state;
++		if (!StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) || x < ox || x >= ox + w || y < oy || y >= oy + h) continue;
++		for (int k = 0; k < p->pieces; ++k) if (id == p->spots[k]) object = id;
++		for (int exit : p->exits) if (id == exit) object = id;
++	}
++	int piece = -1;
++	const int actor = StageBridge::actorAt(screenX, screenY);
++	for (uint k = 0; k < _pieceActors.size(); ++k) if (actor >= 0 && _pieceActors[k] == actor) piece = k;
++	WorldPieces s;
++	piecesRead(*p, s);
++	const int did = worldPiecesTap(*p, s, x, y, object, piece);
++	if (did == 4) { piecesLeave(*p, s); return true; }
++	if (did) { piecesKeep(*p, s); piecesDraw(*p, s); }
++	if (did == 2 || did == 3) piecesCheck(*p, s);
++	if (!_testing) saveState();
++	return true;
++}
++
++// (A right click there: the one held turned, as its script 2004 turns it.)
++bool SandboxEngine::piecesTurn() {
++	const WorldLaidPuzzle *p = piecesHere();
++	if (!p) return false;
++	WorldPieces s;
++	piecesRead(*p, s);
++	if (worldPiecesTurn(*p, s)) {
++		piecesKeep(*p, s); piecesDraw(*p, s);
++		if (!_testing) saveState();
++	}
++	return true;
++}
++
++// (The pointer moved there: the one held follows it, as its script 2000
++// moves it.)
++bool SandboxEngine::piecesPoint(int screenX, int screenY) {
++	const WorldLaidPuzzle *p = piecesHere();
++	if (!p) return false;
++	WorldPieces s;
++	piecesRead(*p, s);
++	if (s.held < 0) return false;
++	double sx, sy;
++	StageBridge::toScene(screenX, screenY, sx, sy);
++	s.x[s.held] = (int)floor(sx); s.y[s.held] = (int)floor(sy);
++	piecesKeep(*p, s); piecesDraw(*p, s);
++	return true;
++}
++
++// (Its check, 2002: every piece right, the thing gone (its picture 0,
++// untouchable) and the one it shows touchable; else the thing touchable in
++// its picture 1, the other not.)
++void SandboxEngine::piecesCheck(const WorldLaidPuzzle &p, const WorldPieces &s) {
++	const bool all = worldPiecesRight(p, s) == p.pieces;
++	setPicture(p.room, p.thing, all ? 0 : 1);
++	_touched[thingKey(_closeUp.game, p.room, p.thing)] = all ? kTouchedUntouchable : kTouchedTouchable;
++	_touched[thingKey(_closeUp.game, p.room, p.shown)] = all ? kTouchedTouchable : kTouchedUntouchable;
++	_dirty = true;
++}
++
++// (Its exit: the thing in its picture by the pieces right, as the screen's
++// exit script shows it, and back where it was shown from.)
++void SandboxEngine::piecesLeave(const WorldLaidPuzzle &p, const WorldPieces &s) {
++	const CloseUp c = _closeUp;
++	_pictures[thingKey(c.game, p.room, p.thing)] = worldPiecesPicture(p, worldPiecesRight(p, s));
++	_pieceActors.clear(); _piecesScreen = -1;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the screen %s-%d (%s)", kWorldGames[c.game].gameid, c.screen, problem.c_str());
++	}
++	_dirty = true;
++	if (!_testing) saveState();
++}
++
+ // From 0321 a door whose tap's answer its game plays as it is gone through
+ // (kWorldDoorTaps: The Dig's Flying Pig in the cockpit): as its things file
+ // has it from that picture, the things it sets (the door's own picture
+@@ -3601,6 +3758,7 @@ void SandboxEngine::newKid() {
+ // Max, the next verb for the pointer (where the click was), or the box shut;
+ // Full Throttle's box opened or shut.
+ void SandboxEngine::rightClick(int screenX, int screenY) {
++	if (piecesTurn()) return; // (from 0405 on a puzzle's screen, kWorldLaidPuzzles: the piece held turned)
+ 	if (!PanelBridge::loaded() || !PanelBridge::over()) return;
+ 	// (Full Throttle's: a coin held let go of, else its box opened or shut;
+ 	// from 0269 a thing held put back.)
+@@ -4398,9 +4556,11 @@ void SandboxEngine::act() {
+ 	// kWorldValueReaders.)
+ 	if (acting && near && !door) if (const WorldInside *inside = worldInside(_game, _room, id)) if (!ownAnswer(id, kind, target, true)) {
+ 		bridgeDevice(id); // (from 0361: a light bridge's device)
+-		if (screenShow(inside->screen, id)) return;
++		// (From 0405 a puzzle's screen, kWorldLaidPuzzles: its pieces there.)
++		if (screenShow(inside->screen, id)) { if (const WorldLaidPuzzle *laid = worldLaidPuzzleScreen(_game, inside->screen)) piecesShow(*laid); return; }
+ 	}
+-	// (From 0367 a puzzle's thing, kWorldLaidPuzzles: laid at its tap.)
++	// (From 0367 a puzzle's thing, kWorldLaidPuzzles: laid at its tap; from
++	// 0405 only where its screen is not shown, above.)
+ 	if (acting && near && !door) if (const WorldLaidPuzzle *laid = worldLaidPuzzle(_game, _room, id)) { layPuzzle(laid->room, laid->thing); return; }
+ 	// (From 0312 Loom's second tap on a thing (its double click, chosen
+ 	// already: chooseThing) with no answer of its own where its tap has one:
+@@ -10191,7 +10351,10 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool rode = g >= 0 && g < worldGameCount() && worldRoadValue(g, var);
+ 			if (rode && value < 0) continue;
+ 			if (rode) value = MIN<int>(value, var >= 0x8000 ? 1 : 30000);
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode ||
++			// (From 0405 a puzzle's pieces, kWorldLaidPuzzles: one past what
++			// they pack let go.)
++			const bool pieced = g >= 0 && g < worldGameCount() && worldPiecesValue(g, var) && value >= 0 && value <= 0x400000;
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || pieced ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog)
+ 		}
+ 		Common::Array<Later> later;
+@@ -10367,6 +10530,8 @@ Common::Error SandboxEngine::run() {
+ 			else if (event.type == Common::EVENT_LBUTTONDOWN) { if (PanelBridge::coin() && !_phone.picking()) press(event.mouse.x, event.mouse.y); else tap(event.mouse.x, event.mouse.y); changed = true; }
+ 			else if (event.type == Common::EVENT_LBUTTONUP && _press.down) { release(event.mouse.x, event.mouse.y); changed = true; }
+ 			else if (event.type == Common::EVENT_MOUSEMOVE && _press.down) { drag(event.mouse.x, event.mouse.y); changed = true; }
++			// (From 0405 a puzzle's piece held follows the pointer, kWorldLaidPuzzles.)
++			else if (event.type == Common::EVENT_MOUSEMOVE && piecesPoint(event.mouse.x, event.mouse.y)) changed = true;
+ 			// (From 0298 a duel's choice under the pointer lit.)
+ 			else if (event.type == Common::EVENT_MOUSEMOVE && PanelBridge::choiceCount()) { PanelBridge::lightChoice(PanelBridge::choiceAt(event.mouse.x, event.mouse.y, _width, _height)); changed = true; }
+ 			// (A flashlight in the dark follows the pointer, as the original's.)
+@@ -16315,11 +16480,93 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 								const WorldLaidPuzzle *bones = worldLaidPuzzle(g, 32, 256);
+ 								if (good && current54 && bones && installed(g, 32) && installed(g, 34)) {
+ 									auto crystals = [&]() { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == 661; return n; };
++									// (From 0405 the bones' screen played as a player plays it
++									// (kWorldLaidPuzzles): a bone tapped where it is drawn, nearest
++									// its feet; a point of the screen tapped; the first exit or spot
++									// of the screen's whose rectangle holds a point, and a point of
++									// one where it is that first; a point where none is and no bone is
++									// drawn; every bone taken up, turned to 180 with right clicks and
++									// put on its own spot; the screen left by its first exit.)
++									auto onBones = [&]() { const WorldLaidPuzzle *here = piecesHere(); return here && here->game == bones->game && here->screen == bones->screen; };
++									auto pieces = [&]() { WorldPieces s = WorldPieces(); if (onBones()) piecesRead(*bones, s); else s.held = -2; return s; };
++									auto tapPiece = [&](int k) {
++										const WorldPieces s = pieces();
++										int fx, fy, r0x, r0y, r1x, r1y, bx = -1, by = -1;
++										long best = -1;
++										if (s.held == -2 || k >= (int)_pieceActors.size() || !StageBridge::drawnRect(_pieceActors[k], r0x, r0y, r1x, r1y)) return false;
++										StageBridge::toScreen(s.x[k] + 0.5, s.y[k] + 0.5, fx, fy);
++										for (int y = r0y; y < r1y; ++y)
++											for (int x = r0x; x < r1x; ++x)
++												if (StageBridge::actorAt(x, y) == _pieceActors[k] && (best < 0 || (long)(x - fx) * (x - fx) + (long)(y - fy) * (y - fy) < best)) { best = (long)(x - fx) * (x - fx) + (long)(y - fy) * (y - fy); bx = x; by = y; }
++										if (bx < 0) return false;
++										quiet(); tap(bx, by); settle();
++										return true;
++									};
++									auto tapAt = [&](int qx, int qy) { int sx, sy; StageBridge::toScreen(qx + 0.5, qy + 0.5, sx, sy); quiet(); tap(sx, sy); settle(); return true; };
++									auto firstAt = [&](int qx, int qy) {
++										for (int o = 0; o < StageBridge::objectCount(); ++o) {
++											int oid, ox, oy, ow, oh, wx, wy, state;
++											if (!StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) || qx < ox || qx >= ox + ow || qy < oy || qy >= oy + oh) continue;
++											for (int k = 0; k < bones->pieces; ++k) if (oid == bones->spots[k]) return oid;
++											for (int exit : bones->exits) if (oid == exit) return oid;
++										}
++										return 0;
++									};
++									auto pointOf = [&](int id, int &qx, int &qy) {
++										const int o = thingIn(id);
++										int oid, ox, oy, ow, oh, wx, wy, state;
++										if (o < 0 || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++										for (qy = oy; qy < oy + oh; ++qy) for (qx = ox; qx < ox + ow; ++qx) if (firstAt(qx, qy) == id) return true;
++										return false;
++									};
++									auto layAll = [&]() {
++										for (int k = 0; k < bones->pieces; ++k) {
++											WorldPieces s = pieces();
++											int qx, qy;
++											if (s.x[k] == s.spotX[k] && s.y[k] == s.spotY[k] && s.facing[k] == bones->right) continue;
++											if (!tapPiece(k) || pieces().held != k) return false;
++											for (int t = 0; t < 4 && pieces().facing[k] != bones->right; ++t) rightClick(_width / 2, _height / 2);
++											if (!pointOf(bones->spots[k], qx, qy) || !tapAt(qx, qy)) return false;
++											s = pieces();
++											if (s.held >= 0 || s.x[k] != s.spotX[k] || s.y[k] != s.spotY[k] || !(s.taken & 1 << k)) return false;
++										}
++										return worldPiecesRight(*bones, pieces()) == bones->pieces;
++									};
++									auto leave = [&]() { int qx, qy; return pointOf(bones->exits[0], qx, qy) && tapAt(qx, qy) && _closeUp.index < 0 && _room == bones->room; };
++									auto onStarts = [&]() {
++										const WorldPieces s = pieces();
++										bool all = s.held == -1 && !s.taken;
++										for (int k = 0; k < bones->pieces; ++k) { int r0x, r0y, r1x, r1y; all = all && s.x[k] == s.startX[k] && s.y[k] == s.startY[k] && s.facing[k] == bones->facings[k] && (s.startX[k] || s.startY[k]) && StageBridge::drawnRect(_pieceActors[k], r0x, r0y, r1x, r1y); }
++										return all;
++									};
+ 									int rAfter, rFlags, rOthers[4 * 64], rCount, rLines;
+ 									good = check(shownAsPlayed(34) && tapIt(265) && crystals() == 1, "the museum's glowing crystals not giving the life crystals (661)");
+ 									good = good && check(shownAsPlayed(bones->room) && there(bones->thing) && !there(bones->shown) && pictureIn(g, bones->room, bones->thing) == bones->from, "the pool's loose bones not shown touchable, or the dead creature touchable before they are laid");
+-									good = good && check(tapIt(bones->thing) && !there(bones->thing) && there(bones->shown) && pictureIn(g, bones->room, bones->thing) == 0, "the loose bones not laid at their tap, or the dead creature not touchable then");
++									// (From 0405 their tap shows their screen, each bone on its start
++									// turned as named; a right click with none held turns nothing; the
++									// first bone taken up, turned a quarter back, kept over an exit,
++									// let go where nothing is; the screen left, the bones' picture by
++									// none right; kept through a save and a load and shown again; then
++									// every bone laid: the dead creature touchable, the bones not; the
++									// screen left, the bones in their picture of all right, kept so.)
++									int freeX = -1, freeY = -1, exitX = 0, exitY = 0;
++									good = good && check(tapIt(bones->thing), "the loose bones not tapped");
++									good = good && check(onBones() && _closeUp.screen == bones->screen && onStarts(), "the loose bones' tap not showing their screen with each bone on its start, turned as named");
++									for (int qy = 2; good && qy < 200 && freeX < 0; qy += 3)
++										for (int qx = 2; qx < 320 && freeX < 0; qx += 3) { int sx, sy; StageBridge::toScreen(qx + 0.5, qy + 0.5, sx, sy); if (!firstAt(qx, qy) && StageBridge::actorAt(sx, sy) < 0) { freeX = qx; freeY = qy; } }
++									good = good && check(freeX >= 0 && pointOf(bones->exits[0], exitX, exitY), "no point of the bones' screen free of exits, spots and bones, or no point of its exit");
++									good = good && check((rightClick(_width / 2, _height / 2), onStarts()), "a right click with no bone held changing the bones");
++									good = good && check(tapPiece(0) && pieces().held == 0 && !pieces().taken, "the first bone not taken up at its tap");
++									good = good && check((rightClick(_width / 2, _height / 2), pieces().facing[0] == (bones->facings[0] + 270) % 360), "the bone held not turned a quarter back by a right click");
++									good = good && check(tapAt(exitX, exitY) && onBones() && pieces().held == 0, "a tap on the exit with a bone held not keeping it held there");
++									good = good && check(tapAt(freeX, freeY) && pieces().held == -1 && pieces().x[0] == freeX && pieces().y[0] == freeY && !pieces().taken, "the bone held not let go where nothing is");
++									good = good && check(leave() && pictureIn(g, bones->room, bones->thing) == worldPiecesPicture(*bones, 0) && there(bones->thing) && !there(bones->shown), "the bones' screen not left by its exit, or the bones not in their picture of none right");
++									good = good && check(saved() && shownAsPlayed(bones->room) && tapIt(bones->thing) && pieces().x[0] == freeX && pieces().y[0] == freeY && pieces().facing[0] == (bones->facings[0] + 270) % 360,
++										"the bone let go not kept where it was through a save and a load");
++									good = good && check(layAll() && touchOf(g, bones->room, bones->thing) == kTouchedUntouchable && touchOf(g, bones->room, bones->shown) == kTouchedTouchable, "the bones not all laid by their taps and turns, or the dead creature not touchable then");
++									good = good && check(leave() && !there(bones->thing) && there(bones->shown) && pictureIn(g, bones->room, bones->thing) == worldPiecesPicture(*bones, bones->pieces), "the bones' screen not left with them laid, the dead creature touchable, the bones in their picture of all right");
+ 									good = good && check(saved() && _room == bones->room && there(bones->shown) && !there(bones->thing), "the bones not kept laid through a save and a load");
++									if (good) ++c.dragged;
+ 									good = good && check(PanelBridge::thingAnswer(g, bones->room, bones->shown, kWorldVerbUse, 0, 661, rAfter, rFlags, rOthers, rCount, 64, rLines), "the life crystals on the dead creature not recorded");
+ 									good = good && check(useOnThing(661, bones->shown) && !there(bones->shown) && there(bones->thing) && pictureIn(g, bones->room, bones->thing) == 1 && crystals() == ((rFlags & 4) ? 0 : 1),
+ 										"the life crystals on the dead creature not playing its revival as recorded (the creature untouchable, the bones back, the crystals as its record leaves them)");
+@@ -16349,7 +16596,9 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 											"the water's tap taking the one played away before the creature is alive, or the water a door");
+ 										good = good && check(shownAsPlayed(82) && tapIt(559) && carriedCount(82, 559) == 1, "the lockup's canister (room 82) not taken");
+ 										if (good && !crystals()) good = check(shownAsPlayed(34) && tapIt(265) && crystals() == 1, "the museum's glowing crystals not giving the life crystals again");
+-										good = good && check(shownAsPlayed(bones->room) && tapIt(bones->thing) && there(bones->shown) && !keptValue(g, canister), "the bones not laid again");
++										// (From 0405 back on their starts after that revival, as its
++										// script 180 leaves them; laid again on their screen.)
++										good = good && check(shownAsPlayed(bones->room) && tapIt(bones->thing) && onStarts() && layAll() && leave() && there(bones->shown) && !keptValue(g, canister), "the bones not on their starts again, or not laid again");
+ 										good = good && check(useOnThing(559, bones->shown) && keptValue(g, canister) == 1 && carriedCount(82, 559) == 0 && there(bones->shown), "the canister on the dead creature not giving it its class 17 (kept), or not used up");
+ 										good = good && check(useOnThing(661, bones->shown) && !there(bones->shown) && !there(bones->thing) && pictureIn(g, bones->room, bones->thing) == 0 && keptValue(g, alive) == 1 && keptValue(g, canister) == 1,
+ 											"the life crystals on the dead creature with the canister's class not playing the full revival as recorded (the bones gone, the creature untouchable, the water's class 24 kept)");
+@@ -27946,8 +28195,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged); // (from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 9ab049fa..0c141b1e 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -357,6 +357,24 @@ private:
+ 	void bridgeStep();
+ 	bool bridgeInLine(int room) const; // (from 0367: of the bridge of that place or its controls)
+ 	void layPuzzle(int room, int thing); // (from 0367 kWorldLaidPuzzles)
++	// (From 0405 a puzzle's drag on its screen, kWorldLaidPuzzles: the one
++	// whose screen is shown with its pieces on the stage (null: none); its
++	// pieces as kept, read with its screen's spots and starts, and kept;
++	// shown there (false: a piece's file not read); drawn where they are; a
++	// tap, a right click and the pointer moved there (false: not on its
++	// screen); its check after a piece let go; the screen left.)
++	const WorldCatalog::WorldLaidPuzzle *piecesHere() const;
++	void piecesRead(const WorldCatalog::WorldLaidPuzzle &p, WorldCatalog::WorldPieces &s) const;
++	void piecesKeep(const WorldCatalog::WorldLaidPuzzle &p, const WorldCatalog::WorldPieces &s);
++	bool piecesShow(const WorldCatalog::WorldLaidPuzzle &p);
++	void piecesDraw(const WorldCatalog::WorldLaidPuzzle &p, const WorldCatalog::WorldPieces &s);
++	bool piecesTap(int screenX, int screenY);
++	bool piecesTurn();
++	bool piecesPoint(int screenX, int screenY);
++	void piecesCheck(const WorldCatalog::WorldLaidPuzzle &p, const WorldCatalog::WorldPieces &s);
++	void piecesLeave(const WorldCatalog::WorldLaidPuzzle &p, const WorldCatalog::WorldPieces &s);
++	Common::Array<int> _pieceActors; // (their actors on the stage, by piece)
++	int _piecesScreen = -1;          // (the screen they were put on: game * 1024 + room; -1 none)
+ 	int doorTapped(int game, int room, int id, int from); // (from 0321 kWorldDoorTaps: its tap's answer's things as it is gone through; its lines, -1 none)
+ 	void screenTap(int screenX, int screenY);
+ 	bool screenCall(const CloseUp &c, int button);
+@@ -1032,7 +1050,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0; }; // (from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

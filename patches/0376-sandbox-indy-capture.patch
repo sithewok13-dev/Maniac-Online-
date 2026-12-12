@@ -1,0 +1,345 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index aa967c7a..81a62a71 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -425,7 +425,10 @@ static const int kWorldExportVersion = 25;
+ // his cell is left, the guards' passes let go and the knock-outs a while
+ // later, kWorldKeptLaters): "indy3-v41"; from 0375 the Last Crusade's
+ // again (the alarm by Henry's cell, room 31's 467, kept: its class 10 by a
+-// pass used with room 31's 466): "indy3-v42".
++// pass used with room 31's 466): "indy3-v42"; from 0376 the Last Crusade's
++// again (Henry's captor's talk begun as Henry's cell is left while the
++// alarm by it is armed, kWorldDoorCatches; his capture, kWorldCaptures,
++// checked against its script): "indy3-v43".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -456,7 +459,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 14 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365)
+ 		same(gameid, "comi") ? 10 : // (from 0344; 9 from 0369, 10 from 0370)
+ 		same(gameid, "dig") ? 24 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372)
+-		same(gameid, "indy3") ? 17 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375)
++		same(gameid, "indy3") ? 18 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+ 		same(gameid, "loom") ? 10 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366)
+@@ -2651,7 +2654,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 0x8000 + 1487, {1, 0, 0, 0}},
+ 	// (From 0375 the alarm by Henry's cell let go (room 31's 467 given class
+ 	// 10: see kWorldValueReaders).)
+-	{3, kWorldClassValue + 34, {1, 0, 0, 0}}};
++	{3, kWorldClassValue + 34, {1, 0, 0, 0}},
++	// (From 0376 Henry's capture: Indy and Henry tied up in room 25 (bits
++	// 1430 and 1431, as global 85 sets them: see kWorldCaptures).)
++	{3, 0x8000 + 1430, {1, 0, 0, 0}}, {3, 0x8000 + 1431, {1, 0, 0, 0}}};
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -5111,6 +5117,52 @@ static const WorldCatch kWorldCatches[] = {{3, 20, kWorldScriptTalk + 0, 0x8000
+ // fight), 60 (a guard's catch), 54 (the castle's start); bits 1440 on; 182.
+ struct WorldBoxing { short game, setup, kinds, officerScript, fightScript, catchScript, startScript, playedX, opponentX, officerX, officerPlayedX; int beaten, knockOuts; };
+ static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172, 174, 198, 0x8000 + 1440, 182}};
++// From 0376 a door its game leaves through into a catch, while a value kept
++// is so (`var` at `value`) and another (`armed`) is 0: not gone through, the
++// talk `talk` (kWorldScriptTalks) begun over its talk's place shown as a
++// screen, as a guard's catch is (catchBegin), its end played as its row of
++// kWorldCaptures has it; `sets` (a value kept; 0 none) set at 1 as it
++// begins. The Last Crusade's cells' doors (room 33's 500,
++// room 21's 311, their Open; read with descumm, nothing copied): Open while
++// the cell is unlocked (kWorldDoorLocks: refused before this), it is
++// Henry's (181, the cell's room: room 21's 102 its cell's) and the alarm by
++// it is armed (room 31's 467 without class 10, kWorldKeptClasses' 34 at 0)
++// starts global 72, which walks Indy and Henry into room 31, sets bit 1487
++// (Henry found) and chains 85, his captor's (kWorldScriptTalks' eighth).
++// Henry's cell not yet drawn (181 at 0), none.
++struct WorldDoorCatch { short game, room; int door, var; short value; int armed, talk, sets; };
++#define SCUMMVERSE_INDY3_CAUGHT(cell, corridor) {3, cell, 500, 181, cell, kWorldClassValue + 34, kWorldScriptTalk + 7, 0x8000 + 1487}, \
++	{3, corridor, 311, 181, cell, kWorldClassValue + 34, kWorldScriptTalk + 7, 0x8000 + 1487}
++static const WorldDoorCatch kWorldDoorCatches[] = {SCUMMVERSE_INDY3_CAUGHT(164, 131), SCUMMVERSE_INDY3_CAUGHT(165, 130), SCUMMVERSE_INDY3_CAUGHT(166, 129)};
++#undef SCUMMVERSE_INDY3_CAUGHT
++inline const WorldDoorCatch *worldDoorCatch(int game, int room, int door) {
++	for (const WorldDoorCatch &d : kWorldDoorCatches) if (d.game == game && d.room == room && d.door == door) return &d;
++	return nullptr;
++}
++// From 0376 a capture: the end `end` of a talk (`talk`, kWorldScriptTalks)
++// whose script (`script`, global) then takes every thing of `takes` (none
++// carried from then on), sets each value of `sets` (kept or not) at its
++// `to` and puts the one played in `room` at x,y (source pixels). Its other
++// ends as a guard's catch's lost (catchOver): back where it began. Checked
++// by the export: `script` run, its talk's script stopped once begun, its end
++// at `end`, played on until it has entered `room` (each thing of `takes`
++// carried first), then each owned by none, each of `sets` at its `to`, the
++// one played in `room` at x,y; else told ("not as its script has it":
++// tools/export_worlds.py fails). The Last Crusade's captor (global 85, read
++// with descumm, nothing copied): 115 at 2 (talked past) owns 403, 405, 406,
++// 337, 520, 402, 359 and 357 to none, sets 180 at 403 (Indy's own clothes,
++// kWorldKeptStarts), bits 1430 and 1431, then loads room 25, Indy and Henry
++// at 177,103 (bit 1487 set before by 72: kWorldDoorCatches). 115 at 1 (the fight) chains 83,
++// the original's game over: here as a catch lost. Not played: 361's class 6
++// and picture 0 (room 25's, as 85 sets them), Henry put there with Indy,
++// room 25 itself (tied to the chairs: its verb script 200, by bit 1430).
++static const int kWorldCaptureTakes = 8, kWorldCaptureSets = 3;
++struct WorldCapture { short game; int talk; short end, script, room, x, y; int takes[kWorldCaptureTakes], sets[kWorldCaptureSets]; short to[kWorldCaptureSets]; };
++static const WorldCapture kWorldCaptures[] = {{3, kWorldScriptTalk + 7, 2, 85, 25, 177, 103, {403, 405, 406, 337, 520, 402, 359, 357}, {180, 0x8000 + 1430, 0x8000 + 1431}, {403, 1, 1}}};
++inline const WorldCapture *worldCapture(int game, int talk) {
++	for (const WorldCapture &c : kWorldCaptures) if (c.game == game && c.talk == talk) return &c;
++	return nullptr;
++}
+ inline const WorldBoxing *worldBoxing(int game) {
+ 	for (const WorldBoxing &b : kWorldBoxings) if (b.game == game) return &b;
+ 	return nullptr;
+@@ -5120,6 +5172,10 @@ inline bool worldCatchScreen(int game, int room) {
+ 		const WorldTalk *t = c.game == game ? worldScriptTalkRow(game, c.talk) : nullptr;
+ 		if (t && t->room == room && t->room != c.room) return true; // (from 0373 not one caught in his own place)
+ 	}
++	for (const WorldDoorCatch &d : kWorldDoorCatches) { // (from 0376 a door's catch's too)
++		const WorldTalk *t = d.game == game ? worldScriptTalkRow(game, d.talk) : nullptr;
++		if (t && t->room == room && t->room != d.room) return true;
++	}
+ 	return false;
+ }
+ // (From 0373 the bit a catch's guard is beaten by: his own, else the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e64e7c26..1ca2aaee 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11093,6 +11093,43 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				kWorldGames[gameIndex].gameid, l.room, l.door, l.var, l.key, turned, back, refused);
+ 		}
+ 		if (locksSo) debug(1, "SCUMMVERSE world things: %s %d doors' locks as their scripts have them (kWorldDoorLocks)", kWorldGames[gameIndex].gameid, locksSo);
++		// (From 0376 each capture, kWorldCaptures, against its script: from the
++		// game whole as it starts here, each thing of `takes` carried by the
++		// one played, its script run, its talk's script (kWorldScriptTalks'
++		// first) stopped once begun and its end (`ends`) set at `end`, played
++		// on (its waits let go, as settle does) until it is over in `room`;
++		// then each owned by none, each of `sets` at its `to`, the one played
++		// in `room` at x,y; else told ("not as its script has it":
++		// tools/export_worlds.py fails).)
++		for (const WorldCapture &c : kWorldCaptures) {
++			const WorldScriptTalk *st = c.game == gameIndex && !old ? worldScriptTalk(gameIndex, c.talk) : nullptr;
++			if (!st || c.script <= 0 || c.script >= _numGlobalScripts || !st->scripts[0] || st->ends <= 0) continue;
++			putBack();
++			const int captor = startEgo;
++			for (int t = 0; t < kWorldCaptureTakes; ++t) if (c.takes[t] > 0 && c.takes[t] < _numGlobalObjects) putOwner(c.takes[t], captor);
++			for (int v = 0; v < kWorldCaptureSets; ++v) if (c.sets[v]) writeVar(c.sets[v], 0);
++			_scummverseStepBudget = kRunSteps;
++			runScript(c.script, false, false, nullptr);
++			bool answered = false;
++			int frames = 0;
++			for (; frames < 3000 && _scummverseStepBudget && !shouldQuit(); ++frames) {
++				if (isScriptRunning(st->scripts[0])) { stopScript(st->scripts[0]); writeVar(st->ends, c.end); answered = true; }
++				if (answered && _currentRoom == c.room && !isScriptRunning(c.script) && !vm.cutSceneStackPointer) break;
++				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++				oneFrame();
++			}
++			_scummverseStepBudget = -1;
++			int owned = 0, setSo = 0;
++			for (int t = 0; t < kWorldCaptureTakes; ++t) owned += c.takes[t] > 0 && c.takes[t] < _numGlobalObjects && getOwner(c.takes[t]) != 0;
++			for (int v = 0; v < kWorldCaptureSets; ++v) setSo += !c.sets[v] || readVar(c.sets[v]) == c.to[v];
++			const Common::Point at = _actors[captor]->getRealPos();
++			const bool so = answered && _currentRoom == c.room && !owned && setSo == kWorldCaptureSets && _actors[captor]->_room == c.room && at.x == c.x && at.y == c.y;
++			if (so) debug(1, "SCUMMVERSE world things: %s capture by %d's end %d as its script has it, in room %d at %d,%d after %d frames (kWorldCaptures)", kWorldGames[gameIndex].gameid, c.script, c.end, c.room, c.x, c.y, frames);
++			else warning("SCUMMVERSE world things: %s capture by %d's end %d not as its script has it (answered %d, room %d, %d things still owned, %d of %d values so, at %d,%d in %d; kWorldCaptures)",
++				kWorldGames[gameIndex].gameid, c.script, c.end, answered, (int)_currentRoom, owned, setSo, kWorldCaptureSets, at.x, at.y, (int)_actors[captor]->_room);
++			quiet();
++			putBack();
++		}
+ 		// (From 0319 its chases, kWorldChases: the chased one driven into the
+ 		// thing that catches it, as a player drives it, with that thing in its
+ 		// picture 1 and, checked, in its picture 0.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index a48a3791..bd5774fe 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6069,6 +6069,62 @@ bool SandboxEngine::catchBegin() {
+ 	return false;
+ }
+ 
++// From 0376 a door of the place here left into a catch (kWorldDoorCatches:
++// its value so, its `armed` 0): its talk's place shown as a screen, its
++// talk begun there as a guard's catch's (catchBegin), reading nothing; its
++// capture's end (kWorldCaptures) played by captured. Its row's `sets` (the
++// Last Crusade's bit 1487, Henry found, as global 72 sets it) kept then. False: none so, or its talk not there (none begun).
++bool SandboxEngine::doorCatchBegin(int room, int door) {
++	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase || _bout.phase) return false;
++	const WorldDoorCatch *d = worldDoorCatch(_game, room, door);
++	if (!d || keptValue(_game, d->var) != d->value || keptValue(_game, d->armed)) return false;
++	const WorldTalk *row = worldScriptTalkRow(_game, d->talk);
++	const WorldScriptTalk *s = worldScriptTalk(_game, d->talk);
++	const WorldCapture *c = worldCapture(_game, d->talk);
++	if (!row || !s || !dialogLoad(_game) || TalksBridge::find(_game, row->room, d->talk, kWorldVerbWalk, 0) < 0 || !screenShow(row->room, 0)) return false;
++	Catch k;
++	k.game = _game; k.room = _room; k.ends = s->ends; k.counted = false;
++	k.opens[0] = s->opens[0]; k.opens[1] = s->opens[1];
++	k.capture = c ? 1 + (int)(c - kWorldCaptures) : 0;
++	_catch = k;
++	if (dialogBegin(d->talk, kWorldVerbWalk, -1, -1)) {
++		if (d->sets) _kept[_game * 65536 + d->sets] = 1;
++		return true;
++	}
++	_catch = Catch();
++	if (!closeUpBack()) _closeUp = CloseUp();
++	return false;
++}
++
++// From 0376 a capture's end (kWorldCaptures): its talk's screen let go, its
++// things taken (none carried from then on), its values set (kept as each is
++// kept: one its game starts otherwise, kWorldKeptStarts, so), the one
++// played in its place at its spot; kept.
++void SandboxEngine::captured(const Catch &k) {
++	const WorldCapture &c = kWorldCaptures[k.capture - 1];
++	_closeUp = CloseUp();
++	for (int t = 0; t < kWorldCaptureTakes; ++t)
++		for (uint n = 0; c.takes[t] && n < _carried.size(); ++n)
++			if (_carried[n].game == k.game && _carried[n].id == c.takes[t]) {
++				if (_holding.kind || _pairing.kind) letGo();
++				PanelBridge::removeItem(n);
++				_carried.remove_at(n);
++				break;
++			}
++	for (int v = 0; v < kWorldCaptureSets; ++v) {
++		if (!c.sets[v]) continue;
++		const int value = c.to[v] ^ worldKeptStart(k.game, c.sets[v]);
++		if (value) _kept[k.game * 65536 + c.sets[v]] = value;
++		else _kept.erase(k.game * 65536 + c.sets[v]);
++	}
++	Common::String problem;
++	if (installed(k.game, c.room) && enter(k.game, c.room, 0, problem)) {
++		double x = c.x, y = c.y;
++		if (_player >= 0) { StageBridge::walkable(x, y); placePlayer(x, y); }
++	} else if (!startElsewhere(k.game, k.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after a capture %s-%d (%s)", kWorldGames[k.game].gameid, c.room, problem.c_str());
++	if (!_testing) { announce("Caught: everything taken."); saveState(); }
++}
++
+ // From 0352 a guard's catch over: back where it began (the place, the spot);
+ // talked past (its end at `passes`), that guard passed for good (kept); else
+ // (a fight, not played) nothing kept, the guard there still, his talk begun
+@@ -6080,6 +6136,7 @@ bool SandboxEngine::catchBegin() {
+ // one caught in his own place stays there (his talk talked past: he walks
+ // on, his talk begun again on the next arrival).
+ void SandboxEngine::catchOver(const Catch &k) {
++	if (k.capture && k.ended == kWorldCaptures[k.capture - 1].end) { captured(k); return; } // (from 0376)
+ 	const bool passed = k.passes && k.ended == k.passes;
+ 	if (passed) _kept[k.game * 65536 + k.passed] = 1;
+ 	if (!passed && k.fights && k.ended == k.fights && boutBegin(k)) return;
+@@ -6857,6 +6914,10 @@ bool SandboxEngine::travel(int index) {
+ 		else if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way is locked."));
+ 		return false;
+ 	}
++	// (From 0376 one its game leaves through into a catch, kWorldDoorCatches:
++	// not gone through, its talk begun (the Last Crusade's Henry's cell left
++	// with the alarm by it armed: his captor's). Not on the tour's way.)
++	if ((!_touring.on || _touring.paused) && doorCatchBegin(link.room, link.object)) return true;
+ 	// (From 0316 one whose script takes the one played elsewhere by values
+ 	// kept, kWorldValueWays: there, the value its place's entry reads set
+ 	// first; not on the tour's way.)
+@@ -12484,6 +12545,9 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			++c.cases;
+ 			fresh();
+ 			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + first] = 1; _kept[g * 65536 + second] = 1;
++			// (From 0376 the alarm by Henry's cell let go: armed, his cell left
++			// is his captor's catch, kWorldDoorCatches; see below.)
++			_kept[g * 65536 + kWorldClassValue + 34] = 1;
+ 			// (From 0375 the key picked up as a player picks it up, in room 162:
+ 			// a thing of the template room 24, inside its 358, which room 24's
+ 			// entry shows (its picture 1) only in that instance of it; in every
+@@ -12568,6 +12632,60 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			if (_dialog.phase) dialogEnd(false);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0376 Henry's capture (kWorldDoorCatches, kWorldCaptures), as a
++		// player has it: the diary (68), the key (359) and the pass (520)
++		// carried, the uniform 406 worn (180 kept 5), Henry's cell (164)
++		// unlocked. The alarm let go, his cell left: no catch. Armed, his
++		// cell's door left: his captor's talk begun over room 31, Henry found
++		// (bit 1487); the fight chosen (125), back in the cell, nothing taken;
++		// the corridor's door (room 131's 311) gone through: begun again;
++		// talked past (120): the diary taken by the talk, the key and the pass
++		// by the capture, his own clothes (180 kept 0), bits 1430 and 1431, in
++		// room 25 at 177,103; through a save and a load.)
++		what = "Henry's capture, his cell left with the alarm armed (rooms 2, 162, 34, 164, 131, 31 and 25)";
++		if (installed(g, 2) && installed(g, 162) && installed(g, 34) && installed(g, 164) && installed(g, 131) && installed(g, 31) && installed(g, 25) && dialogLoad(g) &&
++			TalksBridge::find(g, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0) >= 0 && worldDoorCatch(g, 164, 500) && worldCapture(g, kWorldScriptTalk + 7)) {
++			++c.cases;
++			fresh();
++			const int henry = 181, henryFound = 0x8000 + 1487, cellOpen = 0x8000 + 1437, alarm = kWorldClassValue + 34, outfit = 180;
++			auto capSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++			auto capOffered = [&](int number) {
++				for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++					int id;
++					char text[8];
++					if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return k;
++				}
++				return -1;
++			};
++			auto capChoose = [&](int number) {
++				const int index = capOffered(number);
++				if (index < 0) return false;
++				dialogChoose(index);
++				capSettle();
++				return true;
++			};
++			auto caught = [&]() { capSettle(); return _dialog.phase == kDialogChoosing && _catch.capture > 0 && keptValue(g, henryFound) == 1 && capOffered(120) >= 0 && capOffered(125) >= 0; };
++			ok = check(enter(g, 2, 0, problem) && tap(kWorldVerbPickUp, 68) && carriedAt(2, 68) >= 0 && enter(g, 162, 0, problem) && tap(kWorldVerbPickUp, 359) && carriedAt(162, 359) >= 0 &&
++				carry(g, 34, 520, "pass", 0) && carriedAt(34, 520) >= 0, "the diary, the key or the pass not carried");
++			_kept[g * 65536 + entered] = 1; _kept[g * 65536 + cellOpen] = 1; _kept[g * 65536 + henry] = 164; _kept[g * 65536 + outfit] = 5; _kept[g * 65536 + alarm] = 1;
++			ok = ok && check(enter(g, 164, 0, problem) && through(164, 500) && _room == 131 && !_dialog.phase && _catch.game < 0, "the alarm let go, Henry's cell left: a catch begun");
++			_kept.erase(g * 65536 + alarm); _kept.erase(g * 65536 + henryFound);
++			ok = ok && check(enter(g, 164, 0, problem) && through(164, 500) && caught(), "the alarm armed, Henry's cell left: his captor's talk not begun, or Henry not found");
++			ok = ok && check(capChoose(125) && !_dialog.phase && _closeUp.index < 0 && _room == 164 && carriedAt(2, 68) >= 0 && carriedAt(162, 359) >= 0 && carriedAt(34, 520) >= 0 &&
++				keptValue(g, outfit) == 5 && !keptValue(g, 0x8000 + 1430), "the fight chosen: not back in the cell, or something taken");
++			ok = ok && check(enter(g, 131, 0, problem) && through(131, 311) && caught(), "the corridor's door gone through: his captor's talk not begun again");
++			double cx = 0, cy = 0;
++			ok = ok && check(capChoose(120) && !_dialog.phase && _closeUp.index < 0 && _room == 25 && _player >= 0 && (StageBridge::position(_player, cx, cy), fabs(cx - 177) < 12 && fabs(cy - 103) < 12),
++				"talked past: not in room 25 at 177,103");
++			ok = ok && check(carriedAt(2, 68) < 0 && carriedAt(162, 359) < 0 && carriedAt(34, 520) < 0 && !keptValue(g, outfit) && keptValue(g, 0x8000 + 1430) == 1 && keptValue(g, 0x8000 + 1431) == 1,
++				"caught: the diary, the key or the pass not taken, the uniform worn still, or bits 1430 and 1431 not set");
++			ok = ok && check(saved() && _room == 25 && carriedAt(162, 359) < 0 && carriedAt(34, 520) < 0 && !keptValue(g, outfit) && keptValue(g, 0x8000 + 1430) == 1 && keptValue(g, 0x8000 + 1431) == 1 &&
++				keptValue(g, henryFound) == 1, "caught: not kept through a save and a load");
++			if (_dialog.phase) dialogEnd(false);
++			_catch = Catch();
++			if (_closeUp.index >= 0) _closeUp = CloseUp();
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0358 the uniform and the pass as a player has them: room 27's
+ 		// uniform (405) picked up and used, put on (180 kept 6, Indy's own
+ 		// clothes, 403, carried), kept through a save and a load, the first
+@@ -24846,7 +24964,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+@@ -28162,6 +28280,10 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				// (From 0374 one its game keeps locked, kWorldDoorLocks: unlocked
+ 				// first, as its key leaves it; the Last Crusade's cells.)
+ 				if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) _kept[g * 65536 + locked->var] = 1;
++				// (From 0376 one a catch waits behind, kWorldDoorCatches: its alarm let
++				// go first (`armed` at 1), as a pass leaves it; else the catch, not
++				// the door's place: the Last Crusade's Henry's cell.)
++				if (const WorldDoorCatch *caught = worldDoorCatch(g, link.room, link.object)) _kept[g * 65536 + caught->armed] = 1;
+ 				// (From 0280 one its game starts untouchable until the answer there
+ 				// that opens it (startShut): that answer given first, below.)
+ 				const bool shutAtStart = !_touched.contains(thingKey(g, link.room, link.object)) && startShut(g, link.room, link.object);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 660e647c..cb8211b0 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -539,11 +539,14 @@ private:
+ 	struct Catch {
+ 		int game = -1, room = -1, passed = 0, passes = 0, ends = 0, ended = 0, type = 0, kind = 0, fights = 0;
+ 		int opens[2] = {0, 0}, opening = 0, beaten = 0, search = 0, searchFrom = 0; bool counted = true, inPlace = false;
++		int capture = 0; // (from 0376 its talk's capture, kWorldCaptures' row + 1; 0 none)
+ 	};
+ 	Catch _catch;
+ 	int _catchDue = 0;
+ 	const WorldCatalog::WorldCatch *catchHere() const;
+ 	bool catchBegin();
++	bool doorCatchBegin(int room, int door); // (from 0376 kWorldDoorCatches)
++	void captured(const Catch &k);
+ 	void catchOver(const Catch &k);
+ 	// From 0364 a guard's fight played, a turn at a time (kWorldBoxings; its
+ 	// boxing file, common/scummverse_duel_engine.h): the catch it ends, the

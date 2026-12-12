@@ -1,0 +1,274 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0b043d67..bcfc7b43 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -317,7 +317,9 @@ static const int kWorldExportVersion = 25;
+ // "dig-v41"; from 0345 The Dig's again (the wreck's device's own tap at the
+ // ramp's clearing, kWorldOwnTapPlaces, the mound dug up and the bracelet
+ // taken; the pictures asked for between the answers of one and the answers
+-// of two played: the grave's tusk picked up): "dig-v42".
++// of two played: the grave's tusk picked up): "dig-v42"; from 0354 The
++// Dig's again (the canyon's small hole into the nexus, kWorldValueArrivals,
++// kWorldPairPictures): "dig-v43".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -399,7 +401,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 19 : same(gameid, "tentacle") ? 22 :
+ 		same(gameid, "ft") ? 11 : same(gameid, "zak") ? 8 : // (ft 10 from 0343, 11 from 0350)
+ 		same(gameid, "comi") ? 8 : // (from 0344)
+-		same(gameid, "dig") ? 17 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345)
++		same(gameid, "dig") ? 18 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354)
+ 		same(gameid, "indy3") ? 12 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352)
+ 		same(gameid, "samnmax") ? 11 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326)
+ 		same(gameid, "atlantis") ? 10 : // (from 0307; from 0311)
+@@ -2465,6 +2467,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{6, kWorldClassValue + 11, {1, 0, 0, 0}}, {6, kWorldClassValue + 12, {1, 0, 0, 0}}, {6, kWorldClassValue + 13, {1, 0, 0, 0}}, {6, kWorldClassValue + 14, {1, 0, 0, 0}}, // (from 0326)
+ 	{8, kWorldClassValue + 15, {1, 0, 0, 0}}, {8, 0x8000 + 193, {1, 0, 0, 0}}, {8, 0x8000 + 194, {1, 0, 0, 0}},
+ 	{8, kWorldClassValue + 16, {1, 0, 0, 0}}, {8, kWorldClassValue + 17, {1, 0, 0, 0}}, {8, 315, {1, 2, 0, 0}}, // (from 0327)
++	{8, 0x8000 + 45, {1, 0, 0, 0}}, // (from 0354 The Dig's wreck's hanging wire tapped: see kWorldValueArrivals)
+ 	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
+ 	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
+ 	{5, 0x8000 + 216, {1, 0, 0, 0}}, {5, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0332 the kite's session's talks: kWorldSessionClocks, kWorldTalkBegins)
+@@ -2882,6 +2885,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{8, 4, 58, kWorldVerbAct, 0, 0, 0, 0, kWorldClassValue + 15, 0, 0, 0},
+ 	{8, 5, 63, kWorldVerbUse, 142, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 143, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
+ 	{8, 5, 63, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 193, 0, 0, 0}, {8, 6, 68, kWorldVerbUse, 43, 0, 0, 0, 0x8000 + 194, 0, 0, 0},
++	{8, 19, 152, kWorldVerbAct, 0, 0, 0, 0, 0x8000 + 45, 0, 0, 0}, // (from 0354 the wreck's hanging wire: its local script 2001 sets bit 45)
+ 	// (From 0333 the Last Crusade's library slabs, each used with the metal
+ 	// post while the diary is carried, and its catacombs' wooden plug, by the
+ 	// hook screwed into it: see below.)
+@@ -3431,23 +3435,35 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+ // it in is let go: the Last Crusade's catacombs' room 61 (its entry, read
+ // with descumm, nothing copied) once its water is down (118 at 2), dry,
+ // whatever picture of the water running out the plug's answer left.
+-struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade, drawn; };
++// From 0354 `also`, a second value set with it as the export arrives (at
++// `alsoValue`; 0 none): the story state that place's entry reads besides,
++// as a player has it there by then. The Dig's canyon arrived at once more
++// (bit 37), not as its first arrival from the asteroid.
++struct WorldValueArrival { short game, room; int var; short first, last; int need; short wade, drawn; int also; short alsoValue; };
+ // From 0304 Monkey Island 2's Bloody Lip kitchen (room 11; its entry, read
+ // with descumm, nothing copied) once the cook's job is offered (bit 94, set
+ // by the bartender's local script 203): the cook (98) untouchable, his actor
+ // out, as its entry leaves them.
+-static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0, 0},
+-	{1, 11, 0x8000 + 94, 1, 1, 0, 0, 0}, // (from 0304)
+-	{2, 10, 0x8000 + 3530, 1, 1, 0, 3, 0}, // (from 0312)
+-	{0, 61, 0x8000 + 89, 1, 1, 0, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0, 0}, // (from 0316)
+-	{5, 19, 0x8000 + 13, 1, 1, 0, 0, 0}, // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
+-	{5, 9, kWorldSessionValue + 0, 1, 1, 0, 0, 0}, // (from 0331 the kite's session, kWorldSessions)
+-	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
+-	{3, 61, 118, 2, 2, 0, 0, 1}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
+-	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
+-	{2, 18, 113, 369, 369, 0, 0, 0}, // (from 0353 its upper hall, first: see kWorldEntriesFrom)
+-	{2, 18, kWorldClassValue + 25, 1, 1, 0, 0, 0}, // (from 0348 Loom's room 18, Mandible and Crucible gone)
+-	{5, 29, 0x8000 + 36, 1, 1, 0, 0, 0}}; // (from 0351 Dr. Fred asleep in his lab: its local script 206, with his talk's begins, kWorldTalkBegins)
++static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0, 0, 0, 0}, {1, 15, 0x8000 + 361, 1, 1, 0, 0, 0, 0, 0}, {5, 44, 0x8000 + 6, 1, 1, 441, 0, 0, 0, 0},
++	{1, 11, 0x8000 + 94, 1, 1, 0, 0, 0, 0, 0}, // (from 0304)
++	{2, 10, 0x8000 + 3530, 1, 1, 0, 3, 0, 0, 0}, // (from 0312)
++	{0, 61, 0x8000 + 89, 1, 1, 0, 0, 0, 0, 0}, {0, 48, kWorldClassValue + 9, 1, 1, 0, 0, 0, 0, 0}, // (from 0316)
++	{5, 19, 0x8000 + 13, 1, 1, 0, 0, 0, 0, 0}, // (from 0325 Ben Franklin indoors: room 19's entry, its 201)
++	{5, 9, kWorldSessionValue + 0, 1, 1, 0, 0, 0, 0, 0}, // (from 0331 the kite's session, kWorldSessions)
++	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++	{3, 61, 118, 2, 2, 0, 0, 1, 0, 0}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
++	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
++	{2, 18, 113, 369, 369, 0, 0, 0, 0, 0}, // (from 0353 its upper hall, first: see kWorldEntriesFrom)
++	{2, 18, kWorldClassValue + 25, 1, 1, 0, 0, 0, 0, 0}, // (from 0348 Loom's room 18, Mandible and Crucible gone)
++	{5, 29, 0x8000 + 36, 1, 1, 0, 0, 0, 0, 0}, // (from 0351 Dr. Fred asleep in his lab: its local script 206, with his talk's begins, kWorldTalkBegins)
++	// (From 0354 The Dig's canyon, room 15, once the wreck's hanging wire is
++	// tapped (bit 45, its local script 2001; read with descumm, nothing
++	// copied): its entry's local script 2009 plays 2002, Low's crew back at
++	// the canyon, which makes its small hole (121) touchable: the way down
++	// into the nexus, room 23, dug with the shovel (global script 174) and
++	// then gone down (local script 2012). Before, the hole stayed untouchable
++	// and the first chamber's group had no way out.)
++	{8, 15, 0x8000 + 45, 1, 1, 0, 0, 0, 0x8000 + 37, 1}};
+ static const int kWorldArrivalAnswer = 0xFFFE;
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+ 	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
+@@ -4808,6 +4824,38 @@ inline bool worldAskedBetween(int game) {
+ 	for (const WorldAskedBetween &w : kWorldAskedBetween) if (w.game == game) return true;
+ 	return false;
+ }
++// From 0354 a place the things export arrives at as a player first (the
++// one played put there before its entry runs; else as before): one whose
++// entry's scripts follow the one played, its camera on them, wherever they
++// are. The Dig's canyon (room 15: its local script 2009, read with descumm,
++// nothing copied); before, its runs were arrived at with the one played
++// still in the cockpit, the camera taking them back there.
++struct WorldPlayerArrival { short game, room; };
++static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}};
++inline bool worldPlayerArrival(int game, int room) {
++	for (const WorldPlayerArrival &w : kWorldPlayerArrivals) if (w.game == game && w.room == room) return true;
++	return false;
++}
++// From 0354 a thing of a place whose answer (of two with `with`; 0: its
++// tap alone) takes the one played to another place exported through a
++// cut-scene (its script's, or the entry's of the place it leads to): played
++// on until the hold is back, then recorded as one that goes (what it did,
++// then where it takes them; an answer of two as one given to through a
++// thing is, kWorldGivenAs); before, as any other that leaves so, none. The
++// Dig's canyon's small hole (room 15, 121), dug with the shovel (137: global
++// script 174, read with descumm, nothing copied), down into the nexus (room
++// 23), and gone down once dug (its local script 2012; the nexus's entry
++// plays 2018 as they arrive).
++struct WorldGoesOn { short game, room; int object, with; };
++static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0}};
++inline bool worldGoesOnAny(int game, int room, int object) {
++	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object) return true;
++	return false;
++}
++inline bool worldGoesOn(int game, int room, int object, int with) {
++	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object && w.with == with) return true;
++	return false;
++}
+ struct WorldOwnTapPlace { short game; int object; short room, from; };
+ static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19}};
+ inline const WorldOwnTapPlace *worldOwnTapPlace(int game, int object, int room) {
+@@ -4933,7 +4981,8 @@ inline const WorldDoorTap *worldDoorTap(int game, int room, int object) {
+ // surface (68, shown by the shovel used on the boulder, 69: an explosive
+ // unit is set there); read with descumm, nothing copied.
+ struct WorldPairPicture { short game, room; int object; short picture; };
+-static const WorldPairPicture kWorldPairPictures[] = {{8, 5, 63, 3}, {8, 6, 68, 0}, {8, 6, 68, 1}};
++static const WorldPairPicture kWorldPairPictures[] = {{8, 5, 63, 3}, {8, 6, 68, 0}, {8, 6, 68, 1},
++	{8, 15, 121, 0}}; // (from 0354 the canyon's small hole, dug with the shovel: see kWorldValueArrivals)
+ inline const WorldPairPicture *worldPairPicture(int game, int room, int object, int picture = -1) {
+ 	for (const WorldPairPicture &w : kWorldPairPictures) if (w.game == game && w.room == room && w.object == object && (picture < 0 || w.picture == picture)) return &w;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index f6f5bc7b..46765280 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7509,6 +7509,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const uint32 seed = _rnd.getSeed();
+ 		const int32 budget = _scummverseStepBudget;
+ 		auto again = [&]() { putBack(); _rnd.setSeed(seed); _scummverseStepBudget = budget; };
++		// (From 0354 a place of kWorldPlayerArrivals as a player arrives
++		// first: The Dig's canyon, whose entry's scripts follow them.)
++		if (worldPlayerArrival(gameIndex, room)) {
++			if (arriveOnce(room, at, true)) return true;
++			again();
++		}
+ 		if (arriveOnce(room, at, false)) return true;
+ 		if (at) { again(); if (arriveOnce(room, 0, false)) return true; }
+ 		if (!playerPlaces.contains(room)) return false;
+@@ -7924,13 +7930,18 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	};
+ 	auto arrives = [&](int room, int obj, int kind, int from, Actor *a, int &place, int &x, int &y, int &facing) {
+ 		const int leftFor = _currentRoom;
+-		_scummverseStepBudget = kRunSteps;
++		// (From 0354 one of kWorldGoesOn played on longer, its cut-scene's
++		// length: The Dig's dig into the nexus, global script 174.)
++		const bool longer = worldGoesOnAny(gameIndex, room, obj);
++		_scummverseStepBudget = longer ? 8 * kRunSteps : kRunSteps;
+ 		int stable = 0;
+ 		// (From 0316 there already, an arrival's talk begun: as the frame
+ 		// that entered it left it; entered here: so.)
+ 		bool talked = leftFor != here(room) && arrivalTalkHere(leftFor) && a->_room == leftFor;
+ 		if (talked) stable = 10;
+-		for (int frame = 0; frame < 600 && stable < 10 && _scummverseStepBudget && !shouldQuit() && !talked; ++frame) {
++		for (int frame = 0; frame < (longer ? 4800 : 600) && stable < 10 && _scummverseStepBudget && !shouldQuit() && !talked; ++frame) {
++			// (Its cut-scenes skipped as a player skips them, from 0354.)
++			if (longer) scummverseSkipCutscene();
+ 			const Common::Array<int> keptWere = keptNow();
+ 			checkAndRunSentenceScript();
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+@@ -8212,7 +8223,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// From 0339 one whose cut-scene ends before its room is left, the one
+ 		// played off its edge then, likewise: its boat on the beach, room 12,
+ 		// 322, sails back to the waterspout.)
+-		const bool going = !why || ((why == 2 || why == 1) && distaff && valueSet.var);
++		// (From 0354 one of kWorldGoesOn through a cut-scene too: The Dig's
++		// canyon's small hole gone down, the nexus's entry's 2018.)
++		const bool going = !why || ((why == 2 || why == 1) && distaff && valueSet.var) || (why == 2 && worldGoesOn(gameIndex, room, obj, 0));
+ 		if (why > 0 && !going) countWhy(why);
+ 		if (why > 0 && !going)
+ 			debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d from %d leaves for room %d, not recorded (%s)", kWorldGames[gameIndex].gameid, room, obj, e.kind, from, (int)_currentRoom,
+@@ -9486,9 +9499,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// takes them (arrives), its others at most 62 then. Any other answer
+ 			// of two that leaves: none, as before. From 0294 one given to as a
+ 			// thing (`give`, kWorldGivesThrough) so too.)
+-			const int givenTo = target.as ? target.as : target.give ? target.id : 0;
++			// (From 0354 one used on a thing of kWorldGoesOn too, through a
++			// cut-scene too: The Dig's canyon's small hole dug with the shovel,
++			// down into the nexus.)
++			const bool goesOn = !target.carried && !target.actor && worldGoesOn(gameIndex, target.room, target.id, first);
++			const int givenTo = target.as ? target.as : target.give ? target.id : goesOn ? target.id : 0;
+ 			const int goneWhy = gone && !spent && givenTo ? whyNot(target.room, a) : -1;
+-			const bool going = goneWhy == 0;
++			const bool going = goneWhy == 0 || (goneWhy == 2 && goesOn);
+ 			if (goneWhy > 0) countWhy(goneWhy);
+ 			auto arrivedIn = [&](int o) { return going && o != givenTo && whereIsObject(o) == WIO_ROOM; };
+ 			Common::Array<bool> wasThere = was;
+@@ -10662,7 +10679,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				valuesWithSeen[wn] ? "not as its scripts leave it" : "not checked: no run set it");
+ 		}
+ 		for (const ScummverseValuedAnswer &a : valuedOut) revealedBy(a.others);
+-		for (uint wn = 0; !old && !heldThing && wn < ARRAYSIZE(kWorldValueArrivals) && !shouldQuit(); ++wn) {
++		// (From 0354 a game whose grid holds things too: The Dig's canyon; no
++		// other such game has rows.)
++		for (uint wn = 0; !old && wn < ARRAYSIZE(kWorldValueArrivals) && !shouldQuit(); ++wn) {
+ 			const WorldValueArrival &w = kWorldValueArrivals[scummverseRunAt(wn, ARRAYSIZE(kWorldValueArrivals), reversed)];
+ 			if (w.game != gameIndex) continue;
+ 			uint k = 0;
+@@ -10672,7 +10691,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			ego = played > 0 && played < _numActors ? played : startEgo;
+ 			_rnd.setSeed(0x5C0BE + w.room);
+ 			_scummverseStepBudget = kRunSteps;
+-			valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade; // (from 0303 its `need` in its picture 1 too; from 0312 waded in)
++			valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade; valueSet.also = w.also; valueSet.alsoValue = w.alsoValue; /* (from 0354 `also`) */ // (from 0303 its `need` in its picture 1 too; from 0312 waded in)
+ 			// (From 0338 what its entry draws, for a row's `drawn`.)
+ 			Common::Array<int> drew;
+ 			if (w.drawn) _scummverseStatesSet = &drew;
+@@ -10708,7 +10727,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int o : shown)
+ 				for (uint vn = 0; vn < kinds.size() && !shouldQuit(); ++vn)
+ 					for (int fn = 0; fn < 2; ++fn) {
+-						valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade;
++						valueSet.var = w.var; valueSet.value = w.first; valueSet.need = w.need; valueSet.wade = w.wade; valueSet.also = w.also; valueSet.alsoValue = w.alsoValue; /* (from 0354 `also`) */
+ 						run(w.room, o, scummverseRunAt(fn, 2, reversed), scummverseRunAt(vn, kinds.size(), reversed), nullptr);
+ 						valueSet = ValueSet();
+ 					}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index ba0b97be..3bf449ef 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2666,7 +2666,10 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		// slab broken open with the metal post, the diary carried, into the
+ 		// catacombs or the pit.)
+ 		int goPlace, goX, goY, goFacing;
+-		if (later && reader && game == _game && room == _room && PanelBridge::answerGoes(game, room, id, p.kind, from, with, goPlace, goX, goY, goFacing, valued)) {
++		// (From 0354 so too one of kWorldGoesOn, by its plain record: The
++		// Dig's canyon's small hole dug with the shovel, into the nexus.)
++		const bool goesOn = !reader && game == _game && worldGoesOn(game, room, id, with);
++		if (((later && reader) || goesOn) && game == _game && room == _room && PanelBridge::answerGoes(game, room, id, p.kind, from, with, goPlace, goX, goY, goFacing, reader ? valued : nullptr)) {
+ 			_going = Going(); // (from 0333)
+ 			_going.game = _game; _going.from = _room; _going.id = id; _going.room = goPlace;
+ 			_going.x = goX; _going.y = goY; _going.facing = goFacing;
+@@ -13658,6 +13661,25 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 									good = good && check(saved() && _room == 21 && carriedCount(21, 168) == 1 && pictureIn(g, 21, 169) == 2, "the bracelet not kept taken through a save and a load");
+ 								}
+ 								good = good && check(throughDoor(167, 16), "the ramp's clearing not leading back into the first chamber");
++								// (From 0354 the way out of the first chamber's group: back in
++								// the canyon once the wreck's hanging wire was tapped (bit 45 kept,
++								// kWorldValueReaders), its small hole (121) touchable as its
++								// entry leaves it (kWorldValueArrivals); the shovel used on it
++								// digs it and takes the one played down into the nexus (room 23,
++								// kWorldGoesOn), where its record has them; kept so.)
++								const bool current54 = _folder.getChild(Common::String::format("%s-v%d.svx", kWorldGames[g].gameid, worldExportVersion(kWorldGames[g].gameid))).exists();
++								if (good && current54 && installed(g, 23)) {
++									int hAfter, hFlags, hOthers[4 * 64], hCount, hLines, to23, x23, y23, f23;
++									good = check(keptValue(g, 0x8000 + 45) == 1, "the wreck's hanging wire not kept tapped (bit 45)");
++									good = good && check(throughDoor(133, 15) && there(121), "the canyon's small hole not touchable once the wreck's hanging wire is tapped");
++									good = good && check(PanelBridge::thingAnswer(g, 15, 121, kWorldVerbUse, 0, shovel, hAfter, hFlags, hOthers, hCount, 64, hLines) &&
++										PanelBridge::answerGoes(g, 15, 121, kWorldVerbUse, 0, shovel, to23, x23, y23, f23) && to23 == 23, "the shovel on the small hole not recorded going into the nexus");
++									good = good && check(useOnThing(shovel, 121), "the shovel not used on the small hole");
++									double nx, ny;
++									StageBridge::position(_player, nx, ny);
++									good = good && check(_room == 23 && fabs(nx - x23) < 2 && fabs(ny - y23) < 2 && !StageBridge::hidden(_player), "the small hole dug not taking the one played down into the nexus (room 23) where its record has them");
++									good = good && check(saved() && _room == 23 && pictureIn(g, 15, 121) == 1, "not kept in the nexus, or the hole not kept dug");
++								}
+ 								// (From 0345 the first engraved rods: the orange one in the
+ 								// cavern's view (room 24, 213) and the red one in the museum
+ 								// (room 34, 264), each taken as a player takes it, kept.)
