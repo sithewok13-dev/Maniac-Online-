@@ -2484,6 +2484,7 @@ if __name__ == '__main__':
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            29 if exported_since(worlds, 'tentacle', 59) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             27 if exported_since(worlds, 'tentacle', 58) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             26 if exported_since(worlds, 'tentacle', 57) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             24 if exported_since(worlds, 'tentacle', 56) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
@@ -2513,7 +2514,12 @@ if __name__ == '__main__':
         # the sweater picked up and put in the dryer (room 33's 289, 220 at
         # 1), the quarters got (room 31's 266 used with 364, bit 110) and put
         # in the dryer (global script 54: 220 at 2, bit 190), saved and
-        # loaded.)
+        # loaded. From 0457, its export of 0457's (tentacle-v59): 29, the gum
+        # (room 34's 307) carried by 364 used with it and chewed (global
+        # script 56: the dime 309 and the chewed gum 308 carried), and the two
+        # dryers once the quarters are in (bit 20: room 33's 289 opened, its
+        # line, its drum 291 drawn; bit 21: room 58's 609 in its picture 2,
+        # bit 21 cleared), each saved and loaded.)
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)

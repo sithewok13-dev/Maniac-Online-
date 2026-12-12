@@ -30543,3 +30543,196 @@ Read with descumm, nothing copied. The first lead of 0437's "Not done".
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0457 — Day of the Tentacle's gum chewed (room 34's 307 carried by 364 used with it, used alone carried: global script 56, 309 and 308 carried) and the dryers once the quarters are in (bit 20: room 33's entry and 289; bit 21: room 58's entry) (tentacle export version 59)
+
+Stacked on 0456 (written on 0439, 0438, 0424, 0423, 0422, 0421, 0409 and 0408 as first made, on the live tree through 0403; dott12/work).
+
+The
+numbers were read with descumm from the user's copy. Nothing was copied,
+and the private dump is deleted.
+
+### What the original does
+- **The gum (room 34's 307).** Used with 364 while its owner is 15, room
+  34's local script 204 carries it; 364 is kept. Used alone while Bernard
+  carries it, it starts global script 56, a cut-scene:
+  - if he does not face sideways, it turns him (animation 245) and waits
+    one frame; if he still does not, a line, and nothing else;
+  - else 307 is owned by none, and the dime 309 and the chewed gum 308
+    are picked up (room 34's).
+- **Global script 54** (the quarters put in the dryer) sets bits 20 and
+  21. Nothing else sets them.
+- **Bit 20, the present's dryer running.** Room 33's entry starts global
+  script 53, which draws the drum (291) in its pictures 1 to 6 for good.
+  The dryer's (289) Look says a line of each; its Open, shut, says a line
+  (else it opens; open, a line either way); its Use alone runs its Open.
+  Without bit 20, its Use alone says a line by 220 (1, or another).
+- **Bit 21, the future's dryer stopping.** Room 58's entry starts its
+  local script 202, a cut-scene of some 30 frames: 610 shut, 612 drawn on
+  and set back to 0, 609 in its picture 2, bit 21 cleared. Its local
+  script 203 then shows the sweater (613) in its picture 2 (220 at 2).
+
+### Before
+- The gum's Use alone had no record. A kWorldCarriedNeed row for it was
+  "never carried" by the export. Listing it in kWorldLateCarried (0439's
+  try) carried it in its answers of two from the start, so 364 was never
+  used with it lying there.
+- With the row played, the export recorded only the line: it ran the
+  sentence before the frame's scripts, so the facing check came in the
+  same frame as the turn, before Bernard had turned. The original's loop
+  runs the scripts, then the sentence, then moves the actors.
+- Bits 20 and 21 were not kept, and nothing read them.
+- **The verbs self-test** filed the rope (room 39's 394) only through its
+  kWorldArrivalLeaves row and never carried it: 362 of Day of the
+  Tentacle's records of two not tried, over the 1-in-50 limit.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 34:307 Use alone, kWorldCarriedNeed, reading no value kept (its script
+    reads only its owner);
+  - 33:289 Look, Open and Use alone, read by bit 20, the Use's `also` 220
+    (kWorldValueAlsos).
+- **kWorldPairCarrieds (new):** {5, 34, 307}. A thing its place lists that
+  only an answer of two of its own carries. The export carries it in its
+  rows of kWorldCarriedNeed only, as it does one its place does not list.
+  It is never put in `carryable`, whose things are no target lying there.
+- **kWorldSentenceAfters (new):** {5, 34, 307, Use, 0}. The export plays
+  this row with the sentence after the frame's scripts and before the
+  actors move, as ScummEngine::scummLoop does.
+- **kWorldLongArrivals (new):** {5, 58, bit 21}. Arrived at with that
+  value, the export plays on while the entry's cut-scene lasts (at most
+  600 frames), then two frames more. The one played is put in the room
+  first: the cut-scene's end (global script 89) has the camera follow
+  them. Before, the arrival stopped after 16 frames, 612 in its picture 3.
+- **kWorldKeptValues:** bits 20 and 21.
+- **kWorldValueArrivals:** room 33 by bit 20; room 58 by bit 21 with 220
+  at 2, before its row by 220.
+- **kWorldEntryValues:** room 58 clears bit 21.
+- **kWorldLateCarried:** 308.
+- tentacle export version 58 to 59.
+
+**The export (engines/scumm/scummverse_world_export.inc):**
+- a row of kWorldCarriedNeed whose thing is in kWorldPairCarrieds is
+  played, carried from that place;
+- kWorldSentenceAfters and kWorldLongArrivals, as above;
+- a thing carried, used alone and owned by none after is filed as used
+  up (firstGone). Before, only one used with another carried was.
+
+**The new engine (engines/scummverse/sandbox.cpp):**
+- **valueCarried:** a carried thing whose record is used up (firstGone)
+  is used up, as one used with another carried is.
+- **verbsTest:** a thing of kWorldLateCarried with a kWorldArrivalLeaves
+  row is carried from that row's room, as the export carries it. This is
+  the stacker's fix in its 0422 (stack10/out/0422-engine.patch), applied
+  here so that this tree's verbs self-test is valid. Its comment is
+  marked "From 0457"; a stack that already has 0422's block should drop
+  this one.
+- **verbsTest:** a thing of kWorldLateCarried that the answer of a row of
+  kWorldCarriedNeed gives is carried from the room that answer gives it
+  as of (the dime 309 and the chewed gum 308, room 34's, the gum
+  chewed). Without it their 31 records of two were not tried, and 176 of
+  8491 was over the 1-in-50 limit.
+- **The verbs self-test,** the `present` case: two cases more, gated on
+  the new records ("tentacle-v59"):
+  - **The gum:** 364 carried (as room 38's local script 203 leaves it),
+    used with 307 where it lies: carried, 364 kept. 307 used alone
+    carried: gone, 309 and 308 carried. Kept through a save and a load.
+    309 and 364 are no longer carried by the test.
+  - **The dryers:** after the quarters, bits 20 and 21 set; 289 (shut,
+    picture 2) opened: still shut; room 33 entered again: 291 drawn. Room
+    58 entered: 609 in its picture 2, 610 shut, 613 in its picture 2; bit
+    21 cleared as a way in leaves it (kWorldEntryValues; the test's
+    enter() applies no entry values, so the test calls entryValues as a
+    door does). Kept through a save and a load. Then the sweater as
+    before.
+
+### Results
+- **Day of the Tentacle's files.** Its things file and marker changed. No
+  export warning for Day of the Tentacle.
+- **Every other game's files** are byte for byte the same as the base
+  export (dott11's A1, copied as this tree's exp/A1). The base and final
+  export logs have the same warnings.
+- **The verbs self-test,** exit 0. Its other lines are as the base's, but
+  for:
+  - Day of the Tentacle's records of two things: 8378 of 8491, 113 not
+    tried (were 8092 of 8454, 362): within 1 in 50 now (5650 < 8491);
+  - its records of two by what its talks give: 455 played of 458 (were
+    452 of 457);
+  - its things: 29 of 29 (were 27 of 27);
+  - Monkey Island's sword fights: 27 fights, 16 won (base 33 and 21). The
+    first run of this tree's final export had the base's counts; these
+    have varied between earlier agents' runs and are not touched here.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 29 of 29** (was 27).
+It needs tentacle-v59.
+
+**tools/test_sandbox_engine.py:** wants 29 cases at tentacle-v59.
+
+**test_panel (ASan/UBSan):** 125 PASS lines. It gains "from 0457 Day of the
+Tentacle's gum chewed ... and dryers ... in the catalog". It checks:
+- the gum's row (kWorldCarriedNeed, reading none), kWorldPairCarrieds,
+  kWorldSentenceAfters, 308 late and 307 not;
+- the dryer's three rows by bit 20, the Use's `also` 220, and that no other
+  row reads bits 20 or 21;
+- bits 20 and 21 kept, neither a kept start;
+- the two arrivals, room 58's by bit 21 first, kWorldLongArrivals and the
+  entry value;
+- the version at 59.
+
+It also changes three older checks:
+- 0307's: a row of kWorldCarriedNeed may read none for a thing of
+  kWorldPairCarrieds (as Zak's);
+- 0358's: four alone Uses of kWorldCarriedNeed (were three);
+- 0391's: room 58's arrival by 220 is found by its value, as room 58 now
+  has two rows.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations
+Each was caught.
+
+| Mutation | Caught by |
+|---|---|
+| Bit 20 not kept | test_panel |
+| The gum's row reading bit 20 | test_panel |
+| kWorldPairCarrieds naming 306, not 307 | test_panel |
+| kWorldLongArrivals by 220, not bit 21 | test_panel |
+| Room 58's entry setting bit 21, not clearing it | test_panel |
+| 308 not carried late | test_panel |
+| tentacle back to 58 | test_panel |
+| kWorldSentenceAfters naming 306 (rebuilt, re-exported) | the verbs self-test (20 of 29, the gum's line) and the Python check |
+| kWorldLongArrivals by bit 22 (rebuilt, re-exported) | the verbs self-test (22 of 29, the future's dryer) and the Python check |
+| The export's alone use-up (firstGone) removed (rebuilt, re-exported) | the verbs self-test (20 of 29, the gum not gone) and the Python check |
+
+### What was run, and what was not
+- **Two full exports** of every game with the binary of 0457 before its
+  last verbsTest change (F1 and F2): identical, 1169 files. The last
+  change is to verbsTest only, which the export does not run.
+- **The verbs self-test** on F1, with the final binary.
+- **The Python check,** the Day of the Tentacle things block (29) and,
+  by hand, its 1-in-50 and revealed checks (113 of 8491; 23 revealed).
+- **test_panel** under ASan/UBSan: 125 PASS lines.
+- **The patches** were checked with git apply against dott11's files
+  (0439), kept in this tree as orig/ and rootorig/. They were not checked
+  against the live tree.
+- **Not run:**
+  - tools/test_sandbox_engine.py whole, test_startup and the data suite;
+  - test_talks, test_world and test_stage.
+
+### Not done
+- **Use of the dryer with another thing while bit 20 is set** (its Open's
+  line). None of the sweater's or the quarters' answers can reach it.
+- **The drum's animation:** the new engine shows 291 in the one picture
+  its arrival recorded.
+- **The finale after room 32:** the tentacles and room 41. Not read
+  further than survey-0443.md.
+- **The next dead ends.**
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0454 to 0457 (0443 as 0439, 0438 kept). Its block in the new engine's carried things carrying 0422's (here 0423's) rope by kWorldArrivalLeaves again is dropped: the live tree has it (0423); only its own block after it (a thing a kWorldCarriedNeed answer gives) is kept. Its kWorldEntryValues row given 0427's `unless` (0), after 0427's alarm; its kWorldLongArrivals after 0456's jail's arrival row. test_panel's count of things used alone by a carried need 5 (0447's Zak's 21 beside its gum). tentacle export version 58 to 59. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

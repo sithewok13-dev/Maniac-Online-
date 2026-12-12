@@ -4591,7 +4591,7 @@ int main() {
 			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed; // (from 0447 four: Zak's 21 in its crystal's chamber too)
 			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
 		}
-		assert(uniform == 1 && stamp == 1 && aloneUses == 4 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too)
+		assert(uniform == 1 && stamp == 1 && aloneUses == 5 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too; from 0457 five: Day of the Tentacle's gum)
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
@@ -5420,9 +5420,11 @@ int main() {
 			if (v.need != kWorldCarriedNeed) continue;
 			// (From 0391 a `with` too: another thing carried, used with it, both
 			// carried: Day of the Tentacle's sweater and hamster.)
-			// (From 0393 Zak's tool kit's, reading none: kWorldHeldIns.)
+			// (From 0393 Zak's tool kit's, reading none: kWorldHeldIns. From
+			// 0457 Day of the Tentacle's gum's too, its script reading only its
+			// owner: kWorldPairCarrieds.)
 			const bool zak = v.game >= 0 && v.game < games && sameId(kWorldGames[v.game].gameid, "zak");
-			assert(v.game >= 0 && v.game < games && (!worldHome(v.game) || zak) && (!v.with || (v.with > 0 && v.with < kWorldPersonThing && v.with != v.object && v.kind == kWorldVerbUse)) && v.object > 0 && v.object < kWorldPersonThing && (zak ? !v.reads : v.reads && worldKeptValue(v.game, v.reads)) && !v.kids && !v.marks && !v.later && !v.bare);
+			assert(v.game >= 0 && v.game < games && (!worldHome(v.game) || zak) && (!v.with || (v.with > 0 && v.with < kWorldPersonThing && v.with != v.object && v.kind == kWorldVerbUse)) && v.object > 0 && v.object < kWorldPersonThing && (zak || worldPairCarried(v.game, v.object) ? !v.reads : v.reads && worldKeptValue(v.game, v.reads)) && !v.kids && !v.marks && !v.later && !v.bare);
 			assert(worldValueNeed(v) == kWorldCarriedNeed && !worldValueNeedsPerson(v));
 			carried += sameId(kWorldGames[v.game].gameid, "atlantis"); // (from 0331 Day of the Tentacle's kite's string too)
 		}
@@ -7205,7 +7207,7 @@ int main() {
 		}
 		assert(pick == 1 && warm == 1 && flier == 1);
 		const WorldValueArrival *dryer = nullptr;
-		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == dott && w.room == 58) { assert(!dryer); dryer = &w; }
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == dott && w.room == 58 && w.var == 220) { assert(!dryer); dryer = &w; } // (from 0457 its row by bit 21 too: see below)
 		assert(dryer && dryer->var == 220 && dryer->first == 2 && dryer->last == 2 && !dryer->need);
 		assert(worldPastPicture(dott, 58, 613) == 2 && !worldPastPicture(dott, 58, 610));
 		int late = 0;
@@ -7578,6 +7580,53 @@ int main() {
 		assert(late == 4);
 	}
 	std::puts("PASS: from 0439 Day of the Tentacle's present-day sweater (room 32's bed by bits 57 and 58, the dryer by 220) and quarters (room 31's 266 and 267 by bit 110, the dryer by 220) in the catalog");
+	// (From 0457) Day of the Tentacle's gum and dryers in the catalog: the
+	// gum (room 34's 307) used alone carried, a row of kWorldCarriedNeed
+	// reading none, played with its sentence after the frame's scripts
+	// (kWorldSentenceAfters), carried only in that row (kWorldPairCarrieds,
+	// not kWorldLateCarried, which would carry it in its answers of two);
+	// the chewed gum (308) carried late. The present's dryer (room 33's 289)
+	// looked at, opened and used by bit 20, its Use's `also` 220; room 33
+	// arrived at by bit 20; room 58 by bit 21 with 220 at 2, first of its
+	// rows, played on (kWorldLongArrivals), its entry clearing bit 21
+	// (kWorldEntryValues). Bits 20 and 21 kept, neither at the start; no
+	// other row reads them; export version 59.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 59);
+		const int running = 0x8000 + 20, stopping = 0x8000 + 21;
+		for (int b : {running, stopping}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		int gum = 0, dryer = 0, rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			const int also = worldValueAlso(v);
+			gum += v.room == 34 && v.object == 307 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && !v.reads && !also;
+			if (v.room == 33 && v.object == 289 && !v.with && !v.need && v.reads == running)
+				dryer += v.kind == kWorldVerbLook && !also ? 1 : v.kind == kWorldVerbOpen && !also ? 10 : v.kind == kWorldVerbUse && also == 220 ? 100 : 1000;
+			rows += v.reads == running || v.reads == stopping || also == running || also == stopping;
+		}
+		assert(gum == 1 && dryer == 111 && rows == 3);
+		assert(worldPairCarried(dott, 307) == 34 && worldSentenceAfter(dott, 34, 307, kWorldVerbUse, 0) && !worldSentenceAfter(dott, 34, 307, kWorldVerbUse, 364));
+		int pairCarried = 0, after = 0, late = 0;
+		for (const WorldPairCarried &p : kWorldPairCarrieds) pairCarried += p.game == dott;
+		for (const WorldSentenceAfter &a : kWorldSentenceAfters) after += a.game == dott;
+		for (const WorldLateCarried &l : kWorldLateCarried) { late += l.game == dott && l.thing == 308; assert(!(l.game == dott && l.thing == 307)); }
+		assert(pairCarried == 1 && after == 1 && late == 1);
+		int arrivals = 0, firstOf58 = -1;
+		for (const WorldValueArrival &w : kWorldValueArrivals) {
+			if (w.game != dott) continue;
+			if (w.room == 58 && firstOf58 < 0) firstOf58 = w.var;
+			arrivals += (w.room == 33 && w.var == running && w.first == 1 && w.last == 1 && !w.also) + (w.room == 58 && w.var == stopping && w.first == 1 && w.last == 1 && w.also == 220 && w.alsoValue == 2);
+		}
+		assert(arrivals == 2 && firstOf58 == stopping && worldLongArrival(dott, 58, stopping) && !worldLongArrival(dott, 58, 220) && !worldLongArrival(dott, 33, running));
+		int cleared = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) cleared += e.game == dott && e.room == 58 && e.var == stopping && !e.value;
+		assert(cleared == 1);
+	}
+	std::puts("PASS: from 0457 Day of the Tentacle's gum chewed (room 34's 307 carried by its own answer of two, its sentence after the frame's scripts, 308 carried late) and dryers (room 33's 289 and arrival by bit 20, room 58's arrival by bit 21, played on, its entry clearing it) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
