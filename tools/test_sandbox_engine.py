@@ -3514,6 +3514,10 @@ if __name__ == '__main__':
         # Healing spun on the corpse on the way to it before the vision: the
         # vision (global script 98) first, then the healing; through saves
         # and loads.
+        # From 0464, where its export is 0464's (loom-v45), the sword on the
+        # anvil (room 41, its scene at its end): Twisting and Dulling spun on
+        # it, the Bishop's catching Bobbin (global script 90), on to his
+        # cathedral (room 43), caged; through saves and loads.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -3536,6 +3540,8 @@ if __name__ == '__main__':
             levelCases = 12
         if levelCases == 12 and exported_since(worlds, 'loom', 44) and all((worlds/f'loom-{room}.svw').exists() for room in (34, 36, 37, 38)):
             levelCases = 14
+        if levelCases == 14 and exported_since(worlds, 'loom', 45) and all((worlds/f'loom-{room}.svw').exists() for room in (41, 43)):
+            levelCases = 15
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')

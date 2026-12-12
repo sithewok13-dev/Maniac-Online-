@@ -31722,3 +31722,110 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0464 — Loom's sword on the anvil as its game plays it (room 41 as its scene's end leaves it, the sword ground; Twisting or Dulling spun on it, the Bishop's catching Bobbin, global script 90, on to his cathedral, room 43, caged, bit 218.2 kept) in the new engine (loom export version 45)
+
+Stacked on 0463 (written on 0444, 0443, 0429, 0428, 0414, 0413 and 0412 as first made, on the live tree through 0403; loom13/work).
+
+From 0444's "not followed", against the original's scripts (read with
+descumm, nothing copied). - What the original does.
+  - Room 41 (from room 37's 603): its scene is local script 200, a loop of
+    lines and walks kept by var 207 (0 to 18), begun by 632's second tap
+    (632 is given class 3 as the Bishop first walks in, local 208, and made
+    untouchable as it is tapped). Edgewise hammers (local 206: bit 3440,
+    by which global script 22 refuses every draft with a line; the
+    sword on the anvil, 633, untouchable, 634 touchable) or grinds (207:
+    bit 221.7 set, 3440 clear, 633 touchable, 634 not; it turns bit 219.4,
+    the grinding's stroke, every few frames) in turn. At 18 the scene ends:
+    631 given class 3, the two idle (local 209), the hammering again; 631's
+    second tap (local 210, their talk) has him grind while it lasts.
+  - The entry starts 208 while 632 is without class 3, else 209 while 632
+    is touchable or 631 has class 3, else 200; then 207 or 206 by 221.7.
+  - Twisting (event 0x41) or Dulling (Sharpening backwards, 0x4B) on 633:
+    local 204, which waits for the stroke (219.4 clear), then the Bishop's
+    lines, and chains global 90: rooms 42 and 60, then room 43 with bit
+    218.2 (3490) set: caged (43's entry: local 203, else 202). Sharpening
+    or Twisting backwards: local 205, a line; any other draft: 213, a line.
+- What was wrong (0444, and 0464's unfinished first try).
+  - Room 41 was drawn and played in the hammering, its first visit: the
+    sword never touchable, nothing following it.
+  - With the room's arrival forced to the grinding (207 at 18, 221.7 set:
+    0464's first try), a spin on the sword started 204, but the arrival
+    stops every script (the export's `quiet`), so 207 no longer turned the
+    stroke and 204 waited on it for good: no line, no room change, 3490
+    unchanged. The entry, run as on a first visit (632 without class 3),
+    also walked the Bishop in again (208). And the room's scene and its
+    things' list (made by the scene export, which never read those arrival
+    rows) still had the sword untouchable and 634 touchable, so 634 lost
+    its answers and the sword gained none.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldArrivalVars, `always`: room 41 with 207 at 18 and 221.7 set: the
+    room as 631's talk leaves it, the sword ground.
+  - kWorldArrivalClasses: rows of `var` 0 are a class the thing has on
+    every arrival there; room 41's 632 and 631 with class 3, as the scene's
+    end leaves them (its entry then idles the two, 209).
+  - kWorldLiveEntries: room 41, so its value runs start its entry again
+    once arrived (the grinding turns the stroke 204 waits for).
+  - kWorldKeptValues: 3490. kWorldValueReaders: 633's Twisting and Dulling
+    by it. kWorldComesBacks: global 90 on to room 43 at 3490 1.
+    kWorldValueArrivals: room 43 at 3490 1 (caged). kWorldDraftUses: room
+    43's 643 Opening (the cage opened, global 91).
+  - The version is "loom-v45".
+- In the export (engines/scumm/scummverse_world_export.inc): a room's scene
+  and its things' list are drawn with its `always` arrival rows and its
+  `var` 0 arrival classes applied (put back after), as the things export
+  arrives there; the things export's arrival gives those classes too. Only
+  rooms 38 (0429's row, whose scene and answers come out the same) and 41
+  have such rows, so no other game changes.
+- Results.
+  - Loom's things file: room 41's 633 answers every control (second tap,
+    name, each draft) from its pictures 0 and 1; Twisting and Dulling by
+    3490: at 0 the Bishop's lines (204), global 90 through room 42 (back
+    in 291 frames), on to room 43 at 91,89, leaving 3490 1 (the room's
+    other things untouched: no Bishop walked in again). 634 is untouchable
+    there now and has no answers (56 fewer). Room 43 arrived at caged: 56
+    answers, its cage's Opening (global 91) freeing Bobbin, 3490 back to 0.
+    Every other room's answers as 0444's. 464 answers with a value kept
+    (0444's 456), 23 places arrived at with one (22); the controls' runs
+    where no click finds the thing as 0444's (145).
+  - Every game exported twice from this patch (Zak's apart, as
+    tools/export_worlds.py does), one after the other: the two identical
+    (1238 files, logs' warnings the same), and every file but
+    loom-things.svo and Loom's version markers byte for byte as the base's
+    full export (0444's binary); no warning new in any game's log.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has one more case (15 of 15,
+    15 kept, 0 failed): room 41 entered, the sword shown; Twisting and,
+    again, Dulling spun on it: room 43, 3490 1, through a save and a load.
+    The whole verbs self-test on this export: exit 0, PASS.
+    tools/test_sandbox_engine.py's own checks of the verbs output (run on
+    it as saved, through a harness): 126 PASS, none failed.
+  - tools/test_sandbox_engine.py requires 15 where Loom's export is 0464's
+    (loom-v45) with rooms 41 and 43 (14 for 0444's, as before).
+  - test_panel: a new catalog case (room 41's two `always` rows, its two
+    arrival classes, its live entry, 3490 kept, the sword's two readers,
+    global 90 on to 43, room 43's arrival, the version); 0444's, 0443's
+    and 0413's cases take room 41's rows, and the draft uses count the
+    cage's (39). test_panel (124 PASS), test_world, test_stage and
+    test_talks pass under ASan/UBSan.
+- Mutations, each caught:
+  - (test_panel, catalog) room 41's live entry dropped; 631's arrival
+    class dropped; 207 at 17; the sword's Twisting reader dropped; global
+    90's `to` dropped: each aborts on the 0464 case.
+  - (export) Before this patch's export fixes, the case could not be
+    played at all (0464's first try: the spin said and changed nothing,
+    and the sword was not in room 41's things). A mutation of the scene
+    export's new block was built and exported but its self-test was not
+    finished (stopped at the user's pause).
+- Not followed: rooms 44 to 47 and 26 (global 95, the Bishop's ritual, then
+  96), surveyed in loom13/work/survey-0456.md only; 631's talk itself (the
+  room is played as it leaves it, 631 untouchable).
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's; its checks of the verbs output were run on this patch's
+  saved output); the doors and tour self-tests.
+- Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0456 to 0464 (0441 as 0444, 0433 as 0443, 0428 as 0429, 0421 as 0428, 0418 as 0414, 0410 as 0413, 0408 as 0412). Its kWorldValueArrivals row (the cathedral, bit 218.2) after 0456's jail row; its kWorldLiveEntries row (room 41) after 0423's lab, its comment after 0423's; its kWorldComesBacks row (global 90) given 0408's `plays` (0), after 0429's 98 as written. Merged clean otherwise. loom export version 44 to 45. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
