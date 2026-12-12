@@ -1124,7 +1124,7 @@ int main() {
 		const WorldTalk *voodoo = worldArrivalTalkRow(1, 21);
 		assert(voodoo && voodoo->reads == 0x8000 + 62 && voodoo->also[0] == 0x8000 + 107 && voodoo->also[1] == kWorldCarriedValue + 1 && voodoo->also[2] == 0x8000 + 509 && voodoo->also[3] == 0x8000 + 535 && voodoo->also[4] == 0x8000 + 341 && voodoo->also[5] == 0x8000 + 259 && voodoo->gives == 117); // (from 0342 by 535 too)
 		assert(worldArrivalSpot(1, 21) && worldArrivalSpot(1, 21)->x > 210 && !worldArrivalSpot(0, 21) && worldKeptValue(1, 0x8000 + 72) && worldExportVersion("monkey2") >= 42);
-		assert(kMostMenus >= 8192 && kMostMenus < 32768 && kMostOpenings >= 128 && kMostAlso >= 6 && kWorldTalkAlso <= kMostAlso); // (from 0342 32 and 4; from 0347 4096, 128 and 6; from 0446 8192, a step's next 16 bits signed: The Curse's barber's talk by its rubber tree too)
+		assert(kMostMenus >= 16384 && kMostMenus < 32768 && kMostOpenings >= 128 && kMostAlso >= 6 && kWorldTalkAlso <= kMostAlso); // (from 0342 32 and 4; from 0347 4096, 128 and 6; from 0446 8192, a step's next 16 bits signed: The Curse's barber's talk by its rubber tree too; from 0458 16384: by him won over and the toss tried too)
 		assert(worldCarriedRoom(1, 117) == 13 && worldCarriedRoom(1, 128) == 14 && !worldCarriedRoom(1, 118) && !worldCarriedRoom(0, 117)); // (from 0342)
 	}
 	std::puts("PASS: from 0330 things carried a talk reads and a talk begun as the one played walks in, in the catalog (Monkey Island 2's ticket, Largo's four things, the voodoo lady's talk)");

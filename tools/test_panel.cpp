@@ -6935,7 +6935,7 @@ int main() {
 			for (int w = 0; w < (int)(sizeof(kWant) / sizeof(kWant[0])); ++w) {
 				if (t.room != kWant[w].room || t.object != kWant[w].object) continue;
 				assert(w > at && t.kind == kWorldVerbTalk && !t.costume && t.reads == kWant[w].reads && t.also[0] == kWant[w].also && !t.gives);
-				assert(!t.also[1] || (t.object == 551 && t.also[1] == kWorldClassValue + 49 && !t.also[2])); // (from 0446 the barber's by the rubber tree blown up too: see there)
+				assert(!t.also[1] || (t.object == 551 && t.also[1] == kWorldClassValue + 49 && (!t.also[2] || t.also[2] == kWorldClassValue + 50))); // (from 0446 the barber's by the rubber tree blown up too; from 0458 more: see there)
 				at = w; ++found;
 			}
 		}
@@ -7041,7 +7041,7 @@ int main() {
 		using namespace WorldCatalog;
 		int comi = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 15);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 15); // (from 0458 a later one too)
 		const int keg = kWorldClassValue + 48, tree = kWorldClassValue + 49, won = kWorldClassValue + 50;
 		const WorldKeptClass *kc[3] = {worldKeptClass(comi, keg), worldKeptClass(comi, tree), worldKeptClass(comi, won)};
 		assert(kc[0] && kc[0]->object == 628 && kc[0]->cls == 32 && kc[1] && kc[1]->object == 626 && kc[1]->cls == 32 && kc[2] && kc[2]->object == 551 && kc[2]->cls == -6);
@@ -7064,10 +7064,45 @@ int main() {
 		assert(knife == 1 && ember == 1);
 		int barber = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			if (t.game == comi && t.room == 21 && t.object == 551) { ++barber; assert(t.reads == 0x8000 + 31 && t.also[0] == 0x8000 + 311 && t.also[1] == tree && !t.also[2]); }
+			if (t.game == comi && t.room == 21 && t.object == 551) { ++barber; assert(t.reads == 0x8000 + 31 && t.also[0] == 0x8000 + 311 && t.also[1] == tree && (!t.also[2] || t.also[2] == won)); } // (from 0458 more: see there)
 		assert(barber == 1);
 	}
 	std::puts("PASS: from 0446 The Curse's caber toss in the catalog (the keg rolled, the rubber tree blown up and the barber won over kept; the knife on the sawhorse, the ember on the trail from its picture 1; the barber's talk by the tree)");
+	// (From 0458) The Curse's barber's talk by him won over and by the toss
+	// tried in the catalog: bit 521 kept (one value), his talk by bits 31
+	// and 311, the tree blown up, him won over and 521, in that order; its
+	// phase once won over (551's class 6 cleared, the row 42) forgetting
+	// the tree and 521 (no other Curse phase but the small pirate's); its
+	// export version 41 (a talks file's menus of one 16384:
+	// tools/test_talks.cpp).
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 16);
+		const int tree = kWorldClassValue + 49, won = kWorldClassValue + 50, tried = 0x8000 + 521;
+		int rows = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == tried) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+		assert(rows == 1 && worldKeptValue(comi, tried) && !worldKeptValue(comi - 1, tried));
+		int barber = 0;
+		for (const WorldTalk &t : kWorldTalks)
+			if (t.game == comi && t.room == 21 && t.object == 551) {
+				++barber;
+				assert(t.reads == 0x8000 + 31 && t.also[0] == 0x8000 + 311 && t.also[1] == tree && t.also[2] == won && t.also[3] == tried && !t.also[4]);
+			}
+		assert(barber == 1);
+		int phases = 0, barberPhase = 0;
+		for (const WorldTalkPhase &p : kWorldTalkPhases) {
+			if (p.game != comi) continue;
+			++phases;
+			if (p.room != 21 || p.object != 551) continue;
+			++barberPhase;
+			assert(p.when[0] == won && !p.when[1] && worldKeptClass(comi, p.when[0]) && worldKeptClass(comi, p.when[0])->object == 551);
+			assert(p.forgets[0] == tree && p.forgets[1] == tried && !p.forgets[2]);
+		}
+		assert(phases == 2 && barberPhase == 1);
+	}
+	std::puts("PASS: from 0458 The Curse's barber's talk by him won over and the toss tried in the catalog (521 kept; his phase once won over forgetting the tree and 521)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they
