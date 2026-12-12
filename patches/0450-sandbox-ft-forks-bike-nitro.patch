@@ -1,0 +1,300 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c3887071..eb3c0fc5 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -687,10 +687,15 @@ static const int kWorldExportVersion = 25;
+ // loose bark used with a thing of class 2 by it, global script 33, its door
+ // up into the tree switched; the blue crystal taken once 21 lights its
+ // chamber, room 129): "zak-v38".
++// From 0450 Full Throttle's again (the parts pile read by the forks had and
++// the gas and the torch brought, kWorldValueBits' fourteenth row, so the forks
++// brought third fix the bike; the ride's nitro Vulture and cavefish giving
++// back array 233's [7] and [8], bits 180 and 181, with what 82 does by them,
++// bit 141 and the goggles, kWorldRoadAfters): "ft-v42".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 26 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 32 : same(gameid, "tentacle") ? 33 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439) */
+-		same(gameid, "ft") ? 16 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
++		same(gameid, "ft") ? 17 : same(gameid, "zak") ? 13 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447)
+ 		same(gameid, "comi") ? 15 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446)
+ 		same(gameid, "dig") ? 31 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435)
+ 		same(gameid, "indy3") ? 28 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442)
+@@ -3321,6 +3326,15 @@ struct WorldValueBits { short game; int vars[kWorldBitsMost]; short values[kWorl
+ // look) too: bit 0 217.12, bit 1 217.13, bit 2 217.8. Straw into Gold on it
+ // and backwards (local 202) set and clear 217.12; 87 sets 217.13 with 217.8
+ // at either.
++// From 0450 Full Throttle's parts pile (room 91, 456, by the hand; its verb
++// and global script 86, read with descumm, nothing copied): with the dog's
++// car held up (bit 101) and the forks not had (280) it brings them to Mo
++// (86 with 189: bits 280 and 72), and 86 counts the parts brought (bits 71,
++// 72 and 73): with the gas (71) and the torch (73) brought before, the
++// third, so global script 87 fixes the bike (bit 85). The fourteenth row: bit
++// 280 (the old `also`, so its records at 1 are as before), 71 and 73, each
++// way its game can come to them. Before, the pile read 101 and 280 alone,
++// so the forks brought third never fixed the bike (0365).
+ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 3474, 0x8000 + 3475, 0x8000 + 3494, 0x8000 + 3495, 0x8000 + 3496}, {2, 6, 14, 30, 62, 15, 31, 63}},
+ 	{5, {0x8000 + 22, 0x8000 + 9, 0x8000 + 40, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}, // (from 0408)
+ 	{5, {0x8000 + 40, 0x8000 + 10, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}, {5, {0x8000 + 39, 0x8000 + 9, 0x8000 + 10, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}, // (from 0409)
+@@ -3342,7 +3356,8 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// by both bits (612 straw and 613 gold with the door open, 614 and 615
+ 	// shut): bit 0 217.12, bit 1 3459 kept (shut, kWorldKeptStarts; each bit
+ 	// read and written so).)
+-	{2, {0x8000 + 3484, 0x8000 + 3459}, {1, 2, 3}}};
++	{2, {0x8000 + 3484, 0x8000 + 3459}, {1, 2, 3}},
++	{7, {0x8000 + 280, 0x8000 + 71, 0x8000 + 73, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}}; // (from 0450)
+ inline const WorldValueBits *worldValueBits(int game, int var) {
+ 	const int n = var - kWorldBitsValue;
+ 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
+@@ -4475,7 +4490,7 @@ struct WorldValueAlso { short game, room; int object; short kind, with; int read
+ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 98, 213, 0x8000 + 7},
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+-	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, 0x8000 + 280}, // (from 0355 the parts pile, its forks once had)
++	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, kWorldBitsValue + 13}, // (from 0355 the parts pile, its forks once had; from 0450 by them, the gas and the torch brought, kWorldValueBits' fourteenth row)
+ 	{3, 77, 847, kWorldVerbUse, 0, 0x8000 + 1487, kWorldThingOwned + 68}, {3, 77, 847, kWorldVerbTurnOn, 0, 0x8000 + 1487, kWorldThingOwned + 68}, // (from 0410 the motorcycle, by the diary's owner: see kWorldValueReaders)
+ 	{7, 76, 400, kWorldVerbTalk, 0, 0x8000 + 72, 0x8000 + 73}, // (from 0365 the siphon by the forks and the torch brought)
+ 	{7, 25, 167, kWorldVerbHand, 0, 0x8000 + 71, 0x8000 + 72}, // (from 0365 the torch by the gas and the forks brought: the third part, the bike fixed, global 87)
+@@ -7795,7 +7810,19 @@ static const WorldRoadEnd kWorldRoadEnds[] = {{7, 130, 43, 0, 1, false}, {7, 144
+ struct WorldRoadResult { short game, slot; int thing; bool in, out; };
+ static const WorldRoadResult kWorldRoadResults[] = {{7, 50, 98, true, true}, {7, 51, 99, true, true}, {7, 52, 100, true, true}, {7, 53, 101, true, true},
+ 	{7, 54, 571, true, false}, {7, 55, 553, true, false}, {7, 56, 0x8000 + 182, true, true}, {7, 339, 0x8000 + 184, true, true}, {7, 340, 0x8000 + 183, true, true},
+-	{7, 58, 0x8000 + 236, true, false}};
++	{7, 58, 0x8000 + 236, true, false}, {7, 7, 0x8000 + 180, true, true}, {7, 8, 0x8000 + 181, true, true}}; // (from 0450)
++// From 0450 also the nitro Vulture's [7] (INSANE's writeArray(7) as he is
++// beaten, insane_enemy.cpp's state 97, with EN_VULTM2's isEmpty) and the
++// cavefish's goggles, [8] (postCase10 after scene 20, his knock-out, before
++// liftgog.san), both ways: 82 fills [7] from bit 180 and [8] from bit 181
++// and gives them back so. (0389 read [7] as bit 185; 185 is [9], the
++// goggles worn, which INSANE writes only in the mine road's dark, scene 17.)
++// What 82 does by a result it has given back (kWorldRoadAfters): `var`
++// set, `thing` a bit set likewise (bit 141 as 180, both ways: 82's
++// `bitvar141 = bitvar180`) or a thing picked up (the goggles, 249, while
++// 181 is set and the one played lacks them; never let go).
++struct WorldRoadAfter { short game; int var, thing; };
++static const WorldRoadAfter kWorldRoadAfters[] = {{7, 0x8000 + 180, 0x8000 + 141}, {7, 0x8000 + 181, 249}};
+ static const int kWorldRoadMet = 0x7E00;
+ // The bits an end's branch of 82 sets that its ride file records with the
+ // values kept it leaves, though none is kept here: bit 288, room 130's way
+@@ -7827,10 +7854,12 @@ inline bool worldRoadValue(int game, int var) {
+ 	if (!worldRoad(game)) return false;
+ 	if (var >= kWorldRoadMet && var <= kWorldRoadMet + 8) return true;
+ 	for (const WorldRoadResult &r : kWorldRoadResults) if (r.game == game && r.out && r.thing >= 0x8000 && r.thing == var) return true;
++	for (const WorldRoadAfter &r : kWorldRoadAfters) if (r.game == game && r.thing >= 0x8000 && r.thing == var) return true; // (from 0450)
+ 	return false;
+ }
+ inline bool worldRoadThing(int game, int thing) {
+ 	for (const WorldRoadResult &r : kWorldRoadResults) if (r.game == game && r.out && r.thing == thing) return true;
++	for (const WorldRoadAfter &r : kWorldRoadAfters) if (r.game == game && r.thing == thing) return true; // (from 0450 the goggles)
+ 	return false;
+ }
+ inline bool worldCatchScreen(int game, int room) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 561d8ac7..5a68b939 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6843,6 +6843,18 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+ 			if (pattern == 0xFFFF && x.out && x.thing < 0x8000) named.push_back(x.thing);
+ 			++n;
+ 		}
++		// (From 0450 what 82 does by a result it has given back,
++		// kWorldRoadAfters: bit 141 as 180, the goggles picked up while 181,
++		// each as its result's row was given in this pattern.)
++		for (const WorldRoadAfter &x : kWorldRoadAfters) {
++			if (x.game != gameIndex) continue;
++			int bit = 0, at = -1;
++			for (const WorldRoadResult &y : kWorldRoadResults) if (y.game == gameIndex) { if (y.out && y.thing == x.var) at = bit; ++bit; }
++			const bool given = at >= 0 && at < 16 && (pattern >> at & 1) != 0;
++			const int now = x.thing >= 0x8000 ? readVar(x.thing) : getOwner(x.thing) == ego;
++			if (at < 0 || (now != 0) != given) mismatch("a value 82 sets by a result given back", x.var, x.thing);
++			if (pattern == 0xFFFF && x.thing < 0x8000) named.push_back(x.thing);
++		}
+ 	}
+ 	// (Each thing given named as its own room names it: 82 gives them by
+ 	// their owner alone, none in the box.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index dc2b2f96..c048cca4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -7304,7 +7304,9 @@ bool SandboxEngine::rideLoad(int game) {
+ // the mace, the 2x4, the wrench, the dust), who is gone (bits 182 to 184,
+ // Father Torque's 236), how often each has been met (kWorldRoadMet). Then
+ // its first encounter (rideMeet). False: none here (no road or ride file,
+-// or not a row's).
++// or not a row's). (From 0450 also the nitro Vulture beaten, [7], bit 180,
++// as INSANE takes it for EN_VULTM2's isEmpty, and the goggles had, [8],
++// bit 181.)
+ bool SandboxEngine::rideBegin(int id, int kind) {
+ 	const WorldRoadRide *w = _game >= 0 ? worldRoadRideAt(_game, _room, id, kind) : nullptr;
+ 	if (!w || _touring.on || !roadLoad(_game) || !rideLoad(_game)) return false;
+@@ -7324,6 +7326,8 @@ bool SandboxEngine::rideBegin(int id, int kind) {
+ 		if (x.slot == 339) r.empty[5] = has;
+ 		if (x.slot == 340) r.empty[6] = has;
+ 		if (x.slot == 58) r.torqueGone = has;
++		if (x.slot == 7 && has) r.empty[6] = 1; // (from 0450)
++		if (x.slot == 8) r.goggles = has;
+ 	}
+ 	if (_holding.kind || _pairing.kind) letGo();
+ 	_going = Going();
+@@ -7411,6 +7415,7 @@ void SandboxEngine::rideChoose(int index) {
+ 			++_ride.won;
+ 			_ride.carried = DuelBridge::brawl("carried");
+ 			if (_ride.enemy >= 5 && _ride.enemy <= 7) _ride.empty[_ride.enemy] = 1;
++			if (_ride.enemy == 7) _ride.goggles = true; // (from 0450 the cavefish's goggles, [8], as his knock-out's scene gives them)
+ 			t += DuelBridge::brawl("weaponTaken") == 1 ? " He's down: you take his weapon." : " He's down.";
+ 		} else if (result == DuelBridge::kBoutLost) {
+ 			++_ride.lost;
+@@ -7439,7 +7444,9 @@ bool SandboxEngine::rideTapWhile(int screenX, int screenY) {
+ // 82 writes it (kWorldRoadResults' `out`: the chain, the chainsaw, the
+ // mace and the 2x4 carried or let go, bits 182 to 184 kept), the meetings
+ // kept, the values kept its end leaves, then its place, where they stood
+-// (0,0: its own way in).
++// (0,0: its own way in). (From 0450 also bits 180 and 181, [7] and [8],
++// and what 82 does by them, kWorldRoadAfters: bit 141 as 180, the goggles
++// picked up while 181 is set.)
+ void SandboxEngine::rideFinish(int end) {
+ 	const RidePlay r = _ride;
+ 	_ride = RidePlay();
+@@ -7450,7 +7457,8 @@ void SandboxEngine::rideFinish(int end) {
+ 	for (const WorldRoadResult &x : kWorldRoadResults) {
+ 		if (x.game != g || !x.out) continue;
+ 		const int weapon = x.slot >= 50 && x.slot <= 54 ? x.slot - 50 : x.slot == 55 ? 7 : -1;
+-		const bool value = weapon >= 0 ? (r.carried >> weapon & 1) != 0 : x.slot == 56 ? r.empty[7] != 0 : x.slot == 339 ? r.empty[5] != 0 : x.slot == 340 ? r.empty[6] != 0 : false;
++		const bool value = weapon >= 0 ? (r.carried >> weapon & 1) != 0 : x.slot == 56 ? r.empty[7] != 0 : x.slot == 339 ? r.empty[5] != 0 : x.slot == 340 || x.slot == 7 ? r.empty[6] != 0 :
++			x.slot == 8 ? r.goggles : false;
+ 		if (x.thing >= 0x8000) {
+ 			if (value) _kept[g * 65536 + x.thing] = 1;
+ 			else _kept.erase(g * 65536 + x.thing);
+@@ -7462,6 +7470,19 @@ void SandboxEngine::rideFinish(int end) {
+ 		if (value && at < 0 && DuelBridge::rideName(g, x.thing, name, sizeof(name))) carry(g, 0, x.thing, name, 0, false);
+ 		else if (!value && at >= 0) { PanelBridge::removeItem(at); _carried.remove_at(at); }
+ 	}
++	for (const WorldRoadAfter &x : kWorldRoadAfters) {
++		if (x.game != g) continue;
++		const bool value = keptValue(g, x.var) != 0;
++		if (x.thing >= 0x8000) {
++			if (value) _kept[g * 65536 + x.thing] = 1;
++			else _kept.erase(g * 65536 + x.thing);
++			continue;
++		}
++		bool has = false;
++		for (const Carried &c : _carried) has = has || (c.game == g && c.id == x.thing);
++		char name[64];
++		if (value && !has && DuelBridge::rideName(g, x.thing, name, sizeof(name))) carry(g, 0, x.thing, name, 0, false);
++	}
+ 	for (int n = 0; n < 9; ++n) {
+ 		if (r.occurrences[n]) _kept[g * 65536 + kWorldRoadMet + n] = r.occurrences[n];
+ 		else _kept.erase(g * 65536 + kWorldRoadMet + n);
+@@ -15683,6 +15704,54 @@ SandboxEngine::FtRide SandboxEngine::ftRidePlayed() {
+ 	const bool loaded = loadState(sg, sr, sx, sy);
+ 	if (!loaded || weaponCarried() != weapon || met() != counted) fail("the ride's weapon or meetings not kept through a save and a load");
+ 	else { ++c.played; ++c.kept; }
++	// (From 0450, a ride file that names the goggles, 249: the cavefish and
++	// the nitro Vulture beaten on a ride from the cafe (each fought by the
++	// first Rottwheeler's handler, as 0389 fights them; the nitro Vulture
++	// with the chainsaw carried): at its first turn-off bits 181 and 180
++	// ([8] and [7]) kept, 141 as 180 and the goggles carried, as global 82
++	// gives them back; through a save and a load. Then a ride with neither
++	// beaten: none of them.)
++	char goggles[64];
++	if (DuelBridge::rideName(g, 249, goggles, sizeof(goggles))) {
++		++c.cases;
++		auto beat = [&](int enemy, unsigned carried) {
++			for (int seed = 1; seed < 40 && _ride.phase; ++seed) {
++				if (_ride.phase == kRoadRideFighting) DuelBridge::brawlEnd();
++				_ride.enemy = enemy; _ride.carried = carried;
++				if (!DuelBridge::brawlStart(g, enemy, carried, 4500 + seed, 0)) return false;
++				rideMenu();
++				for (int t = 0; t < 200 && _ride.phase == kRoadRideFighting; ++t) {
++					int best = 0;
++					for (uint k = 1; k < _ride.listed.size(); ++k) if (DuelBridge::road(g, "damage", _ride.listed[k]) > DuelBridge::road(g, "damage", _ride.listed[best])) best = k;
++					rideChoose(best);
++				}
++				if (_ride.empty[enemy]) return true;
++			}
++			return false;
++		};
++		auto turnOff = [&]() {
++			for (uint k = 0; _ride.phase == kRoadRideChoosing && k < _ride.listed.size(); ++k) if (_ride.listed[k] >= 0) { rideChoose(k); return !_ride.phase && _game == g; }
++			return false;
++		};
++		auto has = [&](int id) { for (const Carried &k : _carried) if (k.game == g && k.id == id) return true; return false; };
++		auto rideOut = [&]() { _kept[g * 65536 + kWorldRoadMet + 8] = 1; return enter(g, 43, 0, problem) && reach(215, kWorldVerbWalk) && _ride.phase; };
++		fresh();
++		bool ok = rideOut() && beat(7, 0) && beat(6, 2) && turnOff();
++		ok = ok && keptValue(g, 0x8000 + 181) == 1 && keptValue(g, 0x8000 + 180) == 1 && keptValue(g, 0x8000 + 141) == 1 && has(249) && keptValue(g, 0x8000 + 182) == 1;
++		if (ok) {
++			saveState();
++			fresh();
++			int lg, lr;
++			double lx, ly;
++			ok = loadState(lg, lr, lx, ly) && keptValue(g, 0x8000 + 181) == 1 && keptValue(g, 0x8000 + 180) == 1 && keptValue(g, 0x8000 + 141) == 1 && has(249);
++		}
++		fresh();
++		DuelBridge::rideMetClear(g);
++		ok = ok && rideOut() && (_ride.phase != kRoadRideFighting || (DuelBridge::brawlEnd(), rideMenu(), true)) && turnOff() &&
++			!keptValue(g, 0x8000 + 181) && !keptValue(g, 0x8000 + 180) && !keptValue(g, 0x8000 + 141) && !has(249);
++		if (!ok) fail("the cavefish and the nitro Vulture beaten: not bits 181 and 180, 141 as 180 and the goggles carried at a turn-off (kept), or given without them");
++		else { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -16001,6 +16070,27 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 			"the torch brought third: not the bike fixed (bit 85), out on the street (room 20)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0450 the forks brought third: the gas and the torch brought
++	// (bits 71 and 73, kept so here), the dog's car held up (bit 101), the
++	// parts pile (room 91, 456) by the hand: the forks brought (280 and 72)
++	// and the bike fixed (bit 85), out on the street (room 20), through a
++	// save and a load. Then with the torch not brought: the forks alone, at
++	// Mo's garage's door (room 18), not the bike.)
++	if (installed(g, 91) && installed(g, 20) && installed(g, 18) && PanelBridge::valueAnswered(g, 91, 456, kWorldVerbHand, 0, 0, 0, worldValueKey(1, 6))) {
++		what = "the forks brought third, the bike fixed (rooms 91 and 20)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + gasMo] = 1; _kept[g * 65536 + torchMo] = 1; _kept[g * 65536 + dogUp] = 1; _kept[g * 65536 + dogCar] = 11;
++		// (Its lines are more than one settle's: 86's, then 87's.)
++		bool ok = check(enter(g, 91, 0, problem) && there(456) && coinOn(kWorldVerbHand, 456) && (settle(), settle(), at(20)) && keptValue(g, bikeFixed) == 1 && keptValue(g, forksMo) == 1 &&
++			keptValue(g, forksHad) == 1, "the parts pile by the hand, the gas and the torch brought: not the forks brought third, the bike fixed (bit 85), out on the street (room 20)");
++		ok = ok && check(saved() && keptValue(g, bikeFixed) == 1 && keptValue(g, forksMo) == 1, "the bike fixed by the forks not kept through a save and a load");
++		fresh();
++		_kept[g * 65536 + gasMo] = 1; _kept[g * 65536 + dogUp] = 1; _kept[g * 65536 + dogCar] = 11;
++		ok = ok && check(enter(g, 91, 0, problem) && coinOn(kWorldVerbHand, 456) && at(18) && keptValue(g, forksMo) == 1 && !keptValue(g, bikeFixed),
++			"the parts pile by the hand with the gas brought alone: not the forks brought, at Mo's garage's door (room 18), the bike not fixed");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -31432,7 +31522,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see
+@@ -31444,7 +31534,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0389) Full Throttle's road ridden by its ride file: see
+ 	// ftRidePlayed.
+ 	const FtRide ftRide = ftRidePlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's ride: %d of %d played by its ride file (from the cafe's way out Father Torque met first, to room 12; the bike there ridden, its encounters fought a turn at a time and ridden on, one lost, one won with its weapon taken; a turn-off chosen, there, the weapon carried, the meetings counted; kept through a save and a load), %d met, %d won, %d lost, %d kept; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's ride: %d of %d played by its ride file (from the cafe's way out Father Torque met first, to room 12; the bike there ridden, its encounters fought a turn at a time and ridden on, one lost, one won with its weapon taken; a turn-off chosen, there, the weapon carried, the meetings counted; kept through a save and a load; from 0450 the cavefish and the nitro Vulture beaten, bits 181, 180 and 141 and the goggles at a turn-off), %d met, %d won, %d lost, %d kept; %d failed",
+ 		ftRide.played, ftRide.cases, ftRide.met, ftRide.won, ftRide.lost, ftRide.kept, ftRide.failed);
+ 	failed += ftRide.failed;
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index fd788421..41f48ddf 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -654,7 +654,7 @@ private:
+ 	// from a menu, see rideBegin.)
+ 	Common::HashMap<int, bool> _rideUnread;
+ 	bool rideLoad(int game);
+-	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0; int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
++	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0; int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
+ 	RidePlay _ride;
+ 	bool rideBegin(int id, int kind);
+ 	void rideMeet();

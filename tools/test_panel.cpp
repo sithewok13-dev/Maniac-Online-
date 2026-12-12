@@ -4482,7 +4482,7 @@ int main() {
 		int pile = 0, torch = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != ft) continue;
-			pile += v.room == 91 && v.object == 456 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 101 && worldValueAlso(v) == 0x8000 + 280;
+			pile += v.room == 91 && v.object == 456 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 101 && worldValueAlso(v) == kWorldBitsValue + 13; // (from 0450 by kWorldValueBits' fourteenth row: 280, 71, 73)
 			torch += v.room == 25 && v.object == 167 && v.kind == kWorldVerbHand && !v.with && v.reads == 0x8000 + 71 && worldValueAlso(v) == 0x8000 + 72; // (from 0365 by the gas and the forks brought)
 		}
 		assert(pile == 1 && torch == 1);
@@ -7903,13 +7903,51 @@ int main() {
 			both += x.out;
 			++results;
 		}
-		assert(results == 10 && both == 7 && worldRoadResult(ft, 50)->thing == 98 && worldRoadResult(ft, 53)->thing == 101 && worldRoadResult(ft, 339)->thing == 0x8000 + 184 &&
+		assert(results == 12 && both == 9 && worldRoadResult(ft, 50)->thing == 98 && worldRoadResult(ft, 53)->thing == 101 && worldRoadResult(ft, 339)->thing == 0x8000 + 184 &&
 			worldRoadResult(ft, 340)->thing == 0x8000 + 183 && worldRoadResult(ft, 56)->thing == 0x8000 + 182 && !worldRoadResult(ft, 58)->out && !worldRoadResult(ft, 54)->out);
 		assert(worldRoadWeaponSlot(0) == 50 && worldRoadWeaponSlot(3) == 53 && worldRoadWeaponSlot(4) == 54 && worldRoadWeaponSlot(7) == 55 && worldRoadWeaponSlot(5) == -1 && worldRoadWeaponSlot(6) == -1);
 		for (const WorldKeptValue &k : kWorldKeptValues) assert(k.var < kWorldRoadMet || k.var > kWorldRoadMet + 8);
-		assert(worldExportVersion("ft") == kWorldExportVersion + 16);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 16); // (from 0450 a later version)
 	}
 	std::puts("PASS: from 0389 Full Throttle's road ridden in the catalog: its rows, ends and results, at version 41");
+	// (From 0450) Full Throttle's forks brought third and the ride's [7] and
+	// [8]: the parts pile's `also` kWorldValueBits' fourteenth row (bits 280, 71
+	// and 73 in that order, so its old records at 1 are 280's, each of its
+	// seven ways), the gas and the torch kept; the nitro Vulture's [7] read
+	// and given back as bit 180 (not 185, [9]), the cavefish's goggles [8] as
+	// 181; what 82 does by them (kWorldRoadAfters): 141 by 180, a bit a ride
+	// keeps, and the goggles (249) picked up by 181, a thing a ride gives,
+	// each by a result given back; no other game's; Full Throttle at
+	// version 42.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		const WorldValueBits *b = worldValueBits(ft, kWorldBitsValue + 13);
+		assert(b && b->vars[0] == 0x8000 + 280 && b->vars[1] == 0x8000 + 71 && b->vars[2] == 0x8000 + 73 && !b->vars[3]);
+		for (int k = 0; k < 7; ++k) assert(b->values[k] == k + 1);
+		for (int k = 0; k < 3; ++k) assert(worldKeptValue(ft, b->vars[k]) && worldKeptValueAs(ft, b->vars[k], 1) == 1);
+		assert(worldKeptValue(ft, 0x8000 + 72) && worldKeptValue(ft, 0x8000 + 85));
+		assert(worldRoadResult(ft, 7) && worldRoadResult(ft, 7)->thing == 0x8000 + 180 && worldRoadResult(ft, 7)->in && worldRoadResult(ft, 7)->out);
+		assert(worldRoadResult(ft, 8) && worldRoadResult(ft, 8)->thing == 0x8000 + 181 && worldRoadResult(ft, 8)->in && worldRoadResult(ft, 8)->out);
+		assert(!worldRoadResult(ft, 9));
+		for (const WorldRoadResult &x : kWorldRoadResults) assert(x.thing != 0x8000 + 185);
+		int afters = 0;
+		for (const WorldRoadAfter &x : kWorldRoadAfters) {
+			assert(x.game == ft);
+			bool given = false;
+			for (const WorldRoadResult &r : kWorldRoadResults) given = given || (r.game == x.game && r.out && r.thing == x.var);
+			assert(given);
+			++afters;
+		}
+		assert(afters == 2 && kWorldRoadAfters[0].var == 0x8000 + 180 && kWorldRoadAfters[0].thing == 0x8000 + 141 && kWorldRoadAfters[1].var == 0x8000 + 181 && kWorldRoadAfters[1].thing == 249);
+		assert(worldRoadValue(ft, 0x8000 + 141) && worldRoadValue(ft, 0x8000 + 180) && worldRoadValue(ft, 0x8000 + 181) && !worldRoadValue(ft, 0x8000 + 185));
+		assert(worldRoadThing(ft, 249) && !worldRoadThing(ft, 248));
+		for (int g = 0; g < games; ++g) assert(g == ft || (!worldRoadValue(g, 0x8000 + 141) && !worldRoadThing(g, 249)));
+		assert(worldExportVersion("ft") == kWorldExportVersion + 17);
+	}
+	std::puts("PASS: from 0450 Full Throttle's forks brought third and the ride's [7] and [8] (bits 180 and 181, 141 and the goggles by them) in the catalog, at version 42");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

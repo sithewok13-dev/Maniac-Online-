@@ -538,8 +538,11 @@ def check_ride(worlds):
                 any(not (worlds/f'ft-{e[1]}.svw').exists() for e in ends) or (0x8000 + 288, 1) in ends[0][2] or (0x8000 + 288, 1) not in ends[1][2]:
             raise SystemExit(f"FAIL: Full Throttle's ride from room {row[0]} ({row[1]}) ends {ends}, not as global 82 plays them on "
                              '(export ft again: tools/export_worlds.py)')
-    if sorted(names) != [98, 99, 100, 101] or any(not n for n in names.values()):
-        raise SystemExit("FAIL: Full Throttle's ride file: the weapons it gives not named")
+    # (From 0450, where its export is 0450's (ft-v42), the goggles too
+    # (249), which 82 picks up by bit 181, the cavefish's [8].)
+    given = [98, 99, 100, 101] + ([249] if exported_since(worlds, 'ft', 42) else [])
+    if sorted(names) != given or any(not n for n in names.values()):
+        raise SystemExit("FAIL: Full Throttle's ride file: the weapons (and from 0450 the goggles) it gives not named")
     return sum(len(ends) for _, ends in rows)
 
 
@@ -2974,6 +2977,13 @@ if __name__ == '__main__':
         # place and the bike was never fixed.)
         if ftCars and all((worlds/f'ft-{room}.svw').exists() for room in (76, 26, 20)):
             ftCases = 5
+        # (From 0450, where its export is 0450's (ft-v42), a sixth: the forks
+        # brought third (the gas and the torch brought, the dog's car held
+        # up), the parts pile by the hand: the bike fixed (bit 85), on the
+        # street (room 20), kept; with the gas alone, the forks brought and no
+        # bike. Before, the pile read 101 and 280 alone (0365).)
+        if ftCases == 5 and exported_since(worlds, 'ft', 42):
+            ftCases = 6
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3000,8 +3010,14 @@ if __name__ == '__main__':
         # the highway's fights ridden on, one lost, one won with its weapon,
         # a turn-off, all kept; none failed. An older export: 0 of 0.
         fv = re.search(r"selftest Full Throttle's ride: (\d+) of (\d+) played by its ride file .*?, (\d+) met, (\d+) won, (\d+) lost, (\d+) kept; (\d+) failed", output)
+        # (From 0450, where its export is 0450's (ft-v42), a fifth: the
+        # cavefish and the nitro Vulture beaten, at a turn-off bits 181 and 180
+        # ([8] and [7]) kept, 141 as 180 and the goggles carried, through a
+        # save and a load; a ride with neither beaten gives none: 2 kept.)
         rideCases = 4 if exported_since(worlds, 'ft', 41) and (worlds/'ft-ride.svd').exists() else 0
-        if not fv or fv.group(7) != '0' or fv.group(1) != fv.group(2) or int(fv.group(2)) != rideCases or (rideCases and (fv.group(3) != '1' or fv.group(6) != '1' or not int(fv.group(4)) or not int(fv.group(5)))):
+        if rideCases and exported_since(worlds, 'ft', 42):
+            rideCases = 5
+        if not fv or fv.group(7) != '0' or fv.group(1) != fv.group(2) or int(fv.group(2)) != rideCases or (rideCases and (fv.group(3) != '1' or fv.group(6) != str(rideCases - 3) or not int(fv.group(4)) or not int(fv.group(5)))):
             raise SystemExit("FAIL: Full Throttle's road not ridden by its ride file (export Full Throttle again: tools/export_worlds.py)\n" + output[-2000:])
         if rideCases:
             print(f"PASS: {fv.group(1)} of Full Throttle's ride played by its ride file: Father Torque met first, {fv.group(4)} won, {fv.group(5)} lost, a turn-off, kept (from 0389)")

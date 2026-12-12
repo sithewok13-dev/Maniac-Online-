@@ -29572,3 +29572,135 @@ this backwards.
   suite (49 of 50; test_sandbox_engine failed on 0442's variable named
   switch hiding its switch() test, fixed in 0442 and then passing alone)
   and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0450 — Full Throttle's forks brought third fix the bike; the ride gives back the nitro Vulture's [7] and the cavefish's goggles [8] (bits 180, 141, 181 and the goggles); the story after the bike surveyed (ft export version 42)
+
+Stacked on 0449 (written on the live tree at 0415 as first made; ft5/work).
+
+The scripts were read with descumm from the user's copy, and INSANE in ScummVM's own source. Nothing was copied.
+
+### What was wrong
+- **The forks brought third never fixed the bike (0365).**
+  - The parts pile (room 91, 456) by the hand brings the forks to Mo while the dog's car is held up (bit 101) and the forks are not had (280). That is global 86 with 189, which sets bit 72.
+  - 86 counts the parts brought (bits 71, 72 and 73). With all three it goes on to 87, which fixes the bike (bit 85).
+  - The pile's row read only 101 and 280. A row reads at most two values, so the gas and the torch brought before were never played under it.
+  - Player's path: bring the gas, then the torch, then hold the dog's car up and take the parts pile by the hand. The forks are brought, but the bike is not fixed, and no other part is left to bring.
+- **The ride kept two of INSANE's results to itself (0389's reductions).**
+  - Global 82 fills [7] from bit 180 and [8] from bit 181, then writes them back.
+  - INSANE writes [7] = 1 as the nitro Vulture is beaten (insane_enemy.cpp, state 97). It writes [8] = 1 after the cavefish's knock-out scene (postCase10, scene 20): his goggles.
+  - After the film, 82 sets bit 141 from 180. That is the nitro the gorge's jump reads (room 45, local 2004). It also picks up the goggles (249) while 181 is set.
+  - The new engine made both enemies "gone" ([340], [56]) but gave neither result back. So a beaten nitro Vulture gave no nitro, and a beaten cavefish gave no goggles.
+  - **0389 misread a slot.** It named the nitro Vulture's [7] "bit 185". [7] is bit 180. Bit 185 is [9], the goggles worn, which INSANE writes only in the mine road's dark.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueBits gets a fifth row:** Full Throttle's bits 280, 71 and 73, in that order, with all seven ways.
+  - Bit 0 is 280, so the old records at 1 keep the same key.
+  - The parts pile's `also` (kWorldValueAlsos) is now that row (kWorldBitsValue + 4).
+- **kWorldRoadResults** gains slot 7 (bit 180) and slot 8 (bit 181), both in and out.
+- **kWorldRoadAfters (new):** what 82 does by a result it has given back.
+  - Bit 141 follows 180, both ways.
+  - The goggles (249) are picked up while 181 is set, and never let go.
+  - `worldRoadValue` and `worldRoadThing` count these, so a load keeps them.
+- **worldExportVersion:** Full Throttle 41 to 42 ("ft-v42").
+
+**engines/scumm (the export):** the ride's results check now also checks kWorldRoadAfters.
+- With each of the ten patterns it checks 141 against 180's given bit and the goggles against 181's.
+- A mismatch is warned ("SCUMMVERSE world ride: ... not as its scripts have it"), and tools/export_worlds.py fails on it.
+- The goggles are named in their own room (47), as the weapons are.
+
+**engines/scummverse (the new engine):**
+- A ride reads [7] into the nitro Vulture's gone state and [8] into a new `goggles` flag.
+- The cavefish beaten gives the goggles, as his knock-out's scene does.
+- A turn-off gives back 180 and 181, sets 141 as 180, and carries the goggles while 181 is set.
+
+### Results
+- **Full Throttle's export:**
+  - The parts pile's records now cover each way 280, 71 and 73 can stand. With the gas and the torch brought, 86 plays on into 87: the bike is fixed (85), out on the street (room 20).
+  - "ft-ride.svd" is 364 bytes (was 354): the goggles' name.
+  - No ride warning.
+- **Two full exports with the final binary:** byte for byte the same (1172 files each), every export passing (exit 0) with no "not as its scripts" warning in either log.
+- **Against my own baseline export of the 0415 tree:** every file the same but Full Throttle's things file (the pile's records) and ride file (the goggles' name), and its marker ft-v42.svx in place of ft-v41.svx; every other game byte for byte the same.
+
+### Tests
+- **The verbs self-test:**
+  - "Full Throttle's opening" is 6 of 6, 0 failed. The new sixth case:
+    1. With the gas and the torch brought and the dog's car held up, the parts pile by the hand brings the forks (280, 72) and fixes the bike (85), out on room 20.
+    2. That is kept through a save and a load.
+    3. With the gas alone, the forks are brought at Mo's garage's door (room 18), and the bike is not fixed.
+  - "Full Throttle's ride" is 5 of 5, 0 failed (2 kept). The new fifth case:
+    1. The cavefish and the nitro Vulture are beaten on a ride from the cafe (the nitro Vulture with the chainsaw carried). At the first turn-off: 181, 180 and 141 are kept and the goggles are carried, through a save and a load.
+    2. A ride with neither beaten gives none of them.
+  - Both cases are gated on records only a version 42 export has.
+  - On the FT-only export the run's exit is 17, from two "maniac: two things" failures the unpatched binary gives on that folder too. On the full export the verbs self-test passes (exit 0): Full Throttle's opening 6 of 6, its road fights 6 of 6, its ride 5 of 5, no line failed. tools/test_sandbox_engine.py's check_ride returns 24 on both this export (the goggles named) and the baseline.
+- **tools/test_sandbox_engine.py**, gated on ft-v42:
+  - check_ride wants the goggles named too;
+  - the opening line wants 6 cases;
+  - the ride line wants 5 cases with 2 kept.
+  - Not run whole: it is a coordinator test.
+- **tools/test_panel.cpp** (ASan/UBSan), a new case:
+  - the fifth row's bits, order and values, each kept;
+  - slots 7 and 8 at bits 180 and 181, and no row at 185 ([9]);
+  - kWorldRoadAfters' two rows, each by a result given back;
+  - 141 a ride's value and the goggles a ride's thing, Full Throttle's alone;
+  - version 42.
+  - Two older asserts were updated: 0355's pile row now reads the bits row, and 0389's result count is 12 with 9 out and its version check "at least".
+- test_world, test_stage, test_talks and test_duel pass (ASan/UBSan).
+
+### Mutations
+All caught.
+
+| Mutation | Caught by |
+|---|---|
+| The version back at 41 | test_panel |
+| The fifth row's bits reordered (71 first) | test_panel |
+| The pile's `also` back to bit 280 | test_panel |
+| Slot 7 read as bit 185 | test_panel |
+| 141's after as 142 | test_panel; the export (6 "a value 82 sets by a result given back ... not as its scripts have it" warnings, on which tools/export_worlds.py fails) |
+| The cavefish's goggles not given in the new engine | the verbs self-test ("Full Throttle's ride" 4 of 5, 1 failed) |
+
+### The story after the bike: where it dead-ends now (see survey-0450.md for the numbers)
+1. **The ride's later ends are never reached.**
+   - kWorldRoadEnds' gates [4] to [6] are bits 179, 187 and 186. The export plays each row only from the game's start.
+   - So the limo's crash ([144,130]: global 307, which sets 187 and makes room 144's fender, 648, touchable), the broken car and the chase never happen.
+   - Needed: a ride file keyed by the gates as kept.
+2. **The mine road (room 48).**
+   - Its way 251 rides 82 [48,48] (mode 6). With the goggles ([8]) INSANE's dark road ends at the cave ([1] 47: 120, then 130, back to room 47).
+   - Room 48 has no link of the map: walked into from 47, it can only be left back.
+   - Needed: a ride row {48, 251, [48,48]}, and an end at 47 gated on [8] (the gates take [4] to [6] only).
+   - Its way 250 leads to the cave ramp (room 49): global 139 gives up the goggles, sets bit 276 and puts the ramp at the gorge (129).
+3. **The gorge (room 45).** The jump (local 2004, then 125 and 145, to room 51) needs three things: the ramp (235 at 1), the nitro (141, now given by the ride) and the fender (142). In the new engine 45's 236 and 237 are plain doors to 51, so the jump is skipped, not gated.
+4. **The Vultures' hideout.**
+   - Room 51's 147 leads by bit 65 to Maureen's hideout (room 90), or else to the minefield (room 95).
+   - The minefield is a real-time grid puzzle: the bunnies walked by remote over array 447, and the battery 482. Its local 2008 leads to Vulture Rock (53, global 149: bit 65).
+   - Needed: a new mechanism, as the crane cab's talk of buttons was (0355).
+5. **The demolition derby (rooms 55 to 57).** The arena is driven in real time (room 56: 28 local scripts, by var515 and bit 203; globals 164, 166, 167, 182 and 273). Needed: a new mechanism.
+6. **The ending.** Corley Motors (rooms 60 to 66), the cargo plane (70, 99, 123) and the tunnel (174) are mostly point and click. They have not been surveyed line by line.
+
+**Class tests (v7).** ScummVM's o6_ifClassOfIs (script_v6.cpp 1413) holds a class below 128 true while it is clear.
+- No Full Throttle row of the catalog reads a class, so no earlier FT row reads one the wrong way round.
+- The siphon's 149 (0365) is a setClass of class 21, not a test.
+- Script 87's `ifClassOfIs(111,[22])` is true while 111 lacks class 22.
+
+### What was run, and what was not
+- **Run** with a scratch null build of the live tree through 0415 with this patch:
+  - test_panel, test_world, test_stage, test_talks and test_duel (ASan/UBSan);
+  - my own full export of every game from the unpatched base binary;
+  - two full exports with the final binary, compared with each other and with that baseline;
+  - check_ride from tools/test_sandbox_engine.py on both;
+  - exports of Full Throttle alone;
+  - the verbs self-test, on the Full Throttle-only export and on the full one;
+  - the six mutations.
+- **Not run:**
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole;
+  - test_startup;
+  - the doors and tour self-tests;
+  - test_talks and test_duel under TSan.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Written on the live tree at 0415 (ft5/work), its number kept. Its kWorldValueBits row (the parts pile: bits 280, 71 and 73), written as the fifth (kWorldBitsValue + 4), is the fourteenth here, after 0436's, 0438's, 0443's and 0444's (+ 4 to + 12): kWorldBitsValue + 13 in kWorldValueReaders and test_panel, "fourteenth row" in their comments; the row and its comment last, after 0444's. Its version note after 0447's. Merged clean otherwise. ft export version 41 to 42. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
