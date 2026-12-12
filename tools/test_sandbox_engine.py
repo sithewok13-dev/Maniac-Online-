@@ -4084,6 +4084,21 @@ if __name__ == '__main__':
             if walked == want:
                 print("PASS: the three endings walked as a player walks them from the front yard, through the mansion's doors, things picked up where they lie, codes "
                       "tapped, the mail and the Meteor Police waited for; with everyone out too, the Green Tentacle at home for the piano's tape")
+        # (From 0461) The Edsel as the original launches it (its export version
+        # 52): with its trunk open, the trunk shut first, then the launch; with
+        # no meteor in the trunk, the sky's film alone, the one played put in
+        # room 52 (152 kept), no ending, and the ways into the garage from the
+        # pool deck and the lab there from then on. The quarter in Meteor Mess
+        # used up is in the lab line's checks.
+        if mansion >= 52 and (worlds/'maniac-1.svw').exists():
+            there = lambda *rooms: all((worlds/f'maniac-{r}.svw').exists() and (worlds/f'maniac-{r}.svw').stat().st_size > 0 for r in rooms)
+            edsel = re.search(r"selftest edsel: launched with its trunk open (\d+) \(.*?\); launched empty (\d+) \((\d+) of 5 steps", output)
+            if there(2, 6, 16, 20, 46, 51, 52) and (not edsel or edsel.groups() != ('1', '1', '5')):
+                raise SystemExit('FAIL: the Edsel not launched as the original launches it (its trunk shut first; empty: the sky alone, room 52, the ways into '
+                                 'the garage there)\n' + '\n'.join(re.findall(r"selftest edsel:.*", output)) + '\n' + output[-2000:])
+            if edsel and edsel.groups() == ('1', '1', '5'):
+                print("PASS: the Edsel launched as the original launches it: its open trunk shut first; with no meteor in it the sky's film alone, the one played in "
+                      "room 52 with 152 kept and no ending, the ways into the garage from the pool deck and the lab there")
         # (From 0287) The way up to the lab, as the original's scripts keep it
         # (its export version 48): the dungeon's inner door locked (its keypad,
         # its code none before Dr Fred has played Meteor Mess), the arcade's

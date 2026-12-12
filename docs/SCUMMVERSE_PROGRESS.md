@@ -31208,3 +31208,143 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0461 — the mansion's Edsel launched as the original launches it: its open trunk shut first, and with no meteor in it the sky alone, the kids put out in room 52 and the garage's ways there from then on; the quarter used up in Meteor Mess (mansion export version 52)
+
+Stacked on 0460 (written on the live tree at 0431 as first made; mm2/work).
+
+Rooms,
+objects, scripts and values were read with descumm from the user's copy
+(Maniac Mansion DOS V2 data); nothing was copied.
+
+### The survey
+0392 left four things not done. Read against the original's scripts:
+- **The Edsel launched empty.** The key (215) used on the Edsel (16, 340)
+  starts script 130 whatever is in the trunk. It plays the sky (room 46)
+  and sets 152 to 1. Only with the meteor in the trunk (162 at 2) does it
+  go on to space (48) and the ending (script 63). Otherwise it puts each kid
+  in the garage in room 52 and ends: no ending. From then on the ways into
+  the garage from the pool deck (6, 138) and from the lab (51, 177) lead to
+  room 52, as both scripts read 152. Nothing else reads it. In the new
+  engine the key on the Edsel without the meteor did nothing.
+- **The trunk open at the launch.** With the trunk (151) open, the Edsel's
+  Use says a line and queues the trunk's Close and then the key on the
+  Edsel again: the trunk is shut, then the launch. The new engine launched
+  with the trunk left open.
+- **The quarter.** Meteor Mess (18, 442) used with the quarter (221) once
+  the arcade's wires are fixed gives the quarter to nobody (owner 14)
+  before its script 27 runs. That script shows the score screen, or with
+  the main power off only says a line. The quarter comes once, from the
+  safe's envelope (script 85, variable 84). So the score screen is seen
+  once, and a quarter spent before Dr Fred has played is lost for good, as
+  in the original. The new engine kept it (0287: "not modelled"). Without
+  the wires fixed, script 64 says a line and the quarter is kept, as
+  before.
+- **The Green Tentacle in room 12** (not done here). While 99 is 0, room
+  12's entry puts him there and starts script 51. Its script 161 walks back
+  a kid who passes his side of the room. He goes home once he has been fed
+  (98 at 7: the food of rooms 7, 36 and 37 one by one through script 103,
+  or the wax fruit from room 14 at once) and then given a drink (rooms 36's
+  130 and 132, script 104: 99 at 1). The new engine keeps him at home
+  (0392), and none of 98, 99 or the gifts is modelled.
+
+Further gaps found (not done):
+- the deaths (script 62, the game lost): scripts 7, 12, 61, 123 (the lab's
+  countdown), 128 (the trunk opened with the meteor in it), 166 and 167,
+  room 2's 288, room 11's 500, room 13's 540. Explore mode has no catches.
+- the kids' own answers (scripts that read the kid played): global 16 and
+  77, room 3's 73, room 5's 136, room 7's 94, room 21's 398 and 399, room
+  22's 419 and room 25's 316. It is not yet checked which of these the
+  readers' `kid` rows model.
+- the other arcade machines (438 to 441, 443) also take the quarter
+  (script 28) with the wires fixed. Their answers come from the things file
+  and are not checked here.
+
+### What changed
+- kWorldCloseUps (common/scummverse_world_catalog.h) has two new fields.
+  `goes` is the place a film's end leaves the one played in. `shuts` is a
+  thing there that is shut first while open, as its Close shuts it. A
+  negative `value` shows a film only while its value kept is not at minus
+  that value.
+  - A new row records the Edsel's sky film a second time, after the
+    meteor's. It is shown with the key while 162 is not at 2, keeps 152 at
+    1 at its end and puts the one played in room 52.
+  - Both of the Edsel's sky rows shut the trunk first.
+  - Meteor Mess's two rows take the quarter (`takes`).
+- kWorldKeptValues: 152 (the mansion). kWorldValueWays: 6's 138 and 51's
+  177 lead to room 52 (at 108) with 152 at 1. The mansion has no talks
+  export, so the export does not go through these ways; the verbs
+  self-test does.
+- The export (engines/scumm/scummverse_world_export.inc) plays a film of a
+  negative `value` with that value at 0. A film with `goes` is recorded
+  only if its script leaves the kid in that room; otherwise it is warned
+  and left out.
+- The new engine (engines/scummverse/sandbox.cpp):
+  - closeUpOpen reads a negative `value`;
+  - pairCloseUp shuts `shuts` first through its own answer (effectOf: its
+    picture, the meteor inside it untouchable again);
+  - filmEnd enters `goes` after the film, seen or skipped;
+  - the quarter is also used up when the power is off (its line), as the
+    machine's script takes it first.
+- common/scummverse_panel_engine.h: a things file may hold 32 close-ups,
+  up from 16. The count is still written as one byte. The mansion's
+  seventeenth, the empty launch's film, was left out at 16. No other
+  game's export comes near the limit.
+- The mansion's export version is now 52.
+
+### Tests
+- Verbs self-test, new line "edsel": the trunk-open launch (1: the trunk
+  unlocked again, then the key used on the Edsel shuts it, the meteor
+  untouchable, then the sky's film); the empty launch (1, 5 of 5 steps: the
+  key, the trunk opened and then shut first, the sky's film alone; skipped,
+  in room 52 with 152 at 1, nothing seen for good, the key kept; through a
+  save; the pool deck's gate and the lab's way out, each opened, into room
+  52). Each stuck step of the trunk-open launch is named.
+- Changed checks:
+  - the Edsel route's "key with no meteor in the trunk: no film" check now
+    asks for the empty launch's film rather than none;
+  - in the lab checks, the quarter is used up after Meteor Mess, with the
+    power off too; a new one is taken for the next check, and it stays used
+    up through a reload. The lab line's counts are unchanged.
+- Output against the 0431 binary (both on the same exports): the same apart
+  from the new line and two counts that depend on the random sequence after
+  the mansion's checks (Monkey Island's sword fights, Full Throttle's road
+  fights won and lost; both still 5 of 5 and 4 of 4). "endings walked" is
+  1, 1, 1 both ways. Both runs end with selftest PASS.
+- tools/test_sandbox_engine.py: a check gated on the mansion's export
+  version 52 for the edsel line. Its pattern was tried on the run's output
+  (not the script itself).
+- tools/test_panel.cpp: a new case for the rows: the empty launch after
+  the meteor's, its value, sets and goes; the trunk shut by both sky rows;
+  the quarter taken by both Meteor Mess rows; 152 kept; the two ways and
+  their doors in the map. The value ways' check lets the mansion's two into
+  room 52 through. Run under ASan/UBSan: 145 PASS lines (144 before), no
+  runtime errors. test_stage (25) and test_world (13) pass under ASan/UBSan
+  too.
+- Mutations of the catalog, each caught by test_panel: `goes` 0, `takes`
+  0, the sky row's `shuts` 0, a way to room 16, 152 not kept.
+  Three mutations of the new engine, each caught by the verbs self-test
+  (no selftest PASS):
+  - the move into `goes` removed: empty launch 0, 2 of 5 steps;
+  - the trunk not shut first: trunk-open launch 0, empty launch 1 of 5;
+  - a negative `value` never hiding its film: the Edsel's route not reached,
+    as the empty launch's film now plays with the meteor in the trunk.
+- Both patches apply to a clean copy of the 0431 files and reproduce the
+  work tree exactly. The live engine tree has other agents' uncommitted
+  changes, so `git apply --check` against it fails on the catalog, the
+  export and test_panel.
+- Exports: every game exported twice with the new binary. The two exports
+  are byte-identical (1255 files). Against an export of every game made
+  with the 0431 binary, only maniac-things.svo differs, and the marker
+  maniac-v51.svx is now maniac-v52.svx. No FAIL from export_worlds.py, and
+  no new warning for the mansion.
+- Not run (the coordinator's): the data suite, tools/test_sandbox_engine.py
+  itself, test_startup, test_playthrough_engine, the doors and tour
+  self-tests.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0464 to 0461. Written on the live tree at 0431 (mm2/work). Its close-ups' variable set at a negative `value` as 0 through 0432's scummverseVar (the live tree's since 0432), not VAR(); its version note after 0457's; maniac's version line's number only (it has no history there). Its new `goes` and `shuts` of kWorldCloseUps given as 0 in the 15 rows that had none (missing initializers under -Wextra -Werror, which test_panel, test_world and test_talks build with). Merged clean otherwise. maniac export version 51 to 52. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

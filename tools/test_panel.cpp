@@ -6380,7 +6380,8 @@ int main() {
 		// to a place with its own ways back too, a game's of no talks: the
 		// Last Crusade's.)
 		for (const WorldValueWay &w : kWorldValueWays) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (w.game != mi || worldNoWayBackInto(w.game, w.to))); // (from 0349 the Last Crusade's, a game of talks now too; from 0356 Loom's castle's to a place of its map)
+			// (From 0461 the mansion's two into room 52 too, which no talks export goes through: the verbs self-test does.)
+			assert(w.game >= 0 && w.game < games && (!worldHome(w.game) || (sameId(kWorldGames[w.game].gameid, "maniac") && w.to == 52)) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (w.game != mi || worldNoWayBackInto(w.game, w.to))); // (from 0349 the Last Crusade's, a game of talks now too; from 0356 Loom's castle's to a place of its map)
 			assert(linkOf(w.game, w.to, w.arrival) && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value);
 			bool ended = false;
 			for (int k = 0; k < kWorldValueWayNeeds; ++k) {
@@ -8539,5 +8540,42 @@ int main() {
 		assert(!worldTalkSwitch(atlantis, 19, 209) && !worldTalkSwitch(atlantis, 77, kWorldPersonThing + 12) && !worldTalkSwitch(5, 19, kWorldPersonThing + 12));
 	}
 	std::puts("PASS: from 0448 Fate of Atlantis's Sophia on the Azores (there always, Indy's talk with her, played a while by its switch to her, kWorldTalkSwitches) in the catalog");
+	// (From 0461) The mansion's Edsel launched with no meteor in its trunk
+	// (kWorldCloseUps): the sky's film (16, 340, 46) a second time, after the
+	// meteor's, shown with the key while 162 is not at 2 (`value` -2), 152 at 1
+	// kept at its end, the one played put in room 52 (`goes`, a place of the
+	// map); each of the Edsel's films shown by a verb shutting the trunk (151)
+	// first, and no other row with `goes` or `shuts`, nor a negative `value`.
+	// The ways into the garage (kWorldValueWays) from the pool deck and the lab
+	// into room 52 at its door with 152 at 1, doors of the map. The quarter (221) used up by both of
+	// Meteor Mess's films (`takes`). Version 52 on.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(sameId(kWorldGames[maniac].gameid, "maniac") && worldExportVersion("maniac") >= 52);
+		const WorldMap *map = worldMap(maniac);
+		auto placed = [&](int room) { bool in = false; for (int r = 0; map && r < map->roomCount; ++r) in = in || map->rooms[r].room == room; return in; };
+		auto linked = [&](int room, int door, int to) { bool in = false; for (int i = 0; map && i < map->linkCount; ++i) in = in || (map->links[i].room == room && map->links[i].object == door && map->links[i].target == to); return in; };
+		int sky = 0, empty = 0, shut = 0, quarter = 0;
+		for (const WorldCloseUp &c : kWorldCloseUps) {
+			if (c.game == maniac && c.room == 16 && c.object == 340 && c.closeUp == 46 && c.value == 2) { assert(!empty && c.var == 162 && c.with == 215 && !c.goes); ++sky; }
+			if (c.game == maniac && c.room == 16 && c.object == 340 && c.closeUp == 46 && c.value < 0) {
+				assert(sky == 1 && c.var == 162 && c.value == -2 && c.with == 215 && c.sets == 152 && c.setsValue == 1 && !c.then && !c.script && !c.once && !c.takes && c.goes == 52 && placed(c.goes));
+				++empty;
+			}
+			if (c.shuts) { assert(c.game == maniac && c.room == 16 && c.object == 340 && c.closeUp == 46 && c.shuts == 151); ++shut; }
+			if (c.goes || c.value < 0) assert(c.game == maniac && c.room == 16 && c.object == 340 && c.closeUp == 46 && c.value == -2);
+			if (c.game == maniac && c.room == 18 && c.object == 442 && c.with == 221) { assert(c.takes == 1); ++quarter; }
+		}
+		assert(sky == 1 && empty == 1 && shut == 2 && quarter == 2 && worldKeptValue(maniac, 152));
+		int ways = 0;
+		for (const WorldValueWay &w : kWorldValueWays) {
+			if (w.game != maniac) continue;
+			assert(w.to == 52 && w.arrival == 108 && w.var == 152 && w.value == 1 && w.needs[0] == 152 && w.at[0] == 1 && !w.needs[1] && linked(w.room, w.door, 16) && linked(52, 108, 6));
+			ways += (w.room == 6 && w.door == 138) || (w.room == 51 && w.door == 177);
+		}
+		assert(ways == 2);
+	}
+	std::puts("PASS: the mansion's Edsel launched empty or with its trunk open, the ways into the garage after it and the quarter used up, in the catalog");
 	return 0;
 }
