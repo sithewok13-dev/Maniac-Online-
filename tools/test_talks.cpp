@@ -1110,12 +1110,13 @@ int main() {
 		const int games = worldGameCount();
 		assert(kWorldTalkAlso <= kMostAlso);
 		for (const WorldTalk &t : kWorldTalks) {
-			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && (worldTalkChoices(t.game) || worldTalkIcons(t.game)) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
+			assert(t.game >= 0 && t.game < games && !worldHome(t.game) && (worldTalkChoices(t.game) || worldTalkIcons(t.game) || worldTalkTopics(t.game)) && t.object > 0 && t.kind >= kWorldVerbWalk && t.kind < 32);
 			assert(!worldTalkChoices(t.game) || !worldTalkIcons(t.game)); // (from 0318: one way of choosing)
+			assert(!worldTalkTopics(t.game) || (!worldTalkChoices(t.game) && !worldTalkIcons(t.game))); // (from 0463 topics, The Dig's)
 			// (From 0318 one of its cast talked to, as its thing: a game of icons'.)
 			// (From 0397 a game's of verb menus too whose Talk to one of its cast
 			// is its place's talk script, kWorldTalkPeople: Fate of Atlantis's.)
-			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
+			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game) || worldTalkTopics(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
 			assert(!worldTalkPerson(t.game) || (worldTalkChoices(t.game) && !worldTalkIcons(t.game)));
 			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.
@@ -1140,6 +1141,9 @@ int main() {
 			bool cast = !t.costume;
 			for (const WorldCastGuest &g : kWorldCast) cast = cast || (g.game == t.game && g.room == t.room && g.guest.costume == t.costume);
 			for (const WorldCastWhile &w : kWorldCastWhiles) cast = cast || (w.game == t.game && w.room == t.room && w.costume == t.costume); // (from 0397 there by kWorldCastWhiles: Sophia in the temple)
+			// (From 0463 one of a game of topics who goes with the one played,
+			// of kWorldSpeakers: The Dig's Brink.)
+			for (const WorldSpeaker &sp : kWorldSpeakers) cast = cast || (worldTalkTopics(t.game) && sp.game == t.game && sp.costume == t.costume);
 			assert(cast);
 			int same = 0;
 			for (const WorldTalk &o : kWorldTalks) same += o.game == t.game && o.room == t.room && o.kind == t.kind && o.costume == t.costume && (t.costume || o.object == t.object);
@@ -1363,7 +1367,7 @@ int main() {
 			assert(w.room != 23);
 		}
 		assert(rows == 2 && mo == 1 && cab == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
-		assert(worldExportVersion("ft") >= 36 && !worldTalks(8) && worldTalks(9) == (worldExportVersion("comi") >= 34)); // (from 0369 The Curse's small pirate's)
+		assert(worldExportVersion("ft") >= 36 && worldTalks(8) == (worldExportVersion("dig") >= 59) && worldTalks(9) == (worldExportVersion("comi") >= 34)); // (from 0369 The Curse's small pirate's; from 0463 The Dig's topics)
 	}
 	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");
 	// ---- From 0355 a talk of a place's buttons (Full Throttle's crane cab,

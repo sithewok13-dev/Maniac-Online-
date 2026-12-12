@@ -31486,3 +31486,239 @@ against the original's scripts, read with descumm; nothing was copied.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0463 — The Dig: its talks as topics asked of Brink (the talks file "dig-talks.svq"), the nest's 353 and 348, Maggie freed, the cave's 172 (dig export version 59)
+
+Stacked on 0462 (written on 0452, 0435, 0434, 0418, 0417, 0416, 0405 and 0404 as first made, beside 0453, on the live tree through 0403; dig15/work).
+
+Every number was read with descumm from the
+user's copy, or with the engine's own calls in the export. Nothing was
+copied.
+
+### What was wrong
+The Dig had no talks in the new engine (0452: "the talk with the creature
+is not modelled"). Its story goes on through topics asked of Brink and
+Maggie, so nothing after Maggie's taking could happen:
+- 353 (global 190) in the nest leaves Brink there (bits 73, 75);
+- 348 (global 192, then 202) frees Maggie (her class 25 cleared, 72
+  cleared, 315 at 13);
+- 172 (global 99) makes the cave's slot (room 105's 791) touchable (bit
+  128);
+- 499 (global 104, then 231) in the lab starts the machine (bit 120).
+
+How The Dig's talks work (read with descumm):
+- A tap on Brink or Maggie (script 67, from a tap, 66) puts the actor in
+  263 and jumps to 124.
+- 124 runs 89 (Low's greeting) and 115 (verb script 118, the strip of
+  topics), then waits for 226.
+- 118 puts the slot tapped (with the strip's scroll, 247) in 226.
+- 124 runs array 228's script of that slot. Each topic's global script
+  branches on 263. Array 229 holds the topics' things, 230 their count.
+- 656 is goodbye; 116 ends the talk (topics such as 190 call it before
+  their cut-scene).
+- 122 [script, thing] adds a topic (slots 4 on); 123 [thing] takes one out.
+
+So there is one list of topics, the one played's, shown to whoever is
+talked to. Monkey Island 2's and Full Throttle's menus are verbs; Sam &
+Max's are icons drawn in a strip. The Dig's are a list that the story
+grows and shrinks.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldTalkTopicsTable** (new), one row: The Dig's talk script 124,
+  `who` 263, arrays 228 (scripts) and 229 (topics), count 230, choice 226,
+  goodbye 656, `add` 122 and `remove` 123.
+- **kWorldTopics** (new): the topics its story adds, each with its script,
+  the values kept that show it in the list, and the variable the story
+  leaves set while it is shown:
+  - 353, global 190: shown by bit 72 (200 adds it as it sets 72; 202 takes
+    it out as it clears 72); 315 at 12.
+  - 348, global 192: shown by 72 and 73. In the original game the rock's
+    tap adds it (room 43's local 2001). The new engine plays that tap as
+    the rock's door, so the topic is shown once Brink stays in the nest
+    (73), which comes first. 315 at 12.
+  - 172, global 99: shown by 117 (the lab entered, which its Brink case
+    reads). The original game adds it in the creature's talk (104), which
+    the taking plays at once. 296 at 0.
+  - 499, global 104: shown by 117. 430 at 5 (the five bridges on).
+- **kWorldTalks:** two rows for Brink (costume 15, kWorldPersonThing + 15):
+  - the nest (room 44), by bits 72 and 73;
+  - the crystal cave (room 105), by 117.
+- **kWorldTakingLeaves** (new): the taking keeps bit 72 at 1, as 200 sets
+  it (with 353).
+- **kWorldKeptValues:** bits 72, 73, 75, 76, 117, 128 and 120.
+- **kWorldTalkTouches:** The Dig added (its steps record what they make
+  touchable or untouchable).
+- **worldExportVersion:** The Dig 57 to 58 ("dig-v58").
+
+**engines/scumm/scummverse_world_export.inc:** `scummverseExportTalks`
+now takes a game of topics. Each talk row is recorded from the game's
+start, as any talk:
+1. The place is arrived at. Each combination of the values the row reads
+   is written (0, and kWorldKeptValues').
+2. The list is made as the story makes it: every topic of kWorldTopics
+   taken out by 123, then those shown by these values added by 122 in
+   turn, their `sets` put so.
+3. Brink is put there (kWorldSpeakers' actor 5), the one played beside
+   him. 124 is begun with him in 263, as the tap begins it.
+4. Frames are played, cut-scenes played through (a topic's lines are in
+   them), until a menu is up or the talk is over:
+   - a menu is up when 124 waits with 226 at 0, the player's hold given
+     and no cut-scene;
+   - the talk is over when 124, the topics' scripts and their cut-scenes
+     have ended.
+5. A choice is its slot put in 226, as 118 puts a tap's.
+
+A menu is the list then (each topic by its thing and its name) and the
+values kept: two alike are one. Every choice of every menu is played again
+from the start. Each step is filed as any talk's:
+- its lines;
+- the values kept it leaves;
+- what it makes touchable or untouchable, or shows anew, of the talk's
+  place, as it leaves it wherever it ends;
+- the room it ends in (353 sends the one played to room 41).
+
+Mismatches (a step not ending within its frames, a talk not begun, more
+than 24 menus) are warned as "not as its scripts have it", and
+tools/export_worlds.py fails on them as on any talk's. The taking's check
+(0452) also wants bit 72 set by its end (kWorldTakingLeaves).
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- In a game of topics, the tap on one of its cast opens their talk, as
+  Talk does elsewhere (`pairUp`).
+- `takenUsed` keeps kWorldTakingLeaves' values (bit 72).
+- The talk itself is the new engine's talk, unchanged: the menu of the
+  topics, each step's lines, values, touches, pictures and its way on.
+
+### What the export records (this patch's Dig export)
+"dig 2 talks, 7 menus, 42 choices, 48 runs". The steps that change the
+story:
+- **The nest, 72 set and 73 clear, 353:** 14 lines; bits 73 and 75 set;
+  837 touchable and 838 untouchable; the one played to room 41.
+- **The nest, 72 and 73 set, 348:** 37 lines. It leaves:
+  - bit 76 set;
+  - Maggie freed (kWorldClassValue + 41 at 0);
+  - 72 cleared;
+  - 315 at 13. The new engine does not keep 315 at 13: 315 keeps only 1
+    and 2.
+
+  It shows the nest's 357 in its picture 2 and 356 in its picture 0, and
+  makes 354 and 838 untouchable. The talk is over.
+- **The cave, 117 set, 172:** 38 lines; bit 128 set; 791 touchable; back
+  to the menu.
+
+Brink's other topics (45, 654, 655, 693) give their lines and come back to
+the menu. 499 asked of Brink gives his lines. Goodbye (656) ends the talk.
+
+### Results
+- **The Dig's export:**
+  - changed: dig-talks.svq (new; before, The Dig had no talks file) and
+    the marker (dig-v58);
+  - every other Dig file is byte for byte 0452's (dig14/w-base, a copy of
+    dig13's final export).
+- **The export's checks:** no talks warning; "dig taking as named".
+- **Two full exports with the final build** (dig15/w-A-new, w-B-new):
+  - byte-identical (diff -r, 1251 files: 0452's 1250 and dig-talks.svq);
+  - every other game byte for byte 0452's;
+  - The Dig's files those of the first, debug export (dig15/w-1).
+
+  Neither export's log has a talks or kWorldTakings warning.
+- **The export's runs:** the export takes some 280 s for The Dig and the
+  mansion, as before. Its "film passed over" warnings are 30, one more than
+  0452's 29 (a topic's film).
+
+### Tests
+- **test_panel (ASan/UBSan):** new, "The Dig's talks as topics in the
+  catalog". It checks:
+  - the topics row;
+  - no other game of topics;
+  - the four topics, their scripts and their values kept;
+  - the two talk rows, in places of the map;
+  - Brink's costume;
+  - the taking's bit 72;
+  - version 58.
+- **test_talks (ASan/UBSan):** the catalog's talk rows accept a game of
+  topics and a person who goes with the one played (kWorldSpeakers: Brink
+  is in no place's cast in the nest or the cave). The Dig has talks from
+  version 58.
+- **Verbs self-test:** 0452's case goes on:
+  - bit 72 kept as Maggie is taken;
+  - in the nest, Brink tapped: 353 offered, 348 not;
+  - 353 asked: 73 and 75 kept, 838 untouchable, 837 touchable;
+  - back in the nest: 348 offered;
+  - 348 asked: 76 kept, Maggie freed, 72 clear;
+  - kept through a save and a load.
+
+  The summary line ends ", N of them on to her freed by the nest's topics
+  asked of Brink".
+- **tools/test_sandbox_engine.py:** at dig-v58 it wants dig-talks.svq and
+  that count at 1.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| 353 shown by bit 73, not 72 (catalog) | test_panel |
+| The version not bumped (catalog) | test_panel |
+| The taking's bit 72 kept at 0 (catalog) | test_panel |
+
+### What was run, and what was not
+- **Mutations not run:** a sandbox mutation (the tap not opening a talk in
+  a game of topics) was started but stopped before its build, when the
+  work was paused. No engine-side mutation was run.
+- **Builds:** a scratch null build (dig13's build directory, copied, moved
+  to dig15's own copy of the sources).
+- **Exports:** The Dig and the mansion with debug output (dig15/w-1); then
+  two full exports of every game. These were made with the build before
+  the self-test's last change (Brink set following before the nest; see
+  below). That change is in sandbox.cpp's self-test only: the export code
+  is the same.
+- **Verbs self-test** on The Dig and the mansion (w-1), final build: "The
+  Dig's things" 5 of 5, 0 failed, "1 of them on to Maggie taken, 1 of them
+  on to her freed by the nest's topics asked of Brink"; test_sandbox_engine
+  .py's new regex checked on that output. The run's "2 failed" in the verbs
+  line of a world of two games (exit 17) is as 0452 reports.
+  - The first run failed: "Brink not in the nest (room 44) with the one
+    played". After 262 he is not following. In the original game the stash
+    (room 105's 2019, dig14's part) makes him follow again before the
+    nest. The case now sets him following first, and says so.
+- **test_panel, test_talks, test_world, test_stage** under ASan/UBSan:
+  pass (125, 14, 13 and 25 PASS lines). test_panel was built at -O0
+  without `-Werror -Wshadow`, as in 0452's build.
+- **Patches:** applied with `git apply` to copies of 0452's files
+  (dig13/src, dig13/root/tools). Every file matched this patch's sources,
+  byte for byte.
+- **Not run:**
+  - the verbs self-test on every game's export;
+  - the doors self-test;
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole;
+  - tools/world_maps.py.
+
+### Not modelled (survey for later)
+- **499 and the machine (231, bit 120):** Maggie's case needs room 73 (the
+  lab), which is no place yet. Its topic row is in kWorldTopics, but there
+  is no talk row of Maggie in room 73. The talk row (Maggie, costume 18,
+  reading 117 and the panel's 497, 498 and 502 at 1 as kWorldPictureValues)
+  can be added once rooms 73 and 74 are places.
+- **Brink left in the nest:** 190 clears his class 8 and puts him in the
+  nest. The new engine keeps the bits, not his following: he still
+  follows. Maggie's following once freed (202 sets her class 8) is not
+  kept either.
+- **Lines inside cut-scenes:** they are recorded, since the export plays
+  cut-scenes through. The new engine says them as a talk's lines, without
+  the films.
+- **Topics' icons:** each choice is shown by its topic's name, not its
+  icon (the strip is drawn by 119 with the topics' own pictures; not
+  captured).
+- **The list's other changes:** topics added outside kWorldTopics (45,
+  654, 655, 693 and the rest, as the game's start has them) are as the
+  export's start leaves them, whatever the player has asked or carried.
+- **Crystals (280):** 202 sets 280 at 0 (the crystals gone). They stay
+  carried.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0468 to 0463 (0451 as 0452, 0440 as 0435, 0436 as 0434). Written beside 0453 on 0452's tree; merged onto 0453 here. Its version note after 0453's, "dig-v59"; its kWorldValueClasses rows after 0453's; its kWorldTalks rows (Brink in the nest and the crystal cave) last, after 0421's; its kWorldTakingLeaves after 0453's kWorldWindows. The new engine's Dig things case plays its topics after 0453's stash case (both on Maggie taken), `topics` after 0453's `stashed` in the line and the struct; tools/test_sandbox_engine.py's regex of it reads past 0453's stash. Its checks of its export version (test_panel, test_talks, tools/test_sandbox_engine.py) read dig 59 here. Its nest's bit 72 kept: test_panel's two counts of `also`s not at 0 and not kept 1 again (0453's nest's no longer counted). dig export version 58 to 59. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

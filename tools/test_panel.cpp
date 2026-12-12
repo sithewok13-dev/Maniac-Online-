@@ -3338,7 +3338,7 @@ int main() {
 		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
 		int also = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0 && w.alsoValue && !worldKeptValue(w.game, w.also); // (from 0380 not one at 0: see below; from 0423 not one kept, which the new engine reads)
-		assert(nexus && also == 1 + 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted; from 0453 the nest's, room 44, bit 72 with Maggie taken; from 0456 Monkey Island 2's jail's `also` 373 kept, so not counted)
+		assert(nexus && also == 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted; from 0453 the nest's, room 44, bit 72 with Maggie taken, until 0463 keeps 72; from 0456 Monkey Island 2's jail's `also` 373 kept, so not counted)
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
 	// (From 0357) The nexus's way up into the canyon (kWorldGoesOn, room 23,
@@ -3927,6 +3927,51 @@ int main() {
 		assert(worldExportVersion("dig") >= 58);
 	}
 	std::puts("PASS: The Dig's nest with Maggie taken and the bat creatures' while in the catalog");
+	// (From 0463) The Dig's talks as topics (kWorldTalkTopicsTable): its one
+	// row (124, 263, arrays 228 and 229, 230, 226, goodbye 656, 122 and 123);
+	// its topics (kWorldTopics) 353, 348, 172 and 499 by their scripts, each
+	// shown by values kept; its talk rows (Brink, costume 15, kWorldSpeakers'
+	// actor 5) in places of its map (44, 105), reading kept values; the
+	// taking leaving bit 72 kept; no other game of topics. Version 59 on.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dig = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig == 8);
+		const WorldTalkTopics *tt = worldTalkTopics(dig);
+		assert(tt && tt->talk == 124 && tt->who == 263 && tt->scripts == 228 && tt->topics == 229 && tt->count == 230 && tt->choice == 226 && tt->goodbye == 656 && tt->add == 122 && tt->remove == 123);
+		for (int g = 0; g < games; ++g) assert(g == dig || !worldTalkTopics(g));
+		assert(!worldTalkIcons(dig) && !worldTalkChoices(dig) && worldTalkTouches(dig));
+		const int topic[4] = {353, 348, 172, 499}, script[4] = {190, 192, 99, 104};
+		int rows = 0;
+		for (const WorldTopic &w : kWorldTopics) {
+			assert(w.game == dig && rows < 4 && w.topic == topic[rows] && w.script == script[rows]);
+			for (int k = 0; k < kWorldTopicWhens; ++k) assert(!w.when[k] || worldKeptValue(dig, w.when[k]));
+			assert(w.when[0]);
+			++rows;
+		}
+		assert(rows == 4);
+		assert(kWorldTopics[0].when[0] == 0x8000 + 72 && kWorldTopics[1].when[1] == 0x8000 + 73 && kWorldTopics[2].when[0] == 0x8000 + 117);
+		const int bits[7] = {72, 73, 75, 76, 117, 128, 120};
+		for (int b : bits) assert(worldKeptValue(dig, 0x8000 + b));
+		int talks = 0;
+		const WorldMap *map = worldMap(dig);
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != dig) continue;
+			assert(t.object == kWorldPersonThing + 15 && t.costume == 15 && t.kind == kWorldVerbTalk && worldKeptValue(dig, t.reads));
+			for (int k = 0; k < kWorldTalkAlso; ++k) assert(!t.also[k] || worldKeptValue(dig, t.also[k]));
+			bool placed = false;
+			for (int r = 0; map && r < map->roomCount; ++r) placed = placed || map->rooms[r].room == t.room;
+			assert(placed && (t.room == 44 || t.room == 105));
+			++talks;
+		}
+		assert(talks == 2 && worldSpeakerCostume(dig, 5, 0) == 15);
+		int leaves = 0;
+		for (const WorldTakingLeave &l : kWorldTakingLeaves) { assert(l.game == dig && l.var == 0x8000 + 72 && l.value == 1 && worldKeptValue(dig, l.var)); ++leaves; }
+		assert(leaves == 1 && worldExportVersion("dig") >= 59);
+	}
+	std::puts("PASS: The Dig's talks as topics in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
@@ -7594,7 +7639,7 @@ int main() {
 		// (The new engine reads an `also` only where it is kept: The Dig's 37 is not.)
 		int digs = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) digs += w.also && w.alsoValue && !worldKeptValue(w.game, w.also);
-		assert(digs == 1 + 1); // (from 0453 the nest's, room 44, bit 72 with Maggie taken)
+		assert(digs == 1); // (from 0453 the nest's, room 44, bit 72 with Maggie taken; from 0463 72 kept, so not counted)
 	}
 	std::puts("PASS: from 0423 Day of the Tentacle's Dr. Fred's chain before (the decaf by 223, Dead Cousin Ted dressed, tied by bits 106 and 34, room 40's rope by bit 34 too, global script 63 to room 36, Ted in the bed by bit 106, the rope by the bed by bit 329, the lab by 223 with bit 36) in the catalog");
 	// (From 0424) Day of the Tentacle's tape and the opening's end in the
