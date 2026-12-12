@@ -2369,6 +2369,14 @@ if __name__ == '__main__':
         bar = re.search(r"selftest Monkey Island 2's Largo's things: .*?the mirror bought, the bar's drinking contest won, (\d+) times; the bricks pulled, the skeleton's piece picked up, (\d+) times[;)]", output)
         if largo57 and (not bar or int(bar.group(1)) < 1 or int(bar.group(2)) < 1 or not phatt or int(phatt.group(2)) < 1 or not rapp or int(rapp.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s bar contest not won as a player wins it, or the bricks not pulled to the skeleton\'s piece (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0456) where it is 0456's (monkey2-v58): the near-grog got as a
+        # player gets it (the leaflet on the poster in room 27, the postman's
+        # cut-scene by its way out, the vanilla envelope in the jail opened),
+        # at least once, the bar's contest won with it.
+        largo58 = largo57 and exported_since(worlds, 'monkey2', 58)
+        postman = re.search(r"selftest Monkey Island 2's Largo's things: .*?the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, (\d+) times[;)]", output)
+        if largo58 and (not postman or int(postman.group(1)) < 1 or int(bar.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s near-grog not got by the leaflet, the postman and the envelope in the jail (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

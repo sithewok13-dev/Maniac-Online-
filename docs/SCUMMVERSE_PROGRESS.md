@@ -30450,3 +30450,96 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0456 — Monkey Island 2's near-grog got as a player gets it: the leaflet on the poster, the postman's cut-scene on the way out of town, and the vanilla envelope opened in the jail (monkey2 export version 58)
+
+Stacked on 0455 (written on 0437, 0436, 0420, 0419, 0407 and 0406 as first made, on the live tree through 0403; mi2n/work).
+
+Read with descumm, nothing copied. The first lead of 0437's "Not done".
+- What the game does. The leaflet (481) used on the poster in Phatt Island's town (room 27, 263; its
+  verb 7) puts the poster in its picture 2 and takes the leaflet. The poster picked up in picture 2
+  (its verb 9) gives the leaflet back and puts the poster in picture 1. Room 27 has three ways out:
+  257 and 262 to room 26, and 264 to room 22. Each one's walk first checks the poster. If bit 372 is
+  clear and the poster is in picture 2, it runs its own verb 29, which starts the postman's
+  cut-scene (global script 78). That script sets 372 at its start. At its end it sets 373, puts the
+  vanilla envelope (289) in the jail (room 29) in its picture 1, and clears the envelope's class 32,
+  which makes it touchable. Then it walks out again, as before. The jail's entry reads 373: the
+  cell door (276) in picture 0, 290 touchable, and the postman there (local 206). The envelope
+  opened while its class 18 is set runs global 79, which clears 18 and gives the bottle of
+  near-grog (282). Opened again, it gives only a line.
+- Before. The poster with the leaflet on it was answered, but nothing read it. The ways out were
+  plain doors, so the postman never came, the envelope stayed hidden, and the self-test carried 282
+  by hand.
+- Catalog.
+  - kWorldValueReaders: the walk of 257, 262 and 264 by 372, with the poster's picture
+    (0x7000 + 263) as each row's `also` (kWorldValueAlsos). The poster's Pick up, played from its
+    picture 2 too (kWorldPastPictures {1, 27, 263, 2}).
+  - kWorldPictureValues: {1, 27, 263}.
+  - kWorldKeptValues: bit 372, bit 373, and the poster's picture at 1 and 2.
+  - kWorldValueArrivals: room 29 by 372, `also` 373 at 1.
+  - kWorldValueClasses: 289's class 32 cleared once 372 is set.
+  - kWorldValuesWith: 289 in its picture 1 once 372 goes from 0 to 1.
+  - kWorldLateCarried: the leaflet, 481.
+  - worldExportVersion: monkey2 33 (v58).
+- Export. Nothing new in the engine. The rows are filed as before. Each way out at 372 clear with
+  the poster in picture 2 (key 512) leaves 372 and 373 set and goes to room 26 or 22. Every other key
+  goes the same way and leaves nothing. The jail's arrival by 372 has the envelope touchable in
+  picture 1, and its Open gives 282. The poster's Pick up from picture 2 gives the leaflet and leaves
+  the poster in picture 1. That answer is also what gives the leaflet its icon in the things file,
+  so the new engine can carry it.
+- New engine. Nothing new beyond the rows. The self-test (mi2LargoPlayed), before the bar, when the
+  export has the walk rows:
+  1. The leaflet is carried by the test, as of room 27.
+  2. Room 27 is left by 257 before the leaflet is on the poster: room 26, and 372 stays clear.
+  3. The leaflet is used on the poster: picture 2, and the leaflet is gone.
+  4. The poster is picked up: the leaflet comes back and the poster goes to picture 1. The leaflet
+     is used again: picture 2.
+  5. Room 27 is left by 257: bits 372 and 373 are set, and the player is in room 26.
+  6. The jail is entered: the envelope is shown in picture 1. It is opened, and the near-grog is
+     carried. It is opened again: still one bottle.
+  7. 372, 373 and the bottle are kept through a save and a load.
+  The bar's contest (0437's) is then won with that bottle. Before this patch, the test carried the
+  bottle; it still does when the export is older than 0456.
+- Not exported: the woman in the big hat's talk (room 46, 480, local script 209), the leaflet's own
+  giver. Its second menu names the count of pieces of eight carried in a choice, so each count is
+  its own menu, and the talks export cannot tell the money's ranges apart ("a talk's money not told
+  apart at one count"). Three of its choices also take the one played to the sea map (room 82) for
+  her voyage, which goes on to room 81, a room that is not exported. A row for her talk was tried
+  and taken out.
+- Tests.
+  - test_panel (ASan/UBSan): a 0456 case covering the rows above and version 58. 0354's count of
+    arrivals with an `also` set is now 2, the jail's too. 0385's picture values now allow the
+    poster. 0382's walk-row check leaves out the three ways out. 123 passes.
+  - test_talks (ASan/UBSan, and TSan): pass. Not touched.
+  - The python check (tools/test_sandbox_engine.py, gated on monkey2-v58): "the near-grog got by
+    the leaflet on the poster, the postman and the vanilla envelope in the jail" at least once, and
+    the bar's contest at least once. Its verbs block, run on the saved output, passes.
+  - The verbs self-test passes (rc 0). Largo's things: 8 of 8, 0 failed, the near-grog once.
+- Exports. The baseline is 0437's binary: a full export of every game (mi2m's E1, 11 of 11 exit 0, 1157
+  files). This patch's binary made two full exports, one after the other: 11 of 11 exit 0 each,
+  1157 files each, and the two are byte for byte the same. Against the baseline, only two files
+  differ: monkey2-things.svo, and the version marker's name (monkey2-v58.svx for v57, same bytes).
+  Every other game is byte for byte the same, and so are monkey2's talks. The self-test's Monkey
+  Island 2 files are the same as these exports'.
+- Mutations. Each was built, and the export ones re-exported Monkey Island 2. Each was caught:
+  - The envelope's picture with 372 at 0 (kWorldValuesWith): the export fails, because kWorldValuesWith
+    is "not as its scripts leave it". On those files, the self-test fails (rc 17) and so does the
+    python check.
+  - 257's `also` gone: the self-test skips the chain (rc 0), and the python check fails.
+  - The poster's past picture moved to 264: the leaflet can't be carried (it has no icon). The
+    self-test fails (rc 17), and so does the python check.
+  - The jail's arrival `also` at 0: test_panel fails.
+  - The saved output with the near-grog chain at 0 times: the python check fails.
+- Not done, for the next agent (exact findings in survey-0453.md):
+  - The leaflet by her talk (above).
+  - The telescope (696) by the great tree's climb (room 60 to 61).
+  - The bartender's wait limit, the stool (422), and losing the contest.
+  - Room 40's bit 69 and the piece count (global 109).
+  - The dead ends after those.
+- Not run: tools/test_sandbox_engine.py itself, the data suite, test_world and test_stage (not
+  touched). Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0453 to 0456 (0439 as 0437, 0432 as 0436). Its kWorldValueArrivals row (the jail, bit 372) after 0443's and 0444's Loom rows, its kWorldValueClasses row (the envelope) after 0435's Dig row, its kWorldValuesWith row after 0429's Loom rows, its kWorldPictureValues row (the poster) after 0438's office door. Its jail's `also` (bit 373) is kept, so test_panel's count of `also`s not at 0 and not kept stays 1 + 1 (0453's nest's), not its tree's 2 (its own check counted the jail; a probe of the catalog counts it out). Its kWorldValueClasses row clears the envelope's class 32 (untouchable), which tools/test_world.cpp refused (not run on its tree): that check allows class 32 here only where the place is arrived at by that value, as the jail is, and counts 8 rows. Merged clean otherwise. monkey2 export version 57 to 58. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

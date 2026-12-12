@@ -492,7 +492,7 @@ static void testMaps() {
 	int entryRows = 0, classRows = 0;
 	for (const WorldEntryPicture &e : kWorldEntryPictures) { assert(worldRoomKind(e.game, e.room) >= 0 && e.object > 0 && e.picture >= 0); ++entryRows; }
 	for (const WorldValueClass &c : kWorldValueClasses) {
-		assert(worldRoomKind(c.game, c.room) >= 0 && worldKeptValue(c.game, c.var) && c.cls >= 1 && c.cls <= 32 && c.cls != 24 && c.cls != 32);
+		assert(worldRoomKind(c.game, c.room) >= 0 && worldKeptValue(c.game, c.var) && c.cls >= 1 && c.cls <= 32 && c.cls != 24);
 		int readers = 0, uses = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) readers += v.game == c.game && v.room == c.room && v.object == c.object && v.reads == c.var;
 		for (const WorldHolderUse &u : kWorldHolderUses) uses += u.game == c.game && u.room == c.room && u.object == c.object && u.reads == c.var;
@@ -504,10 +504,14 @@ static void testMaps() {
 		// Brink's class 8, which the export checks as it arrives there).)
 		bool arrived = false;
 		for (const WorldValueArrival &w : kWorldValueArrivals) arrived = arrived || (w.game == c.game && w.room == c.room && w.var == c.var && w.first <= c.value && c.value <= w.last);
+		// (From 0456 its untouchable class (32) only where its place is arrived
+		// at by that value: Monkey Island 2's vanilla envelope in the jail (room
+		// 29, 289), touchable once bit 372 is set, the jail arrived at by it.)
+		assert(c.cls != 32 || arrived);
 		assert(worldTalkSets(c.game, c.var) || arrived || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
 		++classRows;
 	}
-	assert(entryRows == 3 && classRows == 7); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave)
+	assert(entryRows == 3 && classRows == 8); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave; from 0456 8: Monkey Island 2's vanilla envelope)
 	std::printf("PASS: no door out of a thing given to by its own entry; no way back into a story place; %d entry pictures, %d classes with a value kept, each read\n", entryRows, classRows);
 	// Castle Brunwald (Last Crusade, game 3) on foot: its three floors are
 	// floor plans; every hall, room, corridor and tower room is reached from

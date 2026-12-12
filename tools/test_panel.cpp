@@ -3301,7 +3301,7 @@ int main() {
 		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
 		int also = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0 && w.alsoValue && !worldKeptValue(w.game, w.also); // (from 0380 not one at 0: see below; from 0423 not one kept, which the new engine reads)
-		assert(nexus && also == 1 + 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted; from 0453 the nest's, room 44, bit 72 with Maggie taken)
+		assert(nexus && also == 1 + 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted; from 0453 the nest's, room 44, bit 72 with Maggie taken; from 0456 Monkey Island 2's jail's `also` 373 kept, so not counted)
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
 	// (From 0357) The nexus's way up into the canyon (kWorldGoesOn, room 23,
@@ -7178,7 +7178,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389))); // (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263)); // (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
@@ -7695,6 +7695,7 @@ int main() {
 		int ways = 0, given = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != 1 || (v.room != 27 && v.room != 28)) continue;
+			if (v.kind == kWorldVerbWalk && v.room == 27 && (v.object == 257 || v.object == 262 || v.object == 264)) { assert(v.reads == 0x8000 + 372); continue; } // (from 0456 the postman's: see its case)
 			if (v.kind == kWorldVerbWalk) { assert(!v.with && !v.need && !v.reads && ((v.room == 27 && (v.object == 260 || v.object == 261)) || (v.room == 28 && v.object == 270))); ++ways; }
 			if (v.kind == kWorldVerbGive) { assert(v.room == 28 && v.object == 266 && v.with == 657 && v.reads == 0x8000 + 38); ++given; }
 		}
@@ -7994,6 +7995,38 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 57);
 	}
 	std::puts("PASS: from 0437 Monkey Island 2's bar scene, the mirror's sale, the bricks pulled and the coffin refused after Rapp Scallion's talk, in the catalog");
+	// (From 0456) Monkey Island 2's near-grog: room 27's three ways out by
+	// bit 372, `also` the poster's picture (263, kept 1 and 2, a picture
+	// value of room 27); the poster picked up from its picture 2 too; the
+	// leaflet carried late; the jail (room 29) arrived at by 372, `also` 373
+	// at 1, the vanilla envelope (289) touchable and in its picture 1 with
+	// 372 set; Monkey Island 2 at 58.
+	{
+		using namespace WorldCatalog;
+		const WorldValueReader *ways[3] = {}, *poster = nullptr;
+		const int doors[3] = {257, 262, 264};
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != 1 || v.room != 27) continue;
+			for (int k = 0; k < 3; ++k) if (v.object == doors[k] && v.kind == kWorldVerbWalk && !v.with) ways[k] = &v;
+			if (v.object == 263 && v.kind == kWorldVerbPickUp && !v.with) poster = &v;
+		}
+		for (int k = 0; k < 3; ++k) assert(ways[k] && ways[k]->reads == 0x8000 + 372 && !ways[k]->need && worldValueAlso(*ways[k]) == 0x7000 + 263);
+		assert(poster && !poster->reads && worldPastPicture(1, 27, 263) == 2 && !worldPastPicture(1, 27, 264));
+		const WorldPictureValue *picture = worldPictureValue(1, 0x7000 + 263);
+		assert(picture && picture->room == 27 && picture->object == 263 && !worldPictureValue(0, 0x7000 + 263));
+		assert(worldKeptValueAs(1, 0x7000 + 263, 1) == 1 && worldKeptValueAs(1, 0x7000 + 263, 2) == 2 && worldKeptValueAs(1, 0x7000 + 263, 3) == -1);
+		assert(worldKeptValueAs(1, 0x8000 + 372, 1) == 1 && worldKeptValueAs(1, 0x8000 + 373, 1) == 1);
+		bool late = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) late = late || (l.game == 1 && l.thing == 481);
+		const WorldValueArrival *jail = worldValueArrival(1, 29);
+		assert(late && jail && jail->var == 0x8000 + 372 && jail->first == 1 && jail->last == 1 && jail->also == 0x8000 + 373 && jail->alsoValue == 1 && !jail->need);
+		int touchable = 0, shownIn = 0;
+		for (const WorldValueClass &c : kWorldValueClasses) touchable += c.game == 1 && c.var == 0x8000 + 372 && c.value == 1 && c.room == 29 && c.object == 289 && c.cls == 32 && !c.set;
+		for (const WorldValueWith &w : kWorldValuesWith) shownIn += w.game == 1 && w.var == 0x8000 + 372 && w.from == 0 && w.value == 1 && w.also == kWorldThingPicture + 289 && w.alsoValue == 1;
+		assert(touchable == 1 && shownIn == 1);
+		assert(worldExportVersion("monkey2") >= 58);
+	}
+	std::puts("PASS: from 0456 Monkey Island 2's near-grog by the leaflet on the poster, the postman and the envelope in the jail, in the catalog");
 	// (From 0388) A game's road fights (kWorldRoads): one row a game, Full
 	// Throttle's alone, its road global 82 with array 233, the five general
 	// handlers (enemy0handler to enemy4handler) checked headless over seeds
