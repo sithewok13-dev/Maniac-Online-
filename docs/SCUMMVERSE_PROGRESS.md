@@ -31348,3 +31348,141 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0462 — Sam & Max's talks whose strips page: the talks file's choices on their pages ("SVQ6"), the export turning a strip's pages as a player turns them; room 53's people of costumes 265 and 266, room 54's and room 55's talked to; Sam off the big fish by the back sign (samnmax export version 41)
+
+Stacked on 0461 (written on 0449 as first made, on the live tree at 0415; snm6/work).
+
+This picks up 0449's "not done" (the dead ends in story order). It was checked
+against the original's scripts, read with descumm; nothing was copied.
+- What was wrong, traced.
+  - A Sam & Max strip holds eight icons. Where a menu has more, global script
+    12 draws its two arrows (1004 and 1005, given class 22), global 16 takes a
+    click on one as var193 plus or minus eight and global 14 fills the strip
+    (array 190) again from there, the last page the last eight (so it can
+    repeat icons of the page before). var193 is reset only as the talk ends
+    (global 10): a later menu can come up on a later page. The talks export
+    refused any menu with an arrow drawn, and one failing talk skips the whole
+    talks file, so room 53's people of costumes 265 and 266, room 54's (264)
+    and room 55's (228, once come) had no talk rows.
+  - Room 53's local script 220 dresses 265's actor only while the camera is
+    past 224 (and 267's only before 256). The export arrives with the camera
+    on the left: 265 was not there to talk to.
+  - Sam on the World of Fish's big fish (room 35): the new engine's back sign
+    (its arrow back the way they came) left room 35 with Sam still on the
+    fish. In the original the only ways out are scene clicks, and local 207
+    takes him off on any click not on the fish or Max (0449's
+    kWorldTapEnds).
+- The talks file ("SVQ5", common/scummverse_talks.h/.cpp). A choice has a
+  `page`: the page of its game's strip it is first on (0 the strip as the
+  menu comes up), each next choice of a menu on its last's page or one more.
+  Written after each choice's text, only where a choice is past its first
+  page; every other file is written as before ("SVQ2" to "SVQ4", byte for
+  byte). Every older file is read as written, each choice on page 0. A
+  choice's page out of turn (a menu's first past 0, a page passed over, a
+  page back) is refused. Bridge: TalksBridge::choicePage, fileChoicePage.
+- Export (engines/scumm/scummverse_world_export.inc, scummverseExportTalks):
+  - turnPage: a click on an arrow at its middle through the verb script, as
+    a player's (the scripts redraw the strip at once).
+  - menuOf, for a strip with an arrow drawn: turned back to its first page,
+    then on, each page's icons not on one before appended on that page (each
+    drawn there for its icon picture, iconsOf), until a turn changes
+    nothing; then back to the first and on to the page it was at, and the
+    pictures, classes and values the turns gave put back. One not turned
+    back as it was is refused ("a strip's pages not turned back as they
+    were").
+  - A choice on a page not shown is played by turning toward its page until
+    it is shown, then the click on its slot, as before.
+  - A person's talk whose person is not there on arriving: the camera moved
+    across the place 8 pixels a frame, its scripts run each frame, until one
+    of that costume is there (panToCast, in arrive before it settles). Every
+    other talk is arrived at as before.
+- Catalog (common/scummverse_world_catalog.h), Sam & Max's rows:
+  - kWorldTalks: room 53's people of costumes 265 and 266, room 54's (264),
+    room 55's (228).
+  - kWorldTalkBegins {6, 55, kWorldPersonThing + 228, kWorldClassValue + 42,
+    1}: room 55's talk begun with its person come.
+  - kWorldCastWhiles {6, 53, 266, 0, 0} and {6, 54, 264, 0, 0}: there always,
+    as their places' entries dress them.
+  - kWorldTalkScratches {6, 25} (the actor who spoke last) and {6, 301} (a
+    loop's count, its scripts set it each time before reading it). Without
+    them the paged talks' menus were told apart ten times over (17 talks:
+    5266 menus, an 8 MB talks file). They also merge copies in the older
+    talks (room 16's Kushmans 36 menus to 9, room 17's operator 17 to 9,
+    room 30's repairman 35 to 13): the same choices and steps, fewer copies.
+  - samnmax 15 -> 16 (export version 41).
+- Panel (common/scummverse_panel.h/.cpp): Panel::ChoiceIcon's `page`; a
+  cell of another page than the cell before it begins a row of its own, as
+  its game shows that page apart. PanelBridge::setChoices takes the pages
+  (null: page 0, as before). The new engine (engines/scummverse/sandbox.cpp,
+  dialogStep) passes each choice's page.
+- New engine: a tap on the back sign ends a value kWorldTapEnds keeps there
+  first (tapEnds with no thing and no one), then goes back. Sam is off the
+  big fish as he leaves room 35 by it.
+- Results. Sam & Max's talks file: 17 talks (was 13), 1478 menus (was 182),
+  11190 choices (was 918), 82 icons (was 56), 2617887 bytes (83816 gzipped;
+  was 19610). Room 53's 265: 341 menus, 266: 314, room 54's: 151, room
+  55's: 580; at most 11 icons a menu, two pages. Its things file, scenes,
+  characters and panel are the same as 0449's. Its export takes 165 s (was
+  42 s).
+- Not done (exact findings in snm6/work/survey-0460.md):
+  - bit 95 kept (its setters and readers are listed);
+  - the tooth (room 59);
+  - room 35's box travel still leaves Sam on the fish.
+- Tests.
+  - The verbs self-test's "Sam & Max's World of Fish" line: 12 of 12, 30
+    lines said in turn, 3 kept (0449: 8 of 8, 30, 3). Its new cases:
+    - each of the four paged talks talked to through its own controls, on
+      through its first choices until a menu of more than eight icons is
+      up, each page's icons a row of their own below the page before's, a
+      choice past the first page tapped (the list's page turned to it), its
+      lines said in turn;
+    - in the tap-ends case, Sam on the fish again, then out by the back sign
+      to the deck: off the fish, and still off back in room 35.
+    The conversations line: 21 choices tapped, 96 lines (0449: 13, 62).
+  - tools/test_sandbox_engine.py's World of Fish check, gated on samnmax-v41
+    and room 54, asks four more cases. On this export: passes. On the output
+    changed five ways (a case fewer, fewer lines, fewer kept, a failure, no
+    line): each is caught. On 0449's export (v40) with the base binary's
+    output: passes and asks nothing more.
+  - tools/test_talks.cpp: "SVQ5" written only where a choice is past its
+    first page (with touches too), "SVQ3" and "SVQ4" of the same talks read
+    with every choice on page 0, cut short, longer, "SVQ6", byte flips, each
+    page out of turn refused, the bridge's pages, the builder's same bytes;
+    Sam & Max's people 13.
+  - tools/test_panel.cpp: a page's cells a row of their own (the bridge's
+    too, null pages as before); the catalog's new rows (talks, cast, the
+    begin row, scratches), counts (Sam & Max's talks 17, talk begins 15),
+    version 41.
+  - test_panel and test_talks (-Wshadow) pass under ASan/UBSan.
+  - Mutations, 11 of 11 run caught:
+    - 10 by the unit tests: "SVQ5" refused, never written, its page check
+      gone, the bridge's page 0, the panel's row break gone (test_talks or
+      test_panel); scratch 301 gone, room 55's begin row gone, the version
+      left at 15, room 53's 266 not cast, room 54's talk row gone
+      (test_panel, the last two test_talks too);
+    - the new engine's back sign not ending the value: the line 11 of 12
+      (Sam still on the fish), the python check fails.
+    - Not finished (stopped by the pause): the export's page turns refused
+      (turnPage never turning); built and exported, its verbs run not done.
+  - Two full exports (1184 files each) are identical. Every other game's
+    1102 files are byte for byte as the base export's. Of Sam & Max's 82,
+    only its talks file and the version markers differ from 0449's, and they
+    are as its export run alone.
+  - Every other verbs line is as the base binary's on the base export (the
+    same worlds but Sam & Max's from 0449), except: Monkey Island's sword
+    fighting and Full Throttle's ride, which vary with the random draws
+    before them as before; Sam & Max's two things' speakers, 70 lines said
+    over someone there and 4 told over the place (was 64 and 10), room 53's
+    266 and room 54's 264 now on their stages; its conversations line, 21
+    choices tapped and 96 lines (was 13 and 62), the four new cases' taps.
+  - Sam & Max's records of one: 1568 of 1578 (10 away, as before). Records
+    of two: 649 of 654 (5 away, as before).
+  - Not run here: the data suite, test_startup, tools/test_sandbox_engine.py
+    itself, test_world and test_stage (their sources are not touched), TSan.
+  - Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Written on the live tree at 0415 plus 0449 (snm6/work), renumbered 0460 to 0462 (0449 kept). Its talks file's choice pages, written as "SVQ5", collided with 0421's "SVQ5" (a step's things of other places): here they are "SVQ6", all SVQ5 has (0421's things elsewhere after each step's touches) and after each choice's text its page; "SVQ5" is still written only where a step has things elsewhere and no choice is past its first page, "SVQ6" wherever a choice is; read as written, "SVQ1" to "SVQ6". test_talks' strip pages' case reads "SVQ6" (a version past it "SVQ7"), and a case of both together is added ("SVQ6" read back whole; with every choice on its first page "SVQ5" as 0421 writes it). tools/test_sandbox_engine.py's two readers of a talks file (talk_steps from 0373, talk_tree from 0425), which read "SVQ2" to "SVQ4" only, read 0421's things elsewhere ("SVQ5") and a choice's page ("SVQ6") too. Its kept classes (0449's, written as kWorldClassValue + 41 and + 42 on 0415) as here, + 51 and + 52, in its kWorldTalkBegins row and test_panel; its kWorldCastWhiles rows after 0449's; its kWorldTalkBegins row last, after 0454's; test_panel's count of them 20. samnmax export version 40 to 41. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

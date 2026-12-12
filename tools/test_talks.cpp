@@ -195,6 +195,22 @@ static Data iconData() {
 	return d;
 }
 
+// (From 0462 a strip that pages: the icon talk's menu with ten more icons,
+// eight on its first page in all, the rest on its second.)
+static Data pagedData() {
+	Data d = iconData();
+	Menu &m = d.talks[4].menus[0];
+	std::vector<Icon> more;
+	for (int k = 0; k < 10; ++k) {
+		m.choices.push_back(choice(1000 + k, "", 0));
+		m.choices.back().step.lines[0].text = "Another question.";
+		m.choices.back().page = k < 5 ? 0 : 1;
+		more.push_back(icon(17, 1000 + k, 3, 3, 10 + k));
+	}
+	d.icons.insert(d.icons.begin() + 2, more.begin(), more.end());
+	return d;
+}
+
 int main() {
 	// ---- Read as written, written as read. ----
 	const Data d = data();
@@ -737,6 +753,139 @@ int main() {
 		assert(size == (int)four.size() && Bridge::written(out.data(), size) == size && out == four);
 		Bridge::clear();
 	}
+	// ---- From 0462 a strip's pages ("SVQ6", only where a choice is past
+	// its first page). ----
+	{
+		const Data dp = pagedData();
+		const std::vector<uint8_t> five = write(dp);
+		Data in;
+		assert(!std::memcmp(five.data(), "SVQ6", 4) && parse(five.data(), five.size(), in, error) && same(dp, in) && in.icons.size() == 14);
+		const Menu &pm = in.talks[4].menus[0];
+		assert(pm.choices.size() == 13 && pm.choices[0].page == 0 && pm.choices[7].page == 0 && pm.choices[8].page == 1 && pm.choices[12].page == 1 && in.talks[5].menus[0].choices[1].page == 0);
+		// (Every choice on its first page: as before, "SVQ3", the same bytes as
+		// such a talk's; with a step's touches "SVQ6" keeps them too.)
+		Data flat = dp;
+		for (Choice &c : flat.talks[4].menus[0].choices) c.page = 0;
+		const std::vector<uint8_t> three = write(flat);
+		assert(!std::memcmp(three.data(), "SVQ3", 4) && !std::memcmp(write(iconData()).data(), "SVQ3", 4));
+		Data touched = dp;
+		touched.talks[4].menus[0].choices[9].step.touches.push_back(std::make_pair(600, kUntouchable));
+		const std::vector<uint8_t> tb = write(touched);
+		assert(!std::memcmp(tb.data(), "SVQ6", 4) && parse(tb.data(), tb.size(), in, error) && same(touched, in) && in.talks[4].menus[0].choices[9].step.touches.size() == 1 && in.talks[4].menus[0].choices[9].page == 1);
+		// (From 0462, as stacked on 0421's "SVQ5": a step's things of other
+		// places and a choice's page together, "SVQ6", read back whole; the
+		// same with every choice on its first page, "SVQ5" as 0421 writes it.)
+		Data away = touched;
+		Elsewhere there; there.room = 57; there.object = 600; there.picture = 1; there.touch = kTouchable;
+		away.talks[4].menus[0].choices[9].step.elsewhere.push_back(there);
+		const std::vector<uint8_t> ab = write(away);
+		assert(!std::memcmp(ab.data(), "SVQ6", 4) && parse(ab.data(), ab.size(), in, error) && same(away, in) && in.talks[4].menus[0].choices[9].step.elsewhere.size() == 1 && in.talks[4].menus[0].choices[9].page == 1 && in.talks[4].menus[0].choices[12].page == 1);
+		Data awayFlat = away;
+		for (Choice &c : awayFlat.talks[4].menus[0].choices) c.page = 0;
+		const std::vector<uint8_t> af = write(awayFlat);
+		assert(!std::memcmp(af.data(), "SVQ5", 4) && parse(af.data(), af.size(), in, error) && same(awayFlat, in) && in.talks[4].menus[0].choices[9].step.elsewhere.size() == 1);
+		// (Older files read as written, each choice on page 0: "SVQ3" and
+		// "SVQ4" of the same talks.)
+		assert(parse(three.data(), three.size(), in, error) && same(flat, in));
+		for (const Choice &c : in.talks[4].menus[0].choices) assert(c.page == 0);
+		Data flatTouched = touched;
+		for (Choice &c : flatTouched.talks[4].menus[0].choices) c.page = 0;
+		const std::vector<uint8_t> four = write(flatTouched);
+		assert(!std::memcmp(four.data(), "SVQ4", 4) && parse(four.data(), four.size(), in, error) && same(flatTouched, in) && in.talks[4].menus[0].choices[12].page == 0);
+		// (Damaged: cut short anywhere, longer, a version past it, each byte
+		// flipped refused or read back whole, its pages as they may be.)
+		for (size_t n = 0; n < five.size(); n += (n < 64 || five.size() - n < 64) ? 1 : 5) { Data out; assert(!parse(five.data(), n, out, error) && out.talks.empty()); }
+		std::vector<uint8_t> longer = five;
+		longer.push_back(0);
+		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says");
+		std::vector<uint8_t> seven = five;
+		seven[3] = '7';
+		assert(!parse(seven.data(), seven.size(), in, error) && error == "not a talks file");
+		int refused = 0;
+		for (size_t at = 4; at < five.size(); at += at < 1200 ? 1 : 3)
+			for (int bit = 0; bit < 8; bit += 3) {
+				std::vector<uint8_t> flipped = five;
+				flipped[at] ^= (uint8_t)(1 << bit);
+				Data out;
+				std::string why;
+				if (!parse(flipped.data(), flipped.size(), out, why)) { ++refused; assert(out.talks.empty() && !why.empty()); continue; }
+				const std::vector<uint8_t> again = write(out);
+				Data twice;
+				assert(parse(again.data(), again.size(), twice, why) && same(out, twice));
+				for (const Talk &t : out.talks)
+					for (const Menu &m : t.menus)
+						for (size_t k = 0; k < m.choices.size(); ++k) assert(k ? m.choices[k].page >= m.choices[k - 1].page && m.choices[k].page <= m.choices[k - 1].page + 1 : m.choices[k].page == 0);
+			}
+		assert(refused > 0);
+		auto refuses = [&](Data x, const char *why) {
+			const std::vector<uint8_t> w = write(x);
+			Data out;
+			std::string e;
+			const bool ok = parse(w.data(), w.size(), out, e);
+			if (ok) std::printf("not refused: %s\n", why);
+			assert(!ok && out.talks.empty() && e == "a choice's page");
+		};
+		Data x = dp;
+		x.talks[4].menus[0].choices[0].page = 1;
+		refuses(x, "a menu's first choice past its first page");
+		x = dp;
+		x.talks[4].menus[0].choices[12].page = 3;
+		refuses(x, "a page passed over");
+		x = dp;
+		x.talks[4].menus[0].choices[10].page = 0;
+		refuses(x, "a page back");
+		x = dp;
+		x.talks[0].menus[0].choices[1].page = 2;
+		refuses(x, "a text's choice two pages on");
+		// (The bridge's: each choice's page as its menu shows them, none past
+		// its choices; the builder's the same bytes.)
+		char why[64];
+		assert(Bridge::load(6, five.data(), five.size(), why, sizeof(why)) && Bridge::begin(6, 4, 0, 0) && Bridge::menuUp() && Bridge::choices() == 13);
+		int id;
+		char text[64];
+		assert(Bridge::choicePage(0) == 0 && Bridge::choicePage(7) == 0 && Bridge::choicePage(8) == 1 && Bridge::choicePage(12) == 1 && Bridge::choicePage(13) == 0 && Bridge::choicePage(-1) == 0);
+		assert(Bridge::choice(12, id, text, sizeof(text)) && id == 1009 && Bridge::choose(12) && Bridge::menuUp() && Bridge::choicePage(10) == 1);
+		Bridge::end();
+		assert(Bridge::choicePage(0) == 0);
+		Bridge::fileBegin(305, 9, 76, "one coin", "a purse of ", " coins");
+		assert(!Bridge::fileChoicePage(0, 0, 0, 1));
+		for (const Talk &t : dp.talks) {
+			const int ti = t.also.empty() ? Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads) : Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also.data(), (int)t.also.size());
+			for (size_t m = 0; m < t.menus.size(); ++m) assert(Bridge::fileMenu(ti) == (int)m);
+			auto build = [&](const Step &st) {
+				Bridge::stepNew();
+				for (const Line &l : st.lines) Bridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+				for (const auto &l : st.leaves) Bridge::stepAddLeave(l.first, l.second);
+				Bridge::stepSetMoney(st.money);
+				for (const Given &g : st.given) Bridge::stepAddGiven(g.room, g.object, g.name.c_str());
+				for (int k : st.taken) Bridge::stepAddTaken(k);
+				for (const auto &p : st.pictures) Bridge::stepAddPicture(p.first, p.second);
+				Bridge::stepSetNext(st.next);
+				if (st.goesRoom) Bridge::stepSetGoes(st.goesRoom, st.goesX, st.goesY, st.goesFacing);
+			};
+			for (const Opening &o : t.openings) {
+				build(o.step);
+				assert(o.also.empty() ? Bridge::fileOpening(ti, o.value, o.moneyFrom, o.moneyTo) : Bridge::fileOpening(ti, o.value, o.also.data(), (int)o.also.size(), o.moneyFrom, o.moneyTo));
+			}
+			for (size_t m = 0; m < t.menus.size(); ++m)
+				for (const Choice &c : t.menus[m].choices) {
+					const int ci = Bridge::fileChoice(ti, (int)m, c.id, c.text.c_str());
+					build(c.step);
+					assert(ci >= 0 && Bridge::fileChoiceStep(ti, (int)m, ci) && Bridge::fileChoicePage(ti, (int)m, ci, c.page));
+					assert(!Bridge::fileChoicePage(ti, (int)m, ci + 1, 0) && !Bridge::fileChoicePage(ti, (int)m, ci, -1) && !Bridge::fileChoicePage(ti, (int)m, ci, 256));
+				}
+		}
+		for (const Icon &i : dp.icons) {
+			std::vector<uint8_t> mask, rgb;
+			for (uint32_t c : i.picture) { mask.push_back(c >> 24 ? 1 : 0); rgb.push_back(c >> 16 & 0xFF); rgb.push_back(c >> 8 & 0xFF); rgb.push_back(c & 0xFF); }
+			assert(Bridge::fileIcon(i.room, i.id, i.width, i.height, mask.data(), rgb.data()));
+		}
+		const int size = Bridge::written(nullptr, 0);
+		std::vector<uint8_t> out(size > 0 ? size : 0);
+		assert(size == (int)five.size() && Bridge::written(out.data(), size) == size && out == five);
+		Bridge::clear();
+	}
+	std::puts("PASS: from 0462 a strip's pages (\"SVQ6\" only where a choice is past its first page, with touches too; \"SVQ3\" and \"SVQ4\" read as written, each choice on page 0; damaged ones refused, a choice's page out of turn refused; the bridge's pages, the builder's same bytes)");
 	std::puts("PASS: from 0320 a step's touches (\"SVQ4\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), 0302's \"SVQ1\" read as written");
 	// ---- From 0421 what a step leaves of other places' things ("SVQ5"). ----
 	{
@@ -1097,7 +1246,7 @@ int main() {
 			assert(t.kind == kWorldVerbTalk && !t.reads && (!t.gives || (t.room == 30 && t.costume == 158 && t.gives == 298) || (t.room == 52 && t.costume == 253 && t.gives == 485)));
 			gives += t.gives != 0;
 		}
-		assert(people == 9 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267)
+		assert(people == 13 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267; from 0462 13, the four whose strips page)
 	}
 	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
 	// game, one to four things each of a place of it, once, none a value

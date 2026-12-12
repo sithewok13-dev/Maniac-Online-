@@ -2673,6 +2673,29 @@ int main() {
 			assert(sbox.height <= sh / 2 && p.choiceOnScreen(29, sw, sh).width == 0 && p.choiceAt(sw - 2, sbox.y + sbox.height - 2, sw, sh) == Panel::Panel::kChoiceDown);
 			for (int k = 0; k < 40; ++k) p.scrollChoices(1, sw, sh);
 			assert(p.choiceOnScreen(29, sw, sh).width > 0 && p.choiceOnScreen(0, sw, sh).width == 0 && p.choiceAt(sw - 2, sbox.y + 2, sw, sh) == Panel::Panel::kChoiceUp);
+			// (From 0462 a strip's pages: a cell of another page than the one
+			// before it a row of its own, though it would fit (the box the
+			// taller by it); the bridge's pages copied, null none.)
+			std::vector<Panel::Panel::ChoiceIcon> paged = icons;
+			paged[2].page = paged[3].page = 1;
+			p.setChoices({"", "", "", ""}, paged);
+			Rect at[4];
+			for (int k = 0; k < 4; ++k) at[k] = p.choiceOnScreen(k, sw, sh);
+			assert(cell[2].y == cell[1].y && at[0].x == cell[0].x && at[1].x == cell[1].x && at[1].y == at[0].y && at[1].x + at[1].width + at[2].width <= sw); // (all four on one row before)
+			assert(at[2].x == 0 && at[2].y == at[1].y + at[1].height && at[3].y == at[2].y && at[3].x == at[2].x + at[2].width);
+			assert(p.choiceAt(at[2].x + at[2].width / 2, at[2].y + at[2].height / 2, sw, sh) == 2 && p.choiceAt(at[1].x + at[1].width + 2, at[1].y + 2, sw, sh) == Panel::Panel::kChoiceNone);
+			{
+				std::vector<unsigned int> px = pictureOf(8, 4, colours[1]);
+				const unsigned int *four[4] = {px.data(), px.data(), px.data(), px.data()};
+				const int w4[4] = {8, 8, 8, 8}, h4[4] = {4, 4, 4, 4}, pages[4] = {0, 0, 1, 1};
+				const char *blank[4] = {"", "", "", ""};
+				PanelBridge::setChoices(blank, 4, w4, h4, four, pages);
+				int x, y, w, h, x1, y1, w1, h1;
+				assert(PanelBridge::choiceRect(2, sw, sh, x, y, w, h) && PanelBridge::choiceRect(1, sw, sh, x1, y1, w1, h1) && y > y1 && x <= x1);
+				PanelBridge::setChoices(blank, 4, w4, h4, four, nullptr);
+				assert(PanelBridge::choiceRect(2, sw, sh, x, y, w, h) && PanelBridge::choiceRect(1, sw, sh, x1, y1, w1, h1) && y == y1 && x > x1);
+				PanelBridge::clearChoices();
+			}
 			// (Texts alone, with no pictures given: as before.)
 			p.setChoices({"A", "AB", "B"}, std::vector<Panel::Panel::ChoiceIcon>(3));
 			for (int k = 0; k < 3; ++k) {
@@ -2907,7 +2930,7 @@ int main() {
 			for (int k = 0; k < 3; ++k)
 				if (t.room == rows[k][0] && t.object == kWorldPersonThing + rows[k][1]) { assert(!found[k] && t.costume == rows[k][1] && t.gives == rows[k][2]); found[k] = true; }
 		}
-		assert(found[0] && found[1] && found[2] && talks == 13 && giving == 2); // (from 0449 13: room 53's of costume 267)
+		assert(found[0] && found[1] && found[2] && talks == 17 && giving == 2); // (from 0449 13: room 53's of costume 267; from 0462 17: room 53's of 265 and 266, room 54's, room 55's)
 		assert(worldExportVersion("samnmax") >= 37);
 	}
 	std::puts("PASS: from 0401 Sam & Max's later talks in the catalog (the psychic repairman's tool, the bouncer's pamphlets, room 61's)");
@@ -2997,20 +3020,34 @@ int main() {
 		const WorldMap *map = worldMap(snm);
 		assert(map && !worldLinkFrom(snm, 56, 529) && worldLinkFrom(snm, 56, 528));
 		int whiles = 0;
-		for (const WorldCastWhile &w : kWorldCastWhiles) if (w.game == snm) { assert(w.room == 55 && w.costume == 228 && w.var == kWorldClassValue + 52 && !w.unless); ++whiles; }
-		assert(whiles == 1);
-		int talks53 = 0;
-		for (const WorldTalk &t : kWorldTalks) if (t.game == snm && t.room == 53) { assert(t.object == kWorldPersonThing + 267 && t.costume == 267 && !t.reads && !t.gives); ++talks53; }
-		assert(talks53 == 1);
+		// (From 0462 also room 53's of costume 266 and room 54's of 264
+		// always; room 53's three talks, and room 54's and room 55's, room
+		// 55's begun only with its person come.)
+		for (const WorldCastWhile &w : kWorldCastWhiles)
+			if (w.game == snm) {
+				assert((w.room == 55 && w.costume == 228 && w.var == kWorldClassValue + 52) || (w.room == 53 && w.costume == 266 && !w.var) || (w.room == 54 && w.costume == 264 && !w.var));
+				assert(!w.unless); ++whiles;
+			}
+		assert(whiles == 3);
+		int talks53 = 0, talks5455 = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != snm || t.room < 53 || t.room > 55) continue;
+			assert(t.object == kWorldPersonThing + t.costume && !t.reads && !t.gives && t.kind == kWorldVerbTalk);
+			if (t.room == 53) { assert(t.costume == 267 || t.costume == 265 || t.costume == 266); ++talks53; }
+			else { assert((t.room == 54 && t.costume == 264) || (t.room == 55 && t.costume == 228)); ++talks5455; }
+		}
+		assert(talks53 == 3 && talks5455 == 2);
+		const WorldTalkBegin *come55 = worldTalkBegin(snm, 55, kWorldPersonThing + 228);
+		assert(come55 && come55->var == kWorldClassValue + 52 && come55->value == 1 && !worldTalkBegin(snm, 53, kWorldPersonThing + 265) && !worldTalkBegin(snm, 54, kWorldPersonThing + 264));
 		int ends = 0;
 		for (const WorldTapEnd &t : kWorldTapEnds) {
 			assert(t.game == snm && t.room == 35 && t.var == kWorldClassValue + 39 && t.keeps == 324 && t.person == 3);
 			assert(t.kinds == (1 << kWorldVerbTalk | 1 << kWorldVerbUse));
 			++ends;
 		}
-		assert(ends == 1 && worldExportVersion("samnmax") == kWorldExportVersion + 15);
+		assert(ends == 1 && worldExportVersion("samnmax") == kWorldExportVersion + 16); // (from 0462 + 16, export version 41)
 	}
-	std::puts("PASS: from 0449 Sam & Max's freezer of room 56, room 55's person, room 53's talk and Sam off the big fish by another tap in the catalog (export version 40)");
+	std::puts("PASS: from 0449 Sam & Max's freezer of room 56, room 55's person, room 53's talk and Sam off the big fish by another tap in the catalog (export version 40); from 0462 the talks whose strips page, their people and room 55's begun with its person come (export version 41)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
@@ -6734,7 +6771,7 @@ int main() {
 			if (b.game == 9 && b.room == 29) continue; // (from 0445 The Curse's Murray's, begun by a value kept, his arrival's reading nothing: see its own case)
 			if (b.object != kWorldArrivalAnswer && worldScriptTalk(b.game, b.object)) { assert(((b.game == 1 && b.room == 19) || (b.game == 3 && (b.room == 46 || b.room == 39 || b.room == 38))) && !b.x && !b.y); continue; } // (from 0383 Rapp Scallion's: see its own case; from 0425 Berlin's likewise; from 0426 the ticket taker's; from 0454 the bowl's)
 			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
-			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72))); continue; } // (from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's)
+			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72)) || (b.game == 6 && b.room == 55 && b.object == kWorldPersonThing + 228)); continue; } // (from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's; from 0462 Sam & Max's room 55's person's: see its own case)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
@@ -6749,7 +6786,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 19); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two; from 0454 19, the bowl's)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 1 && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 20); // (from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two; from 0454 19, the bowl's; from 0462 20, Sam & Max's room 55's person)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -6852,6 +6889,7 @@ int main() {
 		for (const WorldTalkOnce &o : kWorldTalkOnces) if (o.game == comi) { ++once; assert(o.var > 0x8000 && o.var != 0x8000 + 182 && o.var != 0x8000 + 111 && o.var != 0x8000 + 114); }
 		assert(once == 6 && worldTalkOnce(comi, 0x8000 + 115) && worldTalkOnce(comi, 0x8000 + 197) && !worldTalkOnce(comi, 0x8000 + 187));
 		assert(worldTalkScratch(comi, 14) && worldTalkScratch(comi, 235) && worldTalkScratch(comi, 598) && !worldTalkScratch(comi, 494) && !worldTalkScratch(comi, 497) && !worldTalkScratch(comi + 1, 235));
+		assert(worldTalkScratch(6, 25) && worldTalkScratch(6, 301) && !worldTalkScratch(6, 193) && !worldTalkScratch(6, 192) && !worldTalkScratch(5, 301)); // (from 0462 Sam & Max's: who spoke last, a loop's count; not its strip's page nor its count of icons asked)
 		int phases = 0;
 		for (const WorldTalkPhase &p : kWorldTalkPhases) {
 			assert(p.game >= 0 && p.game < games && p.when[0]);

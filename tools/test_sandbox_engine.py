@@ -654,14 +654,14 @@ def check_boxing(worlds):
 
 def talk_steps(path, room, obj, kind, taken=False):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
-    common/scummverse_talks.h) talk of that place, thing and verb kind: the
+    common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
     (variable, value) and the things it gives (room, object); None, none.
     (From 0375 with `taken`, each step the things it takes too, third.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4'):
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
         return None
     version, p = int(data[3:4]), 10
 
@@ -687,6 +687,8 @@ def talk_steps(path, room, obj, kind, taken=False):
         p += 2 + 7  # (its next menu, its way)
         if version >= 4:
             p += 1 + 3 * data[p]  # (touches)
+        if version >= 5:
+            p += 1 + 6 * data[p]  # (from 0462 0421's things of other places)
         return p, ((leaves, given, took) if taken else (leaves, given))
     talks, p = data[p], p + 1
     for _ in range(talks):
@@ -703,7 +705,7 @@ def talk_steps(path, room, obj, kind, taken=False):
         for _ in range(menus):
             choices, p = data[p], p + 1
             for _ in range(choices):
-                p, st = step(text(p + 2))
+                p, st = step(text(p + 2) + (1 if version >= 6 else 0))  # (from 0462 a choice's page)
                 steps.append(st)
         if (troom, tobj, tkind) == (room, obj, kind):
             return reads, steps
@@ -1280,7 +1282,7 @@ def talk_tree(path, room, obj, kind):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4'):
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
         return None
     version, p = int(data[3:4]), 10
 
@@ -1307,6 +1309,8 @@ def talk_tree(path, room, obj, kind):
         p += 9
         if version >= 4:
             p += 1 + 3 * data[p]
+        if version >= 5:
+            p += 1 + 6 * data[p]  # (from 0462 0421's things of other places)
         return p, {'lines': lines, 'leaves': leaves, 'given': given, 'took': took, 'next': nxt, 'goes': (goes, x, y)}
     talks, p = data[p], p + 1
     for _ in range(talks):
@@ -1324,7 +1328,7 @@ def talk_tree(path, room, obj, kind):
             choices, p, menu = data[p], p + 1, []
             for _ in range(choices):
                 number = struct.unpack_from('<H', data, p)[0]
-                p, st = step(text(p + 2))
+                p, st = step(text(p + 2) + (1 if version >= 6 else 0))  # (from 0462 a choice's page)
                 menu.append((number, st))
             menus.append(menu)
         if (troom, tobj, tkind) == (room, obj, kind):
@@ -2855,12 +2859,21 @@ if __name__ == '__main__':
         # whatever was tapped, and room 53's person was no talk.)
         fishLater = 3 if innCases and exported_since(worlds, 'samnmax', 40) and all((worlds/f'samnmax-{room}.svw').exists() for room in (53, 55, 56)) else 0
         fishCases += fishLater
+        # (From 0462, where its export is 0462's (samnmax-v41): also the four
+        # talks whose strips page (room 53's of costumes 265 and 266, room
+        # 54's, room 55's once come), each talked to, each page's icons a row
+        # of their own, a choice past the first page tapped, its lines in
+        # turn; and Sam taken off the big fish by the back sign. Before, those
+        # four were no talks, and Sam stayed on the fish out of room 35.)
+        fishPaged = 4 if fishLater and exported_since(worlds, 'samnmax', 41) and (worlds/'samnmax-54.svw').exists() else 0
+        fishCases += fishPaged
         if (fishCases and not sfish) or (sfish and (sfish.group(5) != '0' or sfish.group(1) != sfish.group(2) or int(sfish.group(2)) < fishCases or
                 (fishCases and (int(sfish.group(3)) < (28 if fishLater else 18 if innCases else 15) or int(sfish.group(4)) < (3 if fishLater else 1))))):
             raise SystemExit('FAIL: Sam & Max\'s World of Fish as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if fishCases:
             inn = ", the jungle inn's volcano and sign" if innCases else ''
             inn += "; Sam off the fish by another tap, the freezer used on to room 55, room 53's person talked to" if fishLater else ''
+            inn += "; the four talks whose strips page, a later page's choice tapped; Sam off the fish by the back sign" if fishPaged else ''
             print(f'PASS: {sfish.group(1)} of Sam & Max\'s World of Fish played as a player plays it (Max on the big fish, the tool on its bolt, Sam on it, on to the deck; '
                   f'the vortex{inn} and the tar slide looked at), {sfish.group(3)} lines said in turn, {sfish.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
