@@ -228,6 +228,12 @@ def main():
         if taken:
             print('\n'.join(taken) + '\nFAIL: a taking not as its scripts play it (common/scummverse_world_catalog.h, kWorldTakings)')
             return 1
+        # (From 0453 a while not as its scripts play it: the bat creatures'
+        # film, its timer, the stash's two taps, kWorldWindows.)
+        windows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldWindows)' in line]
+        if windows:
+            print('\n'.join(windows) + '\nFAIL: a while not as its scripts play it (common/scummverse_world_catalog.h, kWorldWindows)')
+            return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
         # device in the alcove by bit 206, kWorldOwnTapPlaces.)

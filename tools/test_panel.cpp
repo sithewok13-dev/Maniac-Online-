@@ -3301,7 +3301,7 @@ int main() {
 		for (int i = 0; map && i < map->roomCount; ++i) nexus = nexus || map->rooms[i].room == 23;
 		int also = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) also += w.also != 0 && w.alsoValue && !worldKeptValue(w.game, w.also); // (from 0380 not one at 0: see below; from 0423 not one kept, which the new engine reads)
-		assert(nexus && also == 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted)
+		assert(nexus && also == 1 + 1 && worldExportVersion("dig") >= 43); // (from 0443 Loom's room 37 by bit 217.5 too, its `also` 217.10 kept, so not counted; from 0453 the nest's, room 44, bit 72 with Maggie taken)
 	}
 	std::puts("PASS: The Dig's way from the first chamber's group into the nexus in the catalog");
 	// (From 0357) The nexus's way up into the canyon (kWorldGoesOn, room 23,
@@ -3856,6 +3856,40 @@ int main() {
 		assert(worldExportVersion("dig") >= 57);
 	}
 	std::puts("PASS: The Dig's Maggie taken by the creature in the catalog");
+	// (From 0453) The nest arrived at with Maggie taken (kWorldValueArrivals:
+	// room 44 by her class, bit 72 set with it) and the bat creatures' while
+	// (kWorldWindows): the flashlight (139) on them (398) in room 57, a place
+	// of the map, read with Maggie taken, Brink not following (bit 118,
+	// kWorldValueClasses' row clearing his class 8), 105 (him following again)
+	// and 184; global scripts 209 and 210, 25 seconds; the stash (room 105's
+	// 789), a place of the map, 2019 taking the crystals (661) to its picture
+	// 3, 2017 the confrontation; 184 and 105 kept, 106 not; the version 58.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
+		assert(dig >= 0);
+		const WorldValueArrival *nest = worldValueArrival(dig, 44);
+		assert(nest && nest->var == kWorldClassValue + 53 && nest->first == 1 && nest->last == 1 && nest->also == 0x8000 + 72 && nest->alsoValue == 1 && !nest->need && !nest->at && !worldArrivalNeed(*nest));
+		int rows = 0;
+		for (const WorldValueArrival &a : kWorldValueArrivals) rows += a.game == dig && a.room == 44;
+		assert(rows == 1);
+		const WorldWindow *w = worldWindow(dig);
+		assert(w && w->room == 57 && w->thing == 398 && w->with == 139 && w->taken == worldTaking(dig)->taken && w->apart == 0x8000 + 118 && w->back == 0x8000 + 105);
+		assert(w->shut == 0x8000 + 184 && w->open == 0x8000 + 106 && w->seconds == 25 && w->opens == 209 && w->closes == 210);
+		assert(w->stashRoom == 105 && w->stash == 789 && w->takenPicture == 3 && w->takes == 2019 && w->misses == 2017 && w->crystals == 661);
+		assert(sizeof(kWorldWindows) / sizeof(kWorldWindows[0]) == 1);
+		int apart = 0;
+		for (const WorldValueClass &c : kWorldValueClasses) apart += c.game == dig && c.var == w->apart && c.value == 1 && c.object == 5 && c.cls == 8 && !c.set;
+		assert(apart == 1);
+		assert(worldKeptValue(dig, w->taken) && worldKeptValue(dig, w->apart) && worldKeptValue(dig, w->back) && worldKeptValue(dig, w->shut) && !worldKeptValue(dig, w->open));
+		assert(worldKeptValueAs(dig, w->shut, 1) == 1 && worldKeptValueAs(dig, w->back, 1) == 1);
+		const WorldMap *map = worldMap(dig);
+		auto placed = [&](int room) { for (int r = 0; map && r < map->roomCount; ++r) if (map->rooms[r].room == room) return true; return false; };
+		assert(placed(44) && placed(w->room) && placed(w->stashRoom));
+		assert(worldExportVersion("dig") >= 58);
+	}
+	std::puts("PASS: The Dig's nest with Maggie taken and the bat creatures' while in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
@@ -7330,7 +7364,7 @@ int main() {
 		// (The new engine reads an `also` only where it is kept: The Dig's 37 is not.)
 		int digs = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) digs += w.also && w.alsoValue && !worldKeptValue(w.game, w.also);
-		assert(digs == 1);
+		assert(digs == 1 + 1); // (from 0453 the nest's, room 44, bit 72 with Maggie taken)
 	}
 	std::puts("PASS: from 0423 Day of the Tentacle's Dr. Fred's chain before (the decaf by 223, Dead Cousin Ted dressed, tied by bits 106 and 34, room 40's rope by bit 34 too, global script 63 to room 36, Ted in the bed by bit 106, the rope by the bed by bit 329, the lab by 223 with bit 36) in the catalog");
 	// (From 0424) Day of the Tentacle's tape and the opening's end in the

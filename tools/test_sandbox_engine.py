@@ -2922,6 +2922,16 @@ if __name__ == '__main__':
             dmt = re.search(r"selftest The Dig's things: .*?(\d+) of them arriving there as the plates leave it, (\d+) of them on to Maggie taken", output)
             if not dmt or dmt.group(1) != '1' or dmt.group(2) != '1':
                 raise SystemExit('FAIL: Maggie not taken as The Dig\'s scripts take her (the life crystals on the corpse in room 46 with the pyramid open)\n' + output[-2000:])
+        # (From 0453, dig-v58: the nest (room 44) arrived at with Maggie taken;
+        # the flashlight used on the bat creatures (room 57) opening their
+        # while, the stash in the crystal cave (room 105) tapped after it
+        # (Brink's confrontation) and within it (the crystals taken), kept.)
+        if armCase and exported_since(worlds, 'dig', 58) and not all((worlds/f'dig-{room}.svw').exists() for room in (44, 57, 105)):
+            raise SystemExit('FAIL: The Dig\'s nest, the bat creatures\' place or the crystal cave not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 58):
+            dbs = re.search(r"selftest The Dig's things: .*?(\d+) of them on to Maggie taken, (\d+) of them on to the crystals taken from the stash in the bat creatures' while", output)
+            if not dbs or dbs.group(1) != '1' or dbs.group(2) != '1':
+                raise SystemExit('FAIL: the bat creatures\' while or the stash not as The Dig\'s scripts play them (the flashlight on 398 in room 57, the stash 789 in room 105)\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

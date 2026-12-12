@@ -30072,3 +30072,206 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0453 — The Dig: the nest arrived at with Maggie taken, the bat creatures' while and the crystal stash in it (dig export version 58)
+
+Stacked on 0452 (written on 0452, 0435, 0434, 0418, 0417, 0416, 0405 and 0404 as first made, on the live tree through 0403; dig14/work).
+
+Every number was read with descumm from the user's copy, or
+with the engine's own calls in the export. Nothing was copied. Class tests
+use 0435's rule: in v7 a class test below 128 is true while the class is
+clear.
+
+### What was wrong
+After 0452 Maggie is taken, but nothing after it could be played:
+- **The nest (room 44).** Its entry reads bit 72, which global script 200
+  sets as she is taken. With it, its local script 2010 sets the nest up: the
+  monster (838) touchable, with bits 75 and 76 clear (global scripts 190 and
+  192 set them later). It then starts 198 (Maggie there, 354 touchable, 355
+  in its picture 1) and, once (354's class 7, which it sets), 199, Low's
+  first words with her. Bit 73 (190's) with her taken starts 2006 instead,
+  once (181). The export had the nest only as the game starts it, so she
+  and the monster were untouchable and nothing there answered.
+- **The bat creatures (room 57, 398).** Their verb 3 with the flashlight
+  (139) reads Maggie taken (class 25), Brink not following (class 8 clear)
+  and bit 184. With all three, it starts global script 209. Otherwise it
+  starts room 57's 2000, the creatures' own film. 209 does its work only
+  while room 57's local script 2001 runs, and the entry starts that under
+  the same rules (with 106 clear too). Then 209 plays its film (Brink
+  chased off, put in room 0), sets bits 235, 106 and 184, makes the stash
+  (room 105's 789) touchable, and starts 210. 210 clears 106 after 25
+  seconds. The export had only the film's answer, so the while never
+  opened.
+- **The stash (room 105, 789).** Its verb 3 reads 106:
+  - clear: local script 2017, Brink's confrontation. It clears 184, so the
+    creatures can be tried again;
+  - set, with Brink not in room 105 and 210 running: it stops 210 and starts
+    2019. Low takes the crystals (661: global script 18, held by 73). 789
+    goes to its picture 3 and is untouchable. 106 is cleared, 105 and 111
+    are set, and Brink follows again (class 8 set).
+
+  The stash had no answer recorded. Once 0452's taking made it touchable,
+  it answered with nothing.
+
+Player's path, before: The Dig in the new engine, Maggie taken. In the nest
+she and the monster could not be tapped. The flashlight on the bat creatures
+gave only their film. The stash, touchable, did nothing, and the crystals
+could not be taken. In the original game the creatures chase Brink off for
+25 seconds, and in that time Low takes the crystals from the stash.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueArrivals:** room 44 by Maggie taken (kWorldClassValue + 41),
+  its `also` bit 72 at 1 (set with it as the export arrives, as a player has
+  it then).
+- **kWorldWindows** (new), one row: room 57, the creatures (398), the
+  flashlight (139), `taken` (0452's), `apart` bit 118 (kWorldValueClasses'
+  row that clears Brink's class 8), `back` bit 105 (him following again,
+  2019's), `shut` 184, `open` 106, 25 seconds, 209 and 210, the stash (room
+  105, 789), its picture 3 once taken, 2019 and 2017, the crystals (661).
+- **kWorldKeptValues:** bits 184 and 105 (106 is not kept: see below).
+- **worldExportVersion:** The Dig 57 to 58 ("dig-v58").
+
+**engines/scumm/scummverse_world_export.inc:** a check of the row against
+the scripts, run out as 0452's check runs them (cut-scenes skipped). 210 is
+held at its wait until it is let go. Brink is put away as 209 leaves him.
+- **The creatures, with Maggie taken and Brink not following:**
+  - with 184 clear: 106 and 184 set, the stash touchable, 210 waiting; 210
+    let go: 106 clear again;
+  - with 184 set, or with Maggie not taken: none of that.
+- **The stash's verb 3, Maggie taken:**
+  - with 106 set and 210 waiting: the crystals Low's, 789 in its picture 3
+    and untouchable, 106 clear, 105 set, Brink following, 210 stopped;
+  - with 106 clear: 184 clear, and none of that.
+
+Its warning ends "(kWorldWindows)", and tools/export_worlds.py fails on it.
+
+**engines/scummverse/sandbox.cpp, sandbox.h:**
+- `windowUsed` is called in `pairUp` after `takenUsed`. It applies to the
+  flashlight held and used on the creatures there, with Maggie taken, 118
+  kept, and 105 and 184 not kept. It keeps 184, makes the stash touchable,
+  and opens the while for 25 seconds on this engine's clock (`_window`,
+  stepped by `windowStep`).
+- `stashTapped` is called in `act` for a tap that reaches the stash. It
+  applies with Maggie taken and 105 not kept:
+  - while the while is open: the crystals are carried (if not yet), 789 is
+    in its picture 3 and untouchable, 105 is kept and the while is shut;
+  - otherwise: the confrontation, and 184 is let go.
+- The while is not kept through a load. The creatures then answer as with
+  184 set, until the stash's confrontation clears it, which is the game's
+  own way to let a player try again.
+
+The verbs self-test's 0452 case goes on:
+- the nest arrived at by its row, the monster (838) and Maggie (354) there
+  to tap;
+- the flashlight on the creatures: 184 kept, the while open;
+- 25 seconds stepped: the while shut;
+- the stash tapped: the confrontation, 184 let go, nothing taken;
+- the crystals put down, the flashlight again, the stash tapped within the
+  while: the crystals carried, 789 in its picture 3, 105 kept, the while
+  shut;
+- kept through a save and a load;
+- the creatures once more, Brink following: the while not opened.
+
+The summary line ends ", N of them on to the crystals taken from the stash
+in the bat creatures' while".
+
+### Results
+- **The export's check:** "dig while: 1 opened, 1 taken, 1 missed, 0 wrong",
+  "dig while as named". It passed the first time it ran. 0452's "dig
+  taking" check is unchanged (1 revivals, 2 ends, 0 wrong). The count of
+  "film passed over" warnings is the same as 0452's (29).
+- **The Dig's export** against 0452's (dig13/w-A-new):
+  - changed: the marker (dig-v58) and dig-things.svo, whose only new
+    records are room 44's. The nest's arrival (355 in its picture 1, 354 and
+    838 touchable) and the answers of 354 and 838 under it are 5 new valued
+    records (67 to 72);
+  - every other Dig file is byte for byte the same.
+- Two full exports with the final build: see "What was run".
+
+### Tests
+- **Verbs self-test**, on The Dig and the mansion: "The Dig's things" 5 of
+  5, 0 failed, "..., 1 of them on to Maggie taken, 1 of them on to the
+  crystals taken from the stash in the bat creatures' while". The run's "2
+  failed" in the verbs line of a world of two games (exit 17) is as 0452
+  reports.
+- **tools/test_sandbox_engine.py:** at dig-v58 it wants rooms 44, 57 and 105
+  exported, and "1 of them on to Maggie taken, 1 of them on to the crystals
+  taken ...".
+- **tools/export_worlds.py:** a kWorldWindows warning fails the export.
+- **test_panel (ASan/UBSan):** new, "The Dig's nest with Maggie taken and
+  the bat creatures' while in the catalog". It checks:
+  - the nest's row;
+  - the window's numbers;
+  - the class row of 118;
+  - which values are kept (184 and 105, not 106);
+  - each room a place of the map;
+  - version 58.
+
+  0354's count of arrival rows with an `also` at a value is one more.
+
+### Mutations, each caught
+| Mutation | Caught by |
+|---|---|
+| The while's seconds 30 (catalog) | test_panel |
+| The version not bumped (catalog) | test_panel |
+| The nest's row without its `also` (catalog) | test_panel (0354's count) |
+| 184 not kept (catalog) | test_panel |
+| The stash taken to picture 2, not 3 (catalog) | test_panel |
+| The stash taken to picture 2 (catalog; built, The Dig exported) | the export's warning "dig while: 2 not as its rules play it (kWorldWindows)" ("1 opened, 0 taken, 1 missed, 1 wrong"). tools/export_worlds.py's new pattern matches it (checked on that log) |
+| `windowUsed` not keeping 184 (sandbox; built in the same mutant build, verbs run on this patch's Dig export) | the verbs case: "the flashlight (139) used on the bat creatures (398) ... not opening the while (bit 184 kept)"; the summary's "0 of them on to the crystals taken ...", which the new regex of test_sandbox_engine.py rejects (checked on that output) |
+
+### What was run, and what was not
+- **Build:** a scratch null build (dig13's build directory, copied, moved to
+  dig14's own copy of the sources), make -j2 through fix/heavy.sh.
+- **Exports:** The Dig and the mansion, with debug output (dig14/w-1).
+- **Two full exports with the final build** (dig14/w-A, w-B; every game, as
+  0452's full.sh runs them): byte-identical (diff -r, 1250 files, the same
+  count as 0452's).
+  - every game but The Dig: byte for byte 0452's (dig13/w-A-new);
+  - The Dig: only dig-things.svo and the marker differ from 0452's. Every
+    Dig file is byte for byte the debug export's (dig14/w-1), on which the
+    verbs self-test ran. The final build is that build's sources, rebuilt
+    after the mutants.
+
+  Neither export's log has a kWorldWindows or kWorldTakings warning.
+- **test_panel, test_world and test_stage** under ASan/UBSan: pass (125, 13
+  and 25 PASS lines). test_talks was not touched and not run.
+- **Patches:** applied with `git apply` to copies of 0452's files
+  (dig13/src, dig13/root/tools). Every file matched this patch's sources,
+  byte for byte. They are incremental on 0452. A stacker rebases them, so
+  they were not checked against the live tree.
+- **Not run:**
+  - the verbs self-test on every game's export;
+  - the doors self-test;
+  - the data suite;
+  - tools/test_sandbox_engine.py as a whole (its new block is a regex,
+    checked against the verbs output);
+  - tools/world_maps.py.
+- **Not shown or not modelled:**
+  - the films and lines of 209, 2017 and 2019, and 199's words in the nest;
+  - Brink's place: chased off, his scenes in the cave (2010, 2016, 2018);
+  - bits 235, 106, 111 and 103, and the crystals' count (280);
+  - the while through a load (see above).
+- **The light bridges:** untouched. Nothing here reads or sets their values.
+
+### Survey: the next dead ends (not fixed here)
+1. **The nest's monster and Maggie's rescue.** Bits 73 and 75 are set by
+   global script 190 (at 11EA and 11F0), and 76 by 192. The nest's entry
+   then plays 2006 (bit 73, once by 181) and 2010's branches by 75 and 76.
+   The answers recorded here are the nest's Look lines.
+2. **Brink's death (bit 128).** It is set by global script 99 (at 1A46), the
+   talk that room 22's 171 (the eye part, verb 3) starts. That verb sets 263
+   at 4 and starts 99, and with Low in room 105 and 128 clear it plays a
+   cut-scene with 302. Room 105's 2007, 2012 and 2024 and its 795 read 128
+   (2024 puts Brink at 258,122 and starts 128). Global 88 and room 22's 171
+   read it too. Since 2019 sets Brink following again (bit 105 here), a row
+   by 105 would come next.
+3. **Room 73** is still no place. Its entry starts 232.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0455 to 0453 (0451 as 0452). 0452's Maggie taken (kWorldClassValue + 53 here, + 41 on its chain) in its nest's kWorldValueArrivals row, kWorldWindows and test_panel. Its kWorldValueClasses row (bits 184 and 105) after 0452's; its nest's arrival row after 0418's crevice row, as written. test_panel's counts of `also`s not at 0 and not kept 1 + 1, at The Dig's nexus check and at 0423's (`digs`) (0443's halls' kept `also` not counted, as 0443 has it). dig export version 57 to 58. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
