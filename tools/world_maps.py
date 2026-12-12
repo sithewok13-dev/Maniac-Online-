@@ -431,8 +431,11 @@ def scene_objects(path):
 # Zak's doors its scripts open only while they show (From 0447, read with
 # descumm, nothing copied): Seattle's tree's loose bark (room 12, 267), whose
 # Walk goes up into the tree only once it is in its picture 1 (global script
-# 33: pried loose with a thing of class 2 once the squirrel is fed).
-ZAK_SWITCHED = {(12, 267)}
+# 33: pried loose with a thing of class 2 once the squirrel is fed). From
+# 0459 the door inside the tree into the crystal's chamber (room 13, 281),
+# whose Walk goes in only once it is in its picture 1 (the drawing, 282,
+# used with 25 while the fire burns).
+ZAK_SWITCHED = {(12, 267), (13, 281)}
 
 
 def load_zak():

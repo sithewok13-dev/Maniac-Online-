@@ -30949,3 +30949,127 @@ Not tested on an iPhone.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0459 — Zak McKracken: the fire inside Seattle's tree laid and lit as its game lays it (153 kept), and the door into the crystal's chamber shown only by its light (zak export version 39)
+
+Stacked on 0458 (written on 0447 as first made, on the live tree at 0415; zak6/work).
+
+Every number was read with descumm from the user's copy (room 13's entry, exit and things, 53's,
+54's, 52's and the lighter's code, global scripts 35 and 144); nothing was copied. Annie and
+switching (goal 2) and the next dead ends past Seattle (Kinshasa, Mexico, Egypt, Mars) are
+surveyed in scratchpad/zak6/work/survey-0458.md, not done.
+
+### What was wrong
+1. **The crystal's chamber was open to anyone.** Room 13's door into it (281, to room 129) is a
+   plain door in kWorldMap_zakLinks, so the new engine let anyone walk in. Its game walks
+   through only while 281 is in its picture 1 (281's Walk). Only the drawing (282) used with 25
+   (from Zak's kitchen, room 2) shows it, and only while the room is lit (lights 11), which room
+   13's entry sets only while the fire burns (Var[153] at 4).
+2. **The fire could not be laid or lit.** Var[153] (0 none, 1 a log laid, 2 the branch, 3 both,
+   4 burning) was not kept, and none of the fireplace's (273) answers read it:
+   - 273 used with a log (53 or 54) lays it (1, 274 drawn; a second log at 1 burns longer: 290's
+     lock bit, global 35's 40 seconds), with the branch (52, Seattle's, room 12) too (2 alone,
+     275; 3 with a log, 276; at 3 or 4 the branch alone makes it 2 again), each used up;
+   - the lighter (49, the plane's cabin) used with it runs 288's code: at 1 or 3 global 35 burns
+     it a while; at its end 3 becomes 4 (it burns on: 275 shown, 277's animation), 1 goes back
+     to 0 (290's code: the logs burnt out); room 13's exit makes 3 into 4 the same while it burns
+     (289's lock bit). At 0 or 2, a line;
+   - its Pick up, Push and Pull say a line by 153.
+   - The lighter and the log 53 were never carried in the export's runs, so no row could play
+     them: the lighter is taken only aboard (room 11, a ride scene), 53 only by a thing of class 2
+     used with it (275's code). The other log (54) is picked up only once the squirrel is knocked
+     out of the tree (147 at 2, global 144), which is not kept: it has no row.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- kWorldKeptValues: Zak's 153 (1 to 4).
+- kWorldValueReaders, Zak's room 13, each reading 153: 273 used with 53, 52 and 49; 273's Pick
+  up, Push and Pull; 282 used with 25.
+- kWorldLateCarried: Zak's 49 and 53 (carried in its answers of two, so those rows play).
+- worldExportVersion: Zak 38 to 39 (13 to 14 over the base).
+
+**common/scummverse_world_maps.inc and tools/world_maps.py:** 281's link {13, 281, 129} is
+switched (ZAK_SWITCHED gains (13, 281)); its way back (room 129's 297) is not. The include was
+edited by hand to match, since build/foreign is gone.
+
+**engines/scummverse/sandbox.cpp (the verbs self-test only):**
+- A new case, below.
+- Zak's pair pass puts the values kept back after each pair. Each pair's record is its game's
+  answer from its start, but a pair that set a value (273 with the branch: 153 at 2) left it for
+  the next (273 with the lighter then answered as at 2: 45 letters where its record has 33). It
+  failed the pass ("two things not as Zak's own sentence answers") before the fix.
+
+Nothing in the export's code or the new engine's play changed: the rows, the value and the
+switched door are played by what 0396 and 0447 built.
+
+### Results
+- **Zak's export:** only zak-things.svo and the marker change (zak-v38 to zak-v39). Answers with a
+  value kept: 291 (298 runs, none lost). Among them, at each value of 153:
+  - 273 with 53: 0 to 1 (274), 2 to 3 (276); at 1, 3 and 4 its line, 153 as it was;
+  - 273 with 52: 0 to 2, 1 to 3, 3 and 4 to 2;
+  - 273 with 49: 1 to 0 (the logs burnt out), 3 to 4 (275 and 277 shown); at 0, 2 and 4 a line;
+  - 282 with 25: at 4, 281 in its picture 1 (283 shown, 284 not); else its line.
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends "; 1 of 1 of the fire
+in the tree lighting the way into the crystal's chamber":
+1. 25, the lighter, the branch and the log carried, in room 13: 281 is no door.
+2. 25 used with the drawing: a line, 281 still in its picture 0, no door.
+3. The lighter used with the fireplace: 153 still 0, the lighter still carried.
+4. The log: used up, 153 at 1. The branch: used up, 153 at 3.
+5. The lighter: 153 at 4.
+6. 25 with the drawing: 281 in its picture 1, a door, 25 still carried.
+7. A tap on 281: into room 129.
+- The whole verbs self-test passes on the new Zak export (with the mansion). Zak's records:
+  6006 of 6632 singles (as 0447) and 1530 of 1940 pairs (0447: 1356 of 1776; the lighter and
+  the log are carried in them now).
+
+**tools/test_sandbox_engine.py:** at zak-v39 it wants the fire (1 of 1) where rooms 13 and 129
+are exported. Run with a small harness on this verbs output: PASS. "0 of 1", "0 of 0" and no new
+part all fail; on the base's v38 export "0 of 0" passes (gated).
+
+**test_panel (ASan/UBSan):**
+- New check: "the fire inside Seattle's tree in the catalog" (153 kept at 1 to 4; three Use rows
+  of 273 with 53, 52 and 49 and its three single rows; 282 with 25; 49 and 53 carried late, 54
+  and 25 not; 281 switched, 297 not; version 39).
+- 0393's check counts 13 of Zak's late-carried things (the lighter and the log known); 0447's
+  counts two switched doors of a home game.
+- All 130 checks pass.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| Zak's version not bumped | test_panel |
+| 153 kept at 1 to 3 only | test_panel |
+| The lighter's row reading nothing | test_panel |
+| The drawing's row with 21, not 25 | test_panel |
+| The log not carried late | test_panel |
+| 281's door not switched | test_panel |
+| Room 129's way back switched | test_panel |
+| The pair pass not putting the values back (sandbox) | the verbs self-test (Zak's pair pass) |
+| 281's door not switched in the include (sandbox) | the verbs case ("a way in before it shows") and the Python check |
+| The lighter not carried late (re-exported) | the verbs case (153 not 4) and the Python check |
+| The drawing's row reading 147, not 153 (re-exported) | the Python check (0 of 0) |
+
+### Exports
+- **Every game** (mansion, Monkey Island, Monkey Island 2, Loom, the Last Crusade, Fate of
+  Atlantis, Day of the Tentacle, Sam & Max, Full Throttle, The Dig, the Curse, Zak) exported
+  twice with the final binary (1184 files each): byte-identical.
+- Against a full export made with 0447's binary (zak5's bin-final) as the baseline: only
+  zak-things.svo and the marker (zak-v38 to zak-v39) differ; every other game's file is byte for
+  byte the same.
+- **Doors self-test** passes (311 tried, 311 through; two doors "not shown here": the tree and
+  now the chamber's). **Tour self-test** passes (136 stops, 0 failed).
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- test_playthrough_zak: the classic engine is not changed.
+- test_talks, test_stage, test_world: their modules are not touched.
+- The keep and resume self-tests; a look on screen.
+
+Not tested on an iPhone.
+- Stacked in stack12 (0450 to 0464 on the live tree through 0449): Renumbered 0458 to 0459 (0447 kept). Written on the live tree at 0415 plus 0447 (zak5's tree). Its kWorldValueReaders rows (the fire, the drawing) after 0447's crystal rows, before 0455's Last Crusade door row; its version note after 0458's. Merged clean otherwise (the door map's Zak rows and counts as written). zak export version 38 to 39. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks and test_duel passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks and test_duel under TSan too; test_panel 161 passes at 0450, then one more each to 172 at 0461, 172 at 0462 (its test in test_talks), 173 and 174; test_world 13, test_stage 25, test_duel 18 throughout; test_talks 15, then 16 from 0462); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0464); the export version line checked at every tag (ft 42 and 43, dig 57 to 59, indy3 54 and 55, monkey2 58, tentacle 59, comi 41, zak 39 and 40, maniac 52, samnmax 41, loom 45; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1264 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (Atlantis and Monkey Island byte for byte, besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (25); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 201 PASS lines (walk, all, camera, cast, doors, follow, moves, rides, talk, tour, verbs and wander self-tests, the switches to and from Maniac, broken, Story mode, stopped and restored), and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1874 of 1881 through, 1 elsewhere, 6 short, 81 not shown here, 0 failed; the tour 793 stops, 0 not shown, every place, no close-up to add). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0450 to 0464 stacked on 0449): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

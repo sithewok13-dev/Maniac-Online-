@@ -3944,8 +3944,8 @@ int main() {
 		for (const WorldHeldIn &h : kWorldHeldIns) { assert(h.game == zak && h.thing == 34 && h.first == 35 && h.last == 38 && h.owner == 12); ++held; }
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried)
-			if (l.game == zak) { bool known = l.thing == 18 || (l.thing >= 35 && l.thing <= 38); for (int k = 0; k < 6; ++k) known = known || l.thing == sold[k]; assert(known); ++late; }
-		assert(opened == 1 && held == 1 && late == 11 && worldExportVersion("zak") >= 34);
+			if (l.game == zak) { bool known = l.thing == 18 || (l.thing >= 35 && l.thing <= 38) || l.thing == 49 || l.thing == 53; for (int k = 0; k < 6; ++k) known = known || l.thing == sold[k]; assert(known); ++late; } // (from 0459 the lighter and room 13's log too)
+		assert(opened == 1 && held == 1 && late == 13 && worldExportVersion("zak") >= 34);
 	}
 	std::puts("PASS: Zak's Lou's Loans in the catalog (its things sold with the CashCard, the tool kit's)");
 	// (From 0394) Zak's Give: its sentence script 2 hands Give to a thing of
@@ -4046,9 +4046,35 @@ int main() {
 		int switched = 0;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g)
 			for (int room = 1; room < 256; ++room) for (int o = 1; worldHome(g) && o < 800; ++o) { const WorldLink *l = worldLinkFrom(g, room, o); switched += l && l->room == room && l->object == o && l->switched; }
-		assert(switched == 1 && worldExportVersion("zak") >= 38);
+		assert(switched == 2 && worldExportVersion("zak") >= 38); // (from 0459 two: the crystal's chamber's door too)
 	}
 	std::puts("PASS: Seattle's tree and the blue crystal in the catalog (147 kept, the bark pried loose by it, its door switched, 21 lighting the chamber, the crystal taken then)");
+	// (From 0459) The fire inside Seattle's tree (room 13): Zak's 153 kept at
+	// 1 to 4; the fireplace (273) used with the log 53, the branch (52) and
+	// the lighter (49), and its Pick up, Push and Pull, reading 153; the
+	// drawing (282) used with 25 reading it; the lighter and the log carried
+	// late; the door into the crystal's chamber (281) switched, its way back
+	// (room 129's 297) not; the other log (54) no row (147 at 2 not kept).
+	{
+		using namespace WorldCatalog;
+		const int zak = 11;
+		const WorldKeptValue *fire = nullptr;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == zak && k.var == 153) fire = &k;
+		assert(fire && fire->values[0] == 1 && fire->values[1] == 2 && fire->values[2] == 3 && fire->values[3] == 4 && !fire->values[4] && !worldKeptValue(0, 153));
+		int laid = 0, lines = 0, drawing = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.room != 13) continue;
+			assert(v.reads == 153 && !v.need && !v.bare && !v.powered && !v.later && !v.kids && !v.marks);
+			if (v.object == 273 && v.kind == kWorldVerbUse) { assert(v.with == 53 || v.with == 52 || v.with == 49); ++laid; }
+			else if (v.object == 273) { assert(!v.with && (v.kind == kWorldVerbPickUp || v.kind == kWorldVerbPush || v.kind == kWorldVerbPull)); ++lines; }
+			else { assert(v.object == 282 && v.kind == kWorldVerbUse && v.with == 25); ++drawing; }
+		}
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == zak && (l.thing == 49 || l.thing == 53 || l.thing == 54 || l.thing == 25);
+		const WorldLink *door = worldLinkFrom(zak, 13, 281), *back = worldLinkFrom(zak, 129, 297);
+		assert(laid == 3 && lines == 3 && drawing == 1 && late == 2 && door && door->target == 129 && door->switched && back && !back->switched && worldExportVersion("zak") >= 39);
+	}
+	std::puts("PASS: the fire inside Seattle's tree in the catalog (153 kept, laid and lit by its rows, the drawing lit by it, the chamber's door switched)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried
