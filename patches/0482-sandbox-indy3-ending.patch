@@ -1,0 +1,388 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 13a8dc50..9e292c88 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -527,7 +527,11 @@ static const int kWorldExportVersion = 25;
+ // "indy3-trial.svd"): "indy3-v56"; from 0472 the Last Crusade's again (room
+ // 86's choice of the cups, the right one by the value its export drew, its
+ // trial file "SVT2", on into room 82 by 862, kWorldTrialChoices; a wrong
+-// one a fall as the trials'): "indy3-v57".
++// one a fall as the trials'): "indy3-v57"; from 0482 the Last Crusade's
++// again (room 82's ending once the right cup is chosen: its cast, the Grail
++// touchable, given or carried off, Elsa's taking of it and the crack, its
++// end by Var[99], kWorldEndings, its scripts checked by the trials'
++// export): "indy3-v58".
+ // From 0353 Loom's again (room 18's two gone by a draft spun on
+ // 372 too, its class kept as its touch; gone from its cast,
+ // kWorldCastGones' `room`; room 18's upper hall arrived at from room 20, its
+@@ -806,7 +810,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "ft") ? 19 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 17 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+-		same(gameid, "indy3") ? 32 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472)
++		same(gameid, "indy3") ? 33 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482)
+ 		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+ 		same(gameid, "atlantis") ? 17 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466)
+ 		same(gameid, "loom") ? 21 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481)
+@@ -7486,6 +7490,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{6, 53, 266, 0, 0}, {6, 54, 264, 0, 0}, // (from 0462 room 53's of costume 266 and room 54's of 264 always, as their entries dress them: their talks, kWorldTalks)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+ 	{1, 46, 78, 0, 0x8000 + 373}, // (from 0468, before 0448's row, which its check wants last: Monkey Island 2's Kate in room 46, as its entry puts her in (local script 205) until the postman has been (bit 373: kWorldTalks))
++	{3, 82, 7, 0x8000 + 1504, 0}, {3, 82, 6, 0x8000 + 1504, 0}, {3, 82, 84, 0x8000 + 1504, 0}, {3, 82, 12, 0x8000 + 1504, 0x8000 + 1497}, // (from 0482 the Last Crusade's room 82 once the right cup is chosen (bit 1504), as local 201 puts them in: Henry, Marcus, the knight and Elsa, she until she falls (1497), kWorldEndings; Marcus and Elsa in the cast's costumes, 6 and 12, not the 15 and 19 room 82 dresses them in, which no place exports)
+ 	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+@@ -9226,13 +9231,47 @@ inline const WorldTrialChoice *worldTrialChoice(int game, int room) {
+ 	for (const WorldTrialChoice &c : kWorldTrialChoices) if (c.game == game && c.room == room) return &c;
+ 	return nullptr;
+ }
++// From 0482 a game's ending in a place (read with descumm, nothing copied).
++// The Last Crusade's room 82 entered by 862 (the right cup's way on, bit
++// 1504 kept: kWorldTrialChoices) runs local 201: Henry healed (actor 2,
++// costume 7), Marcus (4), the knight (10, costume 84) and Elsa (3) put in
++// it, and the Grail (873) made touchable (setClass(873,[24]) clears its
++// class 24); its loop starts local 204 once Indy is more than 50 from it
++// while it lies there (or after a while idle). 873 given to the knight
++// starts local 203, which ends the game with Var[99] at 1; given to Elsa,
++// local 204: she takes it, walks off, and the earthquake (local 202) draws
++// 863 to 872, 864 (the crack) last, which it makes touchable, sets bit 1497,
++// and she falls (room 0). Local 205, started by every arrival but by 861,
++// waits for Indy left of x 300: the Grail his, Var[99] at 3 while Elsa is in
++// room 82, else at 2; not his, at 4. Each then starts global 65, the
++// ending's lines by Var[99], then room 94 (the score and credits) and a
++// restart.
++// A row: in `room` while `on` is kept, its cast there (kWorldCastWhiles'
++// rows of `on`) and `thing` touchable while it lies there and nothing has
++// ended. `thing` given to the one of the cast in `keeper`'s costume ends it
++// at kWorldEndGiven; given to `taker`'s, or walked more than `near` from
++// where it lies, the taker takes it: `drawn` to `drawnLast` shown (their
++// picture 1), `crack` touchable, `fell` kept, the taker gone (her row's
++// `unless`). Walked past `leftX` to its left it ends: `thing` carried, at
++// kWorldEndWatched while the taker is there, else kWorldEndCarried; not
++// carried, kWorldEndWithout. The end kept in `ends` (Var[99]), 1 to 4. The
++// new engine plays none of the lines, neither global 65's nor room 94's
++// score: it tells the end in its own words and leaves the one played there.
++struct WorldEnding { short game, room; int on, thing; short near, keeper, taker, drawn, drawnLast, crack; int fell; short leftX; int ends; };
++static const int kWorldEndGiven = 1, kWorldEndCarried = 2, kWorldEndWatched = 3, kWorldEndWithout = 4;
++static const WorldEnding kWorldEndings[] = {{3, 82, 0x8000 + 1504, 873, 50, 84, 12, 863, 872, 864, 0x8000 + 1497, 300, 99}};
++inline const WorldEnding *worldEnding(int game, int room) {
++	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.room == room) return &e;
++	return nullptr;
++}
+ // (A value a game's trials keep through a save: a grid's word, and a
+ // trial's fall's bit, 1506 for the Last Crusade; from 0472 a choice's
+-// `right`, 1504.)
++// `right`, 1504; from 0482 an ending's `ends`, 1 to 4, and `fell`.)
+ inline bool worldTrialValue(int game, int var) {
+ 	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && var == kWorldTrialWord) return true;
+ 	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.bit && var == t.bit) return true;
+ 	for (const WorldTrialChoice &c : kWorldTrialChoices) if (c.game == game && c.right && var == c.right) return true;
++	for (const WorldEnding &e : kWorldEndings) if (e.game == game && (var == e.ends || var == e.fell)) return true;
+ 	return false;
+ }
+ struct WorldEntryValue { short game, room; int var; short value; int unless; };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 8f9f3e65..d1db0f86 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6497,6 +6497,8 @@ bool ScummEngine::scummverseExportFlight(int gameIndex, const Common::Path &file
+ // at `toX`, `toY`); and its value as this run drew it, 1 to `count` (the
+ // game's other answers recorded with it). Its file "SVT2": after the grids,
+ // the choices' count, then each one's room and value.
++// From 0482 an ending's (kWorldEndings) checked in its place's local
++// scripts' bytes likewise; nothing more written.
+ bool ScummEngine::scummverseExportTrials(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	if (_game.version != 3 || !(_game.features & GF_SMALL_HEADER) || VAR_VERB_SCRIPT == 0xFF) { problem = "no trials"; return false; }
+ 	int mismatches = 0;
+@@ -6669,6 +6671,30 @@ bool ScummEngine::scummverseExportTrials(int gameIndex, const Common::Path &file
+ 			mismatch("a trial's kind", t.kind, t.room);
+ 		}
+ 	}
++	// (From 0482 an ending's, kWorldEndings, in its place's local scripts:
++	// its thing's class 24 cleared, its taker's measure from it (`near`),
++	// its keeper dressed in his costume, the crack's pictures drawn and its
++	// class 24 cleared, `fell` set, the walk's test of `leftX`, and `ends`
++	// set to each of its four.)
++	for (const WorldEnding &e : kWorldEndings) {
++		if (e.game != gameIndex || shouldQuit()) continue;
++		Common::Array<Common::Array<byte> > locals;
++		blocks(e.room, true, 0, locals);
++		if (locals.empty()) { mismatch("an ending's place's scripts", e.room, 0); continue; }
++		if (!has(locals, bytes({0x5D, lo(e.thing), hi(e.thing), 0x01, 24, 0, 0xFF}))) mismatch("an ending's thing made touchable", e.thing, e.room);
++		if (!tests(locals, 0x44, e.near)) mismatch("an ending's taker's measure", e.near, e.room);
++		bool dressed = false;
++		for (const Common::Array<byte> &b : locals)
++			for (uint at = 0; at + 4 <= b.size() && !dressed; ++at) dressed = b[at] == 0x13 && b[at + 2] == 0x01 && b[at + 3] == e.keeper;
++		if (!dressed) mismatch("an ending's keeper", e.keeper, e.room);
++		for (int id = e.drawn; id <= e.drawnLast; ++id)
++			if (!has(locals, bytes({0x05, lo(id), hi(id)}))) mismatch("an ending's crack drawn", id, e.room);
++		if (!has(locals, bytes({0x5D, lo(e.crack), hi(e.crack), 0x01, 24, 0, 0xFF}))) mismatch("an ending's crack made touchable", e.crack, e.room);
++		if (!has(locals, bytes({0x1A, lo(e.fell), hi(e.fell), 1, 0}))) mismatch("an ending's taker's fall", e.fell - 0x8000, e.room);
++		if (!tests(locals, 0x78, e.leftX)) mismatch("an ending's walk", e.leftX, e.room);
++		for (int v = kWorldEndGiven; v <= kWorldEndWithout; ++v)
++			if (!has(locals, bytes({0x1A, lo(e.ends), hi(e.ends), v, 0}))) mismatch("an ending's end", e.ends, v);
++	}
+ 	out.push_back((byte)(choices.size() / 2));
+ 	for (byte b : choices) out.push_back(b);
+ 	if (mismatches) { problem = "not as its scripts have it"; return false; }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0fc7331c..870b4b1b 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -961,6 +961,12 @@ static bool doorStartApart(int game, int room, int id) {
+ 
+ int SandboxEngine::touchOf(int game, int room, int id) const {
+ 	if (doorTouchApart(game, room, id)) return 0;
++	// (From 0482 an ending's, kWorldEndings: its thing, while it is on,
++	// touchable only while it lies there and none has ended; its crack once
++	// its taker has fallen, as their scripts clear class 24.)
++	const WorldEnding *ending = worldEnding(game, room);
++	if (ending && id == ending->thing && keptValue(game, ending->on)) return keptValue(game, ending->fell) || keptValue(game, ending->ends) ? kTouchedUntouchable : kTouchedTouchable;
++	if (ending && id == ending->crack && keptValue(game, ending->fell)) return kTouchedTouchable;
+ 	// (From 0353 kWorldEntriesFrom's rows of `prev` 0, by its value: `opens`
+ 	// touchable only so, `shuts` untouchable so, else as answers leave it.)
+ 	for (const WorldEntryFrom &f : kWorldEntriesFrom)
+@@ -2594,6 +2600,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 			markingsVerb(sid, p.kind, _carried[carried].id)) return;
+ 	}
+ 	if (climbUsed(p)) { if (!_testing) saveState(); return; } // (from 0479: a tree's oar given way, its climb, kWorldClimbs)
++	if (endingGive(p)) return; // (from 0482: an ending's give, kWorldEndings)
+ 	if (p.person >= 0 && p.person < (int)_onStage.size()) {
+ 		if (_player >= 0) { double x, y; StageBridge::position(p.person, x, y); StageBridge::face(_player, x, y); }
+ 		// (From 0288 a film one of the cast here given it shows: kept as any
+@@ -5435,6 +5442,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endingVerb(target, sid, kind)) return; } // (from 0482: kWorldEndings)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -7901,6 +7909,114 @@ bool SandboxEngine::trialChose(const Pair &p) {
+ 	return true;
+ }
+ 
++// ---- An ending (from 0482; kWorldEndings) ----
++
++// The ending of the place here while its `on` is kept and none has ended
++// (null: none, or the tour on).
++const WorldEnding *SandboxEngine::endingHere() const {
++	const WorldEnding *e = _game >= 0 && _player >= 0 && !_touring.on ? worldEnding(_game, _room) : nullptr;
++	return e && keptValue(_game, e->on) && !keptValue(_game, e->ends) ? e : nullptr;
++}
++
++// One of the cast here in its game's `costume` (their stage slot; -1: none).
++int SandboxEngine::endingPerson(int costume) const {
++	const int key = _game >= 0 ? worldAppearanceKey(_game, costume) : 0;
++	for (uint n = 0; key && n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key) return n;
++	return -1;
++}
++
++// Its thing (carried, or lying there) given to its keeper: the end; to its
++// taker, she takes it. False: not one so (its answer as ever).
++bool SandboxEngine::endingGive(const Pair &p) {
++	const WorldEnding *e = endingHere();
++	if (!e || p.kind != kWorldVerbGive || p.person < 0 || p.person >= (int)_onStage.size()) return false;
++	int id, ox, oy, w, h, wx, wy, state;
++	const bool carried = p.item >= 0 && p.item < (int)_carried.size() && _carried[p.item].game == _game && _carried[p.item].id == e->thing;
++	const bool lying = p.item < 0 && p.thing >= 0 && StageBridge::object(p.thing, id, ox, oy, w, h, wx, wy, state) && id == e->thing && isThing(p.thing);
++	if (!carried && !lying) return false;
++	if (p.person == endingPerson(e->keeper)) { endingEnd(*e, kWorldEndGiven); return true; }
++	if (p.person == endingPerson(e->taker) && !keptValue(_game, e->fell)) { endingTake(*e); return true; }
++	return false;
++}
++
++// A verb on its thing or its crack here, as their scripts answer it: its
++// thing picked up, carried (its things file has no record of it, untouchable
++// as its game starts it); the crack looked into once its taker has fallen
++// with the thing, where room 93 (not played here) would be shown: said so.
++// False: not one so (its answer as ever).
++bool SandboxEngine::endingVerb(int target, int id, int kind) {
++	const WorldEnding *e = endingHere();
++	if (!e) return false;
++	if (id == e->thing && kind == kWorldVerbPickUp && isThing(target)) {
++		char name[80];
++		StageBridge::objectName(target, name, sizeof(name));
++		if (!carry(_game, _room, id, name, StageBridge::objectShown(target))) say("I can't pick that up.");
++		_dirty = true;
++		return true;
++	}
++	if (id == e->crack && kind == kWorldVerbLook && keptValue(_game, e->fell) && !isCarried(_game, _room, e->thing)) {
++		say("The original goes down into the crack here (its room 93), which is not played.");
++		return true;
++	}
++	return false;
++}
++
++// Its taker takes its thing (from the one played, or where it lies): the
++// crack drawn and touchable, `fell` kept, she gone off the stage, the one
++// played stopped (the original's cut-scene holds them).
++void SandboxEngine::endingTake(const WorldEnding &e) {
++	for (uint n = 0; n < _carried.size(); ++n)
++		if (_carried[n].game == _game && _carried[n].id == e.thing) { PanelBridge::removeItem(n); _carried.remove_at(n); break; }
++	_kept[_game * 65536 + e.fell] = 1;
++	for (int id = e.drawn; id <= e.drawnLast; ++id) {
++		_pictures[thingKey(_game, _room, id)] = 1;
++		const int o = stageThing(id);
++		if (o >= 0 && StageBridge::objectPictures(o) > 1) StageBridge::showObject(o, 1);
++	}
++	const int taker = endingPerson(e.taker);
++	if (taker >= 0) {
++		StageBridge::stop(taker); StageBridge::hide(taker, true);
++		if (following(_onStage[taker])) follow(_onStage[taker], false);
++	}
++	if (_player >= 0) StageBridge::stop(_player);
++	_action = 0; _target = -1; _door = -1; _opening = 0;
++	_dirty = true;
++	if (!_testing) { announce("She has taken it, and the floor has split: the original's scene of it is not played here. Look into the crack, or leave the way you came."); saveState(); }
++}
++
++// The end at `value` (its `ends`): its thing given away at kWorldEndGiven.
++// Told in this engine's own words; the original's lines, its score and its
++// restart are not played, and the one played stays where they are.
++void SandboxEngine::endingEnd(const WorldEnding &e, int value) {
++	if (value == kWorldEndGiven)
++		for (uint n = 0; n < _carried.size(); ++n)
++			if (_carried[n].game == _game && _carried[n].id == e.thing) { PanelBridge::removeItem(n); _carried.remove_at(n); break; }
++	_kept[_game * 65536 + e.ends] = value;
++	if (_player >= 0) StageBridge::stop(_player);
++	_action = 0; _target = -1; _door = -1; _opening = 0;
++	_dirty = true;
++	if (_testing) return;
++	static const char *const told[] = {"", "The end: the Grail stays in the temple with its knight.", "The end: you leave the temple with the Grail.",
++		"The end: you leave the temple with the Grail, watched.", "The end: you leave the temple without the Grail."};
++	announce(Common::String::format("%s (The original's own ending %d of 4, its lines and its score are not played here.)", told[CLIP(value, 0, 4)], value).c_str());
++	saveState();
++}
++
++// Each tick: while its thing lies there, the one played more than `near`
++// from it (as its game measures, the most of the two ways), its taker
++// takes it; walked left of `leftX`, the end by what they carry.
++void SandboxEngine::endingStep() {
++	const WorldEnding *e = endingHere();
++	if (!e || _going.room) return;
++	double x, y;
++	StageBridge::position(_player, x, y);
++	const bool carried = isCarried(_game, _room, e->thing), fell = keptValue(_game, e->fell) != 0;
++	const int o = stageThing(e->thing);
++	int id, ox, oy, w, h, wx, wy, state;
++	if (!carried && !fell && o >= 0 && StageBridge::object(o, id, ox, oy, w, h, wx, wy, state) && MAX(fabs(x - wx), fabs(y - wy)) > e->near) { endingTake(*e); return; }
++	if (x < e->leftX) endingEnd(*e, carried ? (fell ? kWorldEndCarried : kWorldEndWatched) : kWorldEndWithout);
++}
++
+ // The trial of the place here (null: none, or the tour on).
+ const WorldTrial *SandboxEngine::trialHere() const {
+ 	return _game >= 0 && _player >= 0 && !_touring.on ? worldTrial(_game, _room) : nullptr;
+@@ -9798,6 +9914,7 @@ void SandboxEngine::step(int ticks) {
+ 	windowStep(ticks); // (from 0453)
+ 	boxStep(); // (from 0348)
+ 	walkPastStep(); // (from 0366)
++	endingStep(); // (from 0482)
+ 	// (From 0353 the cast an answer's value takes away off the stage once its
+ 	// lines are said: Loom's room 18's two, their talk over.)
+ 	if (_castOff && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) {
+@@ -17083,6 +17200,64 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		_kept.erase(g * 65536 + fell); _kept.erase(g * 65536 + cups->right);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0482 room 82's ending (kWorldEndings): without the right cup's
++	// bit, nobody of its cast but the knight, the Grail untouchable, no end
++	// walked left; with it (as the right cup leaves it), Henry, Marcus, the
++	// knight and Elsa there, the Grail touchable and not taken by standing
++	// at the arrival's spot; picked up and given to the knight, the end at 1,
++	// kept through a save and a load, nothing more after it; given to Henry,
++	// no end; carried left of x 300 with Elsa there, the end at 3; given to
++	// Elsa, she takes it and falls, the crack drawn and touchable, then left
++	// without it, the end at 4, both kept through a save and a load; left
++	// lying while walked away, she takes it; carried left once she has
++	// fallen (as room 93's whip leaves it, not played here), the end at 2.)
++	what = "the Grail temple's ending (room 82 by 862: its cast, the Grail given to the knight or to Elsa, carried or left, the crack, the end by Var[99])";
++	const WorldEnding *end = worldEnding(g, 82);
++	if (end && cups && font && installed(g, 82)) {
++		++c.cases;
++		auto person = [&](int costume) { const int n = endingPerson(costume); return n >= 0 && !StageBridge::hidden(n) ? n : -1; };
++		auto into = [&](bool chosen) {
++			fresh();
++			if (chosen) _kept[g * 65536 + end->on] = 1;
++			const bool in = trialInto(font->to, font->toX, font->toY);
++			for (int t = 0; t < 30; ++t) step(1);
++			return in;
++		};
++		auto give = [&](int item, int costume) {
++			Pair q;
++			q.kind = kWorldVerbGive; q.item = item; q.person = person(costume);
++			if (q.person < 0) return false;
++			pairUp(q);
++			settle();
++			return true;
++		};
++		auto walkTo = [&](double x, double y) { StageBridge::stop(_player); StageBridge::place(_player, x, y); for (int t = 0; t < 4; ++t) step(1); };
++		const int ends = end->ends, fallen = end->fell;
++		bool ok = check(into(false) && person(end->taker) < 0 && person(7) < 0 && !there(end->thing) && !there(end->crack), "room 82 without bit 1504: Elsa or Henry there, or the Grail or the crack touchable");
++		walkTo(end->leftX - 50, font->toY);
++		ok = ok && check(!keptValue(g, ends) && !keptValue(g, fallen), "room 82 without bit 1504, walked left: an end, or Elsa's fall");
++		ok = ok && check(into(true) && person(end->keeper) >= 0 && person(end->taker) >= 0 && person(7) >= 0 && person(6) >= 0, "room 82 by the right cup: Henry, Marcus, the knight or Elsa not there");
++		ok = ok && check(there(end->thing) && !there(end->crack) && !keptValue(g, fallen) && !keptValue(g, ends), "room 82 by the right cup: the Grail not touchable, the crack touchable, or taken or ended standing at the arrival");
++		ok = ok && check(tap(kWorldVerbPickUp, end->thing) && carriedAt(82, end->thing) >= 0 && !there(end->thing) && !keptValue(g, fallen), "the Grail not picked up, or taken by Elsa on the way");
++		ok = ok && check(give(carriedAt(82, end->thing), 7) && !keptValue(g, ends) && carriedAt(82, end->thing) >= 0, "the Grail given to Henry: an end, or not kept");
++		ok = ok && check(give(carriedAt(82, end->thing), end->keeper) && keptValue(g, ends) == kWorldEndGiven && carriedAt(82, end->thing) < 0 && !keptValue(g, fallen), "the Grail given to the knight: not the end at 1, or still carried");
++		ok = ok && check(saved() && keptValue(g, ends) == kWorldEndGiven && keptValue(g, end->on) == 1, "the end at 1 not kept through a save and a load");
++		ok = ok && check(enter(g, 82, 0, problem) && !there(end->thing) && (walkTo(end->leftX - 50, font->toY), keptValue(g, ends) == kWorldEndGiven), "after the end at 1: the Grail touchable, or another end walked left");
++		ok = ok && check(into(true) && tap(kWorldVerbPickUp, end->thing) && carriedAt(82, end->thing) >= 0 && (walkTo(end->leftX - 50, font->toY), keptValue(g, ends) == kWorldEndWatched) && carriedAt(82, end->thing) >= 0,
++			"the Grail carried left of x 300 with Elsa there: not the end at 3");
++		ok = ok && check(into(true) && tap(kWorldVerbPickUp, end->thing) && give(carriedAt(82, end->thing), end->taker) && keptValue(g, fallen) == 1 && carriedAt(82, end->thing) < 0 && person(end->taker) < 0 && !keptValue(g, ends),
++			"the Grail given to Elsa: not taken, she not gone, or an end");
++		ok = ok && check(there(end->crack) && picture(end->crack) == 1 && picture(end->drawn) == 1 && !there(end->thing), "Elsa's fall: the crack not drawn or not touchable, or the Grail touchable");
++		ok = ok && check(saved() && keptValue(g, fallen) == 1 && enter(g, 82, 0, problem) && person(end->taker) < 0 && there(end->crack), "Elsa's fall not kept through a save and a load, or she there again");
++		ok = ok && check(tap(kWorldVerbLook, end->crack) && !_speech.empty() && _room == 82 && !keptValue(g, ends), "the crack looked into once Elsa has fallen: not its line (room 93 not played), or an end");
++		walkTo(end->leftX - 50, font->toY);
++		ok = ok && check(keptValue(g, ends) == kWorldEndWithout, "left of x 300 without the Grail once Elsa has fallen: not the end at 4");
++		ok = ok && check(saved() && keptValue(g, ends) == kWorldEndWithout && keptValue(g, fallen) == 1, "the end at 4 not kept through a save and a load");
++		ok = ok && check(into(true) && (walkTo(font->toX - 3 * end->near, font->toY), keptValue(g, fallen) == 1) && person(end->taker) < 0 && !keptValue(g, ends), "the Grail left lying, walked away from: not taken by Elsa");
++		ok = ok && check(into(true) && tap(kWorldVerbPickUp, end->thing) && (_kept[g * 65536 + fallen] = 1, walkTo(end->leftX - 50, font->toY), keptValue(g, ends) == kWorldEndCarried), "the Grail carried left once Elsa has fallen: not the end at 2");
++		_kept.erase(g * 65536 + ends); _kept.erase(g * 65536 + fallen); _kept.erase(g * 65536 + end->on);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -34721,7 +34896,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0305) The Last Crusade's things shown by what its game keeps, as
+ 	// a player plays them: see indy3ThingsPlayed.
+ 	const Indy3Things house = indy3ThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box; from 0454 the bowl's talk by his coins, its four questions kept; from 0455 the radioman away by it, room 39's 584 locked while he is in room 40, his talk and his fight there; from 0471 the Grail temple's three trials, each fall back to its door; from 0472 its choice of the cups, the right one on into room 82), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest the Last Crusade's things: %d of %d played as a player plays them (Henry's house: the table cloth pulled by its plant moved, the sticky tape made the small key at Indy's office's jar, the chest under the cloth unlocked with it and opened, the old book in it taken; Venice's wine bottle given once looked at, used with the fountain; from 0333 the library's metal post taken, a slab broken open with it and the diary into the pit or the catacombs; the whip given by the piazza, the catacombs' plug pulled out with it once hooked; from 0338 the catacombs' water let out and the ways it opens and shuts, the guard's capture out of the pit, the torch washed with the bottle's water and pulled, the castle's brick and the whip's swing; from 0340 the diary's page in a reading room and the window by it, the knight's shield and the way out of the catacombs to Brunwald; from 0352 the castle's guards' catches, a pass shown and the outfit read; from 0358 the uniform put on, the pass signed; from 0364 a guard's fight won and lost; from 0373 the officer's talk and his fight, pass 337 handed over, stamped and shown, the uniform taken off, the hook's key and the uniform 406; from 0374 Henry's cell drawn, unlocked with its key and left, Henry found; from 0375 the alarm by his cell let go with a pass signed, his captor's talk; from 0376 his capture as his cell is left with the alarm armed; from 0377 room 25 tied up after it, rocked to the suit of armor and freed, its door locked, out by the fireplace with everything taken; from 0386 its own lines there; from 0410 room 77's ways by Henry found and the diary's owner, Henry following; from 0411 the road's first checkpoint, room 185, its guard's talk and fight and the way on to room 35, room 35's first entry; from 0425 the way on to Berlin's rally, room 46, its talk, choice and game's end, then room 35; from 0442 the zeppelin's switch to Henry and back, his coins his box; from 0454 the bowl's talk by his coins, its four questions kept; from 0455 the radioman away by it, room 39's 584 locked while he is in room 40, his talk and his fight there; from 0471 the Grail temple's three trials, each fall back to its door; from 0472 its choice of the cups, the right one on into room 82; from 0482 room 82's ending, its cast, the Grail given or carried, Elsa's fall and the crack, its four ends), %d kept through saves and loads; %d failed",
+ 		house.played, house.cases, house.kept, house.failed);
+ 	failed += house.failed;
+ 	// (From 0306) Sam & Max's Max from its start, held from its box and used
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 9048d3de..8ec3ea25 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -670,6 +670,17 @@ private:
+ 	bool trialTap(double x, double y);
+ 	int trialChoiceValue(int game, int room); // (from 0472 kWorldTrialChoices)
+ 	bool trialChose(const Pair &p);
++	// From 0482 an ending (kWorldEndings): its row here while on and none
++	// ended; one of its cast by costume; a give to one of them; a verb on
++	// its thing or its crack; its taker's
++	// taking; an end; each tick, its walks.
++	const WorldCatalog::WorldEnding *endingHere() const;
++	int endingPerson(int costume) const;
++	bool endingGive(const Pair &p);
++	bool endingVerb(int target, int id, int kind);
++	void endingTake(const WorldCatalog::WorldEnding &e);
++	void endingEnd(const WorldCatalog::WorldEnding &e, int value);
++	void endingStep();
+ 	// From 0364 a guard's fight played, a turn at a time (kWorldBoxings; its
+ 	// boxing file, common/scummverse_duel_engine.h): the catch it ends, the
+ 	// moves offered (`listed`), what the last turn did (`told`, also told

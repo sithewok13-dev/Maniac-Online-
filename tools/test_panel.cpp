@@ -5795,6 +5795,37 @@ int main() {
 		for (const WorldTrial &t : kWorldTrials) assert(t.kind != kWorldTrialChoice || worldTrialChoice(t.game, t.room));
 	}
 	std::puts("PASS: from 0472 the Last Crusade's Grail temple's choice in the catalog: room 86's cups used with the font, the right one by its game's draw into room 82 by 862, a wrong one a fall back to the door");
+	// (From 0482) The Last Crusade's ending (kWorldEndings): room 82 while
+	// the right cup's bit (1504) is kept, its cast there by it (Henry 7,
+	// Marcus 6, the knight 84, Elsa 12 until she falls, 1497), the Grail
+	// (873) given to the knight the end at 1, to Elsa her taking of it, the
+	// crack (864, drawn with 863 to 872), the walk left of x 300 by what is
+	// carried, its end kept in Var[99] as a trial's value; no other row.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 58);
+		const WorldEnding *e = worldEnding(indy3, 82);
+		const WorldTrialChoice *cups = worldTrialChoice(indy3, 86);
+		const WorldTrial *font = worldTrial(indy3, 86);
+		assert(e && cups && font && e->on == cups->right && e->room == font->to && e->thing == 873 && e->near == 50 && e->keeper == 84 && e->taker == 12);
+		assert(e->drawn == 863 && e->drawnLast == 872 && e->crack == 864 && e->crack >= e->drawn && e->crack <= e->drawnLast && e->fell == 0x8000 + 1497 && e->leftX == 300 && e->ends == 99);
+		assert(e->leftX < font->toX - e->near && (e->thing < e->drawn || e->thing > e->drawnLast));
+		assert(kWorldEndGiven == 1 && kWorldEndCarried == 2 && kWorldEndWatched == 3 && kWorldEndWithout == 4);
+		assert(worldTrialValue(indy3, e->ends) && worldTrialValue(indy3, e->fell) && !worldTrialValue(indy3, 98) && !worldTrialValue(indy3, 0x8000 + 1498) && !worldKeptValue(indy3, e->ends) && !worldTrialValue(indy3 == 0 ? 1 : 0, e->ends));
+		assert(!worldEnding(indy3, 86) && !worldEnding(indy3 == 0 ? 1 : 0, 82) && (int)(sizeof(kWorldEndings) / sizeof(kWorldEndings[0])) == 1);
+		int cast = 0, keeper = 0, taker = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) {
+			if (w.game != indy3 || w.room != e->room) continue;
+			assert(w.var == e->on && (w.costume == 7 || w.costume == 6 || w.costume == e->keeper || w.costume == e->taker));
+			assert(w.costume == e->taker ? w.unless == e->fell : !w.unless);
+			++cast; keeper += w.costume == e->keeper; taker += w.costume == e->taker;
+		}
+		assert(cast == 4 && keeper == 1 && taker == 1);
+	}
+	std::puts("PASS: from 0482 the Last Crusade's ending in the catalog: room 82's cast by the right cup, the Grail given to the knight or taken by Elsa, the crack, its four ends by Var[99]");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -7218,7 +7249,7 @@ int main() {
 		using namespace WorldCatalog;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (const WorldCastWhile &w : kWorldCastWhiles) {
-			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && (!w.var /* (from 0397 there always) */ || worldKeptValue(w.game, w.var) || worldCarriedValue(w.game, w.var)) && (!w.unless || worldKeptValue(w.game, w.unless)));
+			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && (!w.var /* (from 0397 there always) */ || worldKeptValue(w.game, w.var) || worldCarriedValue(w.game, w.var) || worldTrialValue(w.game, w.var) /* (from 0482 a trial's bit) */) && (!w.unless || worldKeptValue(w.game, w.unless) || worldTrialValue(w.game, w.unless)));
 			bool cast = false;
 			for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == w.game && c.guest.costume == w.costume);
 			assert(cast);

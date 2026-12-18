@@ -34005,3 +34005,143 @@ descumm, nothing copied). - What the original does.
 - Integrated (0479 to 0483 stacked on 0478): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0482 — the Last Crusade's ending: room 82 by the right cup cast, the Grail touchable, given to the knight or taken by Elsa, the crack, and the four ends by Var[99] (indy3 export version 58)
+
+Stacked on 0481 (written on stack13's 0472 as first made; indy3v/work).
+
+stack13 rebuilt n0472 while this was under test (c947687 to 5f6113d). The rebuild changes one line in `fistsEnd` (Atlantis, from 0466) and three lines in the doors check of `tools/test_sandbox_engine.py`. Both patches apply unchanged to the new tag (`git apply --check`). All the results below were run on c947687.
+
+The original's scripts were read with descumm (`-3 -n`, text elided). Nothing was copied, and no game text is in the patch.
+
+### What the original does
+
+These are room 82's entry and its local scripts 201 to 206, 873's and 864's verbs, rooms 93 and 94, and global 65.
+
+- **The arrival by 862** (the right cup). The entry starts local 201 and then local 205.
+- **Local 201.**
+  - It heals Henry (actor 2, costume 7) and puts in Marcus (4), the knight (10, costume 84) and Elsa (3).
+  - It makes the Grail (873) touchable: `setClass(873,[24])` clears its class 24.
+  - Its loop starts local 204 once Indy is more than 50 from the Grail while it lies there, or after 240 idle ticks.
+- **873's Give.**
+  - To the knight: local 203, which sets `Var[99]` to 1.
+  - To Elsa: local 204. She takes it and walks off. The earthquake (local 202) draws 863 to 872, the crack (864) last, and makes 864 touchable. Bit 1497 is set, and she falls (room 0).
+- **Local 205** waits for Indy left of x 300.
+  - The Grail his: `Var[99]` is 3 while Elsa is in room 82, else 2.
+  - Not his: 4.
+- **The end.** Each case starts global 65, which plays the lines by `Var[99]`, then room 94 (the score and credits) and a restart.
+- **The crack.** 864's Look while Elsa has the Grail goes to room 93: the whip brings the Grail back, or Indy walks back without it.
+
+### What was wrong (0472)
+
+After the right cup, room 82 was as exported. Nobody of the ending was there but the knight (a guest of the cast). The Grail could not be touched, and the game could not be ended.
+
+### Now
+
+- **The catalog.**
+  - **`kWorldEndings` (new)**, one row: room 82 while bit 1504 (the right cup's) is kept. Its fields:
+    - the Grail 873;
+    - the taker's measure, 50;
+    - the keeper, costume 84 (the knight);
+    - the taker, costume 12 (Elsa);
+    - the crack's pictures 863 to 872, with 864 the crack;
+    - the fall's bit 1497;
+    - the walk's x, 300;
+    - the end, `Var[99]`.
+  - The ends are `kWorldEndGiven` (1), `kWorldEndCarried` (2), `kWorldEndWatched` (3) and `kWorldEndWithout` (4).
+  - `worldTrialValue` keeps `Var[99]` and bit 1497 through a save.
+  - **`kWorldCastWhiles`**: four rows for room 82 by bit 1504: Henry (7), Marcus (6), the knight (84), and Elsa (12) unless 1497.
+    - Marcus and Elsa wear the cast's costumes. Room 82 dresses them in 15 and 19, which no place exports.
+    - They are placed before 0448's row, which its check wants last.
+- **The export** (`scummverseExportTrials`) checks the ending in room 82's local scripts' bytes:
+  - 873's class 24 cleared;
+  - the 50 test;
+  - the knight dressed in 84;
+  - 863 to 872 drawn and 864's class 24 cleared;
+  - bit 1497 set;
+  - the x 300 test;
+  - `Var[99]` set to each of 1 to 4.
+
+  A mismatch is told as "SCUMMVERSE world trials: ... not as its script has it", and the trial file is then not written. Nothing new is written.
+- **The new engine.**
+  - **The Grail's touch.** `touchOf` makes the Grail touchable while bit 1504 is kept, it lies there and nothing has ended. The crack is touchable once 1497 is kept.
+  - **`endingVerb`** (hooked in `act`):
+    - The Grail's Pick up carries it. Its things file has no record of it: it is untouchable as the game starts it.
+    - The crack's Look after the fall says, in the app's own words, that room 93 is not played.
+  - **`endingGive`** (hooked in `pairUp`):
+    - the Grail given to the knight ends the game at 1 (the Grail given away);
+    - given to Elsa, `endingTake` runs.
+  - **`endingTake`.** Elsa takes the Grail. 863 to 872 are shown, 1497 is kept, she leaves the stage, and the one played is stopped.
+  - **`endingStep`** (each tick):
+    - while the Grail lies there, more than 50 from it, the larger of the x and y distances (as the game measures): Elsa takes it;
+    - left of x 300: the end by what is carried (3 with Elsa there, 2 after her fall, 4 without it).
+  - **The end** is told in the app's own words. Global 65's lines, room 94's score and the restart are not played, and the one played stays in room 82.
+
+### Results
+
+- **Exports.** The export is indy3-v58.
+  - Against n0472's own indy3 export (`exp/b0`, bin-base), the only change is the version marker: `indy3-v58.svx` and `.try` in place of v57's. No "not as" warnings.
+  - **Two full exports** (bin-v3, f1 and f2) are byte-identical: 1281 files each. There are no "not as" warnings and nothing was skipped.
+  - Against a full export of n0472's own binary (fb), every other game is byte-identical. In indy3 only the version marker differs.
+- **The full-export verbs run.** On n0472's binary and fb, and on bin-v3 and f1, the run exits 17 with the same two failures at n0472: Full Throttle's ride (5 of 6) and Fate of Atlantis's fist fight (2 of 5).
+  - These are n0472's own failures. The fist fight is atl8's mutation left in 0466, which stack13 has since fixed in the rebuilt n0472. stack13's later verbs run passes both.
+  - With this patch only their win, loss and turn counts change. The new Last Crusade case takes more steps, which moves the shared random draws.
+  - A repeat run with the same binary gives identical output.
+  - Every other line is identical to n0472's run, but the Last Crusade's things (33 of 33, was 32 of 32).
+
+### Tests
+
+- **"verbs"** on the indy3 export: the Last Crusade's things 33 of 33 (was 32 of 32 with n0472's binary on its export). Every other selftest line of that run is identical to n0472's.
+  - The new case:
+    - without bit 1504: no Elsa or Henry, the Grail and the crack untouchable, and no end walking left;
+    - with it: Henry, Marcus, the knight and Elsa are there, the Grail is touchable, and standing at the arrival's spot takes nothing;
+    - the Grail picked up; given to Henry, no end; given to the knight, the end at 1, kept through a save and a load, the Grail untouchable after and no other end;
+    - carried left of x 300 with Elsa there: 3;
+    - given to Elsa: she takes it and leaves, the crack is drawn and touchable, kept through a save and a load, and its Look gives its line; then left without the Grail: 4, kept;
+    - left lying and walked away from: Elsa takes it;
+    - carried left after her fall: 2. Bit 1497 is set by hand, as room 93's whip would leave it.
+  - Run on an indy3-only export, the verbs run exits 17 with or without this patch, because the other games are missing. See the full-export run below.
+- **`tools/test_sandbox_engine.py`**: `check_trials` has a new v58 gate: room 82 is a place, the Grail answers Pick up and Give, and the crack answers Look. On the indy3 export these pass:
+  - `check_trials` 414, `check_room77` 30, `check_whole_vars` 544 (no `VAR()` added);
+  - `check_radioman`, `check_boxing`, `check_bowl_talk`, `check_bowl`, `check_switch`, `check_zeppelin`, `check_alarm`, `check_flight`, `check_checkpoint`, `check_checkpoints`, `check_berlin`, `check_officer`, `check_henry`, `check_captor`, `check_capture` and `check_tied`.
+- **`test_panel`** (ASan/UBSan, `-Wall -Wextra -Werror`) has a new 0482 case: the row, its cast rows (four, the taker's alone with `unless` 1497), its values kept, no other row. The 0342 check accepts a trial's value as a cast row's value. 182 PASS (n0472: 181).
+- **The other unit tests** (stack13's `ut.sh`, same flags) pass: `test_world`, `test_stage`, `test_talks` (and TSan), `test_duel` (and TSan), `test_fists` (and TSan).
+- **The build**: no new warnings in the changed files.
+- **Mutations: 10 run, 10 caught.**
+  - **6 through "verbs"** (32 of 33 each):
+    - the give hook off;
+    - the tick off;
+    - ends 2 and 3 swapped;
+    - the Grail touchable after the fall;
+    - the taker's measure times ten;
+    - the Pick up off.
+  - **1 through the export:** the x test at 301. There is one "world trials ... not as" line, no trial file, and `check_trials` fails.
+  - **3 by `test_panel`:**
+    - Elsa's `unless` dropped;
+    - `Var[99]` not a trial value;
+    - the measure at 51.
+  - After the mutations the binary was rebuilt clean (bin-v3). It differs from the earlier build only in its build time.
+
+### Not run
+
+- the data suite and `tools/export_worlds.py`;
+- `tools/test_sandbox_engine.py` as a whole: its Last Crusade checks were run;
+- `test_startup` and `test_world_setup`;
+- the doors, tour, keep and resume self-tests;
+- any rerun on the rebuilt n0472 (5f6113d).
+
+Not tested on an iPhone.
+
+### Not done
+
+See survey-0490.md.
+
+- **Room 93 (the climb down):** not played, so end 2 cannot be reached by playing. It is reached in the self-test with 1497 set by hand.
+- **Global 65's lines, room 94's score and credits, and the restart:** not played.
+- **Room 82's look:** the cast is spread, not at local 201's spots; Marcus and Elsa wear the cast's costumes; the Grail (drawn by actor 11) has no picture; the box flags do not change; local 201's idle trigger is not played.
+- **Points:** none kept.
+- Stacked in stack14 (0479 to 0483 on stack13's 0465 to 0478, over the live tree through 0464): indy3v's 0490, renumbered 0482; written on stack13's n0472 (c947687; the rebuilt tag 5f6113d used here), indy3 33 = v58 as written. One conflict: its endingGive line after 0479's climb line in pairUp (both kept). Unit tests: all pass, test_panel 191. End checks on the whole stack (through 0483), every heavy job through the gate with make -j2. Two full exports of all 12 games were made with the build before 0483's last change, which touched only the verbs self-test's code and not the export. Both ran with exit 0 and are byte-identical (1273 files). Against stack13's export, only comi-24.svw is new and five version marks moved (comi 43, indy3 58, loom 46, monkey2 60, tentacle 61). The full tools/test_sandbox_engine.py on that export, built at 0483, gave exit 0 and 212 PASS. In the verbs self-test (final build) every game's cases played: Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, The Curse 20 of 20, Monkey Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6, exit 0. The doors and tour self-tests gave exit 0 (tour: 796 stops, 0 not shown), and their checks passed. The export checks (wchk) passed, and so did the Dig's bridges. The patches apply in turn to the live tree at d61b847 (0478) and give 0483's files exactly. Nothing was run on an iPhone.
+
+- Integrated (0479 to 0483 stacked on 0478): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

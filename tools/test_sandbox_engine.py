@@ -1463,6 +1463,16 @@ def check_trials(worlds):
         p += 3
     if p != len(data):
         raise SystemExit(f'FAIL: the Last Crusade\'s trial file: {len(data) - p} bytes past its grid')
+    # (From 0482) Wherever its export is 0482's (indy3-v58): room 82 a place
+    # and its things file with the Grail (873) answering Pick up and Give
+    # (9), and the crack (864) Look, as room 82's ending plays them
+    # (kWorldEndings; their scripts checked by the export, which writes the
+    # trial file only so).
+    if exported_since(worlds, 'indy3', 58):
+        ending = things_of(worlds/'indy3-things.svo').get(82, {})
+        grail, crack = ending.get(873), ending.get(864)
+        if not (worlds/'indy3-82.svw').exists() or not grail or not crack or not grail[1] & 1 << PICK_UP or not grail[1] & 1 << 9 or not crack[1] & 1 << LOOK:
+            raise SystemExit('FAIL: the Last Crusade\'s room 82: not a place, or its Grail (873) without Pick up and Give, or its crack (864) without Look (export indy3 again: tools/export_worlds.py)')
     return steps
 
 
