@@ -333,6 +333,21 @@ NOT_DOORS |= {('samnmax', 56, 529)}
 # kWorldVortexRows). engine/common/scummverse_world_maps.inc was edited by
 # hand to match (build/foreign is gone).
 HAND_DOORS |= {('samnmax', 37, 349): (38, 355)}
+# From 0473 doors the analysis sent the wrong way: Monkey Island's high
+# street (room 34). Its alley (441), archway (442), jail doorway (443) and
+# store door (446, Walk to once open) each load their own room (32, 35, 31,
+# 30, at their doors back: 433, 459, 413, 401) while its last part is not
+# begun (bit 453 clear), and only then walk on to the church's door (447,
+# room 78); the analysis kept the church for all of them, so the store, the
+# jail, the alley and the way back to the archway's street led into the
+# church. Each its game's own room, by the door back (an arch always, the
+# store's door while open). Its other archway (445) loads no room (a walk
+# along the street, a talk once the trials are done): no door. Read with
+# descumm, nothing copied. engine/common/scummverse_world_maps.inc was edited
+# by hand to match (build/foreign is gone).
+RETARGETS = {('monkey', 34, 441): (32, 433, 0), ('monkey', 34, 442): (35, 459, 0), ('monkey', 34, 443): (31, 413, 0),
+             ('monkey', 34, 446): (30, 401, 1)}
+NOT_DOORS |= {('monkey', 34, 445)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}
@@ -563,6 +578,8 @@ def load(game):
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in TALKS]  # (from 0298)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in CARRIED_USES]  # (from 0310)
     travel = [l for l in travel if (game, int(l['room']), int(l['object'])) not in NOT_DOORS]  # (from 0316)
+    travel = [dict(l, target=RETARGETS[key][0], arrivalObject=RETARGETS[key][1], needsObjectState=RETARGETS[key][2])
+              if (key := (game, int(l['room']), int(l['object']))) in RETARGETS else l for l in travel]  # (from 0473)
     travel = [l for l in travel if (game, int(l['room']), int(l['object']), int(l['target'])) not in VALUED_WAYS]  # (from 0316)
     travel = [l for l in travel if l.get('source') != 'object' or int(l.get('verb') or 0) != GIVES_THROUGH.get(game, -1)]  # (from 0300)
     resolved, replaced = template_doors(game, rooms, travel)

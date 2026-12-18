@@ -2351,6 +2351,23 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island after its trials not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {at.group(1)} of what comes after Monkey Island\'s trials played as a player plays it (the dock by each way there, the Sword Master\'s note '
               f'and her talk once beaten, Meathook\'s cable, talk, test and beast), {at.group(3)} choices tapped, {at.group(4)} kept')
+        # (From 0473) Monkey Island's town and its Governor's mansion as a
+        # player comes to them, where its export is 0473's (monkey-v43): the
+        # high street's doors each into its own room (the alley, the archway's
+        # street, the jail, the store once opened, the church) and back, its
+        # other archway no door; the poodles given the meat plain (put back,
+        # awake), then drugged with the yellow petal either way (class 6 kept):
+        # asleep (bit 15), the meat back in the kitchen, the mansion's door a
+        # way into its foyer, through a save and a load. Before, every door of
+        # the high street led into the church, and the poodles never slept.
+        mn = re.search(r"selftest Monkey Island's town and mansion: (\d+) of (\d+) played as a player plays them .*?, (\d+) walked through; .*?\), (\d+) kept through saves and loads; (\d+) failed", output)
+        town43 = exported_since(worlds, 'monkey', 43) and all((worlds/f'monkey-{room}.svw').exists() for room in (34, 30, 31, 32, 35, 78))
+        mansion43 = exported_since(worlds, 'monkey', 43) and all((worlds/f'monkey-{room}.svw').exists() for room in (36, 41, 53, 201))
+        if not mn or mn.group(5) != '0' or mn.group(1) != mn.group(2) or int(mn.group(2)) < town43 + mansion43 or \
+                (town43 and int(mn.group(3)) < 5) or (mansion43 and int(mn.group(4)) < 1):
+            raise SystemExit('FAIL: Monkey Island\'s town and mansion not as its game plays them (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {mn.group(1)} of Monkey Island\'s town and mansion played as a player plays them (the high street\'s doors, {mn.group(3)} walked through; '
+              f'the poodles put to sleep by the drugged meat, the mansion entered), {mn.group(4)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then

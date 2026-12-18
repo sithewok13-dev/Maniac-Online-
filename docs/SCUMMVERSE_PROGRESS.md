@@ -32768,3 +32768,139 @@ See survey-0481.md.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0473 — Monkey Island's town and its Governor's mansion as a player comes to them in the new engine: the high street's doors each into its own room, the poodles put to sleep by the meat drugged with the yellow petal, the mansion entered (monkey export version 43)
+
+Stacked on 0472 (written on the live tree at 0449 as first made; mi1a/work).
+
+Checked against the VGA floppy edition (v4) and its scripts, read with
+descumm; nothing copied. A survey of where Monkey Island still dead-ends, in
+story order, is in survey-0463.md.
+
+### What was wrong
+- **The high street (room 34).** Its alley (441), archway (442), the jail's
+  doorway (443) and the store's door (446, Walk to once open) each load their
+  own room (32, 35, 31 and 30, arriving at their doors back: 433, 459, 413 and
+  401) while bit 453 is clear (the last part not begun). Only with 453 set do
+  they walk on to the church's door (447, room 78). The door map kept the
+  church for all of them, so the store, the jail, the alley and the way back
+  to the archway's street (35) all led into the church: from the high street
+  the town could not be reached again. Its other archway (445) loads no room
+  (a walk along the street; a talk once the trials are done), but was a door
+  to the church too. This is the story's earliest dead end.
+- **The poodles (room 36, 475).** The meat (room 41's 331) used with the
+  yellow petal (670, carried as room 201's), either way round, gets class 6:
+  the petal's verb 8 with 331 hands over to the meat's (doSentence), and the
+  petal is used up. Given to the poodles, or used with them, their local
+  script 201 reads that class. With it they fall asleep (bit 15), the
+  street's walk boxes clear and the mansion's door (473) loses class 24; the
+  meat goes back to the kitchen without its class. Without it they spit it
+  out (0300's put back). The class was set in the export's runs and then
+  lost: the meat was always put back, the poodles never slept and the
+  mansion's door stayed untouchable. The thievery trial could not begin.
+
+### What changed
+- Door map: tools/world_maps.py gets RETARGETS (the analysis's target,
+  arrival and switch replaced for those four doors), and 445 goes in
+  NOT_DOORS. engine/common/scummverse_world_maps.inc was edited by hand to
+  match (Monkey Island 229 links, was 230), because build/foreign is gone and
+  world_maps.py was not run.
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptClasses {0, 331, 6}, appended last as kWorldClassValue + 53
+    (0449's Sam & Max rows are + 51 and + 52), so no index moves.
+  - kWorldKeptValues rows for + 53 and for bit 15.
+  - kWorldValueReaders:
+    - the meat with the petal and the petal with the meat, both of
+      kWorldCarriedNeed and reading + 53;
+    - the poodles given or used with the meat, reading + 53 (and bit 15
+      too, through kWorldValueAlsos: asleep, their line, nothing changed);
+    - their Look, Walk to and Talk, by bit 15.
+  - A new table, kWorldPassingPictures {game, room, object}: a picture an
+    answer draws only until the next verb. Its one row is {0, 36, 476}. The
+    poodles' script draws 476 (the panel their sleep's lines are printed on)
+    and sets the verb script to 203, which takes it away.
+  - monkey 17 -> 18 (monkey-v43).
+- Export (engines/scumm/scummverse_world_export.inc), in the later games'
+  value-reader runs and touches: a passing picture is not filed among an
+  answer's others, so the new engine never leaves it drawn.
+- The kWorldCarriedNeed rows. A later game's first thing is filed as used up
+  only on a row of kWorldCarriedNeed, so both rows need it. Without it, the
+  petal stayed carried when the meat was used on it.
+- New engine (engines/scummverse/sandbox.cpp): SandboxEngine::valueReader's
+  put-back skip now lets a row of kWorldCarriedNeed through. A kWorldPutBacks
+  thing (the meat, from 0300) answers by its rows only where it lies, but
+  this row applies only while the thing is carried.
+- No VAR( is added: check_whole_vars is unaffected.
+
+### Results
+- Monkey Island's things file, compared with live 0449's export:
+  - answers by a value kept: 873, was 843. The 30 new ones are 26 of the
+    poodles (by + 53 and bit 15), 2 of the meat on the petal and 2 of the
+    petal on the meat.
+  - answers of one: 13594, was 13562. The 32 new ones are all the street's
+    other archway (445), which is no longer a door.
+  - Every other Monkey Island and Maniac file is byte for byte the live
+    export's; only monkey-things.svo and the marker (monkey-v43) differ.
+- Verbs self-test, with live 0449's exports of the other games, exit 0. The
+  new line reads "Monkey Island's town and mansion: 2 of 2 played ... 5
+  walked through ... 1 kept through saves and loads; 0 failed".
+- The self-test was run twice with the same binary and exports, and every
+  line matched. Compared with live 0449's binary (build/null/scummvm), these
+  lines differ, and their checks still pass:
+  - The Secret of Monkey Island's records: 7296 of 7434 (were 7276 of 7414:
+    445's answers), and its two things: 6031 of 6160 (were 6023 of 6148).
+  - Monkey Island's sword fighting: 36 fights, 22 won (were 27 and 13). Full
+    Throttle's ride: 4 won, 2 lost (were 1 and 1).
+  - The Curse's two things: 835 of 910 with 3 where no tap finds it (were
+    838 and 0). The check holds: held drawn = played + no tap.
+  - These counts play out after Monkey Island's records, which come earlier
+    in the run. They look like a shift in the random sequence; that was not
+    proven.
+- Mutations: one binary with both live 0449's scummverse_world_maps.inc and
+  valueReader's old skip. It failed both cases (the high street's doors not
+  into their own rooms, 445 a door; the petal used with the meat, class not
+  kept), exit 17.
+
+### Tests
+- verbs self-test: a new line, "Monkey Island's town and mansion".
+  - The high street's five doors are each walked through into their own room
+    and back through that room's door (the store's and the church's opened
+    first), and 445 is no door.
+  - The poodles are given the plain meat: it is put back, they stay awake,
+    and the door is no way in.
+  - The petal is used with the meat (+ 53 at 1, the petal used up), and the
+    meat is given: they fall asleep, the meat goes back to the kitchen
+    without its class, and the door becomes a way in. This holds through a
+    save and a load. The door is opened and walked through into the foyer
+    (room 53).
+  - The meat is drugged the other way round and given to them asleep: kept,
+    nothing changed.
+- tools/test_sandbox_engine.py checks that line, gated on monkey-v43 and its
+  places. Its regex was run on this run's output (PASS).
+- tools/test_panel.cpp:
+  - a new 0473 case: the rows, the passing picture, the high street's links
+    and their ways back, and the version;
+  - the kept classes' count is 54 in the four asserts that count them
+    (0449's own included);
+  - 0391's "no other row of two carried" assert also allows the meat and
+    the petal.
+- test_panel, test_stage, test_world and test_talks pass (ASan/UBSan), built
+  with the rebased sources.
+- Not run: the data suite, tools/test_sandbox_engine.py itself, make in
+  build/null and tools/bootstrap.py (the coordinator's). Not tested on an
+  iPhone.
+
+### Not done
+- The rest of the thievery trial (see survey-0463.md):
+  - the foyer's first visit (door 632's Walk to once open, local 210);
+  - the breath mints, which only the storekeeper's talk sells (room 30's
+    local 211), and the money they need (the circus's talk, room 51's local
+    207);
+  - Otis's mints and gopher repellent, and his cake (room 31's local 203);
+  - the cake opened, and the hole with the file (53's 886, local 211);
+  - the sheriff (local 217, global 62, the harbour at 276 at 1).
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0463 to 0473 (0449 kept). Written on the live tree at 0449. Its kept class (the meat drugged, class 6 of 331), written as kWorldClassValue + 53 on the live tree (its last row there), is + 56 here, the last row, after 0468's leaflet (+ 55), in kWorldKeptClasses, kWorldKeptValues, kWorldValueReaders, kWorldValueAlsos, the new engine's self-test and test_panel; test_panel's four counts of kept classes 57. Its version note after 0467's; its rows of kWorldKeptValues after 0455's, kWorldValueReaders after 0455's room 39 door, kWorldValueAlsos after 0456's; its door-map rows in tools/world_maps.py after 0470's vortex. monkey export version 42 to 43. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
