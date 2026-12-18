@@ -252,6 +252,11 @@ def main():
         if ponds:
             print('\n'.join(ponds) + '\nFAIL: a pond of gators not as its scripts start it (common/scummverse_world_catalog.h, kWorldGatorsRows)')
             return 1
+        # (From 0470 a vortex's doors or levers not as its game starts them, kWorldVortexRows.)
+        vortices = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldVortexRows)' in line]
+        if vortices:
+            print('\n'.join(vortices) + '\nFAIL: a vortex not as its game starts it (common/scummverse_world_catalog.h, kWorldVortexRows)')
+            return 1
         return 0 if exported else 1
 
 

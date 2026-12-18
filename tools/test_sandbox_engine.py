@@ -2989,6 +2989,21 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s Gator Golf as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if gatorCases:
             print(f'PASS: {sgator.group(1)} of Sam & Max\'s Gator Golf played as a player plays it (the walk across barred, the gators laid lane by lane, on into room 26), {sgator.group(3)} kept')
+        # (From 0470, where its export is 0470's (samnmax-v43): the Mystery
+        # Vortex's magnets (rooms 37 and 38) as a player plays them: a hall door
+        # shut as the game starts them, told so; the mirror to the magnets'
+        # room; its levers set by their Use to a wrong door's code, each telling
+        # its colour; out: the doors open by their codes, the wrong one turning
+        # them round, the drawn one still shut; through a save and a load; its
+        # code set, the drawn door on into room 39. Before, each door went to
+        # room 39 as the hall began and the mirror went nowhere.)
+        svortex = re.search(r"selftest Sam & Max's Mystery Vortex: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        vortexCases = 1 if fishCases and exported_since(worlds, 'samnmax', 43) and all((worlds/f'samnmax-{room}.svw').exists() for room in (37, 38, 39)) else 0
+        if (vortexCases and not svortex) or (svortex and (svortex.group(4) != '0' or svortex.group(1) != svortex.group(2) or int(svortex.group(2)) < vortexCases or
+                (vortexCases and int(svortex.group(3)) < 1))):
+            raise SystemExit('FAIL: Sam & Max\'s Mystery Vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if vortexCases:
+            print(f'PASS: {svortex.group(1)} of Sam & Max\'s Mystery Vortex played as a player plays it (its magnets\' levers set, a wrong door turned round, the drawn one on into room 39), {svortex.group(3)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

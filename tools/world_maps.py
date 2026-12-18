@@ -322,6 +322,12 @@ NOT_DOORS |= {('comi', 30, 711)}
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 NOT_DOORS |= {('samnmax', 56, 529)}
+# From 0470 Sam & Max's Mystery Vortex: its hall's mirror (room 37, 349: its
+# Use starts local 218, which loads room 38, the magnets, by 355) a way there,
+# as the hall's doors (345 to 348) are to room 39 (see the catalog's
+# kWorldVortexRows). engine/common/scummverse_world_maps.inc was edited by
+# hand to match (build/foreign is gone).
+HAND_DOORS |= {('samnmax', 37, 349): (38, 355)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

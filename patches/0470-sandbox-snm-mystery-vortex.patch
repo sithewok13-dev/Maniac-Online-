@@ -1,0 +1,432 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 1015b4de..2574d7bc 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -664,6 +664,10 @@ static const int kWorldExportVersion = 25;
+ // From 0469 Sam & Max's again (Gator Golf's walk across, room 25's 252,
+ // gone through only as the gators lie, kWorldGatorsRows; the export checks
+ // the row against its game's arrays): "samnmax-v42".
++// From 0470 Sam & Max's again (the Mystery Vortex's magnets, room 38, set
++// by their levers, open its hall's doors, room 37's 345 to 348, as its game
++// opens them, kWorldVortexRows; the hall's mirror, 349, a way to room 38):
++// "samnmax-v43".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -759,7 +763,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+-		same(gameid, "samnmax") ? 17 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469)
++		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+ 		same(gameid, "atlantis") ? 17 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466)
+ 		same(gameid, "loom") ? 20 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464)
+ }
+@@ -9253,6 +9257,94 @@ inline bool worldGatorsAcross(const WorldGators &g, const WorldPond &p) {
+ 	for (int k = 0; k < 5; ++k) if (!(g.need[k] >> p.state[k] & 1)) return false;
+ 	return true;
+ }
++// From 0470 a hall of doors its magnets open (Sam & Max's Mystery Vortex;
++// read with descumm, nothing copied). Its game: the hall (room 37) has four
++// doors (345 to 348, `doors`), each starting with class 6 (shut: its Use
++// says a line, its walk-through, local 216, never begun). Its entry draws,
++// once, the door that goes on (var252, one of the four) and, the first time
++// (343's class 6 then taken), a code for each door (local 205: array250,
++// four of 1 to 7, each unlike those before); each entry then sets the first
++// two codes to 1 and 3 (local 221, `codes`) and paints each door its code's
++// colour. The hall's mirror (349, `mirror`) takes them to the magnets (room
++// 38, `magnets`; local 218), whose three levers (359 to 361, `levers`) each
++// toggle its state (0 or 1) by its Use; the code set is the first's state
++// and twice the second's and four times the third's (room 38's local 202
++// lights the room in its colour, `colours`). Leaving (room 38's exit, local
++// 201) shuts each door (class 6 given) but those whose code is the one set
++// (class 6 taken). A door open: walked through (216); the one drawn goes on
++// into room 39 (loadRoomWithEgo(365, 39)), any other turns them round back
++// into the hall, its lines said. Before, the four were plain doors to room
++// 39 however the magnets were set, the mirror led nowhere and room 38 was
++// never come to.
++// The new engine: the mirror a way to room 38 (tools/world_maps.py's
++// HAND_DOORS); what is drawn kept as kWorldVortexValue + 0 (the door that
++// goes on, 1 to 4; 0 none yet) and + 1, + 2 (the third and fourth codes,
++// drawn as local 205 draws four), + 3 the doors open (a bit for each); the
++// levers' states are their pictures, kept as any. A door tapped is walked
++// to; shut, told so (and its colour), not gone through; open but not the one
++// drawn, told it turns them round, not gone through; else through.
++struct WorldVortex { short game, hall, magnets; int doors[4], levers[3], mirror; short codes[2]; };
++static const WorldVortex kWorldVortexRows[] = {{6, 37, 38, {345, 346, 347, 348}, {359, 360, 361}, 349, {1, 3}}};
++static const int kWorldVortexValue = 0x7F00; // (from 0470: + 0 the door drawn, + 1 and + 2 the codes drawn, + 3 the doors open; not kWorldRoadMet's 0x7E00 nor kWorldGatorValue's 0x7900)
++static const char *const kWorldVortexColours[8] = {"dark", "red", "yellow", "orange", "blue", "purple", "green", "white"}; // (as local 221 paints a code and local 202 lights it; 0, none set, room 38 dimmed)
++inline const WorldVortex *worldVortexHall(int game, int room) {
++	for (const WorldVortex &v : kWorldVortexRows) if (v.game == game && v.hall == room) return &v;
++	return nullptr;
++}
++inline const WorldVortex *worldVortexMagnets(int game, int room) {
++	for (const WorldVortex &v : kWorldVortexRows) if (v.game == game && v.magnets == room) return &v;
++	return nullptr;
++}
++inline bool worldVortexValue(int game, int var) {
++	for (const WorldVortex &v : kWorldVortexRows) if (v.game == game && var >= kWorldVortexValue && var <= kWorldVortexValue + 3) return true;
++	return false;
++}
++inline int worldVortexDoor(const WorldVortex &v, int object) {
++	for (int k = 0; k < 4; ++k) if (v.doors[k] == object) return k;
++	return -1;
++}
++inline int worldVortexLever(const WorldVortex &v, int object) {
++	for (int k = 0; k < 3; ++k) if (v.levers[k] == object) return k;
++	return -1;
++}
++// The code the levers set, by their states (pictures): 0 to 7.
++inline int worldVortexCode(const int *states) {
++	int code = 0;
++	for (int k = 0; k < 3; ++k) code += (states[k] == 1 ? 1 : 0) << k;
++	return code;
++}
++// The doors' codes: the two each entry sets, then the two drawn.
++inline void worldVortexCodes(const WorldVortex &v, int third, int fourth, int *codes) {
++	codes[0] = v.codes[0]; codes[1] = v.codes[1]; codes[2] = third; codes[3] = fourth;
++}
++// The doors the magnets' room leaves open (local 201): a bit for each whose
++// code is the one set.
++inline int worldVortexOpen(const int *codes, int code) {
++	int open = 0;
++	for (int k = 0; k < 4; ++k) if (codes[k] == code) open |= 1 << k;
++	return open;
++}
++// What a door's walk-through does (local 216 by class 6 and var252): 0
++// shut, 1 turned round into the hall, 2 on into room 39. `drawn` the door
++// that goes on, 1 to 4.
++inline int worldVortexWay(int open, int drawn, int k) {
++	if (k < 0 || k >= 4 || !(open >> k & 1)) return 0;
++	return drawn == k + 1 ? 2 : 1;
++}
++// Four codes as local 205 draws them, each of 1 to 7 unlike those before,
++// `next` giving 1 to 7 each time.
++template<typename Next> inline void worldVortexDraw(Next next, int *codes) {
++	for (int k = 0; k < 4; ++k) {
++		int c;
++		bool again;
++		do {
++			c = next();
++			again = false;
++			for (int j = 0; j < k; ++j) again = again || codes[j] == c;
++		} while (again);
++		codes[k] = c;
++	}
++}
+ struct WorldPlayerArrival { short game, room; };
+ static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}, {8, 31}, // (from 0361 the MU spire's, room 31: its strange device's tap walks them to it)
+ 	{8, 90}, // (from 0417 the alcove's: its plates' script (global 262, kWorldCompletions) has the camera follow the one played, actorFollowCamera, which took the export back to the room it began in, 2)
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index f9b8f2c0..14f69918 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -323,7 +323,7 @@ static const WorldLink kWorldMap_samnmaxLinks[] = {
+ 	{23, 229, 21, 0, 0}, {24, 238, 10, 105, 0}, {24, 240, 25, 245, 0}, {25, 245, 24, 240, 0}, {25, 252, 26, 271, 0}, {26, 271, 24, 240, 0},
+ 	{27, 277, 10, 102, 0}, {27, 279, 28, 284, 0}, {27, 281, 32, 313, 0}, {28, 284, 27, 279, 0}, {30, 296, 32, 314, 0}, {32, 313, 27, 0, 0},
+ 	{32, 314, 30, 0, 0}, {35, 321, 10, 103, 0}, {36, 332, 10, 104, 0}, {36, 333, 37, 343, 0}, {37, 343, 36, 333, 0}, {37, 344, 40, 376, 0},
+-	{37, 345, 39, 365, 0}, {37, 346, 39, 365, 0}, {37, 347, 39, 365, 0}, {37, 348, 39, 365, 0}, {38, 355, 37, 349, 0}, {39, 365, 37, 0, 0},
++	{37, 345, 39, 365, 0}, {37, 346, 39, 365, 0}, {37, 347, 39, 365, 0}, {37, 348, 39, 365, 0}, {37, 349, 38, 355, 0}, {38, 355, 37, 349, 0}, {39, 365, 37, 0, 0},
+ 	{40, 376, 37, 344, 0}, {41, 384, 10, 106, 0}, {42, 387, 43, 391, 0}, {42, 388, 10, 107, 0}, {43, 391, 42, 387, 0}, {43, 393, 44, 407, 0},
+ 	{43, 394, 48, 456, 0}, {43, 395, 45, 427, 0}, {44, 406, 47, 435, 0}, {44, 407, 43, 393, 0}, {45, 427, 43, 395, 0}, {47, 435, 44, 406, 0},
+ 	{48, 456, 43, 394, 0}, {51, 476, 52, 480, 0}, {51, 477, 10, 108, 0}, {52, 480, 51, 476, 0}, {52, 482, 53, 493, 0}, {53, 491, 56, 528, 0},
+@@ -552,7 +552,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_indy3Rooms, 119, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+-	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
++	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 98, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 69, kWorldMap_digLinks, 160, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 141, kWorldMap_comiAreas, 6},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c3b28e12..1e1f679a 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2275,6 +2275,17 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		if (wrong) warning("SCUMMVERSE world things: %s room %d's gators: %d of 25 not as its scripts start them (kWorldGatorsRows)", kWorldGames[gameIndex].gameid, p.room, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's gators as named", kWorldGames[gameIndex].gameid, p.room);
+ 	}
++	// (From 0470 each vortex against kWorldVortexRows: its hall's doors with
++	// class 6 (shut) and its magnets' levers in their state 0, as its game
++	// starts them. Told where one is not, tools/export_worlds.py failing.)
++	for (const WorldVortex &v : kWorldVortexRows) {
++		if (v.game != gameIndex || _game.version <= 2 || shouldQuit()) continue;
++		int wrong = 0;
++		for (int k = 0; k < 4; ++k) wrong += !getClass(v.doors[k], 6);
++		for (int k = 0; k < 3; ++k) wrong += getState(v.levers[k]) != 0;
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's vortex: %d of 7 not as its game starts them (kWorldVortexRows)", kWorldGames[gameIndex].gameid, v.hall, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's vortex as named", kWorldGames[gameIndex].gameid, v.hall);
++	}
+ 	// (From 0284 an actor its game cannot dress as the start leaves it, its
+ 	// costume's block not where its directory says (Fate of Atlantis's 11,
+ 	// costume 209, from its title), wears none, as one never shown: put
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 43cded5f..63509939 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -541,6 +541,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// left, down (118 at 2). Not on the tour's way.)
+ 	for (const WorldLeftValue &l : kWorldLeftValues)
+ 		if (arriving && (!_touring.on || _touring.paused) && _game >= 0 && l.game == _game && l.room == _room && keptValue(_game, l.var) == l.value) _kept[_game * 65536 + l.var] = l.to;
++	if (arriving && (!_touring.on || _touring.paused)) vortexLeft(); // (from 0470: kWorldVortexRows)
+ 	for (const WorldEntryPicture &e : kWorldEntryPictures)
+ 		if (arriving && e.game == game && e.room == room) _pictures.erase(thingKey(game, room, e.object));
+ 	for (int i = 0; i < StageBridge::objectCount(); ++i) {
+@@ -1417,6 +1418,7 @@ bool SandboxEngine::ownAnswer(int id, int kind, int target, bool onlyFound, cons
+ 		_going.x = x; _going.y = y; _going.facing = facing;
+ 	}
+ 	notesAfter(_game, _room, id, kind); // (from 0339)
++	if (after != from) vortexGlows(id); // (from 0470: kWorldVortexRows; a lever moved)
+ 	return true;
+ }
+ 
+@@ -5252,6 +5254,67 @@ bool SandboxEngine::pondStops(int door) {
+ 	return true;
+ }
+ 
++// From 0470 a vortex's draws (kWorldVortexRows), made once as its hall's
++// entry and local 205 make them: the door that goes on, and four codes of
++// which the last two are kept (local 221 sets the first two each entry).
++void SandboxEngine::vortexDrawn(const WorldVortex &v) {
++	const int g = v.game;
++	if (!keptValue(g, kWorldVortexValue)) _kept[g * 65536 + kWorldVortexValue] = 1 + (int)_draws.getRandomNumber(3);
++	if (keptValue(g, kWorldVortexValue + 1) && keptValue(g, kWorldVortexValue + 2)) return;
++	int codes[4];
++	worldVortexDraw([&]() { return 1 + (int)_draws.getRandomNumber(6); }, codes);
++	_kept[g * 65536 + kWorldVortexValue + 1] = codes[2];
++	_kept[g * 65536 + kWorldVortexValue + 2] = codes[3];
++}
++
++// The doors' codes (vortexDrawn first).
++void SandboxEngine::vortexCodes(const WorldVortex &v, int *codes) {
++	vortexDrawn(v);
++	worldVortexCodes(v, keptValue(v.game, kWorldVortexValue + 1), keptValue(v.game, kWorldVortexValue + 2), codes);
++}
++
++// The code the levers set now (their pictures).
++int SandboxEngine::vortexCode(const WorldVortex &v) const {
++	int states[3];
++	for (int k = 0; k < 3; ++k) states[k] = pictureIn(v.game, v.magnets, v.levers[k]);
++	return worldVortexCode(states);
++}
++
++// Leaving the magnets' room (here, for another place): the doors open as its
++// exit (local 201) leaves them.
++void SandboxEngine::vortexLeft() {
++	const WorldVortex *v = _game >= 0 ? worldVortexMagnets(_game, _room) : nullptr;
++	if (!v) return;
++	int codes[4];
++	vortexCodes(*v, codes);
++	const int open = worldVortexOpen(codes, vortexCode(*v));
++	if (open) _kept[_game * 65536 + kWorldVortexValue + 3] = open;
++	else _kept.erase(_game * 65536 + kWorldVortexValue + 3);
++}
++
++// A lever's answer played in the magnets' room: the colour it lights.
++void SandboxEngine::vortexGlows(int id) {
++	const WorldVortex *v = _game >= 0 ? worldVortexMagnets(_game, _room) : nullptr;
++	if (!v || worldVortexLever(*v, id) < 0) return;
++	announce(Common::String::format("The magnets glow %s.", kWorldVortexColours[vortexCode(*v)]).c_str());
++}
++
++// Whether a hall door's walk-through stops here: shut (told its colour), or
++// open but not the one that goes on (it turns them round).
++bool SandboxEngine::vortexStops(int door) {
++	const WorldVortex *v = _game >= 0 ? worldVortexHall(_game, _room) : nullptr;
++	const int k = v ? worldVortexDoor(*v, door) : -1;
++	if (k < 0) return false;
++	int codes[4];
++	vortexCodes(*v, codes);
++	const int way = worldVortexWay(keptValue(_game, kWorldVortexValue + 3), keptValue(_game, kWorldVortexValue), k);
++	if (way == 2) return false;
++	if (way == 1) announce("Through that door the vortex only turns you round, back into the hall.");
++	else announce(Common::String::format("That door's magnets hold it shut. It glows %s.", kWorldVortexColours[codes[k]]).c_str());
++	if (!_testing) saveState();
++	return true;
++}
++
+ // From 0332 a session here with a clock (kWorldSessionClocks): counted while
+ // the one played is in it and nothing is under way (a talk, a line, a way
+ // there, a close-up); run out, ended in its talk.
+@@ -9102,6 +9165,9 @@ void SandboxEngine::reachDoor() {
+ 	// (From 0469 a pond's walk across, kWorldGatorsRows: on only as the gators
+ 	// lie; on the tour's way, gone through.)
+ 	if (!_touring.on && pondStops(link.object)) { _door = -1; return; }
++	// (From 0470 a vortex's door, kWorldVortexRows: through only open and the
++	// one drawn; on the tour's way, gone through.)
++	if (!_touring.on && vortexStops(link.object)) { _door = -1; return; }
+ 	// (Shut: seen opening a moment first, as the game shows it open; not a
+ 	// door to somewhere not installed.)
+ 	if (installed(_game, link.target) && openDoor(link.object)) { thingSets(link.object, kWorldVerbOpen); _opening = kDoorOpening; return; }
+@@ -11736,6 +11802,9 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// (From 0469 a pond's, kWorldGatorsRows: a state 0 to 3, the fish on
+ 			// the tee 0 or 1; else let go.)
+ 			const bool pond = g >= 0 && g < worldGameCount() && worldGatorsValue(g, var) && value >= 0 && value <= (var == kWorldGatorValue + 5 ? 1 : 3);
++			// (From 0470 a vortex's, kWorldVortexRows: the door drawn 0 to 4, a
++			// code 0 to 7, the doors open 0 to 15; else let go.)
++			const bool vortex = g >= 0 && g < worldGameCount() && worldVortexValue(g, var) && value >= 0 && value <= (var == kWorldVortexValue ? 4 : var == kWorldVortexValue + 3 ? 15 : 7);
+ 			// (From 0426 a flight's: its bit 1, its planes and those shot within
+ 			// 0 and 1000, a damaged state's below 0 let go.)
+ 			bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
+@@ -11745,8 +11814,8 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool roadHealth = g >= 0 && g < worldGameCount() && worldRoadCarValue(g, var);
+ 			if (roadHealth) value = CLIP<int>(value, 0, worldRoadCar(g)->healthMost);
+ 			flown = flown || roadHealth;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's)
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -17811,6 +17880,73 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && gatorFailed(shownAsPlayed(25) && walkAcross() && _game == g && _room == 26, "back in room 25 with the gators laid: the walk across not gone through");
+ 		if (ok) { ++c.gatorPlayed; ++c.gatorKept; }
+ 	}
++	// (From 0470 the Mystery Vortex's magnets as a player plays them (rooms 37
++	// and 38, kWorldVortexRows; read with descumm, nothing copied): a hall door
++	// tapped while the magnets hold it shut: not gone through, told; the
++	// mirror (349) tapped: on to the magnets' room; its levers used (the hand)
++	// to set the code of a door not the one drawn, each telling its colour;
++	// out again: that door open, the others as their codes; it tapped: turned
++	// round, still in the hall; the one drawn still shut; through a save and a
++	// load; back at the magnets, its code set; out, the one drawn tapped: on
++	// into room 39. Before, each door went to room 39 as the hall began, the
++	// mirror went nowhere.)
++	const WorldVortex *vortex = nullptr;
++	for (const WorldVortex &v : kWorldVortexRows) if (v.game == g) vortex = &v;
++	auto vortexFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.vortexFailed; warning("SCUMMVERSE sandbox Sam & Max's Mystery Vortex: %s: %s", what, how); }
++		return ok;
++	};
++	// (A door of the place tapped as a player taps it, plain: walked to, and
++	// through if it lets them.)
++	auto doorTapped = [&](int id) {
++		int sx = -1, sy = -1;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		if (!thingPoint(id, sx, sy)) return false;
++		_notice.clear(); _noticeClock = 0;
++		const int room = _room;
++		tap(sx, sy);
++		for (int t = 0; t < 40000 && _game == g && _room == room && (StageBridge::moving(_player) || _door >= 0 || _opening); ++t) step(1);
++		return true;
++	};
++	// (The levers set to a code by their Use (the hand), one at a time, each
++	// telling the colour it lights.)
++	auto leversSet = [&](int code) {
++		for (int k = 0; k < 3; ++k) {
++			if ((pictureIn(g, vortex->magnets, vortex->levers[k]) == 1) == ((code >> k & 1) != 0)) continue;
++			if (!tapOn(-1, vortex->levers[k], kWorldVerbPickUp)) return false;
++			settle();
++			if (!_notice.contains(kWorldVortexColours[vortexCode(*vortex)])) return false;
++		}
++		return vortexCode(*vortex) == code;
++	};
++	if (vortex && installed(g, vortex->hall) && installed(g, vortex->magnets) && installed(g, 39)) {
++		what = "the hall's doors opened by the magnets' levers, a wrong door turned round, the one drawn on into room 39";
++		++c.vortexCases;
++		fresh();
++		const int hallDoor = vortex->doors[0];
++		const WorldLink *out = worldLinkTo(g, vortex->magnets, vortex->hall);
++		const int magnetsOut = out ? out->object : -1;
++		bool ok = vortexFailed(shownAsPlayed(vortex->hall) && !keptValue(g, kWorldVortexValue + 3), "the hall not shown, or a door open as the game starts");
++		ok = ok && vortexFailed(doorTapped(hallDoor) && _game == g && _room == vortex->hall && _notice.contains("shut"), "a door gone through, or not told shut, as the magnets hold it");
++		const int drawn = keptValue(g, kWorldVortexValue);
++		int codes[4] = {0, 0, 0, 0};
++		if (ok) vortexCodes(*vortex, codes);
++		ok = ok && vortexFailed(drawn >= 1 && drawn <= 4 && codes[0] == vortex->codes[0] && codes[1] == vortex->codes[1] && codes[2] >= 1 && codes[2] <= 7 && codes[3] >= 1 && codes[3] <= 7 && codes[2] != codes[3],
++			"the door that goes on, or the codes, not drawn as its hall's entry draws them");
++		int wrong = -1;
++		for (int k = 0; ok && k < 4 && wrong < 0; ++k) if (codes[k] != codes[drawn - 1]) wrong = k;
++		ok = ok && vortexFailed(wrong >= 0 && doorTapped(vortex->mirror) && _game == g && _room == vortex->magnets, "the mirror tapped: not on to the magnets' room");
++		ok = ok && vortexFailed(leversSet(codes[wrong]), "the levers not set by their Use to a wrong door's code, or their colour not told");
++		ok = ok && vortexFailed(doorTapped(magnetsOut) && _game == g && _room == vortex->hall && keptValue(g, kWorldVortexValue + 3) == worldVortexOpen(codes, codes[wrong]),
++			"out of the magnets' room: the doors not left open by the code set");
++		ok = ok && vortexFailed(doorTapped(vortex->doors[wrong]) && _game == g && _room == vortex->hall && _notice.contains("round"), "a wrong door open: gone through, or not turned round");
++		ok = ok && vortexFailed(doorTapped(vortex->doors[drawn - 1]) && _game == g && _room == vortex->hall && _notice.contains("shut"), "the one drawn not shut while the code set is another's");
++		ok = ok && vortexFailed(saved() && keptValue(g, kWorldVortexValue) == drawn && keptValue(g, kWorldVortexValue + 3) == worldVortexOpen(codes, codes[wrong]) && keptValue(g, kWorldVortexValue + 1) == codes[2] &&
++			keptValue(g, kWorldVortexValue + 2) == codes[3] && vortexCode(*vortex) == codes[wrong], "the draws, the doors open or the levers not kept through a save and a load");
++		ok = ok && vortexFailed(shownAsPlayed(vortex->magnets) && leversSet(codes[drawn - 1]) && doorTapped(magnetsOut) && _game == g && _room == vortex->hall, "the levers not set to the drawn door's code, or not back in the hall");
++		ok = ok && vortexFailed(doorTapped(vortex->doors[drawn - 1]) && _game == g && _room == 39, "the drawn door open: not on into room 39");
++		if (ok) { ++c.vortexPlayed; ++c.vortexKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -30617,7 +30753,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 				for (const Overlay &d : drawn)
+ 					if (d.kind == (who < 0 ? kOverNotice : kOverSpeech) && d.text == said) { ownDrawn += same && d.color == shownColor; same = same && d.color == shownColor; }
+ 			}
+-			same = same && (lines || (_speech.empty() && _notice.empty()));
++			// (From 0470 a vortex lever moved, silent in its game but lit there:
++			// its colour told, vortexGlows.)
++			const WorldVortex *magnets = worldVortexMagnets(snm, room);
++			const bool glows = magnets && worldVortexLever(*magnets, id) >= 0 && after != from && _notice.hasPrefix("The magnets glow ");
++			same = same && (lines || (_speech.empty() && (_notice.empty() || glows)));
+ 			if (!same) warning("SCUMMVERSE sandbox: %d in room %d, verb %d from %d: said %d letters by %d, shown %d%s (its record: %d lines, %d%s)", id, room, kind, from, (int)(_speech.size() + _notice.size()), _speaker, pictureNow(o, id), isCarried(snm, room, id) ? ", carried" : "", lines, after, took ? ", taken" : "");
+ 			if (same && !pointer) {
+ 				ownLines += lines; ownPictures += after != from; ownTaken += took; ownTakenLook += goneLook; ownIconed += iconed; ownUnpictured += uncarried; ownPast += from > 1 || after > 1;
+@@ -33231,6 +33371,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's Gator Golf: %d of %d played as a player plays them (the walk across barred, the fish bucket on the tee, the gators laid lane by lane, through a save and a load, on into room 26), %d kept through saves and loads; %d failed",
+ 		snmTalks.gatorPlayed, snmTalks.gatorCases, snmTalks.gatorKept, snmTalks.gatorFailed);
+ 	failed += snmTalks.gatorFailed;
++	// (From 0470) Sam & Max's Mystery Vortex: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's Mystery Vortex: %d of %d played as a player plays them (a hall door shut, the mirror to the magnets, their levers set, a wrong door turned round, through a save and a load, the one drawn on into room 39), %d kept through saves and loads; %d failed",
++		snmTalks.vortexPlayed, snmTalks.vortexCases, snmTalks.vortexKept, snmTalks.vortexFailed);
++	failed += snmTalks.vortexFailed;
+ 	// (From 0324) Sam & Max's things carried used on each other in its box:
+ 	// see samnmaxBoxPlayed.
+ 	const SamnmaxBox snmBox = samnmaxBoxPlayed();
+@@ -36578,6 +36722,12 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				// go first (`armed` at 1), as a pass leaves it; else the catch, not
+ 				// the door's place: the Last Crusade's Henry's cell.)
+ 				if (const WorldDoorCatch *caught = worldDoorCatch(g, link.room, link.object)) _kept[g * 65536 + caught->armed] = 1;
++				// (From 0470 a vortex's hall door, kWorldVortexRows: made the one drawn
++				// and opened first, as its magnets would leave it.)
++				if (const WorldVortex *v = worldVortexHall(g, link.room)) if (worldVortexDoor(*v, link.object) >= 0) {
++					_kept[g * 65536 + kWorldVortexValue] = worldVortexDoor(*v, link.object) + 1;
++					_kept[g * 65536 + kWorldVortexValue + 3] = 1 << worldVortexDoor(*v, link.object);
++				}
+ 				// (From 0280 one its game starts untouchable until the answer there
+ 				// that opens it (startShut): that answer given first, below.)
+ 				const bool shutAtStart = !_touched.contains(thingKey(g, link.room, link.object)) && startShut(g, link.room, link.object);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 30e2c25f..19820b58 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -1136,7 +1136,8 @@ private:
+ 	struct SamnmaxTalks { int cases = 0, played = 0, choices = 0, drawn = 0, said = 0, kept = 0, failed = 0;
+ 		int laterCases = 0, laterPlayed = 0, laterChoices = 0, laterSaid = 0, laterKept = 0, laterFailed = 0; // (from 0401: its later things, see samnmaxTalksPlayed)
+ 		int fishCases = 0, fishPlayed = 0, fishSaid = 0, fishKept = 0, fishFailed = 0; // (from 0402: the World of Fish's big fish and three places, see samnmaxTalksPlayed)
+-		int gatorCases = 0, gatorPlayed = 0, gatorKept = 0, gatorFailed = 0; }; // (from 0469: Gator Golf)
++		int gatorCases = 0, gatorPlayed = 0, gatorKept = 0, gatorFailed = 0; // (from 0469: Gator Golf)
++		int vortexCases = 0, vortexPlayed = 0, vortexKept = 0, vortexFailed = 0; }; // (from 0470: the Mystery Vortex's magnets)
+ 	SamnmaxTalks samnmaxTalksPlayed();
+ 	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
+ 	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)
+@@ -1332,6 +1333,15 @@ private:
+ 	void pondLay();
+ 	bool pondTap(double x, double y);
+ 	bool pondStops(int door);
++	// (From 0470 a vortex's hall and magnets, kWorldVortexRows: its draws made
++	// once, the doors left open as the magnets' room is left, a lever's
++	// colour told, a hall door stopped while shut or not the one drawn.)
++	void vortexDrawn(const WorldCatalog::WorldVortex &v);
++	void vortexCodes(const WorldCatalog::WorldVortex &v, int *codes);
++	int vortexCode(const WorldCatalog::WorldVortex &v) const;
++	void vortexLeft();
++	void vortexGlows(int id);
++	bool vortexStops(int door);
+ 	int _sessionTicks = -1; // (from 0332 the ticks the one played has been in a session here, its clock's; -1 none)
+ 	int stepAwayWith(int id, int kind) const;
+ 	void stepAwayKeeper(bool hidden);

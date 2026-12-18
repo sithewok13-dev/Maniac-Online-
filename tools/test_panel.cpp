@@ -3112,9 +3112,62 @@ int main() {
 		WorldPond fresh;
 		worldPondLaid(*g, none, fresh);
 		assert(worldGatorLane(*g, fresh, 4, 200) && fresh.state[4] == 2 && fresh.x[4] == 170 && fresh.facing[4] == 1 && fresh.facing[4] == g->facing[4][1]);
-		assert(worldExportVersion("samnmax") == kWorldExportVersion + 17);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 17); // (from 0470 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0469 Sam & Max's Gator Golf, its pond of gators turn by turn and its walk across, in the catalog (export version 42)");
+	// (From 0470) Sam & Max's Mystery Vortex (rooms 37 and 38,
+	// kWorldVortexRows): one row, its doors still doors to room 39 and its
+	// mirror now a way to room 38 (and back); the code its levers set (1, 2
+	// and 4, as room 38's local 202 adds their states); the doors its exit
+	// (local 201) leaves open by their codes, the first two 1 and 3 as local
+	// 221 sets them; a door's walk-through (local 216): shut, turned round, or
+	// on; four codes drawn as local 205 draws them, each unlike those before;
+	// its kept values, none another's; the version, 42.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		int rows = 0;
+		for (const WorldVortex &v : kWorldVortexRows) { assert(v.game == snm); ++rows; }
+		const WorldVortex *v = worldVortexHall(snm, 37);
+		assert(rows == 1 && v && v == worldVortexMagnets(snm, 38) && !worldVortexHall(snm, 38) && !worldVortexMagnets(snm, 37) && !worldVortexHall(snm - 1, 37));
+		assert(v->mirror == 349 && v->codes[0] == 1 && v->codes[1] == 3);
+		for (int k = 0; k < 4; ++k) {
+			assert(v->doors[k] == 345 + k && worldVortexDoor(*v, 345 + k) == k);
+			const WorldLink *door = worldLinkFrom(snm, 37, 345 + k);
+			assert(door && door->target == 39 && door->arrival == 365);
+		}
+		for (int k = 0; k < 3; ++k) assert(v->levers[k] == 359 + k && worldVortexLever(*v, 359 + k) == k);
+		assert(worldVortexDoor(*v, 349) < 0 && worldVortexDoor(*v, 344) < 0 && worldVortexLever(*v, 362) < 0);
+		const WorldLink *mirror = worldLinkFrom(snm, 37, 349), *back = worldLinkFrom(snm, 38, 355);
+		assert(mirror && mirror->target == 38 && mirror->arrival == 355 && back && back->target == 37 && back->arrival == 349);
+		// (The code: the first lever's state, twice the second's, four times
+		// the third's; a picture other than 1 counts as 0.)
+		const int none[3] = {0, 0, 0}, first[3] = {1, 0, 0}, last[3] = {0, 0, 1}, all[3] = {1, 1, 1}, odd[3] = {2, 1, 0};
+		assert(worldVortexCode(none) == 0 && worldVortexCode(first) == 1 && worldVortexCode(last) == 4 && worldVortexCode(all) == 7 && worldVortexCode(odd) == 2);
+		int codes[4];
+		worldVortexCodes(*v, 5, 6, codes);
+		assert(codes[0] == 1 && codes[1] == 3 && codes[2] == 5 && codes[3] == 6);
+		assert(worldVortexOpen(codes, 0) == 0 && worldVortexOpen(codes, 1) == 1 && worldVortexOpen(codes, 3) == 2 && worldVortexOpen(codes, 6) == 8 && worldVortexOpen(codes, 7) == 0);
+		worldVortexCodes(*v, 3, 2, codes); // (a drawn code may be one local 221 sets: both doors open)
+		assert(worldVortexOpen(codes, 3) == (2 | 4) && worldVortexOpen(codes, 2) == 8);
+		// (A door's walk: shut while its bit is clear; open, on only the drawn.)
+		assert(worldVortexWay(0, 1, 0) == 0 && worldVortexWay(1, 1, 0) == 2 && worldVortexWay(1, 2, 0) == 1 && worldVortexWay(6, 3, 2) == 2 && worldVortexWay(6, 3, 1) == 1 && worldVortexWay(6, 3, 3) == 0);
+		assert(worldVortexWay(15, 0, 0) == 1 && worldVortexWay(15, 4, 4) == 0 && worldVortexWay(15, 4, -1) == 0);
+		// (The draws: each unlike those before, a repeat drawn again.)
+		const int seq[] = {4, 4, 7, 4, 7, 1, 2};
+		int at = 0, drawn[4];
+		worldVortexDraw([&]() { return seq[at++]; }, drawn);
+		assert(at == 7 && drawn[0] == 4 && drawn[1] == 7 && drawn[2] == 1 && drawn[3] == 2);
+		assert(std::string(kWorldVortexColours[0]) == "dark" && std::string(kWorldVortexColours[1]) == "red" && std::string(kWorldVortexColours[7]) == "white");
+		assert(worldVortexValue(snm, kWorldVortexValue) && worldVortexValue(snm, kWorldVortexValue + 3) && !worldVortexValue(snm, kWorldVortexValue + 4) && !worldVortexValue(snm - 1, kWorldVortexValue));
+		assert(!worldKeptValue(snm, kWorldVortexValue) && !worldPiecesValue(snm, kWorldVortexValue) && kWorldVortexValue + 3 < kWorldTiedNeed && kWorldVortexValue > kWorldRoadMet + 8);
+		for (int g = 0; g < worldGameCount(); ++g) for (int k = 0; k <= 3; ++k)
+			assert(!worldDialValue(g, kWorldVortexValue + k) && !worldProbeValue(g, kWorldVortexValue + k) && !worldGatorsValue(g, kWorldVortexValue + k) && !worldRoadValue(g, kWorldVortexValue + k));
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 18);
+	}
+	std::puts("PASS: from 0470 Sam & Max's Mystery Vortex, its magnets' levers opening its hall's doors and its mirror to them, in the catalog (export version 43)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

@@ -32428,3 +32428,166 @@ descumm; nothing was copied.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0470 — Sam & Max's Mystery Vortex: its hall's doors opened only by its magnets' levers, as its game opens them, and its mirror a way to the magnets (samnmax export version 43)
+
+Stacked on 0469 (written on 0469 as first made, on the live tree at 0449; snm8/work).
+
+It was checked against the original's
+scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - The Mystery Vortex's hall (room 37) has four doors (345 to 348). The door
+    analysis made each a plain door to room 39, so the new engine let Sam
+    through any of them at once. In the game:
+    - Each door starts with class 6 (SAMNMAX.SM0). While it has it, the
+      door's Use (event 3, the hand) only says a line.
+    - The hall's entry draws, once, the door that goes on (var252, one of 345
+      to 348). The first time in (343's class 6 then taken) its local 205
+      draws a code for each door (array250: four of 1 to 7, each unlike those
+      before). Every entry, local 221 then sets the first two codes to 1 and
+      3 and paints each door in its code's colour.
+    - The hall's mirror (349) takes them to the magnets (room 38) by its Use
+      (local 218, loadRoomWithEgo(355, 38)). The analysis had no way there,
+      so room 38 was never come to in the new engine.
+    - Room 38's three levers (359 to 361) each toggle their state by their
+      Use. The code set is the first's state, plus twice the second's, plus
+      four times the third's (local 202 lights the room in that code's
+      colour).
+    - Room 38's exit (local 201) gives each door class 6 again, but takes it
+      from those whose code is the one set.
+    - A door without class 6 is walked through (local 216). The drawn one
+      goes on into room 39. Any other turns them round, back into the hall,
+      with their lines.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldVortexRows has one row, Sam & Max's: the hall (37), the magnets
+    (38), the doors, the levers, the mirror and the two codes local 221 sets.
+  - kWorldVortexValue (0x7F00: above the gators' 0x7D00 and the roads'
+    0x7E00, below kWorldTiedNeed's 0x7FE0) holds the kept values:
+    - + 0, the door drawn (1 to 4; 0 none yet);
+    - + 1 and + 2, the third and fourth codes drawn;
+    - + 3, the doors open (a bit each).
+    The levers' states are their pictures, kept as any.
+  - New pure rules: worldVortexCode (the levers' code), worldVortexCodes,
+    worldVortexOpen (local 201), worldVortexWay (local 216: shut, turned
+    round, or on), worldVortexDraw (local 205's draw), and the colours'
+    names (kWorldVortexColours).
+  - samnmax 16 -> 17 (export version 42).
+- Map. {37, 349, 38, 355} was added to the door map:
+  tools/world_maps.py's HAND_DOORS, and
+  engine/common/scummverse_world_maps.inc edited by hand to match
+  (build/foreign is gone). Room 38's way back (355 to 37's 349) was already
+  there.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - The draws are made once, when first needed, with the engine's own draw
+    (kWorldKeptDraws' _draws), and kept (vortexDrawn).
+  - Leaving the magnets' room for another place (not on the tour) leaves the
+    doors open as local 201 does (vortexLeft, beside kWorldLeftValues in
+    enter()).
+  - A lever moved by its Use tells the colour the magnets now glow
+    (vortexGlows, at the end of ownAnswer), since the room's light is not
+    redrawn in the new engine.
+  - A hall door walked to (reachDoor, after pondStops) is gone through only
+    when it is open and the drawn one (vortexStops):
+    - shut, an engine notice says so and gives its colour;
+    - open but not drawn, a notice says the vortex turns them round.
+    On the tour's way, the doors are gone through.
+  - The "doors" self-test makes each hall door the drawn one, and open,
+    before it taps it, as it unlocks the Last Crusade's cells first. A
+    damaged save's out-of-range value is let go when it is loaded.
+- Export (engines/scumm/scummverse_world_export.inc): as Sam & Max's things
+  export begins, the row is checked against the game: each door with class
+  6, each lever in state 0. A mismatch is a warning, and
+  tools/export_worlds.py then fails.
+- Not modelled:
+  - The hall's colours in the scene picture are the export's own draw; the
+    new engine draws its own third and fourth codes, so it names each door's
+    colour when that door is tapped shut.
+  - The wrong door's walk and lines: a notice stands for them.
+  - The arrival back from room 39 at the drawn door (its link's arrival is
+    0, as before).
+  - Room 39's mood ring (local 202).
+  - The mirror's own lines. A door has no answers of its own in the
+    export, so its Look, Use and Talk lines (6 records: 3 verbs in 2
+    pictures) are no longer played. The verbs self-test's count of Sam &
+    Max's records goes from 1578 to 1572 (things 203 to 202), and its two
+    things' from 654 to 652. The hall's four doors were already so. Another
+    way, the hand's answer filed as one that goes to room 38 (as 0449's
+    freezer), would keep them; see the survey.
+- Tests.
+  - tools/test_panel.cpp has a new case:
+    - the row, its doors still doors to room 39 at 365, and the mirror a
+      way to room 38 at 355 (and 355 back to 349);
+    - the code by the levers' states (1, 2, 4; a picture other than 1 is 0);
+    - the codes (1 and 3, then the two drawn), the doors each code opens
+      (both, where a drawn code is 1 or 3), none for code 0;
+    - a door's way: shut, turned round, on;
+    - local 205's draw (a repeat drawn again, traced by a fixed sequence);
+    - the kept values, none another's (not the dials', probes', gators' or
+      roads');
+    - version 42.
+
+    0469's case now asks for at least its version.
+  - The verbs self-test has a new line, "Sam & Max's Mystery Vortex", with
+    one case:
+    - a hall door tapped at the start: not gone through, told shut;
+    - the mirror tapped: on to room 38;
+    - the levers set by their Use (the hand pointer) to the code of a door
+      not the one drawn, each telling its colour;
+    - out by 355: the doors open as that code leaves them;
+    - that door tapped: turned round, still in the hall; the drawn one still
+      shut;
+    - all of it through a save and a load;
+    - the levers set to the drawn door's code, out, the drawn door tapped: on
+      into room 39.
+  - The S&M own-answer check (the verbs self-test's "a thing not as its
+    game's own sentence answers") lets a moved lever's glow notice stand,
+    where its record says nothing.
+  - tools/test_sandbox_engine.py checks the new line, gated on samnmax-v42
+    and rooms 37, 38 and 39.
+  - RESULTS (all builds, exports and self-tests through fix/heavy.sh,
+    make -j2):
+    - The build of the live tree plus 0469 plus this patch: rc 0.
+    - test_panel and test_talks under ASan/UBSan (-Werror): both exit 0, the
+      0470 PASS line printed.
+    - Two full exports of all twelve games with the new binary: 1275 files
+      each, byte for byte the same. Against snm7's full 0469 export, every
+      file is the same but Sam & Max's things file (the mirror no longer a
+      thing) and its version marker (samnmax-v41 to samnmax-v42). The scene
+      files, room 37's too, are unchanged. The warnings are the same by kind
+      and count. The log has "samnmax room 37's vortex as named".
+    - The verbs self-test on those worlds: exit 0, "selftest PASS". Its new
+      line: "1 of 1 played ..., 1 kept through saves and loads; 0 failed".
+      Against 0469's self-test lines, only Sam & Max's own-sentence counts
+      changed (records 1578 to 1572, things 203 to 202; two things 654 to
+      652: the mirror's), plus the new line.
+    - The doors self-test, new binary on the new worlds against the 0469
+      binary on 0469's: 1882 tried against 1881 (the mirror), 1874 through
+      against 1873, 7 short both, 0 failed, PASS both.
+    - tools/test_sandbox_engine.py's new check (regex and gate) tried alone:
+      it passes on that output, and fails with 1 failed, 0 of 1 played, 0
+      kept, or the line missing. Both changed Python files parse.
+      check_whole_vars passes on the new tree (880 uses).
+    - Mutations, each caught:
+      - test_panel (10): the code's weights; the two set codes swapped; a
+        door's bit; the drawn door off by one; a shut door's way; the draw's
+        repeats; the value at 0x7E00 (the roads'); version 16; a set code
+        wrong; the mirror's link dropped.
+      - The verbs self-test (each rebuilt): vortexStops dropped, vortexLeft
+        dropped, vortexGlows dropped, and a wrong open door let through. Each
+        gives "0 of 1 ... 1 failed".
+    - Patches checked with git apply --check on a scratch copy of the live
+      files with 0469 applied.
+    - Not run (the briefs' rules): the data suite,
+      tools/test_sandbox_engine.py itself, make in build/null,
+      tools/bootstrap.py, tools/world_maps.py (build/foreign is gone). The
+      export's mismatch warning was not provoked.
+- Not done (exact findings in snm8/work/survey-0480.md): the mood ring (room
+  39), the snow globe's charge and cork, and Bumpusville's Conroy patrol, VR
+  key and menagerie slot.
+- Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0480 to 0470 (0471 as 0469, 0449 kept). Written on 0469's tree (the live tree at 0449 plus 0469). Its version note after 0469's, "samnmax-v43"; its pseudo-values 0x7F00 as written, its comment naming 0469's as 0x7900 (see 0469). The door map's Sam & Max links 93 beside Full Throttle's 98 (0451's); WorldVortex's forward declaration after 0466's WorldFistCatch. test_panel's 0469 check of the samnmax version made "at least" + 17, its own case + 18 and "(export version 43)"; tools/test_sandbox_engine.py's check reads samnmax 43. samnmax export version 42 to 43. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
