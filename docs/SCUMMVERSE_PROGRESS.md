@@ -33361,3 +33361,188 @@ Not tested on an iPhone.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0477 — Day of the Tentacle's tentacle flag and Laverne's disguise (Betsy Ross's patterns by bit 15, the future roof's crank and flag, global script 83, bit 16) and the lobby's guards by it (room 47's stairs and door to the yard by bits 16 and 19) (tentacle export version 60)
+
+Stacked on 0476 (written on 0439, 0438, 0424, 0423, 0422, 0421, 0409 and 0408 as first made, beside 0457, on the live tree through 0403; dott13/work).
+
+The numbers were read with descumm from
+the user's copy. Nothing was copied, and the private dump is deleted.
+
+### What the original does
+- **Betsy Ross (room 20).** The tentacle chart (room 50's 512, picked up)
+  used on her patterns (135) starts global script 25, a cut-scene through
+  the future's roof (room 56) and back to room 20. The chart is used up and
+  bit 15 is set, which makes the roof's flag a tentacle flag. Betsy herself
+  (137) only gives a line.
+- **The future's roof (room 56).**
+  - Its crank (584) starts untouchable. The present's crank (room 40's
+    401) put in the crank box (587) runs local script 209, which makes 584
+    touchable. It also dresses Laverne by bit 16.
+  - Used, the crank runs local script 205. While bit 192 is clear, it
+    lowers the flag: 586 goes to picture 1 and becomes touchable. Used
+    again, it raises the flag.
+  - The flag (586) picked up in its place runs local script 208, which
+    sets bits 60 and 192. The flag is then carried.
+  - Used while carried, with bit 15 set, the flag starts global script 83:
+    bit 16 (the disguise), the flag given to no one (used up), Laverne in
+    the tentacle costume. In rooms 47, 49, 51 and 52 she says a line
+    instead. Without bit 15, a line.
+- **The lobby's guard (room 47).**
+  - The stairs (476) lead to room 46 only with bit 16. Otherwise the guard
+    and Laverne each say a line, and she stays.
+  - The door to the yard (472) leads to room 49 with bit 16 or bit 19.
+    With neither, the guard's local script 208 takes her to the zoo (room
+    51).
+  - The grandfather clock (490) leads to room 53 (the generator) only with
+    bit 19 and the clock open. With bit 16 alone she is refused. With
+    neither, local script 207 takes her to the zoo.
+- **Bit 19 and the zoo.** Global script 75 (the cat, 508, used in room 51)
+  sets bit 19 only while bit 17 is set. Bit 17 comes from the dinner
+  certificate (577) given to the zoo's guard (522; room 51's local script
+  205), and the certificate is a prize of the human show's judging, global
+  script 82. That script is started by room 55's judges' talk.
+- **The Chron-o-John (global script 112).** Laverne cannot send anything,
+  nor receive anything, while she is undisguised outside rooms 49 and 57.
+
+### Before
+- None of this was played. The stairs, the door to the yard and the clock
+  led where their map has them, whatever Laverne wore.
+- The roof's crank and flag were untouchable. The chart used on Betsy
+  Ross's patterns had no record, because global script 25 leaves the place.
+- A thing used alone while carried (a row of kWorldCarriedNeed) whose
+  script gives it to no one stayed carried. The export recorded `firstGone`
+  only for such a row with a second thing.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 20:135 used with 512, by bit 15;
+  - 56:587 used with 401, by bit 16;
+  - 56:584 used, by bit 192;
+  - 56:586 picked up, by bit 15;
+  - 56:586 used alone carried (kWorldCarriedNeed), by bit 15;
+  - 47:476 walked, by bit 16;
+  - 47:472 walked, by bit 16, with `also` bit 19 (kWorldValueAlsos).
+- **kWorldKeptValues:** bits 15, 16, 19 and 192.
+- **kWorldValueRevealeds:** 56:584 and 56:586.
+- **kWorldLateCarried:** 586.
+- **kWorldComesBacks:** global script 25 (bit 15, back to room 20) and
+  global script 83 (bit 16, where it began).
+- tentacle export version 58 to 59.
+
+**The export (engines/scumm/scummverse_world_export.inc):** a row of
+kWorldCarriedNeed used alone now records `firstGone` when its script gives
+the thing to no one (owner 0). A thing given to someone else stays as
+before. A first try with any owner but the one played also changed the
+Last Crusade's uniform, worn (indy3-things.svo), and broke its case, so it
+was narrowed.
+
+**The new engine (engines/scummverse/sandbox.cpp):**
+- **valueCarried:** a carried thing whose answer has `firstGone` is used up.
+- **verbsTest:** stack10's 0422 fix. A kWorldArrivalLeaves thing is
+  carried from its row's place.
+- **The verbs self-test:** a twenty-eighth Day of the Tentacle case, gated
+  on the new records.
+
+### Tests
+**The verbs self-test, "Day of the Tentacle's things": 28 of 28** (was 27).
+It needs tentacle-v59. The twenty-eighth case, step by step:
+- In the lobby, the stairs are walked: not gone. The door to the yard is
+  walked: room 51, the zoo.
+- The chart is picked up in room 50 and used on room 20's patterns: bit 15,
+  the chart used up.
+- The present's crank is picked up in room 40 and put in the future roof's
+  crank box: 584 touchable.
+- The crank is used: 586 shown. The flag is picked up: carried, bit 192.
+- The flag is used carried: bit 16, used up.
+- The stairs are walked: room 46. The door to the yard is walked: room 49.
+- All of this is kept through a save and a load.
+
+**tools/test_sandbox_engine.py:** wants 28 cases at tentacle-v59, with rooms
+20, 47, 49, 50, 51 and 56 exported. Its Day of the Tentacle block passes on
+this output.
+
+**test_panel (ASan/UBSan):** 125 PASS lines. It gains "from 0477 Day of the
+Tentacle's tentacle flag ... and the lobby's guards". It checks:
+- the seven reader rows and the door's `also`;
+- bits 15, 16, 19 and 192 kept, none at the start;
+- 584 and 586 revealed, 583 not;
+- 586 carried late;
+- the two kWorldComesBacks rows;
+- the version at 59.
+
+0358's count of carried rows used alone goes from 3 to 4.
+
+test_talks, test_world and test_stage are not touched and were not run.
+
+### Mutations, each caught
+**Engine (rebuilt, the tentacle exported again, the verbs self-test run
+again, the change put back after):**
+- valueCarried's use-up removed: 27 of 28, "the tentacle flag used carried
+  not as its game has it";
+- the export's `firstGone` for a row used alone put back as before: the
+  same failure.
+
+**test_panel (ASan/UBSan), each an assert:**
+- bit 16 not kept;
+- the door's `also` (bit 19) removed;
+- 586 not revealed;
+- the version back to 33;
+- global script 25's kWorldComesBacks row removed;
+- 586's row not kWorldCarriedNeed;
+- 586 not carried late;
+- the stairs read by bit 15.
+
+### What was run, and what was not
+**Run:**
+- **Two full exports of every game:** identical, 1169 files each.
+- **Every other game:** byte for byte the same as the baseline (0439's
+  export).
+- **Day of the Tentacle's files:** only tentacle-things.svo and the version
+  files differ.
+- **The verbs self-test on the full export:** PASS (exit 0). Day of the
+  Tentacle's other lines match the earlier run on a tentacle-only export.
+- **The Python check that test_sandbox_engine.py makes:** PASS 28, run
+  with a local copy of its checks.
+- **test_panel:** under ASan/UBSan.
+
+**Not run** (as the brief says):
+- tools/test_sandbox_engine.py itself;
+- the data suite;
+- make in build/null;
+- tools/bootstrap.py.
+
+Not run either: test_talks, test_world and test_stage. 0439's verbs counts
+were not rerun here to compare against, as that build tree was pruned.
+
+### Not done
+- **The grandfather clock (490, the way to the generator) by bit 19.**
+  Gating it would cut off the generator, which is already played, because
+  nothing in the new engine sets bit 19 yet.
+- **The zoo:**
+  - the guard's talk (global script 73, bit 18);
+  - the cat (room 49's 507 with the squeaky toy 163; 508 used in room 51,
+    global script 75, bit 19). Its carried row would be played in room 49,
+    where its script refuses;
+  - the certificate given to the zoo's guard (room 51's local script 205,
+    bit 17). The certificate comes only from the judging.
+- **The human show and its judging (global script 82, reading bits 26, 27
+  and 84 and var224 = 2).** It is started from room 55's judges' talk, and
+  room 55 is not a place in the new engine.
+- **The crank used again once the flag is taken.** Local script 205 changes
+  nothing then. An answer by a value that says, changes and leaves nothing
+  is not filed, so the plain record answers it, as before.
+- **The crank refused while Laverne is disguised.** Its script reads her
+  costume, not a value kept.
+- **The Chron-o-John's refusals for Laverne while she is held:** the new
+  engine sends nothing between the kids.
+
+See survey-0469.md for the exact scripts.
+
+Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0469 to 0477 (0443 as 0439, 0438 kept, 0430 as 0424, 0426 as 0423, 0423 as 0422, 0416 as 0421, 0412 as 0409, 0406 as 0408). Written beside 0457 on dott11's tree (0439's), both incremental on 0439; merged onto 0457 here. Its block in the new engine's carried things carrying 0422's rope by kWorldArrivalLeaves (stack10's 0423 fix, which the live tree has) is dropped. Its change of the export's own answers (a thing carried used alone and owned by none after, used up) is 0457's rule, which 0457 added as a line of its own: 0457's kept, its own dropped; likewise its new engine's use-up of such a row's thing once answered (0457's finds it by its place and number; its own, by the thing's old place in the list, used up one of the gum's after it too). Its version note after 0475's, "tentacle-v60"; its rows of kWorldKeptValues, kWorldValueRevealeds (after 0465's eel head), kWorldValueReaders and kWorldValueAlsos after 0457's. test_panel's count of things used alone by a carried need 6 (0457's 5 and its flag); its own case and its self-test case read tentacle 60; tools/test_sandbox_engine.py's Day of the Tentacle cases 30 from tentacle 60 (0457's 29 from 59), its room list. The doors check allows its lobby's door to the yard (472) gone through to the zoo undisguised, a door elsewhere as its game has it. tentacle export version 59 to 60. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

@@ -2092,6 +2092,10 @@ if __name__ == '__main__':
         # (From 0471 the Last Crusade's room 81's 858: on through room 82's
         # cut-scene into room 83, as its game goes on.)
         castle += 1 if exported_since(worlds, 'indy3', 56) and (worlds/'indy3-83.svw').exists() else 0
+        # (From 0477 Day of the Tentacle's lobby door to the yard, room 47's
+        # 472, walked undisguised: its guard's local script 208 takes him to
+        # the zoo, room 51.)
+        castle += 1 if exported_since(worlds, 'tentacle', 60) else 0
         if not d or (int(d.group(2)) + int(d.group(3))) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
                 or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])
@@ -2689,6 +2693,7 @@ if __name__ == '__main__':
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            30 if exported_since(worlds, 'tentacle', 60) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             29 if exported_since(worlds, 'tentacle', 59) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             27 if exported_since(worlds, 'tentacle', 58) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             26 if exported_since(worlds, 'tentacle', 57) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
@@ -2724,7 +2729,14 @@ if __name__ == '__main__':
         # script 56: the dime 309 and the chewed gum 308 carried), and the two
         # dryers once the quarters are in (bit 20: room 33's 289 opened, its
         # line, its drum 291 drawn; bit 21: room 58's 609 in its picture 2,
-        # bit 21 cleared), each saved and loaded.)
+        # bit 21 cleared), each saved and loaded.. From 0477, its export of 0477's
+        # (tentacle-v60): 30, the
+        # tentacle chart put on Betsy Ross's patterns (room 20's 135: global
+        # script 25, bit 15), the roof's flag lowered by its crank (room 56's
+        # 584), picked up and used carried (global script 83: bit 16, the
+        # disguise), and the lobby's guards by it: its stairs (room 47's 476)
+        # refused, then gone up; its door to the yard (472) to the zoo (room
+        # 51), then to the yard (room 49).)
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)

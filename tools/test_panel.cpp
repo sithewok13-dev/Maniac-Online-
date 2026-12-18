@@ -4896,7 +4896,7 @@ int main() {
 			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed; // (from 0447 four: Zak's 21 in its crystal's chamber too)
 			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
 		}
-		assert(uniform == 1 && stamp == 1 && aloneUses == 5 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too; from 0457 five: Day of the Tentacle's gum)
+		assert(uniform == 1 && stamp == 1 && aloneUses == 6 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too; from 0457 five: Day of the Tentacle's gum; from 0477 six: Day of the Tentacle's flag)
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
@@ -8120,6 +8120,43 @@ int main() {
 		assert(cleared == 1);
 	}
 	std::puts("PASS: from 0457 Day of the Tentacle's gum chewed (room 34's 307 carried by its own answer of two, its sentence after the frame's scripts, 308 carried late) and dryers (room 33's 289 and arrival by bit 20, room 58's arrival by bit 21, played on, its entry clearing it) in the catalog");
+	// (From 0477) Day of the Tentacle's tentacle flag and Laverne's disguise
+	// in the catalog: the tentacle chart (512) used on Betsy Ross's patterns
+	// (room 20's 135) by bit 15; the roof's crank (room 56's 584) used by
+	// bit 192, its box (587) used with the present's crank (401) by bit 16; its flag (586) picked up by bit 15, and used alone carried (a row of
+	// kWorldCarriedNeed) by it; the lobby's stairs (room 47's 476) walked by
+	// bit 16, its door to the yard (472) by bit 16 with its `also` bit 19.
+	// Bits 15, 16, 19 and 192 kept, none at the start; the crank and the flag
+	// revealed; the flag carried late; global scripts 25 (back to room 20)
+	// and 83 coming back; export version 59.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 60);
+		const int sewn = 0x8000 + 15, disguised = 0x8000 + 16, loose = 0x8000 + 19, taken = 0x8000 + 192;
+		for (int b : {sewn, disguised, loose, taken}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		int chart = 0, crank = 0, flag = 0, worn = 0, stairs = 0, yard = 0, rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || v.later) continue;
+			const int also = worldValueAlso(v);
+			chart += v.room == 20 && v.object == 135 && v.kind == kWorldVerbUse && v.with == 512 && !v.need && v.reads == sewn && !also;
+			crank += v.room == 56 && ((v.object == 584 && !v.with && v.reads == taken) || (v.object == 587 && v.with == 401 && v.reads == disguised)) && v.kind == kWorldVerbUse && !v.need && !also;
+			flag += v.room == 56 && v.object == 586 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == sewn && !also;
+			worn += v.room == 56 && v.object == 586 && v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == sewn && !also;
+			stairs += v.room == 47 && v.object == 476 && v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == disguised && !also;
+			yard += v.room == 47 && v.object == 472 && v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == disguised && also == loose;
+			rows += v.reads == sewn || v.reads == disguised || v.reads == loose || v.reads == taken || also == loose;
+		}
+		assert(chart == 1 && crank == 2 && flag == 1 && worn == 1 && stairs == 1 && yard == 1 && rows == 7);
+		assert(worldValueRevealed(dott, 56, 584) && worldValueRevealed(dott, 56, 586) && !worldValueRevealed(dott, 56, 583));
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == 586;
+		const WorldComesBack *chartBack = worldComesBack(dott, 25), *flagBack = worldComesBack(dott, 83);
+		assert(late == 1 && chartBack && chartBack->var == sewn && chartBack->value == 1 && chartBack->to == 20 && flagBack && flagBack->var == disguised && flagBack->value == 1 && !flagBack->to);
+	}
+	std::puts("PASS: from 0477 Day of the Tentacle's tentacle flag (room 20's 135 used with the chart by bit 15, the roof's crank by bit 16, its flag by bit 15) and the lobby's guards (room 47's stairs and door to the yard by bits 16 and 19) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

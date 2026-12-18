@@ -1,0 +1,165 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 86980dd3..b8a67464 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -776,9 +776,15 @@ static const int kWorldExportVersion = 25;
+ // kWorldClassValue + 57; a tap walks into it, kWorldWalkedTos): "monkey-v44".
+ // From 0475 Zak's again (the markings' patterns, "zak-marks.svk", and room
+ // 48, the markings' grid, a close-up: kWorldMarkings): "zak-v41".
++// From 0477 Day of the Tentacle's again (the tentacle chart, room 50's 512,
++// put on Betsy Ross's patterns, room 20's 135: global script 25, bit 15; the
++// future's roof, room 56: its crank, 584, by bit 192, its flag, 586, picked
++// up by bit 15 and used by it, global script 83, bit 16, the disguise; the
++// lobby's stairs, room 47's 476, and its door to the yard, 472, walked by
++// bit 16 (and bit 19), as its guards let her by): "tentacle-v60".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 35 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 17 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -2688,6 +2694,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 229}, // (from 0383 the Ashes-2-Go, given only by the voodoo lady's talk, room 21, once Rapp Scallion's ashes are shown her: kWorldTalkUses; from 0384 by her jar, kWorldTalks)
+ 	{5, 613}, // (from 0391 Day of the Tentacle's sweater, taken only by its row of kWorldValueReaders once dried, 220 at 2)
+ 	{5, 275}, {5, 267}, // (from 0439 the present's sweater and the quarters, taken only by their rows of kWorldValueReaders)
++	{5, 586}, // (from 0477 the roof's flag, touchable only once its crank is used: its rows of kWorldValueReaders, used carried)
+ 	{5, 364}, {5, 309}, // (from 0439 room 38's 364, given only by an answer of two, 279 given to the one there (its local script 203), and the dime 309, given only by global script 56, the gum chewed: not played here)
+ 	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+@@ -3456,6 +3463,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x8000 + 87, {1, 0, 0, 0}}, {5, 0x8000 + 98, {1, 0, 0, 0}}, {5, 0x8000 + 99, {1, 0, 0, 0}}, {5, 0x8000 + 46, {1, 0, 0, 0}}, // (from 0438 his tape recorded, slow, at its end, and the safe's numbers seen: see kWorldValueReaders)
+ 	{5, 0x8000 + 57, {1, 0, 0, 0}}, {5, 0x8000 + 58, {1, 0, 0, 0}}, {5, 0x8000 + 110, {1, 0, 0, 0}}, // (from 0439 the guest's bed shaken once and twice, the quarters shown: see kWorldValueReaders)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
++	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+ 	// 289), 2 (dried, global script 54, with bit 190) and 4 (picked up in
+ 	// the future's, room 58): see kWorldValueReaders.)
+@@ -3875,7 +3883,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+ 	{2, 34, 586}, // (from 0429 Rusty dead in the Forge, made touchable by room 38's cut-scene, global script 87)
+ 	{5, 31, 267}, // (from 0439 the quarters, made touchable by global script 52: see kWorldValueReaders)
+-	{4, 26, 278}}; // (from 0465 Iceland's exposed eel head, made touchable by the ice cave's entry with beads)
++	{4, 26, 278}, // (from 0465 Iceland's exposed eel head, made touchable by the ice cave's entry with beads)
++	{5, 56, 584}, {5, 56, 586}}; // (from 0477 the roof's crank, made touchable by the present's crank (room 40's 401) put in its box (587, local script 209), and its flag lowered, made touchable by the crank (local script 205): see kWorldValueReaders)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -4319,6 +4328,38 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 34, 307, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
++	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
++	// 56 and 47; global scripts 25 and 83, room 56's local scripts 205 and
++	// 208, room 47's 208: read with descumm, nothing copied). The tentacle
++	// chart (room 50's 512, picked up) used on Betsy Ross's patterns (room
++	// 20's 135): global script 25, a cut-scene, the chart used up, bit 15
++	// (the flag of the future's roof sewn a tentacle flag; Betsy Ross herself,
++	// 137, only a line). The roof's crank (room 56's 584) used: its local
++	// script 205, by bit 192 (the flag taken): clear, it lowers the flag (586
++	// in its picture 1 and touchable, 583 untouchable; used again, raised);
++	// set, nothing moved (not modelled: in the tentacle costume, 284, her
++	// line, stuck, which its script reads by her costume, not a value kept;
++	// the crank, its place starting
++	// it untouchable, kWorldValueRevealeds, is made touchable by the
++	// present's, room 40's 401, put in its box, 587: local script 209,
++	// which dresses her by bit 16 after). The flag (586, its place
++	// starts it untouchable, kWorldValueRevealeds) picked up while in its
++	// place: local 208 (its costume by bit 15), bits 60 and 192, carried. Used while
++	// carried, by bit 15: set, global script 83 (but in rooms 47, 49, 51 and
++	// 52, a line), the flag used up, bit 16, Laverne in the costume; clear,
++	// her line. The lobby (room 47, its guard): the stairs (476) walked with
++	// bit 16 lead up (room 46), else his line and hers, not gone; its door
++	// to the yard (472) with bit 16 or bit 19 (the zoo's humans let out,
++	// global script 75; kWorldValueAlsos) to room 49, with neither his local
++	// 208: taken to the zoo, room 51. Not modelled: the grandfather clock's
++	// way to room 53 (490: bit 19, which global script 75 sets only with the
++	// zoo's guards gone, bit 17, by the human show's dinner certificate),
++	// the yard's door back (room 49's 504) by bit 18, and the Chron-o-John's
++	// sending to Laverne (global script 112, refused while she is held), the
++	// new engine sending nothing.)
++	{5, 20, 135, kWorldVerbUse, 512, 0, 0, 0, 0x8000 + 15, 0, 0, 0}, {5, 56, 584, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 192, 0, 0, 0}, {5, 56, 587, kWorldVerbUse, 401, 0, 0, 0, 0x8000 + 16, 0, 0, 0},
++	{5, 56, 586, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0}, {5, 56, 586, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 0x8000 + 15, 0, 0, 0},
++	{5, 47, 476, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 16, 0, 0, 0}, {5, 47, 472, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 16, 0, 0, 0},
+ 	// (From 0424 the opening's end (read with descumm, nothing copied): room
+ 	// 29's 218 picked up, its verb 9, starts global script 44, a cut-scene
+ 	// through rooms 29, 57 and 11, which ends with Hoagie played in room 11
+@@ -4965,6 +5006,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 35, 319, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, {5, 35, 320, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, // (from 0438 the VCR's rewind and fast forward by the tape's end and the tape in)
+ 	{5, 32, 275, kWorldVerbPickUp, 0, 0x8000 + 58, 0x8000 + 57}, // (from 0439 the present's sweater by the guest thrown out and his bed shaken once)
+ 	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
++	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+ 	// 18's upper hall, 369), and its chalice so (room 22's top, 353).)
+ 	{2, 18, 370, kWorldVerbLook, 0, 198, 113}, {2, 22, 405, kWorldVerbLook, 0, 0x8000 + 3514, 113},
+@@ -6297,6 +6339,8 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+ 	{2, 76, 202, 2, 0, 0, 0, 0}, // (from 0413 Loom's dragon flying off: global script 76, through room 27 and back to her lair, 28; see kWorldValueArrivals)
+ 	{5, 64, 0, 0, 29, 0, 0, 0}, // (from 0422 Dr. Fred hauled up the chimney and into his lab: global script 64, through room 36 to 29, leaving 223 at 29, kept: see kWorldValueReaders)
+ 	{5, 63, 0, 0, 36, 0, 1, 0}, // (from 0423 Dead Cousin Ted hauled up the chimney: global script 63, through rooms 36 and 40 back to 36, what it leaves of 36's things listed too: see kWorldValueReaders)
++	{5, 25, 0x8000 + 15, 1, 20, 0, 0, 0}, // (from 0477 the tentacle chart on Betsy Ross's patterns: global script 25, through the future's roof, room 56, back to 20, bit 15)
++	{5, 83, 0x8000 + 16, 1, 0, 0, 0, 0}, // (from 0477 the tentacle flag put on: global script 83, Laverne in the costume where she is, bit 16)
+ 	{5, 44, 0, 0, 11, 0, 0, 3}}; // (from 0424 the opening's end: global script 44, room 29's 218 picked up, ending in room 11 with Hoagie played, 223 at 29: see kWorldValueReaders)
+ inline const WorldComesBack *worldComesBackVia(int game, int via) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 79d331c9..affa5560 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -15383,6 +15383,57 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
+ 	}
++	// (From 0477, where its export has them, "tentacle-v60": Laverne's
++	// disguise and the lobby's guards as a player plays them, a case more.
++	// In the lobby (room 47) the stairs (476) walked: the guard's line, not
++	// gone up; its door to the yard (472) walked, with bits 16 and 19 clear:
++	// his local script 208, taken to the zoo (room 51). The tentacle chart
++	// (room 50, 512) picked up, used on Betsy Ross's patterns (room 20, 135):
++	// global script 25, bit 15, used up. The present roof's crank (room 40,
++	// 401) picked up and put in the future roof's crank box (room 56's 587,
++	// local script 209: its crank, 584, touchable); the flag (586) not there
++	// until the crank is used (local script 205), then picked
++	// up (bit 192), carried; used carried: global script 83, bit 16, used up.
++	// (Not played: the crank used again once the flag is taken, which its
++	// local script 205 answers by bit 192 with nothing moved: a value's answer
++	// that says, changes and leaves nothing is not filed, so the new engine
++	// answers it by its plain record, as before.) The stairs walked: up, room
++	// 46; the door to the yard: room 49. Kept through a save and a load.)
++	if (g >= 0 && installed(g, 20) && installed(g, 47) && installed(g, 50) && installed(g, 56) && installed(g, 46) && installed(g, 49) && installed(g, 51) &&
++		PanelBridge::valueAnswered(g, 20, 135, kWorldVerbUse, 0, 512, 0, 0) && PanelBridge::valueAnswered(g, 56, 586, kWorldVerbUse, 1, 0, kWorldCarriedNeed, 1) &&
++		PanelBridge::valueAnswered(g, 47, 476, kWorldVerbWalk, 0, 0, 0, 1) && PanelBridge::valueAnswered(g, 47, 472, kWorldVerbWalk, 0, 0, 0, worldValueKey(1, 0))) {
++		what = "Day of the Tentacle's tentacle flag and Laverne's disguise past the lobby's guards (rooms 47, 50, 20, 56, 46, 49 and 51)";
++		++c.cases;
++		fresh();
++		const int sewn = 0x8000 + 15, disguised = 0x8000 + 16;
++		auto settleAll = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++		auto through = [&](int room, int object) {
++			const WorldMap *map = worldMap(g);
++			int l = -1;
++			for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++			_speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0;
++			const bool went = l >= 0 && _game == g && _room == room && travel(l);
++			settleAll();
++			return went;
++		};
++		bool ok = check(enter(g, 47, 0, problem) && !through(47, 476) && _room == 47, "the lobby's stairs gone up without the disguise (room 47's 476: the guard's line, not gone)");
++		ok = ok && check(enter(g, 47, 0, problem) && through(47, 472) && _room == 51 && !keptValue(g, disguised), "the lobby's door to the yard walked without the disguise not as its game has it (its guard's local script 208: to the zoo, room 51)");
++		ok = ok && check(enter(g, 50, 0, problem) && tap(kWorldVerbPickUp, 512) && carriedCount(50, 512) == 1, "the tentacle chart (room 50, 512) not picked up");
++		ok = ok && check(enter(g, 20, 0, problem) && useWith(kWorldVerbUse, carriedAt(50, 512), 135) && (settleAll(), keptValue(g, sewn) == 1) && !carriedCount(50, 512),
++			"the tentacle chart put on Betsy Ross's patterns not as its game has it (room 20's 135: global script 25, bit 15, used up)");
++		ok = ok && check(enter(g, 40, 0, problem) && tap(kWorldVerbPickUp, 401) && (settleAll(), carriedCount(40, 401) == 1), "the present roof's crank (room 40, 401) not picked up");
++		ok = ok && check(enter(g, 56, 0, problem) && !shown(584) && useWith(kWorldVerbUse, carriedAt(40, 401), 587) && (settleAll(), shown(584)) && !carriedCount(40, 401),
++			"the crank not put in the future roof's crank box as its game has it (room 56's 587, local script 209: 584 touchable)");
++		ok = ok && check(!shown(586) && tap(kWorldVerbUse, 584) && (settleAll(), shown(586)), "the roof's crank (room 56, 584) not lowering the flag as its game has it (local script 205: 586 touchable)");
++		ok = ok && check(tap(kWorldVerbPickUp, 586) && (settleAll(), carriedCount(56, 586) == 1) && !shown(586), "the roof's flag not picked up as its game has it (local script 208: carried)");
++		if (ok) { const int flag = carriedAt(56, 586); _speech.clear(); _notice.clear(); _saying.clear(); useItem(flag, kWorldVerbUse); settleAll(); }
++		ok = ok && check(keptValue(g, disguised) == 1 && !carriedCount(56, 586), "the tentacle flag used carried not as its game has it (global script 83: bit 16, used up)");
++		ok = ok && check(keptValue(g, 0x8000 + 192) == 1, "the roof's flag taken not kept (local script 208: bit 192)");
++		ok = ok && check(enter(g, 47, 0, problem) && through(47, 476) && _room == 46, "the lobby's stairs not gone up disguised (room 47's 476 with bit 16: room 46)");
++		ok = ok && check(enter(g, 47, 0, problem) && through(47, 472) && _room == 49, "the lobby's door to the yard not gone through disguised (room 47's 472 with bit 16: room 49)");
++		ok = ok && check(saved() && keptValue(g, sewn) == 1 && keptValue(g, disguised) == 1 && !carriedCount(50, 512) && !carriedCount(56, 586), "the tentacle flag and the disguise not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
