@@ -2436,8 +2436,10 @@ int main() {
 			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && worldGivenAs(v.game, v.room, v.object - kWorldPersonThing))) && !v.kids && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
-			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && (worldKeptValue(w.game, w.var) || worldValueBits(w.game, w.var)) && w.first > 0 && w.first <= w.last); // (from 0444 or several bits at once)
-			for (int x = w.first; x <= w.last; ++x) assert(holds(w.game, w.var, x));
+			// (From 0465 a game's money too, any count from `first`: Fate of
+			// Atlantis's beads, Iceland's ice cave.)
+			assert(w.game >= 0 && w.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && (worldKeptValue(w.game, w.var) || worldValueBits(w.game, w.var) || worldMoneyValue(w.game, w.var)) && w.first > 0 && w.first <= w.last); // (from 0444 or several bits at once)
+			for (int x = w.first; !worldMoneyValue(w.game, w.var) && x <= w.last; ++x) assert(holds(w.game, w.var, x));
 			// (From 0353 a place's later rows another value's: Loom's room 18.)
 			const WorldValueArrival *firstRow = worldValueArrival(w.game, w.room);
 			assert(firstRow == &w || (firstRow && firstRow < &w && (firstRow->var != w.var || firstRow->first != w.first ||
@@ -4224,7 +4226,11 @@ int main() {
 			assert(same == 1);
 		}
 		for (const WorldPastPicture &p : kWorldPastPictures) {
-			assert(p.game >= 0 && p.game < games && !worldHome(p.game) && p.picture > 1 && p.picture < 256 && worldPastPicture(p.game, p.room, p.object) == p.picture);
+			// (From 0465 a thing's rows here each its own picture, in turn.)
+			int nth = 0;
+			while (worldPastPictureAt(p.game, p.room, p.object, nth) && worldPastPictureAt(p.game, p.room, p.object, nth) != p.picture) ++nth;
+			assert(p.game >= 0 && p.game < games && !worldHome(p.game) && p.picture > 1 && p.picture < 256 && worldPastPictureAt(p.game, p.room, p.object, nth) == p.picture);
+			for (int k = 0; k < nth; ++k) assert(worldPastPictureAt(p.game, p.room, p.object, k) != p.picture);
 			int rows = 0;
 			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == p.game && v.room == p.room && v.object == p.object;
 			assert(rows > 0);
@@ -5640,7 +5646,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 15 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 19 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -7917,10 +7923,11 @@ int main() {
 		assert(view && view->var == 0x8000 + 42 && view->first == 1 && view->also == 0x8000 + 43 && !view->alsoValue);
 		// (An `also` at 0 is only this way: no other row's, but from 0424 Day of
 		// the Tentacle's lab's second, by its own need: see 0424's below. From 0452 The Dig's
-		// crystal cave too, by bit 118 while Maggie is not taken.)
+		// crystal cave too, by bit 118 while Maggie is not taken. From 0465 Fate of
+		// Atlantis's ice cave too, by its beads while bit 186 is clear.)
 		const WorldValueArrival *cave = worldValueArrival(8, 105);
 		assert(cave && cave->also == kWorldClassValue + 53);
-		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || &a == cave);
+		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || &a == cave || &a == worldValueArrival(4, 26));
 		assert(worldVerbAnswerKind(kWorldVerbOwn) == 0 && kWorldVerbOwn > kWorldVerbNote && kWorldVerbOwn < kWorldVerbDraft);
 		int own = 0, ownVerbs = 0, bird = 0;
 		for (const WorldOwnVerb &o : kWorldOwnVerbs) ownVerbs += o.kind == kWorldVerbOwn ? (o.game == 1 && o.verb == 20 ? 1 : 100) : 0;
@@ -8708,5 +8715,32 @@ int main() {
 		assert(ways == 2);
 	}
 	std::puts("PASS: the mansion's Edsel launched empty or with its trunk open, the ways into the garage after it and the quarter used up, in the catalog");
+	// (From 0465) Fate of Atlantis's first bead: Tikal's shiny bead (room 77,
+	// 1063) picked up by 174; Iceland's ice cave (room 26) arrived at by the
+	// beads (229, its money) from 1 while bit 186 (kept) is clear; a bead used
+	// on its 278 and 277 picked up or pulled, each by 186; 277 played
+	// from its pictures 2 and 3 (kWorldPastPictures, in turn), 278 touchable
+	// (kWorldValueRevealeds); the money no value kept; version 41 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4, melted = 0x8000 + 186;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 41);
+		auto row = [&](int room, int object, int kind, int with, int reads) {
+			int n = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				n += v.game == atlantis && v.room == room && v.object == object && v.kind == kind && v.with == with && !v.need && v.reads == reads && !v.bare && !v.later && !v.kids && !v.marks;
+			return n;
+		};
+		assert(row(77, 1063, kWorldVerbPickUp, 0, 0x8000 + 174) == 1 && worldKeptValue(atlantis, 0x8000 + 174));
+		assert(!row(26, 277, kWorldVerbUse, 933, melted) && row(26, 278, kWorldVerbUse, 933, melted) == 1);
+		assert(row(26, 277, kWorldVerbPickUp, 0, melted) == 1 && row(26, 277, kWorldVerbPull, 0, melted) == 1 && worldKeptValue(atlantis, melted) && worldKeptValueAs(atlantis, melted, 1) == 1 && worldKeptValueAs(atlantis, melted, 2) == -1);
+		const WorldValueArrival *cave = worldValueArrival(atlantis, 26);
+		assert(cave && cave->var == 229 && worldMoneyValue(atlantis, cave->var) && !worldKeptValue(atlantis, cave->var) && cave->first == 1 && cave->last == 32767 && cave->also == melted && !cave->alsoValue && !cave->need && !cave->wade && !cave->drawn);
+		assert(worldPastPicture(atlantis, 26, 277) == 2 && worldPastPictureAt(atlantis, 26, 277, 0) == 2 && worldPastPictureAt(atlantis, 26, 277, 1) == 3 && !worldPastPictureAt(atlantis, 26, 277, 2));
+		assert(worldPastPictureAt(1, 14, 131, 0) == 2 && !worldPastPictureAt(1, 14, 131, 1) && !worldPastPictureAt(atlantis, 26, 278, 0));
+		assert(worldValueRevealed(atlantis, 26, 278) && !worldValueRevealed(atlantis, 26, 277) && !worldValueRevealed(atlantis, 77, 1063));
+		assert(!worldValueArrival(atlantis, 77) && !worldValueArrival(atlantis, 13));
+	}
+	std::puts("PASS: from 0465 Fate of Atlantis's first bead (Tikal's shiny bead, Iceland's ice cave by the beads, the ice melted, the figurine) in the catalog");
 	return 0;
 }

@@ -31829,3 +31829,120 @@ descumm, nothing copied). - What the original does.
 - Integrated (0450 to 0464 stacked on 0449): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0465 — Fate of Atlantis's first bead: Tikal's shiny bead taken from the tomb, and Iceland's ice melted with it for the figurine (atlantis export version 41)
+
+Stacked on 0464 (written on 0448 as first made, on the live tree at 0415; atl7/work).
+
+From 0448's survey (the first bead before the paths), against the original's
+scripts on the DOS floppy edition (read with descumm, nothing copied). Goal 1 is
+done; goals 2 to 5 are surveyed (scratchpad/atl7/work/survey-0459.md).
+- What the original does.
+  - Only 933's verb 250 adds to the beads (229). Before the paths, the only
+    caller that adds one is Tikal's: room 77's local 207, run by the shiny
+    bead's Pick up (1063). New York's bead (room 15's local 202, in Sophia's
+    desk) is used up in its own cut-scene. Iceland's Sophia sends Indy to
+    Costa and Sternhart while he has no bead and no figurine.
+  - The nose's Pull opens the tomb (1058 in its picture 1). It draws the
+    shiny bead only while a bead is had already. But the bead is inside the
+    tomb (its parent, as the room's object list counts) and has no
+    untouchable class, so once the tomb is open it is there to touch, drawn
+    or not. Picked up: one bead, the bead untouchable in its picture 1.
+  - Iceland's ice cave (room 26), while bit 186 is clear: entered with beads,
+    its entry draws the ice-obscured object (277) in its picture 2 and makes
+    the exposed eel head (278) touchable. A bead used on 277 (in its picture
+    2) or on 278 runs local 200: one bead taken, the room loaded again. Its
+    entry then chains local 201 three times, each step loading the room
+    again. The last sets 186 and makes 278 untouchable. 277 is then in its
+    picture 3, and Pick up or Pull takes it: the figurine.
+- New engine, before. No bead could be had before the labyrinth (0448's
+  survey read the shiny bead as reachable only with a bead had), the ice
+  cave was never shown with beads, and the figurine (Costa's trade, 0400)
+  was carried only by a self-test.
+- Now (common/scummverse_world_catalog.h, engines/scumm/scummverse_world_export.inc,
+  engines/scummverse/sandbox.cpp and .h):
+  - kWorldValueReaders gains four rows:
+    - The shiny bead's Pick up (room 77, 1063) by bit 174. Its run files the
+      bead as the jar's does (kWorldMoneys).
+    - A bead (933) used on 278 (room 26), by bit 186 (not on 277: see the survey).
+    - 277's Pick up and Pull, by 186.
+  - kWorldKeptValues gains bit 186.
+  - kWorldValueArrivals gains the ice cave by 229 (the beads, the money) from
+    1, while 186 is clear (`also` at 0).
+  - kWorldValueRevealeds gains 278.
+  - kWorldPastPictures gains 277 in its pictures 2 and 3. A thing may now
+    have more than one row there: the export plays its rows from each, in
+    turn (worldPastPictureAt). A thing with one row is played as before.
+  - The export: a row whose `with` is the money's thing (933, from room 68,
+    which no place exports) carries the beads with 229 at 1 for that run
+    only (moneyWith), as a player holding a bead would. Otherwise the beads
+    are never added to the things carryable.
+  - The new engine needs no change of its own: a money is kept as a value,
+    so a place's arrival can read it. Only its verbs self-test changes: its
+    "place again" check (each carried thing's place entered again) skips
+    the money's thing when the money's room is not installed. Picking up
+    the shiny bead now carries the beads from room 68, which no place
+    exports.
+- Results.
+  - Full exports of every game, through fix/heavy.sh. b0 is 0448's binary,
+    byte-identical to atl6's. f1 and f2 are this patch's, identical to each
+    other. Against b0 only atlantis-things.svo and the marker (atlantis v40
+    to v41) differ. No export warning.
+  - The whole verbs self-test on f1 passes (exit 0, selftest PASS). Against
+    0448's binary on b0, only two lines differ: the new "Fate of Atlantis's
+    first bead: 3 of 3 ... 2 beads had, 2 kept through saves and loads; 0
+    failed", and Atlantis's records count (3774 to 3782, the 8 new ones
+    away, as kept-value rows are). Before the loop's skip, this run failed
+    with "verbs: atlantis: not shown again": the beads (room 68's 933,
+    carried by money once the shiny bead is picked up) had their room
+    entered again, and room 68 is exported by no place.
+  - The 0465 regex of tools/test_sandbox_engine.py, applied to that log,
+    gives 3 of 3, 2 beads, 2 kept, 0 failed, with 3 cases expected.
+- Tests.
+  - sandbox self-test (verbs): Fate of Atlantis's first bead, three cases.
+  - tools/test_panel.cpp: a 0465 catalog case, and the counts and rules
+    updated (Atlantis's readers 19; an arrival may read a money; several
+    past pictures for one thing; the `also`-at-0 rule allows room 26).
+    Passes under ASan/UBSan.
+  - tools/test_sandbox_engine.py: the 0465 check (3 cases where the export
+    is atlantis v41 and rooms 19, 26 and 77 and the talks file exist; at
+    least 2 beads had and 2 kept).
+  - Mutations, each built, Atlantis exported, verbs run and test_panel run.
+    All seven were caught:
+    - Shiny bead row removed: 0 of 0 (the python check needs 3), and
+      test_panel fails.
+    - The arrival read from 2 beads: 1 of 3 with 2 failed, and test_panel
+      fails.
+    - moneyWith removed: an export warning ("never carried"), and 0 of 0.
+    - 277's picture 3 row removed: 2 of 3 with 1 failed, and test_panel
+      fails.
+    - Only one past picture played: 2 of 3 with 1 failed.
+    - 278 not revealed: 2 of 3 with 1 failed, and test_panel fails.
+    - Atlantis's version back at 40: test_panel fails. The python check
+      then expects no cases.
+  - Not run (coordinator only): the data suite, tools/test_sandbox_engine.py
+    itself, and make in build/null.
+- Not done (survey-0459.md):
+  - The shiny bead is not drawn once beads are had (its picture stays 0
+    until it is taken). Heimdall's actor and the frozen Heimdall (280) in
+    the cave are not followed.
+  - Goal 2: the wax cat (room 7's statues get their classes 17 and 18 only in
+    the opening, which the new engine never plays), room 6's five screws and
+    room 7's book. Goal 3: room 2's stairway by 233. Goal 4: Costa's asked
+    bits.
+- Merging:
+  - kWorldValueReaders gains rows among Atlantis's (after the nose's Pull).
+  - kWorldKeptValues, kWorldValueArrivals, kWorldValueRevealeds and
+    kWorldPastPictures gain rows. worldPastPictureAt is new.
+  - The export's value-reader loop plays every past picture of a thing, and
+    carries the money's thing for a row that uses it (moneyWith).
+  - sandbox.cpp: the verbs self-test's "place again" loop skips the money's
+    thing whose room is not installed. A new atlantisBeadPlayed and its
+    report line come after atlantisSophiaPlayed's.
+  - atlantis export version 40 to 41.
+- Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0459 to 0465 (0448 kept). Written on the live tree at 0415 plus 0448 (atl6's tree). Its kWorldPastPictures row after 0456's poster, its kWorldValueRevealeds row (the eel head) last, after 0439's quarters, its kWorldValueArrivals row (the ice cave by the beads) last, after 0464's cathedral. Its money's thing carried in the export's own answers beside 0461's pair carried (both in the one test); test_panel's check of kWorldValueWithins' value (0444's bits or a kept value) takes its money too, and its check of `also`s at 0 its ice cave beside 0452's crystal cave and 0424's lab. atlantis export version 40 to 41. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

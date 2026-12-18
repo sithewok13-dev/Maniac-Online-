@@ -3396,6 +3396,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s Sophia on the Azores (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {az.group(1)} of Fate of Atlantis\'s Sophia on the Azores played as a player plays her (Indy\'s talk with her, her own with Costa, his word of a trade), '
               f'{az.group(3)} lines said in its talk, {az.group(4)} of them hers, {az.group(5)} kept')
+        # (From 0465) Fate of Atlantis's first bead, where its export is
+        # 0465's (atlantis-v41): the tomb at Tikal open (room 77), its shiny
+        # bead picked up once: one bead; Iceland's ice cave (room 26) with it:
+        # the ice-obscured object in its picture 2, the bead used on it (or on
+        # the eel head): no bead, bit 186, the figurine picked up or pulled
+        # out, then Costa's trade offered with Sophia's word; without beads
+        # the cave as before. Through saves and loads: three cases.
+        fb = re.search(r"selftest Fate of Atlantis's first bead: (\d+) of (\d+) played as a player plays them .*?, (\d+) beads had, (\d+) kept through saves and loads; (\d+) failed", output)
+        fbCases = 3 if exported_since(worlds, 'atlantis', 41) and all((worlds/f'atlantis-{room}.svw').exists() for room in (19, 26, 77)) and (worlds/'atlantis-talks.svq').exists() else 0
+        if not fb or fb.group(5) != '0' or fb.group(1) != fb.group(2) or int(fb.group(2)) < fbCases or \
+                (fbCases and (int(fb.group(3)) < 2 or int(fb.group(4)) < 2)):
+            raise SystemExit('FAIL: Fate of Atlantis\'s first bead (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {fb.group(1)} of Fate of Atlantis\'s first bead played as a player has it (Tikal\'s shiny bead, Iceland\'s ice melted with it, the figurine, Costa\'s trade), '
+              f'{fb.group(3)} beads had, {fb.group(4)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the

@@ -1,0 +1,344 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index dd17cae4..71f74500 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -638,6 +638,11 @@ static const int kWorldExportVersion = 25;
+ // beside Indy; his talk with her, she played a while by its switch to her,
+ // her own talk with Costa giving his word of a trade, bit 137;
+ // kWorldTalkSwitches, kWorldCastWhiles): "atlantis-v40".
++// From 0465 Fate of Atlantis's again (its first bead, Tikal's shiny bead in
++// the tomb, kWorldValueReaders; Iceland's ice cave arrived at with beads,
++// kWorldValueArrivals by 229 while bit 186 is clear, a bead used on the ice
++// melting it there, bit 186 kept, and the figurine then picked up,
++// kWorldPastPictures 2 and 3 of 277): "atlantis-v41".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -745,7 +750,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+ 		same(gameid, "samnmax") ? 16 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462)
+-		same(gameid, "atlantis") ? 15 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448)
++		same(gameid, "atlantis") ? 16 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465)
+ 		same(gameid, "loom") ? 20 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -2690,11 +2695,18 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
+ 	{5, 58, 613, 2}, // (from 0391 Day of the Tentacle's sweater dried, room 58's entry's local script 203 by 220)
+ 	{5, 33, 289, 2}, // (from 0439 the present's dryer shut with the sweater in, as its Use with 275 leaves it: the quarters put in from it)
+ 	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
+-	{1, 27, 263, 2}}; // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
++	{1, 27, 263, 2}, // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
++	{4, 26, 277, 2}, {4, 26, 277, 3}}; // (from 0465 Iceland's ice-obscured object: 2 with beads arrived with, 3 melted; a thing's rows are played from each of its rows here)
+ inline int worldPastPicture(int game, int room, int object) {
+ 	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object) return p.picture;
+ 	return 0;
+ }
++// (From 0465 the nth of a thing's rows here (from 0), 0 past its last: a
++// thing with more than one, Fate of Atlantis's ice-obscured object.)
++inline int worldPastPictureAt(int game, int room, int object, int nth) {
++	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object && nth-- == 0) return p.picture;
++	return 0;
++}
+ // From 0304 a value one of a place's own scripts sets while a thing lies
+ // there in a picture (its own, the place's), the one played away from it
+ // (its scripts' wait for it not waited): the export sets it so in its rows'
+@@ -3254,6 +3266,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// 76's local 211) and its tomb opened (174, room 77's local 200: see
+ 	// kWorldCastGones, kWorldCastWhiles).)
+ 	{4, 0x8000 + 167, {1, 0, 0, 0}}, {4, 0x8000 + 184, {1, 0, 0, 0}}, {4, 0x8000 + 174, {1, 0, 0, 0}},
++	{4, 0x8000 + 186, {1, 0, 0, 0}}, // (from 0465 Iceland's ice melted, room 26's local 201's last step)
+ 	{4, 0x8000 + 165, {1, 0, 0, 0}}, {4, 212, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0397 his title: the parrot's, and the one guessed)
+ 	// (From 0399 its path, chosen in Indy's office (238: its game's 1 the
+ 	// fists', 2 the wits', 3 the team's, kept as it differs from 3,
+@@ -3747,7 +3760,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{5, 39, 377}, {5, 39, 381},
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+ 	{2, 34, 586}, // (from 0429 Rusty dead in the Forge, made touchable by room 38's cut-scene, global script 87)
+-	{5, 31, 267}}; // (from 0439 the quarters, made touchable by global script 52: see kWorldValueReaders)
++	{5, 31, 267}, // (from 0439 the quarters, made touchable by global script 52: see kWorldValueReaders)
++	{4, 26, 278}}; // (from 0465 Iceland's exposed eel head, made touchable by the ice cave's entry with beads)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -3835,6 +3849,31 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// Sternhart taking the disk (1055) and gone in for good, kWorldCastGones;
+ 	// by 174 itself.)
+ 	{4, 77, 1054, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 174, 0, 0, 0},
++	// (From 0465 its first bead had, as its game has it before any path:
++	// the shiny bead (1063) inside the tomb (its parent, 1058, open in its
++	// picture 1 once the nose is pulled), picked up: room 77's local 207, one
++	// bead (933's verb 250 with 1, kWorldMoneys), the bead untouchable in its
++	// picture 1. Its game draws it there only while a bead is had (the nose's
++	// Pull, by 229), but it is there to touch all the same: in v5 a thing in
++	// its picture 0 is touched as any. By 174, as the tomb it lies in is open
++	// only so. Read with descumm, nothing copied. The other beads before the
++	// labyrinth (Sophia's in New York, room 15's local 202) are used up in
++	// their cut-scenes: none is had by them.)
++	{4, 77, 1063, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 174, 0, 0, 0},
++	// (From 0465 Iceland's ice cave (room 26), arrived at with beads while
++	// bit 186 is clear (kWorldValueArrivals): its ice-obscured object (277)
++	// in its picture 2, the exposed eel head (278) touchable. A bead used on
++	// the eel head: room 26's local 200, one bead taken, and the room loaded
++	// again three times, local 201 stepping the ice's melt each time (277 in
++	// its picture 3), the last setting 186 and 278 untouchable; played to its
++	// end. Then 277 picked up or pulled from its picture 3
++	// (kWorldPastPictures): the figurine carried, its picture 4. Read with
++	// descumm, nothing copied. Not a row: a bead used on 277 itself (in its
++	// picture 2 its verb 8 runs local 200 too), which the export plays only
++	// to its game's sentence script's default line, either way round
++	// (kWorldHandsOns); not traced why.)
++	{4, 26, 278, kWorldVerbUse, 933, 0, 0, 0, 0x8000 + 186, 0, 0, 0},
++	{4, 26, 277, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 186, 0, 0, 0}, {4, 26, 277, kWorldVerbPull, 0, 0, 0, 0, 0x8000 + 186, 0, 0, 0},
+ 	// (From 0399 its first bead, by its path (238, kWorldKeptStarts: kept 0
+ 	// the team's): the Thera dig's clay jar picked up (room 73, 999: one, but
+ 	// on the team's path; its verb starts 933's verb 250 with it,
+@@ -5580,7 +5619,8 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// set, global script 79: the bottle of near-grog (282) carried. Read with
+ 	// descumm, nothing copied.)
+ 	{1, 29, 0x8000 + 372, 1, 1, 0, 0, 0, 0x8000 + 373, 1, 0},
+-	{2, 43, 0x8000 + 3490, 1, 1, 0, 0, 0, 0, 0, 0}}; // (from 0464 the cathedral with Bobbin caged: its entry's local 203 by bit 218.2, else 202, the cage open)
++	{2, 43, 0x8000 + 3490, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0464 the cathedral with Bobbin caged: its entry's local 203 by bit 218.2, else 202, the cage open)
++	{4, 26, 229, 1, 32767, 0, 0, 0, 0x8000 + 186, 0, 0}}; // (from 0465 Iceland's ice cave with beads, its ice not yet melted: see kWorldValueReaders)
+ // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
+ // longer than the export's arrival (16 frames) at that value: arrived at so,
+ // played on while it lasts (at most 600 frames), as a player watches it to
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 343c26a1..6f49989e 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -13565,7 +13565,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			const bool carriedThing = v.need == kWorldCarriedNeed;
+ 			const int alsoCarried = worldValueAlsoCarried(v); // (from 0319)
+ 			const bool lying = v.with && !heldThing && worldThingPair(gameIndex, v.room, v.object, v.with); // (from 0385 both lying there, kWorldThingPairs)
+-			if (!verb || (v.with && !lying && !carryable.contains(v.with)) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
++			// (From 0465 the money's own thing used on it, never carried in an
++			// answer of the place's (the money's thing apart, 0399): carried from
++			// its room, one of it had (its variable at 1), as a player has it to
++			// use. Fate of Atlantis's beads used on Iceland's ice.)
++			const bool moneyWith = moneyOf && v.with && v.with == moneyOf->object && !lying && !carryable.contains(v.with);
++			if (!verb || (v.with && !lying && !carryable.contains(v.with) && !moneyWith) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
+ 				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with,
+ 					carriedThing ? v.object : alsoCarried && !carryable.contains(alsoCarried) ? alsoCarried : v.with);
+ 				continue;
+@@ -13585,7 +13590,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (const WorldValueBits *b = worldValueAlso(v) ? worldValueBits(gameIndex, worldValueAlso(v)) : nullptr) for (short y : b->values) if (y) alsos.push_back(y);
+ 			// (From 0304 from a picture past 1 too where its game's answers leave
+ 			// the thing so, kWorldPastPictures: Monkey Island 2's box opened.)
+-			const int pastOne = worldPastPicture(gameIndex, v.room, v.object), froms = carriedThing || as ? 1 : pastOne > 1 ? 3 : 2;
++			// (From 0465 from each of its rows there, in turn: Fate of Atlantis's
++			// ice-obscured object from its pictures 2 and 3.)
++			int pasts = 0;
++			while (worldPastPictureAt(gameIndex, v.room, v.object, pasts) > 1) ++pasts;
++			const int froms = carriedThing || as ? 1 : 2 + pasts;
+ 			const uint combos = values.size() * alsos.size();
+ 			for (int fn = 0; fn < froms; ++fn)
+ 				for (uint xn = 0; xn < combos && !shouldQuit(); ++xn) {
+@@ -13593,7 +13602,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0391 one carried used with another carried: from its
+ 					// picture 0, as the answers of two carried are filed and the new
+ 					// engine asks them.)
+-					const int fromAt = carriedThing ? (v.with ? 0 : 1) : scummverseRunAt(fn, froms, reversed), from = fromAt < 2 ? fromAt : pastOne, x = values[at / alsos.size()], y = alsos[at % alsos.size()];
++					const int fromAt = carriedThing ? (v.with ? 0 : 1) : scummverseRunAt(fn, froms, reversed), from = fromAt < 2 ? fromAt : worldPastPictureAt(gameIndex, v.room, v.object, fromAt - 2), x = values[at / alsos.size()], y = alsos[at % alsos.size()];
+ 					putBack();
+ 					const int played = worldPlayedIn(gameIndex, v.room);
+ 					ego = played > 0 && played < _numActors ? played : startEgo;
+@@ -13689,7 +13698,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (heldThing && (revealed.contains((uint32)v.room << 16 | (uint16)v.object) || worldPairPicture(gameIndex, v.room, v.object, from) || worldInside(gameIndex, v.room, v.object) ||
+ 						worldTalkShown(gameIndex, v.room, v.object))) // (from 0369 one a talk makes touchable, kWorldTalkShowns)
+ 						putClass(v.object, kObjectClassUntouchable, false); // (from 0327)
+-					if (v.with && !lying) carry(v.with, ego);
++					if (moneyWith) {
++						carryable[v.with] = moneyOf->room; carry(v.with, ego); carryable.erase(v.with);
++						writeVar(moneyOf->var, 1);
++					} else if (v.with && !lying) carry(v.with, ego);
+ 					// (From 0319 a thing it needs carried too, kWorldAlsoCarried: carried
+ 					// so, as its script reads who has it.)
+ 					if (alsoCarried) carry(alsoCarried, ego);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b7576af9..049d2ab4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -20626,6 +20626,142 @@ SandboxEngine::AtlantisSophia SandboxEngine::atlantisSophiaPlayed() {
+ 	return c;
+ }
+ 
++// From 0465 the "verbs" check's (see verbsTest): Fate of Atlantis's first
++// bead and Iceland's figurine, as a player has them before any path
++// (kWorldValueReaders' rows of room 77's shiny bead and room 26's ice,
++// kWorldValueArrivals' of room 26 by 229, kWorldPastPictures). From nothing,
++// bit 174 kept and the tomb open (its picture 1, as the nose's Pull leaves
++// it): no bead, the shiny bead (1063) there to touch though not drawn;
++// picked up: one bead (229 at 1, 933 carried), the bead no longer there;
++// tapped again, still one; through a save and a load. Then Iceland's ice
++// cave (room 26) with that bead: the ice-obscured object (277) in its
++// picture 2, the exposed eel head (278) touchable; the bead used on 278: no
++// bead, bit 186 kept, 277 in its picture 3, 278 untouchable; 277 picked up:
++// the figurine carried; through a save and a load, the cave again: 277 not
++// back. Then the Azores with Sophia's word of a trade: Costa's trade
++// offered (0400's). The cave without beads: 277 in its picture 1, 278
++// untouchable. Again, 277 pulled out instead of picked up. Before,
++// no bead was had before the labyrinth, and the figurine was carried only
++// by a self-test.
++SandboxEngine::AtlantisBead SandboxEngine::atlantisBeadPlayed() {
++	AtlantisBead c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _pictures.clear(); _touched.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's first bead: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	// (A verb on a thing of the place, as a player taps it; with a thing
++	// carried first, as Use is chosen with it.)
++	auto use = [&](int kind, int id, int with) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		if (with) {
++			Pair p;
++			p.kind = kind; p.item = carriedAt(with);
++			if (p.item < 0) return false;
++			_holding = p;
++		}
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	auto beads = [&]() {
++		int n = 0;
++		for (const Carried &k : _carried) n += k.game == g && k.room == 68 && k.id == 933;
++		return n;
++	};
++	const int bead = 1063, tomb = 1058, opened = 0x8000 + 174, ice = 277, eel = 278, melted = 0x8000 + 186, word = 0x8000 + 137, door = 209;
++	const bool exported = g >= 0 && installed(g, 77) && installed(g, 26) && worldMoney(g) && worldMoney(g)->var == 229 &&
++		PanelBridge::valueAnswered(g, 77, bead, kWorldVerbPickUp, 0, 0, 0, 1) && PanelBridge::valueAnswered(g, 26, eel, kWorldVerbUse, 0, 933, 0, 0);
++	// (The tomb's bead, then the ice, the figurine and Costa.)
++	auto tikal = [&]() {
++		_kept[g * 65536 + opened] = 1;
++		bool ok = check(enter(g, 77, 0, problem) && (setPicture(77, tomb, 1), layInside(), pictureOf(77, tomb) == 1) && !moneyNow(g) && !beads() && there(bead), "the tomb open: its bead not there to touch, or beads before it");
++		ok = ok && check(use(kWorldVerbPickUp, bead, 0) && moneyNow(g) == 1 && beads() == 1 && !there(bead), "the shiny bead picked up: not one bead (229, 933 carried), or the bead still there");
++		ok = ok && check(!use(kWorldVerbPickUp, bead, 0) && moneyNow(g) == 1, "the shiny bead had twice");
++		ok = ok && check(saved() && moneyNow(g) == 1 && beads() == 1 && enter(g, 77, 0, problem) && !there(bead), "the bead not kept through a save and a load, or the shiny bead back");
++		return ok;
++	};
++	if (exported) {
++		what = "the first bead at Tikal, the ice melted with it in Iceland, the figurine had, Costa's trade (rooms 77, 26 and 19)";
++		++c.cases;
++		fresh();
++		bool ok = tikal();
++		if (ok) ++c.beads;
++		ok = ok && check(enter(g, 26, 0, problem) && pictureOf(26, ice) == 2 && there(ice) && there(eel), "the ice cave with a bead: 277 not in its picture 2, or the eel head not touchable");
++		ok = ok && check(use(kWorldVerbUse, eel, 933) && !moneyNow(g) && !beads() && keptValue(g, melted) == 1 && pictureOf(26, ice) == 3 && !there(eel),
++			"the bead used on the eel head: still had, bit 186 not set, 277 not in its picture 3, or the eel head still touchable");
++		ok = ok && check(use(kWorldVerbPickUp, ice, 0) && isCarried(g, 26, ice), "the figurine not taken once the ice is melted");
++		ok = ok && check(saved() && isCarried(g, 26, ice) && keptValue(g, melted) == 1 && enter(g, 26, 0, problem) && !there(ice), "the figurine or bit 186 not kept through a save and a load, or 277 back");
++		_kept[g * 65536 + word] = 1;
++		ok = ok && check(dialogLoad(g) && enter(g, 19, 0, problem) && dialogBegin(door, kWorldVerbOpen, -1, -1) && (settle(), _dialog.phase == kDialogChoosing) && TalksBridge::choices() > 0, "Costa's door opened with the figurine had so: his talk not begun");
++		bool trade = false;
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			trade = trade || (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == 124);
++		}
++		ok = ok && check(trade, "Costa's trade not offered with the figurine had so");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; c.kept += 2; }
++	}
++	if (exported) {
++		what = "the ice cave without beads (room 26)";
++		++c.cases;
++		fresh();
++		const bool ok = check(enter(g, 26, 0, problem) && pictureOf(26, ice) == 1 && !there(eel) && !moneyNow(g), "277 not in its picture 1, or the eel head touchable");
++		if (ok) ++c.played;
++	}
++	if (exported) {
++		what = "the bead used on the eel head, the figurine pulled out (rooms 77 and 26)";
++		++c.cases;
++		fresh();
++		bool ok = tikal();
++		ok = ok && check(enter(g, 26, 0, problem) && there(eel) && use(kWorldVerbUse, eel, 933) && !moneyNow(g) && keptValue(g, melted) == 1 && pictureOf(26, ice) == 3,
++			"the bead used on the eel head: still had, bit 186 not set, or 277 not in its picture 3");
++		ok = ok && check(use(kWorldVerbPull, ice, 0) && isCarried(g, 26, ice), "the figurine not pulled out once the ice is melted");
++		if (ok) { ++c.played; c.beads += 1; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0312 the "verbs" check's (see verbsTest): leaving Loom Island as a
+ // player leaves it, through its own controls, as its things file has it
+ // (kWorldValueReaders' rows of the sky over the cliff, kWorldValueArrivals'
+@@ -31883,8 +32019,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 		// The place again: what was taken stays gone (from 0262 its place as
+ 		// its game leaves it, placeWithout: The Curse's taken by its coin's
+ 		// hand often in its picture 1).
++		// (From 0465 not the money's thing from a place no place exports,
++		// as its game keeps it there: Fate of Atlantis's beads, room 68's
++		// 933, carried once the first bead is picked up.)
+ 		Common::String problem;
+ 		for (const Carried &c : _carried) {
++			const WorldMoney *money = worldMoney(c.game);
++			if (money && money->room == c.room && money->object == c.id && !installed(c.game, c.room)) continue;
+ 			if (!enter(c.game, c.room, 0, problem)) { fail("not shown again", c.game); continue; }
+ 			for (int o = 0; o < StageBridge::objectCount(); ++o) {
+ 				int id, ox, oy, w, h, wx, wy, state;
+@@ -32604,6 +32745,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Sophia on the Azores: %d of %d played as a player plays them (Sophia there, talked to, played a while: her talk with Costa, his word of a trade had, Indy's trade with him offered then; again with it, one menu of his; once he has told, none and no word), %d lines said in its talk, %d of them hers, %d kept through saves and loads; %d failed",
+ 		azores.played, azores.cases, azores.talked, azores.hers, azores.kept, azores.failed);
+ 	failed += azores.failed;
++	// (From 0465) Its first bead at Tikal and Iceland's figurine had with it:
++	// see atlantisBeadPlayed.
++	const AtlantisBead bead = atlantisBeadPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's first bead: %d of %d played as a player plays them (the tomb's shiny bead picked up at Tikal, once; the ice in Iceland melted with it on the eel head, the figurine had, Costa's trade offered; the cave without beads; the figurine pulled out), %d beads had, %d kept through saves and loads; %d failed",
++		bead.played, bead.cases, bead.beads, bead.kept, bead.failed);
++	failed += bead.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 5e51d282..9cdf3f7b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1166,6 +1166,8 @@ private:
+ 	AtlantisDialogue atlantisDialoguePlayed();
+ 	struct AtlantisSophia { int cases = 0, played = 0, talked = 0, hers = 0, kept = 0, failed = 0; }; // (from 0448)
+ 	AtlantisSophia atlantisSophiaPlayed();
++	struct AtlantisBead { int cases = 0, played = 0, beads = 0, kept = 0, failed = 0; }; // (from 0465)
++	AtlantisBead atlantisBeadPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)
