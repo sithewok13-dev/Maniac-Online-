@@ -512,7 +512,7 @@ static void testMaps() {
 		assert(worldTalkSets(c.game, c.var) || arrived || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
 		++classRows;
 	}
-	assert(entryRows == 3 && classRows == 8); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave; from 0456 8: Monkey Island 2's vanilla envelope)
+	assert(entryRows == 3 && classRows == 11); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave; from 0456 8: Monkey Island 2's vanilla envelope; from 0478 11: Full Throttle's three wheels)
 	std::printf("PASS: no door out of a thing given to by its own entry; no way back into a story place; %d entry pictures, %d classes with a value kept, each read\n", entryRows, classRows);
 	// Castle Brunwald (Last Crusade, game 3) on foot: its three floors are
 	// floor plans; every hall, room, corridor and tower room is reached from

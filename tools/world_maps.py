@@ -160,6 +160,16 @@ HAND_DOORS |= {('ft', 26, 175): (76, 396), ('ft', 76, 396): (26, 175)}
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 HAND_DOORS |= {('ft', 48, 250): (49, 0)}
+# From 0478 its gorge (room 45, 236; read with descumm, nothing copied):
+# its look and its walk run local script 2004 (the jump) only once the
+# plaque in room 46, which no place exports, has been read (bit 193), else
+# its line: not a door. Its path (237) stays one, gone through as its walk's
+# answer takes it (the catalog's kWorldValueReaders: by the ramp there, the
+# nitro and the fender), and so does the cave ramp (room 49, 258) by its
+# hand (kWorldDoorVerbs), which leads to the gorge, not room 50.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('ft', 45, 236)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,

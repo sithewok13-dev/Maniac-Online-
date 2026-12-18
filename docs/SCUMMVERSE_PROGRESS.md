@@ -33546,3 +33546,150 @@ Not tested on an iPhone.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0478 — Full Throttle's trailer let loose by the pillow on its wheels (room 130, bit 186), the cave ramp gone through by its hand to the gorge (room 49 to 45), and the gorge jumped by the ramp, the nitro and the fender (room 45 to 51) (ft export version 44)
+
+Stacked on 0477 (written on its own rebase of 0450 and 0451 onto the live tree at 0449, as first made; ft8/work).
+
+On HEAD,
+0450's Full Throttle bits row is kWorldValueBits' fourteenth (kWorldBitsValue
++ 13; HEAD has thirteen), not its sixth, and test_panel's checks of it moved
+with it. 0451's version line and its link count were merged by hand.
+
+It was checked against the original's scripts, read with descumm; nothing
+was copied. The survey (survey-0478b.md) had the pillow wrong: verb 35, which
+the wheels answer, is sent only by the pillow (room 131, 571) used on them,
+not by the gas can (whose use sends 40).
+- What was wrong, traced.
+  - Room 130's trailer. The wheels (546, 547 and 548) start with class 21.
+    The pillow used on one hands it verb 35. While the wheel has class 21,
+    that runs global script 297: bits 154, 155 and 156 set, and every
+    wheel's class 21 cleared. The semitrailer (550), by the hand or the boot
+    while all three are set, runs local 2009: bit 186 (0451's gate) and 551
+    touchable. None of it was played. The pillow was never carried, either:
+    its first hand moves 573 aside (picture 1), and only its second hand
+    takes it, so the plain record (from the game's start) never took it.
+  - Room 49's cave ramp (258) was a plain door to room 50. Its hand runs
+    local 2007, then global 139 (which shows room 50 a while; bit 276; the
+    goggles' owner none; bit 181 cleared), then 129 (room 45, the gorge: 234
+    and 235 in picture 1 and touchable; bit 54 cleared).
+  - Room 45's path (237) was a plain door to room 51 whatever was had. Its
+    walk (verb 11, on the bike: bit 54) runs local 2004. That reads the ramp
+    there, the nitro and the fender on the bike. Only with all three does it
+    go on: global 125, then 145, into room 51. Otherwise nothing happens.
+    The gorge (236) was a door to 51 too. Its verbs need bit 193, which only
+    room 46 (not exported) sets.
+- Doors (tools/world_maps.py): NOT_DOORS gets ('ft', 45, 236).
+  engine/common/scummverse_world_maps.inc was edited by hand to match, since
+  build/foreign is gone: Full Throttle's links go from 98 to 97. 258 and 237
+  stay doors, each gone through by its own row (0338's door rows).
+- Catalog (common/scummverse_world_catalog.h). All new rows are Full
+  Throttle's:
+  - kWorldValueReaders:
+    - the pillow on each wheel, by 154;
+    - each wheel's hand, by 154 (a line by the class);
+    - the semitrailer's hand and boot, by a new bits row (kWorldBitsValue +
+      14: 154, 155 and 156, at 7 only);
+    - the pillow's hand, by 573's picture;
+    - the ramp's hand, plain;
+    - the path's walk, by another new bits row (kWorldBitsValue + 15: 276,
+      141 and 142).
+  - kWorldValueClasses: each wheel's class 21, cleared at 154 = 1.
+  - kWorldPictureValues {7, 131, 573}; kWorldLateCarried {7, 571}.
+  - kWorldKeptClasses {7, 234, -32} and {7, 235, -32}, appended as
+    kWorldClassValue + 53 and + 54. kWorldThingOwners {7, 249, 0}.
+  - kWorldKeptValues: 154, 155, 156, 276, 141, 142, 181, the goggles' owner,
+    + 53, + 54 and 573's picture.
+  - kWorldValuesWith: 276 with 235 in its picture 1.
+  - kWorldValueRevealeds and kWorldDoorVerbs: the ramp, by the hand.
+  - kWorldOwnVerbs {7, kWorldVerbWalk, 11}: Full Throttle's coin has no walk.
+  - kWorldRowVars: the path on the bike (bit 54 set), and the ramp with bit
+    181 set, as the cavefish's ride leaves it with the goggles.
+  - ft 18 -> 19 (export version 44).
+- Export (engines/scumm/scummverse_world_export.inc).
+  - A row of Walk takes its game's own verb from kWorldOwnVerbs too (only
+    Full Throttle has such a row).
+  - A Full Throttle row on a door of its map that goes elsewhere: what each
+    value kept is left at once it settles, as 0449's answers of two. 139
+    shows room 50 before it sets 276. Before, the record was taken as it
+    first left, so it held none of the values.
+  - The ride export (0389) watches no thing's owner or picture value. Their
+    numbers are no variables. Before, the goggles' owner was read as local
+    variable 1273, and the export stopped.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - keptThingAfter, called by valuesAfter on a value kept: a thing given up
+    by its owner none (kWorldThingOwners) is no longer carried; a kept class
+    of -32 makes its thing touchable (or untouchable) where it lies.
+  - The verbs check's later games' records put a picture its row reads
+    (kWorldPictureValues) back as its game starts it before its plain
+    record, as 0305 does a `need`. This is Full Throttle's only.
+- Results. Full Throttle's things file: 1245 records of 157 things (was 1234
+  of 156; the verbs check plays 1201 of them as recorded, was 1193). Its value records:
+  - the pillow on a wheel at 0 leaves 154 to 156 at 1;
+  - the pillow's hand at 0 moves 573, and at 1 takes the pillow;
+  - the ramp's hand goes to room 45 leaving 276, 181 at 0, the goggles'
+    owner none and + 53 and + 54;
+  - the path's walk goes to room 51 at 7 only and nowhere at 0 to 6.
+  Its ride file changes too (the new values watched).
+- Not done:
+  - the ramp brought from room 50 (its hand on 265 and 267, var439, global
+    138): the ramp is played touchable (kWorldValueRevealeds), so it can be
+    gone through before it is brought;
+  - 2004 using a carried nitro or fender on the bike itself;
+  - the weapons and the fertilizer given up by 125, and bit 307;
+  - room 46's plaque (bit 193) and the gorge's own verbs;
+  - a way back from room 51 to 45 may still be offered (room 51 cannot be a
+    story place: other links lead into it).
+- Tests.
+  - The verbs self-test's "Full Throttle's opening" line: 8 of 8, 29 lines
+    said in turn, 8 kept, 0 failed (was 6 of 6). Its new cases:
+    - the pillow taken by the hand in room 131 (twice); the semitrailer's
+      hand before the wheels, not let loose; the pillow held and tapped on a
+      wheel, 154 to 156 kept and the pillow still carried; the semitrailer's
+      hand, bit 186; kept through a save and a load;
+    - the goggles carried (181 set), the ramp gone through by its hand: at
+      room 45, 276 kept, the goggles gone, 181 clear, the bike and the ramp
+      touchable; the path with the nitro and no fender: still there; kept
+      through a save and a load; with the fender: room 51; with the nitro
+      and the fender but no ramp: still there.
+  - The verbs self-test passes whole on the full export (exit 0).
+  - Every other verbs line is as the base binary's on the base export, except
+    Full Throttle's records' and unanswered lines (more records) and its
+    ride, which varies with the random draws before it, as before.
+  - tools/test_sandbox_engine.py's Full Throttle check: gated on ft-v44 and
+    rooms 130 and 131, it asks a seventh case; with rooms 49, 45 and 51
+    also, an eighth. Run alone on its block (a harness, not the whole tool):
+    - on this export: passes (8);
+    - on the base export (v43) with its own output: passes, and asks 6;
+    - on the output changed four ways (a case fewer, fewer kept, a failure,
+      no line): each is caught.
+  - tools/test_panel.cpp: a new case covering the rows above, their indexes,
+    the 236 link gone, the 97 links and version 44. Its counts are updated:
+    kept classes 55, row variables 3 + 18 + 2, thing owners 2, 0451's
+    version and links as at least, 0343's readers not rooms 130, 131, 49 and
+    45, and Full Throttle's picture values. tools/test_world.cpp: class rows
+    10.
+  - test_panel and test_world pass (ASan/UBSan). test_stage and test_talks
+    were not touched.
+  - Mutations, 11 of 11 caught:
+    - the catalog's 8 (version left at 18, the pillow's row with nothing
+      held, the fender's bit wrong, 235's class as given, the ramp's door
+      verb gone, the goggles' owner row gone, the path's row variable wrong,
+      a wheel's class row gone): each by test_panel (the class row by
+      test_world too); the 236 link restored by test_panel;
+    - the new engine's keptThingAfter emptied: the line 7 of 8 (the goggles
+      kept), and the python check fails;
+    - the export's values once settled not read: the line 7 of 8 (no 276),
+      and the python check fails.
+    Before the ride export's fix, the owner watched stopped it with an
+    error (no ride file, no marker).
+  - Two full exports (1073 files each) are identical. Every other game's
+    files are byte for byte the same as the base binary's. Full Throttle's
+    things file, ride file and marker (ft-v44) differ.
+- Not run: the data suite, tools/test_sandbox_engine.py as a whole and
+  make in build/null (the coordinator's). Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Its number kept (0461 as 0451, 0450 kept). Written on the live tree at 0449 plus its own rebase of 0450 and 0461 (ft8/work's *-0450-0461-rebased.patch, in m/ as t-ft8b, close to stack12's 0450 and 0451); its own change from that tree merged onto 0477 here. Its kept classes (the bike and the ramp at the gorge), written as kWorldClassValue + 53 and + 54 on its tree, are + 58 and + 59 here, the last rows, after 0474's foyer door (+ 57), in kWorldKeptClasses (its comment on its own row), kWorldKeptValues and test_panel; test_panel's four counts of kept classes 60, and 0474's check of the foyer door's row finds it at row 57 (no longer the last), with its own count 60. Its kWorldValueBits rows stay + 14 and + 15 (after 0450's + 13: no other row added between). Its version note after 0477's; kWorldValuesWith's wheels after 0456's envelope; kWorldPictureValues' 573 after 0467's wires; kWorldThingOwners' goggles row before 0475's markings block; its export block after the one-carried case's states set (0457's) in the export's own answers; the door map's Full Throttle links 97 (its own change) beside Sam & Max's 93 (0470's); test_world's rows of kWorldValueClasses 11 (0456's 8 and its three wheels); test_panel's check of kWorldPictureValues takes its 573 beside 0467's wires. The doors check allows its cave ramp (room 49's 258) gone through into the gorge, room 45, a door elsewhere as its game has it. ft export version 43 to 44. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

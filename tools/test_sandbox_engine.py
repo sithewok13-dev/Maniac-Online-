@@ -2096,6 +2096,9 @@ if __name__ == '__main__':
         # 472, walked undisguised: its guard's local script 208 takes him to
         # the zoo, room 51.)
         castle += 1 if exported_since(worlds, 'tentacle', 60) else 0
+        # (From 0478 Full Throttle's cave ramp, room 49's 258, with the goggles
+        # had: global script 139, then 129 into the gorge, room 45.)
+        castle += 1 if exported_since(worlds, 'ft', 44) else 0
         if not d or (int(d.group(2)) + int(d.group(3))) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
                 or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])
@@ -3408,6 +3411,19 @@ if __name__ == '__main__':
         # bike. Before, the pile read 101 and 280 alone (0365).)
         if ftCases == 5 and exported_since(worlds, 'ft', 42):
             ftCases = 6
+        # (From 0478, where its export is 0478's (ft-v44) and rooms 130 and 131
+        # are exported, a seventh: room 130's trailer let loose (the pillow
+        # taken in room 131, held and tapped on a wheel: bits 154 to 156; the
+        # semitrailer by the hand: bit 186, kept). And where rooms 49, 45 and
+        # 51 are too, an eighth: the cave ramp gone through by its hand to the
+        # gorge (bit 276, the goggles given up, the bike and the ramp
+        # touchable), its path with no fender here still, with it the gorge
+        # jumped (room 51). Before, the trailer was never let loose, the ramp
+        # led to room 50 and the path to room 51 whatever was had.)
+        if ftCases == 6 and exported_since(worlds, 'ft', 44) and all((worlds/f'ft-{room}.svw').exists() for room in (130, 131)):
+            ftCases = 7
+            if all((worlds/f'ft-{room}.svw').exists() for room in (49, 45, 51)):
+                ftCases = 8
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
