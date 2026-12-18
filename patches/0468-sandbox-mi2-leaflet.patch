@@ -1,0 +1,489 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index a19df8c0..162b2db5 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -410,7 +410,7 @@ bool Play::choose(int index) {
+ namespace TalksBridge {
+ namespace {
+ std::map<int, Talks::Data> &files() { static std::map<int, Talks::Data> f; return f; }
+-struct Under { int game = -1; Talks::Play play; std::vector<int> own, set, hidden; }; // (from 0320 `own`, `set`: see ownValues; from 0352 `hidden`, notShown)
++struct Under { int game = -1; Talks::Play play; std::vector<int> own, set, hidden; int money = 0, said = 0; }; // (from 0320 `own`, `set`: see ownValues; from 0352 `hidden`, notShown; from 0468 `money` and `said`, the money now and as the step just taken began: see choice, stepLine)
+ Under &under() { static Under u; return u; }
+ Talks::Data &building() { static Talks::Data d; return d; }
+ bool &begun() { static bool b = false; return b; }
+@@ -426,6 +426,13 @@ void copy(const std::string &from, char *text, int capacity) {
+ 	text[n] = 0;
+ }
+ const Talks::Step *step() { return under().play.active() ? under().play.step() : nullptr; }
++// (From 0468 a text with each Talks::kCountMark put in as that money, none
++// below 0.)
++std::string counted(const std::string &text, int money) {
++	std::string shown;
++	for (char ch : text) shown += ch == Talks::kCountMark ? std::to_string(money > 0 ? money : 0) : std::string(1, ch);
++	return shown;
++}
+ // (From 0320 the menu's choices not set aside by the talk's own values set:
+ // their indices in it.)
+ std::vector<int> shown() {
+@@ -541,6 +548,8 @@ bool begin(int game, int index, const int *values, int count, int money) {
+ 	for (int k = 1; values && k < count; ++k) also.push_back(values[k]);
+ 	if (!f || index < 0 || index >= (int)f->talks.size() || !under().play.begin(f->talks[index], values && count > 0 ? values[0] : 0, also, money)) return false;
+ 	under().game = game;
++	under().said = money;
++	under().money = money + under().play.step()->money;
+ 	return true;
+ }
+ 
+@@ -564,7 +573,7 @@ bool stepLine(int k, int &speaker, int &costume, int &color, char *text, int cap
+ 	if (k < 0 || k >= stepLines()) return false;
+ 	const Talks::Line &l = step()->lines[k];
+ 	speaker = l.speaker; costume = l.costume; color = l.color;
+-	copy(l.text, text, capacity);
++	copy(counted(l.text, under().said), text, capacity); // (from 0468 the money as the step began)
+ 	return true;
+ }
+ 
+@@ -631,7 +640,7 @@ bool choice(int k, int &id, char *text, int capacity) {
+ 	if (k < 0 || k >= (int)at.size()) return false;
+ 	const Talks::Choice &c = under().play.menu()->choices[at[k]];
+ 	id = c.id;
+-	copy(c.text, text, capacity);
++	copy(counted(c.text, under().money), text, capacity);
+ 	return true;
+ }
+ 
+@@ -655,6 +664,7 @@ bool choose(int k) {
+ 	const std::vector<int> at = shown();
+ 	if (k < 0 || k >= (int)at.size() || !under().play.choose(at[k])) return false;
+ 	Under &u = under();
++	u.said = u.money; u.money += u.play.step()->money; // (from 0468)
+ 	for (const std::pair<int, int> &l : u.play.step()->leaves)
+ 		for (int v : u.own)
+ 			if (v == l.first) {
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index ed119111..a7af781d 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -44,6 +44,13 @@ static const int kTouchable = 1, kUntouchable = 2;
+ static const int kMostElsewhere = 32;
+ // (No end to the money a way of beginning takes.)
+ static const int kNoMost = -1;
++// (From 0468 the mark a choice's text holds where its game names the money
++// carried in it, its count as its game puts it in (a number): the count then
++// put in as the menu is up, TalksBridge::choice; the one played's line saying
++// that choice holds it too (TalksBridge::stepLine). Monkey Island 2's woman in
++// the big hat, room 46's local script 209: her second menu names the pieces
++// of eight carried.)
++static const char kCountMark = '\x01';
+ // (From 0318 the icons a file holds, and the most a side of one is, in its
+ // game's pixels.)
+ static const int kMostIcons = 256, kMostIconSide = 128;
+@@ -130,6 +137,9 @@ bool stepElsewhere(int k, int &room, int &object, int &picture, int &touch);
+ bool menuUp();
+ int menuIndex();
+ int choices();
++// (From 0468 its text with each Talks::kCountMark put in as the money now:
++// the money the talk began with and each step's taken since; a step's line
++// so, as the money was as that step began.)
+ bool choice(int k, int &id, char *text, int capacity);
+ // (From 0318 the k-th choice's icon, its game's picture of it (width by
+ // height, 0xAARRGGBB, a pixel not drawn 0; held while its file is): false,
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 8fbe607a..dc3bac7e 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -751,7 +751,7 @@ static const int kWorldExportVersion = 25;
+ // quarter with its wires fixed (kWorldPictureValues, kWorldValueReaders).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 33 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 17 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -3063,7 +3063,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{9, 628, 32}, {9, 626, 32}, {9, 551, -6}, // (from 0446 The Curse's keg rolled off the sawhorse, its rubber tree blown up, the barber won over by the caber toss: see kWorldValueReaders)
+ 	{6, 529, 18}, {6, 482, -6}, // (from 0449 Sam & Max's freezer of room 56 used, room 55's person come: + 51 and + 52, see kWorldValueReaders)
+ 	{8, 4, 25}, // (from 0452 The Dig's Maggie (actor 4) taken by the creature, kWorldClassValue + 53: see kWorldTakings)
+-	{3, 593, 6}}; // (from 0455 the Last Crusade's zeppelin's radioman beaten, room 40's 593, kWorldClassValue + 54: global 79 gives it class 6 as his fight is won; see kWorldCastAways)
++	{3, 593, 6}, // (from 0455 the Last Crusade's zeppelin's radioman beaten, room 40's 593, kWorldClassValue + 54: global 79 gives it class 6 as his fight is won; see kWorldCastAways)
++	{1, 481, 6}}; // (from 0468 Monkey Island 2's leaflet given by the woman in the big hat (her talk sets its class 6 as it gives it), + 55: see kWorldTalks)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3345,6 +3346,13 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// envelope (289) in the jail (room 29). See kWorldValueReaders and
+ 	// kWorldValueArrivals.)
+ 	{1, 0x8000 + 372, {1, 0, 0, 0}}, {1, 0x8000 + 373, {1, 0, 0, 0}}, {1, 0x7000 + 263, {1, 2, 0, 0}},
++	// (From 0468 the woman in the big hat's talk (room 46, 480): her name
++	// asked (374), her voyage told of (375), paid for (379), the bartender's
++	// word of her (79, room 9's local script 202), her leaflet given
++	// (kWorldClassValue + 55), and her questions asked once (376, 380, 611:
++	// kWorldTalkOnces). See kWorldTalks.)
++	{1, 0x8000 + 374, {1, 0, 0, 0}}, {1, 0x8000 + 375, {1, 0, 0, 0}}, {1, 0x8000 + 379, {1, 0, 0, 0}}, {1, 0x8000 + 79, {1, 0, 0, 0}},
++	{1, kWorldClassValue + 55, {1, 0, 0, 0}}, {1, 0x8000 + 376, {1, 0, 0, 0}}, {1, 0x8000 + 380, {1, 0, 0, 0}}, {1, 0x8000 + 611, {1, 0, 0, 0}},
+ 	{1, 0x8000 + 550, {1, 0, 0, 0}}, {1, 0x8000 + 549, {1, 0, 0, 0}}, {1, 0x8000 + 554, {1, 0, 0, 0}}, {1, 0x8000 + 551, {1, 0, 0, 0}}, // (from 0384 the voodoo lady's jar picked up, her talk of it heard, his ashes shown her, the Ashes-2-Go given: kWorldTalks)
+ 	{9, 0x8000 + 495, {1, 0, 0, 0}}, {9, 0x8000 + 117, {1, 0, 0, 0}}, // (from 0369 The Curse's small pirate talked to, and to the end of his questions: kWorldTalks)
+ 	{9, 0x8000 + 115, {1, 0, 0, 0}}, {9, 0x8000 + 119, {1, 0, 0, 0}}, {9, 0x8000 + 186, {1, 0, 0, 0}}, {9, 0x8000 + 189, {1, 0, 0, 0}},
+@@ -7057,6 +7065,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{6, 55, 228, kWorldClassValue + 52, 0}, // (from 0449 room 55's person once its entry's local 201 has taken 482's class 6: see kWorldValueReaders)
+ 	{6, 53, 266, 0, 0}, {6, 54, 264, 0, 0}, // (from 0462 room 53's of costume 266 and room 54's of 264 always, as their entries dress them: their talks, kWorldTalks)
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
++	{1, 46, 78, 0, 0x8000 + 373}, // (from 0468, before 0448's row, which its check wants last: Monkey Island 2's Kate in room 46, as its entry puts her in (local script 205) until the postman has been (bit 373: kWorldTalks))
+ 	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+@@ -7376,6 +7385,24 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// while bit 68 is clear); once it is fed (68), his sale (local 211), as
+ 	// the saw's: its price 15 (its verb 32). By 68.)
+ 	{1, 48, 514, kWorldVerbPickUp, 0, 0x8000 + 68, 514, {}},
++	// (From 0468 the woman in the big hat (room 46, 480: Talk, its local
++	// script 209, her cast's costume 78, kWorldCastActors; read with descumm, nothing copied).
++	// Her first menu: her name asked (choice 120, while bit 374 is clear:
++	// sets it, and her voyage's word, 375, the first time), her leaflet
++	// asked for (121: while it has no class 6, that class set and the
++	// leaflet, 481, given; else her line), her voyage asked about (122,
++	// while 375 is set, it not paid for, 379, and the figurehead, 704, in
++	// its galleon), the bartender's word of her (123, once 374 and 79 are
++	// set; 376 once), a question of 611 (127, once, while fewer than four
++	// are shown above it), her goodbye (124). Her voyage's menu: its price
++	// (120, then the menu again), and by the pieces of eight (76) carried
++	// none (121), some, which it names (122: see Talks::kCountMark), or
++	// 6000 or more (123: paid, 379 and 374 set; then her third menu); 380's
++	// question once (124); her goodbye (125). Paid for, her first menu's
++	// 122 is 125 or 126, and her third menu's first, 120, as before her
++	// voyage: kWorldTalkVoyages. By 374, 375, 379, 79 and the leaflet
++	// given (kWorldKeptClasses' + 55).)
++	{1, 46, 480, kWorldVerbTalk, 78, 0x8000 + 374, 481, {0x8000 + 375, 0x8000 + 379, 0x8000 + 79, kWorldClassValue + 55}},
+ 	// (From 0332 Day of the Tentacle's kite's: its session's end,
+ 	// kWorldSessionClocks, and Franklin's offer once Hoagie has walked off,
+ 	// kWorldTalkBegins.)
+@@ -7602,7 +7629,8 @@ inline bool worldTalkTouches(int game) {
+ struct WorldTalkOnce { short game; int var; };
+ static const WorldTalkOnce kWorldTalkOnces[] = {{1, 0x8000 + 112}, {1, 0x8000 + 113}, {1, 0x8000 + 114}, {1, 0x8000 + 115}, {1, 0x8000 + 116},
+ 	{1, 0x8000 + 117}, {1, 0x8000 + 118}, {1, 0x8000 + 119}, {1, 0x8000 + 120}, {1, 0x8000 + 121},
+-	{9, 0x8000 + 115}, {9, 0x8000 + 119}, {9, 0x8000 + 186}, {9, 0x8000 + 189}, {9, 0x8000 + 193}, {9, 0x8000 + 197}}; // (from 0369)
++	{9, 0x8000 + 115}, {9, 0x8000 + 119}, {9, 0x8000 + 186}, {9, 0x8000 + 189}, {9, 0x8000 + 193}, {9, 0x8000 + 197}, // (from 0369)
++	{1, 0x8000 + 376}, {1, 0x8000 + 380}, {1, 0x8000 + 611}}; // (from 0468 the woman in the big hat's: see kWorldTalks)
+ inline bool worldTalkOnce(int game, int var) {
+ 	for (const WorldTalkOnce &o : kWorldTalkOnces) if (o.game == game && o.var == var) return true;
+ 	return false;
+@@ -7769,6 +7797,35 @@ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVer
+ 	{4, 1, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0399 Indy's office: only with the Lost Dialogue carried)
+ 	{1, 30, 301, kWorldVerbUse, 0, {31, 32}}, // (from 0407 Monkey Island 2's card catalog's close-up: kWorldTalkTaps)
+ 	{3, 46, kWorldScriptTalk + 10, kWorldVerbWalk, 0, {45, 0}}}; // (from 0425 Berlin's: global 117's first cut-scene in room 45, its street)
++// From 0468 the counts a talk's scripts compare the money carried with, read
++// with descumm (`counts`, rising; 0 none past): the export plays it with
++// none, from 1 and from each count, each band at both its ends (the same,
++// else warned, tools/export_worlds.py failing), not searched for by halves.
++// Monkey Island 2's woman in the big hat (room 46, 480: Talk; local script
++// 209 reads only whether its pieces of eight, 76, are carried and 305 below
++// 6000; nothing copied).
++static const int kWorldTalkMoneyCuts = 3;
++struct WorldTalkMoneyCount { short game, room; int object; short kind; int counts[kWorldTalkMoneyCuts]; };
++static const WorldTalkMoneyCount kWorldTalkMoneyCounts[] = {{1, 46, 480, kWorldVerbTalk, {6000, 0, 0}}};
++inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int object, int kind) {
++	for (const WorldTalkMoneyCount &m : kWorldTalkMoneyCounts) if (m.game == game && m.room == room && m.object == object && m.kind == kind) return &m;
++	return nullptr;
++}
++// From 0468 a talk whose steps take the one played to a map its game sails
++// on from there (`place`) to places that are not exported: such a step set
++// aside (its choice left out of its menu, as 0355's set aside are), the rest
++// of the talk exported. Monkey Island 2's woman in the big hat (room 46, 480;
++// read with descumm, nothing copied): her voyage, paid for, goes to the sea
++// map (room 82, with variable 492 at 5: its local script 204), and its spot
++// chosen there to her boat (room 81), whose talk dives to the galleon (rooms
++// 63 to 66, global script 58) or sails on. Not exported: the figurehead (704)
++// is not got so.
++struct WorldTalkVoyage { short game, room; int object; short place; };
++static const WorldTalkVoyage kWorldTalkVoyages[] = {{1, 46, 480, 82}};
++inline bool worldTalkVoyage(int game, int room, int object, int place) {
++	for (const WorldTalkVoyage &v : kWorldTalkVoyages) if (v.game == game && v.room == room && v.object == object && v.place == place) return true;
++	return false;
++}
+ inline const WorldTalkElsewhere *worldTalkElsewhere(int game, int room, int object, int kind) {
+ 	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+@@ -8966,7 +9023,10 @@ inline int worldSpeakerCostume(int game, int actor, int wearing) {
+ // before (by kWorldSpeakers: else every Give to her, in each place she
+ // goes with Indy, filed anew).
+ struct WorldCastActor { short game, costume, actor, color; };
+-static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}, {1, 16, 6, 10}, {4, 12, 2, 13}};
++// From 0468 Monkey Island 2's woman in the big hat, the cast's Kate (78):
++// room 46's local script 205 dresses actor 5 in 79 there (talk colour 229;
++// read with descumm, nothing copied), her boat's (room 81) in 78.
++static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}, {1, 16, 6, 10}, {4, 12, 2, 13}, {1, 78, 5, 229}};
+ // (From 0397 the cast's costume of a talk's speaker: as kWorldSpeakers has
+ // it, or, where that is none of its cast's, kWorldCastActors' of its actor.)
+ inline int worldTalkSpeakerCostume(int game, int actor, int wearing) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index cfc6c84f..3904b6a3 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7948,10 +7948,27 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// Atlantis's talks have such choices too, not looked at.)
+ 			bool coded = false;
+ 			for (int c = 0; t && _game.version != 8 && worldTalkNames(gameIndex) && c < sizeOf(rtVerb, slot) && t[c]; ++c) coded = coded || t[c] == 0xFF;
++			// (From 0468 one that names the money carried, its count's code
++			// (an integer's, of kWorldMoneys' variable): that count put in as
++			// Talks::kCountMark, as the new engine puts the money then in, its
++			// menu the same at every count. Monkey Island 2's woman in the big
++			// hat, room 46's local script 209, her second menu.)
++			bool counted = false;
++			for (int c = 0; coded && money && c + 3 < sizeOf(rtVerb, slot) && t[c]; ++c) counted = counted || (t[c] == 0xFF && t[c + 1] == 4 && READ_LE_UINT16(t + c + 2) == money->var);
++			static const int kCountMarker = 23456;
++			const int moneyWas = counted ? readVar(money->var) : 0;
++			if (counted) writeVar(money->var, kCountMarker);
+ 			byte shown[512];
+ 			memset(shown, 0, sizeof(shown));
+ 			if (t && (_game.version == 8 || coded)) convertMessageToString(t, shown, sizeof(shown) - 1);
+-			m.ids.insert_at(base + at, number); m.texts.insert_at(base + at, !t ? Common::String() : _game.version == 8 || coded ? printable(shown, sizeof(shown)) : printable(t, sizeOf(rtVerb, slot)));
++			if (counted) writeVar(money->var, moneyWas);
++			Common::String text = !t ? Common::String() : _game.version == 8 || coded ? printable(shown, sizeof(shown)) : printable(t, sizeOf(rtVerb, slot));
++			if (counted) {
++				const char *mark = strstr(text.c_str(), "23456");
++				if (!mark || strstr(mark + 5, "23456")) mismatch("a choice's count of money not named once", t ? number : 0, kCountMarker);
++				else text = Common::String(text.c_str(), mark) + Common::String(Talks::kCountMark) + Common::String(mark + 5);
++			}
++			m.ids.insert_at(base + at, number); m.texts.insert_at(base + at, text);
+ 		}
+ 		return m;
+ 	};
+@@ -8184,6 +8201,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			}
+ 		}
+ 	};
++	// (From 0468 the choice just tapped where it names the money carried
++	// (Talks::kCountMark): the one played saying it, its count put back as
++	// that mark, as the new engine puts the money then in.)
++	Common::String countedSaid;
+ 	auto heard = [&](Step &s) {
+ 		if (!VAR(VAR_HAVE_MSG)) return;
+ 		VAR(VAR_HAVE_MSG) = 0;
+@@ -8197,6 +8218,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		l.text = printable(_charsetBuffer, sizeof(_charsetBuffer));
+ 		if (l.text.empty()) return;
+ 		const int actor = getTalkingActor();
++		if (actor == VAR(VAR_EGO) && money && !countedSaid.empty()) {
++			const char *mark = strchr(countedSaid.c_str(), Talks::kCountMark);
++			if (l.text == Common::String(countedSaid.c_str(), mark) + Common::String::format("%d", readVar(money->var)) + Common::String(mark + 1)) l.text = countedSaid;
++		}
+ 		// (From 0448 a talk that plays another a while, kWorldTalkSwitches:
+ 		// the first played's lines as the one played's, the other's by their
+ 		// cast's costume.)
+@@ -8214,7 +8239,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// what a run has there, so that a run to one of its choices goes on from
+ 	// there rather than played again from its start.)
+ 	struct Snap { Common::Array<byte> state; uint32 seed = 0; Common::Array<Step> steps; int verbScript = 0, budget = 0; bool tookHold = false, heldOff = false; uint fed = 0; };
+-	struct Run { Common::Array<Step> steps; bool ended = false, failed = false; Shown shown; Has has; bool snapped = false; Snap snap; };
++	struct Run { Common::Array<Step> steps; bool ended = false, failed = false; Shown shown; Has has; bool snapped = false; Snap snap; bool aside = false; }; // (from 0468 `aside`: kWorldTalkVoyages)
+ 	const bool resumable = worldTalkResumes(gameIndex) && !icons;
+ 	Common::HashMap<Common::String, Snap> snaps;
+ 	int resumed = 0;
+@@ -8265,6 +8290,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto play = [&](const WorldTalk &t, int value, const int *also, int count, const Common::Array<int> &path, Run &r) {
+ 		r = Run();
+ 		++runs;
++		countedSaid.clear(); // (from 0468)
+ 		// (From 0369 from the saved state of the menu its last choice is
+ 		// tapped at, kWorldTalkResumes, where there is one: none of its start
+ 		// played again.)
+@@ -8596,6 +8622,15 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 					r.ended = true;
+ 					break;
+ 				}
++				// (From 0468 one taken to a map its game sails on from there to
++				// places not exported, kWorldTalkVoyages: its step set aside.)
++				if (taken && worldTalkVoyage(gameIndex, t.room, t.object, place)) {
++					after(b, t.room, s);
++					s.pictures.clear();
++					r.steps.push_back(s);
++					r.ended = true; r.aside = true;
++					break;
++				}
+ 				if (stable < 10 || !exported || !taken) {
+ 					Common::String way;
+ 					for (int id : path) way += Common::String::format(" %d", id);
+@@ -8650,6 +8685,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				b = before();
+ 				cutAway = false; // (from 0421)
+ 				frames = 0; idle = 0; tapped = id; taken = false; read = 0;
++				countedSaid.clear(); // (from 0468)
++				for (uint k = 0; k < up.ids.size() && k < up.texts.size(); ++k) if (up.ids[k] == id && strchr(up.texts[k].c_str(), Talks::kCountMark)) countedSaid = up.texts[k];
+ 				if (icons) {
+ 					// (From 0318 a click on its slot of the strip, as a player's,
+ 					// through its verb script; where the pointer was put back
+@@ -8929,7 +8966,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				playFrom(g.menus[m].way, further, r);
+ 				if (r.failed || r.steps.size() != further.size() + 1) { g.failed = true; break; }
+ 				Step s = r.steps.back();
+-				const bool off = !modelled(r);
++				const bool off = !modelled(r) || r.aside; // (from 0468 `aside`)
+ 				s.next = off ? Talks::kEnd : place(r, further);
+ 				g.menus[m].steps.push_back(s);
+ 				g.menus[m].off.push_back(off);
+@@ -9347,20 +9384,53 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				ways.push_back(wayOf(0, Talks::kNoMost)); found.push_back(none);
+ 				continue;
+ 			}
+-			// (The least money that plays as plenty, by halves; one less plays as none.)
+-			int lo = 1, hi = kPlenty;
+-			while (lo < hi && !shouldQuit()) {
+-				const int mid = lo + (hi - lo) / 2;
+-				Graph between;
+-				explore(t, value, also, mid, between, false);
+-				if (!between.failed && sameGraph(between, plenty)) hi = mid; else lo = mid + 1;
+-			}
+-			Graph below;
+-			explore(t, value, also, hi - 1, below, false);
+-			if (below.failed || !sameGraph(below, none)) { mismatch("a talk's money not told apart at one count", t.object, hi); continue; }
++			// (The least money that plays as plenty, by halves; one less plays as
++			// none. From 0468 one less playing as neither, the least that plays
++			// as it so too, down to none, kMostBands at most: Monkey Island 2's
++			// woman in the big hat, none, some (her second menu naming it: see
++			// Talks::kCountMark) and enough for her voyage, 6000.)
++			static const int kMostBands = 4;
++			Common::Array<int> froms;
++			Common::Array<Graph> bands;
++			Graph above = plenty;
++			int top = kPlenty;
++			bool told = false;
++			// (From 0468 a talk whose counts its scripts compare the money with
++			// are listed, kWorldTalkMoneyCounts: its bands from 1 and from each,
++			// each played at both its ends, those the same; none searched for.)
++			if (const WorldTalkMoneyCount *cut = worldTalkMoneyCount(gameIndex, t.room, t.object, t.kind)) {
++				Common::Array<int> at(1, 1);
++				for (int k = 0; k < kWorldTalkMoneyCuts && cut->counts[k] > at.back() && cut->counts[k] < kPlenty; ++k) at.push_back(cut->counts[k]);
++				told = true;
++				for (uint k = 0; k < at.size() && told && !shouldQuit(); ++k) {
++					Graph from, to;
++					explore(t, value, also, at[k], from, false);
++					if (k + 1 < at.size()) explore(t, value, also, at[k + 1] - 1, to, false); else to = plenty;
++					told = !from.failed && !to.failed && sameGraph(from, to);
++					froms.push_back(at[k]); bands.push_back(from);
++				}
++				if (!told) { mismatch("a talk's money not the same through a band of its counts (kWorldTalkMoneyCounts)", t.object, froms.empty() ? 0 : froms.back()); continue; }
++			}
++			while (!told && (int)bands.size() < kMostBands && !shouldQuit()) {
++				int lo = 1, hi = top;
++				while (lo < hi && !shouldQuit()) {
++					const int mid = lo + (hi - lo) / 2;
++					Graph between;
++					explore(t, value, also, mid, between, false);
++					if (!between.failed && sameGraph(between, above)) hi = mid; else lo = mid + 1;
++				}
++				froms.insert_at(0, hi); bands.insert_at(0, above);
++				Graph below;
++				explore(t, value, also, hi - 1, below, false);
++				if (below.failed) break;
++				if (sameGraph(below, none)) { told = true; break; }
++				if (hi <= 1) break;
++				above = below; top = hi - 1;
++			}
++			if (!told) { mismatch("a talk's money not told apart at one count", t.object, froms.empty() ? 0 : froms[0]); continue; }
+ 			++banded;
+-			ways.push_back(wayOf(0, hi - 1)); found.push_back(none);
+-			ways.push_back(wayOf(hi, Talks::kNoMost)); found.push_back(plenty);
++			ways.push_back(wayOf(0, froms[0] - 1)); found.push_back(none);
++			for (uint k = 0; k < bands.size(); ++k) { ways.push_back(wayOf(froms[k], k + 1 < froms.size() ? froms[k + 1] - 1 : Talks::kNoMost)); found.push_back(bands[k]); }
+ 		}
+ 		// (Filed in the order of their values and money, whatever the runs'
+ 		// order: each way's graph its own menus, in that order; from 0304 by
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 79c72afc..81113cc4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -23692,10 +23692,45 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 					const int paid = moneyNow(g);
+ 					ok = ok && check(enter(g, 48, 0, problem) && shown(514) && doAt(kWorldVerbPickUp, 514) && choices() == 2 && choose(120) && !_dialog.phase && carriedAny(514) && moneyNow(g) == paid - 15,
+ 						"the mirror picked up with the parrot fed: not his sale, the first choice the mirror carried and 15 paid");
++					// (From 0468 the leaflet got as a player gets it, from the woman in
++					// the big hat (room 46, 480: her talk, local script 209, read with
++					// descumm, nothing copied): her leaflet asked for (121): carried,
++					// kept as given (kWorldClassValue + 55); her voyage asked about
++					// (122): her second menu, its choice of the money carried (122)
++					// naming the count now (420); its question asked once (124) back to
++					// it, then not shown; her goodbye (125). With 6000 carried, her
++					// voyage paid for (123): the money 6000 less, 379 kept, her third
++					// menu without its voyage (kWorldTalkVoyages: two choices). Its
++					// leaflet asked for again once it is on the poster (below): nothing
++					// given. Where her talk is exported.)
++					const int hatTalk = ok && installed(g, 46) && dialogLoad(g) ? TalksBridge::find(g, 46, 480, kWorldVerbTalk, 78) : -1;
++					int hatTold = 0;
++					auto hatText = [&](int id) {
++						Common::String found;
++						for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) { int n; char text[256]; if (TalksBridge::choice(k, n, text, sizeof(text)) && n == id) found = text; }
++						return found;
++					};
++					if (hatTalk >= 0 && money) {
++						what = "Monkey Island 2's woman in the big hat (room 46)";
++						for (int k = itemOf(481); k >= 0; k = itemOf(481)) { PanelBridge::removeItem(k); _carried.remove_at(k); }
++						_kept[g * 65536 + money->var] = 420; moneyShown(g);
++						ok = check(enter(g, 46, 0, problem) && shown(480) && doAt(kWorldVerbTalk, 480) && _dialog.phase == kDialogChoosing && _dialog.talk == hatTalk && choose(121) &&
++							carriedAny(481) && keptValue(g, kWorldClassValue + 55) == 1, "her talk (room 46, 480): her leaflet asked for, not carried, or not kept as given");
++						ok = ok && check(choose(122) && hatText(122).contains("420") && !hatText(122).contains("\x01") && choose(124) && hatText(124).empty() && choose(125) && !_dialog.phase && moneyNow(g) == 420,
++							"her voyage asked about with 420 carried: her second menu's 122 not naming 420, its question asked once shown again, or her goodbye not her talk's end");
++						if (ok) settle();
++						_kept[g * 65536 + money->var] = 6000; moneyShown(g);
++						ok = ok && check(doAt(kWorldVerbTalk, 480) && _dialog.phase == kDialogChoosing && choose(122) && hatText(122).empty() && choose(123) && moneyNow(g) == 0 &&
++							keptValue(g, 0x8000 + 379) == 1 && choices() == 2 && hatText(120).empty(), "her voyage paid for with 6000: not 6000 paid, 379 kept, and her third menu without its voyage");
++						ok = ok && check(choose(121) && !_dialog.phase, "her third menu's 121: not her talk's end");
++						if (ok) settle();
++						if (_dialog.phase) dialogEnd(false);
++						hatTold = ok ? 1 : 0;
++					}
+ 					// (From 0456 the bottle of near-grog got as a player gets it (read
+ 					// with descumm, nothing copied): the leaflet (481: carried by the
+ 					// test, the woman in the big hat's talk that gives it not
+-					// exported) used on the poster in Phatt Island's town (room 27,
++					// exported; from 0468 got by her talk, where it is) used on the poster in Phatt Island's town (room 27,
+ 					// 263): its picture 2, the leaflet gone; the poster picked up: the
+ 					// leaflet back, its picture 1; used again; room 27 left by its way to
+ 					// room 26 (257) before it, nothing more; after it, the postman's
+@@ -23716,6 +23751,14 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 							"room 27 left by 257 before the leaflet is on its poster: not room 26 alone");
+ 						ok = ok && check(enter(g, 27, 0, problem) && shown(263) && useWith(itemOf(481), 263) && pictureIn(g, 27, 263) == 2 && !carriedAny(481),
+ 							"the leaflet used on the poster (room 27, 263): not its picture 2, the leaflet gone");
++						// (From 0468 her leaflet asked for again, it on the poster: not
++						// given again.)
++						if (ok && hatTold) {
++							ok = check(enter(g, 46, 0, problem) && doAt(kWorldVerbTalk, 480) && _dialog.phase == kDialogChoosing && choose(121) && !carriedAny(481),
++								"her leaflet asked for again once it is on the poster: given again");
++							if (_dialog.phase) dialogEnd(false);
++							ok = ok && check(enter(g, 27, 0, problem) && shown(263), "room 27 entered again after her talk: the poster not shown");
++						}
+ 						// (Picked up with it on: the leaflet back, the poster's picture 1;
+ 						// used again: its picture 2.)
+ 						ok = ok && check(doAt(kWorldVerbPickUp, 263) && carriedAny(481) && pictureIn(g, 27, 263) == 1 && useWith(itemOf(481), 263) && pictureIn(g, 27, 263) == 2 && !carriedAny(481),
+@@ -23729,6 +23772,7 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 						ok = ok && check(doAt(kWorldVerbOpen, 289) && bottles == 1 && itemOf(282) >= 0, "the vanilla envelope opened again: another bottle given");
+ 						ok = ok && check(saved() && keptValue(g, 0x8000 + 372) == 1 && keptValue(g, 0x8000 + 373) == 1 && carriedAny(282), "372, 373 and the near-grog not kept through a save and a load");
+ 						if (ok) ++c.postman;
++						if (ok && hatTold && keptValue(g, kWorldClassValue + 55) == 1) ++c.bigHat; // (from 0468: kept as given through the save and load too)
+ 					}
+ 					// (A way through the bartender's talk to his grog served.)
+ 					const int barTalk = TalksBridge::find(g, 39, kWorldArrivalAnswer, kWorldVerbWalk, 0);
+@@ -32982,8 +33026,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 7580bd1b..30e8150e 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1100,7 +1100,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then

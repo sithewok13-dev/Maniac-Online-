@@ -32192,3 +32192,97 @@ Not tested on an iPhone.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0468 — Monkey Island 2's leaflet got as a player gets it: the woman in the big hat's talk, with her menu naming the money carried (monkey2 export version 59)
+
+Stacked on 0467 (written on 0456, 0437, 0436, 0420, 0419, 0407 and 0406 as first made, on the live tree through 0403; mi2o/work).
+
+Read with descumm, nothing copied. The first lead of 0456's "Not done".
+- What the game does. In room 46 the woman in the big
+  hat (480, local script 209, actor 5 in costume 79) talks through three menus. Her first menu
+  always offers the leaflet (481): chosen while it has no class 6, it sets that class and gives it. One
+  choice of her second menu names the count of pieces of eight carried (the verb text's number code
+  on variable 305), so the text changes with every count. Below 6000 that choice is answered and
+  nothing is paid. With 6000 or more another choice pays 6000, sets bit 379 and opens her third
+  menu, whose first choice (and two of her first menu's, once 379 is set) take the one played to
+  the sea map (room 82) for her voyage to the galleon (rooms 81, 63 to 66).
+- Before. Her talk was not exported (0456's "Not done"); the self-test carried the leaflet by hand.
+- Talks file.
+  - Talks::kCountMark ('\x01'): a choice's text holds it where the game names the money carried.
+    TalksBridge::choice fills it with the money now (the opening's money plus each chosen step's);
+    stepLine fills the one played's line that repeats that choice with the money as the step began.
+    Older files hold no mark and read as before.
+- Export.
+  - A choice's text: when the coded verb text names the money variable once, it is converted with
+    the variable at a marker count and the count replaced by the mark; else the mismatch "a
+    choice's count of money not named once". The one played's line that repeats it gets the mark
+    too.
+  - Money ranges: the search is generalised to up to four bands. Where kWorldTalkMoneyCounts lists
+    a talk's counts (hers: 6000), the bands are taken from it (none, 1 to 5999, 6000 and up) and each
+    band is played at both its ends, which must give the same graph, else the mismatch "a talk's
+    money not the same through a band of its counts". Talks without a row are found as before.
+  - kWorldTalkVoyages {1, 46, 480, 82}: a step that leaves for room 82 ends the run there and is
+    filed as off (set aside), like a place the export does not model.
+- Catalog.
+  - kWorldTalks: {1, 46, 480, Talk, 78, reads 374, gives 481, also 375, 379, 79 and the leaflet's
+    class 6 (kept class +45)}.
+  - kWorldKeptClasses {1, 481, 6} (+45: 1 once she has given it); kWorldKeptValues bits 374, 375, 376, 379, 380, 611, 79 and
+    class +45; kWorldTalkOnces 376, 380, 611.
+  - kWorldCastActors {1, 78, 5, 229}: actor 5 shown in her costume is the cast's Kate (78).
+    kWorldCastWhiles {1, 46, 78, 0, 373}.
+  - kWorldTalkVoyages, kWorldTalkMoneyCounts (new tables, above).
+  - worldExportVersion: monkey2 34 (v59).
+- New engine. Nothing new beyond the mark's fill. The self-test (mi2LargoPlayed), before 0456's
+  chain, when the export has her talk:
+  1. With 420 carried: Talk to her; the leaflet's choice gives 481 (class +45 kept at 1). Her second
+     menu's money choice reads "420" where the mark was; once chosen it is not shown again; goodbye
+     ends the talk.
+  2. With 6000 carried: the paying choice takes 6000 (money 0), keeps 379, and her third menu has two
+     choices, the voyage left out.
+  3. After 0456's leaflet on the poster, her talk does not give the leaflet again.
+  The message gains "from 0468 the leaflet got by the woman in the big hat's talk ... N times".
+- Tests.
+  - test_talks (ASan/UBSan with -Werror -Wshadow, and TSan): a 0468 case: three money openings, the
+    mark in a choice's text filled by the bridge (with the money now, and after a tip the money
+    then in the one played's line), a cut-off copy, begin at 5999 and at 6000, and the catalog rows
+    (her costume, kept class +45 = {1, 481, 6}, the onces, the voyage and money-count tables,
+    version 59 or later). 15 passes each.
+  - test_panel (ASan/UBSan): the kept classes' count asserts now 46 (three places). 123 passes.
+  - The python check (tools/test_sandbox_engine.py, gated on monkey2-v59): check_big_hat (read by
+    374; money ways none, 1 to 5999 and 6000 on; a choice holding the mark once; the leaflet given
+    with class +45 at 1; a step leaving 379 at 1): passes, 2588 steps. The verbs block's largo59
+    check passes on the saved output.
+  - The verbs self-test passes (rc 0). Largo's things: 8 of 8, 0 failed; 0456's near-grog once and
+    0468's leaflet by her talk once.
+- Exports. The baseline is 0456's binary: a full export of every game (11 of 11 exit 0, 1157 files,
+  the same as mi2n's E1). This patch's binary made two full exports, one after the other: 11 of 11
+  exit 0 each, 1157 files each, byte for byte the same. Against the baseline only three files
+  differ: monkey2-talks.svq (her talk added; the other 16 talks byte for byte the same, so the cast
+  row touches no other talk), monkey2-things.svo (the leaflet's answers by its kept class), and the
+  version marker's name (monkey2-v59.svx for v58, same bytes). Every other game is byte for byte
+  the same. The self-test's Monkey Island 2 files are the same as these exports'.
+- Mutations. Each was built, and the export ones re-exported Monkey Island 2. Each was caught:
+  - kWorldTalkVoyages' room changed (82 to 999): the export fails ("a conversation not as its
+    scripts play it"); on those files the self-test fails (rc 17) and so does the python check.
+  - The count's code never found (no mark): the export fails the same way; the self-test (rc 17)
+    and the python check fail.
+  - The kept class's sign back to -6 (as at first written): the export passes, but the leaflet is
+    not kept as given: the self-test fails (rc 17), and so does the python check.
+  - The bridge's fill giving 0: the self-test fails (rc 17: 122 not naming 420), and so does the
+    python check.
+- Found on the way: the first row kept the leaflet's class as -6. Her script sets class 6 as it
+  gives the leaflet (and gives it only while that class is clear), so it is +6.
+- Not done (exact findings in survey-0472.md):
+  - Her voyage (rooms 82, 81, 63 to 66; bit 508, Var[468]) and the figurehead (704) got by it.
+  - Bits 377 and 378 (her first-time lines) are not kept, so a later talk says them again; whether
+    the figurehead is still in its galleon is not read (her 122 is filed as if it is).
+  - The telescope at the great tree (room 60 to 61), the bartender's wait limit, the stool (422) and
+    losing the contest, room 40's bit 69 and the piece count (global 109), and the dead ends after
+    those: surveyed only.
+- Not run: tools/test_sandbox_engine.py itself, the data suite, test_world and test_stage (not
+  touched). Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0472 to 0468 (0453 as 0456, 0439 as 0437, 0432 as 0436). Its kept class (the leaflet given, class 6 of 481), written as kWorldClassValue + 45 on its chain (the coffins + 40 to + 44 there), is + 55 here, the last row, after 0455's radioman (+ 54), in kWorldKeptClasses, kWorldKeptValues, its talk's row, the new engine's self-test, test_panel (kWorldKeptClasses[55]) and tools/test_sandbox_engine.py (0x5000 + 55); test_panel's four counts of kept classes 56. Its kWorldCastWhiles row (Kate, room 46) just before 0448's Sophia (room 19), whose test_panel check wants hers the table's last row; its talk money counts after 0425's kWorldTalkTaps row. The export's search for a talk's money bands calls explore with 0448's `onto` (false: its own graph). Its player's line with the money named beside 0448's talk switches; its choice's counted text beside 0421's read. tools/test_sandbox_engine.py's talk_steps reads its `ways` beside 0462's choice page. monkey2 export version 58 to 59. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

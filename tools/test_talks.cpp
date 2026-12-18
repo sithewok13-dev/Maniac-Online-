@@ -1434,6 +1434,76 @@ int main() {
 		assert(worldTalkDoor(7, 28) && worldTalkDoor(7, 28)->from == 91 && worldTalkDoor(7, 28)->door == 460 && !worldTalkDoor(7, 17) && worldExportVersion("ft") >= 38);
 	}
 	std::puts("PASS: from 0355 a talk of a place's buttons read as written and played (two ways of beginning, a button set aside, the way out), and Full Throttle's crane cab in the catalog");
+	// ---- From 0468 a choice naming the money carried (Talks::kCountMark):
+	// three ways of beginning by the money (none, some, enough), the middle
+	// one's choice naming the count, put in by the bridge as the money then
+	// (the opening's, then each step's taken since), and in the one played's
+	// line saying it as the money was as its step began; written and read as is,
+	// a mark at no count put in as 0; and the catalog's woman in the big hat
+	// (Monkey Island 2's, room 46), her voyage's steps set aside. ----
+	{
+		using namespace Scummverse::WorldCatalog;
+		Data dm;
+		dm.money.var = 305; dm.money.room = 9; dm.money.object = 76; dm.money.manyBefore = "a purse of "; dm.money.manyAfter = " coins";
+		Talk hat;
+		hat.room = 46; hat.object = 480; hat.kind = 10; hat.costume = 78;
+		for (int k = 0; k < 3; ++k) {
+			Opening o;
+			o.moneyFrom = k == 0 ? 0 : k == 1 ? 1 : 6000; o.moneyTo = k == 0 ? 0 : k == 1 ? 5999 : kNoMost;
+			o.step.next = k;
+			if (k == 1) o.step.money = 5; // (a tip found as it begins)
+			hat.openings.push_back(o);
+		}
+		const std::string named = std::string("I have ") + kCountMark + " coins, no more.";
+		for (int k = 0; k < 3; ++k) {
+			Menu m;
+			m.choices.push_back(k == 0 ? choice(121, "I have none.", kEnd) : k == 1 ? choice(122, named.c_str(), 1) : choice(123, "Here.", kEnd));
+			if (k == 1) { Choice tip = choice(124, "A tip.", 1); tip.step.money = -10; m.choices.push_back(tip); }
+			if (k == 2) m.choices.back().step.money = -6000;
+			hat.menus.push_back(m);
+		}
+		dm.talks.push_back(hat);
+		const std::vector<uint8_t> hatBytes = write(dm);
+		Data hatBack;
+		assert(parse(hatBytes.data(), hatBytes.size(), hatBack, error) && same(dm, hatBack) && hatBack.talks[0].menus[1].choices[0].text == named);
+		char why[64], text[64];
+		int id;
+		assert(Bridge::load(1, hatBytes.data(), hatBytes.size(), why, sizeof(why)));
+		assert(Bridge::begin(1, 0, 0, 0) && Bridge::choice(0, id, text, sizeof(text)) && id == 121 && !std::strcmp(text, "I have none."));
+		assert(Bridge::begin(1, 0, 0, 1234) && Bridge::choice(0, id, text, sizeof(text)) && id == 122 && !std::strcmp(text, "I have 1239 coins, no more."));
+		assert(Bridge::choose(1) && Bridge::choice(0, id, text, sizeof(text)) && !std::strcmp(text, "I have 1229 coins, no more."));
+		assert(Bridge::choose(0) && Bridge::choice(0, id, text, sizeof(text)) && !std::strcmp(text, "I have 1229 coins, no more."));
+		int speaker, costume, color;
+		assert(Bridge::stepLines() == 1 && Bridge::stepLine(0, speaker, costume, color, text, sizeof(text)) && speaker == kSpeakerPlayed && !std::strcmp(text, "I have 1229 coins, no more."));
+		assert(Bridge::choose(1) && Bridge::stepLine(0, speaker, costume, color, text, sizeof(text)) && !std::strcmp(text, "A tip.") && Bridge::choice(0, id, text, sizeof(text)) && !std::strcmp(text, "I have 1219 coins, no more."));
+		assert(Bridge::choose(0) && Bridge::stepLine(0, speaker, costume, color, text, sizeof(text)) && !std::strcmp(text, "I have 1219 coins, no more.")); // (as the step began: none of its own)
+		char cut[6];
+		assert(Bridge::choice(0, id, cut, sizeof(cut)) && !std::strcmp(cut, "I hav")); // (cut to what it holds)
+		assert(Bridge::begin(1, 0, 0, 5999) && Bridge::choice(0, id, text, sizeof(text)) && !std::strcmp(text, "I have 6004 coins, no more."));
+		assert(Bridge::begin(1, 0, 0, 6000) && Bridge::choice(0, id, text, sizeof(text)) && id == 123 && Bridge::choose(0) && Bridge::stepMoney() == -6000 && !Bridge::menuUp());
+		// (Begun with less than nothing (a damaged state's): 0 put in.)
+		assert(Bridge::begin(1, 0, 0, -20) == false || (Bridge::choice(0, id, text, sizeof(text)) && !std::strstr(text, "-")));
+		Bridge::clear();
+		// (The catalog's: her talk by the values it reads, her leaflet given,
+		// her questions asked once kept, her voyage's place set aside.)
+		const WorldTalk *row = nullptr;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == 1 && t.room == 46 && t.object == 480) row = &t;
+		assert(row && row->kind == kWorldVerbTalk && row->costume == 78 && row->reads == 0x8000 + 374 && row->gives == 481 && row->also[0] == 0x8000 + 375 && row->also[3] == kWorldClassValue + 55);
+		for (int k = 0; k < kWorldTalkAlso && row->also[k]; ++k) assert(worldKeptValue(1, row->also[k]));
+		assert(worldKeptValue(1, row->reads) && kWorldKeptClasses[55].game == 1 && kWorldKeptClasses[55].object == 481 && kWorldKeptClasses[55].cls == 6);
+		for (int bit : {376, 380, 611}) assert(worldTalkOnce(1, 0x8000 + bit) && worldKeptValue(1, 0x8000 + bit));
+		assert(worldTalkVoyage(1, 46, 480, 82) && !worldTalkVoyage(1, 46, 480, 81) && !worldTalkVoyage(1, 46, 481, 82) && !worldTalkVoyage(0, 46, 480, 82));
+		assert(worldMoney(1) && worldMoney(1)->var == 305 && worldExportVersion("monkey2") >= 59);
+		const WorldTalkMoneyCount *cuts = worldTalkMoneyCount(1, 46, 480, kWorldVerbTalk);
+		assert(cuts && cuts->counts[0] == 6000 && !cuts->counts[1] && !worldTalkMoneyCount(1, 46, 480, kWorldVerbPickUp) && !worldTalkMoneyCount(1, 48, 540, kWorldVerbPickUp));
+		for (const WorldTalkMoneyCount &m : kWorldTalkMoneyCounts) {
+			bool talked = false;
+			for (const WorldTalk &t : kWorldTalks) talked = talked || (t.game == m.game && t.room == m.room && t.object == m.object && t.kind == m.kind);
+			assert(talked && worldMoney(m.game) && m.counts[0] > 0);
+			for (int k = 1; k < kWorldTalkMoneyCuts; ++k) assert(!m.counts[k] || m.counts[k] > m.counts[k - 1]);
+		}
+	}
+	std::puts("PASS: from 0468 a choice naming the money carried (three ways of beginning by it, the count put in by the bridge as the talk goes on, written and read as is) and the catalog's woman in the big hat (her values, her questions asked once, her money's counts, her voyage set aside)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
 }

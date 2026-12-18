@@ -704,12 +704,14 @@ def check_fists(worlds):
     return len(rows)
 
 
-def talk_steps(path, room, obj, kind, taken=False):
+def talk_steps(path, room, obj, kind, taken=False, ways=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
     (variable, value) and the things it gives (room, object); None, none.
-    (From 0375 with `taken`, each step the things it takes too, third.)"""
+    (From 0375 with `taken`, each step the things it takes too, third.)
+    (From 0468 with `ways` a list: its ways of beginning's money, (from, to),
+    then each choice's text (bytes), appended to it.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -750,16 +752,20 @@ def talk_steps(path, room, obj, kind, taken=False):
         p += 2 * also
         menus, openings = struct.unpack_from('<HB', data, p)
         p += 3
-        steps = []
+        steps, found = [], []
         for _ in range(openings):
+            found.append(struct.unpack_from('<ii', data, p + 2 + 2 * also))
             p, st = step(p + 2 + 2 * also + 8)
             steps.append(st)
         for _ in range(menus):
             choices, p = data[p], p + 1
             for _ in range(choices):
+                found.append(data[p + 3:text(p + 2)])
                 p, st = step(text(p + 2) + (1 if version >= 6 else 0))  # (from 0462 a choice's page)
                 steps.append(st)
         if (troom, tobj, tkind) == (room, obj, kind):
+            if ways is not None:
+                ways.extend(found)
             return reads, steps
     return None
 
@@ -784,6 +790,33 @@ def check_officer(worlds):
     if reads != 0x8000 + 1527 or ends != {((107, 1), (115, 1)), ((108, 1), (115, 1))} or not handed or any((r, o) == (140, 337) for _, given in steps for r, o in given):
         raise SystemExit(f'FAIL: the Last Crusade\'s officer\'s talk not as global 108 plays it (reads {reads}, fights {sorted(ends)}, pass given {len(handed)} times) '
                          '(export indy3 again: tools/export_worlds.py)')
+    return len(steps)
+
+
+def check_big_hat(worlds):
+    # (From 0468) Monkey Island 2's woman in the big hat (room 46, 480:
+    # Talk), wherever its export is 0468's (monkey2-v59): read by bit 374,
+    # her leaflet (481) given of room 46 with its class kept as given
+    # (kWorldClassValue + 55, 0x5000 + 55), her voyage paid for (379 set),
+    # her ways of beginning by the money told apart at none, some (to 5999)
+    # and 6000 on, and a choice naming the money carried by the mark (1) in
+    # place of its count, as room 46's local script 209 has them, read with
+    # descumm. Before, her talk was not filed.
+    talks = worlds/'monkey2-talks.svq'
+    if not exported_since(worlds, 'monkey2', 59) or not talks.exists():
+        return 0
+    ways = []
+    found = talk_steps(talks, 46, 480, 10, ways=ways)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island 2\'s woman in the big hat\'s talk (room 46) not filed (export monkey2 again: tools/export_worlds.py)')
+    reads, steps = found
+    money = {w for w in ways if isinstance(w, tuple)}
+    named = [w for w in ways if isinstance(w, bytes) and w.count(b'\x01') == 1]
+    leaflet = [given for leaves, given in steps if (46, 481) in given and dict(leaves).get(0x5000 + 55) == 1]
+    paid = [leaves for leaves, _ in steps if dict(leaves).get(0x8000 + 379) == 1]
+    if reads != 0x8000 + 374 or not {(0, 0), (1, 5999), (6000, -1)} <= money or not named or not leaflet or not paid:
+        raise SystemExit(f'FAIL: Monkey Island 2\'s woman in the big hat\'s talk not as room 46\'s local 209 plays it (reads {reads}, money {sorted(money)}, '
+                         f'choices naming it {len(named)}, leaflet given {len(leaflet)} times, voyage paid {len(paid)} times) (export monkey2 again: tools/export_worlds.py)')
     return len(steps)
 
 
@@ -1919,6 +1952,9 @@ if __name__ == '__main__':
         officer = check_officer(worlds)
         if officer:
             print(f'PASS: the Last Crusade\'s officer\'s talk as global 108 plays it: {officer} steps, his fights\' openings, pass 337 handed over (from 0373)')
+        hat = check_big_hat(worlds)
+        if hat:
+            print(f'PASS: Monkey Island 2\'s woman in the big hat\'s talk as its local 209 plays it: {hat} steps, her leaflet given, her ways by the money, its count named, her voyage paid (from 0468)')
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
@@ -2440,6 +2476,13 @@ if __name__ == '__main__':
         postman = re.search(r"selftest Monkey Island 2's Largo's things: .*?the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, (\d+) times[;)]", output)
         if largo58 and (not postman or int(postman.group(1)) < 1 or int(bar.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s near-grog not got by the leaflet, the postman and the envelope in the jail (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0468) where it is 0468's (monkey2-v59): the leaflet got by the
+        # woman in the big hat's talk (room 46), her menu naming the money
+        # carried, her voyage paid for, at least once.
+        largo59 = largo58 and exported_since(worlds, 'monkey2', 59)
+        hat = re.search(r"selftest Monkey Island 2's Largo's things: .*?the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, (\d+) times[;)]", output)
+        if largo59 and (not hat or int(hat.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s leaflet not got by the woman in the big hat\'s talk (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
