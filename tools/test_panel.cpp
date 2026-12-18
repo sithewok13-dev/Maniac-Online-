@@ -7422,7 +7422,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263)); // (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225)); // (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
@@ -8769,5 +8769,32 @@ int main() {
 		assert(worldKeptValueAs(atlantis, c->result, 3) == 3 && worldKeptValueAs(atlantis, c->result, 4) < 0);
 	}
 	std::puts("PASS: from 0466 Fate of Atlantis's fist fights (kWorldFistFights, the file's rows; the desert chaser's catch, kWorldFistCatches, its end and bit 52 kept) in the catalog");
+	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
+	// his ten rows in his room (20), Give, the food and the drink read by 98,
+	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(sameId(kWorldGames[maniac].gameid, "maniac") && worldExportVersion("maniac") >= 53);
+		int food = 0, fruit = 0, drink = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != maniac || v.object != kWorldPersonThing + 14 || v.kind != kWorldVerbGive) continue;
+			assert(v.room == 20 && !v.need && !v.kids && !v.marks);
+			if (v.with == 87 || v.with == 90 || v.with == 91 || v.with == 92 || v.with == 128 || v.with == 129 || v.with == 96 || v.with == 97) { assert(v.reads == 98); ++food; }
+			if (v.with == 198) { assert(v.reads == 0); ++fruit; }
+			if (v.with == 130) { assert(v.reads == 98); ++drink; }
+		}
+		assert(food == 8 && fruit == 1 && drink == 1);
+		for (int n = 1; n <= 7; ++n) assert(worldKeptValueAs(maniac, 98, n) == n);
+		assert(worldKeptValueAs(maniac, 98, 8) == -1 && worldKeptValueAs(maniac, 99, 1) == 1 && worldKeptValueAs(maniac, 99, 2) == -1);
+		// (The arcade's other machines by its wires fixed, a thing's picture.)
+		const WorldPictureValue *wires = worldPictureValue(maniac, kWorldThingPicture + 225);
+		assert(kWorldThingPicture == 0x7000 && wires && wires->room == 15 && worldKeptValueAs(maniac, kWorldThingPicture + 225, 1) == 1);
+		int machines = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == maniac && v.room == 18 && v.reads == kWorldThingPicture + 225) { assert(v.kind == kWorldVerbUse && v.with == 221 && v.object != 442 && v.object >= 438 && v.object <= 443); ++machines; }
+		assert(machines == 5);
+	}
+	std::puts("PASS: the mansion's Green Tentacle fed and given a drink, and the arcade's other machines by its wires, in the catalog");
 	return 0;
 }

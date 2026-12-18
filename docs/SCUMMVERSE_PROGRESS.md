@@ -32108,3 +32108,87 @@ floppy, `-5`). Nothing was copied, and no game text is in the patch.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0467 — the mansion's Green Tentacle barring room 12's way up till he is fed and given a drink, then at home; the arcade's other machines taking the quarter once its wires are fixed (mansion export version 53)
+
+Stacked on 0466 (written on 0461 as first made, on the live tree at 0431; mm3/work).
+
+Rooms, objects, scripts and
+values were read with descumm from the user's copy (Maniac Mansion DOS V2
+data); nothing was copied.
+
+### What was wrong
+- **The Green Tentacle in room 12.**
+  - In the original, while variable 99 is 0, room 12's entry puts him
+    there and starts script 51. Its script 161 walks back a kid who comes
+    past his side of the room. That bars the way up to the hall above
+    (457, to room 38). A kid coming down from the hall is let by.
+  - Food given to him goes through script 103 and counts 98 up by one,
+    the food used up. The food is room 7's exploded hamster, cheese,
+    lettuce and ketchup, room 36's 128 and 129, and room 37's 96 and 97.
+  - The wax fruit (room 14, 198) sets 123 by its own Give, so script 103
+    puts 98 at 7 at once.
+  - A drink (room 36, 130) goes through script 104. With 98 at 7 it sets
+    99 to 1, his line; without, his other line. The drink is used up
+    either way.
+  - Once 99 is 1, room 12's exit puts him back in his room (20).
+  - The new engine kept him at home (0392). The way up was always open,
+    and none of 98, 99 or the gifts was played.
+- **The arcade's other machines** (room 18's 438 to 441 and 443) used with
+  the quarter.
+  - With the wires fixed (room 15's 225), they start script 28, which takes
+    the quarter, says its line and clears the other screens.
+  - Without, script 64 says its line and the quarter is kept.
+  - The things file recorded them only as the game starts, with the wires
+    unfixed: the quarter was never taken.
+
+### What changed
+- engines/scummverse/sandbox.cpp:
+  - kManiacGuards has a second row: room 12, door 457, the Green Tentacle
+    (costume 14), while 99 is 0. The way is barred with the kid's line.
+  - A new `home` field: gone means gone home, so not taken away for good
+    (guardGone), and nobody leads him off (`friends` 0).
+  - castThingAway lets him onto room 12's stage while he bars it, as well
+    as at home. His room is only reachable past him.
+- common/scummverse_world_catalog.h:
+  - kWorldKeptValues 98 (1 to 7) and 99 (1).
+  - Ten kWorldValueReaders rows for Give to him, filed in his room: the
+    food and the drink read by 98, the wax fruit by nothing.
+  - kWorldPictureValues gets the arcade's wires (15, 225), and five rows
+    of the other machines read them.
+- engines/scumm/scummverse_world_export.inc: a thing's picture read or
+  written as a value is its state's bit 8 in the oldest games. Before, it
+  was the raw state, as Day of the Tentacle has it.
+  - Recording a value reader whose value is a thing's picture now sets
+    that picture before playing. Before, only real variables were set, so
+    the machines were recorded with the wires unfixed both times.
+- The mansion's export version is now 53.
+
+### Tests
+- Self-test (verbs, seed 4242): PASS.
+  - New lines: "green tentacle" 1 (6 of 6 steps), "arcade" 5 of 5.
+  - Unchanged: endings walked 1/1/1 both ways (9, 5 and 8 steps), and
+    "edsel" 1/1 (5 of 5 steps).
+- Exports: the full export run twice gave identical folders. Against
+  0461's, only maniac-things.svo changed, and the marker moved from v52
+  to v53.
+- Unit tests: test_panel 146 PASS (one new case: the guard's rows, kept
+  values 98/99 and the arcade's rows), test_stage and test_world pass,
+  under ASan/UBSan.
+- Catalog mutations, all caught by test_panel:
+  - the fruit's reads;
+  - the drink's row;
+  - kept value 99;
+  - the wires' picture value;
+  - one machine's row.
+- Engine mutations, all caught by the self-test (no PASS):
+  - no guard row in room 12: green 0 (0 of 6), walked endings 0;
+  - `home` false: green 0 (5 of 6);
+  - no posting exception: green 0 (0 of 6), walked endings 0.
+
+Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0473 to 0467 (0464 as 0461). Written on mm2's tree (the live tree at 0431 plus 0461). Its export's thing's picture read by a value (kWorldPictureValues) after the variable's write, which is 0432's scummverseVar here (as 0461 has it), not VAR(); its picture-value writer of the oldest games beside 0455's cast-away writer; its kWorldPictureValues row (the arcade's wires) last, after 0456's poster, its comment before the array; test_panel's check of kWorldPictureValues' rows takes the wires beside 0436's and 0456's. maniac export version 52 to 53. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

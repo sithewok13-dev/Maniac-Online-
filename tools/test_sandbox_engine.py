@@ -4196,6 +4196,25 @@ if __name__ == '__main__':
             if edsel and edsel.groups() == ('1', '1', '5'):
                 print("PASS: the Edsel launched as the original launches it: its open trunk shut first; with no meteor in it the sky's film alone, the one played in "
                       "room 52 with 152 kept and no ending, the ways into the garage from the pool deck and the lab there")
+        # (From 0467) The Green Tentacle barring room 12's way up (its export
+        # version 53) till he is fed (the food one at a time, or the wax fruit
+        # at once) and then given a drink, as his scripts 51, 103, 104 and 161
+        # have it; at home after; the walked endings feed him first.
+        if mansion >= 53 and (worlds/'maniac-1.svw').exists():
+            there = lambda *rooms: all((worlds/f'maniac-{r}.svw').exists() and (worlds/f'maniac-{r}.svw').stat().st_size > 0 for r in rooms)
+            green = re.search(r"selftest green tentacle: room 12's way up barred till he is fed (\d+) \((\d+) of 6 steps", output)
+            if there(7, 12, 14, 20, 36, 38) and (not green or green.groups() != ('1', '6')):
+                raise SystemExit('FAIL: the Green Tentacle not barring room 12\'s way up till fed and given a drink\n' +
+                                 '\n'.join(re.findall(r"selftest green tentacle:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+            if green and green.groups() == ('1', '6'):
+                print("PASS: the Green Tentacle barring room 12's way up till fed (the food counted, the wax fruit at once) and given a drink, then at home")
+            # (From 0467 too) The arcade's other machines taking the quarter
+            # once its wires are fixed (script 28), else script 64's line.
+            arcade = re.search(r"selftest arcade: (\d+) of 5 other machines", output)
+            if there(9, 15, 18) and (not arcade or arcade.group(1) != '5'):
+                raise SystemExit('FAIL: the arcade\'s other machines not taking the quarter once its wires are fixed\n' + '\n'.join(re.findall(r"selftest arcade:.*", output)))
+            if arcade and arcade.group(1) == '5':
+                print("PASS: the arcade's other machines taking the quarter once its wires are fixed, before it their line and the quarter kept")
         # (From 0287) The way up to the lab, as the original's scripts keep it
         # (its export version 48): the dungeon's inner door locked (its keypad,
         # its code none before Dr Fred has played Meteor Mess), the arcade's
