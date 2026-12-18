@@ -59,8 +59,9 @@ def main():
         things = sorted(f.name for f in cache.glob('*.svo')) if cache.exists() else []
         fights = sorted(f.name for f in cache.glob('*.svd')) if cache.exists() else []  # (from 0298: kWorldDuels)
         talks = sorted(f.name for f in cache.glob('*.svq')) if cache.exists() else []  # (from 0302: kWorldTalks)
+        marks = sorted(f.name for f in cache.glob('*.svk')) if cache.exists() else []  # (from 0475: kWorldMarkings)
         a.out.mkdir(parents=True, exist_ok=True)
-        for name in exported + guests + markers + panels + things + fights + talks:
+        for name in exported + guests + markers + panels + things + fights + talks + marks:
             shutil.copy2(docs/'worlds'/name, a.out/name)
         for line in log.splitlines():
             if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:

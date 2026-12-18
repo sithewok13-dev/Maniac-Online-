@@ -4320,6 +4320,36 @@ int main() {
 		assert(worldExportVersion("zak") >= 40);
 	}
 	std::puts("PASS: the crystals' map and the yellow crystal's trips in the catalog (193 and 194 kept at 1 and 2, the crayons' rows reading bit 1456, its charge kept, Zak only, never from room 19, five places at their things, Mars at 2)");
+	// (From 0475) The markings: Zak's grid screen (room 48, 672 to 695), its
+	// patterns from global script 48 (53, 33 of them); the values (three
+	// patterns, three drawings) apart from every other range; Mars's two and
+	// Egypt's one read, Mexico's, the Sphinx's legs' (both) and Mars's
+	// chamber's drawn with the crayons, each pattern its game's for there,
+	// Mexico's only while 307 is in its picture 0; a match's things;
+	// version 41.
+	{
+		using namespace WorldCatalog;
+		const int zak = 11;
+		const WorldMarkings *m = worldMarkings(zak);
+		assert(m && m->screen == 48 && m->first == 672 && m->count == 24 && m->script == 48 && m->var == 53 && m->patterns == 33 && !worldMarkings(0));
+		assert(worldMarkingsScreen(zak, 48) && !worldMarkingsScreen(zak, 14) && !worldMarkingsScreen(0, 48));
+		assert(worldMarksValue(zak, kWorldMarksValue) && worldMarksValue(zak, kWorldMarksValue + 5) && !worldMarksValue(zak, kWorldMarksValue + 6) && !worldMarksValue(0, kWorldMarksValue));
+		assert(kWorldMarksValue > kWorldThingCharged + 0x3FF && kWorldMarksValue + 5 < kWorldPieceValue && !worldKeptValue(zak, kWorldMarksValue));
+		int reads = 0, draws = 0;
+		for (const WorldMarked &r : kWorldMarkeds) {
+			assert(r.game == zak);
+			if (r.kind == kWorldVerbRead) {
+				assert(!r.with && r.slot < 0 && !r.need && r.pattern == (r.room == 34 ? 0 : r.room == 32 ? 1 : 2) && (r.room != 152 || r.object == 310)); ++reads;
+			} else {
+				assert(r.kind == kWorldVerbUse && r.with == 25 && r.pattern == r.slot + (r.slot == 0 ? 1 : r.slot == 1 ? -1 : 0) && (r.room == 130) == (r.need == 307) && !r.needPicture); ++draws;
+			}
+		}
+		assert(reads == 3 && draws == 4 && worldMarked(zak, 140, 399, kWorldVerbUse, 25) && !worldMarked(zak, 140, 399, kWorldVerbUse, 26) && worldMarked(zak, 34, 541, kWorldVerbRead, 0));
+		int opens = 0;
+		for (const WorldMarkedOpen &o : kWorldMarkedOpens) { assert(o.game == zak && (o.room == 130 || o.room == 139 || o.room == 140) && o.touch >= 1 && o.touch <= 2); ++opens; }
+		assert(opens == 7 && worldExportVersion("zak") >= 41);
+	}
+	std::puts("PASS: the markings in the catalog (room 48's grid, script 48's 33 patterns, three read and four drawn on, a match's things)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

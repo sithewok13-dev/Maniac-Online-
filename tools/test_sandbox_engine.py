@@ -3793,7 +3793,8 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of its stewardess played as its scripts play her; (\d+) of (\d+) of the peanuts given to Seattle\'s squirrel)?'
                        r'(?:; (\d+) of (\d+) of Seattle\'s tree climbed once the squirrel is fed; (\d+) of (\d+) of the blue crystal taken once lit)?'
                        r'(?:; (\d+) of (\d+) of the fire in the tree lighting the way into the crystal\'s chamber)?'
-                       r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?', output)
+                       r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
+                       r'(?:; (\d+) of (\d+) of the markings read and drawn)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -3827,6 +3828,16 @@ if __name__ == '__main__':
         if zakv >= 40 and (zp.group(20) is None or zp.group(20) != zp.group(21) or zp.group(22) != zp.group(23) or (drawn and zp.group(20) != '1') or (trips and (zp.group(22) != '1' or zp.group(24) != '7'))):  # (from 0460, on 0459's)
             raise SystemExit('FAIL: the crystals\' map (Zak\'s global script 61) not drawn as its game draws it (1, 2 once seen), or the yellow crystal (81, global script 60) not travelled by as its game '
                              'travels (charged, a map drawn and carried, Zak only, not from room 19; each place at its thing; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        marks = zakv >= 41 and all((worlds/f'zak-{r}.svw').exists() for r in (48, 34, 32, 139, 140, 130))  # (from 0475)
+        if zakv >= 41:
+            svk = worlds/'zak-marks.svk'
+            data = svk.read_bytes() if svk.exists() else b''
+            if not (worlds/'zak-48.svw').exists():
+                raise SystemExit('FAIL: Zak\'s room 48, the markings\' grid, not exported (export Zak again: tools/export_worlds.py)')
+            if data[:4] != b'SVK1' or int.from_bytes(data[4:6], 'little') != 33 or len(data) != 6 + 4 * 33 or len({data[6 + 4 * k:10 + 4 * k] for k in range(33)}) < 3:
+                raise SystemExit('FAIL: Zak\'s markings\' patterns (zak-marks.svk, global script 48\'s 33) not exported (export Zak again: tools/export_worlds.py)')
+            if zp.group(25) is None or zp.group(25) != zp.group(26) or (marks and zp.group(25) != '1'):
+                raise SystemExit('FAIL: Zak\'s markings (global scripts 28 and 68, room 48) not read and drawn as its game plays them (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -3835,7 +3846,8 @@ if __name__ == '__main__':
                f'the bathroom\'s door, the peanuts); {zp.group(12)} of the peanuts given to Seattle\'s squirrel' if zp.group(10) is not None else '') +
               (f'; {zp.group(14)} of Seattle\'s tree climbed once the squirrel is fed; {zp.group(16)} of the blue crystal taken once lit' if zp.group(14) is not None else '') +
               (f'; {zp.group(18)} of the fire in the tree lighting the way into the crystal\'s chamber' if zp.group(18) is not None else '') +
-              (f'; {zp.group(20)} of the crystals\' map drawn (1, 2 once seen); {zp.group(22)} of the yellow crystal travelled by, {zp.group(24)} refused' if zp.group(20) is not None else ''))
+              (f'; {zp.group(20)} of the crystals\' map drawn (1, 2 once seen); {zp.group(22)} of the yellow crystal travelled by, {zp.group(24)} refused' if zp.group(20) is not None else '') +
+              (f'; {zp.group(25)} of the markings read and drawn (33 patterns exported)' if zp.group(25) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the
@@ -4918,9 +4930,10 @@ if __name__ == '__main__':
         # 0417 the power room's probe's program, room 107, the screen its
         # control panel's tap shows, no place; from
         # 0424 Day of the Tentacle's VCR, room 35, the close-up shown from Dr.
-        # Fred's office, no place.)
+        # Fred's office, no place; from 0475 Zak's markings' grid, room 48, the
+        # close-up its markings show, no place.)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')

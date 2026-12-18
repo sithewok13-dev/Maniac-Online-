@@ -1,0 +1,449 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 6d02065c..df317bd9 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -771,10 +771,12 @@ static const int kWorldExportVersion = 25;
+ // open, walked to, the cut-scene of room 53's local script 210, its things
+ // given, the hole touchable, bit 481 and the door's class 6 kept,
+ // kWorldClassValue + 57; a tap walks into it, kWorldWalkedTos): "monkey-v44".
++// From 0475 Zak's again (the markings' patterns, "zak-marks.svk", and room
++// 48, the markings' grid, a close-up: kWorldMarkings): "zak-v41".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+-		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
++		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 32 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472)
+@@ -5912,6 +5914,63 @@ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ // kWorldKeptValues.)
+ struct WorldThingOwner { short game; int object; short owner; };
+ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}};
++// From 0475 the markings (read with descumm, nothing copied): a close-up of
++// `count` things from `first` on, each a mark drawn (its picture 1) or not,
++// in its own screen (`screen`, a room no place: Zak's room 48, its things
++// 672 to 695). Its game draws three patterns at a new game (global script
++// 48: three different of `patterns` pairs of words, its setVarRange on
++// variable `var`, 53, in `script`'s order, getRandomNr(32) picking each;
++// bit k of the pattern the first word's bit k under 16, else the second's
++// bit k - 16). The export reads that table from the script's own code
++// ("<gameid>-marks.svk": "SVK1", a count, a 32-bit mask each; never
++// committed); the new engine draws the three itself, at random, as its
++// game's start does, and keeps them (kWorldMarksValue + k: one past the
++// pattern drawn, k 0 to 2). Read (global script 68) shows a pattern; the
++// crayons used on markings (global script 28) show the drawing last left
++// there (kWorldMarksValue + 3 + its slot), each mark tapped turned, and a
++// tap off them done: the drawing kept, and when it is the pattern, the
++// place's things as a match leaves them (kWorldMarkedOpens); else Zak's
++// line (not filed: the new engine's own).
++static const int kWorldMarksValue = 0x7800; // (not kWorldThingCharged's 0x7400 to 0x77FF, nor kWorldPieceValue's 0x7A00)
++struct WorldMarkings { short game, screen, first, count, script, var, patterns; };
++static const WorldMarkings kWorldMarkings[] = {{11, 48, 672, 24, 48, 53, 33}};
++inline const WorldMarkings *worldMarkings(int game) {
++	for (const WorldMarkings &m : kWorldMarkings) if (m.game == game) return &m;
++	return nullptr;
++}
++inline bool worldMarkingsScreen(int game, int room) {
++	const WorldMarkings *m = worldMarkings(game);
++	return m && m->screen == room;
++}
++// (A value of them, kWorldMarksValue + k: 0 to 2 a pattern drawn, 3 to 5 a
++// place's drawing.)
++inline bool worldMarksValue(int game, int var) { return worldMarkings(game) && var >= kWorldMarksValue && var < kWorldMarksValue + 6; }
++// The markings read or drawn on: by `kind` (Read; Use with `with`, the
++// crayons), showing the game's pattern `pattern` (0 to 2: its 104/105,
++// 106/107, 108/109), a drawing kept in `slot` (-1: read only), only while
++// `need` is in its picture `needPicture` (0: always). Mars's room 32 (513)
++// and 34 (541), Egypt's map room 152 (310) read; Mexico's chamber 130 (294,
++// while 307 is in its picture 0), the Sphinx's legs 139 and 140 (399) and
++// Mars's chamber 193 (293) drawn on.
++struct WorldMarked { short game, room; int object; short kind; int with; short pattern, slot; int need; short needPicture; };
++static const WorldMarked kWorldMarkeds[] = {
++	{11, 32, 513, kWorldVerbRead, 0, 1, -1, 0, 0}, {11, 34, 541, kWorldVerbRead, 0, 0, -1, 0, 0}, {11, 152, 310, kWorldVerbRead, 0, 2, -1, 0, 0},
++	{11, 130, 294, kWorldVerbUse, 25, 1, 0, 307, 0}, {11, 139, 399, kWorldVerbUse, 25, 0, 1, 0, 0}, {11, 140, 399, kWorldVerbUse, 25, 0, 1, 0, 0},
++	{11, 193, 293, kWorldVerbUse, 25, 2, 2, 0, 0}};
++inline const WorldMarked *worldMarked(int game, int room, int object, int kind, int with) {
++	for (const WorldMarked &m : kWorldMarkeds) if (m.game == game && m.room == room && m.object == object && m.kind == kind && m.with == with) return &m;
++	return nullptr;
++}
++// A drawing that is the pattern: things of its place put so (global script
++// 28's end): `picture` (-1: as it is) and touchable or not (`touch` 1, 2;
++// 0: as it is). Mexico's chamber: 307 in its picture 1, untouchable (its
++// state bits 8 and 2). The Sphinx's legs: 400 (the secret entry) shown and
++// touchable, 399 and 389 untouchable and touchable. Not modelled: room 22's
++// walk box 2 opened, and Mars's 193 (global script 132 opening its doors
++// 299, 301 and 303).
++struct WorldMarkedOpen { short game, room; int object; short picture, touch; };
++static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
++	{11, 139, 400, 1, 1}, {11, 139, 399, -1, 2}, {11, 139, 389, -1, 1}, {11, 140, 400, 1, 1}, {11, 140, 399, -1, 2}, {11, 140, 389, -1, 1}};
+ // From 0460 a thing's state bit 4 read as a value kept (kWorldThingCharged
+ // and the thing, listed in kWorldKeptValues as any): 1 while it is set, as
+ // its game's scripts read it (getState04); the export reads and writes it
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index dc7194ce..064de9c0 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -1975,6 +1975,12 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		for (int r : rooms) listed = listed || r == i.screen;
+ 		if (!listed) rooms.push_back(i.screen);
+ 	}
++	// (From 0475 the markings' screen, kWorldMarkings: a close-up.)
++	for (const WorldMarkings &m : kWorldMarkings) {
++		bool listed = m.game != gameIndex;
++		for (int r : rooms) listed = listed || r == m.screen;
++		if (!listed) rooms.push_back(m.screen);
++	}
+ 	Common::Array<int> costumes;
+ 	int written = 0;
+ 	for (int room : rooms) {
+@@ -2039,6 +2045,29 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 			}
+ 		}
+ 	}
++	// (From 0475 the markings' patterns, kWorldMarkings, as its start's
++	// script draws from them: each setVarRange of two words on `var` in
++	// `script`'s code, in order, a 24-bit mask of the pair; written only when
++	// there are `patterns` of them, else told (tools/export_worlds.py fails).)
++	for (const WorldMarkings &m : kWorldMarkings) {
++		if (m.game != gameIndex || m.script <= 0 || m.script >= (int)_res->_types[rtScript].size()) continue;
++		ensureResourceLoaded(rtScript, m.script);
++		const byte *code = getResourceAddress(rtScript, m.script);
++		const int size = getResourceSize(rtScript, m.script);
++		Common::Array<uint32> masks;
++		for (int at = 0; code && at + 7 <= size; ++at)
++			if (code[at] == 0xA6 && code[at + 1] == m.var && code[at + 2] == 2) {
++				masks.push_back((READ_LE_UINT16(code + at + 3) & 0xFFFF) | (uint32)(READ_LE_UINT16(code + at + 5) & 0xFF) << 16);
++				at += 6;
++			}
++		if ((int)masks.size() != m.patterns) { warning("SCUMMVERSE world export: %s markings: %d patterns in script %d, not %d (kWorldMarkings)", game->gameid, (int)masks.size(), m.script, m.patterns); continue; }
++		Common::DumpFile marks;
++		if (!marks.open(dir.appendComponent(Common::String::format("%s-marks.svk", game->gameid)), true)) continue;
++		marks.write("SVK1", 4); scummverseWrite16(marks, masks.size());
++		for (uint32 mask : masks) marks.writeUint32LE(mask);
++		marks.finalize();
++		debug(1, "SCUMMVERSE world export: %s markings: %d patterns", game->gameid, (int)masks.size());
++	}
+ 	// (From 0378 the costumes its lead is dressed in by a place,
+ 	// kWorldLeadDresses: Bobbin a glassmaker, room 20, as a guest's.)
+ 	for (const WorldLeadDress &d : kWorldLeadDresses) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index a689f8df..3f9d71a3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -163,7 +163,7 @@ static bool keptBool(const char *key, bool otherwise) {
+ 	return ConfMan.hasKey(key) && Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
+ 
+-SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance") {
++SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance"), _marksDraws("scummverse-marks") {
+ 	_phone = {scummverseTalkAppearance, scummverseTalkVisitor, scummverseTalkScene, scummverseTalkPicking, scummverseTalkPick, scummverseTravelScene,
+ 		scummverseCastGame, scummverseCastMember, scummverseCastShow, scummversePlacesBegin, scummversePlacesItem, scummversePlacesCancel, scummversePlacesShow, scummversePlacesHide,
+ 		scummverseAIRemark, scummverseAIPoll};
+@@ -223,7 +223,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) || worldMarkingsScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
+ 			}
+ 		}
+ 	}
+@@ -607,7 +607,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	if (_flightPlay.phase) flightEnd(false); // (from 0426: a flight let go, nothing more kept)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+ 	timedStart(leaving);
+-	if (!_enteringCloseUp) _closeUp = CloseUp(); // (anywhere else: a close-up shown before let go unanswered)
++	if (!_enteringCloseUp) { _closeUp = CloseUp(); _marking = Marking(); } // (anywhere else: a close-up shown before let go unanswered; from 0475 the markings too)
+ 	_cabinLeft = _cabinRight = 0;
+ 	// (From 0265 its colour too: one an answer's line told by no one left
+ 	// would colour what is told next, a close-up's keys typed.)
+@@ -2586,6 +2586,13 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 	if (takenUsed(p)) { if (!_testing) saveState(); return; } // (from 0452: Maggie taken, kWorldTakings)
+ 	if (windowUsed(p)) { if (!_testing) saveState(); return; } // (from 0453: the bat creatures' while, kWorldWindows)
+ 	if (trialChose(p)) return; // (from 0472: a choice's trial, kWorldTrialChoices)
++	// (From 0475 the crayons used on markings: their drawing, kWorldMarkings.)
++	{
++		int sid, sx, sy, sw, sh, swx, swy, sst;
++		const int on = p.thing >= 0 ? p.thing : p.withThing, carried = p.thing >= 0 ? p.withItem : p.item;
++		if (p.person < 0 && on >= 0 && carried >= 0 && carried < (int)_carried.size() && _carried[carried].game == _game && StageBridge::object(on, sid, sx, sy, sw, sh, swx, swy, sst) &&
++			markingsVerb(sid, p.kind, _carried[carried].id)) return;
++	}
+ 	if (p.person >= 0 && p.person < (int)_onStage.size()) {
+ 		if (_player >= 0) { double x, y; StageBridge::position(p.person, x, y); StageBridge::face(_player, x, y); }
+ 		// (From 0288 a film one of the cast here given it shows: kept as any
+@@ -3247,6 +3254,7 @@ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	if (piecesTap(screenX, screenY)) return; // (from 0405 a puzzle's screen, kWorldLaidPuzzles)
+ 	if (dialsTap(screenX, screenY)) return; // (from 0416 a lock's screen, kWorldDialLocks)
+ 	if (probeTap(screenX, screenY)) return; // (from 0417 a probe's program's screen, kWorldProbes)
++	if (markingsTap(screenX, screenY)) return; // (from 0475 the markings, kWorldMarkings)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -5367,6 +5375,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && flightBegin(sid, kind)) return; } // (from 0426: the biplane flown)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && carBegin(target, sid, kind)) return; } // (from 0440: the road's car)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (kind == kWorldVerbRead && StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && markingsVerb(sid, kind, 0)) return; } // (from 0475)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinSit(sid, kind)) return; } // (from 0395)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+@@ -10462,6 +10471,106 @@ void SandboxEngine::rideOff() {
+ 	_riding = Riding();
+ }
+ 
++// ---- From 0475 the markings (kWorldMarkings; global scripts 28, 48 and 68,
++// room 48's code, read with descumm, nothing copied) ----
++
++bool SandboxEngine::marksLoad(int game) {
++	if (_marksGame == game) return !_markPatterns.empty();
++	_marksGame = game; _markPatterns.clear();
++	const WorldMarkings *m = worldMarkings(game);
++	Common::Array<byte> data;
++	if (!m || !read(Common::String::format("%s-marks.svk", kWorldGames[game].gameid), data) || data.size() < 6 || READ_BE_UINT32(data.data()) != MKTAG('S', 'V', 'K', '1')) return false;
++	const int count = READ_LE_UINT16(&data[4]);
++	if (count != m->patterns || data.size() < 6 + 4 * (size_t)count) return false;
++	for (int k = 0; k < count; ++k) _markPatterns.push_back(READ_LE_UINT32(&data[6 + 4 * k]) & 0xFFFFFF);
++	return true;
++}
++
++// Its game's start draws its three patterns at once, each other than the
++// others (global script 48); here, the first time one is needed, and kept.
++int SandboxEngine::marksPattern(int game, int k) {
++	if (k < 0 || k > 2 || !marksLoad(game)) return -1;
++	const int count = (int)_markPatterns.size();
++	bool drawn = true;
++	for (int j = 0; j < 3; ++j) drawn = drawn && keptValue(game, kWorldMarksValue + j) > 0 && keptValue(game, kWorldMarksValue + j) <= count;
++	if (!drawn) {
++		int picks[3];
++		do {
++			for (int j = 0; j < 3; ++j) picks[j] = _marksDraws.getRandomNumber(count - 1);
++		} while (picks[0] == picks[1] || picks[0] == picks[2] || picks[1] == picks[2]);
++		for (int j = 0; j < 3; ++j) _kept[game * 65536 + kWorldMarksValue + j] = picks[j] + 1;
++	}
++	return (int)_markPatterns[keptValue(game, kWorldMarksValue + k) - 1];
++}
++
++bool SandboxEngine::markingsVerb(int id, int kind, int with) {
++	const WorldMarkings *m = worldMarkings(_game);
++	const WorldMarked *row = m ? worldMarked(_game, _room, id, kind, with) : nullptr;
++	if (!row || _closeUp.index >= 0 || _touring.on) return false;
++	if (row->need && pictureOf(_room, row->need) != row->needPicture) return false; // (its own answer then, as its code hands on)
++	const int pattern = marksPattern(_game, row->pattern);
++	if (pattern < 0 || !_closeUps.contains(_game * 1024 + m->screen)) return false;
++	const uint32 drawing = row->slot < 0 ? (uint32)pattern : (uint32)keptValue(_game, kWorldMarksValue + 3 + row->slot) & 0xFFFFFF;
++	if (!screenShow(m->screen, id)) return false;
++	_marking.game = _game; _marking.row = row - kWorldMarkeds; _marking.drawing = drawing;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid >= m->first && oid < m->first + m->count && StageBridge::objectPictures(o) > 1)
++			StageBridge::showObject(o, drawing >> (oid - m->first) & 1);
++	}
++	_dirty = true;
++	return true;
++}
++
++// A tap on the markings' screen: read, back (script 68 ends at a key);
++// drawing, a mark tapped turned (its picture), a tap off them done (verb 30).
++bool SandboxEngine::markingsTap(int screenX, int screenY) {
++	const WorldMarkings *m = _marking.row >= 0 ? worldMarkings(_marking.game) : nullptr;
++	if (!m || _closeUp.screen != m->screen) return false;
++	const WorldMarked &row = kWorldMarkeds[_marking.row];
++	double x, y;
++	StageBridge::toScene(screenX, screenY, x, y);
++	Common::Array<int> objects;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid >= m->first && oid < m->first + m->count) objects.push_back(o);
++	}
++	const int hit = row.slot < 0 ? -1 : StageBridge::objectAt(x, y, objects.data(), objects.size(), 0);
++	int oid, ox, oy, w, h, wx, wy, state;
++	if (hit >= 0 && StageBridge::object(hit, oid, ox, oy, w, h, wx, wy, state)) {
++		_marking.drawing ^= 1u << (oid - m->first);
++		if (StageBridge::objectPictures(hit) > 1) StageBridge::showObject(hit, _marking.drawing >> (oid - m->first) & 1);
++		_dirty = true;
++		return true;
++	}
++	markingsDone();
++	return true;
++}
++
++void SandboxEngine::markingsDone() {
++	const Marking mk = _marking;
++	_marking = Marking();
++	if (mk.row < 0) return;
++	const WorldMarked &row = kWorldMarkeds[mk.row];
++	const int pattern = marksPattern(mk.game, row.pattern);
++	const bool match = row.slot >= 0 && pattern >= 0 && mk.drawing == (uint32)pattern;
++	// (Kept, and a match's things put so before the place is shown again.)
++	if (row.slot >= 0) _kept[mk.game * 65536 + kWorldMarksValue + 3 + row.slot] = (int)mk.drawing;
++	for (const WorldMarkedOpen &o : kWorldMarkedOpens) {
++		if (!match || o.game != mk.game || o.room != row.room) continue;
++		if (o.picture >= 0) _pictures[thingKey(o.game, o.room, o.object)] = o.picture;
++		if (o.touch) _touched[thingKey(o.game, o.room, o.object)] = o.touch;
++	}
++	const CloseUp c = _closeUp;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the markings %s-%d (%s)", kWorldGames[c.game].gameid, c.room, problem.c_str());
++	}
++	if (row.slot >= 0 && !match) announce("That isn't the pattern.");
++	if (!_testing) saveState();
++}
++
+ // From 0460 Zak's yellow crystal used alone (kWorldTripThings; global
+ // script 60, read with descumm, nothing copied): only Zak travels so, only
+ // with it charged, never from Kathmandu's room 19, and only by a map he
+@@ -12014,8 +12123,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool roadHealth = g >= 0 && g < worldGameCount() && worldRoadCarValue(g, var);
+ 			if (roadHealth) value = CLIP<int>(value, 0, worldRoadCar(g)->healthMost);
+ 			flown = flown || roadHealth;
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's)
++			// (From 0475 the markings', kWorldMarkings: a pattern one past its
++			// index among those its game draws from, a drawing 24 bits.)
++			const bool marked = g >= 0 && g < worldGameCount() && worldMarksValue(g, var) && value >= 0 &&
++				(var < kWorldMarksValue + 3 ? value <= worldMarkings(g)->patterns : value <= 0xFFFFFF);
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -31491,7 +31604,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -32050,6 +32163,92 @@ Common::Error SandboxEngine::verbsTest() {
+ 				clean();
+ 			}
+ 		}
++		// (From 0475 the markings (kWorldMarkings; global scripts 28, 48 and
++		// 68): three different patterns drawn, kept; Mars's room 34's (541)
++		// read: the screen with the first pattern's marks, a tap back; the
++		// crayons (25) used on the Sphinx's leg's (room 140, 399): the screen
++		// with no mark, each tapped turned, done one short: kept, the secret
++		// entry (400) not shown, a line; drawn again from that drawing, the
++		// last tapped, done: 400 shown and touchable, 399 untouchable; the
++		// patterns and the drawing kept through a save and a load, room 139's
++		// (its other instance) shown with it; Mars's room 32's (513) the
++		// second pattern; Mexico's (130, 294) with 307 shown no grid.
++		// Wherever Zak's export is of this version, has the screen and its
++		// patterns.)
++		{
++			const WorldMarkings *mk = worldMarkings(zak);
++			const bool exported = _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists();
++			Common::String missed;
++			bool ok = true;
++			auto so = [&](bool well, const char *what) { if (ok && !well) missed = what; ok = ok && well; };
++			auto shown = [&]() {
++				uint32 marks = 0;
++				for (int o = 0; o < StageBridge::objectCount(); ++o) {
++					int oid, ox, oy, w, h, wx, wy, state;
++					if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid >= mk->first && oid < mk->first + mk->count && StageBridge::objectShown(o) == 1) marks |= 1u << (oid - mk->first);
++				}
++				return marks;
++			};
++			auto tapMark = [&](int bit) {
++				const int o = thingIn(mk->first + bit);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++				if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++				StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++				screenTap(sx, sy); // (as a player taps: through the screen's taps)
++				return true;
++			};
++			auto done = [&]() {
++				int sx, sy;
++				StageBridge::toScreen(1, 1, sx, sy);
++				screenTap(sx, sy);
++				return true;
++			};
++			auto drawOn = [&](int on) {
++				Pair p;
++				p.kind = kWorldVerbUse; p.item = 0; p.withThing = thingIn(on);
++				if (p.withThing < 0 || _carried.empty()) return false;
++				pairUp(p);
++				return _closeUp.screen == mk->screen;
++			};
++			if (mk && exported && _folder.getChild("zak-marks.svk").exists() && _closeUps.contains(zak * 1024 + mk->screen) &&
++				installed(zak, 34) && installed(zak, 32) && installed(zak, 139) && installed(zak, 140) && installed(zak, 130)) {
++				++zakMarksAll;
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				for (int k = 0; k < 6; ++k) _kept.erase(zak * 65536 + kWorldMarksValue + k);
++				_marksGame = -1;
++				const int p0 = marksPattern(zak, 0), p1 = marksPattern(zak, 1);
++				const int i0 = keptValue(zak, kWorldMarksValue), i1 = keptValue(zak, kWorldMarksValue + 1), i2 = keptValue(zak, kWorldMarksValue + 2);
++				so(p0 >= 0 && p1 >= 0 && i0 > 0 && i1 > 0 && i2 > 0 && i0 != i1 && i0 != i2 && i1 != i2 && i0 <= mk->patterns && i1 <= mk->patterns && i2 <= mk->patterns, "three different patterns not drawn");
++				so(enter(zak, 34, 0, problem) && doAt(kWorldVerbRead, thingIn(541)) && _closeUp.screen == mk->screen && shown() == (uint32)p0, "room 34's markings not read as the first pattern");
++				so(done() && _room == 34 && _closeUp.index < 0, "not back in room 34 by a tap");
++				so(carry(zak, 2, 25, "", 0, false) && enter(zak, 140, 0, problem) && drawOn(399) && shown() == 0, "the crayons on room 140's markings not showing an empty drawing");
++				int last = -1;
++				for (int b = 0; ok && b < mk->count; ++b) if (p0 >> b & 1) { if (last >= 0) so(tapMark(last), "a mark not tapped"); last = b; }
++				so(last >= 0 && shown() == ((uint32)p0 & ~(1u << last)), "the marks tapped not turned");
++				so(done() && _room == 140 && keptValue(zak, kWorldMarksValue + 4) == (int)((uint32)p0 & ~(1u << last)) && pictureOf(140, 400) != 1 && !_notice.empty(), "a drawing one short not kept, or the entry shown");
++				so(drawOn(399) && shown() == ((uint32)p0 & ~(1u << last)) && tapMark(last) && done(), "the drawing not shown again, or not finished");
++				so(_room == 140 && pictureOf(140, 400) == 1 && touchOf(zak, 140, 400) == kTouchedTouchable && touchOf(zak, 140, 399) == kTouchedUntouchable, "the pattern drawn: the secret entry not shown and touchable");
++				if (ok) {
++					saveState();
++					for (int k = 0; k < 6; ++k) _kept.erase(zak * 65536 + kWorldMarksValue + k);
++					int sg, sr;
++					double sx, sy;
++					so(loadState(sg, sr, sx, sy) && keptValue(zak, kWorldMarksValue) == i0 && keptValue(zak, kWorldMarksValue + 4) == p0 && marksPattern(zak, 0) == p0, "the patterns or the drawing not kept through a save and a load");
++				}
++				so(enter(zak, 139, 0, problem) && thingIn(399) >= 0 && drawOn(399) && shown() == (uint32)p0 && done(), "room 139's markings not shown with the drawing kept");
++				so(enter(zak, 32, 0, problem) && doAt(kWorldVerbRead, thingIn(513)) && shown() == (uint32)p1 && done(), "room 32's markings not read as the second pattern");
++				if (ok) _pictures[thingKey(zak, 130, 307)] = 1;
++				so(enter(zak, 130, 0, problem) && thingIn(294) >= 0 && !drawOn(294), "Mexico's markings drawn on with 307 shown");
++				if (_closeUp.index >= 0) closeUpLeave();
++				if (ok) ++zakMarks;
++				else fail(Common::String::format("the markings (global scripts 28 and 68) not played as its game plays them: %s", missed.c_str()).c_str(), zak);
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				for (int k = 0; k < 6; ++k) _kept.erase(zak * 65536 + kWorldMarksValue + k);
++				_pictures.erase(thingKey(zak, 130, 307)); _pictures.erase(thingKey(zak, 140, 400)); _pictures.erase(thingKey(zak, 139, 400));
++				for (int r : {139, 140}) for (int o : {400, 399, 389}) _touched.erase(thingKey(zak, r, o));
++				_touched.erase(thingKey(zak, 130, 307));
++			}
++		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+ 		// picked up as a player takes it, the panel's Pick up and a tap on it
+@@ -32250,8 +32449,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused)",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e69a8c09..4f18e79b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1462,6 +1462,19 @@ private:
+ 	bool isFlashlight(const Carried &c) const;
+ 	Common::RandomSource _random;
+ 	Common::RandomSource _draws; // (from 0374 kWorldKeptDraws' own, so that _random's draws stay as they were)
++	Common::RandomSource _marksDraws; // (from 0475 the markings' patterns drawn, kWorldMarkings: apart from the others)
++	// From 0475 the markings (kWorldMarkings): their game's patterns (its
++	// "-marks.svk", read once per game), the one shown (`row`, a
++	// kWorldMarkeds index, -1: none) and its drawing so far.
++	struct Marking { int game = -1, row = -1; uint32 drawing = 0; };
++	Marking _marking;
++	Common::Array<uint32> _markPatterns;
++	int _marksGame = -1;
++	bool marksLoad(int game);
++	int marksPattern(int game, int k); // (a pattern's mask, drawn first if not yet; -1: none)
++	bool markingsVerb(int id, int kind, int with); // (true: shown)
++	bool markingsTap(int screenX, int screenY);    // (true: the markings' screen)
++	void markingsDone();
+ 	Common::RandomSource _chance; // (from 0400 a talk's pick by chance, kWorldTalkChances: apart from _random, whose draws others' checks follow)
+ };
+ 

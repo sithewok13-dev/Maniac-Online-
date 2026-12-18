@@ -33035,3 +33035,150 @@ in the thievery trial, in story order, is in survey-0482.md.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0475 — Zak McKracken: the markings read and drawn on as its game plays them (room 48's grid, script 48's patterns exported) (zak export version 41)
+
+Stacked on 0474 (written on 0460 as first made, on the live tree at 0449 with 0450 to 0460; zak8/work).
+
+Every
+number was read with descumm from the user's copy (global scripts 28, 48 and 68, room 48's code,
+the markings' things in rooms 32, 34, 130, 139, 140, 152 and 193). Nothing was copied, and the
+patterns are not in the patch. The shaman and the Stonehenge altar are not started; their
+facts are in scratchpad/zak8/work/survey-0476.md.
+
+### What was wrong
+**The markings were things with nothing behind them.**
+- A new game draws three different patterns at random out of 33 (global script 48).
+  getRandomNr(32) includes 32.
+- Reading markings (global script 68) shows one of the patterns on room 48's grid of 24 marks
+  (things 672 to 695): Mars's room 34 shows the first, room 32 the second, and Egypt's map
+  room 152 the third.
+- The crayons used on markings (global script 28) let the player draw on the grid. The three
+  places are Mexico's chamber (130, while 307 is in its picture 0), the Sphinx's legs (139 and
+  140) and Mars's chamber (193).
+- A drawing that matches its place's pattern opens the way: in Mexico, 307 changes and can
+  no longer be touched; at the Sphinx, the secret entry 400 shows and can be used.
+- Before this patch, the new engine had no grid, no patterns and no drawing.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldMarkings:** Zak's grid: screen 48, things 672 to 695, script 48, variable 53, 33
+  patterns.
+- **kWorldMarksValue (0x7800), six kept values:**
+  - k 0 to 2: the drawn patterns, each kept as its index plus 1;
+  - k 3 to 5: the drawings at Mexico, the Sphinx and Mars (24 bits each).
+- **kWorldMarkeds:** three places to read and four to draw on, each with its pattern and its
+  slot, and Mexico's gate on 307.
+- **kWorldMarkedOpens:** what a match changes at Mexico (130) and at the Sphinx (139 and
+  140).
+- **worldExportVersion:** Zak from 40 to 41 (15 to 16 over the base). The stacker will
+  renumber.
+
+**engines/scumm/scummverse_world_export.inc:**
+- Room 48 is exported as a scene.
+- **`<gameid>-marks.svk`:** script 48's 33 patterns, read from its own code at export time
+  (its `setVarRange` on variable 53, two words each, 24 bits). The file is "SVK1", a count,
+  then a 32-bit mask per pattern. It is never committed. Any other count is a warning, and no
+  file is written.
+
+**engines/scummverse/sandbox.cpp and sandbox.h:**
+- Room 48 is a close-up screen.
+- **The patterns:** the three are drawn the first time one is needed (`_marksDraws`), each
+  different from the others, and kept. The load accepts them, and the drawings, within their
+  ranges.
+- **Reading:** markingsVerb, called from act(), shows the grid with that place's pattern. Any
+  tap goes back.
+- **The crayons on markings:** markingsVerb, called from pairUp. It shows the drawing last
+  left at that place, and each mark tapped turns over (markingsTap, from screenTap). A tap off
+  the marks finishes:
+  - the drawing is kept;
+  - on a match, the place's things are set as the match leaves them, then the place is shown
+    again;
+  - otherwise the new engine's own line ("That isn't the pattern."). None of the game's is
+    filed.
+- **Not modelled:**
+  - room 22's walk box 2, opened by the Sphinx's match;
+  - Mars's match (global script 132 opening the doors 299, 301 and 303), and 293's gate
+    there (its state bit 4);
+  - the secret entry 400 to room 207 is still a free door in the door map;
+  - the shard 56 behind Mexico's markings, which can be taken only after the match.
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends with "; 1 of 1 of the
+markings read and drawn". The case:
+1. Three different patterns drawn.
+2. Room 34's markings read: the grid shows the first pattern; a tap goes back to room 34.
+3. The crayons on room 140's markings: an empty grid. Each of the pattern's marks but one
+   tapped turns. Done: the drawing is kept, 400 is not shown, a line.
+4. Drawn again: the kept drawing is shown, the last mark tapped. Done: 400 is shown and can be
+   used, 399 cannot.
+5. A save and a load keep the patterns and the drawing.
+6. Room 139 (the other instance) shows the same drawing.
+7. Room 32 reads as the second pattern.
+8. Mexico with 307 in its picture 1: no grid.
+
+Every tap goes through screenTap, as a player's does. Zak's records are 6006 of 6632 singles,
+as before.
+
+**Other self-tests:**
+- **The patterns:** a scratch check of the exported file against script 48's raw code found
+  33 masks, the same; none uses bits past 24.
+- **tools/test_sandbox_engine.py:** at zak-v41 it wants zak-48.svw, and zak-marks.svk with 33
+  patterns of which at least 3 differ. It wants 1 of 1 markings wherever rooms 48, 34, 32, 139,
+  140 and 130 are exported. Run with a small harness on this verbs output: PASS.
+- **Doors self-test:** passes (311 tried, 311 through). **Tour self-test:** passes.
+
+**test_panel:** the new check "the markings in the catalog" (the grid, the value range, the
+seven rows and their patterns, the seven opens, version 41) passes under ASan/UBSan. test_panel
+as a whole stops earlier at n0460 with or without this patch: see "Found in the stack" below.
+
+### Mutations
+| Mutation | Caught by |
+|---|---|
+| Zak's version not bumped | test_panel |
+| 32 patterns, not 33 | test_panel |
+| Room 34 reading the second pattern | test_panel |
+| Mexico's 307 gate dropped | test_panel |
+| The kept range one too wide | test_panel |
+| A match opening room 22's thing | test_panel |
+| A match's pictures not set (sandbox) | the verbs case and the Python check |
+| The drawing not kept (sandbox) | the verbs case and the Python check |
+| A tap not turning a mark (sandbox) | the verbs case and the Python check |
+| Mexico's gate not checked (sandbox) | the verbs case and the Python check |
+| The patterns dropped by the load (sandbox) | the verbs case and the Python check |
+| No line on a miss (sandbox) | the verbs case and the Python check |
+| Room 48 not a close-up (sandbox) | the Python check (0 of 0) |
+| screenTap not handing taps to the grid (sandbox) | the verbs self-test (it crashes before Zak's line) |
+| Room 48 not exported (re-exported) | the Python check (room 48 missing) |
+
+- At first, the tap mutation passed: the case called markingsTap directly. The case now taps
+  through screenTap.
+- At first, the missing room 48 passed (0 of 0). The Python check now needs room 48 at
+  zak-v41.
+
+### Exports
+- **Zak:** two exports are byte-identical. Against n0460's, the new files are zak-48.svw and
+  zak-marks.svk; zak-things.svo changes (its header, and room 48's things); and the marker
+  goes from zak-v40 to zak-v41.
+- **Every game:** a full export with this patch (1277 files) compared with one by a binary
+  built from n0460's files (1275). Every file of every other game is byte for byte the same.
+
+### Found in the stack (not this patch)
+At n0460, test_panel and test_world fail the same way with and without this patch:
+- **-Werror:** missing initializers in kWorldRoadEnds (0451), so the portable tests do not
+  build at all with stack12's flags.
+- **test_panel:** Sam & Max's check still asserts kWorldKeptClasses at 53, now 55. Past that,
+  a Dig check (`nexus && also == 1 + 1 + 1`) fails.
+- **test_world:** a kWorldValueClasses row fails its check.
+
+### Not run
+- The coordinator's: the data suite, tools/test_sandbox_engine.py itself, make in build/null.
+- The rides self-test, test_talks, test_world (fails at n0460), test_stage and test_duel
+  (built and passed, not touched).
+
+Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0476 to 0475 (stack12's 0450, 0451, 0459 and 0460 kept). Written on stack12's 0460. Its pseudo-values 0x7800 as written (0469's 0x7900 after them, below 0x7A00). Its version note after 0474's; its markings' tap in the new engine after 0472's trial choice; its value kept on load (`marked`) beside 0469's to 0471's. tools/export_worlds.py copies its markings' patterns file (*.svk) out of the export with the others (it copies only the kinds it lists, so zak-marks.svk was left behind and the check of it failed); the tour's check counts its markings' grid (zak-48.svw, a close-up) among the insides, not the places. zak export version 40 to 41. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
