@@ -1,0 +1,1598 @@
+diff --git a/common/scummverse_duel.cpp b/common/scummverse_duel.cpp
+index dd0d2c31..9888edb3 100644
+--- a/common/scummverse_duel.cpp
++++ b/common/scummverse_duel.cpp
+@@ -1061,6 +1061,229 @@ int chooseEnemy(const int occurrences[9], int empty[9], bool torqueGone, RoadMet
+ 	}
+ }
+ 
++// ---- From 0476 The Curse's sword fights ----
++// "SVC1" (little-endian): u8 insults, comebacks, rivalFirst, stockFrom,
++// giveUp, repeat, oneIn, target, rivalTarget, easyTarget, rivalKnows, bonus,
++// bonusMost, rivalShip; three lists (startInsults, easyInsults,
++// startComebacks), each u8 count and its u8 numbers; u8 ships, per ship u8
++// ship, actor, knows, colour, u16 costume; u16 lines, per line u8 kind, u16
++// which, u8 speaker, colour (255: the speaker's own), u8 length and its
++// bytes. Nothing after.
++
++const SwordShip *Swords::ship(int n) const {
++	for (const SwordShip &x : ships) if (x.ship == n) return &x;
++	return nullptr;
++}
++
++std::vector<const Line *> Swords::said(int kind, int which) const {
++	std::vector<const Line *> out;
++	for (const Line &l : lines) if (l.kind == kind && l.which == which) out.push_back(&l);
++	return out;
++}
++
++int Swords::variants(int kind, int s) const {
++	int n = 0;
++	while (n < 8 && !said(kind, s * 8 + n).empty()) ++n;
++	return n;
++}
++
++bool Swords::valid() const {
++	auto in = [](int v, int lo, int hi) { return v >= lo && v <= hi; };
++	// (The pirates' insults below rivalFirst, the rival's up to `insults`, the
++	// one played's stock lines after: two insults, then giving up and asking
++	// again; the comebacks below rivalFirst, each the number of the pirate's
++	// insult it answers.)
++	if (!in(insults, 2, kSwordMostNumbers - 4) || !in(rivalFirst, 2, insults) || comebacks != rivalFirst - 1 || 2 * comebacks < insults ||
++		stockFrom != insults + 1 || !in(giveUp, stockFrom + 1, kSwordMostNumbers) || !in(repeat, stockFrom + 1, kSwordMostNumbers) || giveUp == repeat ||
++		!in(oneIn, 1, 255) || !in(target, 1, 99) || !in(rivalTarget, 1, 99) || !in(easyTarget, 1, 99) ||
++		!in(rivalKnows, 1, insults - rivalFirst + 1) || !in(bonus, 0, 99) || !in(bonusMost, 0, comebacks) || !in(rivalShip, 1, kSwordMostShips)) return false;
++	for (const std::vector<int> *l : {&startInsults, &easyInsults, &startComebacks})
++		for (int n : *l) if (!in(n, 1, kSwordMostNumbers) || std::count(l->begin(), l->end(), n) > 1) return false;
++	for (int n : startComebacks) if (n >= rivalFirst && n < stockFrom) return false;
++	if (ships.size() > (size_t)kSwordMostShips || !ship(rivalShip)) return false;
++	for (const SwordShip &x : ships) if (!in(x.ship, 1, kSwordMostShips) || &x != ship(x.ship) || !in(x.knows, 0, comebacks) || x.actor < 0) return false;
++	return true;
++}
++
++bool parseSwords(const uint8_t *data, size_t size, Swords &out, std::string &error) {
++	out = Swords();
++	if (!data || size < 4 || std::memcmp(data, "SVC1", 4)) { error = "not a sword fights file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	Swords &u = out;
++	int *fields[] = {&u.insults, &u.comebacks, &u.rivalFirst, &u.stockFrom, &u.giveUp, &u.repeat, &u.oneIn, &u.target, &u.rivalTarget, &u.easyTarget,
++		&u.rivalKnows, &u.bonus, &u.bonusMost, &u.rivalShip};
++	for (int *f : fields) *f = r.u8();
++	for (std::vector<int> *l : {&u.startInsults, &u.easyInsults, &u.startComebacks}) {
++		const int n = r.u8();
++		for (int k = 0; k < n && r.ok; ++k) l->push_back(r.u8());
++	}
++	const int ships = r.u8();
++	for (int i = 0; i < ships && r.ok; ++i) {
++		SwordShip x;
++		x.ship = r.u8(); x.actor = r.u8(); x.knows = r.u8(); x.color = r.u8(); x.costume = r.u16();
++		u.ships.push_back(x);
++	}
++	if (!r.ok || !u.valid()) { error = "its rules"; out = Swords(); return false; }
++	const int lines = r.u16();
++	if (!r.ok || lines > kSwordMostLines) { error = "its lines"; out = Swords(); return false; }
++	for (int i = 0; i < lines && r.ok; ++i) {
++		Line l;
++		l.kind = r.u8(); l.which = r.u16(); l.speaker = r.u8();
++		const int color = r.u8();
++		l.color = color == 255 ? -1 : color;
++		const int length = r.u8();
++		if (r.end - r.p < length) { r.ok = false; break; }
++		l.text.assign((const char *)r.p, length);
++		r.p += length;
++		const int ship = l.kind == kSwordSays || l.kind == kSwordAnswers ? l.which / 64 : l.kind == kSwordLaugh || l.kind == kSwordBlank ? l.which / 8 : l.kind == kSwordRivalHeard ? l.which : -1;
++		const int n = l.kind == kSwordSays || l.kind == kSwordAnswers ? l.which % 64 : l.kind == kSwordWrong ? l.which / 8 : l.which;
++		if (l.kind < kSwordInsult || l.kind >= kSwordKinds || (l.speaker != kSpeakerPlayed && l.speaker != kSpeakerOpponent && l.speaker != kSpeakerNone) ||
++			l.text.empty() || l.text.find('\0') != std::string::npos || (ship >= 0 && !u.ship(ship)) ||
++			((l.kind == kSwordInsult || l.kind == kSwordComeback) && (n < 1 || n > kSwordMostNumbers)) ||
++			((l.kind == kSwordSays || l.kind == kSwordAnswers) && (n < 1 || n > u.insults)) ||
++			(l.kind == kSwordWrong && (n < 1 || n > u.comebacks || l.which % 8 < 1 || l.which % 8 > 5))) {
++			error = "a line"; out = Swords(); return false;
++		}
++		u.lines.push_back(l);
++	}
++	if (!r.ok) { error = "cut short"; out = Swords(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = Swords(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeSwords(const Swords &u) {
++	std::vector<uint8_t> o = {'S', 'V', 'C', '1'};
++	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
++	auto u16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
++	for (int v : {u.insults, u.comebacks, u.rivalFirst, u.stockFrom, u.giveUp, u.repeat, u.oneIn, u.target, u.rivalTarget, u.easyTarget, u.rivalKnows,
++		u.bonus, u.bonusMost, u.rivalShip}) u8(v);
++	for (const std::vector<int> *l : {&u.startInsults, &u.easyInsults, &u.startComebacks}) {
++		u8((int)l->size());
++		for (int n : *l) u8(n);
++	}
++	u8((int)u.ships.size());
++	for (const SwordShip &x : u.ships) { u8(x.ship); u8(x.actor); u8(x.knows); u8(x.color); u16(x.costume); }
++	u16((int)u.lines.size());
++	for (const Line &l : u.lines) {
++		const size_t length = l.text.size() < (size_t)kMostLineBytes ? l.text.size() : (size_t)kMostLineBytes;
++		u8(l.kind); u16(l.which); u8(l.speaker); u8(l.color < 0 ? 255 : l.color); u8((int)length);
++		o.insert(o.end(), l.text.begin(), l.text.begin() + length);
++	}
++	return o;
++}
++
++bool SwordFight::start(const Swords &swords, int ship, bool easy, bool bonus, SwordKnown &known, uint32_t seed) {
++	*this = SwordFight();
++	_ship = swords.ship(ship);
++	if (!_ship) return false;
++	_s = &swords;
++	_draws.reseed(seed);
++	_rival = ship == swords.rivalShip;
++	// (300: what the one played learns as it begins; 299: the target and
++	// how many the captain knows; 303 and 304: which.)
++	for (int n : swords.startInsults) known.learnInsult(n);
++	if (easy) for (int n : swords.easyInsults) known.learnInsult(n);
++	for (int n : swords.startComebacks) known.learnComeback(n);
++	_target = !_rival ? swords.target : easy ? swords.easyTarget : swords.rivalTarget;
++	int knows = _rival ? swords.rivalKnows : _ship->knows;
++	if (!_rival && bonus) knows = std::min(knows + swords.bonus, swords.bonusMost);
++	const int first = _rival ? swords.rivalFirst : 1, last = _rival ? swords.insults : swords.rivalFirst - 1;
++	knows = std::max(0, std::min(knows, last - first + 1));
++	for (int count = 0; count < knows;)
++		for (int n = first; n <= last; ++n)
++			if (count < knows && !this->knows(n) && !draw(swords.oneIn - 1)) { _knows |= (uint64_t)1 << n; ++count; }
++	_over = false;
++	_playerTurn = !_rival; // (310: var417 1 against a pirate, the rival's actor else)
++	return true;
++}
++
++SwordFight::Turn SwordFight::turn() const {
++	return _over || !_s ? kOver : _playerTurn && !_rival ? kPlayerInsults : kOpponentInsults;
++}
++
++int SwordFight::opponentInsult(SwordKnown &known) {
++	if (turn() != kOpponentInsults) return 0;
++	auto bit = [](uint64_t v, int n) { return (v >> n & 1) != 0; };
++	int pick = 0;
++	if (!_rival) {
++		// (305's sweeps: while one known is used by neither side, only those.)
++		bool fresh = false, any = false;
++		for (int n = 1; n < _s->rivalFirst; ++n) {
++			fresh = fresh || (knows(n) && !bit(_usedByPlayer, n) && !bit(_usedByOpponent, n));
++			any = any || (knows(n) && !bit(_usedByOpponent, n));
++		}
++		while (any && !pick)
++			for (int n = 1; n < _s->rivalFirst && !pick; ++n)
++				if (knows(n) && !bit(_usedByOpponent, n) && (!fresh || !bit(_usedByPlayer, n)) && !draw(_s->oneIn - 1)) pick = n;
++	} else {
++		// (The rival's: a take starts its sweep again from its first; the last
++		// taken in a sweep with no other is the one.)
++		bool any = false;
++		for (int n = _s->rivalFirst; n <= _s->insults; ++n) any = any || (knows(n) && !bit(_usedByOpponent, n));
++		while (any && !pick)
++			for (int n = _s->rivalFirst; n <= _s->insults; ++n)
++				if (knows(n) && !bit(_usedByOpponent, n) && !draw(_s->oneIn - 1)) { pick = n; n = _s->rivalFirst - 1; }
++	}
++	if (!pick) { _over = true; _gaveUp = false; _insult = 0; return 0; }
++	_variant = 1 + draw(4);
++	known.learnInsult(pick);
++	_usedByPlayer |= (uint64_t)1 << pick; _usedByOpponent |= (uint64_t)1 << pick;
++	_insult = pick;
++	_right = _rival ? pick - _s->rivalFirst + 1 : pick;
++	return pick;
++}
++
++std::vector<int> SwordFight::comebacks(const SwordKnown &known) const {
++	std::vector<int> out;
++	for (int c = 1; c < 64 && _s; ++c) if ((c < _s->rivalFirst || c >= _s->stockFrom) && c <= std::max(_s->giveUp, _s->repeat) && known.comeback(c)) out.push_back(c);
++	return out;
++}
++
++std::vector<int> SwordFight::insults(const SwordKnown &known) const {
++	std::vector<int> out;
++	for (int n = 1; n < 64 && _s; ++n) if (n < std::min(_s->giveUp, _s->repeat) && known.insult(n) && !(_usedByPlayer >> n & 1)) out.push_back(n);
++	return out;
++}
++
++// (310: a point counted up to the target; the one who won it insults next.)
++SwordFight::Result SwordFight::point(bool player) {
++	int &score = player ? _player : _opponent;
++	if (score < _target) ++score;
++	_playerTurn = player;
++	if (_player >= _target || _opponent >= _target) _over = true;
++	return player ? kPlayerPoint : kOpponentPoint;
++}
++
++SwordFight::Result SwordFight::answer(int comeback, const SwordKnown &known) {
++	if (turn() != kOpponentInsults || !_insult) return kNone;
++	const std::vector<int> listed = comebacks(known);
++	if (std::find(listed.begin(), listed.end(), comeback) == listed.end()) return kNone;
++	if (comeback == _s->repeat) return kRepeated;
++	_insult = 0;
++	if (comeback == _s->giveUp && comeback != _right) { _opponent = _target; _over = true; _gaveUp = true; return kGaveUp; }
++	return point(comeback == _right);
++}
++
++SwordFight::Result SwordFight::insult(int n, SwordKnown &known, int &kind, int &which) {
++	kind = 0; which = 0;
++	if (turn() != kPlayerInsults) return kNone;
++	const std::vector<int> listed = insults(known);
++	if (std::find(listed.begin(), listed.end(), n) == listed.end()) return kNone;
++	_usedByPlayer |= (uint64_t)1 << n;
++	const int ship = _ship->ship;
++	// (308: a stock insult laughed at; one not known, no answer; one known,
++	// answered and its comeback learned.)
++	if (n >= _s->stockFrom) { kind = kSwordLaugh; which = ship * 8 + draw(3); return point(false); }
++	if (!knows(n)) {
++		if (n >= _s->rivalFirst && !_heardRival) { _heardRival = true; kind = kSwordRivalHeard; which = ship; }
++		else { kind = kSwordBlank; which = ship * 8 + draw(2); }
++		return point(true);
++	}
++	known.learnComeback(n);
++	kind = kSwordAnswers; which = ship * 64 + n;
++	return point(false);
++}
++
+ } // End of namespace Duel
+ 
+ // ---- The engine's bridge (scummverse_duel_engine.h) ----
+@@ -1392,7 +1615,8 @@ Duel::Ride &written() { static Duel::Ride r; return r; }
+ 
+ // (From 0388 the roads and their fight let go too; from 0389 the rides and
+ // the met lists.)
+-void clear() { files().clear(); under() = Under(); boxings().clear(); boxed() = Boxed(); roads().clear(); brawled() = Brawled(); rides().clear(); mets().clear(); }
++void swordsClear();
++void clear() { files().clear(); under() = Under(); boxings().clear(); boxed() = Boxed(); roads().clear(); brawled() = Brawled(); rides().clear(); mets().clear(); swordsClear(); } // (from 0476 the sword fights' too)
+ 
+ bool roadLoaded(int game) { return roads().count(game) != 0; }
+ 
+@@ -1647,5 +1871,163 @@ int flightWritten(const int *numbers, unsigned char *out, int capacity) {
+ 	return (int)bytes.size();
+ }
+ 
++// ---- From 0476 a game's sword fights ----
++namespace {
++std::map<int, Duel::Swords> &swordFiles() { static std::map<int, Duel::Swords> f; return f; }
++struct Fought { int game = -1; Duel::Swords swords; Duel::SwordFight fight; };
++Fought &fought() { static Fought f; return f; }
++Duel::Swords &swordsBuilt() { static Duel::Swords s; return s; }
++bool &swordsBegun() { static bool b = false; return b; }
++const Duel::Swords *swordsOf(int game) {
++	auto it = swordFiles().find(game);
++	return it == swordFiles().end() ? nullptr : &it->second;
++}
++Duel::SwordKnown knownOf(unsigned long long insults, unsigned long long comebacks) {
++	Duel::SwordKnown k;
++	k.insults = insults; k.comebacks = comebacks;
++	return k;
++}
++} // End of anonymous namespace
++
++void swordsClear() { swordFiles().clear(); fought() = Fought(); }
++
++bool loadSwords(int game, const unsigned char *data, size_t size, char *error, int capacity) {
++	if (fought().game == game) fought() = Fought();
++	Duel::Swords d;
++	std::string why;
++	if (!Duel::parseSwords(data, size, d, why)) { swordFiles().erase(game); copy(why, error, capacity); return false; }
++	swordFiles()[game] = d;
++	return true;
++}
++
++bool swordsLoaded(int game) { return swordsOf(game) != nullptr; }
++
++int swords(int game, const char *name, int ship) {
++	const Duel::Swords *d = swordsOf(game);
++	if (!d || !name) return -1;
++	if (ship) {
++		const Duel::SwordShip *x = d->ship(ship);
++		if (!x) return -1;
++		const struct { const char *name; int value; } numbers[] = {{"actor", x->actor}, {"knows", x->knows}, {"color", x->color}, {"costume", x->costume}};
++		for (const auto &n : numbers) if (!std::strcmp(n.name, name)) return n.value;
++		return -1;
++	}
++	const struct { const char *name; int value; } numbers[] = {{"insults", d->insults}, {"comebacks", d->comebacks}, {"rivalFirst", d->rivalFirst},
++		{"stockFrom", d->stockFrom}, {"giveUp", d->giveUp}, {"repeat", d->repeat}, {"oneIn", d->oneIn}, {"target", d->target}, {"rivalTarget", d->rivalTarget},
++		{"easyTarget", d->easyTarget}, {"rivalKnows", d->rivalKnows}, {"bonus", d->bonus}, {"bonusMost", d->bonusMost}, {"rivalShip", d->rivalShip}};
++	for (const auto &n : numbers) if (!std::strcmp(n.name, name)) return n.value;
++	return -1;
++}
++
++int swordLines(int game, int kind, int which) {
++	const Duel::Swords *d = swordsOf(game);
++	return d ? (int)d->said(kind, which).size() : 0;
++}
++
++bool swordLine(int game, int kind, int which, int index, int &speaker, int &color, char *text, int capacity) {
++	const Duel::Swords *d = swordsOf(game);
++	if (!d) return false;
++	const std::vector<const Duel::Line *> said = d->said(kind, which);
++	if (index < 0 || index >= (int)said.size()) return false;
++	speaker = said[index]->speaker; color = said[index]->color;
++	copy(said[index]->text, text, capacity);
++	return true;
++}
++
++int swordVariants(int game, int kind, int ship) {
++	const Duel::Swords *d = swordsOf(game);
++	return d ? d->variants(kind, ship) : 0;
++}
++
++// (The fight holds its own copy of the file's rules: a file read again
++// meanwhile ends it, as load() ends a fight.)
++bool swordStart(int game, int ship, bool easy, bool bonus, unsigned long long &insults, unsigned long long &comebacks, unsigned seed) {
++	fought() = Fought();
++	const Duel::Swords *d = swordsOf(game);
++	if (!d) return false;
++	fought().swords = *d;
++	Duel::SwordKnown k = knownOf(insults, comebacks);
++	if (!fought().fight.start(fought().swords, ship, easy, bonus, k, seed)) { fought() = Fought(); return false; }
++	fought().game = game;
++	insults = k.insults; comebacks = k.comebacks;
++	return true;
++}
++
++int swordTurn() { return fought().game < 0 ? kOver : (int)fought().fight.turn(); }
++
++int swordOpponentInsult(unsigned long long &insults, unsigned long long &comebacks) {
++	if (fought().game < 0) return 0;
++	Duel::SwordKnown k = knownOf(insults, comebacks);
++	const int n = fought().fight.opponentInsult(k);
++	insults = k.insults; comebacks = k.comebacks;
++	return n;
++}
++
++int swordComebacks(unsigned long long insults, unsigned long long comebacks, int *out, int capacity) {
++	return fought().game < 0 ? 0 : listed(fought().fight.comebacks(knownOf(insults, comebacks)), out, capacity);
++}
++
++int swordInsults(unsigned long long insults, unsigned long long comebacks, int *out, int capacity) {
++	return fought().game < 0 ? 0 : listed(fought().fight.insults(knownOf(insults, comebacks)), out, capacity);
++}
++
++int swordAnswer(int comeback, unsigned long long insults, unsigned long long comebacks) { return fought().game < 0 ? kNone : (int)fought().fight.answer(comeback, knownOf(insults, comebacks)); }
++
++int swordInsult(int insult, unsigned long long &insults, unsigned long long &comebacks, int &kind, int &which) {
++	kind = 0; which = 0;
++	if (fought().game < 0) return kNone;
++	Duel::SwordKnown k = knownOf(insults, comebacks);
++	const int result = fought().fight.insult(insult, k, kind, which);
++	insults = k.insults; comebacks = k.comebacks;
++	return result;
++}
++
++int sword(const char *name) {
++	if (fought().game < 0 || !name) return -1;
++	const Duel::SwordFight &f = fought().fight;
++	const struct { const char *name; int value; } numbers[] = {{"own", f.playerScore()}, {"theirs", f.opponentScore()}, {"target", f.target()},
++		{"insult", f.insultNow()}, {"right", f.right()}, {"variant", f.variant()}, {"won", f.playerWon()}, {"gaveUp", f.gaveUp()}, {"over", f.over()},
++		{"rival", f.rival()}};
++	for (const auto &n : numbers) if (!std::strcmp(n.name, name)) return n.value;
++	return -1;
++}
++
++void swordEnd() { fought() = Fought(); }
++
++void swordsBegin(const int *numbers, const int *startInsults, const int *easyInsults, const int *startComebacks) {
++	Duel::Swords &u = swordsBuilt();
++	u = Duel::Swords();
++	swordsBegun() = numbers != nullptr;
++	if (!numbers) return;
++	int *fields[] = {&u.insults, &u.comebacks, &u.rivalFirst, &u.stockFrom, &u.giveUp, &u.repeat, &u.oneIn, &u.target, &u.rivalTarget, &u.easyTarget,
++		&u.rivalKnows, &u.bonus, &u.bonusMost, &u.rivalShip};
++	for (int k = 0; k < 14; ++k) *fields[k] = numbers[k];
++	const int *lists[] = {startInsults, easyInsults, startComebacks};
++	std::vector<int> *into[] = {&u.startInsults, &u.easyInsults, &u.startComebacks};
++	for (int l = 0; l < 3; ++l) for (int k = 0; lists[l] && lists[l][k] && k < 64; ++k) into[l]->push_back(lists[l][k]);
++}
++
++void swordsShip(int ship, int actor, int knows, int color, int costume) {
++	Duel::SwordShip x;
++	x.ship = ship; x.actor = actor; x.knows = knows; x.color = color; x.costume = costume;
++	swordsBuilt().ships.push_back(x);
++}
++
++void swordsLine(int kind, int which, int speaker, int color, const char *text) {
++	Duel::Line l;
++	l.kind = kind; l.which = which; l.speaker = speaker; l.color = color; l.text = text ? text : "";
++	swordsBuilt().lines.push_back(l);
++}
++
++int swordsWritten(unsigned char *out, int capacity) {
++	if (!swordsBegun()) return 0;
++	const std::vector<uint8_t> bytes = Duel::writeSwords(swordsBuilt());
++	Duel::Swords check;
++	std::string why;
++	if (!Duel::parseSwords(bytes.data(), bytes.size(), check, why)) return 0;
++	if (out && capacity >= (int)bytes.size()) std::memcpy(out, bytes.data(), bytes.size());
++	return (int)bytes.size();
++}
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+diff --git a/common/scummverse_duel.h b/common/scummverse_duel.h
+index b18e391a..b0a98bf3 100644
+--- a/common/scummverse_duel.h
++++ b/common/scummverse_duel.h
+@@ -576,6 +576,117 @@ private:
+ 	Draws _draws;
+ };
+ 
++// From 0476 The Curse of Monkey Island's sword fighting by its own rules
++// (its global scripts 298 to 310, read with descumm, nothing copied): a
++// ship's captain fought on board, Part III's, played as its scripts play it.
++//
++// What a sword fights' file holds ("<game>-swords.svd", "SVC1", written by
++// the game's own SCUMM engine as it exports its places: see
++// ScummEngine::scummverseExportSwords) is read by parseSwords(): its
++// numbers, the lists its start (300) learns, each ship's captain (298 and
++// 299: its actor, the insults it knows, its talk colour and costume) and
++// every line of the fights (kSword... kinds; the game's own, from its data
++// at export time).
++//
++// A fight, as 310 plays it (SwordFight): each side's score the exchanges it
++// has won, the first to its target wins (299: `target` against a pirate;
++// against the rival (`rivalShip`) `rivalTarget`, `easyTarget` with the
++// easy bit). As it begins (300) the one played learns `startInsults` (and
++// `easyInsults` with the easy bit) and `startComebacks`; the captain knows
++// `knows` of the pirates' insults 1..rivalFirst-1 (the rival: `rivalKnows`
++// of its own, rivalFirst..insults; a pirate `bonus` more, at most
++// `bonusMost`, with the bonus bit), drawn by 303 (304): sweeps over them in
++// order, each not yet known taken on a draw of 0 in 0..oneIn-1, until that
++// many. The one played insults first against a pirate; the rival always
++// insults.
++// - The captain insults (305): a pirate one it knows and has not used this
++//   fight, preferring (while any is left) one not used by either side this
++//   fight, by the same sweeps; the rival one of its own not used, by sweeps
++//   that go on after a take and keep the last one taken in a sweep with no
++//   other. Heard, it is learned, and used by both (not listed for the one
++//   played this fight). Its comeback is its number (the rival's less
++//   rivalFirst - 1); a draw of 1..5 picks the stock comeback's line. The one
++//   played answers from the comebacks learned below rivalFirst and those from
++//   `stockFrom` on (306, 302): `repeat` has it said again (no exchange),
++//   `giveUp` loses the fight at once, the right one is the one played's
++//   point (and against a pirate, their turn to insult), any other the
++//   captain's.
++// - The one played insults (307, 308): from those learned below and from
++//   `stockFrom` up to `giveUp`, not used this fight. One from stockFrom on:
++//   the captain laughs (a draw of 0 to 3 its line) and the point is its. One
++//   the captain does not know: the one played's point (one of the rival's,
++//   the first time a fight, its pair of lines; else a draw of 0 to 2 its
++//   line); one it knows: it answers with that comeback, learned, the point
++//   its. The point's winner insults next.
++// The draws are its game's getRandomNumberRange from Draws (0 to n), in its
++// scripts' order; the menus' idle draws (306 and 307 draw once a frame
++// while they wait, deciding nothing) are left out.
++struct SwordShip { int ship = 0, actor = 0, knows = 0, color = 0, costume = 0; };
++struct Swords {
++	int insults = 0, comebacks = 0, rivalFirst = 0, stockFrom = 0, giveUp = 0, repeat = 0, oneIn = 0;
++	int target = 0, rivalTarget = 0, easyTarget = 0, rivalKnows = 0, bonus = 0, bonusMost = 0, rivalShip = 0;
++	std::vector<int> startInsults, easyInsults, startComebacks;
++	std::vector<SwordShip> ships;
++	std::vector<Line> lines;
++	const SwordShip *ship(int n) const;
++	std::vector<const Line *> said(int kind, int which) const;
++	int variants(int kind, int ship) const; // (a ship's kSwordLaugh or kSwordBlank: 0..n-1)
++	bool valid() const;
++};
++bool parseSwords(const uint8_t *data, size_t size, Swords &out, std::string &error);
++std::vector<uint8_t> writeSwords(const Swords &s);
++
++// What the one played knows (bit n: number n; arrays 443 and 444 in its
++// game), kept between fights.
++struct SwordKnown {
++	uint64_t insults = 0, comebacks = 0;
++	bool insult(int n) const { return n > 0 && n < 64 && (insults >> n & 1); }
++	bool comeback(int n) const { return n > 0 && n < 64 && (comebacks >> n & 1); }
++	void learnInsult(int n) { if (n > 0 && n < 64) insults |= (uint64_t)1 << n; }
++	void learnComeback(int n) { if (n > 0 && n < 64) comebacks |= (uint64_t)1 << n; }
++};
++
++class SwordFight {
++public:
++	enum Turn { kOver, kOpponentInsults, kPlayerInsults };
++	enum Result { kNone, kPlayerPoint, kOpponentPoint, kRepeated, kGaveUp };
++	// Against ship `ship`'s captain (false: no such ship); its start's lists
++	// learned into `known`.
++	bool start(const Swords &swords, int ship, bool easy, bool bonus, SwordKnown &known, uint32_t seed);
++	Turn turn() const;
++	bool rival() const { return _rival; }
++	int target() const { return _target; }
++	int playerScore() const { return _player; }
++	int opponentScore() const { return _opponent; }
++	bool over() const { return _over; }
++	bool playerWon() const { return _over && _player >= _target; }
++	bool gaveUp() const { return _over && _gaveUp; }
++	bool knows(int n) const { return n > 0 && n < 64 && (_knows >> n & 1); } // (array 454)
++	// The captain insults (kOpponentInsults): its insult, learned (0: none
++	// left, which its script would wait on for good; the fight over).
++	int opponentInsult(SwordKnown &known);
++	int insultNow() const { return _insult; }
++	int right() const { return _right; }
++	int variant() const { return _variant; }
++	std::vector<int> comebacks(const SwordKnown &known) const;
++	std::vector<int> insults(const SwordKnown &known) const;
++	Result answer(int comeback, const SwordKnown &known); // (one of comebacks(known); else kNone)
++	// Insulted with one of theirs: the exchange's end and the captain's reply
++	// (`kind` a kSword... kind and its `which`; 0 none).
++	Result insult(int insult, SwordKnown &known, int &kind, int &which);
++	int draws() const { return _drawn; }
++
++private:
++	int draw(int n) { ++_drawn; return _draws.upTo(n); }
++	Result point(bool player);
++	const Swords *_s = nullptr;
++	const SwordShip *_ship = nullptr;
++	bool _rival = false, _over = true, _gaveUp = false, _playerTurn = false, _heardRival = false;
++	int _target = 0, _player = 0, _opponent = 0, _insult = 0, _right = 0, _variant = 0, _drawn = 0;
++	uint64_t _knows = 0, _usedByPlayer = 0, _usedByOpponent = 0; // (arrays 454, 450 and 449)
++	Draws _draws;
++};
++
+ } // End of namespace Duel
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_duel_engine.h b/common/scummverse_duel_engine.h
+index f2ecbb1e..45a70edd 100644
+--- a/common/scummverse_duel_engine.h
++++ b/common/scummverse_duel_engine.h
+@@ -51,6 +51,23 @@ static const int kFights = 1, kGoesHome = 2, kTalkEnds = 4;
+ // 1 on), the most boxers a file has. (From 0455 32: the Last Crusade's
+ // seventeenth, the zeppelin's radioman's, past 0440's sixteen.)
+ static const int kKindOfficer = 7, kMostBoxers = 32;
++// From 0476 The Curse of Monkey Island's sword fighting's (a ship's
++// captain's, Part III's; see Duel::Swords): the most insults (and the one
++// played's own lines after them), ships and lines a file has, and its
++// lines' kinds (`which` as each says; a ship 1.., an insult or comeback by
++// its number):
++static const int kSwordMostNumbers = 63, kSwordMostShips = 8, kSwordMostLines = 4096;
++enum {
++	kSwordInsult = 1,  // the one played's insult `which` (1..), as its insult menu lists it
++	kSwordComeback,    // the one played's comeback `which`, as its comeback menu lists it
++	kSwordWrong,       // the stock comeback's line against insult i, its variant v: `which` i * 8 + v (v 1..)
++	kSwordSays,        // a ship's captain's insult n: `which` ship * 64 + n
++	kSwordAnswers,     // a ship's captain's comeback to the one played's insult n: ship * 64 + n
++	kSwordLaugh,       // a ship's captain's to a stock insult: ship * 8 + its variant (0..)
++	kSwordBlank,       // a ship's captain's with no comeback: ship * 8 + its variant (0..)
++	kSwordRivalHeard,  // a ship's captain's the first time one of the rival's insults is used on them: `which` the ship
++	kSwordKinds
++};
+ } // End of namespace Duel
+ 
+ namespace DuelBridge {
+@@ -231,6 +248,52 @@ int flight(const char *name);
+ void flightEnd();
+ int flightWritten(const int *numbers, unsigned char *out, int capacity);
+ 
++// From 0476 a game's sword fights' file (bytes of its "-swords.svd",
++// uncompressed: Duel::Swords), kept per game as its fight file is; false
++// (with `error`), and none, when malformed; clear() lets them go too. A
++// number of it by name (Duel::Swords' "insults", "comebacks",
++// "rivalFirst", "stockFrom", "giveUp", "repeat", "oneIn", "target",
++// "rivalTarget", "easyTarget", "rivalKnows", "bonus", "bonusMost",
++// "rivalShip"), or of a ship's (`ship` 1..: "actor", "knows", "color",
++// "costume"); -1 none. Its lines of a kind (Duel::kSword...) and which, as
++// lines() and line() read a fight file's; how many of a ship's variants.
++bool loadSwords(int game, const unsigned char *data, size_t size, char *error, int capacity);
++bool swordsLoaded(int game);
++int swords(int game, const char *name, int ship = 0);
++int swordLines(int game, int kind, int which);
++bool swordLine(int game, int kind, int which, int index, int &speaker, int &color, char *text, int capacity);
++int swordVariants(int game, int kind, int ship);
++// The sword fight under way (one at a time, apart from a fight and a
++// bout): against ship `ship`'s captain of a game loaded, `easy` (its easy
++// bit: the rival's target the lesser, more insults known at the start),
++// `bonus` (its bonus bit: a pirate knowing more), seeded; what the one
++// played knows is kept by the caller (bit n: number n; insults and
++// comebacks both up to 63) and passed in and out (its start's learned
++// into it). As Duel::SwordFight plays it: the turn (kOver,
++// kOpponentInsults, kPlayerInsults), the captain's insult (learned; 0 when
++// it has none left), the lists, an answer, an insult (its reply's line:
++// `kind` and `which` (0 none)), and what it holds by name: "own", "theirs",
++// "target", "insult" (the captain's under way), "right" (its comeback),
++// "variant" (the stock comeback's line's), "won", "gaveUp", "over",
++// "rival"; -1 none.
++bool swordStart(int game, int ship, bool easy, bool bonus, unsigned long long &insults, unsigned long long &comebacks, unsigned seed);
++int swordTurn();
++int swordOpponentInsult(unsigned long long &insults, unsigned long long &comebacks);
++int swordComebacks(unsigned long long insults, unsigned long long comebacks, int *out, int capacity);
++int swordInsults(unsigned long long insults, unsigned long long comebacks, int *out, int capacity);
++int swordAnswer(int comeback, unsigned long long insults, unsigned long long comebacks);
++int swordInsult(int insult, unsigned long long &insults, unsigned long long &comebacks, int &kind, int &which);
++int sword(const char *name);
++void swordEnd();
++// The export's: begun with its fourteen numbers (as Duel::Swords lists
++// them, insults to rivalShip) and its start's three lists (each ended by
++// 0), each ship and line added, written into `out` (its size; 0: none
++// begun or not a whole file).
++void swordsBegin(const int *numbers, const int *startInsults, const int *easyInsults, const int *startComebacks);
++void swordsShip(int ship, int actor, int knows, int color, int costume);
++void swordsLine(int kind, int which, int speaker, int color, const char *text);
++int swordsWritten(unsigned char *out, int capacity);
++
+ } // End of namespace DuelBridge
+ } // End of namespace Scummverse
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index df317bd9..86980dd3 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -439,6 +439,9 @@ static const int kWorldExportVersion = 25;
+ // over and by bit 521, the toss tried, kWorldTalks, kWorldTalkPhases; room
+ // 23's things as global script 208 leaves them after the rubber tree blown
+ // up, see scummverseExportOwnAnswers): "comi-v41".
++// From 0476 The Curse of Monkey Island's again (its sword fights, Part
++// III's, kWorldSwords: "comi-swords.svd"; its arrays kept,
++// kWorldKeptArrays): "comi-v42".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -777,7 +780,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+-		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
++		same(gameid, "comi") ? 17 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 32 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472)
+ 		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+@@ -3480,6 +3483,47 @@ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+ 	return false;
+ }
++// From 0476 a SCUMM array kept (kWorldKeptArrays): its elements `from` to
++// `to` (its first index, a one-dimension array's, as its scripts index it)
++// are each a value kept in the new engine, saved and loaded as any other
++// ("SVS9"'s values: kWorldArrayValue + its row's index times
++// kWorldArrayMost + the element), at `start` + `step` times (element -
++// `from`) until set (as its game's start has them: a state of before has
++// none, each at its start), within `lo` to `hi` (a damaged state's
++// otherwise let go). Rows are only added after the last (a state keeps
++// their values by the row's index); at most kWorldArrayRows, each at most
++// kWorldArrayMost elements. The Curse of Monkey Island's (read with
++// descumm, nothing copied): the insults known (443) and the comebacks known
++// (444), 1 once learned, as its sword fights' scripts 300, 305 and 308 set
++// them (1 to 32 its own and its rival's insults, 33 to 36 the one played's
++// stock lines; see kWorldSwords); its loot (402: global script 1 starts
++// ship i's at i, 310 makes a ship's 99 once its captain is beaten and puts
++// the one played's back to that ship when beaten by it, and Kenny's shop,
++// 287, spends it, -1); the one played's cannons' level (390 [1]: 3 from
++// global script 1, up to 9 bought at the shop).
++struct WorldKeptArray { short game, array, from, to, start, step, lo, hi; };
++static const WorldKeptArray kWorldKeptArrays[] = {{9, 443, 1, 36, 0, 0, 0, 1}, {9, 444, 1, 36, 0, 0, 0, 1}, {9, 402, 1, 6, 1, 1, -1, 99}, {9, 390, 1, 1, 3, 0, 1, 9}};
++static const int kWorldArrayValue = 0x4800, kWorldArrayMost = 64, kWorldArrayRows = 32; // (0x4800 to 0x4FFF: no other value's)
++static const int kWorldKeptArrayCount = (int)(sizeof(kWorldKeptArrays) / sizeof(kWorldKeptArrays[0]));
++// (A value kept's row and element, null when none of `game`'s.)
++inline const WorldKeptArray *worldKeptArrayOf(int game, int var, int &element) {
++	const int k = (var - kWorldArrayValue) / kWorldArrayMost, at = var - kWorldArrayValue - k * kWorldArrayMost;
++	if (var < kWorldArrayValue || k >= kWorldKeptArrayCount || k >= kWorldArrayRows || kWorldKeptArrays[k].game != game) return nullptr;
++	const WorldKeptArray &a = kWorldKeptArrays[k];
++	if (at < a.from || at > a.to) return nullptr;
++	element = at;
++	return &a;
++}
++// (The value kept for an element of a game's array: -1 none.)
++inline int worldKeptArrayValue(int game, int array, int element) {
++	for (int k = 0; k < kWorldKeptArrayCount && k < kWorldArrayRows; ++k) {
++		const WorldKeptArray &a = kWorldKeptArrays[k];
++		if (a.game == game && a.array == array && element >= a.from && element <= a.to && element < kWorldArrayMost) return kWorldArrayValue + k * kWorldArrayMost + element;
++	}
++	return -1;
++}
++inline int worldKeptArrayStart(const WorldKeptArray &a, int element) { return a.start + a.step * (element - a.from); }
++inline bool worldKeptArrayIn(const WorldKeptArray &a, int value) { return value >= a.lo && value <= a.hi; }
+ // From 0349 a value kept that its game starts otherwise than at 0 (`value`,
+ // its start's): kept as it differs from that, bit by bit (the game's value
+ // exclusive-or'd with it), as a class its game starts a thing with is kept
+@@ -6700,6 +6744,43 @@ inline bool worldDuelValue(int game, int var) {
+ 		var == d->trained || var == d->won || var == 0x8000 + d->trialBit || var == d->wins || var == d->losses || var == d->fought || var == d->visits ||
+ 		var == d->introSeen || var == d->heardLong || var == d->lostOnce || var == d->met || var == d->secondAsked || var == d->lastType;
+ }
++// From 0476 a game's sword fights against its ships' captains (The Curse
++// of Monkey Island's, Part III's: its global scripts 298 to 310, read with
++// descumm, nothing copied; the rules themselves are common/scummverse_duel.h,
++// Duel::SwordFight). The export writes "<game>-swords.svd" from the game's
++// own scripts (ScummEngine::scummverseExportSwords): each ship's captain
++// (298 and 299 in its room, `firstRoom` + the ship: its actor, the insults
++// it knows, its target, its talk colour and costume), what the one played
++// learns as a fight begins (300), the lines of the menus (301, 302) and of
++// the captains (305, 308, 309), and it checks them against the scripts (303
++// and 304's draws, 305's and 306's judgments, 308's, 299's numbers) and
++// fails on a mismatch. In the new engine a fight is begun by a ship
++// (SandboxEngine::swordBegin: Part III's sea map, which the new engine does
++// not have yet, would begin it as its local script 2007 does, by global 300
++// and 310): the one played's insults and comebacks known are its arrays
++// `insults` and `comebacks` (kWorldKeptArrays), the fight's choices as the
++// panel's; with its `easyBit` the rival's target the lesser, with its
++// `bonusBit` (set by a fight with the rival, as 300 sets it on loading its
++// room) a pirate knowing more. Won (310): `wins` counted to `winsMost`, the
++// ship's loot (array `loot`, elements `lootFrom` to `lootTo`, the ship's
++// number while its ship holds it) the one played's (`beaten`), and against
++// the rival `beatenBit` set (else cleared, as 310 clears it first); lost to
++// a pirate, the one played's loot back to that ship.
++struct WorldSwords {
++	short game, firstRoom, rivalShip, easyBit, bonusBit, beatenBit, wins, winsMost;
++	short insults, comebacks, loot, lootFrom, lootTo, beaten;
++};
++static const WorldSwords kWorldSwords[] = {{9, 44, 7, 65, 680, 130, 452, 10, 443, 444, 402, 1, 6, 99}};
++inline const WorldSwords *worldSwords(int game) {
++	for (const WorldSwords &w : kWorldSwords) if (w.game == game) return &w;
++	return nullptr;
++}
++// (Its values kept apart from its arrays: the wins, the rival beaten, the
++// bonus.)
++inline bool worldSwordValue(int game, int var) {
++	const WorldSwords *w = worldSwords(game);
++	return w && (var == w->wins || var == 0x8000 + w->beatenBit || var == 0x8000 + w->bonusBit);
++}
+ // From 0302 a person's or a shop's conversation played as its game's
+ // scripts play it (common/scummverse_talks.h; the talks file
+ // "<game>-talks.svq", "SVQ1"): what a verb (`kind`) on a thing (`object`) of a
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index d83f64ff..c4853b2c 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1657,6 +1657,7 @@ protected:
+ 	bool scummverseExportThings(int game, const Common::Array<int> &rooms, const Common::Path &file, Common::String &problem);
+ 	// (From 0298 a game's insult sword fighting, kWorldDuels: "<game>-duel.svd".)
+ 	bool scummverseExportDuel(int game, const Common::Path &file, Common::String &problem);
++	bool scummverseExportSwords(int game, const Common::Path &file, Common::String &problem); // (from 0476)
+ 	// (From 0364 a game's boxing, kWorldBoxings: "<game>-box.svd".)
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 064de9c0..3b2b1369 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2172,6 +2172,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportDuel(gameIndex, duel, problem)) warning("SCUMMVERSE_WORLD_DUEL %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s fights skipped (%s)", game->gameid, problem.c_str()); empty(duel); }
+ 			}
++			// (From 0476 its sword fights, kWorldSwords, from the same start:
++			// "<game>-swords.svd".)
++			const Common::Path swords = dir.appendComponent(Common::String::format("%s-swords.svd", game->gameid));
++			if (worldSwords(gameIndex)) {
++				if (scummverseExportSwords(gameIndex, swords, problem)) warning("SCUMMVERSE_WORLD_DUEL %s swords", game->gameid);
++				else { warning("SCUMMVERSE world export: %s sword fights skipped (%s)", game->gameid, problem.c_str()); empty(swords); }
++			}
+ 			// (From 0364 its boxing, kWorldBoxings, from the same start:
+ 			// "<game>-box.svd".)
+ 			const Common::Path box = dir.appendComponent(Common::String::format("%s-box.svd", game->gameid));
+@@ -6674,6 +6681,406 @@ bool ScummEngine::scummverseExportTrials(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0476 a game's sword fights against its ships' captains (kWorldSwords;
++// "<game>-swords.svd", "SVC1": see common/scummverse_duel.h and
++// DuelBridge::swordsBegin): from the start its things' export left, the
++// game kept before and put back after; its draws seeded the same each time.
++// The Curse of Monkey Island's, read with descumm, nothing copied. Each run
++// is set up as its game sets it: the battle's tables (global 259, array
++// 395), the fight's room (`firstRoom` + the ship, as 300 loads it) and its
++// two fighters put there (298, which runs 299), the fight's own arrays (454
++// what the captain knows, 449 and 450 what each side has used) and values
++// as each case has them; its scripts played on frame by frame (waits let
++// go, a line's wait as it is said), each line heard, a menu's choice (its
++// verbs 500 on, variable 255) answered as the case has it. Read from its
++// scripts:
++// - each ship's captain: its actor (420), the insults it knows (421: 299
++//   from array 395 as 259 sets it), its target (416), its talk colour and
++//   costume; checked with the easy bit (`easyBit`) and the bonus bit
++//   (`bonusBit`) set: a pirate's target 3 and 4 more known (at most 15),
++//   the rival's 10 known and its target 5 (3 easy);
++// - what a fight's start (300) leaves known in arrays 443 and 444, with the
++//   easy bit and without;
++// - the one played's insults (301) and comebacks (302) as their menus show
++//   them, each alone known (none listed once used, nor any but 1 to 34 and
++//   1 to 16 and 33 to 36), the stock comeback's line by the insult (445) and
++//   305's draw (446);
++// - each captain's insults (305, each alone known) and comebacks (308);
++//   their lines to a stock insult and to one they do not know (309) and to
++//   the rival's first (308), each variant as draws find them.
++// Checked against the scripts, each a mismatch told ("SCUMMVERSE world duel:
++// ... not as its script has it", tools/export_worlds.py fails): 303 and
++// 304's draws (that many known, its own only); 305's insult heard learned,
++// its draw of the stock line's variant 1 to 5; 306's judgment (the right
++// comeback the one played's point and turn, another the captain's, giving
++// up the captain's target, asking again the insult said again); 308's (a
++// stock insult the captain's point, one known answered, its comeback
++// learned, the captain's point; one not, the one played's).
++bool ScummEngine::scummverseExportSwords(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace Duel = ::Scummverse::Duel;
++	namespace DuelBridge = ::Scummverse::DuelBridge;
++	const WorldSwords *w = worldSwords(gameIndex);
++	if (!w || _game.version != 8 || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF) { problem = "no sword fights"; return false; }
++	// (Its scripts' own numbers (descumm): the ship (391), the captain's
++	// actor (420), the target (416), how many it knows (421), whose turn
++	// (417: 1 the one played's), the scores (418 the one played's, 419 the
++	// captain's), the insult answered (445) and the stock line's variant
++	// (446), the rival's insult heard by a pirate (423), asked again (424),
++	// the menu's choice (255) and its paging (602 to 605); the arrays of what
++	// the captain knows (454) and each side has used (449 its, 450 the one
++	// played's); the battle's tables (259), the fighters (298), the start
++	// (300), the menus (301, 302), the draws (303, 304), the captain's insult
++	// (305), the one played's (308); its menus' verbs (500 to 539).)
++	static const int kShip = 391, kActor = 420, kTarget = 416, kKnows = 421, kTurnOf = 417, kOwn = 418, kTheirs = 419, kAnswered = 445, kVariant = 446;
++	static const int kRivalHeard = 423, kAgain = 424, kChoice = 255, kRows = 602, kFull = 603, kScrolled = 604, kScrolledTo = 605;
++	static const int kKnown = 454, kTheirUsed = 449, kOwnUsed = 450, kUsedMost = 40;
++	static const int kBattle = 259, kDress = 298, kPoints = 299, kStart = 300, kInsultMenu = 301, kComebackMenu = 302, kKnowsOf = 303, kRivalKnowsOf = 304, kTheirInsult = 305, kOwnInsult = 308;
++	static const int kMenuFirst = 500, kMenuLast = 539, kMakeMenu = 5;
++	// (The rules as its scripts have them, checked below: Duel::Swords'
++	// numbers, insults to rivalShip; what its start learns.)
++	const int numbers[14] = {32, 16, 17, 33, 35, 36, 13, 3, 5, 3, 10, 4, 15, w->rivalShip};
++	const int kInsults = numbers[0], kComebacks = numbers[1], kRivalFirst = numbers[2], kStockFrom = numbers[3], kGiveUp = numbers[4], kRepeat = numbers[5];
++	const int kTargetOf = numbers[7], kRivalTarget = numbers[8], kEasyTarget = numbers[9], kRivalKnowsMany = numbers[10], kBonus = numbers[11], kBonusMost = numbers[12];
++	static const int kStartInsults[] = {1, 2, 33, 34, 0}, kEasyInsults[] = {3, 4, 0}, kStartComebacks[] = {1, 33, 34, 35, 36, 0};
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	const char *gameid = kWorldGames[gameIndex].gameid;
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world duel: %s sword fights: %s %d (%d) not as its script has it", gameid, what, a, b);
++		++mismatches;
++	};
++	auto menuOff = [&]() { for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= kMenuFirst && _verbs[i].verbid <= kMenuLast) _verbs[i].curmode = 0; };
++	auto quiet = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands();
++#ifdef ENABLE_SCUMM_7_8
++		((ScummEngine_v7 *)this)->removeBlastTexts();
++#endif
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto bit = [&](int n, int value) { writeVar(scummverseGameVar(_game.version, 0x8000 | n), value); }; // (its bits as its scripts number them)
++	auto at = [&](int array, int n) { return scummverseArrayAt(array, n); };
++	auto put = [&](int array, int n, int value) { if (at(array, n) != -1) scummverseArrayItem(array, n, value, true); }; // (its values 0 and 1: -1 none there)
++	auto zero = [&](int array) { for (int n = 0; n <= kUsedMost; ++n) if (at(array, n) != -1) put(array, n, 0); };
++	auto printable = [&](const byte *s, int most) {
++		Common::String line;
++		for (int c = 0; s && c < most && s[c] && line.size() < 255; ++c) {
++			const byte b = s[c];
++			if (b == 0xFF && c + 1 < most) {
++				const byte code = s[++c];
++				if (code >= 9 && code <= 14) c += 2;
++				continue;
++			}
++			if (b >= 32 && b < 127) line += (char)b;
++			else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++		}
++		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++		return line;
++	};
++	auto run = [&](int script, std::initializer_list<int> args) {
++		int a[NUM_SCRIPT_LOCAL];
++		memset(a, 0, sizeof(a));
++		int k = 0;
++		for (int v : args) if (k < NUM_SCRIPT_LOCAL) a[k++] = v;
++		runScript(script, false, false, a);
++	};
++	auto scene = [&](int room) {
++		quiet();
++		_EXCD_offs = 0;
++		const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_actors[ego]->putActor(room);
++		startScene(room, nullptr, 0);
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
++		quiet();
++	};
++	auto fresh = [&](uint32 seed) {
++		quiet();
++		scummverseRestore(kept);
++		// (From 0476 the arrays its game's index file makes (443, 444, 449,
++		// 450, 454 among them), whose variables the export's start has lost,
++		// named again as its game's start names them, where still made: as
++		// the cannons' in scummverseExportTalks. Without them its draws know
++		// none and 305 runs on.)
++		for (uint k = 0; k + 1 < _scummverseIndexArrays.size(); k += 2) {
++			const int var = _scummverseIndexArrays[k], id = _scummverseIndexArrays[k + 1];
++			if (!readVar(var) && id > 0 && id < (int)_res->_types[rtString].size() && _res->_types[rtString][id]._address) writeVar(var, id);
++		}
++		// (From 0476 its menus' verbs, made as its game's start makes them
++		// (global 5 with 5: each verb made, its colours), where the export's
++		// start has none: 301 and 302 only name them.)
++		if (!getVerbSlot(kMenuFirst, 0) || !getVerbSlot(kMenuLast, 0)) { run(kMakeMenu, {kMakeMenu}); quiet(); }
++		_sentenceNum = 0; _drawObjectQueNr = 0;
++		menuOff();
++		_rnd.setSeed(seed);
++	};
++	// (The battle's tables, then the fight's room and its fighters, as a
++	// fight against `ship` has them.)
++	auto fighters = [&](int ship, int easy, int bonus) {
++		writeVar(kShip, ship);
++		bit(w->easyBit, easy); bit(w->bonusBit, bonus);
++		run(kBattle, {});
++		quiet();
++		scene(w->firstRoom + ship);
++		run(kDress, {});
++		quiet();
++		return readVar(kActor);
++	};
++	// (The menu's verbs on, in their numbers' order, and their lines as its
++	// game shows them.)
++	auto menu = [&](Common::Array<int> &ids, Common::Array<Common::String> &texts) {
++		ids.clear(); texts.clear();
++		for (int id = kMenuFirst; id <= kMenuLast; ++id) {
++			const int slot = getVerbSlot(id, 0);
++			if (!slot || _verbs[slot].curmode != 1) continue;
++			const byte *t = getResourceAddress(rtVerb, slot);
++			byte shown[512];
++			memset(shown, 0, sizeof(shown));
++			if (t) convertMessageToString(t, shown, sizeof(shown) - 1);
++			ids.push_back(id); texts.push_back(printable(shown, sizeof(shown)));
++		}
++	};
++	auto menuUp = [&]() {
++		for (int i = 1; i < _numVerbs; ++i) if (_verbs[i].verbid >= kMenuFirst && _verbs[i].verbid <= kMenuLast && _verbs[i].curmode == 1) return true;
++		return false;
++	};
++	auto menuRun = [&](int script) {
++		writeVar(kRows, 0); writeVar(kFull, 0); writeVar(kScrolled, 0); writeVar(kScrolledTo, 0);
++		menuOff();
++		run(script, {});
++	};
++	// (A run: the lines heard by segment (0 before the first menu, k after
++	// the k-th choice), said by `actor` or not; the choices fed in turn.)
++	struct Heard { int actor = 0; Common::String text; };
++	auto play = [&](int script, std::initializer_list<int> args, const Common::Array<int> &feed, Common::Array<Common::Array<Heard> > &lines) {
++		lines.clear(); lines.resize(1);
++		uint fed = 0;
++		auto heard = [&]() {
++			if (!VAR(VAR_HAVE_MSG)) return;
++			VAR(VAR_HAVE_MSG) = 0;
++			Heard h;
++			h.text = printable(_charsetBuffer, sizeof(_charsetBuffer));
++			h.actor = getTalkingActor();
++			stopTalk();
++			if (!h.text.empty()) lines.back().push_back(h);
++		};
++		run(script, args);
++		heard();
++		for (int f = 0; f < 3000 && isScriptRunning(script) && !shouldQuit(); ++f) {
++			if (menuUp() && readVar(kChoice) == 0) {
++				if (fed >= feed.size()) break;
++				menuOff();
++				writeVar(kChoice, feed[fed++]);
++				lines.resize(lines.size() + 1);
++			}
++			VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0; _drawObjectQueNr = 0;
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++			runAllScripts(); walkActors(); _sound->stopAllSounds();
++			scummverseDropAnimCommands();
++			heard();
++		}
++		const bool ended = !isScriptRunning(script);
++		quiet();
++		return ended;
++	};
++	const uint32 seed = 0x5C0E1;
++	// ---- Each ship's captain (298, 299). ----
++	struct Captain { int ship = 0, actor = 0, knows = 0, target = 0, color = 0, costume = 0; };
++	Common::Array<Captain> captains;
++	for (int ship = 1; ship <= w->rivalShip && !shouldQuit(); ++ship) {
++		fresh(seed);
++		Captain c;
++		c.ship = ship; c.actor = fighters(ship, 0, 0);
++		c.knows = readVar(kKnows); c.target = readVar(kTarget);
++		const bool rival = ship == w->rivalShip;
++		if (c.actor <= 0 || c.actor >= _numActors || c.actor == ego) { mismatch("a captain's actor", c.actor, ship); continue; }
++		c.color = _actors[c.actor]->_talkColor; c.costume = _actors[c.actor]->_costume;
++		if (rival ? c.knows != kRivalKnowsMany || c.target != kRivalTarget : c.knows < 1 || c.knows > kRivalFirst - 1 || c.target != kTargetOf) mismatch("a captain's insults known or target", c.knows, ship);
++		for (int easy = 0; easy < 2; ++easy) {
++			bit(w->easyBit, easy); bit(w->bonusBit, 1);
++			run(kPoints, {});
++			const int knows = readVar(kKnows), target = readVar(kTarget);
++			if (rival ? knows != kRivalKnowsMany || target != (easy ? kEasyTarget : kRivalTarget) : knows != MIN(c.knows + kBonus, kBonusMost) || target != kTargetOf)
++				mismatch("a captain's insults known or target, easy or more known", knows, ship * 10 + easy);
++		}
++		captains.push_back(c);
++	}
++	if (captains.size() != (uint)w->rivalShip) { problem = "its captains not read"; scummverseRestore(kept); quiet(); return false; }
++	// (303 and 304: that many known, its own only.)
++	for (const Captain &c : captains) {
++		const bool rival = c.ship == w->rivalShip;
++		for (int k = 0; k < 12; ++k) {
++			fresh(seed + k);
++			writeVar(kKnows, c.knows); writeVar(kActor, c.actor);
++			zero(kKnown);
++			run(rival ? kRivalKnowsOf : kKnowsOf, {});
++			int known = 0;
++			for (int n = 0; n <= kUsedMost; ++n) if (at(kKnown, n) == 1) { ++known; if (rival ? n < kRivalFirst || n > kInsults : n < 1 || n >= kRivalFirst) mismatch("an insult drawn known not its own", n, c.ship); }
++			if (known != c.knows) mismatch("insults drawn known", known, c.ship);
++			quiet();
++		}
++	}
++	// ---- What a fight's start learns (300). ----
++	for (int easy = 0; easy < 2; ++easy) {
++		fresh(seed);
++		for (int n = 1; n <= kRepeat; ++n) { put(w->insults, n, 0); put(w->comebacks, n, 0); }
++		writeVar(kShip, 1); bit(w->easyBit, easy);
++		run(kStart, {});
++		quiet();
++		for (int n = 1; n <= kRepeat; ++n) {
++			bool insult = false, comeback = false;
++			for (const int *l = kStartInsults; *l; ++l) insult = insult || *l == n;
++			for (const int *l = kEasyInsults; *l && easy; ++l) insult = insult || *l == n;
++			for (const int *l = kStartComebacks; *l; ++l) comeback = comeback || *l == n;
++			if ((at(w->insults, n) == 1) != insult) mismatch("an insult known at a fight's start", n, easy);
++			if ((at(w->comebacks, n) == 1) != comeback) mismatch("a comeback known at a fight's start", n, easy);
++		}
++	}
++	DuelBridge::swordsBegin(numbers, kStartInsults, kEasyInsults, kStartComebacks);
++	for (const Captain &c : captains) DuelBridge::swordsShip(c.ship, c.actor, c.knows, c.color, c.costume);
++	// ---- The menus' lines (301, 302). ----
++	Common::Array<int> ids;
++	Common::Array<Common::String> texts;
++	for (int n = 1; n <= kRepeat; ++n)
++		for (int used = 0; used < 2; ++used) {
++			fresh(seed);
++			zero(w->insults); zero(kOwnUsed);
++			put(w->insults, n, 1);
++			if (used) put(kOwnUsed, n, 1);
++			menuRun(kInsultMenu);
++			menu(ids, texts);
++			const bool listed = !used && n < MIN(kGiveUp, kRepeat);
++			if ((int)ids.size() != (listed ? 1 : 0) || (listed && (ids[0] != kMenuFirst + n - 1 || texts[0].empty()))) mismatch("an insult's menu", n, used);
++			else if (listed) DuelBridge::swordsLine(Duel::kSwordInsult, n, Duel::kSpeakerPlayed, -1, texts[0].c_str());
++			quiet();
++		}
++	for (int c = 1; c <= kRepeat; ++c)
++		for (int i = 1; i <= (c == kStockFrom ? kComebacks : 1); ++i)
++			for (int v = 1; v <= (c == kStockFrom ? 5 : 1); ++v) {
++				fresh(seed);
++				zero(w->comebacks);
++				put(w->comebacks, c, 1);
++				writeVar(kAnswered, i); writeVar(kVariant, v);
++				menuRun(kComebackMenu);
++				menu(ids, texts);
++				const bool listed = c < kRivalFirst || c >= kStockFrom;
++				if ((int)ids.size() != (listed ? 1 : 0) || (listed && (ids[0] != kMenuFirst + c - 1 || texts[0].empty()))) mismatch("a comeback's menu", c, i * 8 + v);
++				else if (listed && c == kStockFrom) DuelBridge::swordsLine(Duel::kSwordWrong, i * 8 + v, Duel::kSpeakerPlayed, -1, texts[0].c_str());
++				else if (listed) DuelBridge::swordsLine(Duel::kSwordComeback, c, Duel::kSpeakerPlayed, -1, texts[0].c_str());
++				quiet();
++			}
++	// ---- Each captain's insults (305) and the answers to them (306). ----
++	Common::Array<Common::Array<Heard> > lines;
++	auto captainSays = [&](const Common::Array<Heard> &said, int actor, Common::String &out) {
++		out.clear();
++		for (const Heard &h : said) if (h.actor == actor) { if (!out.empty()) out += ' '; out += h.text; }
++		return !out.empty();
++	};
++	for (const Captain &c : captains) {
++		const bool rival = c.ship == w->rivalShip;
++		const int first = rival ? kRivalFirst : 1, last = rival ? kInsults : kRivalFirst - 1;
++		for (int n = first; n <= last && !shouldQuit(); ++n) {
++			const int right = n - first + 1;
++			// (Answered right, wrong, given up; the first asked again first.)
++			for (int mode = 0; mode < (n == first ? 4 : 3); ++mode) {
++				fresh(seed + n);
++				if (fighters(c.ship, 0, 0) != c.actor) { mismatch("a captain's actor again", c.actor, c.ship); continue; }
++				zero(kTheirUsed); zero(kOwnUsed); zero(kKnown);
++				put(kKnown, n, 1); put(w->insults, n, 0);
++				// (Its comeback known, and the stock lines (33 to 36) as a
++				// fight's start learns them: 306's menu (302) lists only those
++				// known, none else.)
++				zero(w->comebacks); put(w->comebacks, right, 1);
++				for (int k = kStockFrom; k <= kRepeat; ++k) put(w->comebacks, k, 1);
++				writeVar(kTarget, c.target); writeVar(kOwn, 0); writeVar(kTheirs, 0); writeVar(kAgain, 0); writeVar(kTurnOf, 0); writeVar(kChoice, 0);
++				Common::Array<int> feed;
++				if (mode == 3) feed.push_back(kMenuFirst + kRepeat - 1);
++				feed.push_back(kMenuFirst + (mode == 0 || mode == 3 ? right : mode == 1 ? kStockFrom : kGiveUp) - 1);
++				const bool ended = play(kTheirInsult, {}, feed, lines);
++				Common::String said, again;
++				if (!ended || !captainSays(lines[0], c.actor, said)) { mismatch("a captain's insult not said, or its run not ended", n, c.ship * 10 + mode); continue; }
++				if (at(w->insults, n) != 1) mismatch("a captain's insult heard not learned", n, c.ship);
++				if (readVar(kVariant) < 1 || readVar(kVariant) > 5) mismatch("the stock comeback's variant", readVar(kVariant), n);
++				const int turn = readVar(kTurnOf);
++				if ((mode == 0 || mode == 3) && turn != 1) mismatch("the right comeback not the one played's point", n, c.ship);
++				if (mode == 1 && turn != c.actor) mismatch("a wrong comeback not the captain's point", n, c.ship);
++				if (mode == 2 && readVar(kTheirs) != c.target) mismatch("giving up not the captain's target", n, c.ship);
++				if (mode == 3 && (lines.size() < 2 || !captainSays(lines[1], c.actor, again) || again != said)) mismatch("asked again: the insult not said again", n, c.ship);
++				if (mode == 0) DuelBridge::swordsLine(Duel::kSwordSays, c.ship * 64 + n, Duel::kSpeakerOpponent, -1, said.c_str());
++			}
++		}
++	}
++	// ---- The one played's insults (308, 309): each captain's answers. ----
++	auto variants = [&](const Captain &c, int n, bool heardRival, int kind, int most) {
++		Common::Array<Common::String> seen;
++		for (int k = 0; k < 20 * most && (int)seen.size() < most && !shouldQuit(); ++k) {
++			fresh(seed + 100 + k);
++			if (fighters(c.ship, 0, 0) != c.actor) return;
++			zero(kKnown); zero(w->comebacks);
++			writeVar(kRivalHeard, heardRival); writeVar(kTarget, c.target); writeVar(kOwn, 0); writeVar(kTheirs, 0); writeVar(kTurnOf, 0);
++			Common::String said;
++			if (!play(kOwnInsult, {n}, Common::Array<int>(), lines) || !captainSays(lines[0], c.actor, said)) { mismatch("a captain's line to an insult not said", n, c.ship); return; }
++			const int turn = readVar(kTurnOf);
++			if (turn != (n >= kStockFrom ? c.actor : 1)) mismatch("an insult's point", n, c.ship);
++			bool known = false;
++			for (const Common::String &t : seen) known = known || t == said;
++			if (!known) seen.push_back(said);
++		}
++		if ((int)seen.size() != most) mismatch("a captain's lines' variants", (int)seen.size(), c.ship * 100 + n);
++		for (uint v = 0; v < seen.size(); ++v) DuelBridge::swordsLine(kind, c.ship * 8 + v, Duel::kSpeakerOpponent, -1, seen[v].c_str());
++	};
++	for (const Captain &c : captains) {
++		if (c.ship == w->rivalShip) continue; // (the rival is never insulted: 310)
++		for (int n = 1; n < kRivalFirst && !shouldQuit(); ++n) {
++			fresh(seed + n);
++			if (fighters(c.ship, 0, 0) != c.actor) continue;
++			zero(kKnown); zero(w->comebacks);
++			put(kKnown, n, 1);
++			writeVar(kRivalHeard, 0); writeVar(kTarget, c.target); writeVar(kOwn, 0); writeVar(kTheirs, 0); writeVar(kTurnOf, 0);
++			Common::String said;
++			if (!play(kOwnInsult, {n}, Common::Array<int>(), lines) || !captainSays(lines[0], c.actor, said)) { mismatch("a captain's comeback not said", n, c.ship); continue; }
++			if (readVar(kTurnOf) != c.actor || at(w->comebacks, n) != 1) mismatch("a known insult not the captain's point, or its comeback not learned", n, c.ship);
++			DuelBridge::swordsLine(Duel::kSwordAnswers, c.ship * 64 + n, Duel::kSpeakerOpponent, -1, said.c_str());
++		}
++		variants(c, kStockFrom, false, Duel::kSwordLaugh, 4);
++		variants(c, 1, false, Duel::kSwordBlank, 3);
++		// (One of the rival's, the first time: its pair, once.)
++		fresh(seed);
++		if (fighters(c.ship, 0, 0) == c.actor) {
++			zero(kKnown);
++			writeVar(kRivalHeard, 0); writeVar(kTarget, c.target); writeVar(kOwn, 0); writeVar(kTheirs, 0); writeVar(kTurnOf, 0);
++			if (!play(kOwnInsult, {kRivalFirst}, Common::Array<int>(), lines) || readVar(kRivalHeard) != 1 || readVar(kTurnOf) != 1) mismatch("the rival's insult on a captain", kRivalFirst, c.ship);
++			int said = 0;
++			for (const Heard &h : lines[0]) if (h.actor == c.actor) { DuelBridge::swordsLine(Duel::kSwordRivalHeard, c.ship, Duel::kSpeakerOpponent, -1, h.text.c_str()); ++said; }
++			if (!said) mismatch("the rival's insult on a captain not answered", kRivalFirst, c.ship);
++		}
++	}
++	quiet();
++	scummverseRestore(kept);
++	quiet();
++	const int size = DuelBridge::swordsWritten(nullptr, 0);
++	if (size <= 0) { problem = "not a whole sword fights file"; return false; }
++	Common::Array<byte> bytes;
++	bytes.resize(size);
++	DuelBridge::swordsWritten(bytes.data(), size);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world duel: %s sword fights %d not as its script has it", gameid, mismatches);
++	debug(1, "SCUMMVERSE world duel: %s sword fights %d bytes", gameid, size);
++	return true;
++}
++
+ // From 0364 a game's boxing (kWorldBoxings; "<game>-box.svd", "SVB1": see
+ // common/scummverse_duel.h and DuelBridge::boxingBegin): from the start its
+ // things' export left, the game kept before and put back after. Each kind's
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3f9d71a3..79d331c9 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -199,7 +199,7 @@ bool SandboxEngine::read(const Common::String &name, Common::Array<byte> &data)
+ // room a later export found no place in.
+ void SandboxEngine::scan() {
+ 	_rooms.clear(); _characters.clear(); _insides.clear(); _closeUps.clear();
+-	_duelUnread.clear(); DuelBridge::clear(); // (from 0298: fight files read afresh)
++	_duelUnread.clear(); _swordUnread.clear(); DuelBridge::clear(); // (from 0298: fight files read afresh; from 0476 the sword fights' too)
+ 	_boxingUnread.clear(); // (from 0364: boxing files too, DuelBridge::clear)
+ 	_trialGrid = TrialGrid(); // (from 0471 a trial file too)
+ 	_roadUnread.clear(); // (from 0388: road files too)
+@@ -6197,9 +6197,31 @@ int SandboxEngine::keptValue(int game, int var) const {
+ 	// it is there now, never what is kept.)
+ 	if (const WorldPictureValue *p = game >= 0 && game < worldGameCount() ? worldPictureValue(game, var) : nullptr) return pictureIn(game, p->room, p->object);
+ 	const Common::HashMap<int, int>::const_iterator kept = _kept.find(game * 65536 + var);
++	// (From 0476 an element of an array kept, kWorldKeptArrays: at its start
++	// until set.)
++	int element;
++	if (kept == _kept.end())
++		if (const WorldKeptArray *a = worldKeptArrayOf(game, var, element)) return worldKeptArrayStart(*a, element);
+ 	return kept != _kept.end() ? kept->_value : 0;
+ }
+ 
++// From 0476 an element of a game's array kept (kWorldKeptArrays): as kept,
++// or its start; set, kept only while it differs from its start (a state at
++// its start keeps none). One no row keeps: 0, nothing kept.
++int SandboxEngine::keptArray(int game, int array, int element) const {
++	const int var = worldKeptArrayValue(game, array, element);
++	return var < 0 ? 0 : keptValue(game, var);
++}
++
++void SandboxEngine::keepArray(int game, int array, int element, int value) {
++	const int var = worldKeptArrayValue(game, array, element);
++	int at;
++	const WorldKeptArray *a = var < 0 ? nullptr : worldKeptArrayOf(game, var, at);
++	if (!a || !worldKeptArrayIn(*a, value)) return;
++	if (value == worldKeptArrayStart(*a, element)) _kept.erase(game * 65536 + var);
++	else _kept[game * 65536 + var] = value;
++}
++
+ // From 0303 the things a game's start gives its players where their code
+ // lies in a room no place exports (kWorldStartThings): carried, by their
+ // names (its things file's icons), the first time one of its places is
+@@ -6742,6 +6764,7 @@ void SandboxEngine::duelList(int list) {
+ 
+ // A choice chosen: said by the one played, then what it does.
+ void SandboxEngine::duelChoose(int index) {
++	if (_duel.sword) { swordChoose(index); return; } // (from 0476)
+ 	const WorldDuel *w = worldDuel(_duel.game);
+ 	if (!w || _duel.phase != kDuelChoosing || index < 0 || index >= (int)_duel.listed.size()) return;
+ 	const int g = _duel.game, chosen = _duel.listed[index];
+@@ -6816,6 +6839,7 @@ void SandboxEngine::duelChoose(int index) {
+ 
+ // What follows its lines (see the fight's rules: common/scummverse_duel.h).
+ void SandboxEngine::duelNext() {
++	if (_duel.sword) { swordNext(); return; } // (from 0476)
+ 	const WorldDuel *w = worldDuel(_duel.game);
+ 	if (!w || _duel.game != _game) { duelEnd(); return; }
+ 	const int g = _duel.game;
+@@ -6899,6 +6923,7 @@ void SandboxEngine::duelNext() {
+ // it is entered again), its choices put away; kept.
+ void SandboxEngine::duelEnd() {
+ 	PanelBridge::clearChoices();
++	if (_duel.sword) DuelBridge::swordEnd(); // (from 0476)
+ 	if (_duel.phase && !_duel.master)
+ 		for (uint k = 0; k < _duelPirates.size(); ++k)
+ 			if (_duelPirates[k] == _duel.opponent) { if (_duel.opponent < (int)_onStage.size()) StageBridge::hide(_duel.opponent, true); _duelPirates.remove_at(k); break; }
+@@ -6907,6 +6932,194 @@ void SandboxEngine::duelEnd() {
+ 	if (!_testing) saveState();
+ }
+ 
++// ---- From 0476 The Curse's sword fights (kWorldSwords) ----
++
++// A game's sword fights' file, read once (none: no fights), as its fight
++// file is (duelLoad).
++bool SandboxEngine::swordLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldSwords(game) || _swordUnread.contains(game)) return false;
++	if (DuelBridge::swordsLoaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-swords.svd", kWorldGames[game].gameid), data)) { _swordUnread[game] = true; return false; }
++	if (!DuelBridge::loadSwords(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s sword fights not read (%s)", kWorldGames[game].gameid, error);
++		_swordUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
++// What the one played knows, as its arrays keep it (bit n: number n).
++void SandboxEngine::swordKnown(unsigned long long &insults, unsigned long long &comebacks) const {
++	const WorldSwords *w = _duel.game >= 0 ? worldSwords(_duel.game) : nullptr;
++	insults = comebacks = 0;
++	for (int n = 1; w && n < 64; ++n) {
++		if (keptArray(_duel.game, w->insults, n) == 1) insults |= 1ULL << n;
++		if (keptArray(_duel.game, w->comebacks, n) == 1) comebacks |= 1ULL << n;
++	}
++}
++
++void SandboxEngine::swordLearned(unsigned long long insults, unsigned long long comebacks) {
++	const WorldSwords *w = _duel.game >= 0 ? worldSwords(_duel.game) : nullptr;
++	for (int n = 1; w && n < 64; ++n) {
++		if (insults >> n & 1) keepArray(_duel.game, w->insults, n, 1);
++		if (comebacks >> n & 1) keepArray(_duel.game, w->comebacks, n, 1);
++	}
++}
++
++// A fight against ship `ship`'s captain begun where the one played is (its
++// game's: global 300 and 310, which Part III's sea map begins (its room 39,
++// local script 2007, with variable 391 the ship met): the new engine has no
++// sea map yet; a place of ships, when it has one, begins it here). As 300
++// and 299 set it up: its start's insults and comebacks learned, the easy
++// and bonus bits read; against the rival the bonus bit set for the fights
++// after (300 sets it as it loads the rival's room). False: no such ship, or
++// no fights file.
++bool SandboxEngine::swordBegin(int ship) {
++	const WorldSwords *w = _game >= 0 ? worldSwords(_game) : nullptr;
++	if (!w || _player < 0 || _duel.phase || _dialog.phase || !swordLoad(_game) || DuelBridge::swords(_game, "actor", ship) < 0) return false;
++	const int g = _game;
++	_duel = DuelPlay();
++	_duel.game = g; _duel.sword = true; _duel.ship = ship; _duel.color = DuelBridge::swords(g, "color", ship);
++	unsigned long long insults, comebacks;
++	swordKnown(insults, comebacks);
++	if (!DuelBridge::swordStart(g, ship, keptValue(g, 0x8000 + w->easyBit) != 0, keptValue(g, 0x8000 + w->bonusBit) != 0, insults, comebacks, _random.getRandomNumber(0x7FFFFFFE) + 1)) {
++		_duel = DuelPlay();
++		return false;
++	}
++	swordLearned(insults, comebacks);
++	if (ship == w->rivalShip) _kept[g * 65536 + 0x8000 + w->bonusBit] = 1;
++	_saying.clear();
++	_duel.phase = kDuelSaying; _duel.next = kDuelThenPoint;
++	_dirty = true;
++	return true;
++}
++
++// The captain's insult (305), said; then the one played's comebacks.
++void SandboxEngine::swordInsult() {
++	unsigned long long insults, comebacks;
++	swordKnown(insults, comebacks);
++	const int n = DuelBridge::swordOpponentInsult(insults, comebacks);
++	if (!n) { duelEnd(); return; }
++	swordLearned(insults, comebacks);
++	_saying.clear();
++	duelLinesOf(Duel::kSwordSays, _duel.ship * 64 + n);
++	_duel.phase = kDuelSaying; _duel.next = kDuelThenComebacks;
++	if (!_saying.empty() && _speechClock <= 0 && _noticeClock <= 0) sayNext();
++}
++
++// The comebacks (302) or the insults (301) the one played may use, as their
++// menus list them.
++void SandboxEngine::swordList(int list) {
++	const int g = _duel.game;
++	_duel.listed.clear();
++	Common::Array<Common::String> texts;
++	unsigned long long insults, comebacks;
++	swordKnown(insults, comebacks);
++	int numbers[64];
++	const int n = list == kDuelListComebacks ? DuelBridge::swordComebacks(insults, comebacks, numbers, ARRAYSIZE(numbers)) : DuelBridge::swordInsults(insults, comebacks, numbers, ARRAYSIZE(numbers));
++	const int stock = DuelBridge::swords(g, "stockFrom");
++	for (int k = 0; k < n && k < (int)ARRAYSIZE(numbers); ++k) {
++		int speaker, color;
++		char text[256];
++		// (The stock comeback's line by the insult and its draw.)
++		const bool wrong = list == kDuelListComebacks && numbers[k] == stock;
++		const int kind = list == kDuelListComebacks ? (wrong ? Duel::kSwordWrong : Duel::kSwordComeback) : Duel::kSwordInsult;
++		const int which = wrong ? DuelBridge::sword("right") * 8 + DuelBridge::sword("variant") : numbers[k];
++		if (!DuelBridge::swordLine(g, kind, which, 0, speaker, color, text, sizeof(text))) continue;
++		_duel.listed.push_back(numbers[k]); texts.push_back(text);
++	}
++	if (_duel.listed.empty()) { duelEnd(); return; }
++	Common::Array<const char *> pointers;
++	for (const Common::String &t : texts) pointers.push_back(t.c_str());
++	PanelBridge::setChoices(pointers.data(), pointers.size());
++	_duel.list = list; _duel.phase = kDuelChoosing;
++	_dirty = true;
++}
++
++// A choice chosen: said by the one played (as its menu showed it), then its
++// exchange (306 or 308).
++void SandboxEngine::swordChoose(int index) {
++	if (_duel.phase != kDuelChoosing || index < 0 || index >= (int)_duel.listed.size()) return;
++	const int g = _duel.game, chosen = _duel.listed[index];
++	PanelBridge::clearChoices();
++	_saying.clear();
++	_duel.phase = kDuelSaying;
++	unsigned long long insults, comebacks;
++	swordKnown(insults, comebacks);
++	if (_duel.list == kDuelListComebacks) {
++		const bool wrong = chosen == DuelBridge::swords(g, "stockFrom");
++		duelLinesOf(wrong ? Duel::kSwordWrong : Duel::kSwordComeback, wrong ? DuelBridge::sword("right") * 8 + DuelBridge::sword("variant") : chosen, 1);
++		const int insult = DuelBridge::sword("insult"), result = DuelBridge::swordAnswer(chosen, insults, comebacks);
++		if (result == DuelBridge::kRepeated) {
++			duelLinesOf(Duel::kSwordSays, _duel.ship * 64 + insult);
++			_duel.next = kDuelThenComebacks;
++		} else {
++			_duel.next = kDuelThenPoint;
++			_duel.wait = result == DuelBridge::kGaveUp ? 0 : kDuelExchangePause;
++		}
++	} else {
++		duelLinesOf(Duel::kSwordInsult, chosen, 1);
++		int kind, which;
++		DuelBridge::swordInsult(chosen, insults, comebacks, kind, which);
++		swordLearned(insults, comebacks);
++		// (A variant its file has fewer of: one it has.)
++		if ((kind == Duel::kSwordLaugh || kind == Duel::kSwordBlank) && !DuelBridge::swordLines(g, kind, which)) {
++			const int variants = DuelBridge::swordVariants(g, kind, _duel.ship);
++			which = variants ? _duel.ship * 8 + which % 8 % variants : 0;
++		}
++		if (kind) duelLinesOf(kind, which);
++		_duel.next = kDuelThenPoint;
++		_duel.wait = kDuelExchangePause;
++	}
++	if (!_saying.empty() && _speechClock <= 0 && _noticeClock <= 0) sayNext();
++	_dirty = true;
++}
++
++// What follows (310): the next exchange, or the fight's end and what it
++// leaves kept.
++void SandboxEngine::swordNext() {
++	const WorldSwords *w = worldSwords(_duel.game);
++	if (!w || _duel.game != _game) { duelEnd(); return; }
++	const int g = _duel.game;
++	switch (_duel.next) {
++	case kDuelThenComebacks: swordList(kDuelListComebacks); return;
++	case kDuelThenInsults: swordList(kDuelListInsults); return;
++	case kDuelThenPoint: {
++		const int turn = DuelBridge::swordTurn();
++		if (turn == DuelBridge::kOpponentInsults) { swordInsult(); return; }
++		if (turn == DuelBridge::kPlayerInsults) { swordList(kDuelListInsults); return; }
++		// (Won: counted, to its most; the ship's loot the one played's; the
++		// rival beaten. Lost to a pirate: the one played's loot back to it.
++		// The beaten bit cleared first, as 310 clears it.)
++		const bool won = DuelBridge::sword("won") == 1, rival = DuelBridge::sword("rival") == 1;
++		_kept[g * 65536 + 0x8000 + w->beatenBit] = won && rival ? 1 : 0;
++		if (won) _kept[g * 65536 + w->wins] = MIN<int>(keptValue(g, w->wins) + 1, w->winsMost);
++		for (int k = w->lootFrom; k <= w->lootTo; ++k) {
++			const int loot = keptArray(g, w->loot, k);
++			if (won && loot == _duel.ship) keepArray(g, w->loot, k, w->beaten);
++			if (!won && !rival && loot == w->beaten) keepArray(g, w->loot, k, _duel.ship);
++		}
++		duelEnd();
++		return;
++	}
++	default:
++		duelEnd();
++		return;
++	}
++}
++
++// (A sword fight's lines of a kind and which, said in turn: the one played's
++// by `speaker` 1 as theirs.)
++void SandboxEngine::duelLinesOf(int kind, int which, int played) {
++	for (int k = 0; k < DuelBridge::swordLines(_duel.game, kind, which); ++k) {
++		int speaker, color;
++		char text[256];
++		if (DuelBridge::swordLine(_duel.game, kind, which, k, speaker, color, text, sizeof(text))) duelSaid(text, played ? (int)Duel::kSpeakerPlayed : speaker, color);
++	}
++}
++
+ // The trainer's door opened (his script 57): trained already, his line;
+ // with the sword and the money carried, trained as his training ends when a
+ // player skips it (its lines before it said; trained, and taught his
+@@ -12090,6 +12303,21 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			}
+ 			// (From 0302 the money too, within 0 to the most an int holds.)
+ 			if (g >= 0 && g < worldGameCount() && worldMoneyValue(g, var)) value = CLIP<int>(value, 0, 0x7FFFFFFF);
++			// (From 0476 an element of an array kept (kWorldKeptArrays) only
++			// within its row's values (a damaged state's otherwise let go: a
++			// loot's ship out of range would never be beaten), and one at its
++			// start not kept; the sword fights' wins within 0 and their most,
++			// its bits 0 or 1.)
++			int element;
++			if (const WorldKeptArray *a = g >= 0 && g < worldGameCount() ? worldKeptArrayOf(g, var, element) : nullptr) {
++				if (worldKeptArrayIn(*a, value) && value != worldKeptArrayStart(*a, element)) keptNow[g * 65536 + var] = value;
++				continue;
++			}
++			if (g >= 0 && g < worldGameCount() && worldSwordValue(g, var)) {
++				const WorldSwords *w = worldSwords(g);
++				if (value >= 0) keptNow[g * 65536 + var] = MIN<int>(value, var == w->wins ? w->winsMost : 1);
++				continue;
++			}
+ 			// (From 0389 a ride's: a meeting's count within 0 and 30000, a gone
+ 			// one's bit 1; a damaged state's below 0 let go.)
+ 			const bool rode = g >= 0 && g < worldGameCount() && worldRoadValue(g, var);
+@@ -19201,6 +19429,106 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		settled();
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0476 the sword fights against Part III's ships' captains (global
++	// scripts 298 to 310, read with descumm, nothing copied), begun as its sea
++	// map would begin them (swordBegin): before any, the arrays at their
++	// start (the loot 402 [i] ship i's, the cannons 390 [1] at 3, nothing
++	// known); a fight's start learning its lists (443 [1], [2], [33], [34],
++	// 444 [1], [33] to [36]); ship 1's captain beaten as a player plays it
++	// (its insults answered right, the one played's own used), counted (452),
++	// its loot the one played's (99), kept through a save and a load; asked
++	// again (36) the same insult said again; ship 2's given up (35): lost,
++	// the loot back to that ship; the rival (ship 7) with the easy bit: its
++	// own insults (17 to 32) heard and learned, each answered right (its
++	// number less 16), beaten 3 to 0, bit 130 set and the bonus bit (680)
++	// after; a damaged loot value let go on loading, an older state's
++	// arrays at their start. Choices tapped as a player taps them.)
++	const WorldSwords *sw = worldSwords(g);
++	if (sw && swordLoad(g) && installed(g, jungle) && DuelBridge::swords(g, "rivalShip") == sw->rivalShip) {
++		what = "the sword fights against Part III's captains (global scripts 298 to 310), its arrays kept";
++		++c.cases;
++		fresh();
++		auto settleFight = [&]() { for (int t = 0; t < 40000 && _duel.phase && _duel.phase != kDuelChoosing; ++t) step(1); };
++		auto tapChoice = [&](int number) {
++			if (_duel.phase != kDuelChoosing) return false;
++			int index = -1;
++			for (uint k = 0; k < _duel.listed.size(); ++k) if (_duel.listed[k] == number) index = (int)k;
++			if (index < 0) return false;
++			int x, y, cw, ch;
++			for (int turn = 0; turn < 64 && !PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch); ++turn) {
++				int bx, by, bw, bh;
++				if (!PanelBridge::choicesBounds(_width, _height, bx, by, bw, bh)) return false;
++				tap(bx + bw - 2, index < PanelBridge::firstChoice() ? by + 2 : by + bh - 2);
++			}
++			if (!PanelBridge::choiceRect(index, _width, _height, x, y, cw, ch)) return false;
++			tap(x + cw / 2, y + ch / 2);
++			settleFight();
++			return true;
++		};
++		auto inList = [&](int number) { for (int n : _duel.listed) if (n == number) return true; return false; };
++		auto known = [&](int array, int n) { return keptArray(g, array, n) == 1; };
++		// (A fight played to its end: each insult answered right, or with the
++		// stock comeback (`wrong`), or given up at once; the one played's own
++		// insults its first listed. 1 won, 0 lost, -1 not as its rules.)
++		auto play = [&](bool wrong, bool giveUp) {
++			settleFight();
++			for (int k = 0; k < 200 && _duel.phase == kDuelChoosing; ++k) {
++				if (_duel.list == kDuelListComebacks) {
++					const int right = DuelBridge::sword("right");
++					if (!inList(33) || !inList(35) || !inList(36)) return -1;
++					if (!tapChoice(giveUp ? 35 : wrong ? 33 : right)) return -1;
++				} else if (!tapChoice(_duel.listed[0])) return -1;
++			}
++			if (_duel.phase) return -1;
++			return keptValue(g, sw->wins) > 0 ? 1 : 0;
++		};
++		bool ok = check(enter(g, jungle, 0, problem) && _room == jungle && keptArray(g, sw->loot, 1) == 1 && keptArray(g, sw->loot, 6) == 6 && keptArray(g, 390, 1) == 3 && !known(sw->insults, 1) && !known(sw->comebacks, 33) &&
++			!swordBegin(9), "before any fight: the arrays not at their start, or a fight begun against no ship");
++		ok = ok && check(swordBegin(1) && known(sw->insults, 1) && known(sw->insults, 2) && known(sw->insults, 33) && known(sw->insults, 34) && !known(sw->insults, 3) &&
++			known(sw->comebacks, 1) && known(sw->comebacks, 36) && !known(sw->comebacks, 2), "a fight's start: its lists not learned (arrays 443 and 444)");
++		// (Its first: the one played insults first against a pirate. The
++		// pirates' comebacks known from here on, as a player who has learned
++		// them answers.)
++		for (int n = 1; n <= 16; ++n) keepArray(g, sw->comebacks, n, 1);
++		settleFight();
++		ok = ok && check(_duel.phase == kDuelChoosing && _duel.list == kDuelListInsults && inList(1) && inList(33) && !inList(35), "ship 1's fight: the one played not insulting first from what they know");
++		int won = 0;
++		for (int f = 0; ok && f < 12 && won != 1; ++f) {
++			if (f) ok = check(swordBegin(1), "ship 1's fight not begun again");
++			won = ok ? play(false, false) : -1;
++			ok = ok && check(won >= 0, "ship 1's fight not played by its rules");
++		}
++		ok = ok && check(won == 1 && keptValue(g, sw->wins) == 1 && keptArray(g, sw->loot, 1) == sw->beaten && keptArray(g, sw->loot, 2) == 2 && !keptValue(g, 0x8000 + sw->beatenBit),
++			"ship 1's captain beaten: not counted (452), or its loot not the one played's (402 [1] 99)");
++		ok = ok && check(saved() && keptValue(g, sw->wins) == 1 && keptArray(g, sw->loot, 1) == sw->beaten && known(sw->insults, 34) && known(sw->comebacks, 35), "ship 1 beaten not kept through a save and a load");
++		// (Asked again, then given up: lost to ship 2, the loot back to it.)
++		ok = ok && check(enter(g, jungle, 0, problem) && swordBegin(2), "ship 2's fight not begun");
++		settleFight();
++		ok = ok && check(_duel.phase == kDuelChoosing && _duel.list == kDuelListInsults && tapChoice(33) && _duel.phase == kDuelChoosing && _duel.list == kDuelListComebacks,
++			"ship 2: a stock insult not the captain's point, its insult then");
++		const int insult = DuelBridge::sword("insult");
++		ok = ok && check(insult >= 1 && insult <= 16 && known(sw->insults, insult) && tapChoice(36) && _duel.list == kDuelListComebacks && DuelBridge::sword("insult") == insult && _duel.heard.size(),
++			"ship 2: asked again, its insult not said again");
++		ok = ok && check(tapChoice(35) && !_duel.phase && keptValue(g, sw->wins) == 1 && keptArray(g, sw->loot, 1) == 2, "ship 2: given up, not lost, or the loot not back to ship 2 (402 [1] 2)");
++		// (The rival, easy: its own insults, beaten 3 to 0.)
++		_kept[g * 65536 + 0x8000 + sw->easyBit] = 1;
++		for (int n = 1; n <= 16; ++n) keepArray(g, sw->comebacks, n, 1);
++		ok = ok && check(swordBegin(sw->rivalShip) && DuelBridge::sword("target") == 3 && keptValue(g, 0x8000 + sw->bonusBit) == 1 && known(sw->insults, 3), "the rival's fight not begun as an easy one");
++		int rivalInsults = 0;
++		settleFight();
++		for (int k = 0; ok && k < 20 && _duel.phase == kDuelChoosing; ++k) {
++			const int n = DuelBridge::sword("insult");
++			ok = check(_duel.list == kDuelListComebacks && n >= 17 && n <= 32 && known(sw->insults, n) && DuelBridge::sword("right") == n - 16 && tapChoice(n - 16), "the rival: an insult not its own, not learned, or its comeback not its number less 16");
++			++rivalInsults;
++		}
++		ok = ok && check(!_duel.phase && rivalInsults == 3 && keptValue(g, 0x8000 + sw->beatenBit) == 1 && keptValue(g, sw->wins) == 2, "the rival: not beaten 3 to 0, or bit 130 not set");
++		// (Damaged and older states.)
++		_kept[g * 65536 + worldKeptArrayValue(g, sw->loot, 3)] = 500;
++		ok = ok && check(saved() && keptArray(g, sw->loot, 3) == 3 && keptArray(g, sw->loot, 1) == 2 && keptValue(g, 0x8000 + sw->beatenBit) == 1, "a damaged loot value not let go, or the rest not kept");
++		fresh();
++		ok = ok && check(keptArray(g, sw->loot, 1) == 1 && keptArray(g, sw->insults, 1) == 0, "an older state's arrays not at their start");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -34151,7 +34479,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 4f18e79b..4211092a 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -539,6 +539,7 @@ private:
+ 	struct DuelPlay {
+ 		int phase = 0, next = 0, list = 0, game = -1, opponent = -1, type = 0, skill = 0, color = -1, wait = 0;
+ 		bool master = false, asked = false;
++		bool sword = false; int ship = 0; // (from 0476 a sword fight against a ship's captain: kWorldSwords)
+ 		Common::Array<int> listed;
+ 		Common::String heard; // (the opponent's last line, for the self-test)
+ 	};
+@@ -565,6 +566,20 @@ private:
+ 	unsigned long long duelInsults() const;
+ 	unsigned duelComebacks() const;
+ 	void duelLearned(unsigned long long insults, unsigned comebacks);
++	// (From 0476 The Curse's sword fights, kWorldSwords, and the arrays kept,
++	// kWorldKeptArrays.)
++	Common::HashMap<int, bool> _swordUnread;
++	bool swordLoad(int game);
++	bool swordBegin(int ship);
++	void swordInsult();
++	void swordList(int list);
++	void swordChoose(int index);
++	void swordNext();
++	void swordKnown(unsigned long long &insults, unsigned long long &comebacks) const;
++	void swordLearned(unsigned long long insults, unsigned long long comebacks);
++	void duelLinesOf(int kind, int which, int played = 0);
++	int keptArray(int game, int array, int element) const;
++	void keepArray(int game, int array, int element, int value);
+ 	// From 0302 a person's or a shop's conversation, played as its game's
+ 	// scripts play it (kWorldTalks; its talks file,
+ 	// common/scummverse_talks_engine.h): the talk under way (`phase` off,

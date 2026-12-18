@@ -2,6 +2,8 @@
 // (common/scummverse_duel.h, from 0298): the fight file read and written
 // (damaged ones refused), and fights against the master and pirates played
 // as their game's scripts play them, with rules made up here (no game text).
+// From 0476 The Curse's sword fights too: its file, and fights against its
+// ships' captains as its scripts play them (numbers of its shape).
 // From 0364 boxing too: its file read and written, and bouts played as the
 // Last Crusade's scripts play them, a turn at a time (numbers made up here).
 // From 0427 bouts timed too, frame by frame as the scripts run them.
@@ -1355,6 +1357,239 @@ static void testFlight() {
 	std::puts("PASS: the biplane's flight: its file, its keys, flights flown a turn at a time, its bridge");
 }
 
+// ---- From 0476 The Curse's sword fights (numbers of its shape, made up
+// here as its scripts have them; no game text) ----
+static Swords swords() {
+	Swords s;
+	s.insults = 32; s.comebacks = 16; s.rivalFirst = 17; s.stockFrom = 33; s.giveUp = 35; s.repeat = 36; s.oneIn = 13;
+	s.target = 3; s.rivalTarget = 5; s.easyTarget = 3; s.rivalKnows = 10; s.bonus = 4; s.bonusMost = 15; s.rivalShip = 7;
+	s.startInsults = {1, 2, 33, 34}; s.easyInsults = {3, 4}; s.startComebacks = {1, 33, 34, 35, 36};
+	const int knows[] = {4, 4, 8, 8, 10, 12, 0};
+	for (int k = 1; k <= 7; ++k) { SwordShip x; x.ship = k; x.actor = k == 7 ? 2 : k + 2; x.knows = knows[k - 1]; x.color = 10 + k; x.costume = 254 + k; s.ships.push_back(x); }
+	auto line = [&](int kind, int which, int speaker, const std::string &t) { Line l; l.kind = kind; l.which = which; l.speaker = speaker; l.text = t; s.lines.push_back(l); };
+	for (int n = 1; n <= 34; ++n) line(kSwordInsult, n, kSpeakerPlayed, "i" + std::to_string(n));
+	for (int c : {1, 2, 3, 16, 34, 35, 36}) line(kSwordComeback, c, kSpeakerPlayed, "c" + std::to_string(c));
+	for (int v = 1; v <= 5; ++v) line(kSwordWrong, 2 * 8 + v, kSpeakerPlayed, "w" + std::to_string(v));
+	for (int k = 1; k <= 7; ++k) {
+		line(kSwordSays, k * 64 + (k == 7 ? 17 : 1), kSpeakerOpponent, "s");
+		for (int v = 0; v < 4; ++v) line(kSwordLaugh, k * 8 + v, kSpeakerOpponent, "l" + std::to_string(v));
+		for (int v = 0; v < 3; ++v) line(kSwordBlank, k * 8 + v, kSpeakerOpponent, "b" + std::to_string(v));
+		line(kSwordRivalHeard, k, kSpeakerOpponent, "h1"); line(kSwordRivalHeard, k, kSpeakerOpponent, "h2");
+	}
+	return s;
+}
+
+static void testSwordsFile() {
+	const Swords s = swords();
+	CHECK(s.valid());
+	const std::vector<uint8_t> bytes = writeSwords(s);
+	Swords back;
+	std::string why;
+	CHECK(parseSwords(bytes.data(), bytes.size(), back, why));
+	CHECK(writeSwords(back) == bytes && back.ships.size() == 7 && back.lines.size() == s.lines.size() && back.startComebacks == s.startComebacks);
+	CHECK(back.variants(kSwordLaugh, 3) == 4 && back.variants(kSwordBlank, 3) == 3 && back.said(kSwordRivalHeard, 4).size() == 2 && back.ship(7)->actor == 2);
+	// (Damaged: cut short, more after, not one, rules out of shape, a line of
+	// no ship, a stock comeback's variant 0; each refused, none kept.)
+	for (size_t cut = 0; cut < bytes.size(); cut += 7) { Swords x; CHECK(!parseSwords(bytes.data(), cut, x, why) && x.ships.empty()); }
+	std::vector<uint8_t> more = bytes; more.push_back(0);
+	CHECK(!parseSwords(more.data(), more.size(), back, why));
+	std::vector<uint8_t> other = bytes; other[3] = '2';
+	CHECK(!parseSwords(other.data(), other.size(), back, why));
+	Swords bad = s; bad.comebacks = 15; CHECK(!bad.valid());
+	bad = s; bad.rivalShip = 8; CHECK(!bad.valid());
+	bad = s; bad.startComebacks.push_back(20); CHECK(!bad.valid());
+	bad = s; bad.giveUp = bad.repeat; CHECK(!bad.valid());
+	bad = s; bad.ships[2].knows = 17; CHECK(!bad.valid());
+	bad = s; bad.lines[0].kind = kSwordSays; bad.lines[0].which = 9 * 64 + 1;
+	std::vector<uint8_t> b2 = writeSwords(bad); CHECK(!parseSwords(b2.data(), b2.size(), back, why));
+	bad = s; bad.lines[0].kind = kSwordWrong; bad.lines[0].which = 2 * 8;
+	b2 = writeSwords(bad); CHECK(!parseSwords(b2.data(), b2.size(), back, why));
+	std::puts("PASS: the sword fights' file read and written, damaged ones refused");
+}
+
+static void testSwordRules() {
+	const Swords s = swords();
+	// (Its start: the lists learned, the captain's insults drawn among its own.)
+	for (int ship = 1; ship <= 7; ++ship)
+		for (int easy = 0; easy < 2; ++easy)
+			for (int bonus = 0; bonus < 2; ++bonus)
+				for (uint32_t seed = 1; seed < 40; ++seed) {
+					SwordFight f;
+					SwordKnown k;
+					CHECK(f.start(s, ship, easy, bonus, k, seed));
+					CHECK(k.insult(1) && k.insult(2) && k.insult(33) && k.insult(34) && k.insult(3) == (easy != 0) && k.comeback(1) && k.comeback(36) && !k.comeback(2));
+					const bool rival = ship == 7;
+					int known = 0;
+					for (int n = 1; n < 64; ++n) if (f.knows(n)) { ++known; CHECK(rival ? n >= 17 && n <= 32 : n >= 1 && n <= 16); }
+					const int want = rival ? 10 : std::min(s.ship(ship)->knows + (bonus ? 4 : 0), 15);
+					CHECK(known == want);
+					CHECK(f.target() == (rival && !easy ? 5 : 3) && f.turn() == (rival ? SwordFight::kOpponentInsults : SwordFight::kPlayerInsults));
+				}
+	SwordFight none;
+	SwordKnown k0;
+	CHECK(!none.start(s, 9, false, false, k0, 1) && none.turn() == SwordFight::kOver);
+	// (The one played insults a pirate: a stock insult laughed at, the point
+	// the captain's, its turn; then it insults, heard and learned; the right
+	// comeback the one played's point and turn.)
+	{
+		SwordFight f;
+		SwordKnown k;
+		CHECK(f.start(s, 3, false, false, k, 77));
+		int kind, which;
+		std::vector<int> listed = f.insults(k);
+		CHECK((listed == std::vector<int>{1, 2, 33, 34}));
+		CHECK(f.insult(33, k, kind, which) == SwordFight::kOpponentPoint && kind == kSwordLaugh && which / 8 == 3 && which % 8 < 4 && f.opponentScore() == 1);
+		CHECK(f.insult(1, k, kind, which) == SwordFight::kNone); // (not its turn)
+		CHECK(f.turn() == SwordFight::kOpponentInsults);
+		const int n = f.opponentInsult(k);
+		CHECK(n >= 1 && n <= 16 && f.knows(n) && k.insult(n) && f.right() == n && f.variant() >= 1 && f.variant() <= 5);
+		std::vector<int> c = f.comebacks(k);
+		CHECK((c == std::vector<int>{1, 33, 34, 35, 36}));
+		CHECK(f.answer(2, k) == SwordFight::kNone); // (not listed)
+		CHECK(f.answer(36, k) == SwordFight::kRepeated && f.insultNow() == n && f.opponentScore() == 1);
+		k.learnComeback(n);
+		CHECK(f.answer(n, k) == SwordFight::kPlayerPoint && f.playerScore() == 1 && f.turn() == SwordFight::kPlayerInsults);
+		// (An insult it heard this fight is not listed.)
+		listed = f.insults(k);
+		CHECK(std::find(listed.begin(), listed.end(), n) == listed.end() && std::find(listed.begin(), listed.end(), 33) == listed.end());
+	}
+	// (Known insults answered and the comeback learned; unknown ones a blank,
+	// the one played's point; the rival's, the first time, its pair; given up.)
+	{
+		int answered = 0, blanks = 0, heard = 0, learnedNew = 0;
+		for (uint32_t seed = 1; seed < 200; ++seed) {
+			SwordFight f;
+			SwordKnown k;
+			k.learnInsult(20); k.learnInsult(21);
+			for (int n = 1; n <= 16; ++n) k.learnInsult(n);
+			CHECK(f.start(s, 6, false, false, k, seed));
+			int kind, which, heardHere = 0;
+			while (f.turn() == SwordFight::kPlayerInsults) {
+				const std::vector<int> listed = f.insults(k);
+				int n = listed.front();
+				for (int m : listed) if (m >= 2 && m <= 16 && (seed % 2 || !k.comeback(m))) { n = m; break; }
+				for (int m : listed) if (m >= 17 && m <= 32 && seed % 3 == 0) { n = m; break; }
+				const bool knew = f.knows(n), had = k.comeback(n);
+				const SwordFight::Result r = f.insult(n, k, kind, which);
+				if (n >= 17 && n <= 32) { CHECK(r == SwordFight::kPlayerPoint && (kind == kSwordRivalHeard ? (++heard, ++heardHere, which == 6) : kind == kSwordBlank) && heardHere <= 1); continue; }
+				if (knew) { ++answered; learnedNew += !had; CHECK(r == SwordFight::kOpponentPoint && kind == kSwordAnswers && which == 6 * 64 + n && k.comeback(n)); }
+				else { ++blanks; CHECK(r == SwordFight::kPlayerPoint && kind == kSwordBlank && which / 8 == 6 && which % 8 < 3 && k.comeback(n) == had); }
+			}
+			CHECK(f.playerScore() <= 3 && f.opponentScore() <= 3);
+			if (!f.over()) {
+				CHECK(f.opponentInsult(k) > 0);
+				CHECK(f.answer(35, k) == SwordFight::kGaveUp && f.over() && !f.playerWon() && f.gaveUp() && f.turn() == SwordFight::kOver);
+			}
+		}
+		CHECK(answered > 0 && blanks > 0 && heard > 0 && heard < 200 && learnedNew > 0);
+	}
+	// (A pirate prefers an insult used by neither side while one is left.)
+	{
+		int checked = 0;
+		for (uint32_t seed = 1; seed < 300; ++seed) {
+			SwordFight f;
+			SwordKnown k;
+			for (int n = 1; n <= 16; ++n) k.learnInsult(n);
+			CHECK(f.start(s, 1, false, false, k, seed));
+			int used = 0, kind, which;
+			for (int n = 1; n <= 16 && !used; ++n) if (f.knows(n)) used = n;
+			if (f.insult(used, k, kind, which) != SwordFight::kOpponentPoint) continue;
+			const int n = f.opponentInsult(k);
+			CHECK(n != used && f.knows(n));
+			++checked;
+		}
+		CHECK(checked > 100);
+	}
+	// (The rival: it always insults, its comeback its number less 16; to 5,
+	// 3 easy; every fight played at random ends, its scores within target.)
+	for (int ship = 1; ship <= 7; ++ship)
+		for (uint32_t seed = 1; seed < 150; ++seed) {
+			SwordFight f, g;
+			SwordKnown k, kg;
+			Draws pick(seed * 7 + 1);
+			CHECK(f.start(s, ship, seed % 2, seed % 3, k, seed) && g.start(s, ship, seed % 2, seed % 3, kg, seed));
+			int exchanges = 0, kind, which;
+			while (!f.over() && exchanges < 100) {
+				++exchanges;
+				if (f.turn() == SwordFight::kOpponentInsults) {
+					const int n = f.opponentInsult(k);
+					CHECK(n > 0 && n == g.opponentInsult(kg));
+					if (ship == 7) CHECK(n >= 17 && f.right() == n - 16 && f.turn() == SwordFight::kOpponentInsults);
+					std::vector<int> c = f.comebacks(k);
+					c.erase(std::remove(c.begin(), c.end(), 35), c.end());
+					c.erase(std::remove(c.begin(), c.end(), 36), c.end());
+					const int chosen = c[pick.upTo((int)c.size() - 1)];
+					const SwordFight::Result r = f.answer(chosen, k);
+					CHECK(r == g.answer(chosen, kg) && r == (chosen == f.right() || (chosen == n - (ship == 7 ? 16 : 0)) ? SwordFight::kPlayerPoint : SwordFight::kOpponentPoint));
+					if (r == SwordFight::kPlayerPoint && ship != 7) CHECK(f.turn() == SwordFight::kPlayerInsults || f.over());
+					if (pick.upTo(2) == 0) k.learnComeback(n <= 16 ? n : n - 16), kg = k; // (learned meanwhile, as the arrays may be)
+				} else {
+					CHECK(ship != 7);
+					const std::vector<int> listed = f.insults(k);
+					CHECK(!listed.empty());
+					const int n = listed[pick.upTo((int)listed.size() - 1)];
+					int gk, gw;
+					CHECK(f.insult(n, k, kind, which) == g.insult(n, kg, gk, gw) && kind == gk && which == gw);
+				}
+				CHECK(f.playerScore() <= f.target() && f.opponentScore() <= f.target());
+			}
+			CHECK(f.over() && exchanges < 100 && (f.playerScore() == f.target()) != (f.opponentScore() == f.target()) && f.playerWon() == (f.playerScore() == f.target()));
+			CHECK(f.draws() == g.draws());
+		}
+	std::puts("PASS: the sword fights by The Curse's rules: its start, the captain's insults, answers, learning, the rival, seeds");
+}
+
+static void testSwordBridge() {
+	namespace DuelBridge = Scummverse::DuelBridge;
+	const std::vector<uint8_t> bytes = writeSwords(swords());
+	char error[64];
+	CHECK(!DuelBridge::swordsLoaded(9) && !DuelBridge::loadSwords(9, bytes.data(), 3, error, sizeof(error)) && error[0]);
+	CHECK(DuelBridge::loadSwords(9, bytes.data(), bytes.size(), error, sizeof(error)) && DuelBridge::swordsLoaded(9));
+	CHECK(DuelBridge::swords(9, "insults") == 32 && DuelBridge::swords(9, "rivalShip") == 7 && DuelBridge::swords(9, "repeat") == 36 && DuelBridge::swords(9, "nothing") == -1);
+	CHECK(DuelBridge::swords(9, "actor", 7) == 2 && DuelBridge::swords(9, "knows", 6) == 12 && DuelBridge::swords(9, "actor", 8) == -1 && DuelBridge::swords(8, "insults") == -1);
+	CHECK(DuelBridge::swordLines(9, kSwordRivalHeard, 2) == 2 && DuelBridge::swordVariants(9, kSwordLaugh, 2) == 4);
+	int speaker, color;
+	char text[8];
+	CHECK(DuelBridge::swordLine(9, kSwordComeback, 16, 0, speaker, color, text, sizeof(text)) && !std::strcmp(text, "c16") && speaker == kSpeakerPlayed && color == -1);
+	CHECK(!DuelBridge::swordLine(9, kSwordComeback, 16, 1, speaker, color, text, sizeof(text)));
+	unsigned long long insults = 0, comebacks = 0;
+	CHECK(DuelBridge::sword("own") == -1 && DuelBridge::swordTurn() == DuelBridge::kOver);
+	CHECK(!DuelBridge::swordStart(9, 8, false, false, insults, comebacks, 5) && !DuelBridge::swordStart(4, 1, false, false, insults, comebacks, 5));
+	CHECK(DuelBridge::swordStart(9, 7, true, false, insults, comebacks, 5) && (insults >> 3 & 1) && (comebacks >> 33 & 1));
+	CHECK(DuelBridge::sword("rival") == 1 && DuelBridge::sword("target") == 3 && DuelBridge::swordTurn() == DuelBridge::kOpponentInsults);
+	int list[64];
+	while (DuelBridge::swordTurn() == DuelBridge::kOpponentInsults) {
+		const int n = DuelBridge::swordOpponentInsult(insults, comebacks);
+		CHECK(n >= 17 && (insults >> n & 1) && DuelBridge::sword("insult") == n && DuelBridge::sword("right") == n - 16);
+		comebacks |= 1ULL << (n - 16);
+		const int c = DuelBridge::swordComebacks(insults, comebacks, list, 64);
+		CHECK(c > 0 && std::find(list, list + c, n - 16) != list + c);
+		CHECK(DuelBridge::swordAnswer(n - 16, insults, comebacks) == DuelBridge::kPlayerPoint);
+	}
+	CHECK(DuelBridge::sword("won") == 1 && DuelBridge::sword("own") == 3 && DuelBridge::sword("theirs") == 0 && DuelBridge::sword("over") == 1);
+	// (A pirate: the one played's list and insult through the bridge.)
+	CHECK(DuelBridge::swordStart(9, 1, false, false, insults, comebacks, 6) && DuelBridge::swordTurn() == DuelBridge::kPlayerInsults);
+	const int n = DuelBridge::swordInsults(insults, comebacks, list, 64);
+	CHECK(n >= 4 && list[n - 1] == 34);
+	int kind, which;
+	CHECK(DuelBridge::swordInsult(34, insults, comebacks, kind, which) == DuelBridge::kOpponentPoint && kind == kSwordLaugh && which / 8 == 1);
+	// (The export's: built, written, read back; none begun, none.)
+	const Swords s = swords();
+	const int numbers[14] = {s.insults, s.comebacks, s.rivalFirst, s.stockFrom, s.giveUp, s.repeat, s.oneIn, s.target, s.rivalTarget, s.easyTarget, s.rivalKnows, s.bonus, s.bonusMost, s.rivalShip};
+	const int si[] = {1, 2, 33, 34, 0}, ei[] = {3, 4, 0}, sc[] = {1, 33, 34, 35, 36, 0};
+	CHECK(DuelBridge::swordsWritten(nullptr, 0) == 0);
+	DuelBridge::swordsBegin(numbers, si, ei, sc);
+	for (const SwordShip &x : s.ships) DuelBridge::swordsShip(x.ship, x.actor, x.knows, x.color, x.costume);
+	for (const Line &l : s.lines) DuelBridge::swordsLine(l.kind, l.which, l.speaker, l.color, l.text.c_str());
+	std::vector<uint8_t> out(DuelBridge::swordsWritten(nullptr, 0));
+	CHECK(!out.empty() && DuelBridge::swordsWritten(out.data(), (int)out.size()) == (int)out.size() && out == bytes);
+	DuelBridge::swordsShip(9, 1, 1, 1, 1);
+	CHECK(DuelBridge::swordsWritten(nullptr, 0) == 0); // (not a whole file: a ninth ship)
+	DuelBridge::clear();
+	CHECK(!DuelBridge::swordsLoaded(9) && DuelBridge::swordTurn() == DuelBridge::kOver);
+	std::puts("PASS: the sword fights' bridge: its file, its numbers and lines, a fight, the export's bytes");
+}
+
 int main() {
 	testFile();
 	testBridge();
@@ -1374,6 +1609,9 @@ int main() {
 	testChooseEnemy();
 	testRideBridge();
 	testFlight();
+	testSwordsFile();
+	testSwordRules();
+	testSwordBridge();
 	if (failures) { std::printf("%d failed\n", failures); return 1; }
 	std::puts("PASS: insult sword fighting");
 	return 0;

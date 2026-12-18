@@ -7493,7 +7493,7 @@ int main() {
 		using namespace WorldCatalog;
 		int comi = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 16);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 16); // (from 0476 a later one too)
 		const int tree = kWorldClassValue + 49, won = kWorldClassValue + 50, tried = 0x8000 + 521;
 		int rows = 0;
 		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == tried) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
@@ -7517,6 +7517,48 @@ int main() {
 		assert(phases == 2 && barberPhase == 1);
 	}
 	std::puts("PASS: from 0458 The Curse's barber's talk by him won over and the toss tried in the catalog (521 kept; his phase once won over forgetting the tree and 521)");
+	// (From 0476) The Curse's arrays kept and its sword fights in the
+	// catalog: kWorldKeptArrays' rows (443 and 444, 1 to 36, 0 to 1; the loot
+	// 402, 1 to 6, ship i's at i, -1 to 99; the cannons 390 [1], at 3), their
+	// values in their own range (0x4800 on: no other value's, none of
+	// another game's, none past a row's elements), each element's start;
+	// kWorldSwords' row (the rival ship 7, bits 65, 680 and 130, wins 452 to
+	// 10, the loot's 99) and its values kept; its export version 41.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int comi = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 17);
+		assert(kWorldKeptArrayCount == 4 && kWorldKeptArrayCount <= kWorldArrayRows && kWorldArrayValue + kWorldArrayRows * kWorldArrayMost == 0x5000 && kWorldArrayValue + kWorldArrayRows * kWorldArrayMost <= kWorldClassValue);
+		struct Want { int array, from, to, start, step, lo, hi; };
+		static const Want kWant[] = {{443, 1, 36, 0, 0, 0, 1}, {444, 1, 36, 0, 0, 0, 1}, {402, 1, 6, 1, 1, -1, 99}, {390, 1, 1, 3, 0, 1, 9}};
+		for (int k = 0; k < kWorldKeptArrayCount; ++k) {
+			const WorldKeptArray &a = kWorldKeptArrays[k];
+			const Want &w = kWant[k];
+			assert(a.game == comi && a.array == w.array && a.from == w.from && a.to == w.to && a.start == w.start && a.step == w.step && a.lo == w.lo && a.hi == w.hi);
+			assert(a.from >= 0 && a.to < kWorldArrayMost && a.from <= a.to && worldKeptArrayIn(a, worldKeptArrayStart(a, a.from)) && worldKeptArrayIn(a, worldKeptArrayStart(a, a.to)));
+			for (int e = 0; e < kWorldArrayMost; ++e) {
+				const int var = worldKeptArrayValue(comi, a.array, e);
+				int at = -1;
+				if (e < a.from || e > a.to) { assert(var == -1 && !worldKeptArrayOf(comi, kWorldArrayValue + k * kWorldArrayMost + e, at)); continue; }
+				assert(var == kWorldArrayValue + k * kWorldArrayMost + e && worldKeptArrayOf(comi, var, at) == &a && at == e);
+				assert(!worldKeptArrayOf(comi - 1, var, at) && !worldKeptValue(comi, var) && !worldKeptClass(comi, var) && !worldSwordValue(comi, var));
+			}
+		}
+		assert(worldKeptArrayStart(kWorldKeptArrays[2], 4) == 4 && worldKeptArrayStart(kWorldKeptArrays[3], 1) == 3 && !worldKeptArrayIn(kWorldKeptArrays[2], 100) && !worldKeptArrayIn(kWorldKeptArrays[0], 2));
+		int at;
+		assert(worldKeptArrayValue(comi, 445, 1) == -1 && worldKeptArrayValue(comi - 1, 443, 1) == -1 && !worldKeptArrayOf(comi, kWorldArrayValue - 1, at) && !worldKeptArrayOf(comi, kWorldArrayValue + kWorldKeptArrayCount * kWorldArrayMost, at));
+		// (No other value of any game in the arrays' range.)
+		for (const WorldKeptValue &k : kWorldKeptValues) assert(k.var < kWorldArrayValue || k.var >= kWorldArrayValue + kWorldArrayRows * kWorldArrayMost);
+		const WorldSwords *w = worldSwords(comi);
+		assert(w && w->firstRoom == 44 && w->rivalShip == 7 && w->easyBit == 65 && w->bonusBit == 680 && w->beatenBit == 130 && w->wins == 452 && w->winsMost == 10);
+		assert(w->insults == 443 && w->comebacks == 444 && w->loot == 402 && w->lootFrom == 1 && w->lootTo == 6 && w->beaten == 99);
+		assert(worldKeptArrayValue(comi, w->insults, 32) >= 0 && worldKeptArrayValue(comi, w->comebacks, 36) >= 0 && worldKeptArrayValue(comi, w->loot, w->lootTo) >= 0 && worldKeptArrayIn(kWorldKeptArrays[2], w->beaten));
+		assert(worldSwordValue(comi, 452) && worldSwordValue(comi, 0x8000 + 130) && worldSwordValue(comi, 0x8000 + 680) && !worldSwordValue(comi, 0x8000 + 65) && !worldSwordValue(comi - 1, 452));
+		for (int g = 0; g < games; ++g) assert((worldSwords(g) != nullptr) == (g == comi));
+	}
+	std::puts("PASS: from 0476 The Curse's arrays kept (443, 444, 402, 390 [1]: their values' range, each element's start) and its sword fights in the catalog");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

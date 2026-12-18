@@ -33182,3 +33182,182 @@ Not tested on an iPhone.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0476 — The Curse of Monkey Island: SCUMM arrays kept by the new engine (insults and comebacks known, loot, cannons), and its sword fights against Part III's ships' captains played by their own rules (comi export version 42)
+
+Stacked on 0475 (written on 0446, 0445, 0431, 0430 and 0415 as first made, beside 0458, on the live tree through 0403; comi9/work).
+
+Every number was read with descumm from the user's copy. Nothing was
+copied. comi8 (0458: the banjo duel, the barber) works on the same base;
+this patch does not touch those.
+
+### What was wrong
+- **The new engine kept no arrays.** It keeps bits, values, classes and
+  owners. Part III's state is in SCUMM arrays: the insults known (443),
+  the comebacks known (444), the loot (402), the cannons' level (390). No
+  Curse row could keep one.
+- **The Curse's sword fights had no duel kind.** The duel module had
+  Monkey Island 1's insult fights (0298) only. The Curse's (global scripts
+  298 to 310) have other rules: 32 insults (16 the pirates', 16 the
+  rival's), 16 comebacks, stock lines 33 to 36, a captain who knows only
+  some insults, learning into arrays 443 and 444, the target in var416.
+
+### What the original does (read with descumm)
+- **300 (a fight's start).** Learns insults 1, 2, 33, 34 (and 3, 4 with
+  bit 65, the start menu's easy choice) and comebacks 1, 33 to 36, into
+  443 and 444. Loads room 44 + the ship (var391; the rival's, ship 7,
+  sets bit 680 first). Its pre-fight talk, then 310.
+- **298 and 299.** The captain's actor (var420: ship + 2, the rival 2),
+  costume and talk colour. 299: the target var416 (3; the rival 5, or 3
+  with bit 65) and var421, the insults it knows (array395[ship][4] as
+  global 259 sets it; +4, at most 15, with bit 680; the rival 10).
+- **303 / 304.** Which it knows (array 454): sweeps over 1..16 (the rival
+  17..32), each not yet known taken on getRandomNumberRange(0,12) = 0,
+  until var421.
+- **310.** The fight: var417 says whose turn (1 the one played's; against
+  the rival never: it always insults). First to var416. Won: var452 + 1
+  (to 10), the ship's loot (402 entries equal to the ship) set to 99, bit
+  130 against the rival (cleared first in every case). Lost to a pirate:
+  the loot at 99 goes back to that ship.
+- **305 (the captain insults).** A pirate draws one it knows and has not
+  used (449), preferring one neither side used (450) while any is left.
+  The rival's sweep restarts from 17 after each take, so the last take in
+  a sweep with no further take is the one. The insult is learned (443),
+  marked used by both, and var446 = random(1,5) picks the stock comeback's
+  line. 306 judges: the right comeback (the insult's number; the rival's
+  less 16) is the one played's point and turn; any other the captain's;
+  35 gives up (var419 = var416); 36 has the insult said again.
+- **301 / 302 (the menus).** Insults 1 to 34 known and not used this
+  fight. Comebacks 1 to 16 and 33 to 36 known; 33's line depends on the
+  insult (var445) and var446.
+- **308 (the one played insults).** 33/34: the captain laughs (one of 4
+  lines), its point. One it does not know: the one played's point (one of
+  the rival's, the first time a fight, a pair of lines; else 309, one of
+  3). One it knows: it answers with that comeback, learned into 444, its
+  point.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldKeptArrays**, a new kind of kept value: {game, array, from, to,
+  start, step, lo, hi}. Element i of row k is the value kWorldArrayValue
+  (0x4800, a range no other value uses) + k × 64 + i. It is saved and
+  loaded with the other values ("SVS9": no new state format). Until set it
+  is start + step × (i − from), so an older state loads with every
+  element at its start. A loaded value outside lo..hi is let go. Rows:
+  - {9, 443, 1, 36, 0, 0, 0, 1}: insults known;
+  - {9, 444, 1, 36, 0, 0, 0, 1}: comebacks known;
+  - {9, 402, 1, 6, 1, 1, −1, 99}: the loot, ship i's at i;
+  - {9, 390, 1, 1, 3, 0, 1, 9}: the one played's cannons, 3 at the start.
+- **kWorldSwords** ({9, firstRoom 44, rivalShip 7, easy bit 65, bonus bit
+  680, beaten bit 130, wins 452 to 10, arrays 443, 444, loot 402 [1..6],
+  beaten 99}) and worldSwordValue (452, bits 130 and 680 kept).
+- **worldExportVersion:** The Curse 40 to 41 ("comi-v41").
+
+**common/scummverse_duel.{h,cpp}, scummverse_duel_engine.h:** a new duel
+kind, Duel::Swords (the file "SVC1", "<game>-swords.svd": its numbers, its
+start's lists, each ship's captain, every line by kind) and
+Duel::SwordFight, the rules above, seeded (its draws in its scripts'
+order; the menus' idle draws, which decide nothing, left out). Where the
+original's 305 would loop for ever (a captain with no insult left; never
+reached), the fight ends. DuelBridge::loadSwords, swords, swordLine,
+swordStart and the rest, and the export's swordsBegin / swordsShip /
+swordsLine / swordsWritten.
+
+**engines/scumm/scummverse_world_export.inc** (ScummEngine::
+scummverseExportSwords, after the things): writes comi-swords.svd from
+the game's own scripts, each run set up as its game sets it (259's
+tables, the fight's room, 298's fighters, the fight's arrays), played
+frame by frame, lines heard, the menu's choice fed. It reads each
+captain, what 300 learns, the menus' lines (301, 302: each line alone
+known), each captain's insults (305), comebacks (308) and variant lines
+(308, 309). It checks against the scripts, a mismatch failing
+tools/export_worlds.py ("world duel ... not as its script has it"): 299's
+numbers with and without bits 65 and 680; 303/304's draws (that many,
+its own only, 12 seeds a ship); 300's lists; 301/302's filters; 305's
+learning and variant; 306's judgment (right, wrong, given up, asked
+again); 308's points and learning; the variants' counts (4 and 3).
+Three things the export's start lacks are set up as the game's own
+start sets them, inside the sword export only (put back after):
+- the arrays the index file makes (443, 444, 449, 450, 454 and the rest),
+  whose variables the export's start has lost, named again before each
+  run (as 0370's cannon runs do). Without them the draws knew none and
+  305 looped until the VM stack overflowed;
+- the menus' verbs 500 to 539, made by global 5 with 5 (each verb made,
+  its colours) where they are missing. 301 and 302 only name them;
+- before each 305 run, the right comeback and the stock lines 33 to 36
+  are known (444), so that 306's menu (302) lists them.
+
+**engines/scummverse/sandbox.{h,cpp}:**
+- keptValue reads an array element at its start until set;
+  keptArray / keepArray; loadState accepts array values within their row
+  (and the wins and bits of kWorldSwords).
+- swordBegin(ship) plays a fight with the panel's choice list (the MI1
+  fight's machinery: phases, lines said in turn, taps): the arrays as what
+  the one played knows, its start's lists learned, the bonus bit set by a
+  rival's fight, and 310's ending kept (wins, loot, bit 130).
+- The verbs self-test: a case in The Curse's things (below).
+
+**tools/test_sandbox_engine.py:** with comi-v41 and comi-swords.svd, one
+case more (comiSwords).
+
+### How Part III's sea map and battles would plug in (not built)
+- **The sea map** (room 39): a place whose things are the ships (array
+  395 column 1, array 408 met), Kenny's shop (827) and the deck (843 to
+  846). A ship tapped sets var391 and, if beaten at sea
+  (array395[ship][1] = 99), calls swordBegin(ship) as 2007 starts 300.
+  Arrays 395 (column 1), 408 and var465/var557 would be further
+  kWorldKeptArrays / kWorldKeptValues rows.
+- **The sea battle** (257, 259 to 286): a "broadside" duel kind, a turn at
+  a time like 0423's flight, its numbers exported from 259 and resolved as
+  271 does; a win sets array395[ship][1] = 99 and leads into swordBegin.
+- **Kenny's shop** (287): a talk whose price reads array 390 [1] and the
+  loot (402 entries at 99), both kept arrays now. The talks export would
+  need a kWorldValueReaders-like row reading an array element; not done.
+
+### Results
+- The Curse's export (comi only, then twice with every game): no
+  "not as its script has it" warning. comi-swords.svd is 18593 bytes:
+  ships 1 to 6 with actors 3 to 8, knowing 4, 4, 8, 8, 10 and 12; ship 7
+  (the rival) actor 2, knowing 10; 34 insult lines, 19 comebacks, 80
+  stock-comeback variants (16 insults x 5), 112 captains' insults, 96
+  captains' comebacks, 4 laughs, 3 blank lines and 2 rival-heard lines
+  per pirate.
+- Two full exports (all 11 games, 1169 files each) are byte-identical to
+  each other. Against comi7's 0446 export (1168 files) they differ only by
+  comi-v40 becoming comi-v41 (.svx, .try) and the new comi-swords.svd.
+- Verbs self-test on those worlds: The Curse's things 18 of 18 played
+  (17 before, plus the sword fights case), 18 kept through saves and
+  loads, 0 failed; every other game's line unchanged and passing.
+
+### Tests
+- tools/test_duel.cpp: testSwordsFile, testSwordRules, testSwordBridge;
+  pass under ASan/UBSan and under TSan.
+- tools/test_panel.cpp: the 0476 catalog case (kept arrays, sword
+  values, comi version 41); passes under ASan/UBSan.
+- tools/test_sandbox_engine.py: The Curse's block run on the verbs output
+  (scratch harness): passes as is, fails with a case fewer and with one
+  failed.
+
+### Mutations
+- test_duel catches d1, d2, d4, d5, d7, d8, d9, d10; d3 and d6 are
+  equivalent (set aside).
+- test_panel catches p1 to p4.
+- Export (engine) mutation e1, a pirate's target 3 made 4: the export
+  warns 18 times ("a captain's insults known or target"), which fails
+  tools/export_worlds.py.
+
+### What was run, and what was not
+Run: every build (make -j2), export and self-test above, through the
+shared gate. Not run: make in build/null, tools/bootstrap.py, the data
+suite and tools/test_sandbox_engine.py itself (coordinator commands);
+git apply --check against the live tree (its base, 0446, is not landed;
+the patches dry-run cleanly against comi7's tree). Kenny's cannon shop
+(goal 3) is not built; Part III's sea map and battles are not built (how
+they plug in is above).
+
+Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0467 to 0476 (0445 as 0446, 0437 as 0445, 0427 as 0431, 0409 kept, comi4's 0415 as 0430). Written beside 0458 on comi7's tree, both incremental on 0446; merged onto 0458 here. Its version note after 0458's, "comi-v42"; its sword fights after 0426's flight in the duel module, its header, its engine header, the export and test_duel; its sandbox case after 0458's toss; the self-test's Curse line and tools/test_sandbox_engine.py's reading of it take 0458's part, then its own. test_panel's 0458 check of the comi version made "at least" + 16, its own case + 17; tools/test_sandbox_engine.py's sword check reads comi 42. comi export version 41 to 42. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
