@@ -34145,3 +34145,192 @@ See survey-0490.md.
 - Integrated (0479 to 0483 stacked on 0478): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0483 — The Curse of Monkey Island: the banjo duel's field shown from the clearing, its pistol carried; the banjo player's runs of notes on their clock, refused inside a run; the banjo player no door; the duel won NOT done (comi export version 43)
+
+Stacked on 0482 (written on stack12's 0458 (before stack12's test fixes) as first made, beside 0476; comi11/work).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+The task had four pieces. Three are here: rooms 24 and 25 (24 as a
+screen; 25 not exported, see below), the pistol carried, and the banjo's
+clock. **The fourth, the duel won through global 196, is not done.** See
+"Not done".
+
+### What was wrong
+- **The banjo player was a door.** The analysis's link from room 22's
+  590 (the banjo player) to the barbershop (room 21, by 556) is the duel
+  won: his verb 11 with the pistol (649) runs his verb 19, which starts
+  global script 196 while bit 44 is clear. 196 ends in room 21 by the
+  dapper pirate (556). Tapping him walked the one played into the
+  barbershop.
+- **The pistol was never carried.** Its only source is the duelling field
+  (room 24). No place showed room 24, so its pistol cases were never
+  played.
+- **The banjo player's runs of notes were not modelled.** While bit 59 is
+  set, room 22's entry (local script 2001) makes 590 touchable and starts
+  his local script 2004. That script loops until bit 632. Each turn it
+  picks one of three at random:
+  - strumming: 12 frames, 2 to 4 times;
+  - a flourish: 8 frames, then 4 frames 2 to 4 times, then 4 frames;
+  - a run of notes: 590 made untouchable (its [160]), 6 frames, then 3
+    frames 2 to 6 times, then 6 frames, then touchable again ([32]).
+
+  So a player can reach him only between runs.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldInsides:** {9, 22, 588, 24}. The clearing's way to the field
+  (588) shows room 24 as a screen, not a place.
+- **kWorldInsideVerbs:** a new field, `unless` (a thing; 0 none). The
+  screen is not shown while the one played carries it. The new row is
+  {9, 22, 588, kWorldVerbHand, bit 59, kWorldVerbHand, 649}:
+  - 588's verb 7 loads room 24 only while bit 44 is clear and 649 is not
+    carried (its line otherwise);
+  - room 22's entry (local 2002) makes 588 touchable only with bit 59
+    or 46.
+
+  The one played is not in room 24 (a bare loadRoom). Its exits 652 to
+  654 follow the one played's camera back to the clearing (their verb 9).
+  There, with bit 50 clear (room 24's exit script clears it), a pistol
+  case (646, 647 or 663, verb 7) gives the pistol and becomes untouchable.
+  Day of the Tentacle's two rows get `unless` 0.
+- **kWorldKeptValues:** bit 59, one value.
+- **kWorldValueArrivals:** {9, 22, bit 59}. Room 22's entry with 59
+  makes 590 and 588 touchable and 586 and 595 to 606 untouchable.
+- **kWorldTouchRuns** (new), with worldTouchRun and worldTouchTurns:
+  {9, 22, 590, 2004, bit 59, 5 ticks a frame, the three turns, the run
+  turn 2}. worldTouchTurns says whether a count of frames is a sum of
+  turns of a given set. Runs one after another join with no frame
+  between, so a run seen is a sum of run turns.
+- **worldExportVersion:** The Curse 42 to 43 ("comi-v43"; written as 41 to 42, 0476 took 42).
+
+**common/scummverse_world_maps.inc** (edited by hand; build/foreign is
+gone): room 22's link from 590 to room 21 removed. The Curse now has 140
+links.
+
+**tools/world_maps.py:** NOT_DOORS gets ('comi', 22, 590), with the
+reason. Room 24 is a screen (kWorldInsides), not a room of the map.
+
+**engines/scumm/scummverse_world_export.inc:** a check of each
+kWorldTouchRuns row against its script:
+- room 22 entered with bit 59 at 1 (written through scummverseGameVar,
+  as v8 numbers its bits);
+- 2004 running from the entry (its first turn has begun by then, perhaps
+  a run, so 590 may be untouchable already);
+- 3000 frames played, 590's untouchable class read at each frame's end;
+- each run seen whole a sum of run turns, each while between two runs a
+  sum of the other two turns (the first state, begun before, not
+  counted), at least two runs, and VAR_TIMER_NEXT equal to the row's
+  ticks.
+
+A row that fails is told as "(kWorldTouchRuns)", and
+tools/export_worlds.py fails on it. Screen 24 is exported because
+kWorldInsides lists it (comi-24.svw, new).
+
+**engines/scummverse/sandbox.cpp and sandbox.h:**
+- **runStep** (called each step): the clock of the row of the room the
+  one played is in, while its value is kept and no screen is shown. It
+  starts again from the entry (as 2001 starts 2004 again), with turns
+  picked at random of the row's frames.
+- **isThing:** the row's thing is a thing while its value is kept. Its
+  arrival's answer (the export's, room 22 entered with bit 59) reads 590
+  as its first turn left it, perhaps inside a run, so it filed no touch
+  for it.
+- **runRefused:** a verb on the row's thing inside a run is refused
+  (nothing said), both alone (act) and as the second of two (pairUp).
+- **The inside verb** is not shown while its `unless` thing is carried.
+- **The verbs self-test**, a case in The Curse's things (see Tests).
+
+**tools/test_sandbox_engine.py:** with comi-v43 and rooms 22 and 24, one
+case more (comiBanjo).
+
+**tools/export_worlds.py:** fails on a "(kWorldTouchRuns)" warning.
+
+**tools/test_panel.cpp:** a new case (see Tests). Older asserts updated:
+- The Curse's link count is 140 (two places);
+- 0458's version check is `>=`;
+- 0449's Sam & Max case read `classes == 53`. That already fails on
+  n0458, which has 55 rows (0452 and 0455 added theirs), so it is now
+  `>= 53`.
+
+### Not done
+- **The duel won (global 196) is not played.** A kWorldValueReaders row
+  {9, 22, 590, kWorldVerbUse, 649, reads bit 59} was tried and taken
+  out. The export plays the pistol on the banjo player as The Curse's
+  held thing makes the sentence (verb 5, the pistol first). At bit 59
+  set the answer was the same as at 59 clear: two others changed,
+  nothing left, no room change. That stayed so when, with bit 59 set
+  and bit 44 clear (both read in the export), 2004 was started again
+  and frames were played until 590 was touchable. The sentence script
+  (global 40) would start 590's verb 11 with the pistol and verb 5,
+  and verb 11 starts verb 19, which starts 196 while 44 is clear. Why
+  that does not happen in the export's sentence run is not found.
+  The export's reader runs also arrive with 2004 not running (2001's
+  start of it is lost by then). Next steps: trace the reader run's
+  sentence (which object scripts start, whether 196 starts and is
+  stopped).
+- **The challenge is not played.** The dapper pirate's talk (local 2021)
+  ends its challenge with jumpToScript 184, then 193: bits 46 and 50 and
+  a cut-scene into room 24. The talks file still records that step as
+  leaving nothing. So nothing in play sets bit 59 yet. Not played:
+  - the field with bit 50 (the pistol duel, 192; the banjo, 212);
+  - global 195 and 216's rounds in room 25 (a note game of five keys or
+    boxes, room 25's local scripts 2007 and 2011; any notes go on, and
+    all rounds end in 191).
+
+  The cases above are reached in the self-test with bit 59 set.
+- **Room 25 is not exported.** It has no things (no OBCD). Its only
+  content is that note game.
+- **The salty pirate and leaving (goal 4)** are not started: 0477's
+  survey, comi10/work/survey-0477.md, has them.
+
+### Tests
+All builds, exports and tests ran through fix/heavy.sh (make -j2).
+Base: n0458 (src, root), built and exported the same way.
+
+- **Two full exports** of all 11 games with the patch (m1, m2): 1276
+  files each, byte for byte the same.
+- **Against the base export:** every file of the other ten games is byte
+  for byte the same. The Curse: comi-24.svw is new, comi-v41 became
+  comi-v42, and comi-things.svo differs. comi-21.svw and comi-22.svw are
+  unchanged. tools/export_worlds.py's log checks pass on m1.
+- **The kWorldTouchRuns check** on m1: 27 runs of 18 to 90 frames, 27
+  whiles between, in 3000 frames of 5 ticks, 0 wrong.
+- **Verbs self-test** (seed 4242, m1's worlds): The Curse's things 19 of
+  19 (base 18 of 18), 0 failed. Every other self-test count is as the
+  base's. The run exits 17 on one failure, Full Throttle's ride (the
+  cavefish and the nitro Vulture). The base build fails it the same way
+  on the base export, so it is not this patch's.
+- **check_whole_vars** on the patched tree: passes (540 uses).
+- **test_panel and test_world under ASan/UBSan** (-Werror, with
+  -Wno-missing-field-initializers: n0458's catalog line 8073, 0451's
+  kWorldRoadEnds rows, fails -Werror otherwise). They were run with
+  non-aborting asserts on the base and on the patch to compare. No
+  sanitizer report on either. The new 0483 case passes (test_panel 170
+  passes, base 169). The patch fails only what the base fails:
+  - test_panel: 0443/0453/0456's `also == 1 + 1 + 1` (line 3304) and
+    `digs == 1` (0423's case);
+  - test_world: the kWorldValueClasses row assert (line 495) and
+    `entryRows == 3 && classRows == 7` (line 510).
+
+  The base also fails `classes == 53` (0449's case), which this patch
+  makes `>= 53`. With asserts aborting, test_panel stops at line 3304
+  and test_world at line 495, on the base too.
+- **Mutations**, each caught:
+  - The Curse's version left at 41: test_panel (the 0483 case);
+  - `unless` 0: test_panel;
+  - runRefused always false: the verbs self-test (looked at inside a
+    run, not refused);
+  - the run turn's most 6 made 5: the export's check (2 runs wrong,
+    "(kWorldTouchRuns)", which export_worlds.py fails on).
+
+Not run: the full tools/test_sandbox_engine.py, the data suite,
+tools/bootstrap.py and build/null (coordinator only); the new
+test_sandbox_engine.py lines only compiled. Not tested on an iPhone.
+- Stacked in stack14 (0479 to 0483 on stack13's 0465 to 0478, over the live tree through 0464): comi11's 0477, renumbered 0483, PARTIAL: the duelling field, the pistol and the banjo's clock only. The duel won (global script 196) is not in it and is not done (the agent dropped it after its export played it as nothing; see "Not done"). Written on stack12's n0458 before stack12's test fixes (o1-n0458); its edits of the then-stale asserts (kept classes 55/53, comi == +16) dropped for stack13's. The Curse 18 = v43 here (0476 took v42): its "comi-v42" marks and the Python gate (comi 43) moved on; 0476's `== kWorldExportVersion + 17` made `>=`, its own `== + 18`; its "no class kept" check names + 60, the next free kept class (it keeps none). Two fixes made in the stack's end checks: its banjo clock (runStep) drew its turns from _random, shared with others' checks; it has its own RandomSource, _runDraws, as 0374, 0400 and 0475 do. And the duelling field's comi-24.svw is among the tour check's insides (a screen, no place). With all five patches stacked, Full Throttle's ride check (0450's case: the cavefish and the nitro Vulture beaten) still failed, 5 of 6: its encounters follow _random's state, which the cases played before it move (indy3v and comi11 saw it fail on their own bases too). That case is now played from fixed seeds, from 4500, and passes on the first of eight attempts that plays it through; later attempts start with nothing met, and _random is restored afterwards. This is a test-only change to Full Throttle's self-test, made here; the coordinator may prefer to move it into a Full Throttle patch. Unit tests: all pass, test_panel 192. End checks on the whole stack (through 0483), every heavy job through the gate with make -j2. Two full exports of all 12 games were made with the build before 0483's last change, which touched only the verbs self-test's code and not the export. Both ran with exit 0 and are byte-identical (1273 files). Against stack13's export, only comi-24.svw is new and five version marks moved (comi 43, indy3 58, loom 46, monkey2 60, tentacle 61). The full tools/test_sandbox_engine.py on that export, built at 0483, gave exit 0 and 212 PASS. In the verbs self-test (final build) every game's cases played: Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, The Curse 20 of 20, Monkey Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6, exit 0. The doors and tour self-tests gave exit 0 (tour: 796 stops, 0 not shown), and their checks passed. The export checks (wchk) passed, and so did the Dig's bridges. The patches apply in turn to the live tree at d61b847 (0478) and give 0483's files exactly. Nothing was run on an iPhone.
+
+- Integrated (0479 to 0483 stacked on 0478): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

@@ -368,6 +368,16 @@ HAND_DOORS |= {('samnmax', 37, 349): (38, 355)}
 RETARGETS = {('monkey', 34, 441): (32, 433, 0), ('monkey', 34, 442): (35, 459, 0), ('monkey', 34, 443): (31, 413, 0),
              ('monkey', 34, 446): (30, 401, 1)}
 NOT_DOORS |= {('monkey', 34, 445)}
+# From 0483 The Curse of Monkey Island's banjo player in the clearing (room
+# 22, 590; read with descumm, nothing copied): his verb 11 with the pistol
+# (649) starts global script 196, the banjo duel won, which ends in the
+# barbershop (room 21) by the dapper pirate (556). An answer (by bit 59,
+# not yet played by the new engine: see the catalog's kWorldTouchRuns), not
+# a door. engine/common/scummverse_world_maps.inc was
+# edited by hand to match (build/foreign is gone): 140 links for The Curse.
+# (The duelling field, room 24, which the clearing's 588 loads, is a screen
+# shown from there, the catalog's kWorldInsides, not a place of the map.)
+NOT_DOORS |= {('comi', 22, 590)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

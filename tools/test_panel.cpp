@@ -7442,7 +7442,7 @@ int main() {
 		int hold = 0;
 		for (int i = 0; map && i < map->roomCount; ++i) hold += map->rooms[i].room == 12 || map->rooms[i].room == 14;
 		for (int i = 0; map && i < map->linkCount; ++i) assert(map->links[i].room != 12);
-		assert(map && map->linkCount == 141 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
+		assert(map && map->linkCount == 140 && hold == 2 && !worldLinkFrom(comi, 12, 342) && worldLinkFrom(comi, 13, 373) && worldLinkFrom(comi, 13, 373)->target == 14);
 	}
 	std::puts("PASS: from 0415 The Curse of Monkey Island's Part I's end in the catalog (the cutlass and the gaff taken as the ship sinks; the ring on the porthole played on into Part II, the porthole no door)");
 	// (From 0430) Plunder Island's talks in the catalog, in its story's
@@ -7560,7 +7560,7 @@ int main() {
 		assert(arrival == 1 && talk == 1 && !other);
 		assert(!worldLinkFrom(comi, 30, 711) && worldLinkFrom(comi, 30, 706) && worldLinkFrom(comi, 30, 706)->target == 29 && worldLinkFrom(comi, 13, 368) && worldLinkFrom(comi, 13, 368)->target == 29);
 		const WorldMap *map = worldMap(comi);
-		assert(map && map->linkCount == 141);
+		assert(map && map->linkCount == 140); // (from 0483 140: room 22's banjo player no door)
 	}
 	std::puts("PASS: from 0445 Murray's talks in the swamp and the Voodoo Lady's first in the catalog (his on arriving in walk box 8 by bit 366, then his Talk to by 374; hers by the alligator's tongue, no door)");
 	// (From 0446) The Curse's caber toss in the catalog: room 23's keg
@@ -7649,7 +7649,7 @@ int main() {
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		int comi = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 17);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 17); // (from 0483 a later one too)
 		assert(kWorldKeptArrayCount == 4 && kWorldKeptArrayCount <= kWorldArrayRows && kWorldArrayValue + kWorldArrayRows * kWorldArrayMost == 0x5000 && kWorldArrayValue + kWorldArrayRows * kWorldArrayMost <= kWorldClassValue);
 		struct Want { int array, from, to, start, step, lo, hi; };
 		static const Want kWant[] = {{443, 1, 36, 0, 0, 0, 1}, {444, 1, 36, 0, 0, 0, 1}, {402, 1, 6, 1, 1, -1, 99}, {390, 1, 1, 3, 0, 1, 9}};
@@ -7679,6 +7679,47 @@ int main() {
 		for (int g = 0; g < games; ++g) assert((worldSwords(g) != nullptr) == (g == comi));
 	}
 	std::puts("PASS: from 0476 The Curse's arrays kept (443, 444, 402, 390 [1]: their values' range, each element's start) and its sword fights in the catalog");
+	// (From 0483) The Curse's banjo duel in the catalog: bit 59 kept, one
+	// value; room 22 arrived at with 59; no row of room 22 read by it yet
+	// (the duel won is not played); the duelling field (room 24) a screen shown from 588 by its hand with
+	// 59, not while 649 is carried, its things answered by the hand; the
+	// banjo's runs (kWorldTouchRuns): local script 2004 by 59, its three
+	// turns and its run as read, frames of 5 ticks, sums of turns as the
+	// script makes them; 590 no door (140 links); its export version 42.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 18);
+		const int duel = 0x8000 + 59;
+		int rows = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == duel) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+		assert(rows == 1 && worldKeptValue(comi, duel) && !worldKeptStart(comi, duel) && !worldKeptClass(comi, kWorldClassValue + 60));
+		int arrivals = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals)
+			if (w.game == comi && w.room == 22) { ++arrivals; assert(w.var == duel && w.first == 1 && w.last == 1 && !w.need && !w.also && !w.at); }
+		assert(arrivals == 1);
+		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != comi || v.room != 22);
+		const WorldInside *field = worldInside(comi, 22, 588);
+		const WorldInsideVerb *by = worldInsideVerb(comi, 22, 588, kWorldVerbHand);
+		assert(field && field->screen == 24 && worldInsideScreen(comi, 24) == field && by && by->var == duel && by->tap == kWorldVerbHand && by->unless == 649);
+		assert(worldInsideTap(comi, 24) == kWorldVerbHand && !worldInsideVerb(comi, 22, 588, kWorldVerbLook) && !worldLinkFrom(comi, 22, 588));
+		for (const WorldInsideVerb &v : kWorldInsideVerbs) assert(v.game == comi || !v.unless); // (Day of the Tentacle's none)
+		const WorldTouchRun *r = worldTouchRun(comi, 22);
+		assert(r && r->thing == 590 && r->script == 2004 && r->var == duel && r->frameTicks == 5 && r->run == 2 && !worldTouchRun(comi, 21) && !worldTouchRun(comi - 1, 22));
+		static const short turns[3][4] = {{12, 2, 4, 0}, {4, 2, 4, 12}, {3, 2, 6, 12}};
+		for (int k = 0; k < 3; ++k) assert(r->turns[k].each == turns[k][0] && r->turns[k].least == turns[k][1] && r->turns[k].most == turns[k][2] && r->turns[k].extra == turns[k][3]);
+		// (Runs of 18 to 30 frames, one after another joined: 33 none; the
+		// whiles between of 20 frames or more.)
+		for (int f : {18, 21, 30, 36, 39, 48}) assert(worldTouchTurns(*r, 1 << 2, f));
+		for (int f : {0, 3, 17, 19, 33, 35}) assert(!worldTouchTurns(*r, 1 << 2, f));
+		for (int f : {20, 24, 28, 36, 40, 44}) assert(worldTouchTurns(*r, 3, f));
+		for (int f : {0, 6, 18, 19, 21, 23}) assert(!worldTouchTurns(*r, 3, f));
+		const WorldMap *map = worldMap(comi);
+		assert(map && map->linkCount == 140 && !worldLinkFrom(comi, 22, 590) && worldLinkFrom(comi, 22, 583));
+		for (int i = 0; i < map->roomCount; ++i) assert(map->rooms[i].room != 24 && map->rooms[i].room != 25);
+	}
+	std::puts("PASS: from 0483 The Curse's banjo duel in the catalog (59 kept; room 22 by 59; the duelling field a screen of 588's hand; the banjo's runs; 590 no door)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

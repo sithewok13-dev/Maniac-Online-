@@ -252,6 +252,13 @@ def main():
         if windows:
             print('\n'.join(windows) + '\nFAIL: a while not as its scripts play it (common/scummverse_world_catalog.h, kWorldWindows)')
             return 1
+        # (From 0483 a thing's untouchable runs not as its place's script plays
+        # them: the script not running there, a run or a while between not a
+        # sum of its turns, its frame's ticks, kWorldTouchRuns.)
+        runs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldTouchRuns)' in line]
+        if runs:
+            print('\n'.join(runs) + '\nFAIL: a thing\'s untouchable runs not as its script plays them (common/scummverse_world_catalog.h, kWorldTouchRuns)')
+            return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
         # device in the alcove by bit 206, kWorldOwnTapPlaces.)

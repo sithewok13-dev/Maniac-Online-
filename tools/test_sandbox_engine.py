@@ -3628,9 +3628,17 @@ if __name__ == '__main__':
         # a save and a load, a damaged loot value let go.)
         comiSwords = comiCaber and exported_since(worlds, 'comi', 42) and (worlds/'comi-swords.svd').exists()
         comiCases += 1 if comiSwords else 0
+        # (From 0483, where its export is 0483's (comi-v43) with room 22 and
+        # the duelling field's screen (24): in the clearing with bit 59 the
+        # banjo's runs on their clock; the field shown from the way to it, its
+        # pistol carried, kept; the banjo player refused inside a run, looked
+        # at outside one. Before, the banjo player was a door to the
+        # barbershop and the pistol was never carried.)
+        comiBanjo = comiTried and exported_since(worlds, 'comi', 43) and all((worlds/f'comi-{r}.svw').exists() for r in (22, 24))
+        comiCases += 1 if comiBanjo else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ('; the banjo\'s runs, the field\'s pistol carried, the banjo player refused inside a run' if comiBanjo else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
@@ -5044,9 +5052,11 @@ if __name__ == '__main__':
         # control panel's tap shows, no place; from
         # 0424 Day of the Tentacle's VCR, room 35, the close-up shown from Dr.
         # Fred's office, no place; from 0475 Zak's markings' grid, room 48, the
-        # close-up its markings show, no place.)
+        # close-up its markings show, no place; from 0483 The Curse's duelling
+        # field, room 24, the screen shown from the clearing's way to it, 588,
+        # no place.)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')
