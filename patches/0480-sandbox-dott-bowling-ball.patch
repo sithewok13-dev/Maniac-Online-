@@ -1,0 +1,111 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3b89ce93..b58cab40 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -792,9 +792,13 @@ static const int kWorldExportVersion = 25;
+ // jumped by 237's walk by the ramp, the nitro and the fender, its
+ // sixteenth, kWorldOwnVerbs' Walk, bits 276, 141 and 142 kept, the goggles
+ // given up and the bike and the ramp touchable at the gorge kept too): "ft-v44".
++// From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
++// 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
++// by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
++// 185): "tentacle-v61".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 35 : same(gameid, "tentacle") ? 35 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 35 : same(gameid, "tentacle") ? 36 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480) */
+ 		same(gameid, "ft") ? 19 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 17 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -2710,6 +2714,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{5, 275}, {5, 267}, // (from 0439 the present's sweater and the quarters, taken only by their rows of kWorldValueReaders)
+ 	{5, 586}, // (from 0477 the roof's flag, touchable only once its crank is used: its rows of kWorldValueReaders, used carried)
+ 	{5, 364}, {5, 309}, // (from 0439 room 38's 364, given only by an answer of two, 279 given to the one there (its local script 203), and the dime 309, given only by global script 56, the gum chewed: not played here)
++	{5, 423}, // (from 0480 the finale's bowling ball, room 41's 423, taken only by its row of kWorldValueReaders: bits 186 and 185)
+ 	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
+ 	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
+ 	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
+@@ -3489,6 +3494,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 0x7000 + 545, {1, 0, 0, 0}}, {5, 0x7000 + 202, {1, 0, 0, 0}}, // (from 0438 Dr. Fred's office's door open: see kWorldValueReaders)
+ 	{5, 0x8000 + 87, {1, 0, 0, 0}}, {5, 0x8000 + 98, {1, 0, 0, 0}}, {5, 0x8000 + 99, {1, 0, 0, 0}}, {5, 0x8000 + 46, {1, 0, 0, 0}}, // (from 0438 his tape recorded, slow, at its end, and the safe's numbers seen: see kWorldValueReaders)
+ 	{5, 0x8000 + 57, {1, 0, 0, 0}}, {5, 0x8000 + 58, {1, 0, 0, 0}}, {5, 0x8000 + 110, {1, 0, 0, 0}}, // (from 0439 the guest's bed shaken once and twice, the quarters shown: see kWorldValueReaders)
++	{5, 0x8000 + 185, {1, 0, 0, 0}}, {5, 0x8000 + 186, {1, 0, 0, 0}}, {5, 0x8000 + 357, {1, 0, 0, 0}}, {5, 0x8000 + 204, {1, 0, 0, 0}}, // (from 0480 the finale: Bernard small, the finale on, the ball taken, the shrink ray's film: see kWorldValueReaders)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+@@ -4366,6 +4372,18 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// Not followed: Use with another thing with bit 20 (its Open), which
+ 	// none of the sweater's or the quarters' answers can reach.)
+ 	{5, 34, 307, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0},
++	// (From 0480 the finale's bowling ball (room 41's 423; its verbs, read
++	// with descumm, nothing copied): picked up with bit 186 (the finale, set
++	// by global script 30) and bit 185 clear (Bernard grown back), a
++	// cut-scene: bit 357, bit 354 cleared, the ball carried; with 185 set
++	// (small), his line; without 186, another. Used with the lab's 240 (room
++	// 29; its verbs likewise), touchable only in the finale (room 29's entry
++	// by bit 186, until bit 204): global script 35, played on (kWorldPlaysOn),
++	// the ball gone, bit 204, 240 untouchable and 241 touchable, then global
++	// scripts 31 and 32, Bernard shrunk (bit 185). Nothing shrinks him before
++	// (global script 30 leaves bit 185 clear). The ball carried late
++	// (kWorldLateCarried).)
++	{5, 41, 423, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 186, 0, 0, 0}, {5, 29, 240, kWorldVerbUse, 423, 0, 0, 0, 0x8000 + 186, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
+@@ -5081,6 +5099,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{5, 35, 318, kWorldVerbUse, 0, 223, 0x8000 + 32}, // (from 0424 the VCR's record button by where Dr. Fred is and the tape in: his tape, room 35's local script 206)
+ 	{5, 35, 319, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, {5, 35, 320, kWorldVerbUse, 0, 0x8000 + 99, 0x8000 + 32}, // (from 0438 the VCR's rewind and fast forward by the tape's end and the tape in)
+ 	{5, 32, 275, kWorldVerbPickUp, 0, 0x8000 + 58, 0x8000 + 57}, // (from 0439 the present's sweater by the guest thrown out and his bed shaken once)
++	{5, 41, 423, kWorldVerbPickUp, 0, 0x8000 + 186, 0x8000 + 185}, // (from 0480 the bowling ball by the finale and Bernard small)
+ 	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
+ 	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+@@ -9860,7 +9879,12 @@ inline bool worldGoesOn(int game, int room, int object, int with) {
+ // its loose bones (256), global script 180, the revival (read with
+ // descumm, nothing copied).
+ struct WorldPlaysOn { short game, room; int object, with; };
+-static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}};
++// From 0480 Day of the Tentacle's finale's bowling ball (room 41's 423)
++// used with the lab's 240 (room 29): global script 35, a cut-scene through
++// room 76 (the shrink ray's film, bit 204) back to the lab, 240 untouchable
++// and 241 touchable, then global scripts 31 and 32, Bernard shrunk (bit 185,
++// global script 113). Read with descumm, nothing copied.
++static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}, {5, 29, 240, 423}};
+ inline bool worldPlaysOn(int game, int room, int object, int with) {
+ 	for (const WorldPlaysOn &w : kWorldPlaysOn) if (w.game == game && w.room == room && w.object == object && w.with == with) return true;
+ 	return false;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4c46dfd4..f7b20af1 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -15462,6 +15462,30 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			ok = ok && check(saved() && keptValue(g, ended) == 1 && !keptValue(g, diamond) && keptValue(g, hamster) == 0 && _room == 32, "the diamond's ending not kept through a save and a load");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0480, where its export has them, "tentacle-v61": the finale's
++		// bowling ball, a case more. As global script 30 leaves it: bit 186
++		// (the finale) set, bit 185 (Bernard small) clear: nothing shrinks him
++		// before the lab. In room 41 the ball (423) picked up: bit 357,
++		// carried (its bit 354 cleared too, as room 41's way out does already,
++		// from 0409; entered by the test here, so not checked). In the lab
++		// (room 29) used with 240: global script 35, the ball gone (its owner
++		// 14), 240 untouchable, 241 touchable, bit 204, and at its end global
++		// scripts 31 and 32 shrink him (bit 185, by global script 113).
++		// Through a save and a load.)
++		const int finaleOn = 0x8000 + 186, small = 0x8000 + 185, taken = 0x8000 + 357, filmed = 0x8000 + 204;
++		const bool ball = ok && orders && installed(g, 41) && installed(g, 29) && PanelBridge::valueAnswered(g, 41, 423, kWorldVerbPickUp, 0, 0, 0, worldValueKey(1, 0));
++		if (ball) {
++			++c.cases;
++			ok = check(keptValue(g, finaleOn) == 1 && !keptValue(g, small), "the finale not on, or Bernard small, after the diamond's ending (bits 186 and 185, global script 30)");
++			ok = ok && check(enter(g, 41, 0, problem) && shown(423) && tap(kWorldVerbPickUp, 423) && (settleAll(), carriedCount(41, 423) == 1) && keptValue(g, taken) == 1,
++				"the finale's bowling ball (room 41's 423) not picked up as its game has it (bit 357, carried)");
++			ok = ok && check(enter(g, 29, 0, problem) && shown(240) && useWith(kWorldVerbUse, carriedAt(41, 423), 240) && (settleAll(), !carriedCount(41, 423)) && keptValue(g, filmed) == 1 && !shown(240) && shown(241),
++				"the bowling ball used with the lab's 240 not as its game has it (global script 35: the ball gone, bit 204, 240 untouchable, 241 touchable)");
++			ok = ok && check(keptValue(g, small) == 1, "Bernard not shrunk at the end of global script 35 (global scripts 31, 32 and 113: bit 185)");
++			ok = ok && check(saved() && keptValue(g, taken) == 1 && keptValue(g, filmed) == 1 && keptValue(g, small) == 1 && !carriedCount(41, 423) && enter(g, 29, 0, problem) && shown(241) && !shown(240),
++				"the bowling ball's answers not kept through a save and a load");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0477, where its export has them, "tentacle-v60": Laverne's
+ 	// disguise and the lobby's guards as a player plays them, a case more.

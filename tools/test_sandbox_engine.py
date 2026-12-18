@@ -2752,6 +2752,7 @@ if __name__ == '__main__':
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            31 if exported_since(worlds, 'tentacle', 61) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             30 if exported_since(worlds, 'tentacle', 60) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             29 if exported_since(worlds, 'tentacle', 59) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
             27 if exported_since(worlds, 'tentacle', 58) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 48, 53, 57, 58)) else \
@@ -2795,7 +2796,11 @@ if __name__ == '__main__':
         # 584), picked up and used carried (global script 83: bit 16, the
         # disguise), and the lobby's guards by it: its stairs (room 47's 476)
         # refused, then gone up; its door to the yard (472) to the zoo (room
-        # 51), then to the yard (room 49).)
+        # 51), then to the yard (room 49). From 0480, its export of
+        # 0480's (tentacle-v61): 31, the finale's bowling ball (room 41's 423
+        # by bit 186, bit 185 clear: bit 357; used with the lab's 240, global
+        # script 35: bit 204, 241 touchable, Bernard shrunk, bit 185), saved
+        # and loaded.)
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)

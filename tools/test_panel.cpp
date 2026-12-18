@@ -8188,6 +8188,36 @@ int main() {
 		assert(late == 1 && chartBack && chartBack->var == sewn && chartBack->value == 1 && chartBack->to == 20 && flagBack && flagBack->var == disguised && flagBack->value == 1 && !flagBack->to);
 	}
 	std::puts("PASS: from 0477 Day of the Tentacle's tentacle flag (room 20's 135 used with the chart by bit 15, the roof's crank by bit 16, its flag by bit 15) and the lobby's guards (room 47's stairs and door to the yard by bits 16 and 19) in the catalog");
+	// (From 0480) Day of the Tentacle's finale's bowling ball in the catalog:
+	// room 41's 423 picked up by bit 186, its `also` bit 185, and used with the
+	// lab's 240 by bit 186 too; carried late;
+	// bits 185, 186, 357 and 204 kept, none at the start; no other row reads
+	// 357 or 204; 240 used with it (global script 35, through room 76 back to
+	// the lab) played on (kWorldPlaysOn), read by bit 186 (touchable only in
+	// the finale); export version 61.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 61);
+		const int small = 0x8000 + 185, finaleOn = 0x8000 + 186, taken = 0x8000 + 357, filmed = 0x8000 + 204;
+		for (int b : {small, finaleOn, taken, filmed}) assert(worldKeptValue(dott, b) && worldKeptValueAs(dott, b, 1) == 1 && !worldKeptStart(dott, b));
+		int ball = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			const int also = worldValueAlso(v);
+			ball += v.room == 41 && v.object == 423 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == finaleOn && also == small;
+			ball += v.room == 29 && v.object == 240 && v.kind == kWorldVerbUse && v.with == 423 && !v.need && v.reads == finaleOn && !also;
+			others += v.reads == taken || v.reads == filmed || also == taken || also == filmed;
+		}
+		assert(ball == 2 && !others);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == 423;
+		assert(late == 1);
+		assert(worldPlaysOn(dott, 29, 240, 423) && worldPlaysOnWith(dott, 423) && !worldComesBack(dott, 35) && !worldPairPicture(dott, 29, 240, 0));
+	}
+	std::puts("PASS: from 0480 Day of the Tentacle's finale's bowling ball (room 41's 423 by bits 186 and 185, carried late; used with the lab's 240 played on, global script 35) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

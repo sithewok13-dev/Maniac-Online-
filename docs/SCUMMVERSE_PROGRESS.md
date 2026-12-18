@@ -33753,3 +33753,126 @@ Read with descumm; nothing copied. This is goal 2 of survey-0472.md.
 - Integrated (0479 to 0483 stacked on 0478): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0480 — Day of the Tentacle's finale: the bowling ball (room 41's 423 picked up by bit 186; used with the lab's 240, global script 35, played on: bit 204, 241 touchable, Bernard shrunk) (tentacle export version 61)
+
+Stacked on 0479 (written on stack12's 0457 as first made, beside 0477; dott14/work).
+
+The numbers were
+read with descumm from the user's copy. Nothing was copied, and the
+private dump is deleted.
+
+### What the original does
+- **Global script 30** (the diamond's ending) sets bit 186 (the finale)
+  and ends in room 32 with Bernard played. It does not shrink him: bit
+  185 (small) stays clear. Only global script 113 sets bit 185, and only
+  global script 32 (the lab, after the ball) and room 31's local script
+  205 (the lobby) start 113.
+- **The ball (room 41's 423), Pick up.** Without bit 186, a line. With
+  bit 186 and bit 185 set, another line. With bit 186 and bit 185 clear,
+  a cut-scene: bits 357 set and 354 cleared, 423 picked up.
+- **The ball used with the lab's 240 (room 29).** 240 is touchable only
+  in the finale: room 29's entry clears its class 32 by bit 186, until
+  bit 204. 240's verb starts global script 35, a cut-scene:
+  - 240 untouchable, the ball owned by 14 (gone), 241 touchable;
+  - bit 204 set, room 76 shown (the shrink ray's film), then the lab
+    again;
+  - at its end, global scripts 31 and 32: global 32 shrinks Bernard by
+    global script 113 (bit 185).
+
+### Before
+- Bits 185, 186, 357 and 204 were not kept, and no row read them.
+- The ball was never carried, and 240 was never used with it: 240 is
+  untouchable as the export arrives in room 29, so it was no target of
+  the answers of two.
+- The answers of two record no values kept, so even with 240 as a
+  target, the bits global script 35 sets were lost (tried with a
+  kWorldPairPictures row; the self-test then saw the ball gone and 241
+  shown, but bits 204 and 185 clear).
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldKeptValues:** bits 185, 186, 357 and 204, none at the start.
+- **kWorldValueReaders:**
+  - 41:423 Pick up, read by bit 186, its `also` bit 185
+    (kWorldValueAlsos);
+  - 29:240 Use with 423, read by bit 186 (arrived at with it set, 240 is
+    touchable).
+- **kWorldPlaysOn:** {5, 29, 240, 423}. Global script 35 is played on
+  through room 76 and back to the lab, its cut-scenes skipped as a
+  player skips them, until its scripts end (31 and 32 too).
+- **kWorldLateCarried:** 423.
+- tentacle export version 60 to 61 (written as 59 to 60; 0477 took 60).
+
+No change to the export or to the new engine's code apart from the
+self-test.
+
+**The self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):**
+a case more, `ball`, after the diamond's ending, where the export has
+the ball's row:
+- after global script 30: bit 186 set, bit 185 clear;
+- room 41: the ball picked up, carried, bit 357;
+- room 29: the ball used with 240: the ball gone, bit 204, 240
+  untouchable, 241 touchable, then bit 185 (Bernard shrunk);
+- all of it through a save and a load.
+
+Bit 354 is not checked: room 41's way out clears it already (0409), and
+the test enters the room directly.
+
+**Root:**
+- tools/test_panel.cpp: a 0480 check. It covers the two reader rows, the
+  `also`, the four kept bits (none at the start), that no other row reads
+  357 or 204, the late-carried row, the kWorldPlaysOn row (and no
+  kWorldPairPictures or kWorldComesBacks row for it), and version >= 61.
+- tools/test_sandbox_engine.py: Day of the Tentacle's things, 31 cases
+  from tentacle-v61 (above 0477's 30 from v60).
+
+### Tests
+Every build, export and self-test ran through fix/heavy.sh with make -j2.
+- **Two full exports** of the final build: identical, 1275 files each.
+  Every other game's files are byte-identical to the first export of this
+  tree (t1, before the 240 rows). There was no export of n0457 alone to
+  compare against.
+- **Verbs self-test** on the full export: exit 0. Day of the Tentacle's
+  things: 30 of 30. Records of two: 8375 of 8490 (115 not tried, under
+  1 in 50). The Python check (the Day of the Tentacle block of
+  test_sandbox_engine.py) passes, 30 cases.
+- **test_panel** (ASan/UBSan): 169 PASS, exit 0. test_world: 13 PASS.
+  test_stage: 25 PASS.
+- **Mutations**: 11 of 12 caught.
+  - test_panel catches all 7 catalog ones:
+    - bit 357 not kept;
+    - 423 read by 185;
+    - 423 not late-carried;
+    - its `also` 184;
+    - version 34;
+    - the 240 reader row gone;
+    - the kWorldPlaysOn row gone.
+  - The self-test and the Python check catch 4 of the 5 export ones:
+    - 423 not late-carried;
+    - bits 185 and 186 not kept;
+    - the 240 reader row gone;
+    - the kWorldPlaysOn row gone.
+  - The fifth export mutation (the `also` row of 423 removed) passes the
+    self-test: the case plays only the grown-back pick-up. test_panel
+    catches the same row.
+- The patches apply with `git apply --check` to stack12's tag n0457
+  (77596e5), and give these files exactly.
+- After the tests, only comments changed: the version comment and the
+  self-test case's comment (reflowed).
+
+### Not done (the rest of the finale)
+See survey-0474.md:
+- Bernard growing back. Each room's timer (10 s, the lobby's 15 s)
+  clears bit 185 and scales him back. A turn-based or step form is still
+  to be designed.
+- The lobby (room 31) shrinking him again.
+- The mouse holes 258 and 425 (by bit 185).
+- The doors to room 31.
+- The talk with 241 (global 36, then 38, then 57, room 88).
+- The lever 224 (global 31).
+- Stacked in stack14 (0479 to 0483 on stack13's 0465 to 0478, over the live tree through 0464): dott14's 0474, renumbered 0480. It was written beside 0477 (dott13), which took tentacle v60, so it is tentacle 36 = v61 here: its "tentacle-v60" marks, its test_panel check (>= 61) and the Python count (31 cases from tentacle-v61, its rooms with 0477's: 20, 41, 47, 49 to 51, 56 and the rest, above 0477's 30 from v60) were moved on. Its self-test case runs after the diamond's ending, before 0477's. Checked against dott15's own rebase of 0474 onto 0477 (dott15/work/rebased-0474-*.patch): the same change but for the version line's Monkey Island 2 (0479's here) and one comment's wrapping, which was taken from it. dott15's 0498 is not in this stack. Unit tests: all pass, test_panel 189. End checks on the whole stack (through 0483), every heavy job through the gate with make -j2. Two full exports of all 12 games were made with the build before 0483's last change, which touched only the verbs self-test's code and not the export. Both ran with exit 0 and are byte-identical (1273 files). Against stack13's export, only comi-24.svw is new and five version marks moved (comi 43, indy3 58, loom 46, monkey2 60, tentacle 61). The full tools/test_sandbox_engine.py on that export, built at 0483, gave exit 0 and 212 PASS. In the verbs self-test (final build) every game's cases played: Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, The Curse 20 of 20, Monkey Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6, exit 0. The doors and tour self-tests gave exit 0 (tour: 796 stops, 0 not shown), and their checks passed. The export checks (wchk) passed, and so did the Dig's bridges. The patches apply in turn to the live tree at d61b847 (0478) and give 0483's files exactly. Nothing was run on an iPhone.
+
+- Integrated (0479 to 0483 stacked on 0478): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
