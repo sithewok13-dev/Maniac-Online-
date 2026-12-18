@@ -1,0 +1,230 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 4129243c..6d02065c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -767,9 +767,13 @@ static const int kWorldExportVersion = 25;
+ // door clear, kWorldValueReaders; the panel its lines are printed on not
+ // left drawn, kWorldPassingPictures; the high street's doors each into its
+ // own room, scummverse_world_maps.inc): "monkey-v43".
++// From 0474 Monkey Island's again (the foyer's first visit: its door 632,
++// open, walked to, the cut-scene of room 53's local script 210, its things
++// given, the hole touchable, bit 481 and the door's class 6 kept,
++// kWorldClassValue + 57; a tap walks into it, kWorldWalkedTos): "monkey-v44".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 18 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 34 : same(gameid, "tentacle") ? 34 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457) */
+ 		same(gameid, "ft") ? 18 : same(gameid, "zak") ? 15 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460)
+ 		same(gameid, "comi") ? 16 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458)
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+@@ -2618,6 +2622,18 @@ inline bool worldPassingPicture(int game, int room, int object) {
+ 	for (const WorldPassingPicture &p : kWorldPassingPictures) if (p.game == game && p.room == room && p.object == object) return true;
+ 	return false;
+ }
++// From 0474 a thing whose walk to it its game answers in its place from
++// picture `from` (a row of Walk of kWorldValueReaders: its things file's
++// answer there by the value kept), not by going elsewhere (0382's, its
++// "goes"): a tap on it, or Walk to on it, walks to it and plays that answer
++// as a verb's on it. Monkey Island's foyer's door (room 53, 632), open:
++// its first visit's cut-scene (local script 210). Before, a walk to it.
++struct WorldWalkedTo { short game, room; int object; short from; };
++static const WorldWalkedTo kWorldWalkedTos[] = {{0, 53, 632, 1}};
++inline bool worldWalkedTo(int game, int room, int object, int from) {
++	for (const WorldWalkedTo &w : kWorldWalkedTos) if (w.game == game && w.room == room && w.object == object && w.from == from) return true;
++	return false;
++}
+ // From 0304 a thing its game gives only by an answer the export plays after
+ // its answers of two (given by a thing an answer of two reveals, or by an
+ // answer a value kept gives: kWorldValueReaders), carried in them all the
+@@ -3095,7 +3111,8 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{8, 4, 25}, // (from 0452 The Dig's Maggie (actor 4) taken by the creature, kWorldClassValue + 53: see kWorldTakings)
+ 	{3, 593, 6}, // (from 0455 the Last Crusade's zeppelin's radioman beaten, room 40's 593, kWorldClassValue + 54: global 79 gives it class 6 as his fight is won; see kWorldCastAways)
+ 	{1, 481, 6}, // (from 0468 Monkey Island 2's leaflet given by the woman in the big hat (her talk sets its class 6 as it gives it), + 55: see kWorldTalks)
+-	{0, 331, 6}}; // (from 0473 Monkey Island's meat with the yellow petal in it, kWorldClassValue + 56: see kWorldValueReaders)
++	{0, 331, 6}, // (from 0473 Monkey Island's meat with the yellow petal in it, kWorldClassValue + 56: see kWorldValueReaders)
++	{0, 632, 6}}; // (from 0474 Monkey Island's foyer's door 632 shut for good once walked through, kWorldClassValue + 57: see kWorldValueReaders)
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3454,7 +3471,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 116, {1, 2, 3, 0}}, // (from 0427 the zeppelin's alarm, which room 71's car reads: see kWorldEntryValues)
+ 	{3, 0x8000 + 1477, {1, 0, 0, 0}}, {3, 0x8000 + 1478, {1, 0, 0, 0}}, {3, 0x8000 + 1479, {1, 0, 0, 0}}, {3, 0x8000 + 1480, {1, 0, 0, 0}}, // (from 0454 the bowl's four questions asked, room 38's local 202: see kWorldScriptTalks)
+ 	{3, kWorldCastAway + 7, {1, 0, 0, 0}}, {3, kWorldClassValue + 54, {1, 0, 0, 0}}, // (from 0455 the radioman away, and beaten: see kWorldCastAways)
+-	{0, kWorldClassValue + 56, {1, 0, 0, 0}}, {0, 0x8000 + 15, {1, 0, 0, 0}}}; // (from 0473 Monkey Island's meat drugged, its poodles asleep: see kWorldValueReaders)
++	{0, kWorldClassValue + 56, {1, 0, 0, 0}}, {0, 0x8000 + 15, {1, 0, 0, 0}}, // (from 0473 Monkey Island's meat drugged, its poodles asleep: see kWorldValueReaders)
++	{0, kWorldClassValue + 57, {1, 0, 0, 0}}, {0, 0x8000 + 481, {1, 0, 0, 0}}}; // (from 0474 Monkey Island's foyer's door shut for good, the sheriff met: see kWorldValueReaders)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -4843,7 +4861,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{0, 41, 331, kWorldVerbUse, 670, kWorldCarriedNeed, 0, 0, kWorldClassValue + 56, 0, 0, 0}, {0, 201, 670, kWorldVerbUse, 331, kWorldCarriedNeed, 0, 0, kWorldClassValue + 56, 0, 0, 0},
+ 	{0, 36, 475, kWorldVerbGive, 331, 0, 0, 0, kWorldClassValue + 56, 0, 0, 0}, {0, 36, 475, kWorldVerbUse, 331, 0, 0, 0, kWorldClassValue + 56, 0, 0, 0},
+ 	{0, 36, 475, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0}, {0, 36, 475, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0},
+-	{0, 36, 475, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0}};
++	{0, 36, 475, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 15, 0, 0, 0},
++	// From 0474 Monkey Island's foyer (room 53; its door 632's own script,
++	// its local scripts 210 and 214 and global script 25, read with descumm,
++	// nothing copied): the door opened (global 25, while its class 6 is
++	// clear) and walked to, open, starts 210, a cut-scene (the first visit):
++	// bit 481 set (the sheriff met, which the high street's and the alley's
++	// entries and Otis's talk read), four things picked up (889 to 892, the
++	// gopher repellent among them), the hole (886) touchable, 885 drawn, the
++	// door shut (picture 0) and given class 6, so that it opens no more
++	// (global 25's line), and local 214 (the one played put back in the
++	// foyer through 634, their line). Kept as kWorldClassValue + 57 (the
++	// class) and bit 481; its Open and its Walk to read + 57, and a tap walks
++	// into it (kWorldWalkedTos). Before, nothing of it was filed: the door
++	// opened, the walk to it did nothing, and the hole was never touchable.
++	{0, 53, 632, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 57, 0, 0, 0}, {0, 53, 632, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 57, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ #undef SCUMMVERSE_LOOM_CORPSE
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4f35f386..a689f8df 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2201,6 +2201,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 
+ // From 0382 whether a thing's own walk is answered by a way to another place
+ // now (a row of Walk of kWorldValueReaders, its things file's "goes"): see tap.
++// From 0474 or answered in its place, kWorldWalkedTos.
+ // From 0426 or a flight's thing whose flight file is there (kWorldFlights:
+ // its flight begun there, as act begins it; read once, as flightLoad reads
+ // it): the Last Crusade's biplane, room 41's 601.
+@@ -2213,6 +2214,11 @@ bool SandboxEngine::walkGoes(int target) const {
+ 		pictureNow(target, id) == worldRoadCar(_game)->picture) return true;
+ 	if (_game < 0 || !ownSentences(_game) || !StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return false;
+ 	const int from = pictureNow(target, id);
++	// (From 0474 or one of kWorldWalkedTos in its picture there, whose walk
++	// its game answers in its place: Monkey Island's foyer's door, open.)
++	int after, flags, others[4 * 64], count, lines;
++	if (from >= 0 && worldWalkedTo(_game, _room, id, from) && valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key) &&
++		PanelBridge::thingAnswer(_game, _room, id, kWorldVerbWalk, from, 0, after, flags, others, count, 64, lines, key)) return true;
+ 	return from >= 0 && valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key) && PanelBridge::answerGoes(_game, _room, id, kWorldVerbWalk, from, 0, place, px, py, facing, key);
+ }
+ 
+@@ -25082,6 +25088,95 @@ SandboxEngine::Mansion SandboxEngine::mansionPlayed() {
+ 	return c;
+ }
+ 
++// From 0474 the "verbs" check's Monkey Island's foyer as a player first comes
++// to it (room 53; its door 632's own script, local scripts 210 and 214 and
++// global script 25, read with descumm, nothing copied). Its door (632),
++// shut, is no walk of its own; opened (its picture 1) a tap on it walks
++// into its first visit's cut-scene (kWorldWalkedTos): the four things it
++// gives carried (889 to 892), the hole (886) touchable, 885 drawn, bit 481
++// set and the door shut, its class 6 kept (kWorldClassValue + 57); opened
++// again, it stays shut, and a tap on it is a walk. All of it through a save
++// and a load.
++SandboxEngine::Foyer SandboxEngine::foyerPlayed() {
++	Foyer c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const WayBack wayBackKept = _wayBack;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "monkey")) g = k;
++	auto fresh = [&]() {
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _wayBack = WayBack(); _noWayOn = false;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto settle = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox foyer: %s: %s", what, how); }
++		return ok;
++	};
++	auto verbOn = [&](int kind, int id) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		_speech.clear(); _notice.clear(); _saying.clear();
++		useOn(kind, -1, o);
++		settle();
++		return true;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const int shut = kWorldClassValue + 57, met = 0x8000 + 481;
++	static const int gifts[] = {889, 890, 891, 892};
++	auto givenAll = [&]() {
++		int n = 0;
++		for (int id : gifts) n += isCarried(g, 53, id) ? 1 : 0;
++		return n;
++	};
++	if (g >= 0) loadThings(g);
++	if (g >= 0 && installed(g, 53) && PanelBridge::valueAnswered(g, 53, 632, kWorldVerbWalk, 1, 0, 0, 0)) {
++		what = "Monkey Island's foyer's first visit";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 53, 0, problem) && thingIn(632) >= 0 && thingIn(886) >= 0 && pictureNow(thingIn(632), 632) == 0, "the foyer's door or its hole not there, or the door open");
++		ok = ok && check(!walkGoes(thingIn(632)) && !isThing(thingIn(886)) && givenAll() == 0 && !keptValue(g, met) && !keptValue(g, shut), "the shut door a walk of its own, the hole touchable, or the visit's things given before it");
++		ok = ok && check(verbOn(kWorldVerbOpen, 632) && pictureNow(thingIn(632), 632) == 1 && walkGoes(thingIn(632)), "the door not opened, or no walk of its own once open");
++		if (ok) {
++			// (As a tap on it walks: see tap.)
++			_speech.clear(); _notice.clear(); _saying.clear();
++			useOn(kWorldVerbWalk, -1, thingIn(632));
++			settle();
++			c.given = givenAll();
++			ok = check(c.given == 4 && keptValue(g, met) == 1 && keptValue(g, shut) == 1 && pictureNow(thingIn(632), 632) == 0 && pictureIn(g, 53, 885) == 1 &&
++				touchOf(g, 53, 886) == kTouchedTouchable && isThing(thingIn(886)) && _room == 53, "the visit's things not given, bit 481 or the door's class not kept, the door not shut, or the hole not touchable");
++			if (!ok) warning("SCUMMVERSE sandbox foyer: given %d, 481 %d, class %d, door %d, 885 %d, hole %d, room %d", c.given, keptValue(g, met), keptValue(g, shut), pictureNow(thingIn(632), 632), pictureIn(g, 53, 885), touchOf(g, 53, 886), _room);
++		}
++		ok = ok && check(verbOn(kWorldVerbOpen, 632) && pictureNow(thingIn(632), 632) == 0 && !walkGoes(thingIn(632)), "the door opened again once walked through");
++		ok = ok && check(saved() && keptValue(g, met) == 1 && keptValue(g, shut) == 1 && givenAll() == 4 && enter(g, 53, 0, problem) && pictureNow(thingIn(632), 632) == 0 &&
++			isThing(thingIn(886)) && pictureIn(g, 53, 885) == 1, "the visit not kept through a save and a load");
++		if (ok) ++c.kept;
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _wayBack = wayBackKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::Leftovers SandboxEngine::leftoversPlayed() {
+ 	Leftovers c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -34104,6 +34199,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Monkey Island's town and mansion: %d of %d played as a player plays them (the high street's doors each into its own room and back, %d walked through; the poodles given the meat plain, then drugged with the yellow petal either way: asleep, the meat back in the kitchen, the mansion's door a way into its foyer; their line asleep), %d kept through saves and loads; %d failed",
+ 		mansion.played, mansion.cases, mansion.doors, mansion.kept, mansion.failed);
+ 	failed += mansion.failed;
++	// (From 0474) Monkey Island's foyer's first visit: see foyerPlayed.
++	const Foyer foyer = foyerPlayed();
++	warning("SCUMMVERSE sandbox selftest Monkey Island's foyer: %d of %d played as a player plays them (its door opened and walked to: the first visit's cut-scene, %d things given, the hole touchable, bit 481 set, the door shut and opening no more), %d kept through saves and loads; %d failed",
++		foyer.played, foyer.cases, foyer.given, foyer.kept, foyer.failed);
++	failed += foyer.failed;
+ 	warning("SCUMMVERSE sandbox selftest verbs: %d panels, %d verbs (%d chosen), %d looked at (%d lines gone), %d opened, %d closed, %d pushed, %d taken (%d looked at carried), %d refused (doors), %d not taken (their games'), %d out of reach, %d carried, %d coins, %d hands, %d distaffs, %d lights off and %d on again (%d flashlight, %d pool, %d links), the main power off in %d places and on again, %d doors gone through with a verb chosen on the way, %d padlocked doors opened, %d failed",
+ 		panels, verbs, chosen, looked, gone, opened, closed, pushed, taken, items, refused, declined, unreached, (int)_carried.size(), coins, handed, distaffs, lightsOff, lightsOn, flashlit, pools, links, powered, onTheWay, padlocks, failed);
+ 	// (Each panel looked through; each kind of use seen at least once.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 494adb12..e69a8c09 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1100,6 +1100,12 @@ private:
+ 	// in. Counted; `failed` where one is not as its game plays it.)
+ 	struct Mansion { int cases = 0, played = 0, kept = 0, failed = 0, doors = 0; };
+ 	Mansion mansionPlayed();
++	// (From 0474 the "verbs" check's: Monkey Island's foyer's first visit,
++	// its door opened and walked to: the cut-scene's things given, the hole
++	// touchable, the door shut for good. Counted; `failed` where one is not as
++	// its game plays it.)
++	struct Foyer { int cases = 0, played = 0, kept = 0, failed = 0, given = 0; };
++	Foyer foyerPlayed();
+ 	// (From 0301 the "verbs" check's: Monkey Island 2's things shown by a
+ 	// value its game keeps, as a player plays them (the skull of room 92, the
+ 	// woodsmith's hammer and nails). Counted; `failed` where one is not as

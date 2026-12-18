@@ -32904,3 +32904,134 @@ story order, is in survey-0463.md.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0474 — Monkey Island's Governor's mansion's foyer as a player first comes to it in the new engine: its door opened and walked to plays the first visit's cut-scene, its four things given, the hole touchable, the door shut for good (monkey export version 44)
+
+Stacked on 0473 (written on 0473 as first made, on the live tree at 0449; mi1b/work).
+
+Checked against the VGA floppy
+edition (v4) and its scripts, read with descumm; nothing copied. What is next
+in the thievery trial, in story order, is in survey-0482.md.
+
+### What was wrong
+- **The foyer (room 53).** Its door 632 opens (global script 25, while its
+  class 6 is clear). Walked to while open, its own script starts local script
+  210, the first visit's cut-scene. That scene:
+  - sets bit 481 (the sheriff met; the alley's and the high street's
+    entries and Otis's talk read it);
+  - gives four things (889 to 892, the gopher repellent among them);
+  - makes the hole (886) touchable and draws 885;
+  - shuts the door and sets its class 6, so global 25 refuses it from then
+    on;
+  - ends in local 214 (the one played put back in the foyer through 634,
+    their line).
+- None of it was filed. The door opened, a walk to it only walked there,
+  and the hole was never touchable. The trial's next steps (Otis's gopher
+  repellent, the hole with the cake) could not begin.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptClasses {0, 632, 6}, appended last as kWorldClassValue + 54
+    (0473's meat is + 53). The stacker renumbers it if another patch appends
+    first; the four count asserts in test_panel move with it.
+  - kWorldKeptValues rows for + 54 and for bit 481.
+  - kWorldValueReaders: 632's Open and its Walk to, both reading + 54.
+  - A new table, kWorldWalkedTos {game, room, object, from}: a thing whose
+    walk to it, from that picture, its game answers in its place (not by
+    going elsewhere, 0382's "goes"). Its one row is {0, 53, 632, 1}.
+  - monkey 18 -> 19 (monkey-v44).
+- New engine (engines/scummverse/sandbox.cpp): walkGoes is also true for a
+  row of kWorldWalkedTos in its picture where a Walk answer is filed for the
+  value kept now. A tap on the open door (or Walk to on it) walks there and
+  plays the answer, as a verb's on it (ownAnswer: given things carried,
+  pictures, touches, values left).
+- The export needs no change: its value-reader run plays local 210 to the
+  end, as a player watches it.
+- No VAR( is added: check_whole_vars passes (527 uses).
+
+### Results
+- Monkey Island's things file, compared with this run's own 0473 build and
+  export (srcb, the same sources as mi1a's src49):
+  - answers by a value kept: 877, was 873. The 4 new ones are 632's Walk
+    from picture 1 and Open from picture 0, each at + 54 at 0 and 1.
+  - The Walk from 1 at 0 gives 889 to 892, draws 885, makes 886 touchable
+    and 162 untouchable, and leaves + 54 and bit 481 at 1. Open at 1 is
+    global 25's line, nothing changed.
+  - answers of one: 13604, was 13594. The 10 new ones are the hole's (886)
+    plain answers, filed now that an answer makes it touchable.
+  - icons: 10, were 6 (the four things given).
+  - Every other Monkey Island file is byte for byte the base's. Only
+    monkey-things.svo and the marker (monkey-v44) differ.
+- Two exports with the same binary: every Monkey Island file byte for byte
+  the same.
+- Verbs self-test, with live 0449's exports of the other games, exit 0. The
+  new line reads "Monkey Island's foyer: 1 of 1 played ... 4 things given ...
+  1 kept through saves and loads; 0 failed".
+- Compared line by line with the base binary on the base export, only
+  these differ:
+  - The Secret of Monkey Island's records: 7296 of 7444, were 7296 of 7434.
+    The 10 more are the hole's, counted away: untouchable where the test
+    plays them.
+  - Its unanswered line: 3540 records of a verb of a pair, were 3534.
+  - The new foyer line.
+  The Curse's two things are 835 of 910 with 3 where no tap finds it in both
+  runs.
+- 0473's Curse question (835 of 910 and 3 "no tap finds it", where live had
+  838 and 0), narrowed but not proven:
+  - The 0473 binary on live 0449's exports gives 838 and 0.
+  - The 0473 binary on 0473's exports gives 835 and 3, as does 0474's.
+  - So the shift comes from 0473's Monkey Island export as 0473's code plays
+    it. The town and mansion line runs after the Curse's, so it is the Monkey
+    Island records part, which runs before it.
+  - The "no tap" count is of people whose place on the screen the test
+    reads, so a shifted random sequence (or other state left by the earlier
+    part) is likely. Which of the two was not shown.
+  - The live binary on 0473's exports gives 838 and 0 too, but fails on 445
+    (still a door in its map), so its Monkey Island part plays differently;
+    it proves nothing either way.
+
+### Tests
+- verbs self-test: a new line, "Monkey Island's foyer" (foyerPlayed).
+  - The door, shut, is no walk of its own. The hole is not touchable. None of
+    the four things is carried, and neither value is set.
+  - The door is opened (picture 1), and a tap on it is now its walk: it is
+    walked to as a tap does.
+  - After the walk: the four things carried, bit 481 and + 54 at 1, the door
+    at picture 0, 885 drawn, the hole touchable, still in room 53.
+  - Opened again, the door stays shut, and a tap is a walk again.
+  - All of it holds through a save and a load.
+- tools/test_sandbox_engine.py checks that line, gated on monkey-v44 and
+  room 53's scene. Its regex was run on this run's output (1, 1, 4, 1, 0:
+  PASS) and on the base run's (no line: it would fail).
+- tools/test_panel.cpp:
+  - a new 0474 case: the kept class (the last, 632, class 6), the kept
+    values, 632's two rows, kWorldWalkedTos, the foyer's one door (633),
+    and the version;
+  - the kept classes' count is 55 in the four asserts that count them;
+  - 0473's case: the version is now asserted >= 43, and + 54 is no longer
+    asserted absent (it is the foyer's door).
+- test_panel, test_stage, test_world and test_talks pass (ASan/UBSan).
+- Mutations:
+  - walkGoes' kWorldWalkedTos branch disabled: the foyer case fails ("no
+    walk of its own once open", 0 of 1), exit 17.
+  - kWorldKeptValues' row of + 54 removed: test_panel aborts (a row of
+    kWorldValueReaders reading a value not kept).
+- Not run: the data suite, tools/test_sandbox_engine.py itself, make in
+  build/null and tools/bootstrap.py (the coordinator's). Not tested on an
+  iPhone.
+
+### Not done
+- A player who already carries 630 before the first visit: the cut-scene
+  puts it back in the foyer (local 206). The answer is filed as played
+  without it, so the new engine keeps it carried.
+- The rest of the thievery trial (survey-0482.md):
+  - the hole's own walk (lines, then the cake);
+  - the money and the store's mints (talks not in the talks file);
+  - Otis's mints and repellent, and his cake;
+  - the cake opened;
+  - the sheriff.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0482 to 0474 (0463 as 0473, 0449 kept). Written on 0473's tree (the live tree at 0449 plus 0473). Its kept class (the foyer's door shut for good, class 6 of 632), written as kWorldClassValue + 54 on its tree (0473's meat + 53 there), is + 57 here, the last row, after 0473's meat (+ 56 here), in kWorldKeptClasses, kWorldKeptValues, kWorldValueReaders, the new engine and test_panel; test_panel's four counts of kept classes 58 and its own case's count 58. monkey export version 43 to 44. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

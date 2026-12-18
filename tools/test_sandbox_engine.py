@@ -2368,6 +2368,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s town and mansion not as its game plays them (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {mn.group(1)} of Monkey Island\'s town and mansion played as a player plays them (the high street\'s doors, {mn.group(3)} walked through; '
               f'the poodles put to sleep by the drugged meat, the mansion entered), {mn.group(4)} kept')
+        # (From 0474) Monkey Island's foyer's first visit as a player comes to
+        # it, where its export is 0474's (monkey-v44): its door (632) opened
+        # and walked to, the cut-scene of room 53's local script 210: four
+        # things given (889 to 892), the hole (886) touchable, bit 481 and the
+        # door's class 6 kept (shut, opening no more), through a save and a
+        # load. Before, the walk to it did nothing, and the hole was never
+        # touchable.
+        fy = re.search(r"selftest Monkey Island's foyer: (\d+) of (\d+) played as a player plays them .*?, (\d+) things given, .*?\), (\d+) kept through saves and loads; (\d+) failed", output)
+        foyer44 = exported_since(worlds, 'monkey', 44) and (worlds/'monkey-53.svw').exists()
+        if not fy or fy.group(5) != '0' or fy.group(1) != fy.group(2) or int(fy.group(2)) < foyer44 or \
+                (foyer44 and (int(fy.group(3)) < 4 or int(fy.group(4)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s foyer not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {fy.group(1)} of Monkey Island\'s foyer played as a player first comes to it (its door walked to once open, '
+              f'{fy.group(3)} things given, the hole touchable, the door shut for good), {fy.group(4)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then
