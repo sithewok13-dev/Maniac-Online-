@@ -32647,3 +32647,124 @@ The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0472 — the Last Crusade's Grail choice: room 86's cups used with the font, the right one by the game's own draw on into room 82 by 862, a wrong one a fall back to the door (indy3 export version 57)
+
+Stacked on 0471 (written on 0471 as its own agent merged it onto 0455 (the live tree at 0449 with 0450 to 0455), as first made; indy3u/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch.
+
+### What the original does
+
+These are rooms 86, 82, 91 and globals 119 and 122, read with descumm.
+
+- **The draw.** At the start, global 119 draws `Var[253] = getRandomNr(9) + 1`. Nothing else sets it.
+  - Room 91's tapestry (926 to 928, local 200) has Indy say a line chosen by it.
+  - Room 30's entry shows 462 by it.
+- **The choice.** In room 86, a cup (888 to 897) used with the font (898), or the font with a cup, starts global 122 with 8, the cup and 898. This comes from either object's own code.
+  - Its cut-scene: Indy drinks, room 87 is shown.
+  - It sets bit 1504 where the cup is `888 + Var[253] - 1`, and clears it otherwise.
+  - **A wrong cup:** the fall's cut-scene, bit 1506, then `loadRoomWithEgo(861, 82)`. That is the same way back as the trials, and so the trials again.
+  - **The right cup:** `loadRoomWithEgo(862, 82)`. Room 82's entry by 862 starts local 201, in which Henry is healed and the Grail set down. Its override leaves Indy at 523,117.
+
+### What was wrong (0471)
+
+Room 86's cups were things like any other. A cup used with the font answered nothing, and the Grail temple could not be left on the right way.
+
+### Now
+
+- **The catalog.**
+  - **`kWorldTrialChoice` (new kind)**, with a fifth `kWorldTrials` row: room 86, global 122, `pass` 898, into room 82 at 523,117. Its fall is the trials' (bit 1506, back by room 82's 861).
+  - **`kWorldTrialChoices` (new)** has these fields:
+    - the cups 888 and on, 10 of them;
+    - the verb, Use;
+    - the value 253, drawn by global 119;
+    - the right bit 1504, kept;
+    - the way on's thing, 862.
+  - `worldTrialValue` keeps bit 1504 through a save.
+- **The right cup is the one the export's own run drew.**
+  - The game's other answers were recorded with that same draw. Room 91's look is recorded with the branch for 3 or 7 (matched by length and hash against the script's branches; no text read out). The export drew 7.
+  - So the hint the sandbox plays and the right cup agree (894 with the user's data).
+- **The export** (`scummverseExportTrials`) checks the choice in global 122's bytes:
+  - its cups' first and last, and its font tested;
+  - `Var[253] + 888 - 1`;
+  - bit 1504 set to 1 and to 0;
+  - the fall's bit and way back, and the way on by 862 into 82.
+
+  It also checks:
+  - global 119's draw (getRandomNr(9) + 1 into 253);
+  - room 82's entry testing 862;
+  - local 201's `putActor(1, 523, 117)`.
+
+  A mismatch is told as "SCUMMVERSE world trials: ... not as its script has it". The value must be 1 to 10.
+
+  The trial file is now "SVT2": after the grid, the choices' count, then each choice's room and value. The value is the user's own game's draw, not text.
+- **The new engine.**
+  - `trialLoad` reads "SVT2"; `trialChoiceValue` returns the value.
+  - `trialChose`, hooked in `pairUp`, handles a Use of the font with a cup, either way round, the cup carried or in the place:
+    - the right cup keeps bit 1504 and goes on into room 82 at 523,117 (said in the app's own words);
+    - any other cup lets bit 1504 go and falls back through room 82 into room 83, bit 1506 kept.
+  - Any other verb, or a cup used with something else, is answered as before.
+
+### Results
+
+- **Exports.** The export is indy3-v57.
+  - Against 0471's full export (`indy3t/exp/t1`), the indy3 files differ only in the trial file (221 bytes, "SVT2", one grid, one choice: room 86, value 7) and the version marker.
+  - **Two full exports** (bin-u1) are byte-identical: 1279 files each. There are no "not as" warnings and nothing was skipped.
+  - Against t1, indy3 changes as above. Maniac and Monkey Island are byte-identical.
+  - Every other game differs only as the base does (live 0404 to 0449 and stack12's n0450 to n0453, which t1's base lacked): their version markers and a file or two each, and The Dig's 96 new files.
+  - There was no clean 0471-on-n0455 full export to compare those games against byte for byte.
+- **`check_room77`** passes (30) on this stack12-based tree, and also on 0471's own t1 export with this tree's script. 0471's failure came from indy3t's `tools/test_sandbox_engine.py`, which lacked live 0427's update (116 among 847's leaves). The export was not at fault.
+
+### Tests
+
+- **"verbs"** on the indy3 export: the Last Crusade's things 32 of 32 (was 31).
+  - The new case:
+    - a wrong cup is picked up and used with the font: fallen back into room 83, bit 1506 kept, 1504 not;
+    - the right cup is picked up and used with it: into room 82 at 523,117, bit 1504 kept;
+    - both bits are kept through a save and a load;
+    - the font used with a wrong cup of the place falls;
+    - a cup given, or used with another cup, is no choice.
+  - The full-export verbs run (u1, bin-u1) exits 0.
+  - A rebuilt bin-u2, whose only change is that a missing value is now a failure, gives 32 of 32 on the indy3 export.
+- **`tools/test_sandbox_engine.py`**:
+  - `check_trials` is gated on v57 for "SVT2", its one choice, room 86, with a value of 1 to 10. It passes (414).
+  - On the full export, these also pass: `check_room77` 30, `check_radioman` 6, `check_boxing` 17, `check_bowl_talk` 48, `check_bowl`, `check_switch`, `check_zeppelin`, `check_alarm`, `check_flight`, `check_checkpoint`, `check_checkpoints`, `check_berlin`, `check_officer`, `check_henry`, `check_captor`, `check_capture`, `check_tied` and `check_things`.
+  - `check_whole_vars` passes (535). The patch adds no `VAR()`; it reads 253 by `scummverseVar`.
+- **`test_panel`** (ASan/UBSan) has a new 0472 case: the choice's rows, its cups, its value, its bits, its way on and fall, and that each choice row has its trial row. 0471's case is updated (five trial rows; 1505, not 1504, as a bit kept by none).
+  - On the stack12 tree, test_panel stops at two of stack12's own assertions before any Last Crusade case: live 0449's `classes == 53` (stack12 counts 55) and `digs == 1`. With those two relaxed in a scratch copy, it passes (168 PASS lines).
+- **`test_world`** (`-Wall -Wextra -Werror`, ASan/UBSan) passes. **`test_duel`** passes.
+- **Mutations: 8 run, 8 caught.**
+  - **5 through "verbs"** (31 of 32 each):
+    - the hook in `pairUp` off;
+    - the right test inverted;
+    - any verb a choice;
+    - bit 1504 not kept through a load;
+    - the trial file's value read from the wrong byte. On first run this skipped the case (31 of 31), so the self-test was changed to fail when the value is missing; it then gave 31 of 32.
+  - **2 through the export:** the value's variable at 254, and the arrival spot at 524. Each gives "world trials ... not as" lines, the trial file is not written, and `check_trials` fails.
+  - **1 by `test_panel`:** 9 cups.
+  - After the mutations the binary was rebuilt clean. It differs from the built one only in its build time (version.o).
+
+### Not run
+
+- the data suite and `tools/export_worlds.py`;
+- `tools/test_sandbox_engine.py` as a whole: its Last Crusade checks were run on this export;
+- `test_talks`, `test_stage`, `test_startup` and `test_world_setup`;
+- the tour, keep and resume self-tests.
+
+Not tested on an iPhone.
+
+### Not done
+
+See survey-0481.md.
+
+- Room 82 by 862's own scene is not played: Henry, Marcus, the knight and Elsa are not cast, and the Grail (873) is still untouchable there.
+- The ending's ways are not played: the Grail given to the knight or to Elsa, the earthquake and the crack (864), room 93, global 65's endings by `Var[99]`, and room 94's score.
+- Room 82 by 864 is not played.
+- Rooms 87 to 94 are not places.
+- The choice's cut-scenes and lines are not played, and its points are not kept.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0481 to 0472 (0475 as 0471). Written on 0471 as its own agent merged it onto stack12's 0455 (indy3u/b475; in m/ as t-b475, n0455 with those files); its change from that tree merged onto 0471 here, clean but for the version line. Its trials file "SVT2". indy3 export version 56 to 57. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

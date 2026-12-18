@@ -1368,17 +1368,22 @@ def check_trials(worlds):
     # row 4) safe and a way of safe cells, a step at a time (any of the eight
     # neighbours, local 202's), from it to the last column (local 203's 21),
     # and some cell not safe.
+    # (From 0472) Wherever its export is 0472's (indy3-v57), its file "SVT2":
+    # after the grid its one choice, room 86's cups (kWorldTrialChoices), and
+    # the value its export drew (253, global 119's: 1 to 10).
     path = worlds/'indy3-trial.svd'
     if not exported_since(worlds, 'indy3', 56):
         return 0
+    chosen = exported_since(worlds, 'indy3', 57)
     for room in (83, 84, 85):
         if not (worlds/f'indy3-{room}.svw').exists():
             raise SystemExit(f'FAIL: the Last Crusade\'s trial room {room} not exported as a place (export indy3 again: tools/export_worlds.py)')
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:4] != b'SVT1' or len(data) < 8 or data[4] != 1:
-        raise SystemExit('FAIL: the Last Crusade\'s trial file not "SVT1" with one grid (export indy3 again: tools/export_worlds.py)')
+    magic = b'SVT2' if chosen else b'SVT1'
+    if data[:4] != magic or len(data) < 8 or data[4] != 1:
+        raise SystemExit(f'FAIL: the Last Crusade\'s trial file not "{magic.decode()}" with one grid (export indy3 again: tools/export_worlds.py)')
     cols, rows, words = data[5], data[6], data[7]
     if (cols, rows, words) != (22, 7, 6):
         raise SystemExit(f'FAIL: the Last Crusade\'s grid {cols} by {rows}, {words} words, not 22 by 7 and 6 as room 84\'s scripts have it')
@@ -1406,6 +1411,10 @@ def check_trials(worlds):
         if not any(c == cols - 1 for c, _ in seen):
             raise SystemExit(f'FAIL: the Last Crusade\'s grid\'s word {w}: no way of safe cells to its last column')
         steps += len(seen)
+    if chosen:
+        if len(data) != p + 3 or data[p] != 1 or data[p + 1] != 86 or not 1 <= data[p + 2] <= 10:
+            raise SystemExit('FAIL: the Last Crusade\'s trial file: not its one choice, room 86\'s, with a value of 1 to 10 after its grid')
+        p += 3
     if p != len(data):
         raise SystemExit(f'FAIL: the Last Crusade\'s trial file: {len(data) - p} bytes past its grid')
     return steps

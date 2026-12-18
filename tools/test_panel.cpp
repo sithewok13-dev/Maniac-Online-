@@ -5696,20 +5696,44 @@ int main() {
 		assert(grid && grid->kind == kWorldTrialGrid && grid->script == 202 && !grid->pass && grid->at == 21 && grid->to == 85 && grid->toX == 45 && grid->toY == 94);
 		assert(leap && leap->kind == kWorldTrialLeap && leap->script == 200 && leap->pass == 880 && leap->at == 94 && leap->to == 86 && leap->toX == 522 && leap->toY == 90);
 		for (const WorldTrial *t : {line, grid, leap}) assert(t->back == door->room && t->backObject == door->pass && t->bit == fell && worldTrial(indy3, t->to) != t);
-		assert(!worldTrial(indy3, 86) && !worldTrial(indy3, 81) && !worldTrial(indy3 == 0 ? 1 : 0, 83) && (int)(sizeof(kWorldTrials) / sizeof(kWorldTrials[0])) == 4);
+		assert((!worldTrial(indy3, 86) || worldTrial(indy3, 86)->kind == kWorldTrialChoice) && !worldTrial(indy3, 81) && !worldTrial(indy3 == 0 ? 1 : 0, 83) && (int)(sizeof(kWorldTrials) / sizeof(kWorldTrials[0])) >= 4); // (from 0472 room 86's choice too)
 		const WorldTrialGrid *cells = worldTrialGrid(indy3, 84);
 		assert(cells && cells->left == 120 && !cells->top && cells->cell == 24 && cells->cols == 22 && cells->first == 1 && cells->rows == 7 && !cells->startCol && cells->startRow == 4);
 		assert(cells->strings == 25 && cells->word == 32 && cells->words == 6 && cells->safe == 46 && cells->by == 116 && grid->at == cells->cols - 1 && !worldTrialGrid(indy3, 83));
 		assert(grid->toX != line->toX || grid->toY != line->toY);
 		assert(line->toX == cells->left + cells->startCol * cells->cell + cells->cell / 2 && line->toY == cells->top + cells->startRow * cells->cell + cells->cell / 2);
-		assert(worldTrialValue(indy3, kWorldTrialWord) && worldTrialValue(indy3, 0x8000 + 1506) && !worldTrialValue(indy3, 0x8000 + 1504) && !worldTrialValue(indy3, 116) && !worldKeptValue(indy3, kWorldTrialWord) && !worldTrialValue(indy3 == 0 ? 1 : 0, kWorldTrialWord));
+		assert(worldTrialValue(indy3, kWorldTrialWord) && worldTrialValue(indy3, 0x8000 + 1506) && !worldTrialValue(indy3, 0x8000 + 1505) && !worldTrialValue(indy3, 116) && !worldKeptValue(indy3, kWorldTrialWord) && !worldTrialValue(indy3 == 0 ? 1 : 0, kWorldTrialWord));
 		assert(kWorldTrialWord > kWorldCastAway + 0x7F && kWorldTrialWord < kWorldRoadMet && worldKeptValue(indy3, 116));
+		// (From 0472 bit 1504 is kept, by room 86's choice: 1505 above, kept by none.)
 		const WorldMap *map = worldMap(indy3);
 		int places = 0;
 		for (int k = 0; map && k < map->roomCount; ++k) places += map->rooms[k].room >= 82 && map->rooms[k].room <= 86 && map->rooms[k].kind == 0 && map->rooms[k].resource == map->rooms[k].room;
 		assert(places == 5);
 	}
 	std::puts("PASS: from 0471 the Last Crusade's Grail temple's three trials in the catalog: room 82's door on into them, each by its own verb script, a fall back to the door");
+	// (From 0472) The Last Crusade's Grail temple's choice (kWorldTrialChoices):
+	// room 86's font (898) and its ten cups (888 to 897) by global 122, the
+	// right one by 253 (global 119's draw, 1 to 10), bit 1504 its right, kept;
+	// into room 82 by 862 at 523,117; its fall as the trials' (bit 1506, back
+	// by room 82's 861); the other trials' rows as before.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 57);
+		const WorldTrial *font = worldTrial(indy3, 86), *door = worldTrial(indy3, 82);
+		const WorldTrialChoice *cups = worldTrialChoice(indy3, 86);
+		assert(font && door && cups && font->kind == kWorldTrialChoice && font->script == 122 && font->pass == 898 && font->to == 82 && font->toX == 523 && font->toY == 117);
+		assert(font->back == door->room && font->backObject == door->pass && font->bit == door->bit && font->bit == 0x8000 + 1506);
+		assert(cups->first == 888 && cups->count == 10 && cups->verb == kWorldVerbUse && cups->var == 253 && cups->draws == 119 && cups->right == 0x8000 + 1504 && cups->by == 862);
+		assert(font->pass < cups->first || font->pass >= cups->first + cups->count);
+		assert(worldTrialValue(indy3, cups->right) && worldTrialValue(indy3, font->bit) && !worldTrialValue(indy3, cups->var) && !worldTrialValue(indy3, 0x8000 + 1505));
+		assert(!worldTrialChoice(indy3, 85) && !worldTrialChoice(indy3 == 0 ? 1 : 0, 86) && (int)(sizeof(kWorldTrials) / sizeof(kWorldTrials[0])) == 5);
+		for (const WorldTrialChoice &c : kWorldTrialChoices) assert(worldTrial(c.game, c.room) && worldTrial(c.game, c.room)->kind == kWorldTrialChoice);
+		for (const WorldTrial &t : kWorldTrials) assert(t.kind != kWorldTrialChoice || worldTrialChoice(t.game, t.room));
+	}
+	std::puts("PASS: from 0472 the Last Crusade's Grail temple's choice in the catalog: room 86's cups used with the font, the right one by its game's draw into room 82 by 862, a wrong one a fall back to the door");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
