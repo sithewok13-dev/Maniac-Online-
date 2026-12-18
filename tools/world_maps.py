@@ -83,6 +83,9 @@ STORY_PLACES = {('monkey', 83): (42, {862: 33, 863: 33}),
 # door), reached from its waterspout (13), none of its own (its boat back an
 # answer).
 STORY_PLACES |= {('loom', 12): (13, {})}
+# From 0481 Loom's room 45, reached from room 44 by the Bishop's ritual (its
+# 653 tapped twice: NOT_DOORS), its own way out (655) back to room 43.
+STORY_PLACES |= {('loom', 45): (44, {655: 43})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -118,6 +121,11 @@ NOT_DOORS |= {('loom', 18, 367), ('loom', 18, 368)}
 # scripts 58 and 59): an answer of a value kept (the catalog's
 # kWorldValueReaders, by bit 216.15), no door.
 NOT_DOORS |= {('loom', 20, 390), ('loom', 20, 391)}
+# From 0481 Loom's room 44's 653: tapped twice, it plays the Bishop's ritual
+# (global script 95, through rooms 42 and 44) and ends in room 45 (the
+# catalog's kWorldValueReaders and kWorldComesBacks); its tap only chooses
+# it. No door.
+NOT_DOORS |= {('loom', 44, 653)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
@@ -203,6 +211,8 @@ VALUED_WAYS = {('monkey', 35, 458, 83), ('monkey', 38, 494, 83), ('monkey', 85, 
 # From 0356 Loom's castle's way in (room 43, 639) to room 45 once bit 215.11
 # is set (its link to 44 stays).
 VALUED_WAYS |= {('loom', 43, 639, 45)}
+# From 0481 to room 46 too, with bit 218.3 set (the Bishop's ritual seen).
+VALUED_WAYS |= {('loom', 43, 639, 46)}
 # From 0300 no door out of the thing a game's sentence gives to by its own
 # entry (catalog kWorldGivesThrough: 80, its people's objects among them):
 # the analysis's link from that entry is where giving one thing takes the

@@ -33876,3 +33876,132 @@ See survey-0474.md:
 - Integrated (0479 to 0483 stacked on 0478): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0481 — Loom's cathedral freed as its game plays it (the cage opened, its way on shut until Cob's scene, 650's tap, global script 93, bit 3510 kept; room 44's 653 tapped twice, the Bishop's ritual, global script 95, on to room 45, bit 218.3 kept, no door; with it the way on to room 46) in the new engine (loom export version 46)
+
+Stacked on 0480 (written on the live tree through 0464 as first made; loom14/work).
+
+From 0464's "not followed", against the original's scripts (read with
+descumm, nothing copied). - What the original does.
+  - Room 43, the cathedral: Bobbin caged (0464), Opening on the cage
+    (643) is global script 91, which frees him, leaves the Bishop's party
+    in room 44 (bit 3512) and Bobbin in room 43 with 650 touchable and its
+    way on, 639, untouchable (local script 202 with bit 3510 clear; 212).
+  - 650's tap is global script 93 (Cob's scene, a cut-scene through rooms
+    87 and 44 and back), which sets bit 3510 and makes 639 and 640
+    touchable, 650 and 641 untouchable; the room's entry runs 202 by
+    3510 so from then on.
+  - 639's tap: with bit 215.11 (3451) clear, to room 44 at 652; with it
+    set (the entries of rooms 26, 45, 46 and 47 set it), to room 45 at
+    655; with it and bit 218.3 (3491) set, global script 96, through room
+    45, on to room 46 (832,108).
+  - Room 44: its entry puts the Bishop there while bit 3512 is set (only
+    91 sets it, the only way the story reaches the room). Its 653 has no
+    tap of its own (a tap only chooses it); tapped twice it is global
+    script 95, the Bishop's ritual, through rooms 42 and 44, ending in
+    room 45 at 264,132 with bits 215.11, 218.3, 217.7 and 217.6 set.
+    Room 45's 655 leads back to room 43 (global script 92).
+- What was wrong (0464).
+  - 650's tap left the place in a cut-scene and was none: Cob's scene
+    never played, bit 3510 never set.
+  - 639 was a door from the start (its game starts it untouchable, but no
+    answer there made it touchable: a door, as before 0280's rule), so
+    Bobbin walked on out of the cathedral before Cob's scene, and even
+    out of the cage's arrival.
+  - Room 44's 653 was a door to room 45 (the analysis's link out of it,
+    95's room): a tap walked Bobbin into room 45, the ritual never
+    played, bit 218.3 never set, and 639's way on with it (global script
+    96, room 46) never taken: the castle's way on to room 46 was a dead
+    end from the cathedral side.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: bits 3510 and 3491 (218.3).
+  - kWorldValueReaders: room 43's 650 by kWorldVerbWalk (its tap) by
+    3510; room 44's 653 by kWorldVerbLook (tapped twice) by 3491.
+  - kWorldComesBacks: global script 93 back to the place by 3510; 95 on
+    to room 45 (`to`) by 3491.
+  - kWorldValueArrivals: room 43 at 3510 (after 0464's caged row). No row
+    by 218.3: the answers of the things an arrival shows are filed by its
+    value alone, so a second row of value 1 there would file 640's twice
+    (the things file is then refused); 642 stays touchable with it.
+  - kWorldShutDoors: room 43's 639, opened by 650's tap, filed open by
+    the arrival at 3510.
+  - kWorldValueWays: 639 to room 46 with bits 215.11 and 218.3 set, before
+    0356's row to room 45 (at 684, its door nearest to where 96 puts
+    Bobbin: 685 is no door).
+  - kWorldArrivalVars, `always`: room 44 with bit 3512 set (the Bishop
+    there, as 95 begins with him).
+  - kWorldStoryPlaces: room 45 from room 44 (no door of the map leads in
+    any more: 43's way there is a value's), no way back into either.
+  - The version is "loom-v46".
+- The map (common/scummverse_world_maps.inc, edited by hand to match
+  tools/world_maps.py, build/foreign being gone): room 44's link 653 to 45
+  dropped (88 links); tools/world_maps.py: NOT_DOORS ('loom', 44, 653),
+  STORY_PLACES ('loom', 45) from 44 with its own door 655 to 43,
+  VALUED_WAYS ('loom', 43, 639, 46).
+- The export (engines/scumm/scummverse_world_export.inc) is unchanged.
+- Results.
+  - Loom's things file: 650's tap answers (16 lines, Cob's scene played
+    through and back, 639 and 640 touchable, 641 untouchable, bit 3510
+    left at 1); room 43 arrived at with 3510: 639 and 640 touchable, 650
+    and 641 untouchable, 640's second tap (global script 94, the visions'
+    count, var 198, 1) its answers; room 44's 653 tapped twice: the
+    ritual's lines, on to room 45 at 264,132, leaving 215.11 and 218.3 at
+    1. 470 answers with a value kept (0464's 464), 24 places arrived at
+    with one (23). Every other room's answers as 0464's; the scenes and
+    every other Loom file byte for byte as 0464's but loom-things.svo and
+    the version marker.
+  - Two full exports of every game with the patched binary byte for byte
+    the same, logs included (1155 and 190 worlds files). Against 0464's
+    full export only loom-things.svo, Loom's version marker (loom-v46)
+    and the log line naming it differ; no new warnings.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has one more case (16 of 16,
+    16 kept, 0 failed): room 43 caged, the cage's Opening, 639 no door,
+    650's tap: bit 3510, 639 a door, through a save and a load (650 no
+    longer shown); 639 to room 44, 653 there no door; 653 tapped twice: room
+    45, bits 218.3 and 215.11; through a save and a load; 655 back to room
+    43, 639 then on to room 46. Its castle case (0356's, in the
+    glassmakers' check) sets 3510 first. The whole verbs self-test on
+    this export: exit 0, PASS. Against 0464's binary on 0464's export the
+    log differs only in Loom's records (the new case: 81 more records, 54
+    more played, 27 more away), Loom's levels (15 to 16) and the counts of
+    Monkey's sword fights and Full Throttle's ride won and lost, which
+    follow the random stream as earlier surveys found.
+  - tools/test_sandbox_engine.py requires 16 where Loom's export is 0481's
+    (loom-v46) with rooms 43 to 46 (15 for 0464's, as before).
+  - test_panel: a new catalog case (the two bits kept, the two readers,
+    93 and 95, room 43's arrivals in order, 639 shut and filed by 3510,
+    653 no door, room 45 a story place from 44, 639's two ways by values
+    kept in order, room 44's `always` row, the version); 0464's case counts
+    room 43's caged row alone, 0356's ways check leaves the row to room 46
+    to it, 0414's arrival-needs check allows room 43's 3510 row, 0429's and
+    0443's `always` checks room 44's. test_panel (175 PASS), test_world
+    (13) and test_stage (25) pass under ASan/UBSan with -Wall -Wextra
+    -Werror.
+- Mutations: seven catalog mutations, each caught by test_panel (650's
+  reader dropped; 95 coming back to room 0; 639's shut-door row dropped;
+  the way to room 46 dropped; room 45's story place dropped, test_world
+  too; room 44's `always` row dropped; 653's link put back, test_world
+  too). End to end, the shut-door row dropped, built, Loom exported and
+  the verbs self-test run: the new case's gate fails (639 not shut), so
+  the self-test plays 15 of 15 and passes, and the case is caught only by
+  tools/test_sandbox_engine.py's count of 16 for loom-v46 (not run here);
+  put back, the rebuilt binary differs from the tested one only in its
+  build date.
+- Not followed: room 46 (the four of costume 122, 682 to 685: Closing and
+  Healing on each, local scripts 202 and 203, chaining 204, bit 3525 once
+  all four are untouchable, which opens room 47's box 2; 684 tapped twice,
+  global script 97; 683 tapped twice, to room 26), rooms 47, 26 and 50
+  (surveyed in loom14/work/survey-0492.md); the distaff taken in global
+  script 91 and picked up again in room 45 (656; the new engine's Bobbin
+  always has it, as before); bits 217.7 and 217.6 that 95 sets (room 43's
+  644 and 645 pictures) not kept; 642 touchable after the ritual.
+- Not run: the data suite and tools/test_sandbox_engine.py itself
+  (coordinator's); the doors and tour self-tests; test_talks and
+  test_duel (their files untouched).
+- Not tested on an iPhone.
+- Stacked in stack14 (0479 to 0483 on stack13's 0465 to 0478, over the live tree through 0464): loom14's 0492, renumbered 0481 (loom 21 = v46, as written). Conflicts: the version line (ours, then loom), its row of kWorldValueArrivals after 0465's Atlantis row, and the map's count line (stack13's indy3 rooms 122 with its loom links 88). Unit tests: all pass, test_panel 190. End checks on the whole stack (through 0483), every heavy job through the gate with make -j2. Two full exports of all 12 games were made with the build before 0483's last change, which touched only the verbs self-test's code and not the export. Both ran with exit 0 and are byte-identical (1273 files). Against stack13's export, only comi-24.svw is new and five version marks moved (comi 43, indy3 58, loom 46, monkey2 60, tentacle 61). The full tools/test_sandbox_engine.py on that export, built at 0483, gave exit 0 and 212 PASS. In the verbs self-test (final build) every game's cases played: Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, The Curse 20 of 20, Monkey Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6, exit 0. The doors and tour self-tests gave exit 0 (tour: 796 stops, 0 not shown), and their checks passed. The export checks (wchk) passed, and so did the Dig's bridges. The patches apply in turn to the live tree at d61b847 (0478) and give 0483's files exactly. Nothing was run on an iPhone.
+
+- Integrated (0479 to 0483 stacked on 0478): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
