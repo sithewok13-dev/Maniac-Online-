@@ -652,6 +652,58 @@ def check_boxing(worlds):
     return len(kinds)
 
 
+def check_fists(worlds):
+    # (From 0466) Fate of Atlantis's fist fights (kWorldFistFights,
+    # "atlantis-fists.svd", "SVK1"), wherever its export is 0466's
+    # (atlantis-v42): the frame's ticks (global 72's VAR_TIMER_NEXT), Indy's
+    # numbers (global 1's 321, 323 to 325), the opening 72 begins 46 with,
+    # 72's own foe, and each fight's call of 72 with its foe's numbers, as
+    # read with descumm: room 32's desert chaser drawn by its local 200 (in
+    # the cell its 250 names, his health within 10 of Indy's most and 330
+    # four times 329; elsewhere its other ranges), room 65's house with 72's
+    # own, the inline runs of rooms 10, 33, 41 and 97 and of the labyrinth's
+    # guards (globals 186 to 191), room 67's two with 72's own; room 97's
+    # without the 0 key's knock-out.
+    path = worlds/'atlantis-fists.svd'
+    if not exported_since(worlds, 'atlantis', 42) or not path.exists():
+        return 0
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    foe = (326, 327, 328, 329, 330, 333, 334, 335, 337, 336)
+
+    def sets(*values):
+        return [(v, 0, x, 0, 0) for v, x in zip(foe, values)]
+
+    def drawn(*ranges):
+        return [(v, 2, 4, 329, 0) if r == 'x4' else (v, 1, r[0], r[1], 1 if len(r) > 2 else 0) for v, r in zip(foe, ranges)]
+    rows = [((32, 212, 0, 0, 5, -1, 252, 28, 0, 154, 195), 3, drawn((-10, 20, 1), (20, 10), (35, 15), (7, 13), 'x4', (35, 15), (7, 6), (40, 50), (50, 40), (5, 15))),
+            ((32, 212, 0, 1, 5, -1, 252, 28, 0, 154, 195), 3, drawn((150, 150), (20, 20), (20, 30), (5, 10), (20, 80), (30, 20), (5, 5), (30, 60), (30, 70), (1, 19))),
+            ((65, 203, 0, 0, 7, 30, 275, 213, 205, 0, 0), 1, []),
+            ((10, 200, 0, 0, 5, 7, 350, 270, 0, 0, 0), 3, sets(400, 30, 30, 10, 40, 20, 8, 50, 25, 3)),
+            ((33, 202, 0, 0, 12, 30, 730, 585, 0, 0, 0), 3, sets(231, 40, 20, 30, 50, 20, 8, 20, 25, 20)),
+            ((41, 224, 0, 0, 5, 159, 143, 260, 0, 0, 0), 3, sets(50, 60, 10, 2, 10, 20, 5, 40, 10, 20)),
+            ((67, 213, 0, 0, 5, 161, 300, 212, 0, 0, 0), 1, []),
+            ((67, 213, 1, 0, 5, 161, 410, 240, 0, 0, 0), 1, []),
+            ((97, 202, 0, 0, 11, 30, 100, 310, 0, 0, 0), 2, sets(600, 20, 80, 15, 50, 10, 40, 80, 90, 4)),
+            ((0, 186, 0, 0, 6, 4, 160, 272, 0, 0, 0), 3, sets(300, 40, 50, 15, 100, 30, 15, 60, 80, 3)),
+            ((0, 187, 0, 0, 7, 5, 130, 220, 0, 0, 0), 3, sets(200, 30, 20, 8, 100, 30, 7, 38, 90, 5)),
+            ((0, 188, 0, 0, 8, 4, 35, 106, 0, 0, 0), 3, sets(200, 16, 50, 10, 20, 50, 10, 40, 30, 2)),
+            ((0, 189, 0, 0, 9, 30, 197, 63, 0, 0, 0), 3, sets(300, 50, 15, 6, 60, 50, 8, 40, 80, 1)),
+            ((0, 190, 0, 0, 10, 161, 290, 145, 0, 0, 0), 3, sets(500, 40, 50, 10, 100, 20, 15, 25, 30, 3)),
+            ((0, 191, 0, 0, 11, 162, 35, 118, 0, 0, 0), 3, sets(650, 50, 80, 50, 200, 20, 15, 30, 90, 15))]
+    wanted = [b'SVK1' + struct.pack('<6h', 6, 300, 5, 100, 10, 0)]
+    wanted += [struct.pack('<hBhhh', *n) for n in sets(300, 40, 10, 10, 50, 10, 8, 50, 90, 1)]
+    wanted.append(struct.pack('<B', len(rows)))
+    for row, flags, numbers in rows:
+        wanted.append(struct.pack('<11hB', *row, flags))
+        wanted += [struct.pack('<hBhhh', *n) for n in numbers]
+    if data != b''.join(wanted):
+        raise SystemExit('FAIL: Fate of Atlantis\'s fist fights not as their scripts set them (global 72\'s, 1\'s, each caller\'s call of 72 and its foe; '
+                         'room 32\'s local 200\'s draws) (export atlantis again: tools/export_worlds.py)')
+    return len(rows)
+
+
 def talk_steps(path, room, obj, kind, taken=False):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
@@ -1861,6 +1913,9 @@ if __name__ == '__main__':
         boxers = check_boxing(worlds)
         if boxers:
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
+        fists = check_fists(worlds)
+        if fists:
+            print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
         officer = check_officer(worlds)
         if officer:
             print(f'PASS: the Last Crusade\'s officer\'s talk as global 108 plays it: {officer} steps, his fights\' openings, pass 337 handed over (from 0373)')

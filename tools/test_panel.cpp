@@ -8742,5 +8742,32 @@ int main() {
 		assert(!worldValueArrival(atlantis, 77) && !worldValueArrival(atlantis, 13));
 	}
 	std::puts("PASS: from 0465 Fate of Atlantis's first bead (Tikal's shiny bead, Iceland's ice cave by the beads, the ice melted, the figurine) in the catalog");
+	// (From 0466) Fate of Atlantis's fist fights: fifteen rows of
+	// kWorldFistFights, the desert chaser's two first (room 32's local 212,
+	// drawn by its local 200, both branches, Indy at 154 and him at 195),
+	// room 65's with global 72's own foe; one catch (kWorldFistCatches): room
+	// 32 from room 20 on the fists path (238 at 1), not with the Sunstone
+	// (934), its row a row of the file's, its end (367: 1 to 3) and the
+	// chaser beaten (bit 52 = 37 + 138 - 123, room 20 being cell 138) kept;
+	// its export's version 42 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(worldExportVersion("atlantis") >= 42 && worldFistFights(atlantis) && !worldFistFights(3));
+		assert(sizeof(kWorldFistFights) / sizeof(kWorldFistFights[0]) == 15);
+		const WorldFistFight &a = kWorldFistFights[0], &b = kWorldFistFights[1], &h = kWorldFistFights[2];
+		assert(a.room == 32 && a.script == 212 && a.stats == kWorldFistsDrawn && !a.set && b.set == 1 && a.actor == 5 && a.playedX == 154 && a.opponentX == 195);
+		assert(h.room == 65 && h.script == 203 && h.stats == kWorldFistsDefaults && h.actor == 7);
+		for (const WorldFistFight &f : kWorldFistFights) assert(f.game == atlantis && f.script > 0 && (f.stats == kWorldFistsDrawn) == (f.room == 32));
+		assert(sizeof(kWorldFistCatches) / sizeof(kWorldFistCatches[0]) == 1);
+		const WorldFistCatch *c = worldFistCatch(atlantis, 32);
+		assert(c && c->from == 20 && c->path == 238 && c->pathAt == 1 && c->unless == 934 && c->beaten == 0x8000 + 37 + 138 - 123 && c->result == 367 && !worldFistCatch(atlantis, 20));
+		bool row = false;
+		for (const WorldFistFight &f : kWorldFistFights) row = row || (f.room == c->room && f.script == c->script && f.set == c->set);
+		assert(row && worldPresetInstance(atlantis, 20) == 138);
+		assert(worldKeptValue(atlantis, c->result) && worldKeptValue(atlantis, c->beaten) && worldKeptValue(atlantis, c->path));
+		assert(worldKeptValueAs(atlantis, c->result, 3) == 3 && worldKeptValueAs(atlantis, c->result, 4) < 0);
+	}
+	std::puts("PASS: from 0466 Fate of Atlantis's fist fights (kWorldFistFights, the file's rows; the desert chaser's catch, kWorldFistCatches, its end and bit 52 kept) in the catalog");
 	return 0;
 }

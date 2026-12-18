@@ -63,7 +63,7 @@ def main():
         for name in exported + guests + markers + panels + things + fights + talks:
             shutil.copy2(docs/'worlds'/name, a.out/name)
         for line in log.splitlines():
-            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:
+            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:
                 print(line.strip())
         print(f'{len(exported)} scenes, {len(guests)} characters, {len(panels)} verb panels exported to {a.out} in {time.time() - started:.0f}s')
         # (From 0250: a timed event's first wait (kWorldTimed) not as the
@@ -89,6 +89,12 @@ def main():
         flight = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world flight' in line and 'not as its script' in line]
         if flight:
             print('\n'.join(flight) + '\nFAIL: a flight not as its scripts have it (common/scummverse_world_catalog.h, kWorldFlights)')
+            return 1
+        # (From 0466: a game's fist fights (kWorldFistFights) not as its
+        # scripts set them, told by the export.)
+        fists = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world fists' in line and 'not as its script' in line]
+        if fists:
+            print('\n'.join(fists) + '\nFAIL: fist fights not as their scripts set them (common/scummverse_world_catalog.h, kWorldFistFights)')
             return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)

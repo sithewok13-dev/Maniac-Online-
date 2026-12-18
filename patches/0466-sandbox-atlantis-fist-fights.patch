@@ -1,0 +1,1704 @@
+diff --git a/common/module.mk b/common/module.mk
+index 44953e20..e46f0288 100644
+--- a/common/module.mk
++++ b/common/module.mk
+@@ -37,6 +37,7 @@ MODULE_OBJS := \
+ 	scummverse_panel.o \
+ 	scummverse_restore.o \
+ 	scummverse_duel.o \
++	scummverse_duel_fists.o \
+ 	scummverse_talks.o \
+ 	rational.o \
+ 	rendermode.o \
+diff --git a/common/scummverse_duel_fists.cpp b/common/scummverse_duel_fists.cpp
+new file mode 100644
+index 00000000..febb4097
+--- /dev/null
++++ b/common/scummverse_duel_fists.cpp
+@@ -0,0 +1,625 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: Fate of Atlantis's fist fights (from 0466). See
++// common/scummverse_duel_fists.h.
++#include "common/scummverse_duel_fists.h"
++
++#include <cstring>
++#include <map>
++#include <memory>
++#include <mutex>
++
++namespace Scummverse {
++namespace Duel {
++
++const int kFoeVars[FistsBridge::kFoeNumbers] = {326, 327, 328, 329, 330, 333, 334, 335, 337, 336};
++
++namespace {
++struct Reader {
++	const uint8_t *p, *end; bool ok;
++	int u8() { if (p >= end) { ok = false; return 0; } return *p++; }
++	int s16() { const int lo = u8(), hi = u8(); return (int16_t)(uint16_t)(lo | hi << 8); }
++};
++// (Global 47's keys as 46 lays them out: the three blocks, the three
++// punches, a step back (any of its three keys), the 0 key's punch; 17 its
++// step in.)
++enum { kKeyNone = 0, kKeyBlockHigh = 1, kKeyBlockMiddle, kKeyBlockLow, kKeyPunchHigh, kKeyPunchMiddle, kKeyPunchLow, kKeyBack, kKeyKnockOut, kKeyStepIn = 17 };
++// (Its scripts' resume points.)
++enum { kTop = 0, kPunch2, kBack1, kBack2, kStep1, kStep2, kEnd2, kEnd3, kEnd,
++	kRest, kRestBack1, kRestBack2, kRestBack3, kWaitFor, kWaitCheck,
++	kIn1, kIn2, kIn3, kWound, kOut,
++	kBlock1, kBlock2,
++	kHurt1, kHit1, kHit2, kHurtFoe1, kHitFoe1, kHitFoe2, kKo1, kKo2, kKo3, kKo4,
++	kRegen, kRegenSlow };
++}
++
++const FistsRow *Fists::row(int room, int script, int set) const {
++	for (const FistsRow &r : rows) if (r.room == room && r.script == script && r.set == set) return &r;
++	return nullptr;
++}
++
++bool Fists::valid() const {
++	auto numbersOk = [](const std::vector<FistsNumber> &n) {
++		if (n.size() != (size_t)FistsBridge::kFoeNumbers) return false;
++		for (int k = 0; k < FistsBridge::kFoeNumbers; ++k) {
++			if (n[k].var != kFoeVars[k] || n[k].how < FistsBridge::kSet || n[k].how > FistsBridge::kTimes) return false;
++			if (n[k].how == FistsBridge::kDrawn && (n[k].b < 0 || n[k].b > 255)) return false;
++			if (n[k].how == FistsBridge::kTimes) {
++				bool before = false;
++				for (int j = 0; j < k; ++j) before = before || n[j].var == n[k].b;
++				if (!before || n[k].a < 1) return false;
++			}
++		}
++		return true;
++	};
++	if (tick < 1 || tick > 60 || mostHealth < 1 || light < 0 || heavy < 0 || regen < 0 || !numbersOk(defaults)) return false;
++	for (const FistsRow &r : rows) {
++		if (r.room < 0 || r.script <= 0 || r.ringA == r.ringB) return false;
++		if (r.preset ? !numbersOk(r.numbers) : !r.numbers.empty()) return false;
++	}
++	return true;
++}
++
++bool parseFists(const uint8_t *data, size_t size, Fists &out, std::string &error) {
++	out = Fists();
++	if (!data || size < 4 || std::memcmp(data, "SVK1", 4)) { error = "not a fists file"; return false; }
++	Reader r = {data + 4, data + size, true};
++	auto numbers = [&](std::vector<FistsNumber> &n) {
++		for (int k = 0; k < FistsBridge::kFoeNumbers && r.ok; ++k) {
++			FistsNumber x;
++			x.var = r.s16(); x.how = r.u8(); x.a = r.s16(); x.b = r.s16(); x.c = r.s16();
++			n.push_back(x);
++		}
++	};
++	for (int *f : {&out.tick, &out.mostHealth, &out.light, &out.heavy, &out.regen, &out.opening}) *f = r.s16();
++	numbers(out.defaults);
++	const int count = r.u8();
++	for (int i = 0; i < count && r.ok; ++i) {
++		FistsRow x;
++		for (int *f : {&x.room, &x.script, &x.nth, &x.set, &x.actor, &x.costume, &x.ringA, &x.ringB, &x.backs, &x.playedX, &x.opponentX}) *f = r.s16();
++		const int flags = r.u8();
++		if (flags & ~3) { error = "a row's flags"; out = Fists(); return false; }
++		x.knockOut = flags & 1; x.preset = flags & 2;
++		if (x.preset) numbers(x.numbers);
++		out.rows.push_back(x);
++	}
++	if (!r.ok) { error = "cut short"; out = Fists(); return false; }
++	if (r.p != r.end) { error = "more after its end"; out = Fists(); return false; }
++	if (!out.valid()) { error = "its numbers"; out = Fists(); return false; }
++	return true;
++}
++
++std::vector<uint8_t> writeFists(const Fists &f) {
++	std::vector<uint8_t> o = {'S', 'V', 'K', '1'};
++	auto u8 = [&](int v) { o.push_back((uint8_t)v); };
++	auto s16 = [&](int v) { u8(v & 0xFF); u8((v >> 8) & 0xFF); };
++	auto numbers = [&](const std::vector<FistsNumber> &n) { for (const FistsNumber &x : n) { s16(x.var); u8(x.how); s16(x.a); s16(x.b); s16(x.c); } };
++	for (int v : {f.tick, f.mostHealth, f.light, f.heavy, f.regen, f.opening}) s16(v);
++	numbers(f.defaults);
++	u8((int)f.rows.size());
++	for (const FistsRow &x : f.rows) {
++		for (int v : {x.room, x.script, x.nth, x.set, x.actor, x.costume, x.ringA, x.ringB, x.backs, x.playedX, x.opponentX}) s16(v);
++		u8((x.knockOut ? 1 : 0) | (x.preset ? 2 : 0));
++		if (x.preset) numbers(x.numbers);
++	}
++	return o;
++}
++
++int FistsDraws::upTo(int n) {
++	if (n <= 0) return 0;
++	_state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
++	return (int)(_state % (uint32_t)(n + 1));
++}
++
++// (Room 32's local 200: each in its order, a draw of 0 to its span added to
++// its low end, which is the one played's most health's for the first of the
++// cell's own chaser; 330 there four times 329 as drawn.)
++Fisticuffs::Foe Fisticuffs::foeOf(const Fists &f, const FistsRow *row, FistsDraws &draws) {
++	const std::vector<FistsNumber> &n = row && row->preset ? row->numbers : f.defaults;
++	int v[FistsBridge::kFoeNumbers] = {};
++	for (size_t k = 0; k < n.size() && k < (size_t)FistsBridge::kFoeNumbers; ++k) {
++		const FistsNumber &x = n[k];
++		if (x.how == FistsBridge::kSet) v[k] = x.a;
++		else if (x.how == FistsBridge::kDrawn) v[k] = draws.upTo(x.b) + x.a + (x.c ? f.mostHealth : 0);
++		else for (size_t j = 0; j < k; ++j) if (n[j].var == x.b) v[k] = x.a * v[j];
++	}
++	Foe foe;
++	int *to[FistsBridge::kFoeNumbers] = {&foe.health, &foe.windUp, &foe.block, &foe.light, &foe.heavy, &foe.blockInAttack, &foe.regen, &foe.attack, &foe.combo, &foe.hitsBack};
++	for (int k = 0; k < FistsBridge::kFoeNumbers; ++k) *to[k] = v[k];
++	return foe;
++}
++
++int Fisticuffs::distance() const { return _dir > 0 ? _ox - _px : _px - _ox; }
++
++// (47's and 48's, 52's ring: past an end, back by 8.)
++int Fisticuffs::clampPlayed(int x) { if (x < _lo) x += 8; if (x > _hi) x -= 8; return x; }
++int Fisticuffs::clampOpponent(int x) { return clampPlayed(x); }
++
++bool Fisticuffs::running(int script) const {
++	for (const Slot &s : _slot) if (s.status != kDead && s.script == script) return true;
++	return false;
++}
++
++void Fisticuffs::stop(int script) {
++	for (int k = kFixed; k < kSlots; ++k) if (_slot[k].status != kDead && _slot[k].script == script) kill(k);
++}
++
++void Fisticuffs::over(int result) {
++	if (_result == FistsBridge::kOn) _result = result;
++	for (int k = 0; k < kSlots; ++k) if (_slot[k].status != kDead) kill(k);
++}
++
++// A script begun (51, 52 or 25): the one running stopped, the lowest free
++// slot after 46's six, run at once (its slot's frame done).
++int Fisticuffs::begin(int script) {
++	stop(script);
++	for (int k = kFixed; k < kSlots; ++k) {
++		if (_slot[k].status != kDead) continue;
++		const int gen = _slot[k].gen;
++		_slot[k] = Slot();
++		_slot[k].gen = gen; _slot[k].script = script; _slot[k].status = kRunning;
++		exec(k);
++		return k;
++	}
++	return -1;
++}
++
++void Fisticuffs::exec(int slot) {
++	if (_result != FistsBridge::kOn || _slot[slot].status != kRunning) return;
++	_slot[slot].didexec = true;
++	switch (_slot[slot].script) {
++	case 47: s47(slot); break;
++	case 48: s48(slot); break;
++	case 51: s51(slot); break;
++	case 52: s52(slot); break;
++	case 25: s25(slot); break;
++	case 29: s29(slot); break;
++	default: break; // (46 waiting, 49 and 50 drawing)
++	}
++}
++
++// One frame: the delays run down by the frame's ticks, then each slot.
++void Fisticuffs::frame() {
++	++_frames; ++_round.frames;
++	for (Slot &s : _slot)
++		if (s.status == kPaused && !s.frozen && (s.delay -= _tick) < 0) { s.status = kRunning; s.delay = 0; }
++	for (Slot &s : _slot) s.didexec = false;
++	for (int k = 0; k < kSlots && _result == FistsBridge::kOn; ++k)
++		if (_slot[k].status == kRunning && !_slot[k].frozen && !_slot[k].didexec) exec(k);
++}
++
++// (27: off the health, an eighth off the other side's charges.)
++void Fisticuffs::hurtPlayed(int amount) {
++	_v322 -= amount; if (_v322 < 0) _v322 = 0;
++	amount /= 8;
++	_v340 -= amount; _v341 -= amount;
++	if (_v340 < 1) _v340 = 1;
++	if (_v341 < 1) _v341 = 1;
++}
++
++// (28: four fifths off his health, a fifth of that off his charges.)
++void Fisticuffs::hurtOpponent(int amount) {
++	amount = amount * 4 / 5;
++	_v326 -= amount; if (_v326 < 0) _v326 = 0;
++	_round.dealt += amount;
++	amount /= 5;
++	_v331 -= amount; _v332 -= amount;
++	if (_v331 < 1) _v331 = 1;
++	if (_v332 < 1) _v332 = 1;
++}
++
++// ---- 47: the one played. ----
++void Fisticuffs::s47(int slot) {
++	Slot &s = _slot[slot];
++	const int gen = s.gen;
++	for (;;) {
++		switch (s.pc) {
++		case kTop: {
++			int key = _v318;
++			if (key != kKeyBack) { s.l1 = 0; _v343 = 0; }
++			const int d = distance();
++			if (d > 30 && (key == kKeyKnockOut || key == kKeyPunchHigh || key == kKeyPunchLow || key == kKeyPunchMiddle)) key = kKeyStepIn;
++			if (d < 22) key = kKeyBack;
++			_v318 = key;
++			if (key == kKeyKnockOut) {
++				_v319 = 20; _round.move = 20;
++				begin(25);
++				if (!alive(slot, gen)) return;
++				s.pc = kEnd; continue;
++			}
++			if (key >= kKeyBlockHigh && key <= kKeyBlockLow) { _v319 = s.l2 = 5 + key; _round.move = _v319; s.pc = kEnd; continue; }
++			if (key >= kKeyPunchHigh && key <= kKeyPunchLow) {
++				draw(1); // (its look's)
++				_v319 = 5 + key; _round.move = _v319;
++				begin(51);
++				if (!alive(slot, gen)) return;
++				hold(slot, kPunch2); return;
++			}
++			if (key == kKeyBack) { _v319 = 16; _round.move = 16; hold(slot, kBack1); return; }
++			if (key == kKeyStepIn) { _v319 = 17; _round.move = 17; hold(slot, kStep1); return; }
++			if (key == kKeyNone) { _v319 = 0; _round.move = 0; }
++			s.pc = kEnd; continue;
++		}
++		case kPunch2:
++			begin(25);
++			if (!alive(slot, gen)) return;
++			s.pc = kEnd; continue;
++		case kBack1: hold(slot, kBack2); return;
++		case kBack2:
++			_px -= _dir;
++			if (s.l1) ++_v343;
++			if (_px < _lo) { _px += 8; _v343 = 3; }
++			if (_px > _hi) { _px -= 8; _v343 = 3; }
++			if (_v343 > 2) { over(FistsBridge::kBackedOff); return; }
++			s.l1 = 1;
++			s.pc = kEnd; continue;
++		case kStep1: hold(slot, kStep2); return;
++		case kStep2:
++			_px = clampPlayed(_px + _dir);
++			_v343 = 0;
++			s.pc = kEnd; continue;
++		case kEnd:
++			if (_v319 == 0 || _v319 == 17 || _v319 == 16) _v319 = s.l2;
++			_v318 = kKeyNone;
++			hold(slot, kEnd2); return;
++		case kEnd2: hold(slot, kEnd3); return;
++		case kEnd3: hold(slot, kTop); return;
++		default: return;
++		}
++	}
++}
++
++// ---- 48: the foe at rest. ----
++void Fisticuffs::s48(int slot) {
++	Slot &s = _slot[slot];
++	const int gen = s.gen;
++	for (;;) {
++		switch (s.pc) {
++		case kTop:
++			if (_v320) { begin(52); if (!alive(slot, gen)) return; hold(slot, kWaitCheck); return; }
++			s.pc = kRest; continue;
++		case kRest:
++			_v320 = 7;
++			if (_v344 >= _foe.hitsBack) { _v344 = 0; _v320 = 16; hold(slot, kRestBack1); return; }
++			if (draw(100) < _foe.attack) { begin(52); if (!alive(slot, gen)) return; }
++			hold(slot, kWaitCheck); return;
++		case kRestBack1: hold(slot, kRestBack2); return;
++		case kRestBack2:
++			_ox = clampOpponent(_ox + _dir); // (less 347, which is -346)
++			++_round.hisBacks;
++			hold(slot, kRestBack3); return;
++		case kRestBack3: s.pc = kRest; continue;
++		case kWaitCheck:
++			if (!running(52) && !running(51)) { s.pc = kRest; continue; }
++			hold(slot, kWaitCheck); return;
++		default: return;
++		}
++	}
++}
++
++// ---- 51: his reaction to a punch. ----
++void Fisticuffs::s51(int slot) {
++	Slot &s = _slot[slot];
++	switch (s.pc) {
++	case kTop:
++		if (_v320 >= 9 && _v320 <= 12) { if (draw(100) > _foe.blockInAttack) { kill(slot); return; } }
++		else if (draw(100) > _foe.block) { kill(slot); return; }
++		if (_v319 == 9) _v320 = 6;
++		else if (_v319 == 10) _v320 = 7;
++		else if (_v319 == 11) _v320 = 8;
++		stop(52);
++		hold(slot, kBlock1); return;
++	case kBlock1: hold(slot, kBlock2); return;
++	default: kill(slot); return;
++	}
++}
++
++// ---- 52: his attack. ----
++void Fisticuffs::s52(int slot) {
++	Slot &s = _slot[slot];
++	const int gen = s.gen;
++	switch (s.pc) {
++	case kTop: {
++		_v320 = 0;
++		if (distance() > 30) { _v320 = 17; hold(slot, kIn1); return; }
++		const int r = draw(1);
++		if (_v319 == 6) s.l1 = r ? 11 : 10;
++		else if (_v319 == 7) s.l1 = r ? 11 : 9;
++		else if (_v319 == 8) s.l1 = r ? 9 : 10;
++		else s.l1 = 9;
++		_v320 = 12;
++		wait(slot, kWound, _foe.windUp); return;
++	}
++	case kIn1: hold(slot, kIn2); return;
++	case kIn2: _ox = clampOpponent(_ox - _dir); ++_round.hisSteps; hold(slot, kIn3); return;
++	case kWound: _v320 = s.l1; draw(1); hold(slot, kOut); return; // (its look's draw)
++	case kOut:
++		begin(25);
++		if (!alive(slot, gen)) return;
++		kill(slot); return;
++	default: kill(slot); return;
++	}
++}
++
++// ---- 25: a hit. ----
++void Fisticuffs::s25(int slot) {
++	Slot &s = _slot[slot];
++	switch (s.pc) {
++	case kTop:
++		if (distance() > 30) { kill(slot); return; }
++		for (int h = 9; h <= 11; ++h) if (_v320 == h) { hold(slot, _v319 == h - 3 ? kHurt1 : kHit1); return; }
++		for (int h = 9; h <= 11; ++h) if (_v319 == h) { hold(slot, _v320 == h - 3 ? kHurtFoe1 : kHitFoe1); return; }
++		if (_v319 == 20 && _knockOut) {
++			// (Its cut-scene: global 20, the cut-scene's start, freezes every
++			// other script until global 21 at its end.)
++			for (int k = 0; k < kSlots; ++k) if (k != slot) _slot[k].frozen = true;
++			_v326 = 0; _round.knockedOut = true; hold(slot, kKo1); return;
++		}
++		kill(slot); return;
++	case kHurt1: { // (blocked: his light charge)
++		const int amount = _v331;
++		hurtPlayed(amount); _round.taken += amount; ++_round.hisBlocked;
++		_v331 /= 2; _v332 /= 2;
++		if (_v322 <= 0) { over(FistsBridge::kLost); return; }
++		kill(slot); return;
++	}
++	case kHit1: hold(slot, kHit2); return;
++	case kHit2: {
++		const int amount = _v332;
++		hurtPlayed(amount); _round.taken += amount; ++_round.hisLanded;
++		_v331 = 0; _v332 = 0;
++		if (_v322 <= 0) { over(FistsBridge::kLost); return; }
++		_v344 = 0;
++		kill(slot); return;
++	}
++	case kHurtFoe1:
++		hurtOpponent(_v340); ++_round.blocked;
++		_v340 /= 2; _v341 /= 2;
++		if (_v326 <= 0) { over(FistsBridge::kWon); return; }
++		_v344 = 0;
++		kill(slot); return;
++	case kHitFoe1: hold(slot, kHitFoe2); return;
++	case kHitFoe2:
++		hurtOpponent(_v341); ++_round.landed;
++		_v340 = 0; _v341 = 0;
++		if (_v326 <= 0) { over(FistsBridge::kWon); return; }
++		++_v344;
++		if (draw(100) > _foe.combo) stop(52);
++		kill(slot); return;
++	case kKo1: hold(slot, kKo2); return;
++	case kKo2: hold(slot, kKo3); return;
++	case kKo3: hold(slot, kKo4); return;
++	case kKo4: // (the cut-scene's end, then 54 chained)
++		for (Slot &x : _slot) x.frozen = false;
++		if (_v326 <= 0) { over(FistsBridge::kWon); return; }
++		kill(slot); return;
++	default: kill(slot); return;
++	}
++}
++
++// ---- 29: the charges' refills, each frame. ----
++void Fisticuffs::s29(int slot) {
++	Slot &s = _slot[slot];
++	auto up = [](int &v, int by, int most) { if (v < most) v += by; if (v > most) v = most; };
++	if (s.pc == kRegenSlow) {
++		up(_v341, _regen342, _most339);
++		up(_v340, _regen342, _most338);
++		hold(slot, kRegen); return;
++	}
++	up(_v332, _foe.regen, _foe.heavy);
++	up(_v331, _foe.regen, _foe.light);
++	if (_v341 > _most339 / 2) { up(_v341, _v341 / 3, _most339); up(_v340, _v340 / 3, _most338); }
++	else if (_v341 > _most339 / 4) { up(_v341, _v341 / 6, _most339); up(_v340, _v340 / 6, _most338); }
++	else { wait(slot, kRegenSlow, 20); return; }
++	hold(slot, kRegen);
++}
++
++bool Fisticuffs::start(const Fists &f, const Foe &foe, int health, int playedX, int opponentX, int ringA, int ringB, bool knockOut, uint32_t seed) {
++	*this = Fisticuffs();
++	if (!f.valid() || health <= 0 || foe.health <= 0) return false;
++	_draws.reseed(seed);
++	_foe = foe; _tick = f.tick; _knockOut = knockOut;
++	_lo = ringA < ringB ? ringA : ringB; _hi = ringA < ringB ? ringB : ringA;
++	_px = playedX; _ox = opponentX;
++	// (Global 72: Indy's numbers, the charges at their most, 367 at 0.)
++	_most338 = f.light; _most339 = f.heavy; _regen342 = f.regen;
++	_v340 = _most338; _v341 = _most339; _v331 = foe.light; _v332 = foe.heavy;
++	_v322 = health; _v326 = foe.health;
++	_result = FistsBridge::kOn;
++	// (46: who faces whom, the first key the middle block, its opening.)
++	_dir = _ox > _px ? 8 : -8;
++	_v343 = 0; _v318 = kKeyBlockMiddle; _v320 = f.opening;
++	_slot[0].script = 46; _slot[0].status = kPaused; _slot[0].delay = 432000;
++	const int order[5] = {47, 48, 49, 50, 29};
++	for (int k = 0; k < 5; ++k) { _slot[1 + k].script = order[k]; _slot[1 + k].status = kRunning; _slot[1 + k].l2 = 7; }
++	_slot[3].status = _slot[4].status = kPaused; _slot[3].delay = _slot[4].delay = 0x7FFFFFFF; // (the bars: nothing of the fight)
++	for (int k = 1; k <= 5; ++k) exec(k);
++	// (Then the frames up to 47's first look at a key.)
++	for (int n = 0; n < 100000 && _result == FistsBridge::kOn && !(_slot[1].status == kRunning && _slot[1].pc == kTop); ++n) frame();
++	_round = Round();
++	return true;
++}
++
++std::vector<int> Fisticuffs::moves() const {
++	using namespace FistsBridge;
++	if (over()) return {};
++	const int d = distance();
++	if (d < 22) return {kStepBack, kBackOff};
++	if (d > 30) return {kBlockHigh, kBlockMiddle, kBlockLow, kStepIn, kStepBack, kWait, kBackOff};
++	std::vector<int> m = {kBlockHigh, kBlockMiddle, kBlockLow, kPunchHigh, kPunchMiddle, kPunchLow};
++	if (_knockOut) m.push_back(kKnockOut);
++	for (int x : {kStepBack, kWait, kBackOff}) m.push_back(x);
++	return m;
++}
++
++// A turn: its key given as 47 next looks (24 sets 318; Esc also 343 at 400),
++// then the frames until it looks again, or the end.
++bool Fisticuffs::play(int move) {
++	using namespace FistsBridge;
++	if (over()) return false;
++	bool offered = false;
++	for (int m : moves()) offered = offered || m == move;
++	if (!offered) return false;
++	_round = Round();
++	++_turns;
++	switch (move) {
++	case kBlockHigh: case kBlockMiddle: case kBlockLow: _v318 = move - 5; break;
++	case kPunchHigh: case kPunchMiddle: case kPunchLow: _v318 = move - 5; break;
++	case kStepIn: _v318 = kKeyPunchMiddle; break; // (out of reach: 47's step in)
++	case kKnockOut: _v318 = kKeyKnockOut; break;
++	case kStepBack: _v318 = kKeyBack; break;
++	case kBackOff: _v343 = 400; _v318 = kKeyBack; break;
++	default: _v318 = kKeyNone; break;
++	}
++	frame(); // (47 looks)
++	for (int n = 0; n < 100000 && _result == kOn && !(_slot[1].status == kRunning && _slot[1].pc == kTop); ++n) frame();
++	for (int k = kFixed; k < kSlots; ++k)
++		if (_slot[k].status != kDead && _slot[k].script == 52 && (_slot[k].pc == kWound)) _round.winding = _slot[k].l1;
++	return true;
++}
++
++} // End of namespace Duel
++
++// ---- The bridge. ----
++namespace FistsBridge {
++namespace {
++std::mutex &lock() { static std::mutex m; return m; }
++std::map<int, Duel::Fists> &files() { static std::map<int, Duel::Fists> f; return f; }
++struct Under { int game = -1; Duel::Fisticuffs bout; bool on = false; };
++Under &under() { static Under u; return u; }
++Duel::Fists &building() { static Duel::Fists f; return f; }
++void copy(const std::string &s, char *out, size_t capacity) {
++	if (!out || !capacity) return;
++	const size_t n = s.size() < capacity - 1 ? s.size() : capacity - 1;
++	std::memcpy(out, s.data(), n); out[n] = 0;
++}
++void numbersFrom(const int *in, std::vector<Duel::FistsNumber> &out) {
++	out.clear();
++	for (int k = 0; k < kFoeNumbers; ++k) {
++		Duel::FistsNumber x;
++		x.var = in[k * 5]; x.how = in[k * 5 + 1]; x.a = in[k * 5 + 2]; x.b = in[k * 5 + 3]; x.c = in[k * 5 + 4];
++		out.push_back(x);
++	}
++}
++}
++
++bool load(int game, const unsigned char *data, size_t size, char *error, size_t capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	Duel::Fists f;
++	std::string why;
++	if (!Duel::parseFists(data, size, f, why)) { files().erase(game); copy(why, error, capacity); return false; }
++	files()[game] = f;
++	return true;
++}
++
++bool loaded(int game) { std::lock_guard<std::mutex> g(lock()); return files().count(game) != 0; }
++
++void clear() { std::lock_guard<std::mutex> g(lock()); files().clear(); under() = Under(); }
++
++int number(int game, const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	auto it = files().find(game);
++	if (it == files().end() || !name) return -1;
++	const Duel::Fists &f = it->second;
++	const struct { const char *name; int value; } n[] = {{"tick", f.tick}, {"mostHealth", f.mostHealth}, {"light", f.light}, {"heavy", f.heavy},
++		{"regen", f.regen}, {"opening", f.opening}, {"rows", (int)f.rows.size()}};
++	for (const auto &x : n) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++int row(int game, int index, const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	auto it = files().find(game);
++	if (it == files().end() || !name || index < 0 || index >= (int)it->second.rows.size()) return -1;
++	const Duel::FistsRow &r = it->second.rows[index];
++	const struct { const char *name; int value; } n[] = {{"room", r.room}, {"script", r.script}, {"nth", r.nth}, {"set", r.set}, {"actor", r.actor},
++		{"costume", r.costume}, {"ringA", r.ringA}, {"ringB", r.ringB}, {"backs", r.backs}, {"playedX", r.playedX}, {"opponentX", r.opponentX},
++		{"knockOut", r.knockOut ? 1 : 0}, {"preset", r.preset ? 1 : 0}};
++	for (const auto &x : n) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++int foe(int game, int index, int k, const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	auto it = files().find(game);
++	if (it == files().end() || !name || k < 0 || k >= kFoeNumbers || index < -1 || index >= (int)it->second.rows.size()) return -1;
++	const std::vector<Duel::FistsNumber> &n = index < 0 ? it->second.defaults : it->second.rows[index].numbers;
++	if (k >= (int)n.size()) return -1;
++	const struct { const char *name; int value; } v[] = {{"var", n[k].var}, {"how", n[k].how}, {"a", n[k].a}, {"b", n[k].b}, {"c", n[k].c}};
++	for (const auto &x : v) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++bool begin(int game, int room, int script, int set, int health, unsigned seed) {
++	std::lock_guard<std::mutex> g(lock());
++	under() = Under();
++	auto it = files().find(game);
++	if (it == files().end()) return false;
++	const Duel::FistsRow *r = it->second.row(room, script, set);
++	if (!r) return false;
++	Duel::FistsDraws draws(seed ^ 0x5A5A5A5Au);
++	const Duel::Fisticuffs::Foe f = Duel::Fisticuffs::foeOf(it->second, r, draws);
++	if (!under().bout.start(it->second, f, health, r->playedX, r->opponentX, r->ringA, r->ringB, r->knockOut, seed)) return false;
++	under().game = game; under().on = true;
++	return true;
++}
++
++int moves(int *out, int capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	if (!under().on) return 0;
++	const std::vector<int> m = under().bout.moves();
++	for (int k = 0; out && k < capacity && k < (int)m.size(); ++k) out[k] = m[k];
++	return (int)m.size();
++}
++
++bool play(int move) {
++	std::lock_guard<std::mutex> g(lock());
++	return under().on && under().bout.play(move);
++}
++
++int bout(const char *name) {
++	std::lock_guard<std::mutex> g(lock());
++	if (!under().on || !name) return -1;
++	const Duel::Fisticuffs &b = under().bout;
++	const Duel::Fisticuffs::Round &r = b.round();
++	const Duel::Fisticuffs::Foe &f = b.foe();
++	const struct { const char *name; int value; } n[] = {{"result", b.result()}, {"turns", b.turns()}, {"frames", b.frames()}, {"draws", b.draws()},
++		{"playedHealth", b.playedHealth()}, {"opponentHealth", b.opponentHealth()}, {"distance", b.distance()}, {"move", r.move}, {"dealt", r.dealt},
++		{"landed", r.landed}, {"blocked", r.blocked}, {"taken", r.taken}, {"hisLanded", r.hisLanded}, {"hisBlocked", r.hisBlocked}, {"hisSteps", r.hisSteps},
++		{"hisBacks", r.hisBacks}, {"winding", r.winding}, {"knockedOut", r.knockedOut ? 1 : 0}, {"health0", f.health}, {"windUp", f.windUp},
++		{"block", f.block}, {"light", f.light}, {"heavy", f.heavy}, {"blockInAttack", f.blockInAttack}, {"regenFoe", f.regen}, {"attack", f.attack},
++		{"hitsBack", f.hitsBack}, {"combo", f.combo}};
++	for (const auto &x : n) if (!std::strcmp(x.name, name)) return x.value;
++	return -1;
++}
++
++void end() { std::lock_guard<std::mutex> g(lock()); under() = Under(); }
++
++void writeBegin(const int *played) {
++	std::lock_guard<std::mutex> g(lock());
++	Duel::Fists &f = building();
++	f = Duel::Fists();
++	f.tick = played[0]; f.mostHealth = played[1]; f.light = played[2]; f.heavy = played[3]; f.regen = played[4]; f.opening = played[5];
++}
++
++void writeDefaults(const int *numbers) { std::lock_guard<std::mutex> g(lock()); numbersFrom(numbers, building().defaults); }
++
++void writeRow(const int *row, const int *numbers) {
++	std::lock_guard<std::mutex> g(lock());
++	Duel::FistsRow r;
++	int *to[11] = {&r.room, &r.script, &r.nth, &r.set, &r.actor, &r.costume, &r.ringA, &r.ringB, &r.backs, &r.playedX, &r.opponentX};
++	for (int k = 0; k < 11; ++k) *to[k] = row[k];
++	r.knockOut = row[11] != 0; r.preset = row[12] != 0;
++	if (r.preset && numbers) numbersFrom(numbers, r.numbers);
++	building().rows.push_back(r);
++}
++
++int written(unsigned char *out, int capacity) {
++	std::lock_guard<std::mutex> g(lock());
++	if (!building().valid()) return -1;
++	const std::vector<uint8_t> b = Duel::writeFists(building());
++	if (out && capacity >= (int)b.size()) std::memcpy(out, b.data(), b.size());
++	return (int)b.size();
++}
++
++} // End of namespace FistsBridge
++} // End of namespace Scummverse
+diff --git a/common/scummverse_duel_fists.h b/common/scummverse_duel_fists.h
+new file mode 100644
+index 00000000..44817515
+--- /dev/null
++++ b/common/scummverse_duel_fists.h
+@@ -0,0 +1,183 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: Fate of Atlantis's fist fights by its own rules (from 0466;
++// its global scripts 1, 24, 25, 27 to 29, 46 to 48, 51 to 54 and 72, read
++// with descumm, nothing copied), timed frame by frame as its scripts time
++// them, for the new engine (engines/scummverse). Plain C++, no ScummVM
++// types; tools/test_fists.cpp.
++//
++// What a fists file holds ("<game>-fists.svd", "SVK1", written by the
++// game's own SCUMM engine as it exports its places, from its scripts: see
++// ScummEngine::scummverseExportFists): the frame's ticks (global 72's
++// VAR_TIMER_NEXT), the one played's numbers (global 1: his most health 321
++// and the light, heavy and regen numbers 323 to 325 that global 72 copies
++// into 338, 339 and 342), the opening global 72 begins 46 with (its
++// Var[320]), global 72's own foe (its numbers while bit 108 is clear) and
++// each fight of kWorldFistFights: its call of global 72 (the foe's actor and
++// costume, the ring's two ends, the script its backing off chains) and its
++// foe's numbers as its script sets them (constants, or draws of a range as
++// room 32's local 200 draws the desert's chaser's).
++//
++// A fight, as its scripts play it (Fisticuffs), each frame (VAR_TIMER_NEXT
++// ticks; a delay's ticks run down by them before the scripts run, a script
++// going on once below 0), the scripts in their slots' order: 46 (begun by
++// 72: it sets things up, begins 47, 48, 49, 50 and 29 in the lowest free
++// slots and waits out the fight), 47, 48, 29; those begun during it (51, 52
++// and 25: each begun stops the one running first and runs at once in the
++// lowest free slot after those) after. 49 and 50 only draw the bars.
++// - 47, the one played: at each look the key pressed (Var[318], 0 none: its
++//   input script 24 sets it); a punch or the 0 key out of reach (over 30
++//   apart) is a step in (17), and closer than 22 any key is a step back.
++//   A block (6 high, 7 middle, 8 low) is held until the next block (idle,
++//   the last block is kept); a punch (9, 10, 11) begins 51 (his reaction)
++//   and, a frame on, 25 (the hit); the 0 key's punch (20) begins 25 at once;
++//   a step back (16) or in (17) moves 8 two frames on, within the ring (back
++//   into it by 8); steps back in a row past the first count up (343), as
++//   does reaching the ring's end (343 at 3): past 2, backed off (367 at 3).
++//   Then 318 cleared and three frames before the next look.
++// - 48, the foe at rest (320 at 7: he guards the middle) each frame: with
++//   `hitsBack` (336) of the one played's punches landed (344), a step back
++//   two frames on; else a draw of 0 to 100 under `attack` (335) begins his
++//   attack (52); he rests again once 52 and 51 have ended.
++// - 52, his attack: out of reach a step in two frames on; else a height by
++//   a draw of 0 or 1 against the one played's stance (a block high: 11 or
++//   10; middle: 11 or 9; low: 9 or 10; else 9), his wind-up (320 at 12)
++//   delayed by `windUp` (327) ticks, his punch out (320 at its height) and,
++//   a frame on, 25.
++// - 51, his reaction to a punch: one draw of 0 to 100, at most
++//   `blockInAttack` (333) while his attack is under way (320 at 9 to 12), at
++//   most `block` (328) else: his block at the punch's height (320 at 6 to
++//   8), his attack stopped; then two frames.
++// - 25, a hit within reach (30): his punch out against the one played's
++//   block at its height (blocked: he takes the foe's light charge, 331, a
++//   frame on, both foe's charges halved; else his heavy one, 332, two frames
++//   on, both 0 and the hits counted cleared), else the one played's punch
++//   against his block at its height (blocked: the foe takes Indy's light
++//   charge, 340, four fifths of it, a frame on, Indy's both halved, the
++//   count cleared; else his heavy one, 341, two frames on, both 0, a hit
++//   counted, and a draw of 0 to 100 above `combo` (337) stops his attack).
++//   Damage (27, 28) off the health, never below 0, an eighth (Indy's) or a
++//   fifth of the four fifths (his) off the other side's charges (at least
++//   1); then 53 or 54: a health at 0 ends the fight (lost, won). The 0 key's
++//   punch (20) puts the foe's health at 0 and, in a cut-scene (its start,
++//   global 20, freezes every other script until its end, global 21), four
++//   frames on, 54 (but in room 97, where its foe only speaks: `knockOut`
++//   off).
++// - 29, each frame: the foe's charges up by `regen` (334) to their most;
++//   Indy's (340, 341) up by a third of themselves while the heavy one is
++//   above half its most, a sixth above a quarter, else after 20 ticks by his
++//   regen (342), each to its most.
++// The draws are its game's getRandomNr (0 to n, both included) from a
++// seeded generator of its own, in the scripts' order (the animations' draws
++// of 0 or 1 too). A turn is one key: the frames run until 47 next looks.
++#ifndef COMMON_SCUMMVERSE_DUEL_FISTS_H
++#define COMMON_SCUMMVERSE_DUEL_FISTS_H
++
++#include "common/scummverse_duel_fists_engine.h"
++
++#include <stddef.h>
++#include <stdint.h>
++#include <string>
++#include <vector>
++
++namespace Scummverse {
++namespace Duel {
++
++struct FistsNumber { int var = 0, how = FistsBridge::kSet, a = 0, b = 0, c = 0; };
++struct FistsRow {
++	int room = 0, script = 0, nth = 0, set = 0, actor = 0, costume = 0, ringA = 0, ringB = 0, backs = 0, playedX = 0, opponentX = 0;
++	bool knockOut = true, preset = true; // (preset: its own numbers, bit 108 set; else global 72's)
++	std::vector<FistsNumber> numbers; // (kFoeNumbers, kFoeVars' order; none when not preset)
++};
++struct Fists {
++	int tick = 0, mostHealth = 0, light = 0, heavy = 0, regen = 0, opening = 0;
++	std::vector<FistsNumber> defaults;
++	std::vector<FistsRow> rows;
++	const FistsRow *row(int room, int script, int set) const;
++	bool valid() const;
++};
++// The foe's variables, the file's order (as room 32's local 200 sets them).
++extern const int kFoeVars[FistsBridge::kFoeNumbers];
++bool parseFists(const uint8_t *data, size_t size, Fists &out, std::string &error);
++std::vector<uint8_t> writeFists(const Fists &f);
++
++// Its game's getRandomNr: 0 to n, both included; seeded.
++class FistsDraws {
++public:
++	explicit FistsDraws(uint32_t seed = 1) { reseed(seed); }
++	void reseed(uint32_t seed) { _state = seed ? seed : 0x2545F491u; }
++	int upTo(int n);
++private:
++	uint32_t _state;
++};
++
++class Fisticuffs {
++public:
++	// The foe's numbers (326, 327, 328, 329, 330, 333, 334, 335, 337, 336).
++	struct Foe { int health = 0, windUp = 0, block = 0, light = 0, heavy = 0, blockInAttack = 0, regen = 0, attack = 0, combo = 0, hitsBack = 0; };
++	// What the last turn did: the move made (as 47 made it), its punches
++	// landed and blocked and what they dealt, his punches likewise and what
++	// they took, his steps in and back, his punch wound up to come (its
++	// height; 0 none), the knock-out punch landed.
++	struct Round { int move = 0, frames = 0, dealt = 0, landed = 0, blocked = 0, taken = 0, hisLanded = 0, hisBlocked = 0, hisSteps = 0, hisBacks = 0, winding = 0; bool knockedOut = false; };
++	// A row's foe as its script sets it (`row` null: global 72's own), its
++	// draws from `draws` in its order.
++	static Foe foeOf(const Fists &f, const FistsRow *row, FistsDraws &draws);
++	// Begun (global 72 then 46): the one played at `health`, the foe at
++	// `opponentX` and him at `playedX`, the ring `ringA` to `ringB`; frame 0
++	// played and the frames up to 47's first look.
++	bool start(const Fists &f, const Foe &foe, int health, int playedX, int opponentX, int ringA, int ringB, bool knockOut, uint32_t seed);
++	std::vector<int> moves() const;
++	bool play(int move);
++	int result() const { return _result; }
++	bool over() const { return _result != FistsBridge::kOn; }
++	const Round &round() const { return _round; }
++	const Foe &foe() const { return _foe; }
++	int playedHealth() const { return _v322; }
++	int opponentHealth() const { return _v326; }
++	int distance() const;
++	int turns() const { return _turns; }
++	int frames() const { return _frames; }
++	int draws() const { return _drawn; }
++	int playedX() const { return _px; }
++	int opponentX() const { return _ox; }
++
++private:
++	enum { kSlots = 16, kFixed = 6 };
++	struct Slot { int script = 0, pc = 0, delay = 0, status = 0, gen = 0, l1 = 0, l2 = 0; bool didexec = false, frozen = false; };
++	enum { kDead = 0, kRunning, kPaused };
++	int draw(int n) { ++_drawn; return _draws.upTo(n); }
++	void frame();
++	void exec(int slot);
++	int begin(int script); // (its slot; it has run up to its first wait)
++	void stop(int script);
++	bool running(int script) const;
++	bool alive(int slot, int gen) const { return _slot[slot].status != kDead && _slot[slot].gen == gen; }
++	void hold(int slot, int pc) { _slot[slot].pc = pc; }
++	void wait(int slot, int pc, int ticks) { _slot[slot].pc = pc; _slot[slot].delay = ticks; _slot[slot].status = kPaused; }
++	void kill(int slot) { _slot[slot].status = kDead; ++_slot[slot].gen; }
++	void over(int result);
++	void hurtPlayed(int amount);
++	void hurtOpponent(int amount);
++	int clampPlayed(int x);
++	int clampOpponent(int x);
++	void s47(int slot);
++	void s48(int slot);
++	void s51(int slot);
++	void s52(int slot);
++	void s25(int slot);
++	void s29(int slot);
++	Foe _foe;
++	Round _round;
++	Slot _slot[kSlots];
++	int _result = FistsBridge::kWon, _tick = 6, _lo = 0, _hi = 0, _px = 0, _ox = 0, _dir = 8;
++	int _v318 = 0, _v319 = 0, _v320 = 0, _v322 = 0, _v326 = 0, _v331 = 0, _v332 = 0, _v340 = 0, _v341 = 0, _v343 = 0, _v344 = 0;
++	int _most338 = 0, _most339 = 0, _regen342 = 0;
++	int _turns = 0, _frames = 0, _drawn = 0;
++	bool _knockOut = true;
++	FistsDraws _draws;
++};
++
++} // End of namespace Duel
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_duel_fists_engine.h b/common/scummverse_duel_fists_engine.h
+new file mode 100644
+index 00000000..be9a5f93
+--- /dev/null
++++ b/common/scummverse_duel_fists_engine.h
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: Fate of Atlantis's fist fights, engine-facing bridge (plain
++// types only; from 0466) for the new engine (engines/scummverse) and the
++// export (engines/scumm). Holds a game's fists file and the fight under way.
++// See common/scummverse_duel_fists.h.
++#ifndef COMMON_SCUMMVERSE_DUEL_FISTS_ENGINE_H
++#define COMMON_SCUMMVERSE_DUEL_FISTS_ENGINE_H
++
++#include <stddef.h>
++
++namespace Scummverse {
++namespace FistsBridge {
++
++// A fight's end as its game leaves it in its variable 367: won (the foe
++// down, global 54), lost (Indy down, global 53) or backed off (global 47's
++// count of steps back past 2, or Esc).
++enum { kOn = 0, kWon = 1, kLost = 2, kBackedOff = 3 };
++// The one played's moves (Var[319] as global 47 makes them; a punch out of
++// reach is its step in, 17; the 0 key's knock-out punch 20; kWait no key
++// pressed; kBackOff the Esc key, global 24's 400 steps back).
++enum { kWait = 0, kBlockHigh = 6, kBlockMiddle = 7, kBlockLow = 8, kPunchHigh = 9, kPunchMiddle = 10, kPunchLow = 11,
++	kStepBack = 16, kStepIn = 17, kKnockOut = 20, kBackOff = 27 };
++// The numbers of a row's foe (in this order: global 72's variables 326,
++// 327, 328, 329, 330, 333, 334, 335, 337, 336) and how many.
++static const int kFoeNumbers = 10;
++// How a foe's number is set (a row's or the defaults'): kSet its `a`; kDrawn
++// a draw of 0 to its `b` added to its `a` (and, with `c`, the one played's
++// most health, 321); kTimes `a` times the number of variable `b` as drawn.
++enum { kSet = 0, kDrawn = 1, kTimes = 2 };
++
++// A game's fists file (bytes of its "-fists.svd", uncompressed): false (with
++// `error`) when malformed. Kept per game until clear().
++bool load(int game, const unsigned char *data, size_t size, char *error, size_t capacity);
++bool loaded(int game);
++void clear();
++// Its numbers by name ("tick", "mostHealth", "light", "heavy", "regen",
++// "opening", "rows"); its rows' ("room", "script", "nth", "set", "actor",
++// "costume", "ringA", "ringB", "backs", "playedX", "opponentX", "knockOut",
++// "preset"); -1 when none.
++int number(int game, const char *name);
++int row(int game, int index, const char *name);
++// A foe's number (0 to kFoeNumbers - 1) of row `index` (-1: the defaults):
++// its variable, how it is set and its a, b, c.
++int foe(int game, int index, int k, const char *name);
++
++// The fight under way (one at a time): row (room, script, set)'s foe drawn
++// from `seed`, the one played at `health` (Var[322]); false when none.
++bool begin(int game, int room, int script, int set, int health, unsigned seed);
++int moves(int *out, int capacity);
++bool play(int move);
++// Of the fight: "result" (kOn..kBackedOff), "turns", "frames", "draws",
++// "playedHealth", "opponentHealth", "distance", "move" (the last turn's, as
++// made), "dealt", "landed", "blocked" (its punches), "taken", "hisLanded",
++// "hisBlocked", "hisSteps", "hisBacks", "winding" (his punch's height to
++// come, 9 to 11, 0 none), "knockedOut", the foe's numbers as drawn
++// ("health0", "windUp", "block", "light", "heavy", "blockInAttack",
++// "regenFoe", "attack", "hitsBack", "combo"); -1 none.
++int bout(const char *name);
++void end();
++
++// The export's: the file built (Indy's: tick, most health, light, heavy,
++// regen, opening; a row: room, script, nth, set, actor, costume, ringA,
++// ringB, backs, playedX, opponentX, knockOut, preset; numbers: 5 each,
++// variable, how, a, b, c), written (its size; bytes when `out` holds them).
++void writeBegin(const int *played);
++void writeDefaults(const int *numbers);
++void writeRow(const int *row, const int *numbers);
++int written(unsigned char *out, int capacity);
++
++} // End of namespace FistsBridge
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 71f74500..6c389a1f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -643,6 +643,9 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueArrivals by 229 while bit 186 is clear, a bead used on the ice
+ // melting it there, bit 186 kept, and the figurine then picked up,
+ // kWorldPastPictures 2 and 3 of 277): "atlantis-v41".
++// From 0466 Fate of Atlantis's again (its fist fights' file, kWorldFistFights:
++// "atlantis-fists.svd"; the desert's chaser fought, kWorldFistCatches, 367 and
++// bit 52 kept): "atlantis-v42".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -750,7 +753,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 30 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455)
+ 		same(gameid, "samnmax") ? 16 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462)
+-		same(gameid, "atlantis") ? 16 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465)
++		same(gameid, "atlantis") ? 17 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466)
+ 		same(gameid, "loom") ? 20 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -3280,6 +3283,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// kWorldTalks.)
+ 	{4, 0x8000 + 137, {1, 0, 0, 0}}, {4, 0x8000 + 217, {1, 0, 0, 0}}, {4, 0x8000 + 218, {1, 0, 0, 0}}, {4, 0x8000 + 219, {1, 0, 0, 0}},
+ 	{4, 233, {1, 2, 3, 4, 5, 0, 0, 0}}, {4, kWorldClassValue + 37, {1, 0, 0, 0}}, // (and the case of room 4 open, kWorldKeptClasses)
++	{4, 367, {1, 2, 3, 0, 0, 0, 0, 0}}, {4, 0x8000 + 52, {1, 0, 0, 0}}, // (from 0466 a fist fight's end, and the desert's chaser beaten: kWorldFistCatches)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -8038,6 +8042,62 @@ inline const WorldRoadBoxer *worldRoadBoxer(int game, int room) {
+ 	for (const WorldRoadBoxer &r : kWorldRoadBoxers) if (r.game == game && r.room == room) return &r;
+ 	return nullptr;
+ }
++// From 0466 Fate of Atlantis's fist fights (common/scummverse_duel_fists.h,
++// timed frame by frame as its global scripts time them), "<game>-fists.svd",
++// "SVK1", written by the export (ScummEngine::scummverseExportFists) from
++// its own scripts (read with descumm, nothing copied): the frame's ticks
++// (global 72's first VAR_TIMER_NEXT), the one played's numbers (global 1's
++// run from 321: his most health 321, 323 to 325), the opening 72 begins 46
++// with (its third argument), global 72's own foe (its run from 326, while bit
++// 108 is clear) and each row here: the `nth` call of global 72 in its
++// `script` (room `room`'s local script; 0, a global one), its arguments (the
++// foe's actor, which must be `actor`, his costume, -1 a variable's, the
++// ring's ends, the script backing off chains), his numbers by `stats`:
++// kWorldFistsDefaults global 72's (the caller sets no bit 108),
++// kWorldFistsInline the caller's own run of constants from 326 (bit 108 set
++// in it), kWorldFistsDrawn room 32's local 200's draws (`set` 0 its branch
++// for a chaser caught in the cell its 250 names, 1 the other), each read as
++// the branch's expressions compute it; where each stands as it begins
++// (`playedX`, `opponentX`, 0 where not filed: room 32's local 200 puts them
++// so, checked). Whether the 0 key's knock-out is played: global 25's room
++// 97 test, checked. A mismatch fails tools/export_worlds.py ("SCUMMVERSE
++// world fists: ... not as its script has it").
++enum { kWorldFistsDefaults = 0, kWorldFistsInline = 1, kWorldFistsDrawn = 2 };
++struct WorldFistFight { short game, room, script, nth, stats, set, actor, playedX, opponentX; };
++static const WorldFistFight kWorldFistFights[] = {
++	{4, 32, 212, 0, kWorldFistsDrawn, 0, 5, 154, 195}, {4, 32, 212, 0, kWorldFistsDrawn, 1, 5, 154, 195}, // (the desert's chaser, on camels)
++	{4, 65, 203, 0, kWorldFistsDefaults, 0, 7, 0, 0}, // (Algiers, the house of the fists path)
++	{4, 10, 200, 0, kWorldFistsInline, 0, 5, 0, 0}, {4, 33, 202, 0, kWorldFistsInline, 0, 12, 0, 0}, {4, 41, 224, 0, kWorldFistsInline, 0, 5, 0, 0},
++	{4, 67, 213, 0, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 67, 213, 1, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 97, 202, 0, kWorldFistsInline, 0, 11, 0, 0},
++	{4, 0, 186, 0, kWorldFistsInline, 0, 6, 0, 0}, {4, 0, 187, 0, kWorldFistsInline, 0, 7, 0, 0}, {4, 0, 188, 0, kWorldFistsInline, 0, 8, 0, 0},
++	{4, 0, 189, 0, kWorldFistsInline, 0, 9, 0, 0}, {4, 0, 190, 0, kWorldFistsInline, 0, 10, 0, 0}, {4, 0, 191, 0, kWorldFistsInline, 0, 11, 0, 0}};
++inline bool worldFistFights(int game) {
++	for (const WorldFistFight &f : kWorldFistFights) if (f.game == game) return true;
++	return false;
++}
++// From 0466 a fist fight played in the new engine: arrived at `room` from
++// `from` by a way of its game, its path value `path` kept at `pathAt`, the
++// thing `unless` not carried and `beaten` not kept, its catch due a while
++// on, then its fight (kWorldFistFights' row of `room`, `script`, `set`)
++// begun, the one played at his most health (global 1's 321; global 75 gives
++// it back between fights). Its end kept in `result` (global 72's 367); won,
++// `beaten` kept too. Lost (global 72 chains 57, the game's death) is begun
++// again: the one played stays there, the catch due again. Fate of
++// Atlantis's desert by camel on the fists path (238 at 1, without the
++// Sunstone 934; read with descumm, nothing copied): room 20's local 214
++// catches Indy within 8 of its chaser (271 at 56, room 32), room 32's entry
++// begins its local 212, which ends in global 72 with the chaser (actor 5),
++// his numbers drawn by its local 200; won, bit 37 + the cell - 123 (the
++// cell's chaser met for good: room 20's entry begins 213 only while it is
++// clear), the cell the new engine's room 20 stands for being 138
++// (kWorldPresetInstances): bit 52. Its chase (real time) is not played: each
++// arrival from room 20 while 52 is clear is a catch.
++struct WorldFistCatch { short game, room, from, script, set; int path; short pathAt, unless; int beaten, result; };
++static const WorldFistCatch kWorldFistCatches[] = {{4, 32, 20, 212, 0, 238, 1, 934, 0x8000 + 52, 367}};
++inline const WorldFistCatch *worldFistCatch(int game, int room) {
++	for (const WorldFistCatch &c : kWorldFistCatches) if (c.game == game && c.room == room) return &c;
++	return nullptr;
++}
+ // From 0411 where a catch in its own place (kWorldCatches) takes the one
+ // played once its guard is talked past (its `passes`) or beaten in a fight:
+ // on to `to`, at `x`, `y` (facing front), for good (no way back), each of
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 827dbe47..10eb4233 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -26,6 +26,7 @@
+ #include "scumm/scummverse_content.h"
+ #include "common/scummverse_camera_engine.h"
+ #include "common/scummverse_duel_engine.h" // (from 0298: the export of insult sword fighting)
++#include "common/scummverse_duel_fists_engine.h" // (from 0466: the export of fist fights)
+ #include "common/scummverse_talks_engine.h" // (from 0302: the export of conversations)
+ 
+ #include "common/endian.h"
+@@ -1660,6 +1661,8 @@ protected:
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
+ 	bool scummverseExportFlight(int game, const Common::Path &file, Common::String &problem);
++	// (From 0466 a game's fist fights, kWorldFistFights: "<game>-fists.svd".)
++	bool scummverseExportFists(int game, const Common::Path &file, Common::String &problem);
+ 	bool scummverseExportRoad(int game, const Common::Path &file, Common::String &problem); // (from 0388)
+ 	// (From 0389 a game's road ridden, kWorldRoadRides: "<game>-ride.svd";
+ 	// its film's stand-in, called where the export passes a film over; an
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 6f49989e..f51ac530 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2156,6 +2156,12 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportFlight(gameIndex, flight, problem)) warning("SCUMMVERSE_WORLD_FLIGHT %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s flight skipped (%s)", game->gameid, problem.c_str()); empty(flight); }
+ 			}
++			// (From 0466 its fist fights, kWorldFistFights: "<game>-fists.svd".)
++			const Common::Path fists = dir.appendComponent(Common::String::format("%s-fists.svd", game->gameid));
++			if (worldFistFights(gameIndex)) {
++				if (scummverseExportFists(gameIndex, fists, problem)) warning("SCUMMVERSE_WORLD_FISTS %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s fists skipped (%s)", game->gameid, problem.c_str()); empty(fists); }
++			}
+ 			// (From 0388 its road's fights, kWorldRoads: "<game>-road.svd".)
+ 			const Common::Path road = dir.appendComponent(Common::String::format("%s-road.svd", game->gameid));
+ 			if (worldRoad(gameIndex)) {
+@@ -6634,6 +6640,260 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0466 a game's fist fights (kWorldFistFights; "<game>-fists.svd",
++// "SVK1": see common/scummverse_duel_fists.h), read from its scripts' bytes,
++// nothing run: global 72's first VAR_TIMER_NEXT write (opcode 0x1A), its
++// call of 46 (its third argument the opening) and its run of constants from
++// 326 (the default foe); global 1's from 321 (the one played's: 321, 323 to
++// 325); each row's call of global 72 (opcode 0x0A: its arguments, constants
++// 0x01 or variables 0x81, to 0xFF) in its script (a room's local script,
++// its LSCR block), its foe's numbers (global 72's; the caller's own run from
++// 326, with its bit 108 set (0x1A of 0x8000 + 108 to 1); or, drawn, room
++// 32's local 200's branch on 224 against 250 (opcode 0xC8): its
++// expressions (0xAC: constants, variables, +, -, *, a nested getRandomNr)
++// and moves (0x9A, 0x1A) followed as values, each of the foe's set from
++// 444), the putActor (0x01) of Indy and the foe where filed; global 25's room
++// 97 test (0x08 of VAR_ROOM against 97). Each a mismatch told
++// ("SCUMMVERSE world fists: ... not as its script has it",
++// tools/export_worlds.py fails).
++bool ScummEngine::scummverseExportFists(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace FB = ::Scummverse::FistsBridge;
++	if (!worldFistFights(gameIndex) || _game.version != 5 || (_game.features & GF_SMALL_HEADER)) { problem = "no fist fights"; return false; }
++	static const int kFoe[FB::kFoeNumbers] = {326, 327, 328, 329, 330, 333, 334, 335, 337, 336};
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world fists: %s %s %d (%d) not as its script has it", kWorldGames[gameIndex].gameid, what, a, b);
++		++mismatches;
++	};
++	auto global = [&](int script, Common::Array<byte> &out) {
++		out.clear();
++		if (script <= 0 || script >= (int)_res->_types[rtScript].size()) return;
++		ensureResourceLoaded(rtScript, script);
++		const byte *p = getResourceAddress(rtScript, script);
++		const int size = getResourceSize(rtScript, script);
++		if (p && size > 8) { out.resize(size - 8); memcpy(out.data(), p + 8, size - 8); }
++	};
++	// (A room's local script: its LSCR block in the room, its number its
++	// first byte.)
++	auto local = [&](int room, int script, Common::Array<byte> &out) {
++		out.clear();
++		if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return;
++		ensureResourceLoaded(rtRoom, room);
++		const byte *roomptr = getResourceAddress(rtRoom, room);
++		if (!roomptr) return;
++		ResourceIterator it(roomptr, false);
++		const byte *ptr;
++		while ((ptr = it.findNext(MKTAG('L','S','C','R'))) != nullptr) {
++			const int size = READ_BE_UINT32(ptr + 4);
++			if (size < 9 || ptr[8] != script) continue;
++			out.resize(size - 9);
++			memcpy(out.data(), ptr + 9, size - 9);
++			return;
++		}
++	};
++	auto code = [&](int room, int script, Common::Array<byte> &out) { if (room) local(room, script, out); else global(script, out); };
++	auto run = [&](const Common::Array<byte> &b, int first, Common::HashMap<int, int> &out) {
++		out.clear();
++		for (uint at = 0; at + 5 <= b.size(); ++at) {
++			if (b[at] != 0x1A || READ_LE_UINT16(&b[at + 1]) != first) continue;
++			for (uint k = at; k + 5 <= b.size() && b[k] == 0x1A; k += 5) {
++				const int var = READ_LE_UINT16(&b[k + 1]);
++				if (!out.contains(var)) out[var] = (int16)READ_LE_UINT16(&b[k + 3]);
++			}
++			return;
++		}
++	};
++	auto has = [&](const Common::Array<byte> &b, const byte *what, uint n) {
++		for (uint at = 0; at + n <= b.size(); ++at) if (!memcmp(&b[at], what, n)) return true;
++		return false;
++	};
++	// (The nth startScript of `script` (0x0A and its flags' kin, 0x2A, 0x4A,
++	// 0x6A; its number a constant byte) and its arguments; a variable's -1
++	// and `vars` set.)
++	auto call = [&](const Common::Array<byte> &b, int script, int nth, Common::Array<int> &args, bool &vars) {
++		args.clear(); vars = false;
++		for (uint at = 0; at + 3 <= b.size(); ++at) {
++			if ((b[at] & 0x1F) != 0x0A || (b[at] & 0x80) || b[at + 1] != script) continue;
++			Common::Array<int> got; bool v = false; uint k = at + 2;
++			while (k < b.size() && b[k] != 0xFF && k + 3 <= b.size()) {
++				if (b[k] == 0x01) got.push_back((int16)READ_LE_UINT16(&b[k + 1]));
++				else if (b[k] == 0x81) { got.push_back(-1); v = true; }
++				else break;
++				k += 3;
++			}
++			if (k >= b.size() || b[k] != 0xFF) continue;
++			if (nth-- > 0) continue;
++			args = got; vars = v;
++			return true;
++		}
++		return false;
++	};
++	auto putAt = [&](const Common::Array<byte> &b, int actor, int x) {
++		for (uint at = 0; at + 4 <= b.size(); ++at) if (b[at] == 0x01 && b[at + 1] == actor && READ_LE_UINT16(&b[at + 2]) == x) return true;
++		return false;
++	};
++	auto numbersOf = [&](const Common::HashMap<int, int> &set, int *out, const char *what) {
++		for (int k = 0; k < FB::kFoeNumbers; ++k) {
++			out[k * 5] = kFoe[k]; out[k * 5 + 1] = FB::kSet; out[k * 5 + 3] = out[k * 5 + 4] = 0;
++			if (set.contains(kFoe[k])) out[k * 5 + 2] = set.getVal(kFoe[k]);
++			else { mismatch(what, kFoe[k], -1); out[k * 5 + 2] = 0; }
++		}
++	};
++	// ---- The one played's and global 72's. ----
++	Common::Array<byte> g72, g1, g25;
++	global(72, g72); global(1, g1); global(25, g25);
++	int tick = 0;
++	for (uint at = 0; !tick && VAR_TIMER_NEXT != 0xFF && at + 5 <= g72.size(); ++at)
++		if (g72[at] == 0x1A && READ_LE_UINT16(&g72[at + 1]) == VAR_TIMER_NEXT) tick = (int16)READ_LE_UINT16(&g72[at + 3]);
++	if (tick <= 0) mismatch("the frame's ticks", tick, 72);
++	Common::Array<int> args; bool vars = false;
++	int opening = 0;
++	if (!call(g72, 46, 0, args, vars) || args.size() != 3) mismatch("global 72's call of 46", (int)args.size(), 72);
++	else opening = args[2];
++	Common::HashMap<int, int> own, defaults;
++	run(g1, 321, own);
++	int played[6] = {tick, 0, 0, 0, 0, opening};
++	const int ownVars[4] = {321, 323, 324, 325};
++	for (int k = 0; k < 4; ++k) {
++		if (own.contains(ownVars[k])) played[1 + k] = own.getVal(ownVars[k]);
++		else mismatch("the one played's number", ownVars[k], 1);
++	}
++	FB::writeBegin(played);
++	run(g72, 326, defaults);
++	int numbers[FB::kFoeNumbers * 5];
++	numbersOf(defaults, numbers, "global 72's own foe's number");
++	FB::writeDefaults(numbers);
++	const byte room97b[5] = {0x08, (byte)VAR_ROOM, 0x00, 97, 0x00};
++	if (!has(g25, room97b, 5)) mismatch("global 25's test of room 97", 97, 25);
++	const byte bit108[5] = {0x1A, 108, 0x80, 1, 0};
++	// ---- Each row. ----
++	for (const WorldFistFight &f : kWorldFistFights) {
++		if (f.game != gameIndex || shouldQuit()) continue;
++		Common::Array<byte> b;
++		code(f.room, f.script, b);
++		if (!call(b, 72, f.nth, args, vars) || args.size() < 5) { mismatch("a fight's call of global 72", f.room, f.script); continue; }
++		if (args[0] != f.actor) mismatch("a fight's foe", f.actor, args[0]);
++		const int row[13] = {f.room, f.script, f.nth, f.set, args[0], args[1], args[2], args[3], args[4], f.playedX, f.opponentX, f.room != 97, f.stats != kWorldFistsDefaults};
++		if (f.stats == kWorldFistsDefaults) {
++			if (has(b, bit108, 5)) mismatch("a fight's bit 108 set (global 72's foe filed)", f.room, f.script);
++			FB::writeRow(row, nullptr);
++			continue;
++		}
++		if (f.stats == kWorldFistsInline) {
++			if (!has(b, bit108, 5)) mismatch("a fight's bit 108 not set", f.room, f.script);
++			Common::HashMap<int, int> set;
++			run(b, 326, set);
++			numbersOf(set, numbers, "a fight's foe's number");
++			FB::writeRow(row, numbers);
++			continue;
++		}
++		// (Drawn: room 32's local 200's branch, followed as values.)
++		Common::Array<byte> c;
++		local(f.room, 200, c);
++		if (!has(b, bit108, 5)) mismatch("a fight's bit 108 not set", f.room, f.script);
++		if (f.playedX && !putAt(c, 1, f.playedX)) mismatch("where Indy is put", f.playedX, f.room);
++		if (f.opponentX && !putAt(c, f.actor, f.opponentX)) mismatch("where the foe is put", f.opponentX, f.room);
++		int from = -1, to = -1;
++		for (uint at = 0; from < 0 && at + 7 <= c.size(); ++at) {
++			if (c[at] != 0xC8 || READ_LE_UINT16(&c[at + 1]) != 224 || READ_LE_UINT16(&c[at + 3]) != 250) continue;
++			const int other = (int)at + 7 + (int16)READ_LE_UINT16(&c[at + 5]);
++			if (other < 3 || other > (int)c.size() || c[other - 3] != 0x18) continue;
++			const int after = other + (int16)READ_LE_UINT16(&c[other - 2]);
++			from = f.set ? other : (int)at + 7;
++			to = f.set ? after : other - 3;
++		}
++		if (from < 0 || to <= from || to > (int)c.size()) { mismatch("room 32's local 200's branch on 224", f.set, 200); continue; }
++		// (A value: mul * (a draw of 0 to span, its own `draw`, + base's
++		// variable + add); span -1 none.)
++		struct Value { int span = -1, draw = 0, base = 0, add = 0, mul = 1; bool ok = true; };
++		Common::HashMap<int, Value> env;
++		int draws = 0;
++		bool ok = true;
++		auto valueOf = [&](int var) { if (env.contains(var)) return env.getVal(var); Value v; v.base = var; return v; };
++		for (int at = from; ok && at < to;) {
++			const byte op = c[at];
++			if (op == 0x1A || op == 0x9A) {
++				const int var = READ_LE_UINT16(&c[at + 1]), val = READ_LE_UINT16(&c[at + 3]);
++				Value v;
++				if (op == 0x1A) v.add = (int16)val; else v = valueOf(val);
++				env[var] = v; at += 5; continue;
++			}
++			if (op != 0xAC) { ok = false; break; }
++			const int var = READ_LE_UINT16(&c[at + 1]);
++			at += 3;
++			Common::Array<Value> stack;
++			while (ok && at < to && c[at] != 0xFF) {
++				const byte sub = c[at++];
++				if ((sub & 0x1F) == 1) {
++					const int w = READ_LE_UINT16(&c[at]); at += 2;
++					Value v;
++					if (sub & 0x80) v = valueOf(w); else v.add = (int16)w;
++					stack.push_back(v);
++				} else if ((sub & 0x1F) >= 2 && (sub & 0x1F) <= 4 && stack.size() >= 2) {
++					Value y = stack.back(); stack.pop_back();
++					Value x = stack.back(); stack.pop_back();
++					Value r = x;
++					if ((sub & 0x1F) == 4) {
++						if (y.span >= 0 || y.base || x.mul != 1) ok = false;
++						r.mul = y.add;
++					} else if (y.span >= 0 || y.mul != 1 || x.mul != 1) ok = false;
++					else if ((sub & 0x1F) == 2) {
++						if (x.base && y.base) ok = false;
++						r.base = x.base ? x.base : y.base; r.add = x.add + y.add;
++					} else {
++						if (y.base && y.base != x.base) ok = false;
++						r.base = y.base ? 0 : x.base; r.add = x.add - y.add;
++					}
++					stack.push_back(r);
++				} else if ((sub & 0x1F) == 6 && at + 3 <= to && (c[at] & 0x7F) == 0x16) {
++					const bool byVar = c[at] & 0x80;
++					at += 3; // (the opcode, its result's variable)
++					Value n;
++					if (byVar) { n = valueOf(READ_LE_UINT16(&c[at])); at += 2; } else n.add = c[at++];
++					if (n.span >= 0 || n.base || n.mul != 1) ok = false;
++					Value r; r.span = n.add; r.draw = ++draws;
++					stack.push_back(r);
++				} else ok = false;
++			}
++			if (!ok || at >= to || stack.size() != 1) { ok = false; break; }
++			++at;
++			env[var] = stack[0];
++		}
++		if (!ok) { mismatch("room 32's local 200's draws, an opcode", f.set, from); continue; }
++		for (int k = 0; k < FB::kFoeNumbers; ++k) {
++			int *n = &numbers[k * 5];
++			n[0] = kFoe[k]; n[1] = FB::kSet; n[2] = n[3] = n[4] = 0;
++			if (!env.contains(kFoe[k])) { mismatch("a drawn number not set", kFoe[k], f.set); continue; }
++			const Value v = env.getVal(kFoe[k]);
++			if (v.base && v.base != 321) { mismatch("a drawn number's base", v.base, kFoe[k]); continue; }
++			if (v.mul != 1) {
++				int of = -1;
++				for (int j = 0; j < k; ++j) if (env.contains(kFoe[j]) && env.getVal(kFoe[j]).draw == v.draw && env.getVal(kFoe[j]).mul == 1 && env.getVal(kFoe[j]).add == v.add) of = kFoe[j];
++				if (of < 0 || v.span < 0 || v.base) { mismatch("a drawn number's times", v.mul, kFoe[k]); continue; }
++				n[1] = FB::kTimes; n[2] = v.mul; n[3] = of;
++			} else if (v.span >= 0) { n[1] = FB::kDrawn; n[2] = v.add; n[3] = v.span; n[4] = v.base == 321; }
++			else if (v.base) mismatch("a set number's base", v.base, kFoe[k]);
++			else n[2] = v.add;
++		}
++		FB::writeRow(row, numbers);
++	}
++	if (shouldQuit()) { problem = "stopped"; return false; }
++	const int size = FB::written(nullptr, 0);
++	if (size <= 0) { problem = "not a whole fists file"; return false; }
++	Common::Array<byte> bytes;
++	bytes.resize(size);
++	FB::written(bytes.data(), size);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(bytes.data(), bytes.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	if (mismatches) warning("SCUMMVERSE world fists: %s %d not as its script has it", kWorldGames[gameIndex].gameid, mismatches);
++	debug(1, "SCUMMVERSE world fists: %s %d bytes", kWorldGames[gameIndex].gameid, size);
++	return true;
++}
++
+ // From 0388 a game's road fights (kWorldRoads; "<game>-road.svd", "SVR1":
+ // see common/scummverse_duel.h): INSANE's own numbers (Insane, made for this
+ // alone: a SCUMMVERSE export makes none), written, then each handler played
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 049d2ab4..2971fd61 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -33,6 +33,7 @@
+ #include "common/scummverse_camera_engine.h"
+ #include "common/scummverse_panel_engine.h"
+ #include "common/scummverse_duel_engine.h"
++#include "common/scummverse_duel_fists_engine.h"
+ #include "common/scummverse_talks_engine.h"
+ #include "common/scummverse_stage_engine.h"
+ #include "common/scummverse_story.h"
+@@ -202,6 +203,7 @@ void SandboxEngine::scan() {
+ 	_boxingUnread.clear(); // (from 0364: boxing files too, DuelBridge::clear)
+ 	_roadUnread.clear(); // (from 0388: road files too)
+ 	_rideUnread.clear(); // (from 0389: ride files too)
++	_fistsUnread.clear(); FistsBridge::clear(); // (from 0466: fists files too)
+ 	_dialogUnread.clear(); TalksBridge::clear(); // (from 0302: talks files likewise)
+ 	Common::FSList files;
+ 	_folder.getChildren(files, Common::FSNode::kListFilesOnly);
+@@ -597,6 +599,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	if (_dialog.phase) dialogEnd(false); // (from 0302: a talk let go)
+ 	_catchDue = 0; // (from 0352: a guard's catch due here let go)
+ 	if (_bout.phase) boutEnd(false); // (from 0364: a fight let go)
++	_fistsDue = 0; if (_fists.phase) fistsEnd(false); // (from 0466: a fist fight, or its catch due, let go)
+ 	if (_ride.phase) roadRideOff(); // (from 0389: a ride let go, nothing kept)
+ 	if (_flightPlay.phase) flightEnd(false); // (from 0426: a flight let go, nothing more kept)
+ 	_stepAway.row = -1; _stepAway.off = true; // (from 0292: a keeper sent away back, uncounted)
+@@ -1988,6 +1991,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (_dialog.phase && dialogTapWhile(screenX, screenY)) return;
+ 	// (From 0364 a guard's fight under way: its moves.)
+ 	if (_bout.phase && boutTapWhile(screenX, screenY)) return;
++	// (From 0466 a fist fight under way: its moves.)
++	if (_fists.phase && fistsTapWhile(screenX, screenY)) return;
+ 	// (From 0389 a ride under way: its menu.)
+ 	if (_ride.phase && rideTapWhile(screenX, screenY)) return;
+ 	// (From 0426 a flight under way: its headings.)
+@@ -7972,6 +7977,149 @@ void SandboxEngine::flightEnd(bool keep) {
+ 	if (!_testing) saveState();
+ }
+ 
++// ---- A fist fight (from 0466; kWorldFistCatches) ----
++
++// A game's fists file, read once (none: no fist fights played). One that
++// could not be read is not read again until the worlds are scanned again.
++bool SandboxEngine::fistsLoad(int game) {
++	if (game < 0 || game >= worldGameCount() || !worldFistFights(game) || _fistsUnread.contains(game)) return false;
++	if (FistsBridge::loaded(game)) return true;
++	Common::Array<byte> data;
++	char error[128];
++	if (!read(Common::String::format("%s-fists.svd", kWorldGames[game].gameid), data)) { _fistsUnread[game] = true; return false; }
++	if (!FistsBridge::load(game, data.data(), data.size(), error, sizeof(error))) {
++		warning("SCUMMVERSE sandbox: %s fists not read (%s)", kWorldGames[game].gameid, error);
++		_fistsUnread[game] = true;
++		return false;
++	}
++	return true;
++}
++
++// Its catch's row here, its values so (arriving: come from its `from` by a
++// way of its game; else, its catch due here then), its thing not carried.
++const WorldFistCatch *SandboxEngine::fistsHere(bool arriving) const {
++	const WorldFistCatch *c = _game >= 0 ? worldFistCatch(_game, _room) : nullptr;
++	if (!c || _player < 0 || (arriving ? _arrivedFrom != c->from : _fistsDueRoom != _room)) return nullptr;
++	if (keptValue(_game, c->path) != c->pathAt || keptValue(_game, c->beaten)) return nullptr;
++	for (const Carried &k : _carried) if (k.game == _game && k.id == c->unless) return nullptr;
++	return c;
++}
++
++// Its catch due: its fight begun over the place (global 72 begun by its
++// script; its foe's numbers drawn as its script draws them), the one played
++// at his most health. False: none so (no fists file, or busy).
++bool SandboxEngine::fistsBegin() {
++	if (_game < 0 || _player < 0 || _closeUp.index >= 0 || _dialog.phase || _duel.phase || _bout.phase || _fists.phase) return false;
++	const WorldFistCatch *c = fistsHere(false);
++	if (!c || !fistsLoad(_game)) return false;
++	const int health = FistsBridge::number(_game, "mostHealth");
++	if (health <= 0 || !FistsBridge::begin(_game, c->room, c->script, c->set, health, _random.getRandomNumber(0x7FFFFFFE) + 1)) return false;
++	_fists = FistsPlay();
++	_fists.game = _game; _fists.room = _room; _fists.row = c;
++	if (!_testing) announce("Caught: a fist fight.");
++	fistsTold();
++	fistsList();
++	return _fists.phase == kBoutChoosing;
++}
++
++// What the last turn did, told over the place (the app's own words).
++void SandboxEngine::fistsTold() {
++	auto height = [](int h) { return h == FistsBridge::kBlockHigh || h == FistsBridge::kPunchHigh ? "high" : h == FistsBridge::kBlockMiddle || h == FistsBridge::kPunchMiddle ? "middle" : "low"; };
++	Common::String t;
++	const int move = FistsBridge::bout("move");
++	if (FistsBridge::bout("turns") > 0) {
++		if (move >= FistsBridge::kBlockHigh && move <= FistsBridge::kBlockLow) t += Common::String::format("You block %s. ", height(move));
++		else if (move >= FistsBridge::kPunchHigh && move <= FistsBridge::kPunchLow) t += Common::String::format("You punch %s. ", height(move));
++		else if (move == FistsBridge::kKnockOut) t += "You throw your knock-out punch. ";
++		else if (move == FistsBridge::kStepBack) t += "You step back. ";
++		else if (move == FistsBridge::kStepIn) t += "You step in. ";
++		else t += "You wait. ";
++	}
++	if (FistsBridge::bout("landed") > 0) t += Common::String::format("It lands (%d). ", FistsBridge::bout("dealt"));
++	else if (FistsBridge::bout("blocked") > 0) t += Common::String::format("He blocks it (%d). ", FistsBridge::bout("dealt"));
++	if (FistsBridge::bout("hisLanded") > 0) t += Common::String::format("His punch lands (%d). ", FistsBridge::bout("taken"));
++	else if (FistsBridge::bout("hisBlocked") > 0) t += Common::String::format("You block his punch (%d). ", FistsBridge::bout("taken"));
++	if (FistsBridge::bout("hisSteps") > 0) t += "He steps in. ";
++	if (FistsBridge::bout("hisBacks") > 0) t += "He steps back. ";
++	if (FistsBridge::bout("winding") > 0) t += Common::String::format("He winds up a %s punch. ", height(FistsBridge::bout("winding")));
++	t += Common::String::format("You %d, him %d.", FistsBridge::bout("playedHealth"), FistsBridge::bout("opponentHealth"));
++	_fists.told = t;
++	if (!_testing) announce(t.c_str());
++}
++
++// The moves the one played may make now, as global 47 takes its keys.
++void SandboxEngine::fistsList() {
++	int moves[16];
++	const int n = MIN<int>(FistsBridge::moves(moves, ARRAYSIZE(moves)), ARRAYSIZE(moves));
++	if (n <= 0) { fistsEnd(true); return; }
++	static const struct { int move; const char *text; } names[] = {{FistsBridge::kBlockHigh, "Block high"}, {FistsBridge::kBlockMiddle, "Block middle"},
++		{FistsBridge::kBlockLow, "Block low"}, {FistsBridge::kPunchHigh, "Punch high"}, {FistsBridge::kPunchMiddle, "Punch middle"}, {FistsBridge::kPunchLow, "Punch low"},
++		{FistsBridge::kKnockOut, "Knock-out punch"}, {FistsBridge::kStepIn, "Step in"}, {FistsBridge::kStepBack, "Step back"}, {FistsBridge::kWait, "Wait"},
++		{FistsBridge::kBackOff, "Back off"}};
++	Common::Array<const char *> pointers;
++	_fists.listed.clear();
++	for (int k = 0; k < n; ++k)
++		for (const auto &m : names) if (m.move == moves[k]) { _fists.listed.push_back(moves[k]); pointers.push_back(m.text); }
++	PanelBridge::setChoices(pointers.data(), pointers.size());
++	_fists.phase = kBoutChoosing;
++	_dirty = true;
++}
++
++void SandboxEngine::fistsChoose(int index) {
++	if (_fists.phase != kBoutChoosing || index < 0 || index >= (int)_fists.listed.size()) return;
++	PanelBridge::clearChoices();
++	if (!FistsBridge::play(_fists.listed[index])) { fistsEnd(false); return; }
++	fistsTold();
++	if (FistsBridge::bout("result") != FistsBridge::kOn) { fistsEnd(true); return; }
++	fistsList();
++}
++
++bool SandboxEngine::fistsMove(int move) {
++	for (uint k = 0; _fists.phase == kBoutChoosing && k < _fists.listed.size(); ++k) if (_fists.listed[k] == move) { fistsChoose((int)k); return true; }
++	return false;
++}
++
++bool SandboxEngine::fistsTapWhile(int screenX, int screenY) {
++	if (_fists.phase != kBoutChoosing) return false;
++	const int at = PanelBridge::choiceAt(screenX, screenY, _width, _height);
++	if (at >= 0) fistsChoose(at);
++	else if (at == PanelBridge::kChoiceUp || at == PanelBridge::kChoiceDown) PanelBridge::scrollChoices(at == PanelBridge::kChoiceUp ? -1 : 1, _width, _height);
++	_dirty = true;
++	return true;
++}
++
++// Over (or let go: `keep` false, as a place is entered; nothing kept). Its
++// end kept (367) as global 72 leaves it. Won, the chaser met for good (its
++// `beaten`), and as room 32's local 212 has it then, back to the cell come
++// from (the new engine's room 20). Backed off, 212 sends Indy to the
++// desert's first cell (130), here room 20 too, the chaser not met. Lost,
++// global 72 chains 57, the game's death: as 0425 has a game's end, here it
++// begins again, the one played staying where he was caught, the catch due
++// again a while on.
++void SandboxEngine::fistsEnd(bool keep) {
++	const FistsPlay f = _fists;
++	const int result = FistsBridge::bout("result");
++	_fists = FistsPlay();
++	PanelBridge::clearChoices();
++	FistsBridge::end();
++	_dirty = true;
++	_fistsEnded = keep ? result : -1;
++	if (!keep || f.game < 0 || !f.row || result <= FistsBridge::kOn) return;
++	_kept[f.game * 65536 + f.row->result] = result;
++	if (result == FistsBridge::kWon) _kept[f.game * 65536 + f.row->beaten] = 1;
++	if (result == FistsBridge::kLost) {
++		_fistsDue = kCatchTicks; _fistsDueRoom = f.room;
++		if (!_testing) announce("You lost the fight. The original game ends here. Here it begins again.");
++		if (!_testing) saveState();
++		return;
++	}
++	Common::String problem;
++	if (installed(f.game, f.row->from) && !startElsewhere(f.game, f.row->from, problem))
++		warning("SCUMMVERSE sandbox: nowhere to be after a fist fight %s-%d (%s)", kWorldGames[f.game].gameid, f.row->from, problem.c_str());
++	if (!_testing) announce(result == FistsBridge::kWon ? "You won the fight: he is out." : "You backed off the fight.");
++	if (!_testing) saveState();
++}
++
+ // The money's thing carried while there is any, named by its count as its
+ // game names it (its talks file); none, not carried.
+ void SandboxEngine::moneyShown(int game) {
+@@ -8024,6 +8172,8 @@ bool SandboxEngine::arrivalTalk() {
+ 	// (From 0352 a place a guard catches the one played in, kWorldCatches:
+ 	// his catch due a second on, as the guard comes up; none begun now.)
+ 	if (catchHere()) { _catchDue = kCatchTicks; return false; }
++	// (From 0466 a fist fight's catch, kWorldFistCatches, likewise.)
++	if (fistsHere(true)) { _fistsDue = kCatchTicks; _fistsDueRoom = _room; return false; }
+ 	if (_game < 0 || _player < 0 || !worldArrivalTalk(_game, _room)) return false;
+ 	// (From 0332 one begun only with a value so, kWorldTalkBegins: Day of the
+ 	// Tentacle's Franklin's offer, with the rain's bit 8.)
+@@ -8968,6 +9118,7 @@ void SandboxEngine::step(int ticks) {
+ 	dialogStep(ticks); // (from 0302)
+ 	showingStep(ticks); // (from 0419)
+ 	if (_catchDue > 0 && (_catchDue -= ticks) <= 0) { _catchDue = 0; catchBegin(); } // (from 0352)
++	if (_fistsDue > 0 && (_fistsDue -= ticks) <= 0) { _fistsDue = 0; fistsBegin(); } // (from 0466)
+ 	sessionStep(ticks); // (from 0332)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
+@@ -20496,6 +20647,134 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	return c;
+ }
+ 
++// From 0466 the "verbs" check's (see verbsTest): Fate of Atlantis's desert
++// chaser fought on the fists path (kWorldFistCatches, its fists file). Room
++// 32 come into from room 20 by its own way with 238 at 1: his catch due,
++// his fight begun, its foe as room 32's local 200 draws him in the cell its
++// 250 names (his health within 10 of Indy's most). Waited through: lost, 367
++// at 2, the one played still there, the catch begun again; backed off (Esc):
++// 367 at 3, back in room 20, the catch again on coming in again; won (the
++// 0 key's punch within reach): 367 at 1 and bit 52 kept, back in room 20,
++// kept through a save and a load, no catch after. On the wits path (238 at
++// 2), or with the Sunstone (934) carried, none.
++SandboxEngine::AtlantisFists SandboxEngine::atlantisFistsPlayed() {
++	AtlantisFists c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		if (_fists.phase) fistsEnd(false);
++		_fistsDue = 0;
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _fistsDue > 0); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's fist fight: %s: %s", what, how); }
++		return ok;
++	};
++	auto through = [&](int room, int door) {
++		const WorldMap *map = worldMap(g);
++		for (int i = 0; map && i < map->linkCount; ++i)
++			if (map->links[i].room == room && map->links[i].object == door) {
++				const bool went = travel(i);
++				return went;
++			}
++		return false;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto up = [&]() { return _fists.phase == kBoutChoosing && _game == g && _room == 32 && FistsBridge::bout("result") == FistsBridge::kOn && !_fists.listed.empty(); };
++	const int path = 238, result = 367, beaten = 0x8000 + 52, desert = 229, stone = 934;
++	auto caught = [&](int pathAt) {
++		fresh();
++		if (pathAt) _kept[g * 65536 + path] = pathAt;
++		return enter(g, 20, 0, problem) && through(20, desert) && _room == 32;
++	};
++	if (g < 0 || !installed(g, 20) || !installed(g, 32) || !fistsLoad(g)) {
++		if (g >= 0) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's fist fight: rooms 20 and 32 or its fists file not there"); }
++		return c;
++	}
++	{
++		what = "caught on the fists path"; ++c.cases;
++		bool ok = check(caught(1) && _fistsDue > 0 && !_fists.phase, "room 32 come into from room 20 with 238 at 1: no catch due");
++		settle();
++		const int h = FistsBridge::bout("health0");
++		ok = ok && check(up() && h >= 290 && h <= 310 && FistsBridge::bout("heavy") == 4 * FistsBridge::bout("light") && FistsBridge::bout("playedHealth") == 300,
++			"his fight not begun, or his numbers not as room 32's local 200 draws them in its 250's cell");
++		c.played += ok;
++	}
++	{
++		what = "lost"; ++c.cases;
++		bool ok = up();
++		for (int t = 0; t < 3000 && _fists.phase; ++t) { ok = ok && (fistsMove(FistsBridge::kWait) || fistsMove(FistsBridge::kStepBack)); ++c.turns; }
++		ok = check(ok && _fistsEnded == FistsBridge::kLost && _room == 32 && keptValue(g, result) == 2 && !keptValue(g, beaten) && _fistsDue > 0, "waited through, not lost there with 367 at 2 and the catch due again");
++		c.lost += _fistsEnded == FistsBridge::kLost;
++		settle();
++		ok = ok && check(up(), "lost: the fight not begun again");
++		c.played += ok;
++	}
++	{
++		what = "backed off"; ++c.cases;
++		bool ok = check(fistsMove(FistsBridge::kBackOff) && _fistsEnded == FistsBridge::kBackedOff && _room == 20 && keptValue(g, result) == 3 && !keptValue(g, beaten),
++			"Esc: not backed off to room 20 with 367 at 3");
++		c.backed += _fistsEnded == FistsBridge::kBackedOff;
++		++c.turns;
++		ok = ok && check(through(20, desert) && _room == 32 && _fistsDue > 0, "backed off, then come in again: no catch");
++		settle();
++		ok = ok && check(up(), "the fight not begun again");
++		c.played += ok;
++	}
++	{
++		what = "won"; ++c.cases;
++		bool ok = up();
++		// (The 0 key thrown while his punch is not wound up (25 takes his
++		// punch out first); his wound-up punch blocked at its height; a fight
++		// lost begun again, as the catch is due again.)
++		for (int t = 0; t < 2000 && (_fists.phase || _fistsDue > 0) && _fistsEnded != FistsBridge::kWon; ++t) {
++			if (!_fists.phase) { settle(); continue; }
++			const int d = FistsBridge::bout("distance"), w = FistsBridge::bout("winding");
++			const int pick = d < 22 ? FistsBridge::kStepBack : d > 30 ? FistsBridge::kStepIn : w ? w - 3 : FistsBridge::kKnockOut;
++			ok = ok && fistsMove(pick);
++			++c.turns;
++		}
++		ok = check(ok && _fistsEnded == FistsBridge::kWon && _room == 20 && keptValue(g, result) == 1 && keptValue(g, beaten) == 1, "the knock-out punch: not won, back in room 20 with 367 at 1 and bit 52");
++		c.won += _fistsEnded == FistsBridge::kWon;
++		const bool kept = ok && check(saved() && keptValue(g, result) == 1 && keptValue(g, beaten) == 1, "not kept through a save and a load");
++		c.kept += kept;
++		ok = kept && check(enter(g, 20, 0, problem) && through(20, desert) && _room == 32 && !_fistsDue && (settle(), !_fists.phase), "beaten: a catch again");
++		c.played += ok;
++	}
++	{
++		what = "the wits path, the Sunstone"; ++c.cases;
++		bool ok = check(caught(2) && !_fistsDue, "238 at 2: a catch");
++		ok = ok && check(caught(0) && !_fistsDue, "238 not kept: a catch");
++		fresh();
++		_kept[g * 65536 + path] = 1;
++		Carried sunstone; // (its place, the dig's inside, is not one here: as carried)
++		sunstone.game = g; sunstone.room = 73; sunstone.id = stone; sunstone.picture = 0; sunstone.name = "stone";
++		_carried.push_back(sunstone);
++		ok = ok && check(enter(g, 20, 0, problem) && through(20, desert) && _room == 32 && !_fistsDue, "the Sunstone carried: a catch");
++		c.played += ok;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ // From 0448 the "verbs" check's (see verbsTest): Fate of Atlantis's Sophia
+ // on the Azores (room 19) played a while as its game plays her, in Indy's
+ // talk with her (kWorldTalks' row of her there, kWorldTalkSwitches,
+@@ -32751,6 +33030,12 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's first bead: %d of %d played as a player plays them (the tomb's shiny bead picked up at Tikal, once; the ice in Iceland melted with it on the eel head, the figurine had, Costa's trade offered; the cave without beads; the figurine pulled out), %d beads had, %d kept through saves and loads; %d failed",
+ 		bead.played, bead.cases, bead.beads, bead.kept, bead.failed);
+ 	failed += bead.failed;
++	// (From 0466) The desert's chaser fought on the fists path, frame by
++	// frame: see atlantisFistsPlayed.
++	const AtlantisFists fists = atlantisFistsPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's fist fight: %d of %d played as a player plays them (room 32 from room 20 on the fists path: the chaser's catch, his fight frame by frame; lost, begun again there; backed off, back to room 20, the catch again; won, 367 and bit 52 kept, no catch after; on the team's path or with the Sunstone none), %d turns, %d won, %d lost, %d backed off, %d kept through saves and loads; %d failed",
++		fists.played, fists.cases, fists.turns, fists.won, fists.lost, fists.backed, fists.kept, fists.failed);
++	failed += fists.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 9cdf3f7b..7580bd1b 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -664,6 +664,25 @@ private:
+ 	// from a menu, see rideBegin.)
+ 	Common::HashMap<int, bool> _rideUnread;
+ 	bool rideLoad(int game);
++	// From 0466 a fist fight of Fate of Atlantis played frame by frame
++	// (kWorldFistCatches; its fists file, common/scummverse_duel_fists_engine.h):
++	// the catch's row, the place it was due in, the moves offered (`listed`),
++	// what the last turn did (`told`). Not kept: a load, or another place
++	// entered, lets it go (nothing kept). `_fistsDue`: the ticks until its
++	// catch begins here; `_fistsEnded`: how the last ended (the self-test's).
++	struct FistsPlay { int phase = 0, game = -1, room = -1; const WorldCatalog::WorldFistCatch *row = nullptr; Common::Array<int> listed; Common::String told; };
++	FistsPlay _fists;
++	int _fistsDue = 0, _fistsDueRoom = -1, _fistsEnded = 0;
++	Common::HashMap<int, bool> _fistsUnread;
++	bool fistsLoad(int game);
++	const WorldCatalog::WorldFistCatch *fistsHere(bool arriving) const;
++	bool fistsBegin();
++	void fistsTold();
++	void fistsList();
++	void fistsChoose(int index);
++	bool fistsTapWhile(int screenX, int screenY);
++	void fistsEnd(bool keep);
++	bool fistsMove(int move); // (the self-test's: a move as a player taps it)
+ 	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0, gates = 0; /* (from 0451 the gates kept as it began, kWorldRoadGates) */ int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
+ 	RidePlay _ride;
+ 	bool rideBegin(int id, int kind);
+@@ -1168,6 +1187,8 @@ private:
+ 	AtlantisSophia atlantisSophiaPlayed();
+ 	struct AtlantisBead { int cases = 0, played = 0, beads = 0, kept = 0, failed = 0; }; // (from 0465)
+ 	AtlantisBead atlantisBeadPlayed();
++	struct AtlantisFists { int cases = 0, played = 0, turns = 0, won = 0, lost = 0, backed = 0, kept = 0, failed = 0; }; // (from 0466)
++	AtlantisFists atlantisFistsPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

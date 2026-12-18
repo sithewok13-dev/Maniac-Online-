@@ -31946,3 +31946,165 @@ done; goals 2 to 5 are surveyed (scratchpad/atl7/work/survey-0459.md).
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0466 — Fate of Atlantis's fist fights in the duel module, timed frame by frame as its global scripts time them, their numbers read from its scripts (its fists file), and the desert's chaser fought on the fists path (atlantis export version 42)
+
+Stacked on 0465 (written on 0448 as first made, beside 0465, on the live tree at 0415; atl8/work).
+
+The original's scripts were read with descumm (DOS
+floppy, `-5`). Nothing was copied, and no game text is in the patch.
+
+- **What the original does.**
+  - **Global 72 runs every fight.** Its arguments: the foe's actor and
+    costume, the ring's two ends, the script backing off chains, whether to
+    begin global 83, whether to skip the walk-in (76). It sets
+    VAR_TIMER_NEXT to 6 (a frame is 6 ticks), copies Indy's numbers (323 to
+    325, set by global 1 with his most health 321 = 300) into 338, 339 and
+    342, and sets the foe's 326 to 337 to its own only while bit 108 is
+    clear (a caller that presets them sets 108). 367 starts at 0. Then it
+    begins 46 and waits.
+  - **Global 46** freezes the rest, works out who faces whom (the keys
+    357 to 366 and the step's sign 346/347), puts the middle block's key in
+    318, begins 47, 48, 49, 50 and 29 and waits out the fight.
+  - **47 (Indy)** reads the key (318, set by the input script 24 from the
+    keypad, the mouse or Esc) once per loop: a block (6, 7, 8) held; a
+    punch (9, 10, 11) beginning 51 and a frame on 25; the 0 key (338) a
+    knock-out punch (25 with 20); a step back (16) or in (17) 8 two frames
+    on. Out of reach (over 30) a punch is a step in; closer than 22 any key
+    is a step back. Steps back in a row past the first, or the ring's end,
+    count up 343: past 2, backed off (367 at 3). Esc sets 343 to 400. Then
+    318 cleared and three frames.
+  - **48 (the foe at rest, guarding the middle, 320 at 7)**: after 336
+    punches landed, a step back; else each frame a draw of 0 to 100 under
+    335 begins 52.
+  - **52 (his attack)**: out of reach a step in; else a height against
+    Indy's stance (a draw of 0 or 1), a wind-up of 327 ticks (320 at 12),
+    the punch out and, a frame on, 25.
+  - **51 (his block)**: one draw against 333 while his attack is under way,
+    else against 328: a block at the punch's height, his attack stopped.
+  - **25 (the hit)**: his punch against Indy's block (27: his light charge
+    331 a frame on, both of his halved) or not (his heavy 332 two frames on,
+    both 0); else Indy's punch against his block (28: four fifths of 340,
+    Indy's both halved) or not (four fifths of 341, both 0, a hit counted,
+    a draw above 337 stops his attack). 27 and 28 take an eighth / a fifth
+    off the other side's charges. 53 and 54 end it at a health of 0 (2
+    lost, 1 won). The knock-out punch (only when his punch is not out: 25
+    takes his first) puts the foe's health at 0 in a cut-scene (its start,
+    global 20, freezes every other script; its end, 21, lets them go) and
+    chains 54 four frames on, but in room 97, where he only speaks.
+  - **29**: each frame the foe's charges up by 334; Indy's by a third or a
+    sixth of themselves, or after 20 ticks by 342.
+  - **After it**: 367 at 2 chains global 57, the death room (but in room
+    10); 3 chains the caller's back-off script, if any.
+  - **The desert's chaser (fists path, camels).** Room 20's local 214
+    catches Indy within 8 of the chaser (271 at 56) and loads room 32,
+    whose entry begins its local 212 (fists) and whose local 200 draws the
+    chaser's numbers: in the cell its 250 names, health within 10 of 321,
+    the rest in ranges, 330 four times 329; elsewhere other ranges. 212's
+    menu (three choices of nine) talks past or fights (global 72 with actor
+    5, the ring 252 to 28, Indy at 154 and him at 195). Won: bit 37 + the
+    cell - 123 (room 20's entry begins its chaser only while it is clear)
+    and back to the cell; backed off: room 130 (the desert's first cell);
+    lost: the death.
+- **Before.** No fist fight was played in the new engine; Atlantis had no
+  fists file; nothing after the path choice was played.
+- **Now: the module (`common/scummverse_duel_fists*`, a part of the duel
+  module of its own files).**
+  - `Duel::Fisticuffs` runs those scripts as the engine runs them: slots
+    in order (46's six in the lowest, those begun later after), each begun
+    one stopping its running copy and running at once, breakHere a frame,
+    delays counted down by the frame's ticks before the scripts run (going
+    on below 0), the draws (0 to n) from a seeded generator in the scripts'
+    order, the animations' draws too. A turn is one key, given as 47 next
+    looks; the frames run until it looks again. 49 and 50 (the bars) are
+    not run.
+  - The moves: Block high/middle/low, Punch high/middle/low (out of reach:
+    Step in), the Knock-out punch (the original's 0 key; not in room 97),
+    Step back, Wait (no key) and Back off (Esc). Closer than 22 only Step
+    back and Back off.
+  - **The fists file** ("atlantis-fists.svd", "SVK1"): the ticks, Indy's
+    numbers, the opening (46's argument), 72's own foe and fifteen fights
+    (kWorldFistFights): each one's call of 72 and its foe's numbers (set,
+    drawn from a range plus Indy's most health, or a multiple of an earlier
+    draw).
+  - `FistsBridge` (plain types) for the new engine and the export.
+- **Now: the export (`ScummEngine::scummverseExportFists`).** It reads each
+  number from the scripts' bytes, nothing run: 72's VAR_TIMER_NEXT, its
+  call of 46, its run from 326; global 1's run from 321; each caller's call
+  of 72 (a room's local script from its LSCR block); bit 108 set or not as
+  the row says; the inline runs; room 32's local 200's two branches on 224
+  against 250, followed as values (its expressions, moves and nested
+  getRandomNr); its putActor of Indy and the chaser; global 25's room 97
+  test. A mismatch ("SCUMMVERSE world fists: ... not as its script has it")
+  fails `tools/export_worlds.py` (new check).
+- **Now: the new engine (the chaser, kWorldFistCatches).** Room 32 come into
+  from room 20 by its own way with 238 kept at 1, without the Sunstone (934)
+  and bit 52 not kept (37 + 138 - 123: the new engine's room 20 is cell 138,
+  kWorldPresetInstances): a second on, the fight begins over the place, the
+  chaser drawn as local 200 draws him in its 250's cell, Indy at 300. Each
+  turn told in the app's own words. Its end is kept in 367 (a new kept
+  value, 1 to 3). Won: bit 52 kept, back to room 20, no catch again. Backed
+  off: back to room 20 (the original's cell 130 is not a place), the catch
+  again on coming in again. Lost: as 0425 treats a game's end, "The
+  original game ends here. Here it begins again.": the one played stays,
+  the catch due again. Another place entered, or a load, lets it go.
+- **Results.**
+  - Fate of Atlantis's export is atlantis-v41 and has "atlantis-fists.svd"
+    (1532 bytes, fifteen fights). Its every number is as read by hand with
+    descumm (`check_fists`, 15). No mismatch is reported.
+  - Every other file of every game, and every other Atlantis file, is byte
+    for byte as the 0448 base's full export (atl6's f1, made by the same
+    base binary): only the fists file and the version marker differ.
+  - Two full exports of every game (1185 files each) are byte-identical.
+- **Tests.**
+  - **`test_fists`** (new; ASan/UBSan and TSan) passes: the file read and
+    written, damaged files refused; the foe's draws in their ranges; frame
+    counts (a block or a wait 3 frames, a punch 4, a step 5); his middle
+    guard at rest; the knock-out (5 frames, the rest frozen; never while his
+    punch is out); Esc; steps back in a row; the ring's end; too close;
+    blocked hits taking his light charge then half of it; 200 seeded bouts
+    by four strategies, the same twice, their sums pinned.
+  - **`test_panel`** (ASan/UBSan) passes with a new 0466 catalog case.
+  - **"verbs" self-test** on the full export, final build: every line as
+    the 0448 binary's on its export, plus the new line "Fate of Atlantis's
+    fist fight: 5 of 5" (caught; lost and begun again; backed off by Esc;
+    won by the knock-out, 367 at 1 and bit 52 kept; not caught with the
+    Sunstone). 0 failed.
+  - **`tools/test_sandbox_engine.py`**: new `check_fists` (15 on this
+    export); the whole script was not run.
+  - **Mutations: 10 run by `test_fists`, 10 caught** (charges not halved on
+    a block, a delay going on at 0, two frames after a look, the attack draw
+    at most, Indy's damage whole, the knock-out where it is off, the first
+    step back counted, too close at 24, his block's height, the combo never
+    stopping him).
+  - **Mutations through the export and the self-test, 3 run, 3 caught**
+    (final build, each rebuilt; atl8/chain2.sh): E1 room 32's local 200
+    branches swapped, `check_fists` fails; S1 367 not kept, the verbs fist
+    line reads 2 of 5, 3 failed; E2 bit 108's test inverted, 4 export
+    mismatches. Restored and rebuilt after.
+  - The final build's Atlantis export again: `check_fists` 15, 0 mismatches.
+- **Not done, honestly.**
+  - Not run: the whole `tools/test_sandbox_engine.py`, test_world,
+    test_stage, test_talks, the data suite (coordinator commands). The
+    patches apply on the 0448 base; not checked against the live tree with
+    0426/0427's duel changes (the new files are separate from them).
+  - The chase itself (room 20's 213/214, real time) is not played: every
+    arrival from room 20 while bit 52 is clear is a catch. 212's menu
+    (whose choices 123 to 126 talk past without a fight) and its lines are
+    not played; its points (global 144 unless bit 106) are not kept.
+  - Indy begins at his most health; the original carries 322 over from
+    the last fight (global 75 gives 30 back at random waits), and 344 too.
+  - Global 46's two-hour timeout is not modelled; a freeze-resistant
+    script dying during a fight (freeing a lower slot) is not modelled.
+  - The other fights are filed (their numbers read and checked) but not
+    wired: `survey-0466.md` says exactly how to wire each (room 65's
+    Omar's house, the first fight the fists path meets, before the desert;
+    rooms 10, 33, 41, 67, 93, 97; globals 185 to 191).
+  - Bit 52 is also a scratch bit elsewhere in the game (Bit[37 + n] is
+    reused); only this meaning is kept.
+  - Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Its number kept (0459 as 0465, 0448 kept). Written beside 0465 on atl6's tree (the live tree at 0415 plus 0448), both incremental on 0448; merged onto 0465 here. Its version note after 0465's, "atlantis-v42"; its export's fists file after 0426's flight (scumm.h, the export, tools/export_worlds.py's check); its sandbox's fist fight after 0426's flight; WorldFistCatch's forward declaration after 0417's WorldProbe; its self-test's line after 0465's first bead; test_panel's case after 0465's. Its checks of its export version (test_panel's fists case, tools/test_sandbox_engine.py's check_fists) read atlantis 42 here. Its new files (common/scummverse_duel_fists.cpp, .h, _engine.h, tools/test_fists.cpp) and its lines of common/module.mk and AGENTS.md as written. Its new engine's end of a fist fight keeps its end (367) again (`_kept[...] = result`), a line its own patch had lost to a test left in (its own self-test's lost, backed-off and won steps failed without it). atlantis export version 41 to 42. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
