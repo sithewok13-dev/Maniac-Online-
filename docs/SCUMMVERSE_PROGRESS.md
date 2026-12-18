@@ -32591,3 +32591,59 @@ scripts, read with descumm; nothing was copied.
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0471 — the Last Crusade's Grail temple: room 82's door on through, and the three trials in rooms 83 to 85, each fall back to the door (indy3 export version 56)
+
+Stacked on 0470 (written on 0455, 0454, 0442, 0441, 0440, 0427, 0426, 0425, 0411 and 0410 as first made, on the live tree through 0403; indy3t/work).
+
+The original's scripts were read with descumm (`-3 -n`). Nothing was copied, and no game text is in the patch: the grid's words are recorded from the user's data at export, as talk lines are.
+
+- **What the original does** (rooms 81 to 85; read with descumm).
+  - **Room 82 by 861** (room 81's 858 walked through): its cut-scene, then `loadRoomWithEgo` into room 83 at 40,108. While bit 1506 is clear (a first arrival), it draws 116 from 0 to 5: the grid's word. Room 84 uses 116, the zeppelin's alarm count, as scratch.
+  - **Each trial has its own verb script** (its entry sets `VAR_VERB_SCRIPT`): 200 in room 83, 202 in room 84, 200 in room 85.
+  - **Room 83, the line.** A walk onto 878 passes into room 84; any other walk at x 288 or past is a fall.
+  - **Room 84, the grid.** Local 200 starts at column 0, row 4 (`Var[100]`, `Var[101]`), the one played at 120 + 24c + 12, 24r + 12 (local 201), given classes 148 and 150 (never clipped, not held to its boxes). Local 202 takes a tap's cell, one step at most each way, within columns 0 to 21 and rows 1 to 7. Local 203 reads the cell's letter from strings 25 to 31: '.' (46) or a letter of the word (string 32, set by the entry by 116) is safe; else a fall. Column 21 passes into room 85.
+  - **Room 85, the leap.** Its entry walks the one played to 45,94. A walk onto 880 (local 201) passes into room 86 at 522,90 when the one played stands at y 94 exactly; else a fall.
+  - **Every fall** sets bit 1506 and goes back by `loadRoomWithEgo(861, 82)`, and so through room 82 into room 83 again. It is not a game end (global 4 is the sentence handler, not a death).
+- **What was wrong (0455).** Room 81's 858 led into room 82 and stopped there. Rooms 83, 84 and 85 were not places, and the Grail temple could not be crossed.
+- **Now.**
+  - **`kWorldTrials` (new)**, with four Last Crusade rows: room 82, the way through (by 861 on into 83 at 40,108); 83, the line (878, x 288); 84, the grid; 85, the leap (880, y 94, into 86 at 522,90). Each fall's bit is 1506 and its way back room 82 by 861.
+  - **`kWorldTrialGrids` (new)**, room 84's cells: left 120, top 0, cell 24, 22 columns, rows 1 to 7, start 0,4, strings 25 on, the word's string 32, 6 words, safe 46, drawn by 116.
+  - **The word** is kept as `kWorldTrialWord` (0x7D80), a value of the new engine alone, so 116 and its alarm rows are untouched. It and bit 1506 are kept through a save (`worldTrialValue`; `loadState` keeps the word at 1 to 16 and the bit at 0 or 1).
+  - **The map.** Rooms 83, 84 and 85 are places (`scummverse_world_maps.inc` by hand and `tools/world_maps.py`'s `HAND_PSEUDO_ROOMS`). The indy3 room count goes from 119 to 122.
+  - **The export** (`scummverseExportTrials`, declared in `scumm.h`) checks each trial in its scripts' bytes: its verb script, its pass test, its x or y, its way on, its fall's bit and way back, and for the grid its start, its last column and its safe letter's test. A mismatch is told as "SCUMMVERSE world trials: ... not as its script has it" (`tools/export_worlds.py` fails on it). It writes `indy3-trial.svd` ("SVT1", gzip): the grid's size, then each word with its safe cells, a 32-bit mask a row.
+  - **The new engine.**
+    - `travel()`: arriving at room 82 by 861 goes on into room 83 (`trialThrough`), the word let go while bit 1506 is clear.
+    - `tap()`: a Walk in a trial's place plays it (`trialTap`): the line and the leap by their things and the one played's y, the grid a step at a time as local 202 and 203 do.
+    - A fall keeps bit 1506 and goes back through room 82 into room 83; a pass goes into the next room at its spot.
+    - On the grid the one played is put exactly on the cell (`StageBridge::seat`, as classes 148 and 150 have it); elsewhere into the walk boxes, as putActor does.
+    - The word is drawn on coming into room 84 and said in the app's own words.
+- **Results.**
+  - The export is indy3-v56, 1182 files in all (1178 in 0455's), two full exports identical.
+  - Against 0455's full export, only indy3 changed: 3 new scenes (83, 84, 85), the new trial file (218 bytes, 1 grid, 22 by 7, 6 words), the things file (rooms 83 to 85 added: 876, 877, 878, 879, 880) and the version marker. Every other game's files are byte-identical.
+  - No "not as" warnings. A last indy3 export with the final binary matched the full export's indy3 files.
+- **Tests.**
+  - **"verbs"**: exit 0; the Last Crusade's things 31 of 31 (was 30), 31 kept through saves and loads. The new case: room 81's 858 on through room 82 into room 83; a walk at x 300 falls (bit 1506 kept, back into 83); 878 passes into room 84, a word drawn; a step onto an unsafe neighbour falls; a shortest way of safe cells, a step at a time, passes into room 85; bit 1506 and the word kept through a save and a load; 880 from y 110 falls; 880 from y 94 passes into room 86 at 522,90.
+  - **`tools/test_sandbox_engine.py`.** New `check_trials`, gated on v56: the three scenes, the trial file whole, each word letters only, its start safe, not every cell safe, and a way of safe cells to the last column (414 cells reached over the 6 words). `check_radioman` 6, `check_boxing` 17 and `check_bowl_talk` 48 as on 0455's; `check_bowl`, `check_switch`, `check_zeppelin`, `check_alarm`, `check_flight`, `check_checkpoint`, `check_checkpoints`, `check_berlin`, `check_officer`, `check_henry`, `check_captor`, `check_capture` and `check_tied` pass on this export.
+  - **`test_panel`** (ASan/UBSan) passes, 127 cases (was 126). Its 0471 case covers the trial rows, the grid, the trial values and the map's places 82 to 86.
+  - **`test_world`** (`-Wall -Wextra -Werror`, ASan/UBSan) passes. Its map reach now follows a trial's way on (rooms 83 to 85 have no door into them).
+  - **`test_duel`** (ASan/UBSan) passes.
+- **Mutations: 10 run, 10 caught.**
+  - **3 through the export:** the line's x at 289 (a "world trials ... not as" line, the trial file not written, `check_trials` fails); the safe letter at 47 (`check_trials`: a word's start not safe, or every cell safe); the words' string at 33 (a mismatch, `check_trials` fails).
+  - **5 through "verbs"** (30 of 31 each): the fall's bit not kept; the leap passing at any y; the grid passing a column early; the way through not hooked in `travel()`; the trial values not kept through a load.
+  - **2 by `test_panel`:** the grid's columns at 21; the leap's way on at 87.
+- **Fixed while testing** (the code had not been built before the pause): `WorldTrial` forward-declared in `sandbox.h`; the spots compared as the walk boxes leave them; the grid's one played seated, not moved into its boxes; bit 1506 kept through a load; `test_world`'s reach.
+- **Not run:**
+  - the data suite and `tools/export_worlds.py`;
+  - `tools/test_sandbox_engine.py` as a whole: its Last Crusade checks were run on this export (`check_room77` fails, as on 0455's, known since 0427);
+  - `test_talks`, `test_stage`, `test_startup` and `test_world_setup`;
+  - the tour, keep and resume self-tests.
+- Not tested on an iPhone.
+- **Not done.** See survey-0475.md.
+  - Room 86's choice (global 122, the right cup by `Var[253]`, a wrong one a fall like the others), room 82's arrivals by 862 and 864 (the ending's start and the earthquake), rooms 87 to 94 and the ending.
+  - The trials' cut-scenes, hint loops and lines are not played, and their points are not kept.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0475 to 0471 (0462 as 0455, 0452 as 0454, 0444 as 0442, 0442 as 0441, 0435 as 0440, 0431 as 0427, 0425 as 0426, 0420 as 0425, 0414 as 0411, 0407 as 0410). Written on indy3s's tree (0455's). Its talk export of trials after 0466's fists (scumm.h, the export); its value kept in the new engine's load (`drawn`) after 0470's vortex; WorldTrial's forward declaration after 0470's WorldVortex; its pseudo-rooms (83 to 85) in tools/world_maps.py after the live tree's hand rows; the door map's Last Crusade rooms 122 beside Loom's 41 (0464's). Its tools/test_sandbox_engine.py hunks add check_trials only: the live tree's check_room77 (0427's) is kept as it is (its own tree's copy lacked 0427's update, so the check failed there; the coordinator found the export at fault nowhere). The doors check (tools/test_sandbox_engine.py) allows its room 81's 858 gone on through room 82 into room 83, a door elsewhere as its game has it. indy3 export version 55 to 56. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

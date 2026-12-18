@@ -245,6 +245,11 @@ HAND_ROOMS = {('dig', 88)}
 # global 110's map (kWorldRoadCars, kWorldCatchOnwards); no door of their
 # own. The .inc edited by hand to match.
 HAND_PSEUDO_ROOMS = {('indy3', 185): 72, ('indy3', 46): 46, **{('indy3', r): 72 for r in range(186, 193)}}
+# From 0471 the Grail temple's trials (rooms 83 to 85, their own resources):
+# each reached by the one before, room 83 by room 82's door, 861, which
+# plays on into it (the catalog's kWorldTrials), each played by its own verb
+# script; no door of their own. The .inc edited by hand to match.
+HAND_PSEUDO_ROOMS.update({('indy3', r): r for r in (83, 84, 85)})
 HAND_DOORS |= {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}  # (from 0415 added to, not put in place of, 0360's to 0370's)
 NOT_DOORS |= {('dig', 88, 579)}
 # From 0414 Loom's dark path (room 65; read with descumm, nothing copied),

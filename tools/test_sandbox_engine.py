@@ -1358,6 +1358,59 @@ def check_radioman(worlds):
     return count + len(opens)
 
 
+def check_trials(worlds):
+    # (From 0471) The Last Crusade's Grail temple's trials (kWorldTrials),
+    # wherever its export is 0471's (indy3-v56): rooms 83 to 85 places (their
+    # scenes), and its trial file ("indy3-trial.svd", "SVT1") with room 84's
+    # grid as its scripts lay it out (read with descumm): 22 columns, 7 rows,
+    # six words (string 32 by 116, room 84's entry), each a word of letters
+    # and each row's safe cells for it; for each word the start (column 0,
+    # row 4) safe and a way of safe cells, a step at a time (any of the eight
+    # neighbours, local 202's), from it to the last column (local 203's 21),
+    # and some cell not safe.
+    path = worlds/'indy3-trial.svd'
+    if not exported_since(worlds, 'indy3', 56):
+        return 0
+    for room in (83, 84, 85):
+        if not (worlds/f'indy3-{room}.svw').exists():
+            raise SystemExit(f'FAIL: the Last Crusade\'s trial room {room} not exported as a place (export indy3 again: tools/export_worlds.py)')
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] != b'SVT1' or len(data) < 8 or data[4] != 1:
+        raise SystemExit('FAIL: the Last Crusade\'s trial file not "SVT1" with one grid (export indy3 again: tools/export_worlds.py)')
+    cols, rows, words = data[5], data[6], data[7]
+    if (cols, rows, words) != (22, 7, 6):
+        raise SystemExit(f'FAIL: the Last Crusade\'s grid {cols} by {rows}, {words} words, not 22 by 7 and 6 as room 84\'s scripts have it')
+    p, steps = 8, 0
+    for w in range(words):
+        length = data[p]
+        word = data[p + 1:p + 1 + length]
+        p += 1 + length
+        masks = struct.unpack_from(f'<{rows}I', data, p)
+        p += 4 * rows
+        if not 0 < length < 32 or not all(65 <= c <= 90 or 97 <= c <= 122 for c in word):
+            raise SystemExit(f'FAIL: the Last Crusade\'s grid\'s word {w}: not letters')
+        safe = {(c, r) for r in range(rows) for c in range(cols) if masks[r] >> c & 1}
+        if (0, 3) not in safe or len(safe) == cols * rows:
+            raise SystemExit(f'FAIL: the Last Crusade\'s grid\'s word {w}: its start not safe, or every cell safe')
+        seen, todo = {(0, 3)}, [(0, 3)]
+        while todo:
+            c, r = todo.pop()
+            for dc in (-1, 0, 1):
+                for dr in (-1, 0, 1):
+                    n = (c + dc, r + dr)
+                    if n in safe and n not in seen:
+                        seen.add(n)
+                        todo.append(n)
+        if not any(c == cols - 1 for c, _ in seen):
+            raise SystemExit(f'FAIL: the Last Crusade\'s grid\'s word {w}: no way of safe cells to its last column')
+        steps += len(seen)
+    if p != len(data):
+        raise SystemExit(f'FAIL: the Last Crusade\'s trial file: {len(data) - p} bytes past its grid')
+    return steps
+
+
 def talk_tree(path, room, obj, kind):
     """(From 0425) A talks file's talk of that place, thing and verb kind as
     a graph: the value it reads, its openings and its menus, each opening a
@@ -1987,6 +2040,9 @@ if __name__ == '__main__':
             print(f'PASS: the Last Crusade\'s switch to Henry and back (its verbs 34 and 33) on its panel, drawn only where offered, {henry} verbs (from 0442)')
         bowl_talk = check_bowl_talk(worlds)
         radioman = check_radioman(worlds)
+        trials = check_trials(worlds)
+        if trials:
+            print(f'PASS: the Last Crusade\'s Grail temple\'s trials (rooms 83 to 85) and its grid by its six words, {trials} safe cells reached (from 0471)')
         if radioman:
             print(f'PASS: the Last Crusade\'s zeppelin\'s radioman (room 40, global 78) by his talk\'s ends and room 39\'s 584 by him away, {radioman} steps and answers (from 0455)')
         if bowl_talk:
@@ -2024,6 +2080,9 @@ if __name__ == '__main__':
         # 45, not its map's 44, once the doors before it have come into rooms
         # 45 to 47, as in the game.)
         castle = 1 if exported_since(worlds, 'loom', 33) and (worlds/'loom-43.svw').exists() else 0
+        # (From 0471 the Last Crusade's room 81's 858: on through room 82's
+        # cut-scene into room 83, as its game goes on.)
+        castle += 1 if exported_since(worlds, 'indy3', 56) and (worlds/'indy3-83.svw').exists() else 0
         if not d or (int(d.group(2)) + int(d.group(3))) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
                 or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])

@@ -5675,6 +5675,41 @@ int main() {
 		assert(!worldCatchOnward(indy3, 40) && !worldCatchScreen(indy3, 40));
 	}
 	std::puts("PASS: from 0455 the Last Crusade's zeppelin's radioman in the catalog: away by the bowl's talk, room 39's 584 locked while he is in room 40, his talk and fight there");
+	// (From 0471) The Last Crusade's Grail temple's trials (kWorldTrials):
+	// room 82 by 861 on into room 83 at 40,108; room 83's line (878 passes,
+	// x 288 or past falls) into 84 at 132,108; room 84's grid (its last
+	// column 21) into 85 at 45,94; room 85's leap (880 at y 94) into 86 at
+	// 522,90; each fall bit 1506 and back by room 82's 861; their verb
+	// scripts; the grid's cells (22 by 7 from row 1, 24 apart from 120,0,
+	// begun at 0,4, strings 25 to 31, six words of string 32 by 116, safe 46),
+	// at its start's cell; the word a value of the new engine alone, not 116.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 56);
+		const int fell = 0x8000 + 1506;
+		const WorldTrial *door = worldTrial(indy3, 82), *line = worldTrial(indy3, 83), *grid = worldTrial(indy3, 84), *leap = worldTrial(indy3, 85);
+		assert(door && door->kind == kWorldTrialThrough && door->pass == 861 && door->to == 83 && door->toX == 40 && door->toY == 108 && door->bit == fell);
+		assert(line && line->kind == kWorldTrialLine && line->script == 200 && line->pass == 878 && line->at == 288 && line->to == 84 && line->toX == 132 && line->toY == 108);
+		assert(grid && grid->kind == kWorldTrialGrid && grid->script == 202 && !grid->pass && grid->at == 21 && grid->to == 85 && grid->toX == 45 && grid->toY == 94);
+		assert(leap && leap->kind == kWorldTrialLeap && leap->script == 200 && leap->pass == 880 && leap->at == 94 && leap->to == 86 && leap->toX == 522 && leap->toY == 90);
+		for (const WorldTrial *t : {line, grid, leap}) assert(t->back == door->room && t->backObject == door->pass && t->bit == fell && worldTrial(indy3, t->to) != t);
+		assert(!worldTrial(indy3, 86) && !worldTrial(indy3, 81) && !worldTrial(indy3 == 0 ? 1 : 0, 83) && (int)(sizeof(kWorldTrials) / sizeof(kWorldTrials[0])) == 4);
+		const WorldTrialGrid *cells = worldTrialGrid(indy3, 84);
+		assert(cells && cells->left == 120 && !cells->top && cells->cell == 24 && cells->cols == 22 && cells->first == 1 && cells->rows == 7 && !cells->startCol && cells->startRow == 4);
+		assert(cells->strings == 25 && cells->word == 32 && cells->words == 6 && cells->safe == 46 && cells->by == 116 && grid->at == cells->cols - 1 && !worldTrialGrid(indy3, 83));
+		assert(grid->toX != line->toX || grid->toY != line->toY);
+		assert(line->toX == cells->left + cells->startCol * cells->cell + cells->cell / 2 && line->toY == cells->top + cells->startRow * cells->cell + cells->cell / 2);
+		assert(worldTrialValue(indy3, kWorldTrialWord) && worldTrialValue(indy3, 0x8000 + 1506) && !worldTrialValue(indy3, 0x8000 + 1504) && !worldTrialValue(indy3, 116) && !worldKeptValue(indy3, kWorldTrialWord) && !worldTrialValue(indy3 == 0 ? 1 : 0, kWorldTrialWord));
+		assert(kWorldTrialWord > kWorldCastAway + 0x7F && kWorldTrialWord < kWorldRoadMet && worldKeptValue(indy3, 116));
+		const WorldMap *map = worldMap(indy3);
+		int places = 0;
+		for (int k = 0; map && k < map->roomCount; ++k) places += map->rooms[k].room >= 82 && map->rooms[k].room <= 86 && map->rooms[k].kind == 0 && map->rooms[k].resource == map->rooms[k].room;
+		assert(places == 5);
+	}
+	std::puts("PASS: from 0471 the Last Crusade's Grail temple's three trials in the catalog: room 82's door on into them, each by its own verb script, a fall back to the door");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
