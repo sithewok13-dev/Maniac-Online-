@@ -247,6 +247,11 @@ def main():
         if tapped:
             print('\n'.join(tapped) + '\nFAIL: an own tap where it is tapped not played as its scripts play it (common/scummverse_world_catalog.h, kWorldOwnTapPlaces)')
             return 1
+        # (From 0469 a pond's gators not as its game starts them, kWorldGatorsRows.)
+        ponds = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldGatorsRows)' in line]
+        if ponds:
+            print('\n'.join(ponds) + '\nFAIL: a pond of gators not as its scripts start it (common/scummverse_world_catalog.h, kWorldGatorsRows)')
+            return 1
         return 0 if exported else 1
 
 

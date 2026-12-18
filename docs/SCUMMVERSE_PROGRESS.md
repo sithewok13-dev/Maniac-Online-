@@ -32286,3 +32286,145 @@ Read with descumm, nothing copied. The first lead of 0456's "Not done".
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0469 — Sam & Max's Gator Golf played turn by turn: the walk across into room 26 only with the gators lined up, each lane's tap a fish thrown by script 79's rule (samnmax export version 42)
+
+Stacked on 0468 (written on the live tree at 0449 as first made; snm7/work).
+
+It was checked against the original's scripts, read with
+descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Gator Golf (room 25). The game's only way into the dunk booth (room 26:
+    the snow globe 272 and a hair pile 269) is the walk across the gators'
+    backs. That is local 206, which runs from 252's Walk, or from local 205
+    after a throw while Max sits in the booth (bit 67). 206 ends in
+    loadRoomWithEgo(271, 26) only when var309, var310, var312 and var313 are
+    2 and var311 is not 1. Otherwise Sam falls in and comes back to the tee.
+    The door analysis made 252 a plain door to room 26, so the new engine let
+    Sam through however the gators lay. The gators themselves answered
+    nothing.
+  - The gators' states (var309 to var313) start at 1, 3, 3, 1, 3, set by
+    global script 1. That script also sets the lanes' three spots (arrays
+    314 to 318) and the shift of a turn (array 320). Room 25's entry (local
+    208) puts each gator at its state's spot and turns it (left or right) by
+    its state. Using the fish bucket (322) on the tee (244) puts fish on the
+    tee (var249 2). The bucket is used up.
+  - A fish thrown (local 200, global script 79) that lands in a lane (253 to
+    257) strictly between that lane's first and third spots moves the lane's
+    gator toward it.
+    - If the fish lands left of the gator and the gator is not in state 1: a
+      gator facing right first turns (local 211: x less the shift). It goes
+      down one state, and from state 2 one more if the fish landed left of
+      spot 2. It walks to the fish if the fish is left of it, then to its new
+      state's spot.
+    - Otherwise, the same in the other direction.
+  - Nothing in the game moves the gators but the fish. The "real time" in the
+    survey is their animation and the throw.
+  - The winning line from the start takes four throws: lane 1 at x in
+    (37, 80], lane 2 in [190, 252), lane 4 in (70, 100], and lane 5 in
+    [170, 213). Lane 3's gator already stands at 3, which is allowed.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldGatorsRows has one row, Sam & Max's room 25: the door 252, the tee
+    244, the fish 322, the lanes, the spots, the shifts, the entry's facings,
+    the starting states, and what the walk across needs (a bit per state).
+  - kWorldGatorValue (0x7D00, above the dials' 0x7B00 from 0416 and the
+    probes' 0x7C00 from 0417, below the roads' 0x7E00) holds the kept values: + k is a gator's state
+    (0 means its start's), and + 5 is fish on the tee.
+  - New pure rules: worldPondLaid (the pond as the entry lays it from the
+    kept states), worldGatorLane (79's rule for a fish in a lane),
+    worldGatorsAcross (206's check), and worldPondKept.
+  - samnmax 15 -> 16 (export version 41).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - The pond is frozen between taps. Each time its place is entered, it is
+    laid again as the entry lays it (pondLay).
+  - Once the bucket is used up at the tee (useUp), fish on the tee is kept.
+  - With fish on the tee, a plain tap on a lane is a fish landing there
+    (pondTap). The tap's x goes through 79's rule, the states are kept, and
+    an engine notice says where the gator went. Without fish, a notice says
+    so and nothing moves.
+  - Once a tap lines the gators up, the walk across is taken at once, as
+    local 205 plays it.
+  - The walk across (252) stops while the gators are not lined up, with a
+    notice (pondStops in reachDoor). The tour still goes through.
+  - A damaged save's out-of-range state is let go when it is loaded.
+- Export (engines/scumm/scummverse_world_export.inc): as Sam & Max's things
+  export begins (scummverseExportThings, the path Sam & Max takes), the row is
+  checked against the game's own arrays 314 to 318 and 320 and variables 309 to 313.
+  A mismatch is a warning, and tools/export_worlds.py then fails.
+- Not modelled: a fish landing on a gator itself (79's actor branch: state
+  1 to 3 and back, a state-2 gator by its facing). The gators are not drawn
+  in the new engine, so only lane taps are played. That branch is never
+  needed to win.
+- Tests.
+  - tools/test_panel.cpp has a new case:
+    - the row and its numbers, and 252 still a link to room 26 at 271;
+    - the pond laid from no kept values;
+    - lane 2's gator past spot 2 to state 1 and back to 2, with the turn
+      shifts traced by hand from 79;
+    - no move at either end or outside a lane's spots;
+    - lane 4 past spot 2 to 3 and back;
+    - lane 5 from its start, turned first, so it ends facing as the entry
+      faces a 2 (unturned it would face the other way);
+    - the walk across only as 206 allows (lane 3's gator at 2 or 3, not 1);
+    - the kept values and their reading back;
+    - version 41.
+
+    0449's case now asks for at least its version. test_panel and test_talks
+    pass under ASan/UBSan.
+  - The verbs self-test has a new line, "Sam & Max's Gator Golf", with one
+    case:
+    - the walk across barred at the start;
+    - a lane tapped without fish: nothing moves;
+    - the bucket held and used on the tee: used up, fish kept;
+    - lane 2 tapped at 120, then 150 (state 1, then 2);
+    - lanes 1 and 4 tapped;
+    - all of it through a save and a load;
+    - lane 5 tapped, after which the walk across is taken at once into room
+      26;
+    - back in room 25, 252 tapped: through again.
+  - tools/test_sandbox_engine.py checks that line, gated on samnmax-v41 and
+    rooms 25 and 26.
+  - RESULTS (all builds, exports and self-tests through fix/heavy.sh,
+    make -j2):
+    - The build of the live tree plus this patch: rc 0.
+    - test_panel and test_talks under ASan/UBSan (-Werror): both exit 0, the
+      0469 PASS line printed.
+    - Two full exports of all twelve games with the new binary: 1275 files
+      each, the two byte for byte the same. Against a full export by the
+      live binary (also 1275 files), every file is byte for byte the same,
+      Sam & Max's places too; only Sam & Max's version marker differs
+      (samnmax-v40 to samnmax-v41). The same warnings, by kind and count.
+      The log has "samnmax room 25's gators as named" (the row matches the
+      game's own arrays and variables).
+    - The verbs self-test on those worlds: exit 0, "selftest PASS". Its new
+      line is "Gator Golf: 1 of 1 played as a player plays them ..., 1 kept
+      through saves and loads; 0 failed". Every other self-test line is the
+      same as the live binary's on the live export.
+    - tools/test_sandbox_engine.py's new check (regex and gate), tried
+      alone: it passes on that output and fails on it with 1 failed, 0 of 1
+      played, 0 kept, or the line missing. Both changed Python files parse.
+    - Mutations, each caught:
+      - test_panel: lane 3's need without state 3; no second step past spot
+        2; no turn shift (caught once the lane-5 case was added; it survived
+        before); a lane's ends counted in; the value at 0x7B00 (the dials');
+        a start's state kept; version 15; a wrong starting state.
+      - Self-test (rebuilt each time): the walk across not stopped
+        (pondStops dropped), and the fish not kept when the bucket is used
+        (useUp hook dropped). Both give "0 of 1 ... 1 failed".
+    - Patches checked with git apply --check against the live engine tree
+      and the repo root.
+    - Not run (the briefs' rules): the data suite,
+      tools/test_sandbox_engine.py itself, make in build/null,
+      tools/bootstrap.py. The export's mismatch warning was not provoked
+      (no export was run with a wrong row); only its "as named" line was
+      seen.
+- Not done (exact findings in snm7/work/survey-0471.md): the Mystery
+  Vortex's magnets and mood ring, the snow globe's charge and cork, and
+  Bumpusville's Conroy patrol, VR key and menagerie slot.
+- Not tested on an iPhone.
+- Stacked in stack13 (0465 to 0478 on the live tree through 0464, stack12's 0450 to 0464 having landed): Renumbered 0471 to 0469 (0449 kept). Written on the live tree at 0449. Its pseudo-values, written as kWorldGatorValue 0x7D00 (+ 0 to + 5), are 0x7900 here: 0x7D00 to 0x7D7F is 0455's kWorldCastAway and its actors; test_panel's case asks it below kWorldCastAway too. Its version note after 0468's, "samnmax-v42"; its sandbox case after 0462's strip pages' case; test_panel's 0449/0462 check of the samnmax version made "at least" + 16 (it read "== + 16"), its own case + 17 and "(export version 42)"; tools/test_sandbox_engine.py's check reads samnmax 42. samnmax export version 41 to 42. Built at each step (a scratch null build) with test_panel, test_world, test_stage, test_talks, test_duel and, from 0466, test_fists passing (ASan/UBSan, -Wall -Wextra -Werror; test_talks, test_duel and test_fists under TSan too; test_panel 175 passes at 0465, then one more each to 187 at 0478 (177 at 0467 and 0468); test_world 13 and test_stage 25 throughout; test_talks 16, then 17 from 0468; test_duel 18, then 21 from 0476); tools/test_sandbox_engine.py's check_whole_vars (0432's) passing at every step (543 uses at 0465, 554 at 0478); the export version line checked at every tag (atlantis 41 and 42, maniac 53, monkey2 59, samnmax 42 and 43, indy3 56 and 57, monkey 43 and 44, zak 41, comi 42, tentacle 60, ft 44; every other game as the live tree's). At the end every game exported twice by a scratch null build of the stack, identical (1272 files), tools/export_worlds.py exiting 0 each time; against build/worlds only the touched games' files differ (besides older version marks and an older zak-van.svv it no longer writes); every check of tools/test_sandbox_engine.py that reads the worlds alone passing on it (28); the whole of tools/test_sandbox_engine.py run on the export with that build (its ROOT a scratch copy, the mansion's data): exit 0, 211 PASS lines, none failing, and its verbs, doors and tour checks passing again on those self-tests' saved output (doors 1867 of 1880 through, 4 elsewhere (Loom's castle, and 0471's, 0477's and 0478's doors that lead on as their games do), 9 short, 81 not shown here, 0 failed; the tour 796 stops, 0 not shown, every place); the verbs self-test's Full Throttle ride 6 of 6 and The Curse of Monkey Island's two things 826 of 910 (12 where no tap finds it, each drawn as the pointer: 838). tools/test_dig_bridges.py's checks passing on the export.
+
+- Integrated (0465 to 0478 stacked on 0464): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

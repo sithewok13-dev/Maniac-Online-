@@ -2974,6 +2974,21 @@ if __name__ == '__main__':
             inn += "; the four talks whose strips page, a later page's choice tapped; Sam off the fish by the back sign" if fishPaged else ''
             print(f'PASS: {sfish.group(1)} of Sam & Max\'s World of Fish played as a player plays it (Max on the big fish, the tool on its bolt, Sam on it, on to the deck; '
                   f'the vortex{inn} and the tar slide looked at), {sfish.group(3)} lines said in turn, {sfish.group(4)} kept')
+        # (From 0469, where its export is 0469's (samnmax-v42): Gator Golf (room
+        # 25) as a player plays it: the walk across (252) barred as the gators
+        # start; a lane tapped with no fish on the tee moving none; the fish
+        # bucket held and used on the tee, fish on it kept; the gators laid lane
+        # by lane by 79's rule (one past spot 2 and back), through a save and a
+        # load; laid, the walk across taken at once into room 26, and again
+        # from room 25. Before, 252 was a plain door and the lanes answered
+        # nothing.)
+        sgator = re.search(r"selftest Sam & Max's Gator Golf: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
+        gatorCases = 1 if fishCases and exported_since(worlds, 'samnmax', 42) and all((worlds/f'samnmax-{room}.svw').exists() for room in (25, 26)) else 0
+        if (gatorCases and not sgator) or (sgator and (sgator.group(4) != '0' or sgator.group(1) != sgator.group(2) or int(sgator.group(2)) < gatorCases or
+                (gatorCases and int(sgator.group(3)) < 1))):
+            raise SystemExit('FAIL: Sam & Max\'s Gator Golf as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if gatorCases:
+            print(f'PASS: {sgator.group(1)} of Sam & Max\'s Gator Golf played as a player plays it (the walk across barred, the gators laid lane by lane, on into room 26), {sgator.group(3)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

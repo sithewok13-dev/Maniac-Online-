@@ -3047,9 +3047,74 @@ int main() {
 			assert(t.kinds == (1 << kWorldVerbTalk | 1 << kWorldVerbUse));
 			++ends;
 		}
-		assert(ends == 1 && worldExportVersion("samnmax") == kWorldExportVersion + 16); // (from 0462 + 16, export version 41)
+		assert(ends == 1 && worldExportVersion("samnmax") >= kWorldExportVersion + 16); // (from 0462 + 16, export version 41; from 0469 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0449 Sam & Max's freezer of room 56, room 55's person, room 53's talk and Sam off the big fish by another tap in the catalog (export version 40); from 0462 the talks whose strips page, their people and room 55's begun with its person come (export version 41)");
+	// (From 0469) Sam & Max's Gator Golf (room 25, kWorldGatorsRows): one
+	// row, its door still a door (252 to room 26), its numbers as its game's
+	// start sets them; the pond laid by the states kept; 79's rule for a fish
+	// in a lane, traced by hand from its script: past spot 2 and back, a turn's
+	// shift, no move at either end or outside the lane's spots; the walk
+	// across only with var309, 310, 312 and 313 at 2 and 311 not 1; its kept
+	// values; none of another game; the version, 41.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		int rows = 0;
+		for (const WorldGators &g : kWorldGatorsRows) { assert(g.game == snm && g.room == 25); ++rows; }
+		const WorldGators *g = worldGators(snm, 25);
+		assert(rows == 1 && g && !worldGators(snm, 26) && !worldGators(snm - 1, 25) && g->door == 252 && g->tee == 244 && g->fish == 322);
+		const WorldLink *across = worldLinkFrom(snm, 25, 252);
+		assert(across && across->target == 26 && across->arrival == 271);
+		for (int k = 0; k < 5; ++k) assert(g->lanes[k] == 253 + k);
+		assert(g->x[0][0] == 37 && g->x[0][1] == 80 && g->x[0][2] == 268 && g->x[1][1] == 190 && g->x[2][0] == 0 && g->x[2][2] == 174 && g->x[4][2] == 213);
+		assert(g->turn[0] == 108 && g->turn[4] == 46 && g->starts[0] == 1 && g->starts[1] == 3 && g->starts[2] == 3 && g->starts[3] == 1 && g->starts[4] == 3);
+		assert(worldGatorsValue(snm, kWorldGatorValue) && worldGatorsValue(snm, kWorldGatorValue + 5) && !worldGatorsValue(snm, kWorldGatorValue + 6) && !worldGatorsValue(snm - 1, kWorldGatorValue));
+		assert(kWorldGatorValue != kWorldPieceValue && kWorldGatorValue + 5 < kWorldCastAway && !worldPiecesValue(snm, kWorldGatorValue) && !worldKeptValue(snm, kWorldGatorValue));
+		for (int g = 0; g < worldGameCount(); ++g) for (int k = 0; k <= 5; ++k) assert(!worldDialValue(g, kWorldGatorValue + k) && !worldProbeValue(g, kWorldGatorValue + k) && !worldRoadValue(g, kWorldGatorValue + k)); // (not the dials' 0x7B00 nor the probes' 0x7C00)
+		int none[5] = {0, 0, 0, 0, 0};
+		WorldPond p;
+		worldPondLaid(*g, none, p);
+		assert(p.state[0] == 1 && p.x[0] == 37 && p.facing[0] == 0 && p.state[1] == 3 && p.x[1] == 252 && p.facing[1] == 1 && !worldGatorsAcross(*g, p));
+		for (int k = 0; k < 5; ++k) assert(!worldPondKept(*g, p, k));
+		// (Lane 2's gator, state 3 at 252 facing right: a fish at 120 turns it
+		// (252 - 97 = 155), down to 2, past spot 2 (190) to 1, to 120, to 11.)
+		assert(worldGatorLane(*g, p, 1, 120) && p.state[1] == 1 && p.x[1] == 11 && p.facing[1] == 0 && worldPondKept(*g, p, 1) == 1);
+		assert(!worldGatorLane(*g, p, 1, 5) && p.state[1] == 1); // (left of it in state 1: nothing; nor outside the spots)
+		// (At 150: turned (11 + 97 = 108), up to 2, to 150, to 190, facing right.)
+		assert(worldGatorLane(*g, p, 1, 150) && p.state[1] == 2 && p.x[1] == 190 && p.facing[1] == 1);
+		assert(!worldGatorLane(*g, p, 1, 252) && !worldGatorLane(*g, p, 1, 11) && !worldGatorLane(*g, p, 5, 100) && !worldGatorLane(*g, p, -1, 100));
+		// (Lane 1's at 37 facing left: at 60 turned to 145, up to 2, back to 80.)
+		assert(worldGatorLane(*g, p, 0, 60) && p.state[0] == 2 && p.x[0] == 80 && p.facing[0] == 0);
+		// (Lane 4's at 70: at 101, past spot 2 (100), to 3, to 208.)
+		assert(worldGatorLane(*g, p, 3, 101) && p.state[3] == 3 && p.x[3] == 208 && p.facing[3] == 1);
+		// (At 150, left of it: turned (208 - 58 = 150), down to 2, to 100.)
+		assert(worldGatorLane(*g, p, 3, 150) && p.state[3] == 2 && p.x[3] == 100 && p.facing[3] == 0);
+		assert(!worldGatorsAcross(*g, p));
+		assert(worldGatorLane(*g, p, 4, 190) && p.state[4] == 2 && p.x[4] == 170 && worldGatorsAcross(*g, p));
+		const int kept[5] = {worldPondKept(*g, p, 0), worldPondKept(*g, p, 1), worldPondKept(*g, p, 2), worldPondKept(*g, p, 3), worldPondKept(*g, p, 4)};
+		assert(kept[0] == 2 && kept[1] == 2 && kept[2] == 0 && kept[3] == 2 && kept[4] == 2);
+		WorldPond back;
+		worldPondLaid(*g, kept, back);
+		assert(back.state[2] == 3 && back.x[1] == 190 && back.facing[1] == 1 && back.facing[0] == 0 && worldGatorsAcross(*g, back));
+		// (Lane 3's at 3 (174): to 2 by a fish at 100 is still across; to 1 is not.)
+		assert(worldGatorLane(*g, back, 2, 100) && back.state[2] == 1 && !worldGatorsAcross(*g, back));
+		back.state[2] = 2;
+		assert(worldGatorsAcross(*g, back));
+		back.state[0] = 3;
+		assert(!worldGatorsAcross(*g, back));
+		// (Lane 5's as it starts, 3 at 213 facing right: a fish at 200 turns
+		// it (213 - 46 = 167), down to 2, not to the fish (right of it now),
+		// to 170 facing right, as the entry faces a 2; unturned it would face
+		// left.)
+		WorldPond fresh;
+		worldPondLaid(*g, none, fresh);
+		assert(worldGatorLane(*g, fresh, 4, 200) && fresh.state[4] == 2 && fresh.x[4] == 170 && fresh.facing[4] == 1 && fresh.facing[4] == g->facing[4][1]);
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 17);
+	}
+	std::puts("PASS: from 0469 Sam & Max's Gator Golf, its pond of gators turn by turn and its walk across, in the catalog (export version 42)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
