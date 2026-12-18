@@ -820,6 +820,52 @@ def check_big_hat(worlds):
     return len(steps)
 
 
+def answer_others(path):
+    """(From 0479) A things file's answers ("SVO9" and on) as
+    {(room, object, verb kind, the picture played from, the thing with it):
+    [(place, object, value) of each of its others]}, read as answer_keys
+    reads them; none from an older file."""
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC'):
+        return {}
+    p = 6
+    for _ in range(struct.unpack_from('<H', data, 4)[0]):
+        p += 4 + 5 * struct.unpack_from('<H', data, p + 2)[0]
+    count, p, found = struct.unpack_from('<H', data, p)[0], p + 2, {}
+    for _ in range(count):
+        key = struct.unpack_from('<HHBBH', data, p)
+        p += 10
+        found[key] = [struct.unpack_from('<HHH', data, p + 1 + 6 * k) for k in range(data[p])]
+        p += 1 + 6 * data[p]
+        lines, p = data[p], p + 1
+        for _ in range(lines):
+            speaker, p = data[p], p + 1
+            p += (2 if speaker not in (0, 255) else 0) + (1 if speaker else 0)
+            p += 1 + data[p]
+    return found
+
+
+def check_great_tree(worlds):
+    # (From 0479) Monkey Island 2's great tree (room 60; kWorldClimbs),
+    # wherever its export is 0479's (monkey2-v60): the broken oar (690),
+    # carried late (kWorldLateCarried), given to the woodsmith (room 15, his
+    # costume 25) gives the reinforced oar (692), as room 15's local script
+    # 201 has it, read with descumm; the climb itself the export checks
+    # against room 60's scripts (tools/export_worlds.py fails otherwise).
+    # Before, neither oar was ever carried, and room 61 was reached by no way.
+    things = worlds/'monkey2-things.svo'
+    if not exported_since(worlds, 'monkey2', 60) or not things.exists():
+        return 0
+    answers = answer_others(things)
+    smith = [others for (room, obj, kind, _, with_), others in answers.items() if room == 15 and obj == 0x8000 + 25 and kind == 9 and with_ == 690]
+    given = [others for others in smith if any(o[1] == 692 and o[2] == 256 for o in others)]
+    if not smith or not given:
+        raise SystemExit(f'FAIL: Monkey Island 2\'s broken oar given to the woodsmith not as room 15\'s local 201 answers it ({len(smith)} answers, {len(given)} giving the reinforced oar) (export monkey2 again: tools/export_worlds.py)')
+    return len(given)
+
+
 def valued_answers(path, takes=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
@@ -2017,6 +2063,9 @@ if __name__ == '__main__':
         hat = check_big_hat(worlds)
         if hat:
             print(f'PASS: Monkey Island 2\'s woman in the big hat\'s talk as its local 209 plays it: {hat} steps, her leaflet given, her ways by the money, its count named, her voyage paid (from 0468)')
+        tree = check_great_tree(worlds)
+        if tree:
+            print(f'PASS: Monkey Island 2\'s woodsmith\'s reinforced oar for the broken oar as his local 201 gives it: {tree} answers (from 0479)')
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
@@ -2589,6 +2638,13 @@ if __name__ == '__main__':
         hat = re.search(r"selftest Monkey Island 2's Largo's things: .*?the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, (\d+) times[;)]", output)
         if largo59 and (not hat or int(hat.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s leaflet not got by the woman in the big hat\'s talk (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0479) where it is 0479's (monkey2-v60): the oar given way in the
+        # great tree, the woodsmith's reinforced oar, the tree climbed to the
+        # telescope and climbed again, at least once.
+        largo60 = largo59 and exported_since(worlds, 'monkey2', 60)
+        climbed = re.search(r"selftest Monkey Island 2's Largo's things: .*?the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, (\d+) times[;)]", output)
+        if largo60 and (not climbed or int(climbed.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s great tree not climbed as a player climbs it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

@@ -122,6 +122,11 @@ def main():
         if tieds:
             print('\n'.join(tieds) + '\nFAIL: a place tied up in not as its scripts have it (common/scummverse_world_catalog.h, kWorldTieds)')
             return 1
+        # (From 0479: a climb (kWorldClimbs) not as its scripts play it.)
+        climbs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldClimbs' in line and 'not as its scripts' in line]
+        if climbs:
+            print('\n'.join(climbs) + '\nFAIL: a climb not as its scripts play it (common/scummverse_world_catalog.h, kWorldClimbs)')
+            return 1
         # (From 0388: a road's handler (kWorldRoads) not as INSANE's, run
         # headless by the export.)
         road = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world road' in line and "not as INSANE's" in line]

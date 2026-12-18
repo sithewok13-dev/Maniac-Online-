@@ -33693,3 +33693,63 @@ not by the gas can (whose use sends 40).
 - Integrated (0465 to 0478 stacked on 0464): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0479 — Monkey Island 2's great tree climbed as a player climbs it: the oar gives way, the woodsmith reinforces it, the reinforced oar takes the player up to the telescope and the tree can be climbed again (monkey2 export version 60)
+
+Stacked on 0478 (written on 0468 (its own rebase of mi2o's 0472) over stack12's 0456, as first made; mi2p/work).
+
+Read with descumm; nothing copied. This is goal 2 of survey-0472.md.
+- What the game does. Room 60 is the foot of the great tree. Its holes 668 to 673 are filled by state 1, and 668 is filled when the game starts. A thing put in a hole fills it (local script 203): a plank (685 to 689), the oar (691, class 150) or the reinforced oar (692, class 151). The player steps from hole to hole, but only onto a filled one (local scripts 205 and 206), and uses the next hole's thing from the hole they stand on. If the player stands on the oar, it gives way (210): the hole empties, the broken oar (690) is drawn and becomes touchable, and the long cut-scene of the fall plays (212). The woodsmith (room 15, local 201) makes the reinforced oar out of the broken oar. The climb works with the reinforced oar and the plank in 668: step onto 668; put the oar in 669 and step onto it; take up the plank and put it in 670, then step onto 670; take up the oar and put it in 671. With 670 and 671 filled, 208 sets bit 97, puts the planks and the oar back in the tree and takes the player up to room 61 by 693, where the telescope (696) is. After that, coming down by 693 makes room 60's entry (209) fill 668 and 669 again. Then any step onto a hole climbs straight away (211).
+- Before. No way led up to room 61, so no player could get the telescope (the self-test carried it by hand). The broken oar and the reinforced oar were never carried.
+- Catalog.
+  - kWorldClimbs {1, 60, ground 667, holes 668 to 673, planks 685 to 689, oar 691, broken 690, holds 692, bit 97, to 61, at 693} (new table).
+  - kWorldLateCarried: the broken oar (690) and the reinforced oar (692).
+  - kWorldKeptValues: bit 97.
+  - worldExportVersion: monkey2 35 (v60). The version comment also names 0468's v59.
+- New engine.
+  - The oar used on an empty hole of room 60 gives way. The oar is used up and the broken oar is carried. In the game the player picks it up where they fall. The fall and its film are not shown.
+  - The reinforced oar used on an empty hole, with a plank carried or in a hole, climbs the tree. The planks and the oar are no longer carried, bit 97 is kept, and the player arrives in room 61 by 693 as if through a door (Going::at; the door back is room 61's 693).
+  - With bit 97 kept, Use on a hole alone climbs again.
+  - Anything else in room 60 answers as recorded. The leapfrog is played as one step, because this engine does not model standing on a hole.
+- Export.
+  - The things export plays each row through the game's own scripts, one sentence at a time, as a player would. Each sentence plays on (cut-scenes skipped) until the player is back in control and no script beyond the place's own watchers is still running. The runs:
+    1. The oar used on 669, then 669 stepped onto. The oar must no longer be carried, 669 must be empty, and the broken oar must be touchable and picked up.
+    2. The first climb's eight sentences. They must end in room 61 with bit 97 set and neither the oar nor the planks carried.
+    3. Down by 693 and 668 stepped onto. This must reach room 61 again.
+    4. With bit 97 clear, 668 stepped onto. The player must still be in room 60.
+  - Two details the first export run showed. Arriving leaves the player's actor where it was (it was in room 7), and the end of the fall's cut-scene makes the camera follow the player, so the export went to room 7. Each run now puts the player on the tree's ground (667) in room 60 first. After the fall, room 60's watcher (200, which reads the player's walk box every frame) starts again and never ends. So a sentence also counts as played once nothing but scripts has run for 60 frames (no sentence, no cut-scene, the player not walking), and the scripts still running then become watchers. That is longer than any pause between the steps of a climb.
+  - A run that goes otherwise is warned with "kWorldClimbs" and "not as its scripts", and tools/export_worlds.py fails. Afterwards the state is put back with the seed, so nothing exported changes.
+  - Through kWorldLateCarried, the woodsmith's answer to the broken oar is now recorded: it gives the reinforced oar.
+- Tests.
+  - test_panel (ASan/UBSan): a new 0479 case checks the row, room 60 as a place of the map, room 61's 693 leading down with no link up, the late carried rows, bit 97 kept and version 60 or later.
+  - The python check check_great_tree (gated on monkey2-v60) checks that the broken oar given to the woodsmith gives 692. The verbs block's largo60 check is new.
+  - Self-test (mi2LargoPlayed), run before the skeleton's way:
+    1. The oar on 669: given way, broken oar carried.
+    2. A hole used alone before the climb: still room 60.
+    3. The broken oar given to the woodsmith: 692 carried.
+    4. 692 on 669: room 61, bit 97 kept, 692 gone.
+    5. The telescope picked up.
+    6. Down by 693 and Use on 670: room 61 again.
+    7. Bit 97 and the telescope kept through a save and a load.
+  - The message gains "from 0479 ... N times".
+  - The verbs self-test's records of two things no longer try the oar or the reinforced oar used on a hole of the tree (counted as not tried). The climb answers those, not the record: the record has the oar put in the hole, and it gives way only when stepped onto. The first run without this skip failed the six records of the oar on 668 to 673.
+- RESULTS (scratch build of the stack: live 0449 + n0456 + rebased 0468 + 0479, make -j2 under heavy.sh):
+  - Builds: no new compiler warnings (the warnings of the export and the sandbox are the same set as the 0468 build's).
+  - Two full exports of all 11 games with the 0479 binary: every game exit 0, no FAIL, and the two are byte-identical (1263 files). Against the 0468 build's export, only monkey2-things.svo differs (and the version marker, v59 to v60). A monkey2 export with the final binary (after the self-test fix below) is identical to them.
+  - Verbs self-test on that export: rc 0, 0 failed in every block, "from 0479 ... 1 times". The tools/test_sandbox_engine.py verbs checks (run on that log through the scratch check.py) passed. check_great_tree on the export: 1 answer, passed. check_whole_vars: 542 uses, passed. No module-level name shadows a function.
+  - Unit tests: test_panel (ASan/UBSan) exit 0, 168 PASS including the 0479 case; test_talks and test_talks_tsan exit 0, 16 PASS each.
+  - Mutations, each reverted:
+    - kWorldClimbs `to` 61 to 62: the export FAILs (kWorldClimbs), and the self-test fails ("not room 61").
+    - climbUsed not carrying the broken oar: the self-test fails ("the broken oar (690) not carried").
+    - 692 left out of kWorldLateCarried: the export FAILs, and test_panel aborts (late == 2). The self-test still passes, because the sandbox gives 692 whether or not it is late-carried.
+    - The export's plank used before it is picked up: the export FAILs. This one is the export's own, so the self-test is not concerned.
+  - The first self-test run failed six records of two things (the oar on holes 668 to 673, as recorded). The pair-test skip above fixed it.
+  - Not run: tools/test_sandbox_engine.py itself, the data suite, test_world and test_stage, the doors and tour self-tests, and an iPhone. One of the 0468 build's exports ran while the scratch build for the self-test fix was compiling (another heavy.sh slot).
+- Rebase of 0468 (work/rebased-0468-*.patch, from n0456): kept class +45 became +55 (count 56), Kate's cast row now comes before 0448's last row (0448's test reads the last row), and three stale counts in test_panel that already fail at stack12's n0456 are fixed: classes == 53 to 56, `also` 1 + 1 + 1 to 1 + 1 (0456's jail `also`, 373, is kept, so it is not counted), and digs 1 to 2. The stacker should take these.
+- Not done (see survey-0479.md): the dream of the fall (212) and its song, the bar's wait and stool and losing the contest, room 40's bit 69 and global 109, her voyage.
+- Not tested on an iPhone.
+- Stacked in stack14 (0479 to 0483 on stack13's 0465 to 0478, over the live tree through 0464): mi2p's 0479, its own rebase of mi2o's 0472 (0468 here) taken as its base, so only 0479's change was stacked; its numbers 0472 renumbered 0468. Conflicts: the version line (ours, then monkey2 35 = v60, "35 from 0479"), kWorldLateCarried's end (its two rows after stack13's), the climb's struct, self-test line and test_panel case after 0463's and 0475's (both kept). Checked against mi2q's own rebase of 0479 onto 0468 (mi2q/work/rebased-0479-*.patch): the same change line for line but for the version line's other games (stack13's here). mi2q's 0495 is not in this stack. Unit tests (make -j2 through heavy.sh; ASan/UBSan -Wall -Wextra -Werror, TSan for talks/duel/fists): all pass, test_panel 188. End checks on the whole stack (through 0483), every heavy job through the gate with make -j2. Two full exports of all 12 games were made with the build before 0483's last change, which touched only the verbs self-test's code and not the export. Both ran with exit 0 and are byte-identical (1273 files). Against stack13's export, only comi-24.svw is new and five version marks moved (comi 43, indy3 58, loom 46, monkey2 60, tentacle 61). The full tools/test_sandbox_engine.py on that export, built at 0483, gave exit 0 and 212 PASS. In the verbs self-test (final build) every game's cases played: Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, The Curse 20 of 20, Monkey Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6, exit 0. The doors and tour self-tests gave exit 0 (tour: 796 stops, 0 not shown), and their checks passed. The export checks (wchk) passed, and so did the Dig's bridges. The patches apply in turn to the live tree at d61b847 (0478) and give 0483's files exactly. Nothing was run on an iPhone.
+
+- Integrated (0479 to 0483 stacked on 0478): build, the portable unit
+  tests, test_startup, two full exports byte for byte the same, the data
+  suite (50 of 50) and test_bootstrap. Not tested on an iPhone.

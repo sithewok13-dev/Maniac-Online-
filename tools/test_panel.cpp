@@ -4092,6 +4092,37 @@ int main() {
 		assert(leaves == 1 && worldExportVersion("dig") >= 59);
 	}
 	std::puts("PASS: The Dig's talks as topics in the catalog");
+	// (From 0479) Monkey Island 2's great tree (kWorldClimbs): room 60, a
+	// place of the map, its holes 668 to 673 above the ground (667), the
+	// planks 685 to 689, the oar (691) giving way to the broken oar (690),
+	// the reinforced oar (692) climbing it, bit 97 kept, to room 61 by 693
+	// (room 61's way back to room 60, while no way leads up); the broken and
+	// the reinforced oar carried late (kWorldLateCarried); none in any other
+	// place; the version 60.
+	{
+		using namespace WorldCatalog;
+		int monkey2 = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "monkey2")) monkey2 = g;
+		assert(monkey2 == 1);
+		const WorldClimb *c = worldClimb(monkey2, 60);
+		assert(c && c->ground == 667 && c->first == 668 && c->last == 673 && c->planks[0] == 685 && c->planks[1] == 689);
+		assert(c->oar == 691 && c->broken == 690 && c->holds == 692 && c->bit == 0x8000 + 97 && c->to == 61 && c->at == 693);
+		assert(sizeof(kWorldClimbs) / sizeof(kWorldClimbs[0]) == 1 && !worldClimb(monkey2, 61) && !worldClimb(0, 60));
+		assert(worldKeptValue(monkey2, c->bit) && worldKeptValueAs(monkey2, c->bit, 1) == 1);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == monkey2 && (l.thing == c->broken || l.thing == c->holds);
+		assert(late == 2);
+		const WorldMap *map = worldMap(monkey2);
+		bool placed = false, down = false, up = false;
+		for (int r = 0; map && r < map->roomCount; ++r) placed = placed || map->rooms[r].room == c->room;
+		for (int i = 0; map && i < map->linkCount; ++i) {
+			down = down || (map->links[i].room == c->to && map->links[i].object == c->at && map->links[i].target == c->room);
+			up = up || (map->links[i].room == c->room && map->links[i].target == c->to);
+		}
+		assert(placed && down && !up);
+		assert(worldExportVersion("monkey2") >= 60);
+	}
+	std::puts("PASS: from 0479 Monkey Island 2's great tree climbed (the oar given way, the reinforced oar) in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
