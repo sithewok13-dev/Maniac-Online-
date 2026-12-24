@@ -3457,6 +3457,17 @@ if __name__ == '__main__':
             dtp = re.search(r"selftest The Dig's things: .*?(\d+) of them on to Maggie taken, .*?(\d+) of them on to her freed by the nest's topics asked of Brink", output)
             if not dtp or dtp.group(1) != '1' or dtp.group(2) != '1':
                 raise SystemExit('FAIL: The Dig\'s nest topics (353, 348) not asked of Brink as its scripts play them\n' + output[-2000:])
+        # (From 0487, dig-v60: the lab (room 73) a place and its panel's
+        # close-up (room 74) exported; the eye part (room 22, 171) taken, the
+        # lab entered with it (bit 117), Brink dead at the crystal cave's
+        # slot (room 105, 791), the panel's three parts set by things held
+        # over its close-up's things, the machine started by Maggie's 499.)
+        if armCase and exported_since(worlds, 'dig', 60) and not all((worlds/f'dig-{room}.svw').exists() for room in (73, 74)):
+            raise SystemExit('FAIL: The Dig\'s lab or its panel\'s close-up not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 60):
+            dsl = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, (\d+) of them on to the lab's machine set", output)
+            if not dsl or dsl.group(1) != '1' or dsl.group(2) != '1':
+                raise SystemExit('FAIL: The Dig\'s eye part, lab, crystal cave\'s slot or machine not played as its scripts play them (bit 117, Brink dead, the panel\'s parts, bit 120)\n' + output[-2000:])
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
@@ -5161,9 +5172,10 @@ if __name__ == '__main__':
         # Fred's office, no place; from 0475 Zak's markings' grid, room 48, the
         # close-up its markings show, no place; from 0483 The Curse's duelling
         # field, room 24, the screen shown from the clearing's way to it, 588,
-        # no place.)
+        # no place; from 0487 The Dig's lab's panel, room 74, the close-up its
+        # tap shows, no place.)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')

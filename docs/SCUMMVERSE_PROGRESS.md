@@ -34630,3 +34630,131 @@ export went through the gate.
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0485: applied as written.
+
+## Patch 0487 — The Dig: the eye part taken, the lab a place with its panel's close-up, the lab entered with the eye part, the crystal cave's slot and Brink's death kept, a thing held used on a close-up's thing, topic 499 starting the machine (dig export version 60)
+
+Stacked on 0483 (live 8591b97). A redo of dig16's lost work (its 0497).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The eye part (room 22, 171) could not be taken.** Its game starts it
+  untouchable (class 32). Only the map spire's control (room 40, global
+  277) clears that class, and room 40 is not a place in the open world.
+- **The lab (room 73) was not a place.** Room 70's door 493 and the
+  cathedral's door 509 (room 75) lead there. Its doors 495 and 496 lead
+  back. Its panel (911) loads the close-up, room 74.
+- **Entering the lab carrying the eye part did nothing.** Room 73's entry
+  script reads who owns 171. If the one played owns it and bit 117 is
+  clear, the entry puts Brink there and sets bit 117. Topic 172 (bit 117)
+  and the machine's topic 499 read that bit.
+- **The crystal cave's slot (room 105, 791) was not played.** The eye part
+  used on it gives the life crystals (661) and puts the slot in its
+  picture 1. Tapped then, room 105's local script 2002 gives Brink (actor
+  5) class 12 (dead), puts him away, puts the slot back in its picture 0,
+  and gives the eye part back. With Brink already dead, the tap gives the
+  eye part back alone. Nothing kept Brink's death.
+- **A thing carried could not be used on a close-up's thing.** A tap on a
+  close-up played only the tap. A held thing was let go and the close-up
+  was left. The lab's panel needs the eye part on 908 and the life
+  crystals on 909 and 910. Those set the machine's three parts in the lab
+  (497, 498 and 502 in their picture 1).
+- **Topic 499 was not wired.** Global script 104 (topic 499, asked of
+  Maggie) starts the machine (global 231, bit 120) only in room 73, with
+  the five bridges on (430 at 5) and the three parts set. Before this
+  patch room 73 had no talk row.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 35 ("dig-v60").
+  - `kWorldPresetClassesOff`: {8, 171, 32}. This presets the eye part
+    touchable, as the light bridges are preset on. It applies to the
+    open world's export only.
+  - `kWorldInsides`: {8, 73, 911, 74}.
+  - New table `kWorldEntryCarrieds` {game, room, thing, from, var, value}:
+    one row, {8, 73, 171, 22, bit 117, 1}.
+  - `kWorldKeptClasses` + 60: {8, 5, 12}, Brink dead. It is kept at 1 in
+    `kWorldKeptValues`.
+  - `kWorldValueReaders`: {8, 105, 791, Act, read by + 60} and
+    {8, 105, 791, Use with 171, read by + 60}.
+  - `kWorldValueRevealeds`: {8, 105, 791}. The slot starts untouchable
+    (Brink's topic 172, bit 128, makes it touchable), so without this row
+    the export recorded none of its answers.
+  - `kWorldTalks`: Maggie (costume 18) in room 73. The row reads bit 117,
+    with the three parts' pictures as its `also`.
+  - `kWorldPictureValues`: {8, 73, 497}, {8, 73, 498}, {8, 73, 502}. Each
+    is kept at 1.
+- `common/scummverse_world_maps.inc`: room 73 added to The Dig's rooms.
+  Its four links were added: 70↔73 (493/495) and 73↔75 (496/509). The
+  Dig now has 70 rooms and 164 links. This file was edited by hand.
+  `tools/world_maps.py` records it (HAND_ROOMS, HAND_DOORS, NOT_DOORS for
+  911).
+- `engines/scumm/scummverse_world_export.inc`: a check of every
+  `kWorldEntryCarrieds` row in the talks export. Arriving while carrying
+  the thing, with the value at 0, must set it. Arriving without the thing
+  must leave it. A mismatch is a "world talks ... not as its scripts have
+  it" warning, which fails `tools/export_worlds.py`. The FAIL line now
+  names the table.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `entryValues()` applies `kWorldEntryCarrieds` when the thing is
+    carried.
+  - `screenHeldUse()`: a thing held over a thing of an inside's screen
+    (`kWorldInsides`) is used on it there with `pairUp`, and the screen
+    stays shown. With nothing under the tap, the held thing is let go and
+    the tap goes on as before.
+  - The verbs self-test's Dig case now continues after the nest's topics.
+    It plays the eye part, the lab, Brink's topic 172 in the cave, the
+    slot, the panel and the machine. Two new counts, `slot` and
+    `machine`, are in its summary line.
+- `tools/test_panel.cpp`: the kept-class counts are 61 (five places).
+  The Dig's map counts are one room and four links more, its reader rows
+  two more, and `kWorldPictureValues`' list allows room 73's three parts.
+  The 0463 test allows Maggie's lab row. A new 0487 catalog test was
+  added.
+- `tools/test_sandbox_engine.py`: dig-v60 needs dig-73.svw and
+  dig-74.svw, and the summary's slot and machine counts must be 1.
+
+Story mode is unchanged. Every change is in the open world's catalog,
+its export and the sandbox engine.
+
+### Tested
+All runs were on this machine, a Linux null-backend build of the tree with
+0487 on 8591b97.
+- **Game-only export (The Dig and the mansion):**
+  - It has 261 files and 0 mismatches.
+  - Compared with the base's export, only these changed: the version
+    file (v60), dig-talks.svq and dig-things.svo, and the new
+    dig-73.svw and dig-74.svw.
+- **Verbs self-test on it:**
+  - The Dig's case played 5 of 5, with 0 failed.
+  - Topics, `slot` and `machine` were 1 each.
+  - The exit is 17. The base binary on the base export also exits 17,
+    with the same two failing lines (Fate of Atlantis's fist fight and the
+    verbs panel line), because this world has no Atlantis. Those failures
+    are not from this patch.
+- **Doors and tour self-tests:** PASS. In this two-game world the tour
+  covers only the mansion.
+- **`tools/test_dig_bridges.py`:** PASS. The bridges are drawn at
+  31:2571, 49:6623, 56:3429, 61:458, 75:2124, 77:1066 and 91:29772
+  pixels, the same counts as the base. Every spire and the hub are
+  reachable.
+- **Unit tests (S/ut/run-all.sh):** 21 passed, 0 failed. `test_panel`
+  had 193 passes.
+- **Two full exports:**
+  - Each has 1275 files, and the two are byte-identical.
+  - Compared with the base's full export (1273 files), only The Dig's
+    files changed: the version file, talks and things, and the new 73
+    and 74.
+- **Catalog mutations:** 8 of 8 were caught by `test_panel`: the
+  preset, the inside, the carried row, Brink's kept value, the slot's
+  reader, the version, Maggie's talk and the slot's revealed row.
+- **Engine mutation:** with `screenHeldUse()` made to return false, the
+  verbs self-test failed at the lab's panel step, with `machine` 0.
+- **Not run:** the full data suite (test_all_data.py),
+  test_story_differential and test_bootstrap.
+- **Story mode:** checked only by reading the code. The preset and the
+  new rows act only in the open world's export and the sandbox.
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0486: its rows set beside 0485's (kWorldValueRevealeds) and 0484's (kWorldEntryTouches) at the ends of those tables; its kept class is kWorldClassValue + 60 as assigned. Stacker fix: test_sandbox_engine.py's tour check counts room 74 (this patch's lab panel close-up, dig-74.svw, no place) among the close-ups, as the tour does (before: 799 stops of 800).

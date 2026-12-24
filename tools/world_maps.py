@@ -328,6 +328,16 @@ NOT_DOORS |= {('comi', 21, 551), ('comi', 21, 556)}
 # by hand to match: 69 rooms, 160 links for The Dig.
 HAND_ROOMS |= {('dig', 105)}
 HAND_DOORS |= {('dig', 57, 397): (105, 788), ('dig', 105, 788): (57, 397), ('dig', 23, 196): (81, 555)}
+# From 0487 The Dig's lab (room 73; read with descumm, nothing copied),
+# which the analysis left out: a scene, in from room 70 (493: its verb 3,
+# loadRoomWithEgo onto 495) and the cathedral (room 75, 509, onto 496), and
+# back by 495 and 496 likewise; its panel (911) loads its close-up, room 74
+# (the catalog's kWorldInsides), not a door. engine/common/
+# scummverse_world_maps.inc was edited by hand to match: 70 rooms, 164 links
+# for The Dig.
+HAND_ROOMS |= {('dig', 73)}
+HAND_DOORS |= {('dig', 70, 493): (73, 495), ('dig', 73, 495): (70, 493), ('dig', 75, 509): (73, 496), ('dig', 73, 496): (75, 509)}
+NOT_DOORS |= {('dig', 73, 911)}
 # From 0441 the Last Crusade's zeppelin's bowl (room 38, 582; read with
 # descumm, nothing copied): its Use (with the coins, 843: room 38's local
 # 202, the musician's questions), Look and Pick up are lines or a

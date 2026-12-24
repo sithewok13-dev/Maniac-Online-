@@ -146,7 +146,8 @@ def main():
         # choice a tap does not take, money not told apart at one count.)
         # (From 0320 also a talk's own values not setting its choices aside as
         # its scripts do, kWorldTalkOnces, and an entry not turning its value,
-        # kWorldEntryTurns.)
+        # kWorldEntryTurns; from 0487 an entry not setting its value by a
+        # thing carried, kWorldEntryCarrieds.)
         talked = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world talks' in line and 'not as its scripts' in line]
         # (From 0316 also a door's way by values kept, kWorldValueWays, not as
         # its script takes the one played, told so.)
@@ -156,7 +157,7 @@ def main():
         talked += [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world export' in line and 'talks skipped' in line and '(stopped)' not in line]
         if talked:
             print('\n'.join(talked) + '\nFAIL: a conversation not as its scripts play it (common/scummverse_world_catalog.h, kWorldTalks, kWorldMoneys, '
-                  'kWorldDoorValues, kWorldEntryValues, kWorldValueWays, kWorldTalkOnces, kWorldEntryTurns)')
+                  'kWorldDoorValues, kWorldEntryValues, kWorldValueWays, kWorldTalkOnces, kWorldEntryTurns, kWorldEntryCarrieds)')
             return 1
         # (From 0300: a thing a place's entry draws each time, or a class a
         # value kept comes with, not as its scripts have them, told by the
