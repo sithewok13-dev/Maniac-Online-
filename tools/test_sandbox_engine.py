@@ -1499,7 +1499,8 @@ def check_trials(worlds):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    magic = b'SVT2' if chosen else b'SVT1'
+    ending = exported_since(worlds, 'indy3', 59)  # (from 0494 "SVT3": its endings' lines too)
+    magic = b'SVT3' if ending else b'SVT2' if chosen else b'SVT1'
     if data[:4] != magic or len(data) < 8 or data[4] != 1:
         raise SystemExit(f'FAIL: the Last Crusade\'s trial file not "{magic.decode()}" with one grid (export indy3 again: tools/export_worlds.py)')
     cols, rows, words = data[5], data[6], data[7]
@@ -1530,9 +1531,44 @@ def check_trials(worlds):
             raise SystemExit(f'FAIL: the Last Crusade\'s grid\'s word {w}: no way of safe cells to its last column')
         steps += len(seen)
     if chosen:
-        if len(data) != p + 3 or data[p] != 1 or data[p + 1] != 86 or not 1 <= data[p + 2] <= 10:
+        if (len(data) != p + 3 and not ending) or len(data) < p + 3 or data[p] != 1 or data[p + 1] != 86 or not 1 <= data[p + 2] <= 10:
             raise SystemExit('FAIL: the Last Crusade\'s trial file: not its one choice, room 86\'s, with a value of 1 to 10 after its grid')
         p += 3
+    # (From 0494) Wherever its export is 0494's (indy3-v59), its file "SVT3":
+    # after the choice its one ending, room 82's (kWorldEndings), with global
+    # 65's lines as its export played them: for each end (1 to 4) with Elsa
+    # there and then gone, one or two ways (getRandomNr(1)), each of lines
+    # of text by the one played (0), one of its cast (1, by costume: Henry 7,
+    # Elsa 12, Marcus 6) or no one (255); lines filed wherever an end has her
+    # so (1 either way, 2 gone, 3 there, 4 either way), two ways at 3 and 4.
+    # And room 93 a place (its scene), its things file with the Grail on its
+    # ledge (945) answering Look.
+    if ending:
+        if p >= len(data) or data[p] != 1 or data[p + 1] != 82:
+            raise SystemExit('FAIL: the Last Crusade\'s trial file: not its one ending, room 82\'s, after its choice')
+        p += 2
+        ways = {}
+        for end in range(1, 5):
+            for there in (1, 0):
+                count, p = data[p], p + 1
+                if count > 2:
+                    raise SystemExit(f'FAIL: the Last Crusade\'s ending\'s lines at {end}: {count} ways')
+                for _ in range(count):
+                    lines, p = data[p], p + 1
+                    for _ in range(lines):
+                        speaker, costume, _color, length = struct.unpack_from('<BHBB', data, p)
+                        text = data[p + 5:p + 5 + length]
+                        p += 5 + length
+                        if speaker not in (0, 1, 255) or (speaker == 1) != (costume in (7, 12, 6)) or not text or not all(32 <= c < 127 for c in text):
+                            raise SystemExit(f'FAIL: the Last Crusade\'s ending\'s line at {end}: speaker {speaker}, costume {costume}, not a line of text by one of them')
+                    steps += lines
+                ways[(end, there)] = count
+        want = {(1, 1), (1, 0), (2, 0), (3, 1), (4, 1), (4, 0)}
+        if any(not ways.get(k) for k in want) or ways.get((3, 1)) != 2 or ways.get((4, 1)) != 2:
+            raise SystemExit(f'FAIL: the Last Crusade\'s ending\'s lines not filed as its ends have them: {ways}')
+        down = things_of(worlds/'indy3-things.svo').get(93, {})
+        if not (worlds/'indy3-93.svw').exists() or not down.get(945) or not down[945][1] & 1 << LOOK:
+            raise SystemExit('FAIL: the Last Crusade\'s room 93 not a place, or its Grail on the ledge (945) without Look (export indy3 again: tools/export_worlds.py)')
     if p != len(data):
         raise SystemExit(f'FAIL: the Last Crusade\'s trial file: {len(data) - p} bytes past its grid')
     # (From 0482) Wherever its export is 0482's (indy3-v58): room 82 a place

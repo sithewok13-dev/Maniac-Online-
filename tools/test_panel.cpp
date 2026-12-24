@@ -5915,6 +5915,42 @@ int main() {
 		assert(cast == 4 && keeper == 1 && taker == 1);
 	}
 	std::puts("PASS: from 0482 the Last Crusade's ending in the catalog: room 82's cast by the right cup, the Grail given to the knight or taken by Elsa, the crack, its four ends by Var[99]");
+	// (From 0494) The ending's way down and lines (kWorldEndings' `down` to
+	// `credits`, kWorldEndingSpeakers): room 93 (a place of the maps, no
+	// door), Indy at 136,101 there, the Grail on its ledge (945) and the whip
+	// (202, a thing the game starts carried, room 15's), its way up (944);
+	// global 65's lines, room 94 its credits; the speakers Henry (2, 7),
+	// Elsa (3, the taker's costume), Marcus (4, 6) and the knight (10, the
+	// keeper's), each of the cast of room 82 by the right cup, Indy (1) none
+	// of them; nothing else's.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 >= 0 && worldExportVersion("indy3") >= 59);
+		const WorldEnding *e = worldEnding(indy3, 82);
+		assert(e && e->down == 93 && e->downX == 136 && e->downY == 101 && e->ledge == 945 && e->with == 202 && e->up == 944 && e->lines == 65 && e->credits == 94);
+		assert(worldEndingDown(indy3, 93) == e && !worldEndingDown(indy3, 82) && !worldEnding(indy3, 93) && !worldEndingDown(indy3 == 0 ? 1 : 0, 93));
+		const WorldMap &m = kWorldMaps[indy3];
+		bool place = false;
+		for (int k = 0; k < m.roomCount; ++k) place = place || (m.rooms[k].room == e->down && m.rooms[k].resource == e->down);
+		assert(place && !worldLinkFrom(indy3, e->down, e->up) && !worldLinkFrom(indy3, e->down, e->ledge) && !worldLinkFrom(indy3, e->room, e->crack));
+		bool whip = false;
+		for (const WorldStartThing &t : kWorldStartThings) whip = whip || (t.game == indy3 && t.object == e->with);
+		assert(whip);
+		assert(worldEndingSpeaker(indy3, 2) == 7 && worldEndingSpeaker(indy3, 3) == e->taker && worldEndingSpeaker(indy3, 4) == 6 && worldEndingSpeaker(indy3, 10) == e->keeper);
+		assert(!worldEndingSpeaker(indy3, 1) && !worldEndingSpeaker(indy3, 5) && !worldEndingSpeaker(indy3 == 0 ? 1 : 0, 2) && worldEndingActor(indy3, e->taker) == 3 && !worldEndingActor(indy3, 2));
+		int speakers = 0;
+		for (const WorldEndingSpeaker &sp : kWorldEndingSpeakers) {
+			bool cast = false;
+			for (const WorldCastWhile &w : kWorldCastWhiles) cast = cast || (w.game == sp.game && w.room == e->room && w.var == e->on && w.costume == sp.costume);
+			assert(sp.game == indy3 && cast);
+			++speakers;
+		}
+		assert(speakers == 4);
+	}
+	std::puts("PASS: from 0494 the Last Crusade's ending's way down and lines in the catalog: room 93 a place, the whip on the Grail's ledge and its way up back to room 82 by the crack, global 65's speakers of room 82's cast");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an

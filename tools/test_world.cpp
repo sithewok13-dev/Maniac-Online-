@@ -416,6 +416,7 @@ static void testMaps() {
 			for (const WorldStoryPlace &p : kWorldStoryPlaces) if (p.game == g && p.from == room) reach(p.room);
 			for (const WorldAnswerPlace &p : kWorldAnswerPlaces) if (p.game == g && p.from == room) reach(p.room); // (from 0333)
 			for (const WorldTrial &t : kWorldTrials) if (t.game == g && t.room == room) reach(t.to); // (from 0471 a trial's way on: the Last Crusade's rooms 83 to 85, no door's)
+			for (const WorldEnding &e : kWorldEndings) if (e.game == g && e.room == room && e.down) reach(e.down); // (from 0494 an ending's way down: the Last Crusade's room 93, no door's)
 			for (int i = 0; i < kWorldGames[g].sceneCount; ++i) {
 				if (kWorldGames[g].scenes[i].room != room) continue;
 				if (i > 0) reach(kWorldGames[g].scenes[i - 1].room);

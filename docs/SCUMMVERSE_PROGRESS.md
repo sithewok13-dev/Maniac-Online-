@@ -35373,3 +35373,83 @@ descumm, nothing copied). - What the original does.
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0492: + 64 to + 69 follow + 60 to + 63, its four Loom stand-ins (686) and their kept-value rows left out; kept-class counts 70. Its ValueBits rows are + 16 to + 19 as written.
+
+## Patch 0494 — the Last Crusade's ending, finished: room 93 down the crack (the whip brings the Grail up, or the way up without it) and global 65's lines for each end (indy3 export version 59)
+
+Stacked on 8591b97 (0482 landed, indy3 v58).
+
+The original's scripts were read with descumm (numbers only). Nothing was copied, and no game text is in the patch: the lines are recorded by the export from the user's data.
+
+### What the original does
+
+- **864's Look** (the crack, room 82): while Elsa (3) owns the Grail (873), a cut-scene and room 93; otherwise a line.
+- **Room 93**: no local scripts. Its entry puts Indy at 136,101 (costume 71).
+  - 945 (the Grail on the ledge), Use with the whip (202): a cut-scene, the Grail Indy's (`setOwnerOf(873,1)`), back to room 82 by 864. Look and Pick up give lines.
+  - 944 (the way up), Walk: back to room 82 by 864.
+- **Room 82 entered by 864** starts local 205 (as 0482 describes): left of x 300, `Var[99]` 3 with Elsa there, 2 after her fall, 4 without the Grail; 1 by the knight (local 203). Each starts global 65.
+- **Global 65** (1616 bytes): a cut-scene with lines by `Var[99]` 1 to 4 (Indy 1, Henry 2, Elsa 3 only while in room 82, Marcus 4, and no one), ends 3 and 4 with two alternatives by `getRandomNr(1)`, end 2 hands the ego to Henry, end 4 gives points (global 125). Then room 94 (score, IQ, credits) and a restart.
+
+### Now
+
+- **Catalog**: `kWorldEndings`'s row gains room 93 (down 93 at 136,101; ledge 945; with 202; up 944; lines global 65; credits room 94); `worldEndingDown`; `kWorldEndingSpeakers` (Henry 7, Elsa 12, Marcus 6, the knight 84) with `worldEndingSpeaker`/`worldEndingActor`. Indy3 export version 34 (v59).
+- **Maps**: room 93 a pseudo room with no doors (`{93, 0, 93}`, 123 rooms; `tools/world_maps.py` `HAND_PSEUDO_ROOMS`).
+- **Export** (`scummverseExportTrials`): checks the bytes (864's owner test and room 93; the entry's spot; 945's whip test, owner set and way back; 944's way back; `Var[99]` tested 1 to 4 in global 65; its last `loadRoom(94)`). A mismatch is "not as its script has it" and no trial file. Global 65 is played for each end with Elsa there and gone, with fixed seeds, its `loadRoom(94)` replaced by end-of-cut-scene while it plays (restored after), and every line heard (speaker, costume, colour, text) filed: trial file "SVT3" = SVT2 + the endings' lines. Room 94 is not played.
+- **New engine**: the crack's Look after the fall goes down to room 93; 944 tapped goes back up without the Grail; the whip used on 945 goes back up with it; the end says global 65's lines for the end reached (a way picked by the shared draws), then the app's own line that the score, credits and restart are not played. Story mode is unchanged.
+- **Tests**: a new self-test case (Last Crusade things 34 of 34 expected), test_panel 0494 case, `check_trials` v59 gate (SVT3 endings section, room 93 scene, 945 Look).
+
+### Results
+
+- **Exports.** The export is indy3-v59.
+  - The indy3-only export (bin-v1, then bin-v2 after the shadow fixes, byte-identical) has 171 scenes (was 170: room 93). Exit 0, no "not as" warnings.
+  - **Two full exports** (bin-v2, f1 and f2) are byte-identical: 1274 files each, exit 0, no "not as" warnings.
+  - Against the baseline full export of 8591b97 (S/worlds-1, 1273 files), only indy3 differs: `indy3-93.svw` new, `indy3-things.svo` (room 93's things) and `indy3-trial.svd` (now "SVT3") changed, and `indy3-v59.svx` in place of `indy3-v58.svx`. Every other game's files are byte-identical.
+- **The full-export verbs run** (bin-v2 on f1): exit 0, "selftest PASS". The Last Crusade's things are 34 of 34.
+
+### Tests
+
+- **"verbs"** on the indy3 export: the Last Crusade's things 34 of 34 (base: 33 of 33). Every other line of that run is identical to the base run's (bin-base on the base export). It exits 17, as the base run does, because the other games are missing.
+  - The new case:
+    - global 65's lines are filed for ends 1 (Elsa there and gone), 2 (gone), 3 (there, two ways) and 4 (there with two ways, and gone);
+    - the crack before Elsa's fall does not go down;
+    - after the fall its Look goes to room 93, near 136,101, with 945 and 944 there;
+    - 944 tapped: back to room 82 near the crack, without the Grail;
+    - down again, the whip used on 945: back up with the Grail, and the crack's Look then stays in room 82;
+    - carried left of x 300: end 2 with its lines said, kept through a save and a load;
+    - the whip brought up and the Grail given to the knight: end 1 with its lines.
+  - The 0482 case's crack check now goes down to room 93 and back up.
+- **"doors"** on the indy3 export: identical to the base run's summary lines. Both exit 17 with the same failure on indy3-41 object 597 (the switched door back left shut), which is already there at 8591b97.
+- **"tour"** on the indy3 export: PASS, exit 0.
+- **`tools/test_sandbox_engine.py`**: `check_trials` has a new v59 gate (the "SVT3" endings section: one ending, room 82, ways per end as filed above, speakers and costumes; room 93 a place and 945 answering Look). On the indy3 export: `check_trials` 481.
+- **Unit tests** (S/ut/run-all.sh): 21 passed, 0 failed.
+  - `test_panel` has a new 0494 case: the row's new fields, `worldEndingDown`, room 93 in the indy3 map with no door for 944, 945 or 864, the whip a start thing, and the speakers table matching room 82's cast rows. 193 PASS (base: 192).
+  - `test_world`'s door-map check reaches an ending's way down (room 93), as it reaches a trial's way on: 794 rooms (base: 793).
+- **The build**: no new warnings in the changed lines. Two `-Wshadow` warnings in the first build were fixed (bin-v2).
+- **Mutations: 8 run, 7 caught.**
+  - **4 in the catalog:**
+    - Elsa's speaker costume 12 to 13: caught by `test_panel`;
+    - room 93 taken out of the indy3 map: caught by `test_panel`;
+    - the way up 944 to 943: caught by `test_panel`;
+    - room 93's spot x 136 to 137: caught by the export ("not as" lines, no "SVT3" trial file, `check_trials` fails).
+  - **4 in the engine,** through "verbs":
+    - the `endingUse` hook off: caught (33 of 34);
+    - `endingTap` off in `tap`: caught (33 of 34) once the self-test tapped the screen;
+    - `endingLines` off: caught (33 of 34);
+    - Elsa there or gone swapped in `endingLines`: NOT caught. In this data ends 2 and 4 have the same lines either way, and the check did not catch it at end 3. A stricter check (the line said now must be its way's first) is written but has not run: see STATE.md.
+  - After the mutations the tree was restored (`cmp`) and rebuilt.
+
+### Not run
+
+- the stricter end-3 line check (v7), and the swap mutation against it;
+
+- the data suite, `test_startup`, `test_world_setup` and `test_bootstrap`;
+- `tools/test_sandbox_engine.py` as a whole: only `check_trials` was run;
+- the keep and resume self-tests;
+- a full-export verbs run with the base binary (the full-export run with this patch passes on its own).
+
+### Not done
+
+- Room 94 (the score, the IQ points and the credits) and the restart are not played. The end is told in the app's own words after global 65's lines.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0493 (the persisted tree tested by its author: Last Crusade 34 of 34; its unbuilt stricter self-test edit is not in it): room 93 merged into the indy3 map beside the other rows.

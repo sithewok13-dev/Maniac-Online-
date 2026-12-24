@@ -297,6 +297,13 @@ HAND_PSEUDO_ROOMS = {('indy3', 185): 72, ('indy3', 46): 46, **{('indy3', r): 72 
 # plays on into it (the catalog's kWorldTrials), each played by its own verb
 # script; no door of their own. The .inc edited by hand to match.
 HAND_PSEUDO_ROOMS.update({('indy3', r): r for r in (83, 84, 85)})
+# From 0494 the Grail temple's crack (room 93, its own resource; read with
+# descumm, nothing copied): reached only by room 82's crack (864) looked
+# into once Elsa has fallen with the Grail (the catalog's kWorldEndings'
+# `down`), left by its 944's walk or the whip on the Grail (945), each back
+# to room 82 by 864, as the new engine plays them; no door of its own. The
+# .inc edited by hand to match.
+HAND_PSEUDO_ROOMS.update({('indy3', 93): 93})
 HAND_DOORS |= {('dig', 89, 589): (88, 579), ('dig', 88, 580): (58, 0)}  # (from 0415 added to, not put in place of, 0360's to 0370's)
 NOT_DOORS |= {('dig', 88, 579)}
 # From 0414 Loom's dark path (room 65; read with descumm, nothing copied),
