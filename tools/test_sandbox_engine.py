@@ -866,6 +866,41 @@ def check_great_tree(worlds):
     return len(given)
 
 
+def check_bar_stool(worlds):
+    # (From 0484) Monkey Island 2's bar (room 39) and pieces of the map,
+    # wherever its export is 0484's (monkey2-v61), as its scripts have them
+    # (read with descumm): the stool (422) used while the bartender waits,
+    # by what the mug holds (458): grog (2), the contest lost, the one played
+    # on the beach (room 37), 458 at 2 still; nothing (0) or a coloured drink
+    # (3), his grog poured again, the bar still, 458 at 2; near-grog (1), won,
+    # bit 33; with the mug carried the same, and every way the mug is taken
+    # from the one played, put back on the bar (kWorldRowCarries). The
+    # skeleton's piece (room 40, 424) picked up adds one to 532 at each
+    # count (kWorldKeptCounts: global script 109), and its Use carried
+    # says a line at each count of 1 to 4 (global 157). Before, the stool said
+    # its one line, and each piece's first line whatever was had.
+    things = worlds/'monkey2-things.svo'
+    if not exported_since(worlds, 'monkey2', 61) or not things.exists():
+        return 0
+    answers = valued_answers(things, takes=True)
+    stool = {a[5]: a for a in answers if a[:5] == (39, 422, 8, 0, 0) and not a[9]}
+    # (With the mug carried, 0x6000 + 391 its `need`: the same, the mug
+    # taken and put back on the bar, at each.)
+    held = {a[5]: a for a in answers if a[:5] == (39, 422, 8, 0, 0) and a[9] == 0x6000 + 391}
+    want = {2: 37, 0: 0, 3: 0, 1: 0}
+    if any(x not in stool or stool[x][6] != goes for x, goes in want.items()):
+        raise SystemExit(f'FAIL: Monkey Island 2\'s bar stool not by what the mug holds as room 39\'s local 206 plays it ({sorted((x, a[6], a[7]) for x, a in stool.items())}) (export monkey2 again: tools/export_worlds.py)')
+    if stool[0][7].get(458) != 2 or stool[3][7].get(458) != 2 or stool[1][7].get(0x8000 + 33) != 1 or 458 in stool[2][7]:
+        raise SystemExit(f'FAIL: Monkey Island 2\'s bar stool not leaving the mug as room 39\'s local 206 leaves it ({sorted((x, a[7]) for x, a in stool.items())}) (export monkey2 again: tools/export_worlds.py)')
+    if any(x not in held or held[x][6] != goes or held[x][7] != stool[x][7] or 391 not in held[x][8] or 391 not in stool[x][8] for x, goes in want.items()):
+        raise SystemExit(f'FAIL: Monkey Island 2\'s bar stool with the mug carried not as room 39\'s local 206 plays it ({sorted((x, a[6], a[7], a[8]) for x, a in held.items())}) (export monkey2 again: tools/export_worlds.py)')
+    picked = [a for a in answers if a[:5] == (40, 424, 3, 0, 0) and a[5] < 4]
+    used = [a for a in answers if a[:5] == (40, 424, 8, 1, 0) and 1 <= a[5] <= 4 and a[10] >= 1]
+    if len(picked) != 4 or any(a[7].get(532) != 1 for a in picked) or len(used) != 4:
+        raise SystemExit(f'FAIL: Monkey Island 2\'s skeleton\'s piece not counted as global 109 counts it ({len(picked)} picked up, {len(used)} used by the count) (export monkey2 again: tools/export_worlds.py)')
+    return len(stool) + len(held) + len(picked) + len(used)
+
+
 def valued_answers(path, takes=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
@@ -2076,6 +2111,9 @@ if __name__ == '__main__':
         tree = check_great_tree(worlds)
         if tree:
             print(f'PASS: Monkey Island 2\'s woodsmith\'s reinforced oar for the broken oar as his local 201 gives it: {tree} answers (from 0479)')
+        stools = check_bar_stool(worlds)
+        if stools:
+            print(f'PASS: Monkey Island 2\'s bar stool by what the mug holds and its pieces of the map counted, as rooms 39 and 40 and global 109 have them: {stools} answers (from 0484)')
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
@@ -2655,6 +2693,13 @@ if __name__ == '__main__':
         climbed = re.search(r"selftest Monkey Island 2's Largo's things: .*?the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, (\d+) times[;)]", output)
         if largo60 and (not climbed or int(climbed.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s great tree not climbed as a player climbs it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0484) where it is 0484's (monkey2-v61): the bar's stool used
+        # while its bartender waits (the contest lost to the beach, his grog
+        # poured again) and the pieces of the map counted, at least once each.
+        largo61 = largo60 and exported_since(worlds, 'monkey2', 61)
+        stool = re.search(r"selftest Monkey Island 2's Largo's things: .*?the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, (\d+) times; the pieces of the map counted, their Use carried by the count, (\d+) times[;)]", output)
+        if largo61 and (not stool or int(stool.group(1)) < 1 or int(stool.group(2)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s bar stool not used as a player uses it, or its pieces of the map not counted (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])

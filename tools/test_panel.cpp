@@ -4123,6 +4123,43 @@ int main() {
 		assert(worldExportVersion("monkey2") >= 60);
 	}
 	std::puts("PASS: from 0479 Monkey Island 2's great tree climbed (the oar given way, the reinforced oar) in the catalog");
+	// (From 0484) Monkey Island 2's bar stool (room 39, 422): its Use read by
+	// what the mug holds (458) and bit 33 (kWorldValueAlsos), with the mug
+	// (391) carried (kWorldAlsoCarried) and without, played in the
+	// bar's scene (kWorldRowScenes: its rows' var); and the pieces of the map
+	// counted (532, kWorldKeptCounts and kept 1 to 4): the skeleton's (room
+	// 40, 424) and 613 (room 55) picked up by it, each piece's Use carried by
+	// it (kWorldCarriedNeed), but Rapp Scallion's (room 19, 200); the version 61.
+	{
+		using namespace WorldCatalog;
+		const int monkey2 = 1;
+		assert(sameId(kWorldGames[monkey2].gameid, "monkey2"));
+		int stool = 0, picked = 0, used = 0, rapp = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != monkey2) continue;
+			stool += v.room == 39 && v.object == 422 && v.kind == kWorldVerbUse && !v.with && (!v.need || v.need == kWorldAlsoCarried + 391) && v.reads == 458;
+			picked += ((v.room == 40 && v.object == 424) || (v.room == 55 && v.object == 613)) && v.kind == kWorldVerbPickUp && !v.need && v.reads == 532;
+			used += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed && v.reads == 532;
+			rapp += v.room == 19 && v.object == 200 && v.reads == 532;
+		}
+		assert(stool == 2 && picked == 2 && used == 4 && !rapp);
+		int also = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == monkey2 && a.room == 39 && a.object == 422 && a.kind == kWorldVerbUse && !a.with && a.reads == 458 && a.also == 0x8000 + 33;
+		assert(also == 1);
+		const WorldRowScene *scene = worldRowScene(monkey2, 39, 458);
+		assert(scene && scene->waits == 207 && scene->unless == 0x8000 + 33 && !worldRowScene(monkey2, 39, 532));
+		assert(worldKeptCount(monkey2, 532) && !worldKeptCount(monkey2, 458) && !worldKeptCount(0, 532));
+		assert(worldKeptValue(monkey2, 532) && worldKeptValueAs(monkey2, 532, 4) == 4);
+		assert(worldExportVersion("monkey2") >= 61);
+		// (Its mug touchable on entering the bar, the contest not won.)
+		int entryTouches = 0;
+		for (const WorldEntryTouch &t : kWorldEntryTouches) entryTouches += t.game == monkey2 && t.room == 39 && t.thing == 391 && t.unless == 0x8000 + 33;
+		assert(entryTouches == 1 && sizeof(kWorldEntryTouches) == sizeof(WorldEntryTouch));
+		// (Its stool played with the mug carried, taken every way.)
+		const WorldRowCarried *mug = worldRowCarried(monkey2, 39, 422, kWorldVerbUse);
+		assert(mug && mug->things[0] == 391 && !mug->things[1] && !mug->actor && !mug->costume && !worldRowCarried(monkey2, 39, 391, kWorldVerbUse));
+	}
+	std::puts("PASS: from 0484 Monkey Island 2's bar stool by what the mug holds, its pieces of the map counted, its mug touchable on entering and taken by the stool, in the catalog");
 	// (From 0392) One of a game's cast its game keeps at home
 	// (kWorldCastHomes): the mansion's Green Tentacle (costume 14) in his room
 	// (20), one of the mansion's cast there, a place of its map; nobody twice,
@@ -4927,7 +4964,7 @@ int main() {
 			aloneUses += v.kind == kWorldVerbUse && !v.with && v.need == kWorldCarriedNeed; // (from 0447 four: Zak's 21 in its crystal's chamber too)
 			if (v.game == indy3 && (v.object == 405 || v.object == 395)) assert(worldKeptValue(indy3, v.reads));
 		}
-		assert(uniform == 1 && stamp == 1 && aloneUses == 6 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too; from 0457 five: Day of the Tentacle's gum; from 0477 six: Day of the Tentacle's flag)
+		assert(uniform == 1 && stamp == 1 && aloneUses == 10 && worldKeptValueAs(indy3, 180, 6) == 6 && worldKeptClass(indy3, kWorldClassValue + 27)->object == 520); // (from 0373 Indy's own clothes and 406 too; from 0457 five: Day of the Tentacle's gum; from 0477 six: Day of the Tentacle's flag; from 0484 ten: Monkey Island 2's four pieces of the map)
 	}
 	std::puts("PASS: from 0358 the Last Crusade's uniform put on and its pass signed in the catalog, by the values kept they leave");
 	// (From 0360) The cab's real way in: room 91's crane (460) a door of the
@@ -5280,7 +5317,7 @@ int main() {
 		assert(t->thing == 365 && t->shows == 367 && t->rock == 202 && t->fire == 204 && t->freedX == 410 && t->otherX == 375 && t->freedY == 107);
 		assert(!worldTied(indy3, 31) && !worldTied(indy3 == 0 ? 1 : 0, 25));
 		const WorldRowCarried *r = worldRowCarried(indy3, 25, 363, kWorldVerbWalk);
-		assert((int)(sizeof(kWorldRowCarries) / sizeof(kWorldRowCarries[0])) == 2 && r && r->actor == c->actor && !worldRowCarried(indy3, 25, 363, kWorldVerbOpen) && !worldRowCarried(indy3, 25, 361, kWorldVerbWalk));
+		assert((int)(sizeof(kWorldRowCarries) / sizeof(kWorldRowCarries[0])) == 3 && r && r->actor == c->actor && !worldRowCarried(indy3, 25, 363, kWorldVerbOpen) && !worldRowCarried(indy3, 25, 361, kWorldVerbWalk)); // (from 0484 Monkey Island 2's bar stool's too)
 		for (int n = 0; n < kWorldRowCarriedMost; ++n) assert(r->things[n] == c->takes[n]);
 	}
 	std::puts("PASS: from 0377 the Last Crusade's room 25 in the catalog (its door locked by the capture, Henry put there; tied up, rocked to the suit of armor and freed; the fireplace's way out by Henry found, everything carried then taken)");
@@ -6938,6 +6975,7 @@ int main() {
 			else if (v.game == dott && v.room == 37 && v.object == 357) assert(also == 352); // (from 0341 the diamond ordered)
 			else if (sameId(kWorldGames[v.game].gameid, "ft") && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand) assert(also == 59); // (from 0343 the bike, the keys carried)
 			else if (zak && v.room == 7 && worldSoldVerb(v.game, v.room, v.object, v.kind)) assert(also == 18 && !v.with); // (from 0393)
+			else if (sameId(kWorldGames[v.game].gameid, "monkey2") && v.room == 39 && v.object == 422 && v.need) assert(also == 391 && !v.with); // (from 0484 the bar's stool with the mug carried)
 			else assert(!also);
 		}
 		WorldValueReader plain = {(short)dott, 13, 86, kWorldVerbGive, 182, 0, 0, 0, fathers, 0, 0, 0};
@@ -7024,7 +7062,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) {
 			int rows = 0;
 			for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == a.game && v.room == a.room && v.object == a.object && v.kind == a.kind && v.with == a.with && v.reads == a.reads;
-			assert(rows == 1);
+			assert(rows == 1 || (rows == 2 && sameId(kWorldGames[a.game].gameid, "monkey2") && a.room == 39 && a.object == 422)); // (from 0484 the bar's stool's two, with the mug carried and without)
 			alsoTable += a.game == dott || a.game == 3 || sameId(kWorldGames[a.game].gameid, "loom"); // (from 0355 Day of the Tentacle's and the Last Crusade's: Full Throttle's parts pile's row is another game's; from 0356 Loom's too)
 		}
 		assert(alsoRows == alsoTable && alsoTable >= 3); // (from 0328 the soap's row too)

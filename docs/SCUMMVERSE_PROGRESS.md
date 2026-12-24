@@ -34334,3 +34334,53 @@ test_sandbox_engine.py lines only compiled. Not tested on an iPhone.
 - Integrated (0479 to 0483 stacked on 0478): build, the portable unit
   tests, test_startup, two full exports byte for byte the same, the data
   suite (50 of 50) and test_bootstrap. Not tested on an iPhone.
+
+## Patch 0484 — Monkey Island 2's bar stool used while the bartender waits, the drinking contest by what the mug holds (lost to the beach, his grog poured again), and the pieces of the map counted as its game counts them (monkey2 export version 61)
+
+Written on the live tree through 0483 (8591b97; mi2r, a redo of mi2q's lost 0484).
+
+Read with descumm from the user's copy; nothing copied. This takes up two of 0479's "Not done" leads: the bar's stool and losing the contest, and global script 109's count of the pieces of the map.
+
+- What the game does.
+  - (Stool) Phatt Island's bar (room 39): its entry, bit 33 clear, starts local script 205, whose 215 runs the bartender's talk (200), his grog served (201) and his wait (207), which variable 163 ends. The stool (422) used (its verb 7) while 207 runs sets 163; otherwise it is a line. With 163 set, 215 ends 207 and plays the contest (206) by what the mug (391) holds (458). Wherever the mug is, 206 first puts it back on the bar if the one played holds it. Grog (2): the one played is drunk under the table, bit 51, and global loadRoomWithEgo takes him to room 37 (the beach) at 370, whose entry (local 203) stands him there; the mug is served again (458 at 2, untouchable on the bar until the next visit's talk). Nothing (0): the bartender pours again (458 at 2) and 215 goes back to his wait (207 again). A coloured drink (3): his line, then the same. Near-grog (1): he loses (bit 33, as 0437).
+  - (Pieces) Global script 109 adds one to variable 532 for each piece of the map got, and says a line by it: the skeleton's (424, room 40's local 201), 613's Pick up (room 55), the antique dealer's (519, his local scripts 207 and 211), Rapp Scallion's (200, his talk, room 19's local 203, and global 98) and the dog's (700, room 62's local 201). Global 47 takes one from it as the gardener takes 613. Each piece's Use while carried (verb 7) is global 157's line by 532 (a quarter, a half, one more to go, an expert needed). Global 97 plays a map cut-scene numbered by it (533) at the next voyage: not shown here.
+- Before.
+  - The stool always said its one line (the export never played it during his wait), so the contest could be won with near-grog but never lost, and an empty mug never refilled by it.
+  - 532 was not kept: every piece's Pick up said the first piece's line and the skeleton's Use carried always said the quarter's line, however many pieces were had.
+- Catalog.
+  - kWorldValueReaders: (39, 422, Use) by 458, twice: with the mug carried (kWorldAlsoCarried + 391) first, then plain. kWorldValueAlsos: the same by bit 33, so its plain line once the contest is won. Both play in the bar's scene (kWorldRowScenes, 0437).
+  - kWorldRowCarries: {1, 39, 422, Use, {391}}. The stool's rows are played with the mug carried. Local 206 begins by putting the mug back on the bar (owner 15) if the one played holds it, so every answer files the mug as taken. Before this row, the export filed no take, and the new engine left the mug carried while it was also shown on the bar.
+  - kWorldKeptCounts: {1, 532}. kWorldKeptValues: 532 at 1 to 4.
+  - kWorldValueReaders by 532: Pick up of 424 (room 40) and 613 (room 55); Use while carried (kWorldCarriedNeed) of 424, 613, 519 (room 48) and 700 (room 62). Not 200: played in room 19, the export's arrival in his coffin takes the one played out to room 18 (global 98), so its Use is left to its plain record.
+  - kWorldEntryTouches (new): {1, 39, 391, unless bit 33}. Room 39's entry, with the mug on the bar (owner 15), makes it untouchable. The bartender's talk always ends by serving his grog (local 200, then 201), which makes it touchable again. The talk's first opening (a menu before 201) is recorded making the mug untouchable, and its way to the grog makes it touchable. Its opening with bit 34 set (his lines alone, then 201) is recorded saying nothing of the mug, because the export saw no change. So the new engine makes the mug touchable on entering (when it is not carried and the contest is not won), and the opening then applies as recorded. Before, the lost contest left the mug untouchable on the bar for good, so the contest could never be won after losing once.
+  - worldExportVersion: monkey2 36 (v61); its comment names 0484.
+- Export. When a valued row is played in its place's scene (kWorldRowScenes) and the scene's waiting script (`waits`, 207) begins anew, that new wait is held (frozen) like the first: it is the player's next turn. Before, the export's frames ran the new wait to its time limit, so the stool with an empty mug went on to the lost contest and room 37. With 532 kept as a count, every answer and talk step that gets a piece now files +1 for it (the skeleton's and 613's Pick up, room 62's maps with the dog, the dealer's talk, Rapp Scallion's talk), and the gardener's talk files -1.
+- New engine. One new rule: on entering a place, each row of kWorldEntryTouches makes its thing touchable (entryValues), before the arrival's talk. The rest is the rows. The stool used during the wait answers by 458: lost, the one played arrives on the beach (room 37) by the answer's own going (0283's); refilled, 458 at 2 and the mug back on the bar. Each piece got adds its +1 to 532 (kWorldKeptCounts, as for Monkey Island's trials), and a carried piece's Use says the line for the count.
+- Tests.
+  - test_panel (ASan/UBSan): a new 0484 case (the stool's two rows and its `also`, the bar's scene, 532 a kept count and value 1 to 4, the pieces' rows, none for 200, the mug's entry row (kWorldEntryTouches), the stool's carried row (kWorldRowCarries), version 61). Four older asserts take the new rows: the count of kWorldRowCarries rows (2 to 3), 0358's count of rows of Use alone carried (6 to 10), the list of kWorldAlsoCarried rows (the stool with the mug), and kWorldValueAlsos' one reader each (the stool's two, with the mug carried and without).
+  - tools/test_sandbox_engine.py: check_bar_stool (gated on monkey2-v61) checks the stool's answers at 0 to 3 (where each goes and what it leaves), with the mug carried and without (the mug taken every way), and the skeleton's piece's Pick up (+1 at 0 to 3) and Use carried (a line at 1 to 4). The verbs block's largo61 check needs the new self-test counts at least once each.
+  - Self-test (mi2LargoPlayed):
+    - The bar: after his talk (458 at 2), the stool used: room 37, 458 at 2, 33 clear. The bar walked into again from room 38: his talk again (lines only), his grog served after it, 458 at 2, the mug shown on the bar. The mug picked up and poured out (458 at 0), the stool used: 458 at 2, the mug back on the bar, still room 39. Then the near-grog as before (0437).
+    - Part II's end: the skeleton's piece picked up, 532 at 1 and its Use carried a line; the dealer's piece got by his talk, 532 at 2 and the skeleton's Use another line; the dog's, one more in 532 than before it.
+    - The message gains "from 0484 ... N times; ... N times".
+    - The generic own-answers check of the verbs self-test skips a record with a row of kWorldValueReaders that is read in its place's scene (kWorldRowScenes). That record is the thing's answer outside the scene's wait, and this engine answers by the row every time. The skipped records are the stool's two plain records, from pictures 0 and 1. mi2LargoPlayed plays the stool instead.
+- Not done: the bartender's wait running out by its own clock (207 is frozen in the export, so in this engine he waits for good); global 97's map cut-scene at the next voyage (533); Rapp Scallion's piece's Use carried by the count; the pieces' Pick up lines given by talks (the dealer's, Rapp Scallion's) are filed at the count the export plays them at, as before; the beach's groggy lines on waking (room 37's local 202) are not shown.
+- RESULTS:
+  - Unit tests (S/ut/run-all.sh): 21 passed, 0 failed.
+  - A monkey2-only export, then self-tests on it:
+    - doors: exit 0.
+    - tour: exit 0.
+    - verbs: exit 17, the same as base on a monkey2-only export. Its failures are the same as base: maniac's two things, and Fate of Atlantis's fist fight, whose files are absent from a game-only export. Monkey Island 2's Largo's things: 8 of 8 played, 0 failed (base: 8 of 8). The new counts are stool 1 and pieces 1. Its own-answers line reads 6115 of 6180 records (base: 6117 of 6165): the two stool records are skipped, and the export has more records.
+  - check_bar_stool: 24 answers checked. check_great_tree, check_big_hat and check_whole_vars pass.
+  - Two full exports with the final export code: byte-identical. Against the baseline export of 8591b97 (S/worlds-1), only these differ: monkey2-things.svo, monkey2-talks.svq, and the version marker (monkey2-v60.svx becomes monkey2-v61.svx).
+  - Mutations, each caught:
+    - The plain stool row reading 459: test_panel fails.
+    - 532 dropped from kWorldKeptCounts: test_panel fails, and so does check_bar_stool (the skeleton's piece not counted).
+    - The new wait not held in the export: check_bar_stool fails (0 and 3 go to room 37).
+    - kWorldEntryTouches' row moved to room 38: the verbs self-test fails at the bar walked into again.
+  - Not caught: an early break after the new wait is held. It changed no exported byte, so it was removed.
+  - Compiler warnings: none on lines this patch adds or changes.
+  - Not re-run after the last two self-test-only edits to sandbox.cpp (the generic check's skip and the dog's count taken relative): UT, doors and tour. Neither edit touches their code paths. The verbs self-test was re-run after both.
+- Not tested on an iPhone.
+
+- Stacked in stack16 on 0483 (8591b97). Stacker fix: the verbs self-test's count of a game's own records (c->all) leaves out those sceneValued skips, as its loop does (before, Monkey Island 2's 6180 against 6115 seen and 62 away failed the whole self-test on a full export; 6177 now, PASS).
