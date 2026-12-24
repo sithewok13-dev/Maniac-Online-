@@ -367,6 +367,14 @@ def answer_keys(path):
 PUSH = 6
 
 
+def check_dig_revival(output):
+    """(From 0498) The Dig's Maggie dead and revived as its scripts play it, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the lab's machine set from its panel's close-up and started by Maggie, (\d+) of them on to her death and her revival", output)
+    if not found or found.group(1) != '1' or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s Maggie dead (kWorldCastGones) or her revival with the life crystals (501, global script 229) not as its scripts play them\n' + output[-2000:])
+    return int(found.group(2))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -3538,6 +3546,11 @@ if __name__ == '__main__':
             dsl = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, (\d+) of them on to the lab's machine set", output)
             if not dsl or dsl.group(1) != '1' or dsl.group(2) != '1':
                 raise SystemExit('FAIL: The Dig\'s eye part, lab, crystal cave\'s slot or machine not played as its scripts play them (bit 117, Brink dead, the panel\'s parts, bit 120)\n' + output[-2000:])
+        # (From 0498, dig-v61: the machine's step keeping Maggie dead and the
+        # sixth light; Maggie and Brink gone once dead; her body played with
+        # the life crystals, global script 229's revival.)
+        if armCase and exported_since(worlds, 'dig', 61):
+            check_dig_revival(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

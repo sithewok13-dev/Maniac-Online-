@@ -35881,3 +35881,104 @@ way.
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0496: + 73 as written; of its thirteen rows of no game for + 60 to + 72 only + 70 to + 72 are kept here (0498 and 0499 fill them); test_panel's 0497 check of + 60 to + 72 reads them as not The Curse's.
+
+## Patch 0498 — The Dig: Maggie's death and the sixth light kept by the machine, Brink and Maggie gone once dead, her body played with the life crystals (dig export version 61)
+
+Stacked on 0487. A redo of dig18's lost work (its 0506).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The machine's step kept only bit 120.** Global script 231 (the
+  machine, started by Maggie's topic 499 in the lab) also does these
+  things:
+  - It gives Maggie (actor 4) class 12, meaning dead, and class 8.
+  - It gives the sixth light (500) class 26.
+  - It makes her body (room 73, 501) touchable, in its picture 1.
+
+  None of that was kept, so later patches could not read it.
+- **The dead stayed.** Brink, dead at the crystal cave's slot (0487's
+  kWorldClassValue + 60), and Maggie, dead in the machine, stayed on
+  the stage and went on following.
+- **Her body was not played.** Using the life crystals (661) on 501
+  (its verb 13 with 661, while the one played is Low) starts global
+  script 229, her revival. That script puts the body in its picture 0
+  and makes it untouchable (class 32), then loads the cathedral (room
+  75).
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 36 ("dig-v61").
+  - `kWorldKeptClasses`:
+    - **+ 61 to + 69:** placeholder rows of no game ({-1, 0, 0}). These
+      slots are assigned to other patches of this stack.
+    - **+ 70:** {8, 4, 12}, Maggie dead.
+    - **+ 71:** {8, 500, 26}, the sixth light.
+
+    Both are kept at 1 in `kWorldKeptValues`. The talk export records
+    them from the 499 step, with no exporter change.
+  - **Stacker:** the placeholder rows are meant to be replaced by the
+    other patches' rows. Every count of kept classes in
+    `tools/test_panel.cpp` is now 72.
+  - `kWorldCastGones`: {8, 15, + 60, 0} (Brink) and {8, 18, + 70, 0}
+    (Maggie). The existing code then takes them off the stage and stops
+    them following, at the answer's or the talk's step and on every
+    arrival.
+  - `kWorldValueRevealeds`: {8, 73, 501}.
+  - `kWorldValueReaders`: {8, 73, 501, Use, with 661, read by + 70}.
+  - `kWorldPictureValues`: {8, 73, 501}, kept at 1.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`: the verbs self-test's
+  Dig case goes on after the machine. It checks:
+  - Brink is gone once dead.
+  - Maggie is gone after the machine, and + 70, + 71 and 501's picture 1
+    are kept.
+  - The body is touchable in the lab.
+  - The life crystals on it give the revival: the body in its picture 0,
+    the one played in room 75. That is kept through a save and a load.
+
+  A new count, `revival`, is in the summary line.
+- `tools/test_panel.cpp`: a new 0498 catalog test was added, and the
+  class counts are 72. The Dig's reader rows are one more, and
+  `kWorldPictureValues`' list allows 501. The 0301 test of every kept
+  class now checks that each placeholder row is empty and is read by no
+  game, and then skips it.
+- `tools/test_sandbox_engine.py`: `check_dig_revival` from dig-v61.
+
+Story mode is unchanged.
+
+### Tested
+All runs were on this machine, a Linux null-backend build of the tree with
+0487 and 0498 on 8591b97.
+- **Game-only export (The Dig and the mansion):**
+  - It has 261 files and 0 mismatches.
+  - Compared with 0487's export, only these changed: the version file
+    (v61), dig-talks.svq and dig-things.svo.
+- **Verbs self-test on it:**
+  - The Dig's case played 5 of 5, with 0 failed.
+  - Topics, `slot`, `machine` and `revival` were 1 each.
+  - The exit is 17, from the same two lines that fail on the base. They
+    are not from this patch.
+- **Doors and tour self-tests:** PASS.
+- **`tools/test_dig_bridges.py`:** PASS, with the same pixel counts as
+  the base.
+- **Unit tests:** 21 passed, 0 failed. `test_panel` had 194 passes.
+- **Two full exports:** 
+  - Each has 1275 files, and the two are byte-identical.
+  - Compared with the base's full export (1273 files), only The Dig's
+    files changed: the version file, talks and things, and the new 73
+    and 74. Compared with 0487's full export, only the version file,
+    talks and things changed.
+- **Catalog mutations:** 6 of 6 were caught: the sixth light's row,
+  Maggie's gone row, the reader's item, the version, the revealed row
+  and the picture value.
+- **Engine mutation m1:** the talk step's castGone no longer stops a
+  follower. It was caught: the verbs self-test failed with `revival` 0,
+  at "Maggie still on the stage or following after the machine
+  (kWorldCastGones)".
+- **Not run:** test_all_data.py, test_story_differential and
+  test_bootstrap.
+- **Story mode:** checked only by reading the code.
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0497: + 70 and + 71 take the places of rows of no game; its nine rows of no game for + 61 to + 69 left out; test_panel's kept-class rows check allows a row of no game only at + 72 (0499's), and its 0498 case reads + 61 to + 69 as not The Dig's.
