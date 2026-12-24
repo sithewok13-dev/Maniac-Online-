@@ -1,0 +1,203 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 0607fb33..7dc2378d 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -452,6 +452,11 @@ static const int kWorldExportVersion = 25;
+ // kWorldInsideVerbs, its pistol given there; room 22 in the duel, bit 59,
+ // kWorldValueArrivals; the banjo's untouchable runs, kWorldTouchRuns; room
+ // 22's 590 no door): "comi-v43".
++// From 0497 The Curse of Monkey Island's again (the banjo duel won: the
++// pistol on the banjo player, room 22's 590, with bit 59, global script
++// 196, into the barbershop, room 21, the dapper pirate's class 6 taken,
++// kWorldClassValue + 73, kWorldValueReaders; the export's camera as its
++// game's start has it): "comi-v44".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -881,7 +886,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 21 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+-		same(gameid, "comi") ? 18 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483)
++		same(gameid, "comi") ? 19 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497)
+ 		same(gameid, "dig") ? 35 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 19 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496)
+@@ -3318,7 +3323,16 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// kWorldClassValue + 64 and + 65 (683's and 684's class 3; 682's is given
+ 	// on every arrival, kWorldArrivalClasses, as room 49 is no place here)
+ 	// and + 66 to + 69 (each hole's class 24, its touch): see kWorldValueBits.)
+-	{2, 683, 3}, {2, 684, 3}, {2, 682, 24}, {2, 683, 24}, {2, 684, 24}, {2, 685, 24}};
++	{2, 683, 3}, {2, 684, 3}, {2, 682, 24}, {2, 683, 24}, {2, 684, 24}, {2, 685, 24},
++	// (+ 70 to + 72: rows 0498 and 0499 fill; none yet, a row of no game.)
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (From 0497 The Curse's dapper pirate in the barbershop (room 21, 556;
++	// read with descumm, nothing copied), whom its game starts with class 6,
++	// which global script 196, the banjo duel won, takes as it ends (with his
++	// class 32), as 199 takes the barber's (+ 50) once the caber toss is won:
++	// global 180 counts the crew by those. Kept as its negative, 1 once
++	// taken: kWorldClassValue + 73. See kWorldValueReaders.)
++	{9, 556, -6}};
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3642,6 +3656,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, kWorldClassValue + 48, {1, 0, 0, 0}}, {9, kWorldClassValue + 49, {1, 0, 0, 0}}, {9, kWorldClassValue + 50, {1, 0, 0, 0}}, // (from 0446 the caber toss: kWorldKeptClasses)
+ 	{9, 0x8000 + 521, {1, 0, 0, 0}}, // (from 0458 the caber toss tried: kWorldTalks)
+ 	{9, 0x8000 + 59, {1, 0, 0, 0}}, // (from 0483 the banjo duel on in room 22: see kWorldTouchRuns)
++	{9, kWorldClassValue + 73, {1, 0, 0, 0}}, // (from 0497 the banjo duel won, the dapper pirate's class 6 taken: see kWorldValueReaders)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+ 	// his fight), and pass 337 once handed over by his talk (bit 1527, the
+ 	// value his talk reads): see kWorldScriptTalks and kWorldCatches.)
+@@ -5062,6 +5077,22 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// own value read once it has taken the one played on (see
+ 	// scummverseExportOwnAnswers).)
+ 	{9, 23, 629, kWorldVerbUse, 454, 0, 0, 0, kWorldClassValue + 48, 0, 0, 0}, {9, 23, 631, kWorldVerbUse, 385, 0, 0, 0, kWorldClassValue + 49, 0, 0, 0},
++	// (From 0497 the banjo duel won (the clearing, room 22; read with
++	// descumm, nothing copied). The pistol (649, from the duelling field,
++	// room 24) used on the banjo player (590), his verb 11 with it (verb 5,
++	// the pistol first), starts his verb 19, which starts global script 196
++	// while bit 44 is clear: 590 untouchable and his local script 2004
++	// stopped (bit 632 ends its loop), a cut-scene that pans the camera and
++	// waits for it, then the barbershop (room 21), the one played put by the
++	// dapper pirate (556); there, bits 46 and 59 cleared, 556's classes 32
++	// and 6 taken (kWorldClassValue + 73, kWorldKeptClasses), the pistol
++	// taken (its owner none) and global 180, the crew counted. Played by bit
++	// 59 (the duel on: the clearing's entry, local scripts 2001 and 2002,
++	// make 590 touchable and begin his runs, kWorldTouchRuns); filed as going
++	// to room 21, 59 and + 73 read once it has taken the one played on (see
++	// scummverseExportOwnAnswers). Before, nothing: 196's camera never
++	// moved, the export's camera acceleration 0 (see scummverseExportCoin).)
++	{9, 22, 590, kWorldVerbUse, 649, 0, 0, 0, 0x8000 + 59, 0, 0, 0},
+ 	// (From 0373 the uniform taken off: Indy's own clothes (403) used alone
+ 	// once carried (its event 8, global 52 with 403: the uniform worn given
+ 	// back, 403 worn, its owner 14, 180 at 403), by the outfit; 403 carried
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 9a92702d..9670b113 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -15925,6 +15925,25 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (!ownListed && worldKeptValue(gameIndex, v.reads) && !worldKeptCount(gameIndex, v.reads) && keptRead(v.reads) != x && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) {
+ 							leaves.push_back(v.reads); leaves.push_back(keptRead(v.reads));
+ 							e.secondGone = v.with && !lying && getOwner(v.with) != ego;
++							// (From 0497 so too each other value kept it sets then (`also`),
++							// as its value read before it left or not at all: left as it is
++							// once settled. Not one the new engine draws itself
++							// (kWorldKeptDraws), as the leaves above: Monkey Island 2's
++							// coffins' 522, drawn again as the place it goes to is entered;
++							// nor a count (kWorldKeptCounts), filed above as it added. The
++							// Curse's banjo duel won (room 22's 590 with the pistol, global
++							// script 196): bit 59 cleared (its own, above) and the dapper
++							// pirate's class 6 taken (kWorldClassValue + 73) once in the
++							// barbershop. Before, its own alone: the pirate as before.)
++							uint kva = 0;
++							for (const WorldKeptValue &k : kWorldKeptValues) {
++								if (k.game != gameIndex) continue;
++								const int now = keptRead(k.var), before = varsWere[kva++];
++								if (k.var == v.reads || worldKeptDraw(gameIndex, k.var) || worldKeptCount(gameIndex, k.var) || now == before) continue;
++								bool listed = false;
++								for (uint n = 0; n + 1 < leaves.size(); n += 2) if (leaves[n] == k.var) { leaves[n + 1] = now; listed = true; }
++								if (!listed && leaves.size() < 2 * (uint)Scummverse::PanelBridge::kMostLeaves) { leaves.push_back(k.var); leaves.push_back(now); }
++							}
+ 							// (From 0458 so too what else it sets then: its own place's
+ 							// things' pictures, and each thing's touch but the place's it
+ 							// arrives in (its entry's), as before leaving. 208 after the room change: room 23's trail of
+@@ -17752,6 +17771,13 @@ bool ScummEngine::scummverseExportCoin(int gameIndex, const Common::Path &file,
+ 		memset(_scummVars, 0, _numVariables * sizeof(int32));
+ 		memset(_bitVars, 0, _numBitVariables >> 3);
+ 		resetScummVars();
++		// (From 0497 its camera's acceleration as its game's start sets it
++		// (resetScumm's, not resetScummVars': 0 here before), kept so by the
++		// exports after this one: a camera panned at 0 never moves, and a
++		// cut-scene that waits for it never ends. The Curse's banjo duel won,
++		// global script 196, which pans the clearing's camera and waits.)
++		if (VAR_CAMERA_ACCEL_X != 0xFF) VAR(VAR_CAMERA_ACCEL_X) = 100;
++		if (VAR_CAMERA_ACCEL_Y != 0xFF) VAR(VAR_CAMERA_ACCEL_Y) = 100;
+ 	}
+ 	runScript(1, 0, 0, args);
+ 	int frame = 0;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5d990201..54eecae5 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -20630,9 +20630,12 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 	// it carried shows no field. The pistol used on the banjo player inside
+ 	// a run: refused, nothing changed, kept so through a save and a load.
+ 	// Before, the banjo player was a door to the barbershop, the field never
+-	// shown and the pistol never carried. (The duel won, global script 196,
+-	// is not played yet: see the catalog's kWorldTouchRuns.)
+-	const int clearing = 22, field = 24, banjo = 590, wayToField = 588, pistol = 649, duelOn = 0x8000 + 59;
++	// shown and the pistol never carried. (From 0497 the duel won, global
++	// script 196: the pistol on him outside a run, the one played in the
++	// barbershop (room 21), bit 59 cleared, the dapper pirate's class 6 taken
++	// (kWorldClassValue + 73), the pistol taken, kept through a save and a
++	// load. Before 0497, not played: see the catalog's kWorldValueReaders.)
++	const int clearing = 22, field = 24, banjo = 590, wayToField = 588, pistol = 649, duelOn = 0x8000 + 59, duelWon = kWorldClassValue + 73;
+ 	const WorldTouchRun *runs = worldTouchRun(g, clearing);
+ 	if (runs && installed(g, clearing) && _closeUps.contains(g * 1024 + field)) {
+ 		what = "the banjo duel: the field's pistol and the banjo's runs (rooms 22 and 24)";
+@@ -20657,13 +20660,34 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		_kept[g * 65536 + duelOn] = 1;
+ 		bool ok = check(enter(g, clearing, 0, problem) && there(banjo) && there(wayToField), "the clearing in the duel (bit 59): the banjo player or the way to the field not touchable");
+ 		// (Its clock from the entry: runs, each a sum of its run turns in
+-		// frames, four in two minutes.)
+-		int seen = 0, bad = 0, length = 0;
+-		for (int t = 0; ok && t < 60 * 120 && seen < 4; ++t) {
+-			step(1);
+-			if (_runIn) ++length;
+-			else if (length) { ++seen; bad += length % runs->frameTicks || !worldTouchTurns(*runs, 1 << runs->run, length / runs->frameTicks); length = 0; }
+-		}
++		// frames, four in two minutes. From 0497 counted only once the clock's
++		// first turn is over and from the first moment no run is going: a run
++		// already going as the count begins is seen from its middle, and the
++		// first turn of a clock begun afresh is a tick short (runStep takes its
++		// first step's tick from it), so neither is a whole run's length. Each
++		// is made so here, as a full export's earlier cases left it: two runs
++		// counted from a tick inside a run, two from a clock begun afresh whose
++		// first turn is a run.)
++		int seen = 0, bad = 0;
++		auto countRuns = [&](int want) {
++			int length = 0;
++			bool firstOver = false, ready = false;
++			for (int t = 0; t < 60 * 120 && seen < want; ++t) {
++				const int was = _runTicks;
++				step(1);
++				if (_runTicks < 0) { firstOver = ready = false; length = 0; continue; }
++				if (was >= 0 && _runTicks > was - 1) firstOver = true; // (a turn drawn on a clock already going)
++				if (!firstOver) continue;
++				if (!_runIn) ready = true;
++				if (!ready) continue;
++				if (_runIn) ++length;
++				else if (length) { ++seen; bad += length % runs->frameTicks || !worldTouchTurns(*runs, 1 << runs->run, length / runs->frameTicks); length = 0; }
++			}
++		};
++		for (int t = 0; ok && t < 60 * 120 && !_runIn; ++t) step(1);
++		if (ok && _runIn) { step(1); countRuns(2); }
++		for (int k = 0; ok && k < 64; ++k) { _runTicks = -1; step(1); if (_runIn) break; }
++		if (ok && _runIn) countRuns(4);
+ 		ok = ok && check(seen == 4 && !bad, "the banjo's runs: fewer than four runs in two minutes, or a run not a sum of its run turns");
+ 		ok = ok && check(coinOn(kWorldVerbHand, wayToField) && _closeUp.index >= 0 && _closeUp.screen == field, "the way to the field's hand: the duelling field (room 24) not shown");
+ 		bool taken = false;
+@@ -20683,6 +20707,13 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		ok = ok && check(coinOn(kWorldVerbLook, banjo) && heard.empty(), "the banjo player looked at inside a run: not refused");
+ 		_runIn = false; _runTicks = 1 << 24;
+ 		ok = ok && check(coinOn(kWorldVerbLook, banjo) && !heard.empty(), "the banjo player looked at outside a run: nothing said");
++		// (From 0497 the duel won: outside a run, held there by the test, the
++		// pistol on him; through a save and a load.)
++		ok = ok && check(installed(g, barbershop) && enter(g, clearing, 0, problem) && there(banjo) && carriedCount(field, pistol) == 1 && keptValue(g, duelWon) == 0, "the banjo player not touchable with the pistol carried, or the duel won already");
++		_runIn = false; _runTicks = 1 << 24;
++		ok = ok && check(heldOn(field, pistol, banjo) && _room == barbershop && keptValue(g, duelOn) == 0 && keptValue(g, duelWon) == 1 && carriedCount(field, pistol) == 0,
++			"the pistol on the banjo player outside a run: the duel not won (not in the barbershop, bit 59 not cleared, the dapper pirate's class 6 not taken (kWorldClassValue + 73), or the pistol still carried)");
++		ok = ok && check(saved() && _room == barbershop && keptValue(g, duelOn) == 0 && keptValue(g, duelWon) == 1 && carriedCount(field, pistol) == 0, "the duel won not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
+ 	fresh();
+@@ -36421,7 +36452,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see

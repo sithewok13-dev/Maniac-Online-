@@ -35738,3 +35738,146 @@ original's scripts, read with descumm; nothing was copied.
 - Not tested on an iPhone.
 
 - Stacked in stack16 on 0495. Its persisted engine patch also carried 0489's engine changes (its working tree had them); only its own changes are here, taken as the difference from 8591b97 with 0489's engine part. Stacker fix: the verbs self-test's records of two things held from its box count one whose first thing is late carried and listed by no place (this patch's mood ring, 286, given to Shuv-Oohl in room 39, played by its own case) as not tried for want of a picture to carry, a reason test_sandbox_engine.py sums (before: 6 not tried, 5 with a reason).
+
+## Patch 0497 — The Curse of Monkey Island: the banjo duel won (the pistol on the banjo player with bit 59, global script 196, into the barbershop, the dapper pirate's class 6 taken, kWorldClassValue + 73); the export's camera as its game's start has it; the banjo's runs counted from a whole run (comi export version 44)
+
+Written on the live tree at 8591b97 (0483), redone from comi12's lost 0493
+(its hand-backs; the code was lost with the old machine).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+0483 kept: the banjo clock's own random source (`_runDraws`) and
+comi-24.svw on the tour check's screens. Neither line is touched here.
+
+### What was wrong
+- **The duel won was never played.** 0483 left it out: its trial row
+  ({9, 22, 590, Use, 649, bit 59}) filed nothing. In the clearing (room
+  22), the pistol (649) used on the banjo player (590) runs his verb 11
+  (verb 5, the pistol first), which starts his verb 19, which starts
+  global script 196 while bit 44 is clear. 196 sets bit 632 (his local
+  2004's loop ends), makes 590 untouchable, then a cut-scene that pans the
+  camera and waits for it, the barbershop (room 21) with the one played by
+  the dapper pirate (556), and at its end bits 46 and 59 cleared, 556's
+  classes 32 and 6 taken, the pistol taken (owner none) and global 180
+  (the crew counted).
+- **The export's camera never moved.** The Curse's controls export
+  (scummverseExportCoin) clears every variable and calls resetScummVars,
+  but the camera's acceleration (VAR_CAMERA_ACCEL_X and _Y, 100) is set
+  by resetScumm, so it stayed 0 for every export after it. A camera
+  panned at 0 never reaches its place: 590's verb 19 and 196 wait for it
+  for ever, and the run ended with nothing.
+- **What 196 sets in the barbershop was lost.** The own answers' 0446
+  block reads the reader's own value once the answer has taken the one
+  played on (bit 59 here) but no other: 556's class 6, taken there, was
+  not left.
+- **The self-test's count of the banjo's runs** (0483's) began wherever
+  the clock was. On a full export a run was already going when the count
+  began, so it was measured from its middle (374 ticks, not a multiple of
+  the 5-tick frame); and the first turn of a clock begun afresh is one
+  tick short (runStep takes its first step's tick from it: 374 where the
+  turns add to 375). Both failed the case. runStep is unchanged.
+
+### Now
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders:** {9, 22, 590, kWorldVerbUse, 649, read by bit
+  59}, nothing more. Played at 59's values; at 1 (the duel on) the
+  clearing's entry (local scripts 2001 and 2002) makes 590 touchable and
+  begins his runs; filed as going to room 21.
+- **kWorldKeptClasses:** {9, 556, -6} at kWorldClassValue + 73 (the slot
+  pre-assigned to this patch). The Curse starts 556 with class 6; 196
+  takes it, as 199 takes the barber's (+ 50) when the caber toss is won;
+  global 180 counts the crew by those. Kept as its negative, 1 once taken
+  (the 0433 check fails a row kept the other way round). Rows + 60 to + 72
+  are {-1, 0, 0}, rows of no game, for the slots other patches of this
+  round hold; the stacker puts theirs there.
+- **kWorldKeptValues:** kWorldClassValue + 73, one value.
+- **worldExportVersion:** The Curse 43 to 44 ("comi-v44", "19 from 0497").
+
+**engines/scumm/scummverse_world_export.inc:**
+- **scummverseExportCoin:** after resetScummVars, VAR_CAMERA_ACCEL_X and
+  _Y set to 100, as resetScumm sets them for v7 and v8.
+- **scummverseExportOwnAnswers, the 0446 block** (an answer whose own
+  value is set only once it has taken the one played on): each other
+  value kept that it has changed by then is left too (the `also`
+  values), as it is once settled. Not a value the new engine draws itself
+  (kWorldKeptDraws), as the main leaves loop already skips them, and not a
+  count (kWorldKeptCounts). Without the draw skip, Monkey Island 2's card
+  catalog drawer (room 18, 183) gained value 522 in its leaves.
+
+**engines/scummverse/sandbox.cpp** (the verbs self-test, The Curse's
+things, 0483's banjo case):
+- the runs counted only once the clock's first turn is over and from the
+  first moment no run is going;
+- then the duel won: outside a run (held there by the test), the pistol on
+  the banjo player; the one played in the barbershop, bit 59 0, + 73 at 1,
+  the pistol not carried; so through a save and a load.
+
+**tools/test_panel.cpp:** a 0497 case: the one reader row of room 22,
+its fields; + 73 is row 73, {9, 556, -6}, read as its negative; + 60 to
++ 72 rows of no game; + 73 kept at one value, another game's none; the
+version `== kWorldExportVersion + 19`. Older asserts: the kept classes'
+count 60 to 74 (five places); the rows' check lets rows of no game be at
++ 60 to + 72 only; 0483's version check `>=`; 0483's "no row of room 22"
+allows this one.
+
+**tools/test_sandbox_engine.py:** the Curse's PASS line names the duel
+won where the export is comi-v44 (same case count).
+
+### Not done
+- The banjo challenge itself (bit 59 set by play: room 25's note game,
+  global 195 and 216) is not played; the self-test sets 59, as 0483's
+  case does. comi13's D1 has the plan.
+- What reads + 73 (the crew count, global 180 to bits 45 and 157) is not
+  played: comi13's D3.
+
+### Tests
+Every build, export and self-test ran through fix/heavy.sh (make -j2).
+Base: the live tree at 8591b97, its binary (bin-base), exported the same
+way.
+
+- **Unit tests** (ut/run-all.sh on this tree): 21 passed, 0 failed.
+  test_panel: 193 PASS lines (192 before), exit 0.
+- **A Curse-only export** (debug level 2): exit 0. With bit 59 at 1, the
+  pistol on 590 is filed as going to room 21 with 2 values left changed
+  (bit 59 and + 73). At 0 it is filed as going with none; the new engine
+  never reaches him then, because 590 is not a thing without bit 59.
+  Verbs self-test on it: The Curse's things 20 of 20. The run exits 17
+  because of the Fate of Atlantis fists case and three mansion verbs.
+  That export has no other game; the full export below passes both.
+- **Two full exports** of all 11 games (f1, f2): exit 0 each, and
+  tools/export_worlds.py's log checks pass. Each has 1273 files, and the
+  two are byte for byte the same.
+- **Against the base's full export** (fb, 1273 files): only
+  comi-things.svo differs, and comi-v43.svx became comi-v44.svx. Every
+  other file of every game is the same, Monkey Island 2's things file
+  among them.
+- **Self-tests on f1:** verbs, doors and tour each exit 0 with PASS.
+  The tour has 796 stops and 0 not shown.
+  - The Curse's things: 20 of 20.
+  - Day of the Tentacle 31 of 31, the Last Crusade 33 of 33, Monkey
+    Island 2's Largo 8 of 8, Full Throttle's ride 6 of 6.
+  - The final build (only the self-test's runs count changed after f1
+    and f2 were made; the export code did not change) gives verbs exit 0
+    on f1, The Curse's things 20 of 20.
+- **Each fix is caught** (each on a copy of this tree):
+  - The camera lines removed: a Curse-only export, then verbs. The Curse's
+    things 19 of 20: "the pistol on the banjo player outside a run: the
+    duel not won".
+  - The after-arrival `also` block removed: the same way, 19 of 20, the
+    same failure.
+  - The old runs count (no first-turn or no-run guard): verbs on f1, 19 of
+    20, "the banjo's runs: ... a run not a sum of its run turns".
+    Before the test made the short runs happen itself, the old count
+    passed on f1 (20 of 20). That is why the case now sets them up.
+  - The kept class's sign wrong ({9, 556, 6}): test_panel aborts in the
+    0497 case. The export's 0433 check also tells a row the wrong way
+    round.
+  - The Curse's version left at 18 (v43): test_panel aborts in the 0497
+    case.
+- Not run: the data suite (test_all_data.py), test_bootstrap, the story
+  differential, and a third full export with the final build.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0496: + 73 as written; of its thirteen rows of no game for + 60 to + 72 only + 70 to + 72 are kept here (0498 and 0499 fill them); test_panel's 0497 check of + 60 to + 72 reads them as not The Curse's.
