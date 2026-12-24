@@ -1,0 +1,474 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3d63d647..5c4b77df 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -829,9 +829,12 @@ static const int kWorldExportVersion = 25;
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+ // 185): "tentacle-v61".
++// From 0488 Day of the Tentacle's again (the finale's mouse holes, room 30's
++// 258 and room 41's 425, walked by bit 185: through only with Bernard small,
++// kWorldWalkNones; and his growing back, kWorldValueClocks): "tentacle-v62".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 36 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 19 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 18 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483)
+ 		same(gameid, "dig") ? 35 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487)
+@@ -4494,6 +4497,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (global script 30 leaves bit 185 clear). The ball carried late
+ 	// (kWorldLateCarried).)
+ 	{5, 41, 423, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 186, 0, 0, 0}, {5, 29, 240, kWorldVerbUse, 423, 0, 0, 0, 0x8000 + 186, 0, 0, 0},
++	// (From 0488 the finale's mouse holes (room 30's 258 and room 41's 425;
++	// their verbs, read with descumm, nothing copied): walked with bit 185
++	// set (Bernard small), each takes him to the other's place, beside its
++	// hole (loadRoomWithEgo); with 185 clear, nothing: not gone through. Its
++	// clocks, which clear 185 again: kWorldValueClocks.)
++	{5, 30, 258, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0}, {5, 41, 425, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
+ 	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
+@@ -10778,6 +10787,63 @@ inline bool worldTouchTurns(const WorldTouchRun &r, int kinds, int frames) {
+ 				}
+ 	return sums[frames];
+ }
++// From 0488 a value kept that its game's scripts clear again a while later,
++// on a clock: Day of the Tentacle's Bernard small (bit 185, `var`; read
++// with descumm, nothing copied), grown back by a script (`script`) that
++// waits `ticks` (60 a second, its delaySeconds) and then clears it, in its
++// cut-scene of his growing. A row with no `object` is a place's: its entry
++// with `var` set starts its local `script`, stopped as the place is left
++// (rooms 30 and 32, local 207, and room 41, local 204: ten seconds; the
++// lobby, room 31, local 203: three seconds). A row with an `object` is an
++// answer's: that thing used with `with` (kWorldValueReaders) leaves `var`
++// set and, at its end, global `script` started, which goes on wherever the
++// one played goes (the lab, room 29's 240 used with the bowling ball, 423:
++// global script 35's global 32 shrinks him and starts 34, ten seconds).
++// The export checks each row against its script: a place entered with
++// `var` at 1 (and `also`, a value its game has set by then: room 30's bit
++// 41, set by global script 30 as the finale begins, else Dwayne's scene
++// plays first), `script` running there, waiting `ticks`, and, its wait let
++// go, `var` cleared; an answer played with `script` kept waiting (as its
++// game's clock keeps it, not played through), waiting `ticks` at its end
++// (tools/export_worlds.py fails where not). The new engine counts a
++// place's clock while the one played is in it, from its entry with `var`
++// kept (entered with it clear, none), and an answer's from that answer
++// wherever they go (from a load with `var` kept too, where its game's own
++// clock would have been saved: counted from the load); each while nothing
++// is under way (a talk, a line, a way there, a close-up). Run out, `var`
++// is cleared. Before, nothing cleared bit 185: once shrunk in the lab he
++// stayed small for good. Not modelled: the lobby's guard (room 31's local
++// 205, while the ball lies in room 41) shrinking him again, with its
++// fifteen seconds after (local 203 again); the talk with 241 (global 38)
++// growing him at once (global 34 with no wait).
++struct WorldValueClock { short game, room; int var; short script; int ticks, object, with, also; };
++static const WorldValueClock kWorldValueClocks[] = {
++	{5, 30, 0x8000 + 185, 207, 10 * 60, 0, 0, 0x8000 + 41}, {5, 32, 0x8000 + 185, 207, 10 * 60, 0, 0, 0}, {5, 41, 0x8000 + 185, 204, 10 * 60, 0, 0, 0},
++	{5, 31, 0x8000 + 185, 203, 3 * 60, 0, 0, 0}, {5, 29, 0x8000 + 185, 34, 10 * 60, 240, 423, 0}};
++// (A place's row: its clock begun by its entry.)
++inline const WorldValueClock *worldValueClockIn(int game, int room) {
++	for (const WorldValueClock &c : kWorldValueClocks) if (c.game == game && c.room == room && !c.object) return &c;
++	return nullptr;
++}
++// (An answer's row: its clock begun by that answer.)
++inline const WorldValueClock *worldValueClockAfter(int game, int room, int object, int with) {
++	for (const WorldValueClock &c : kWorldValueClocks) if (c.game == game && c.room == room && c.object && c.object == object && c.with == with) return &c;
++	return nullptr;
++}
++// From 0488 a door whose own walk its game answers with nothing at all
++// unless a value kept is at `value` (its rows of kWorldValueReaders by
++// `var` file that answer, the way through; at any other value the walk
++// says, changes and leaves nothing, so nothing is filed): not gone through
++// then, nothing said, not on the tour's way (gone through there). Checked
++// by the export: its walk filed at `value`, not at 0. Day of the
++// Tentacle's mouse holes (room 30's 258 and room 41's 425; read with
++// descumm, nothing copied): walked only while Bernard is small, bit 185.
++struct WorldWalkNone { short game, room; int door, var; short value; };
++static const WorldWalkNone kWorldWalkNones[] = {{5, 30, 258, 0x8000 + 185, 1}, {5, 41, 425, 0x8000 + 185, 1}};
++inline const WorldWalkNone *worldWalkNone(int game, int room, int door) {
++	for (const WorldWalkNone &w : kWorldWalkNones) if (w.game == game && w.room == room && w.door == door) return &w;
++	return nullptr;
++}
+ // From 0321 a door whose own tap's answer its game plays as it is gone
+ // through (its tap's script takes the one played to where the door leads):
+ // the export plays that tap from `from`, the picture an answer shows it in
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 51961c4e..d3b89dbb 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10933,10 +10933,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// far as it comes back there: Monkey Island's catacombs, room 39, a
+ 		// cell with no way on blanked (global script 106) and drawn again;
+ 		// its short waits passed over, not its game's clock (below).)
++		// (From 0488 a place's clock of kWorldValueClocks, its entry's local
++		// script, kept waiting: a player arrives before it runs out.)
++		const WorldValueClock *clockHere = worldValueClockIn(gameIndex, logical);
++		auto clockHeld = [&](uint s) { return clockHere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockHere->script && _currentRoom == logical; };
+ 		auto playedOn = [&]() {
+ 			for (int more = 0; more < 16 && asPlayer && _currentRoom != logical && vm.cutSceneStackPointer > 0 && !vm.cutScenePtr[vm.cutSceneStackPointer]; ++more) {
+ 				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
+-					if (vm.slot[s].status == ssPaused && vm.slot[s].delay < kScummverseClockWait) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++					if (vm.slot[s].status == ssPaused && vm.slot[s].delay < kScummverseClockWait && !clockHeld(s)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+ 				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 				_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
+ 				runAllScripts(); _sound->stopAllSounds(); dropTexts();
+@@ -10979,7 +10983,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		for (int cycle = 0; (cycle < 16 || (longArrival && cycle < 600 && (vm.cutSceneStackPointer > 0 || endedFor++ < 2))) && _currentRoom == logical; ++cycle) {
+ 			bool running = false;
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) {
+-				if (vm.slot[s].status == ssPaused && (!asPlayer || vm.slot[s].delay < kScummverseClockWait)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (vm.slot[s].status == ssPaused && (!asPlayer || vm.slot[s].delay < kScummverseClockWait) && !clockHeld(s)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+ 				running = running || vm.slot[s].status == ssRunning;
+ 			}
+ 			if (!running) break;
+@@ -11555,7 +11559,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			if (longer) scummverseSkipCutscene();
+ 			const Common::Array<int> keptWere = keptNow();
+ 			checkAndRunSentenceScript();
+-			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++			// (From 0488 not a place's clock of kWorldValueClocks there: a player
++			// arrives before it runs out.)
++			const WorldValueClock *clockThere = worldValueClockIn(gameIndex, _currentRoom);
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++				if (vm.slot[s].status == ssPaused && !(clockThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockThere->script)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 			_talkDelay = 0; _drawObjectQueNr = 0;
+ 			runAllScripts(); walkActors(); _sound->stopAllSounds();
+@@ -13182,6 +13190,56 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (off) warning("SCUMMVERSE world things: %s room %d's %d: %d not as its script plays it (kWorldTouchRuns)", kWorldGames[gameIndex].gameid, w.room, w.thing, off);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's %d's runs as named", kWorldGames[gameIndex].gameid, w.room, w.thing);
+ 	}
++	// (From 0488 a place's clock of kWorldValueClocks: its place entered
++	// with `var` at 1, `script` running there (begun by its entry) waiting
++	// `ticks`; its wait let go and its frames played (cut-scenes skipped, as
++	// the checks above), `var` cleared by it as it ends. Told where not as
++	// named, tools/export_worlds.py failing.)
++	for (const WorldValueClock &c : kWorldValueClocks) {
++		if (c.game != gameIndex || c.object || old || shouldQuit() || VAR_EGO == 0xFF) continue;
++		const uint32 seed = _rnd.getSeed();
++		_rnd.setSeed(0x5C0BE + c.room);
++		putBack(); quiet();
++		const int me = VAR(VAR_EGO), var = scummverseGameVar(_game.version, c.var);
++		writeVar(var, 1);
++		if (c.also) writeVar(scummverseGameVar(_game.version, c.also), 1);
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_EXCD_offs = 0;
++		_actors[me]->putActor(160, 150, c.room);
++		startScene(c.room, nullptr, 0);
++		auto slotOf = [&]() {
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == c.script) return (int)s;
++			return -1;
++		};
++		const int begun = _currentRoom == c.room ? slotOf() : -1;
++		const int waits = begun >= 0 && vm.slot[begun].status == ssPaused ? (int)vm.slot[begun].delay : -1;
++		const bool smallBefore = readVar(var) != 0;
++		int frames = 0;
++		for (; frames < 1200 && slotOf() >= 0 && _currentRoom == c.room && !shouldQuit(); ++frames) {
++			_scummverseStepBudget = 8 * kRunSteps;
++			scummverseSkipCutscene();
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++			_talkDelay = 0;
++			checkAndRunSentenceScript(); runAllScripts(); walkActors(); _sound->stopAllSounds();
++			for (int n = 1; n < _numActors; ++n)
++				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++			scummverseDropAnimCommands(); dropTexts();
++		}
++		_scummverseStepBudget = -1;
++		const bool ended = slotOf() < 0, cleared = readVar(var) == 0;
++		debug(1, "SCUMMVERSE world things: %s room %d with %d at 1: script %d begun %d, waiting %d ticks, %d at 1 still %d, ended %d after %d frames, %d cleared %d", kWorldGames[gameIndex].gameid, c.room, c.var,
++			c.script, begun >= 0 ? 1 : 0, waits, c.var, smallBefore ? 1 : 0, ended ? 1 : 0, frames, c.var, cleared ? 1 : 0);
++		writeVar(var, 0);
++		if (c.also) writeVar(scummverseGameVar(_game.version, c.also), 0);
++		quiet();
++		putBack();
++		_rnd.setSeed(seed);
++		if (begun < 0 || waits != c.ticks || !smallBefore || !ended || !cleared)
++			warning("SCUMMVERSE world things: %s room %d's clock: script %d not as named, waiting %d ticks, not %d, or %d not cleared by it (kWorldValueClocks)", kWorldGames[gameIndex].gameid, c.room, c.script, waits, c.ticks, c.var);
++		else debug(1, "SCUMMVERSE world things: %s room %d's clock as named", kWorldGames[gameIndex].gameid, c.room);
++	}
+ 	for (const WorldDoorTap &d : kWorldDoorTaps) {
+ 		if (d.game != gameIndex || old || shouldQuit() || !tapVerb) continue;
+ 		++tapsTried;
+@@ -14750,6 +14808,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		const WorldMoney *moneyOf = worldMoney(gameIndex); // (from 0399)
+ 		int valuedRuns = 0, valuedMissed = 0, valuedLeft = 0, valuedSilent = 0, arrivedSo = 0, arrivedAnswers = 0;
+ 		Common::HashMap<int, int> waitedSo; // (from 0320: kWorldWaitedOns' rows by their runs played on so)
++		Common::HashMap<int, int> clocksSo; // (from 0488: kWorldValueClocks' answers' rows by their runs that leave their script waiting so)
+ 		auto keep = [&](const ScummverseAnswer &e, int need, int value, const Common::Array<int> &leaves) {
+ 			ScummverseValuedAnswer v;
+ 			v.room = e.room; v.id = e.id; v.kind = e.kind; v.from = e.from; v.after = e.after; v.with = e.with; v.need = need; v.value = value;
+@@ -15031,8 +15090,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0447 a script it starts that waits long, kWorldHeldStarts: kept
+ 					// waiting, as its game's clock keeps it. Zak's crystal's 147.)
+ 					const int heldStart = v.with ? 0 : worldHeldStart(gameIndex, v.room, v.object, v.kind);
++					// (From 0488 the global script an answer of kWorldValueClocks starts
++					// that clears its value a while later: kept waiting likewise,
++					// checked below, the new engine's clock.)
++					// (So too a place's of kWorldValueClocks, its entry's local script
++					// there, or in the place it goes on to: else, its wait passed at
++					// once, it cleared the value while the answer played, Bernard
++					// grown back as he walks to the mouse hole, or as he comes out of
++					// it.)
++					const WorldValueClock *clockAfter = v.with ? worldValueClockAfter(gameIndex, v.room, v.object, v.with) : nullptr;
+ 					auto held = [&](uint slot) {
++						const WorldValueClock *clockHere = worldValueClockIn(gameIndex, _currentRoom);
+ 						if (heldStart && vm.slot[slot].where == WIO_GLOBAL && vm.slot[slot].number == heldStart) return true;
++						if (clockAfter && vm.slot[slot].where == WIO_GLOBAL && vm.slot[slot].number == clockAfter->script) return true;
++						if (clockHere && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == clockHere->script) return true;
+ 						return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room;
+ 					};
+ 					Common::Array<int> varsWere;
+@@ -15149,6 +15220,28 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 							warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d: script %d not waiting on %d until %d, as named (kWorldWaitedOns)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, waited->script, waited->clock, waited->ticks);
+ 						else ++waitedSo[(int)(waited - kWorldWaitedOns)];
+ 					}
++					// (From 0488 an answer of kWorldValueClocks: where it leaves its
++					// value set, its script waiting its ticks (its delay as begun),
++					// then stopped, its clock the new engine's.)
++					if (clockAfter) {
++						int waits = -1;
++						for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++							if (vm.slot[s].status == ssPaused && vm.slot[s].where == WIO_GLOBAL && vm.slot[s].number == clockAfter->script) waits = vm.slot[s].delay;
++						{
++							Common::String live;
++							for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead) live += Common::String::format(" %d/%d/%d/%d", vm.slot[s].number, vm.slot[s].where, vm.slot[s].status, (int)vm.slot[s].delay);
++							debug(1, "SCUMMVERSE world things: %s room %d: %d used with %d: in room %d, %d at %d, slots%s", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, _currentRoom, clockAfter->var, keptRead(clockAfter->var), live.c_str());
++						}
++						// (Begun: waiting its ticks. Not begun yet, where the answer's
++						// scripts are cut off before they start it (global script 32's
++						// walks, past the shrink, its steps run out): its value left
++						// set all the same, for the new engine's clock to clear.)
++						if (keptRead(clockAfter->var)) {
++							if (waits == clockAfter->ticks || waits < 0) ++clocksSo[(int)(clockAfter - kWorldValueClocks)];
++							else warning("SCUMMVERSE world things: %s room %d: %d used with %d leaves %d set, script %d waiting %d ticks, not %d (kWorldValueClocks)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, clockAfter->var, clockAfter->script, waits, clockAfter->ticks);
++						}
++						if (waits >= 0) stopScript(clockAfter->script);
++					}
+ 					// (From 0312 Loom's: a cut-scene it starts that shows another
+ 					// room, skipped as a player skips it (its override) and played on
+ 					// until it settles back in the place (no cut-scene, the hold back,
+@@ -15583,6 +15676,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				kWorldGames[gameIndex].gameid, l.room, l.door, l.var, l.key, turned, back, refused);
+ 		}
+ 		if (locksSo) debug(1, "SCUMMVERSE world things: %s %d doors' locks as their scripts have them (kWorldDoorLocks)", kWorldGames[gameIndex].gameid, locksSo);
++		// (From 0488 each door of kWorldWalkNones against its rows' answers:
++		// its walk filed at its `value`, nothing filed at 0; else told ("not
++		// as its script has it": tools/export_worlds.py fails).)
++		int walkNonesSo = 0;
++		for (const WorldWalkNone &w : kWorldWalkNones) {
++			if (w.game != gameIndex || old) continue;
++			bool at = false, none = true;
++			for (const ScummverseValuedAnswer &a : valuedOut)
++				if (a.room == w.room && a.id == w.door && a.kind == kWorldVerbWalk && !a.with) { at = at || a.value == w.value; none = none && a.value != 0; }
++			if (at && none) ++walkNonesSo;
++			else warning("SCUMMVERSE world things: %s room %d: door %d's walk by %d not as its script has it (filed at %d: %d, nothing at 0: %d; kWorldWalkNones)",
++				kWorldGames[gameIndex].gameid, w.room, w.door, w.var, w.value, at, none);
++		}
++		if (walkNonesSo) debug(1, "SCUMMVERSE world things: %s %d doors' walks by a value as their scripts have them (kWorldWalkNones)", kWorldGames[gameIndex].gameid, walkNonesSo);
+ 		// (From 0376 each capture, kWorldCaptures, against its script: from the
+ 		// game whole as it starts here, each thing of `takes` carried by the
+ 		// one played, its script run, its talk's script (kWorldScriptTalks'
+@@ -16412,6 +16519,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 				if (!so) warning("SCUMMVERSE world things: %s room %d's doors %d and %d not as its entry leaves them from %s (kWorldEntriesFrom)", kWorldGames[gameIndex].gameid, f.room, f.opens, f.shuts, far ? "its far side's room" : "elsewhere");
+ 			}
+ 		}
++		for (uint cn = 0; !old && !heldThing && cn < ARRAYSIZE(kWorldValueClocks); ++cn) // (from 0488)
++			if (kWorldValueClocks[cn].game == gameIndex && kWorldValueClocks[cn].object && !clocksSo.contains((int)cn))
++				warning("SCUMMVERSE world things: %s room %d: %d used with %d: no run leaves %d set with script %d waiting (kWorldValueClocks)", kWorldGames[gameIndex].gameid, kWorldValueClocks[cn].room, kWorldValueClocks[cn].object, kWorldValueClocks[cn].with, kWorldValueClocks[cn].var, kWorldValueClocks[cn].script);
+ 		for (uint wn = 0; !old && !heldThing && wn < ARRAYSIZE(kWorldWaitedOns); ++wn)
+ 			if (kWorldWaitedOns[wn].game == gameIndex && !waitedSo.contains((int)wn))
+ 				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d: no run played on past script %d's wait (kWorldWaitedOns)", kWorldGames[gameIndex].gameid, kWorldWaitedOns[wn].room, kWorldWaitedOns[wn].object, kWorldWaitedOns[wn].kind, kWorldWaitedOns[wn].with, kWorldWaitedOns[wn].script);
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b68dd8db..f06d6dd2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -569,6 +569,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k)
+ 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
++	_clockTicks = -1; // (from 0488 a place's clock begun again as it is entered, kWorldValueClocks)
+ 	// (From 0396 the cabin's stewardess let go, as its exit script stops her
+ 	// round (script 106) and clears 248 once the one played is out of the
+ 	// cabin: aboard again, at rest, out of the bathroom (its sign, 248, which
+@@ -5486,6 +5487,39 @@ void SandboxEngine::runStep(int ticks) {
+ 	}
+ }
+ 
++// From 0488 a value kept that its game's scripts clear on a clock
++// (kWorldValueClocks: Day of the Tentacle's Bernard small, bit 185). A
++// place's clock counted while the one played is in it, from its entry with
++// the value kept (entered with it clear, none, as its entry begins none);
++// an answer's from that answer (valuesAfter) or a load (loadState) with it
++// kept, wherever they go in its game. Each while nothing is under way (a
++// talk, a line, a way there, a close-up), as a session's clock. Run out:
++// the value cleared, as its script clears it, its clocks with it.
++void SandboxEngine::valueClockStep(int ticks) {
++	if (_game < 0 || _player < 0) return;
++	const WorldValueClock *here = worldValueClockIn(_game, _room);
++	if (_clockTicks < 0) { _clockTicks = 0; _clockArmed = here && keptValue(_game, here->var); }
++	const WorldValueClock *after = _clockAfterRow >= 0 && _clockAfterRow < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])) ? &kWorldValueClocks[_clockAfterRow] : nullptr;
++	if (_clockAfter >= 0 && (!after || !keptValue(after->game, after->var))) { _clockAfter = -1; _clockAfterRow = -1; after = nullptr; }
++	if (here && !keptValue(_game, here->var)) _clockArmed = false;
++	if ((!here || !_clockArmed) && (!after || after->game != _game)) return;
++	if (_dialog.phase || !_saying.empty() || _speechClock > 0 || _noticeClock > 0 || _going.room || _closeUp.index >= 0 || _action) return;
++	const bool placeOut = here && _clockArmed && (_clockTicks += ticks) >= here->ticks;
++	const bool afterOut = after && after->game == _game && _clockAfter >= 0 && (_clockAfter += ticks) >= after->ticks;
++	if (placeOut) valueClockRunOut(_game, here->var);
++	else if (afterOut) valueClockRunOut(after->game, after->var);
++}
++
++// From 0488 a value's clock run out (kWorldValueClocks): cleared, as its
++// script clears it (Bernard grown back), its other clock let go too.
++void SandboxEngine::valueClockRunOut(int game, int var) {
++	_kept.erase(game * 65536 + var);
++	_clockArmed = false; _clockTicks = 0;
++	_clockAfter = -1; _clockAfterRow = -1;
++	announce("You grow back to your full size.");
++	if (!_testing) saveState();
++}
++
+ // From 0483 a verb on such a thing inside one of its runs: refused, as
+ // its game has it untouchable then (nothing said).
+ bool SandboxEngine::runRefused(int id) {
+@@ -9209,6 +9243,10 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 	}
+ 	leaveMarks(game, sets);
+ 	if (paid) moneyShown(game);
++	// (From 0488 an answer that begins a clock of its value, kWorldValueClocks:
++	// begun, its value left kept.)
++	if (const WorldValueClock *c = v.with ? worldValueClockAfter(game, v.room, v.object, v.with) : nullptr)
++		if (keptValue(game, c->var)) { _clockAfter = 0; _clockAfterRow = (int)(c - kWorldValueClocks); }
+ 	// (From 0347 things carried it reads that it takes, kWorldCarriedTakes:
+ 	// Monkey Island 2's four pieces of the map, given to Wally.)
+ 	for (const WorldCarriedTake &t : kWorldCarriedTakes) {
+@@ -9668,6 +9706,12 @@ bool SandboxEngine::travel(int index) {
+ 	if ((!_touring.on || _touring.paused) && doorCatchBegin(link.room, link.object)) return true;
+ 	// (From 0377 tied up, kWorldTieds: no way out.)
+ 	if (tiedHere()) return false;
++	// (From 0488 one its game's walk answers with nothing unless a value
++	// kept is so, kWorldWalkNones: not gone through, nothing said (Day of the
++	// Tentacle's mouse holes, Bernard not small). On the tour's way, gone
++	// through.)
++	if (const WorldWalkNone *none = !_touring.on || _touring.paused ? worldWalkNone(_game, _room, link.object) : nullptr)
++		if (keptValue(_game, none->var) != none->value) return false;
+ 	// (From 0316 one whose script takes the one played elsewhere by values
+ 	// kept, kWorldValueWays: there, the value its place's entry reads set
+ 	// first; not on the tour's way.)
+@@ -9994,6 +10038,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (_fistsDue > 0 && (_fistsDue -= ticks) <= 0) { _fistsDue = 0; fistsBegin(); } // (from 0466)
+ 	sessionStep(ticks); // (from 0332)
+ 	runStep(ticks); // (from 0483)
++	if (!_touring.on) valueClockStep(ticks); // (from 0488)
+ 	dressPoses(); // (from 0313: as a value kept says now)
+ 	stepAwayStep(); // (from 0292)
+ 	completionStep(); // (from 0336)
+@@ -12668,6 +12713,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			if (tag != MKTAG('S', 'V', 'S', '9')) keptFromOlder();
+ 			keptFromFilms(); // (from 0291: a state of before 0288, its tag the same)
+ 			keptFromActorThings(); // (from 0308: a state of before it, its tag the same)
++			// (From 0488 an answer's clock with its value kept, kWorldValueClocks:
++			// counted again from the load, as its game would have it still
++			// counting; a place's begun again as it is entered.)
++			_clockAfter = -1; _clockAfterRow = -1; _clockTicks = -1;
++			for (int c = 0; c < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])); ++c)
++				if (kWorldValueClocks[c].object && kWorldValueClocks[c].game < worldGameCount() && keptValue(kWorldValueClocks[c].game, kWorldValueClocks[c].var)) { _clockAfter = 0; _clockAfterRow = c; }
+ 			// (From 0278 a state kept before 0278: what the mansion's package
+ 			// and radio keep inside them, shown taken out by their pick-up then,
+ 			// in them again where the one it is in is carried, it is not, and
+@@ -15690,6 +15741,55 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 				"the bowling ball's answers not kept through a save and a load");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0488, where its export has them, "tentacle-v62": Bernard
++		// growing back and the mouse holes, a case more (kWorldValueClocks;
++		// read with descumm, nothing copied). As the ball's case leaves it,
++		// shrunk in the lab (bit 185) and loaded: global script 34's ten
++		// seconds counted from the load, small at 599 ticks, grown back at
++		// 600. Small, room 30's mouse hole (258) walked: room 41; its hole
++		// (425) walked: room 30 again; not small, neither gone through. Each
++		// place entered small, grown back on its clock (rooms 30, 32 and 41
++		// ten seconds, the lobby, room 31, three), not a tick before; the lab
++		// entered small, no clock of its own; room 30 entered not small, then
++		// small there, none (its entry begins none). Small in the lab, saved
++		// and loaded: counted from the load. Each tick with nothing under way,
++		// what is said let go.)
++		const bool holes = ball && ok && installed(g, 30) && installed(g, 31) && installed(g, 32) && PanelBridge::valueAnswered(g, 30, 258, kWorldVerbWalk, 0, 0, 0, 1) &&
++			PanelBridge::valueAnswered(g, 41, 425, kWorldVerbWalk, 0, 0, 0, 1);
++		if (holes) {
++			what = "Day of the Tentacle's finale: Bernard growing back and the mouse holes (rooms 29, 30, 31, 32 and 41)";
++			++c.cases;
++			auto wait = [&](int ticks) { for (int t = 0; t < ticks; ++t) { _speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0; step(1); } };
++			auto hole = [&](int room, int object) {
++				const WorldMap *map = worldMap(g);
++				int l = -1;
++				for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++				_speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0;
++				const bool went = l >= 0 && _game == g && _room == room && travel(l);
++				settleAll();
++				return went;
++			};
++			auto placed = [&](int room, bool isSmall) {
++				_clockAfter = -1; _clockAfterRow = -1;
++				if (isSmall) _kept[g * 65536 + small] = 1; else _kept.erase(g * 65536 + small);
++				return enter(g, room, 0, problem);
++			};
++			ok = check(enter(g, 29, 0, problem) && keptValue(g, small) == 1 && _clockAfter >= 0 && (wait(599), keptValue(g, small) == 1) && (wait(1), !keptValue(g, small)),
++				"Bernard not grown back in the lab as its game has him (global script 34: ten seconds after the shrink, bit 185 cleared)");
++			ok = ok && check(placed(30, true) && hole(30, 258) && _room == 41 && keptValue(g, small) == 1 && hole(41, 425) && _room == 30 && keptValue(g, small) == 1,
++				"the mouse holes not walked through small as its game has them (room 30's 258 to room 41, room 41's 425 back, by bit 185)");
++			ok = ok && check(placed(30, false) && !hole(30, 258) && _room == 30 && placed(41, false) && !hole(41, 425) && _room == 41,
++				"a mouse hole gone through not small (rooms 30 and 41, bit 185 clear)");
++			const int rooms[] = {30, 32, 41, 31}, waits[] = {600, 600, 600, 180};
++			for (int k = 0; k < 4 && ok; ++k)
++				ok = check(placed(rooms[k], true) && (wait(waits[k] - 1), keptValue(g, small) == 1) && (wait(1), !keptValue(g, small)),
++					"Bernard not grown back in a place as its game has him (rooms 30 and 32, local script 207, and 41, local 204: ten seconds; the lobby, room 31, local 203: three)");
++			ok = ok && check(placed(29, true) && (wait(700), keptValue(g, small) == 1), "Bernard grown back in the lab with no clock of its game's (its entry begins none)");
++			ok = ok && check(placed(30, false) && (wait(1), _kept[g * 65536 + small] = 1, wait(700), keptValue(g, small) == 1), "Bernard grown back in room 30 though small only after its entry (its entry's clock begun only small)");
++			ok = ok && check(placed(29, true) && saved() && enter(g, 29, 0, problem) && keptValue(g, small) == 1 && (wait(599), keptValue(g, small) == 1) && (wait(1), !keptValue(g, small)),
++				"Bernard's clock not counted again from a load (global script 34's, its value kept)");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0477, where its export has them, "tentacle-v60": Laverne's
+ 	// disguise and the lobby's guards as a player plays them, a case more.
+@@ -38829,6 +38929,13 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 					cx = bx; cy = by;
+ 				}
+ 				++tried;
++				// (From 0488 one its game's walk answers with nothing unless a value
++				// kept is so, kWorldWalkNones: tried so, as a player goes through it
++				// (Day of the Tentacle's mouse holes, Bernard small); let go after.)
++				const WorldWalkNone *walkNone = worldWalkNone(g, link.room, link.object);
++				const bool walkNoneWas = walkNone && _kept.contains(g * 65536 + walkNone->var);
++				const int walkNoneValue = walkNoneWas ? _kept[g * 65536 + walkNone->var] : 0;
++				if (walkNone) _kept[g * 65536 + walkNone->var] = walkNone->value;
+ 				StageBridge::lookAt(cx);
+ 				int sx, sy;
+ 				StageBridge::toScreen(cx, cy, sx, sy);
+@@ -38928,6 +39035,7 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 					debug(1, "SCUMMVERSE sandbox door %s-%d object %d: stopped %.1f from it", kWorldGames[g].gameid, (int)link.room, (int)link.object, d);
+ 				}
+ 				if (opened) { _pictures = keptPictures; _touched = keptTouched; }
++				if (walkNone && walkNoneWas) _kept[g * 65536 + walkNone->var] = walkNoneValue; else if (walkNone) _kept.erase(g * 65536 + walkNone->var); // (from 0488)
+ 			}
+ 		}
+ 		warning("SCUMMVERSE sandbox selftest doors: %d tried, %d through (%d of %d at the door back), %d elsewhere, %d short (farthest %.0f), %d not shown here, %d tram cars, %d with no spot a tap finds them, %d from as near as the walk boxes allow, %d failed, %d inside something opened first, %d under things with another door the same way, %d shown first by another thing's answer, %d its game starts shut opened first by the answer there",
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index bae1c853..269d7dc2 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1408,6 +1408,11 @@ private:
+ 	bool _runIn = false; // (from 0483 that turn one of its runs: the thing untouchable)
+ 	void runStep(int ticks); // (from 0483: kWorldTouchRuns)
+ 	bool runRefused(int id); // (from 0483: kWorldTouchRuns)
++	int _clockTicks = -1; // (from 0488 the ticks the one played has been here with a place's clock's value kept, kWorldValueClocks; -1 begun again by the next step, as entered)
++	bool _clockArmed = false; // (from 0488 entered with that value kept: the place's clock begun)
++	int _clockAfter = -1, _clockAfterRow = -1; // (from 0488 the ticks since an answer's clock was begun, kWorldValueClocks, and its row; -1 none)
++	void valueClockStep(int ticks); // (from 0488: kWorldValueClocks)
++	void valueClockRunOut(int game, int var); // (from 0488: kWorldValueClocks)
+ 	int stepAwayWith(int id, int kind) const;
+ 	void stepAwayKeeper(bool hidden);
+ 	bool goThere();

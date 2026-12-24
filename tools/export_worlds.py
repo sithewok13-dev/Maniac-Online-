@@ -260,6 +260,19 @@ def main():
         if runs:
             print('\n'.join(runs) + '\nFAIL: a thing\'s untouchable runs not as its script plays them (common/scummverse_world_catalog.h, kWorldTouchRuns)')
             return 1
+        # (From 0488 a value's clock not as its script keeps it: a place's not
+        # begun by its entry, not waiting its ticks, or not clearing the value;
+        # an answer's script not left waiting its ticks, kWorldValueClocks.)
+        clocks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldValueClocks)' in line]
+        if clocks:
+            print('\n'.join(clocks) + '\nFAIL: a value\'s clock not as its scripts keep it (common/scummverse_world_catalog.h, kWorldValueClocks)')
+            return 1
+        # (From 0488 too: a door's walk by a value (kWorldWalkNones) not as its
+        # script has it: not filed at its value, or filed at 0.)
+        walks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldWalkNones' in line and 'not as its script' in line]
+        if walks:
+            print('\n'.join(walks) + '\nFAIL: a door\'s walk by a value not as its script has it (common/scummverse_world_catalog.h, kWorldWalkNones)')
+            return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
         # device in the alcove by bit 206, kWorldOwnTapPlaces.)

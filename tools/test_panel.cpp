@@ -8437,6 +8437,57 @@ int main() {
 		assert(worldPlaysOn(dott, 29, 240, 423) && worldPlaysOnWith(dott, 423) && !worldComesBack(dott, 35) && !worldPairPicture(dott, 29, 240, 0));
 	}
 	std::puts("PASS: from 0480 Day of the Tentacle's finale's bowling ball (room 41's 423 by bits 186 and 185, carried late; used with the lab's 240 played on, global script 35) in the catalog");
+	// (From 0488) Day of the Tentacle's finale's mouse holes and Bernard's
+	// growing back in the catalog: room 30's 258 and room 41's 425 walked by
+	// bit 185, no `also`, and no other row walks them; kWorldValueClocks'
+	// rows for bit 185 (kept, none at the start): rooms 30 and 32 (local 207)
+	// and 41 (local 204) ten seconds, the lobby (room 31, local 203) three,
+	// the lab none of its own but the bowling ball's answer's (240 used with
+	// 423, played on and read by bit 186: global 34, ten seconds); five rows
+	// of its; every row's value kept; export version 62.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 62);
+		const int small = 0x8000 + 185;
+		assert(worldKeptValue(dott, small) && !worldKeptStart(dott, small));
+		int holes = 0, walked = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			const bool hole = (v.room == 30 && v.object == 258) || (v.room == 41 && v.object == 425);
+			holes += hole && v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == small && !worldValueAlso(v);
+			walked += hole;
+		}
+		assert(holes == 2 && walked == 2);
+		int rows = 0;
+		for (const WorldValueClock &c : kWorldValueClocks) {
+			assert(c.game >= 0 && c.game < games && worldKeptValue(c.game, c.var) && c.ticks > 0 && c.script > 0 && (!c.object || c.with));
+			rows += c.game == dott && c.var == small;
+		}
+		assert(rows == 5);
+		const WorldValueClock *places[] = {worldValueClockIn(dott, 30), worldValueClockIn(dott, 32), worldValueClockIn(dott, 41), worldValueClockIn(dott, 31)};
+		const short scripts[] = {207, 207, 204, 203};
+		const int ticks[] = {600, 600, 600, 180};
+		for (int k = 0; k < 4; ++k) assert(places[k] && !places[k]->object && !places[k]->with && places[k]->script == scripts[k] && places[k]->ticks == ticks[k] && places[k]->also == (k ? 0 : 0x8000 + 41));
+		assert(!worldValueClockIn(dott, 29));
+		const WorldValueClock *lab = worldValueClockAfter(dott, 29, 240, 423);
+		assert(lab && lab->script == 34 && lab->ticks == 600 && !worldValueClockAfter(dott, 29, 240, 0) && !worldValueClockAfter(dott, 30, 240, 423));
+		assert(worldPlaysOn(dott, 29, 240, 423));
+		int read = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) read += v.game == dott && v.room == 29 && v.object == 240 && v.kind == kWorldVerbUse && v.with == 423 && v.reads == 0x8000 + 186;
+		assert(read == 1);
+		// (Not gone through unless small: kWorldWalkNones, the two holes only.)
+		int nones = 0;
+		for (const WorldWalkNone &w : kWorldWalkNones) {
+			if (w.game != dott) continue;
+			assert(((w.room == 30 && w.door == 258) || (w.room == 41 && w.door == 425)) && w.var == 0x8000 + 185 && w.value == 1 && worldWalkNone(dott, w.room, w.door) == &w);
+			++nones;
+		}
+		assert(nones == 2 && !worldWalkNone(dott, 30, 247) && !worldWalkNone(dott, 41, 415) && !worldWalkNone(dott, 31, 258));
+	}
+	std::puts("PASS: from 0488 Day of the Tentacle's finale's mouse holes (rooms 30's 258 and 41's 425 walked by bit 185, not gone through unless so: kWorldWalkNones) and Bernard's growing back (kWorldValueClocks: rooms 30, 32, 41 and 31, and the bowling ball's answer) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

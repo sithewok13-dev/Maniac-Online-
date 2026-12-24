@@ -34758,3 +34758,168 @@ All runs were on this machine, a Linux null-backend build of the tree with
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0486: its rows set beside 0485's (kWorldValueRevealeds) and 0484's (kWorldEntryTouches) at the ends of those tables; its kept class is kWorldClassValue + 60 as assigned. Stacker fix: test_sandbox_engine.py's tour check counts room 74 (this patch's lab panel close-up, dig-74.svw, no place) among the close-ups, as the tour does (before: 799 stops of 800).
+
+## Patch 0488 — Day of the Tentacle's finale: Bernard growing back on his game's clocks (rooms 30, 32 and 41 ten seconds, the lobby three, the lab ten after the bowling ball), and the mouse holes (room 30's 258 and room 41's 425) walked through only while he is small (tentacle export version 62)
+
+Written on live 8591b97 (0483), where tentacle is at v61 (0480, the
+bowling ball). Redone from dott15 after the old machine was lost (dottr).
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **Bit 185** is Bernard small. Only global script 113 sets it (started
+  by global 32 at the end of the bowling ball's scene in the lab, and by
+  the lobby's local script 205).
+- **Growing back.** Each of these clears bit 185 after a wait and scales
+  him back:
+  - global script 34, started by global 32 with 10 seconds (by global 38
+    with 0, the talk with 241: not in this patch);
+  - room 30's entry, with bit 185 set: local script 207, 10 seconds;
+  - room 32's entry: local 207, 10 seconds;
+  - room 41's entry: local 204, 10 seconds;
+  - room 31's (the lobby) entry: local 203, 3 seconds (15 after the
+    lobby's guard shrinks him again: not in this patch).
+  - The lab's entry (room 29) begins no clock.
+  - Room 30's entry plays Dwayne's scene first (local 206, then 202)
+    unless bit 41 is set. Global script 30 sets it as the finale begins.
+- **The mouse holes.** Room 30's 258, walked with bit 185 set, takes him
+  to room 41 (by 425). Room 41's 425 takes him back to room 30 (by 258).
+  With bit 185 clear, the walk does nothing. Look gives a line.
+
+### Before
+- Bit 185 never cleared again once set: Bernard stayed small for good.
+- The mouse holes were plain doors: gone through at any size.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:** 30:258 Walk and 41:425 Walk, read by bit 185.
+- **kWorldValueClocks** (new): a value kept that its game clears on a
+  clock.
+  - Place rows: the room's entry's local script and its ticks: 30/207,
+    32/207 and 41/204 at 600; 31/203 at 180. Room 30's row has an `also`,
+    bit 41 (the finale's state), for the export check.
+  - An answer row: 29:240 used with 423 (the ball), global 34, 600.
+- **kWorldWalkNones** (new): a door whose own walk does nothing unless a
+  value kept is at `value`. Rows: 30:258 and 41:425, bit 185 at 1.
+- tentacle export version 61 to 62.
+
+**Export (engines/scumm/scummverse_world_export.inc):**
+- The place clock's local script is kept waiting while the export plays
+  an answer or an arrival in that room. That covers the room the answer
+  goes on to: room 41's 204 used to run out while Bernard came out of
+  the hole. A player arrives before the clock runs out.
+- Global 34 is held the same way in the ball's answer.
+- Checks (tools/export_worlds.py fails on their warnings):
+  - each place row: entered with the value set (and `also`), its script
+    begun, waiting its ticks; let run, it ends with the value cleared;
+  - the answer row: its answer leaves the value set, its script waiting
+    its ticks, or not yet begun (global 32's steps run out before it
+    starts 34);
+  - each walk-none row: its walk filed at `value`, nothing filed at 0.
+- Result: rooms 30, 32, 41 and 31 "as named"; 2 doors' walks as their
+  scripts have them.
+
+**New engine (engines/scummverse/sandbox.cpp, sandbox.h):**
+- `valueClockStep`, each step outside the tour:
+  - A place's clock starts at its first step after entry, only if the
+    value is set then. A room entered not small, then made small there,
+    has no clock, as its entry began none.
+  - An answer's clock starts from that answer (`valuesAfter`), or from a
+    load with the value kept (`loadState`), and runs wherever he goes.
+  - Counted only while nothing is under way: a talk, a line, a notice, a
+    way there, a close-up or an action.
+  - Run out: bit 185 cleared, both clocks let go, the notice "You grow
+    back to your full size." (own words), and the state saved.
+- `travel`: a door of kWorldWalkNones whose value is not so is not gone
+  through, and nothing is said. On the tour's way it is gone through.
+- Bernard is not drawn small. The change is in his value and what reads
+  it.
+
+**Self-tests:**
+- Day of the Tentacle's things: a case more, `holes`, from tentacle-v62,
+  after the ball's case:
+  - the lab, loaded small: small at 599 ticks, grown back at 600;
+  - small: 258 to room 41, 425 back to room 30, still small;
+  - not small: neither hole gone through;
+  - rooms 30, 32 and 41 at 600 ticks, the lobby at 180, not a tick
+    before;
+  - the lab entered small: still small after 700 ticks;
+  - room 30 entered not small, then made small: no clock;
+  - small in the lab, saved and loaded: counted from the load.
+- The doors self-test tries each walk-none door with its value set, as
+  a player goes through it, and lets the value go after.
+
+**Root:**
+- tools/test_panel.cpp: a 0488 check of the rows above:
+  - version >= 62;
+  - bit 185 kept, with no start;
+  - exactly the two hole readers;
+  - the clock rows' scripts, ticks and `also`;
+  - no lab place row;
+  - the walk-none rows, only the two holes.
+- tools/test_sandbox_engine.py: Day of the Tentacle's things, 32 cases
+  from tentacle-v62.
+- tools/export_worlds.py: fails on kWorldValueClocks and kWorldWalkNones
+  warnings.
+
+### Not done (left to dott16's survey, S/dott16)
+- The lobby's guard shrinking him again (room 31's local 205), and its
+  15 seconds.
+- The doors to room 31, and the lines the finale's doors give while he
+  is small (30:247, 41:415, 31:262 to 264).
+- The talk with 241 (global 36, 38 and 57; global 38 grows him back at
+  once).
+- The lever 224 (global 31).
+- Bernard drawn small.
+
+### Tests
+Every build, export and self-test ran through fix/heavy.sh with make -j2,
+in a copy of live 8591b97 (S/dottr/root).
+- **Unit tests** (ut/run-all.sh, REPO set to the copy): 21 passed, 0
+  failed.
+- **test_panel** (ASan/UBSan): exit 0, the 0488 check passing.
+- **Two full exports** of the final build: identical, byte for byte.
+  Against the baseline export (S/worlds-1), only tentacle-things.svo
+  differs, plus the new tentacle-v62.svx marker. Every other file is the
+  same. The export's checks: the four place clocks "as named", the walk
+  check "2 doors' walks by a value as their scripts have them", and no
+  kWorldValueClocks or kWorldWalkNones warning.
+- **Self-tests on the full export:**
+  - verbs, exit 0, with Day of the Tentacle's things at 32 of 32, 0
+    failed;
+  - doors, exit 0: 1877 tried, 1865 through, 3 elsewhere, 9 short, 0
+    failed;
+  - tour, exit 0.
+- **tools/test_sandbox_engine.py** on the full export: 202 PASS, Day of
+  the Tentacle's things 32 among them. It then stopped at its
+  Maniac-switch step with "Cannot find compiler command for
+  engines/scumm/scumm.o". That build tree was configured with a relative
+  srcdir. The switch step, and the checks after it, did not run here.
+- **Mutations: 9 of 9 caught.**
+  - test_panel catches all 7 catalog ones:
+    - version 36;
+    - the 258 reader row gone;
+    - the lobby's clock at 15 s;
+    - room 30's `also` gone;
+    - a walk-none row at 0;
+    - the answer clock's script 35;
+    - room 32's clock row gone.
+  - The verbs self-test catches both engine ones (exit 17, the case's own
+    message):
+    - valueClockStep doing nothing ("not grown back in the lab");
+    - the walk-none check in travel removed ("a mouse hole gone through
+      not small").
+- The export checks failed on the way, before these fixes:
+  - room 30 without its `also`: "script 207 not as named";
+  - the holes' answers with the clocks not held: the walk not filed, or
+    filed with bit 185 cleared.
+- The game-only export also gives "3 failed" in the verbs self-test's
+  panel line. The base binary on the base export gives the same, so it
+  is not from this patch. On the full export the verbs self-test exits 0.
+- `git apply --check` passes for both patches on live 8591b97 (engine/
+  and the root).
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0487: the tentacle version line merged with 0484's monkey2 note.
