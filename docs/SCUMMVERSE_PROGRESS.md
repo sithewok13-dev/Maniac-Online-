@@ -35043,3 +35043,158 @@ On build n4 (0489 + this patch):
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0489: applied with its map rows merged (Full Throttle's links 99). kWorldGoesOn is defined only here in this range.
+
+## Patch 0491 — Monkey Island's thievery trial to its end in the new engine: the pieces of eight (a map pirate's, Otis met), the storekeeper's mints, Otis given the mints (his talk) and the gopher repellent (his cake), the cake opened, the foyer's hole walked into with the file (the idol), the sheriff at its door, on under the harbour (monkey export version 45)
+
+Written on the live tree at 8591b97 (patches through 0483; monkey at v44).
+Redone from mi1c's lost 0491. Checked against the VGA floppy edition (v4)
+and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+After 0474 (the foyer's first visit), the trial stopped:
+- **No money.** The new engine kept no purse for Monkey Island (variable
+  194; its thing 497 in room 38, whose verb 250 adds its first argument and
+  takes its second). Part I pays it in two places: the circus (room 51, 478)
+  and a map pirate's talk (room 49's local script 200): its option 126,
+  offered with under 2 pieces of eight and the mints (409) not carried,
+  adds 2 once Otis is met (bit 420). The duel's pirate talk (0298) always
+  gave the other reply.
+- **The storekeeper (room 30, 408, costume 28).** His talk (local 211) was
+  not in the talks file. Its choice 124, offered once Otis is met (bit 420)
+  and the mints not bought (bit 312), sells the mints for 1.
+- **Otis (room 31, 418, costume 13).** Given to (event 0x50, local 203):
+  - the mints clear his class 6 (his breath) and chain his talk (local 202);
+  - the repellent (889) with class 6 clear is taken (owner 14) and he gives
+    the cake (893); with class 6 set, his line only.
+  None of it was filed (no row reads his class), and his talk (first Talk,
+  or class 6 clear; else his breath line) was not in the talks file.
+- **The cake (893).** Open (event 1, or Use) with its class 6 set clears it
+  (the file inside). Not filed.
+- **The foyer's hole (room 53, 886).** Walked into (event A) with the cake
+  carried and opened: local 211 (the idol, 884, taken through it; the cake,
+  890 and 891 thrown away), 215 and 212 (the sheriff and Elaine, choices
+  into 272), global 116 a while in room 23, back in the foyer. Without the
+  file, lines only. A tap only walked up to it.
+- **The foyer's door out (633).** Opened with the idol carried: local 217,
+  the sheriff's talk (choices into 193): the idol taken, 276 at 1, the one
+  played put on the dock (room 83), whose arrival talk by 276 (0316's)
+  takes them under the harbour (room 42). Before, Open opened the door and
+  the one played walked out with the idol.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldMoneys {0, 194, 38, 497, 250}.
+  - kWorldKeptClasses: + 60 and + 61 kept for 0487 and 0489 (two filler
+    rows, Full Throttle's 231 with class 32, never set, so never read), then
+    + 62 {0, 418, -6} (Otis's breath gone) and + 63 {0, 893, -6} (the cake
+    opened), the pre-assigned slots. kWorldKeptValues for + 62, + 63 and
+    bit 420.
+  - kWorldGivenAs {0, 31, 13, 418}; kWorldValueReaders: Otis (kWorldPersonThing
+    + 13) given 409 and given 889, read by + 62; the cake's Open and Use,
+    carried, read by + 63.
+  - kWorldCarriedValues + 12 (the idol, room 53, 884) and + 13 (the cake,
+    room 31, 893). kWorldLateCarried 893, 884 and 889 (the repellent, given
+    only by 0474's first visit: without it the export warned "889 never
+    carried" and filed no give of it).
+  - kWorldTalks: the storekeeper's (Talk, costume 28, by bit 420, giving
+    409); Otis's (Talk, costume 13, by + 62 and bit 420); the hole's (Walk,
+    by + 63 and + 13, giving 884); the door's (633, Open, by + 12).
+    kWorldTalksElsewhere: the door's from 1, the hole's from 1 (room 23 its
+    own place too).
+  - New kWorldGiveTalks {game, room, costume, with}: one of the cast whose
+    answer to a thing given then begins their talk. Row {0, 31, 13, 409}.
+  - New kWorldTapTalks {game, room, object, kind}: a thing or a map door
+    whose verb begins its talk where a way of beginning is there (its reads
+    at least kWorldTalksElsewhere's `least`, each `also` set); a Walk's so
+    is a tap. Rows {0, 53, 633, Open}, {0, 53, 886, Walk}.
+  - New kWorldDuelPurses {game, purse, aside, option, below, reply}: a
+    pirate's option paying from the purse once `aside` is set, offered only
+    with the purse under `below`; its reply filed as kLineReply `reply`.
+    Row {0, 194, bit 420, 6, 2, 8}.
+  - monkey 19 -> 20 (monkey-v45).
+- Export (engines/scumm/scummverse_world_export.inc): the duel file's pirate
+  part plays option 126 once more with bit 420 set and the purse empty, and
+  files its reply as kLineReply 8 with one outcome pair (194, what it adds:
+  2). It checks the row against the talk (the option offered, the talk
+  ended after it, a gain) and fails on a mismatch.
+- New engine (engines/scummverse/sandbox.cpp):
+  - pairPerson: a give of kWorldGiveTalks begins their talk once its lines
+    are said (talkAfterBegin, from step).
+  - act: a map door's verb of kWorldTapTalks may begin its talk (talks were
+    never begun on doors).
+  - tapTalkNow; walkGoes is true for a Walk row of kWorldTapTalks whose
+    talk begins now, so a tap on the hole with the file walks into it.
+  - The duel's pirate menu: option 6 also needs the purse under 2 (with a
+    purse); chosen with bit 420, reply 8, its count added to the purse.
+
+### Results
+In Explore mode Monkey Island's trial now plays to its end as the original
+does. Talk to Otis first. A map pirate's talk then offers the pieces of
+eight (2). The storekeeper sells the mints for 1. Give Otis the mints and
+his talk begins. Give him the repellent and he hands over the cake. Open the
+cake to get the file. Tap the foyer's hole and the one played walks in: the
+idol, then back in the foyer. Open the door with the idol and the sheriff's
+talk runs, then the dock, then under the harbour (room 42).
+In the export only monkey's files change: monkey-talks.svq (the storekeeper's
+3 openings, Otis's talk, the hole's and the door's), monkey-duel.svd (the
+pirates' purse reply), monkey-things.svo, and monkey-v45.svx, which replaces v44.
+Story mode is untouched: every change is in the new engine (sandbox) or in
+the export's files, which Story mode does not read.
+
+### Tests
+Built on the live tree at 8591b97 with 0491 applied, configured with the
+absolute path. Every heavy job went through the gate with make -j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21 once the counts
+  were fixed. test_panel has 193 PASS lines, including the new "from 0491"
+  case, which looks up Otis and the cake at kWorldKeptClasses[62] and [63].
+  Counts this tree changes (the stacker fixes them): kept classes 64,
+  moneys 3, carried-alone uses 7.
+- Monkey-only export, exit 0, monkey-v45. The export's only new warning
+  ("889 never carried") went once 889 was carried late.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. "Monkey Island's thievery trial: 3 of 3 played ... 3 things
+  given, 7 choices, 2 kept through saves and loads; 0 failed". Sword fighting
+  is 5 of 5, now with the purse case. Against the base binary on the base
+  export, only Monkey Island's lines changed (two things: 6044 of 6196, up
+  from 6031 of 6160; a new "two things by what its talks give" line; 69
+  given to the cast, up from 66; speakers) and the count of fights and turns
+  in sword fighting, Full Throttle's ride and Atlantis's fists, which follow
+  how many random draws came before them. All of these still pass.
+- Doors self-test: exit 0, PASS. Tour self-test: exit 0, PASS (796 stops,
+  0 not shown, 0 failed).
+- Two full exports of all 12 games: exit 0 and byte-identical (1273 files).
+  Against the baseline (S/worlds-1), only monkey-duel.svd, monkey-talks.svq
+  and monkey-things.svo differ, and monkey-v44.svx is now monkey-v45.svx.
+- Catalog mutations, each caught by test_panel (abort): the +62 kept value
+  removed; Otis's and the cake's slots swapped; the give-talk row's thing;
+  the hole's tap verb; the purse's `below`; the money's verb; the version.
+  The real catalog passes.
+- Engine mutations, each caught by the verbs self-test (exit 17, thievery
+  2 of 3, 1 failed): Otis's talk not begun after the mints (talkAfterBegin
+  dropped from step); the hole's Walk tap not a way in (the walkGoes branch
+  removed). The source was then restored and rebuilt.
+
+### Not done
+- The circus (room 51's entry and local 207): its talk waits mid-way (verb
+  script 200) for the pot (333) used on Fettucini (actor 3, bit 103), then
+  the cannon, a menu and 478 pieces of eight. Not filed; the map pirate's 2
+  pay for the mints.
+- The storekeeper's and Otis's talks are filed from the game's start with
+  only the values their rows read: the store's other choices (the sword
+  402 and its price, 410, the repellent 889, bits 28, 95, 98, 101, 320,
+  456, 457, Var 198) are offered as at the start whatever is carried.
+- The sheriff's talk takes the sword (402) if carried in the original; the
+  talk is filed without it carried, so the new engine keeps it.
+- Otis given the pieces of eight (497) and his other answers: as before.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story differential
+and the full tools/test_sandbox_engine.py were not run here; the stacker
+runs them. The new check in test_sandbox_engine.py (the thievery line, from
+monkey v45 on) was tried only against this run's verbs log.
+
+Tested: unit tests, a monkey-only export, verbs, doors and tour self-tests,
+two byte-identical full exports differing from the baseline only in monkey's
+files, and catalog and engine mutations. Not tested on an iPhone.
+
+- Stacked in stack16 on 0490: + 62 and + 63 follow 0487's and 0489's rows, its two Full Throttle stand-ins for + 60 and + 61 and their kept-value rows left out; kept-class counts 64; carried-alone uses 11 (0484's four and this patch's one).

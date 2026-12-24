@@ -1201,7 +1201,7 @@ int main() {
 		assert(bar == 1 && worldKeptValue(mi2, 0x8000 + 94) && worldKeptValueAs(mi2, 0x8000 + 77, 1) == 1 && worldKeptValueAs(mi2, 0x8000 + 77, 2) == -1);
 		assert(worldTalkGives(mi2, 540) && worldTalkGives(mi2, 124) && !worldTalkGives(mi2, 76));
 		const WorldMoney *money = worldMoney(mi2);
-		assert(money && money->var == 305 && money->object == 76 && !worldMoney(0));
+		assert(money && money->var == 305 && money->object == 76 && worldMoney(0) && worldMoney(0)->var == 194); // (from 0491 Monkey Island's pieces of eight too)
 		const WorldKeptClass *leg = worldKeptClass(mi2, kWorldClassValue + 1);
 		assert(leg && leg->object == 130 && leg->cls == 6 && worldKeptValue(mi2, kWorldClassValue + 1));
 		int sawn = 0, mud = 0;

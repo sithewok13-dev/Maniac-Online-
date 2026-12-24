@@ -2529,6 +2529,21 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s foyer not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {fy.group(1)} of Monkey Island\'s foyer played as a player first comes to it (its door walked to once open, '
               f'{fy.group(3)} things given, the hole touchable, the door shut for good), {fy.group(4)} kept')
+        # (From 0491) Monkey Island's thievery trial to its end, where its
+        # export is 0491's (monkey-v45): the storekeeper's mints by Otis met
+        # and a piece of eight; Otis given the mints, his class 6 gone and his
+        # talk begun, then the repellent for his cake; the cake opened; the
+        # hole walked into with the file, the idol carried; the sheriff at the
+        # foyer's door, the one played under the harbour; through a save and a
+        # load. Before, the mints were never sold, Otis never took them, the
+        # cake never came, and the idol walked out of the foyer.
+        th = re.search(r"selftest Monkey Island's thievery trial: (\d+) of (\d+) played as a player plays them .*?; (\d+) things given, (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        thievery45 = 3 if exported_since(worlds, 'monkey', 45) and (worlds/'monkey-31.svw').exists() and (worlds/'monkey-53.svw').exists() else 0
+        if not th or th.group(6) != '0' or th.group(1) != th.group(2) or int(th.group(2)) < thievery45 or \
+                (thievery45 and (int(th.group(3)) < 3 or int(th.group(5)) < 2)):
+            raise SystemExit('FAIL: Monkey Island\'s thievery trial not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {th.group(1)} of Monkey Island\'s thievery trial played as a player plays it (the mints, Otis, the cake, the hole, the sheriff; '
+              f'{th.group(3)} things given, {th.group(4)} choices), {th.group(5)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then
