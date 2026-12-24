@@ -35247,3 +35247,129 @@ On the live tree at 8591b97 (0483). Redone by mmr from mm4's lost 0501, whose br
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0491: applied with its table rows after 0491's.
+
+## Patch 0493 — Loom's room 46 as its game plays it (its four holes: 683 and 684 gone through first, tapped twice, to room 26 and to the Forge; then each sealed with Closing or Healing, their classes 3 and 24 kept; the last one sealed, local script 204: bit 220.5 and the seventh note) in the new engine (loom export version 47)
+
+Written on the live tree through 0483 (8591b97, loom at v46 from 0481);
+redone as loomr from loom15's lost patch.
+
+From 0481's way on to room 46, against the original's scripts (read with
+descumm, nothing copied). - What the original does.
+  - Room 46 has four holes, 682 to 685. Its entry draws each by its
+    class 24 (sealed): for 682, 683 and 684 an actor (2, 3 and 4) stands
+    in each one not sealed; 685 shows one of its two pictures by its class
+    24 (686 drawn once sealed).
+  - Tapped twice, 683 sets its own class 3 and takes Bobbin to room 26
+    (whose 449 brings him back to 683); 684 is global script 97: its class
+    3 and on to the Forge, room 34 (whose 559 brings him back to 684 while
+    bit 217.13 is set); 682 is global script 110: its class 3 and on to
+    room 49 (whose 704 brings him back).
+  - Closing or Healing on 682, 683 or 684 is local script 202: without
+    the hole's class 3 (not gone through) only a line; with it the hole's
+    class 24 set, a cut-scene, its actor gone. On 685, local script 203:
+    class 24, 686 drawn. Both end in local script 204: with all four
+    sealed, bit 220.5 (3525) set, global script 29 with the seventh note,
+    room 47's 703 untouchable. Opening, and the other drafts, are lines.
+  - Room 47's entry opens its box 2 (the way on, 695, to room 50) only
+    with bit 220.5 set; without it the box is shut (flags 128).
+- What was wrong (0481 and before).
+  - 683 and 684 were doors (the map's links to rooms 26 and 34): a tap
+    walked Bobbin off without the class 3 their scripts set, and no
+    answer of Closing or Healing on them ever sealed one (each read as not
+    gone through).
+  - No hole's seal was kept: every arrival showed all four open again, and
+    the seventh note was never learned in Explore mode.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptClasses, at kWorldClassValue + 64 to + 69: 683's and 684's
+    class 3, and 682's, 683's, 684's and 685's class 24, each kept 0 or 1
+    (kWorldKeptValues), with bit 220.5. In this tree + 60 to + 63 hold
+    four stand-ins (686's classes 5 to 8, never read) so that the indices
+    line up; other patches' rows replace them when stacked.
+  - kWorldArrivalClasses: 682's class 3 on every arrival at room 46 (its
+    way leads to room 49, no place here), so that it can be sealed at once.
+  - kWorldValueBits, their seventeenth to twentieth rows (+ 16 to + 19):
+    one per hole, its own class 3 first (683, 684), then the other three's
+    class 24; Closing (48) and Healing (43) on each read it
+    (kWorldValueReaders), so its answer is the one for the state the
+    player is in. 683's and 684's tap twice read their class 3
+    (kWorldVerbLook).
+  - kWorldNotesLearned: the seventh note by the last hole sealed, each
+    hole by the value of its row with the other three sealed.
+  - kWorldDraftUses: Closing and Healing on 682, 683 and 684.
+  - kWorldComesBacks: global script 97 on to the Forge (34).
+  - kWorldStoryPlaces: room 26 from room 46.
+  - The version is "loom-v47".
+- The map (common/scummverse_world_maps.inc, edited by hand to match
+  tools/world_maps.py): room 46's links 683 to 26 and 684 to 34 dropped (86
+  links); tools/world_maps.py: NOT_DOORS ('loom', 46, 683) and (46, 684),
+  STORY_PLACES ('loom', 26) from 46 with its own door 449 back.
+- The export (engines/scumm/scummverse_world_export.inc) is unchanged.
+- Results.
+  - Loom's things file: room 46's 683 and 684 tapped twice answer (683 on
+    to room 26, 684 on to the Forge, each leaving its class 3 at 1); Closing
+    and Healing on each hole answered at every value of its row: without
+    its class 3 the refusal, with it the hole's class 24 at 1, and with the
+    other three sealed bit 220.5 at 1 too. 144 more answers with a value
+    kept (1479 to 1623) and 110 more plain records (683's and 684's), every
+    other answer as 0481's. The scenes and every other Loom file byte for
+    byte as before but loom-things.svo and the version marker.
+  - Two full exports of every game with the patched binary byte for byte
+    the same (1273 files each). Against the baseline full export of
+    8591b97 only loom-things.svo and Loom's version marker (loom-v46 to
+    loom-v47) differ; the export's warnings are the same lines.
+- Tests:
+  - The verbs self-test's loomLevelsPlayed has one more case (17 of 17,
+    17 kept, 0 failed): room 46 with six notes known, its four holes shown,
+    683 and 684 no doors; Closing on 683 refused before it is gone
+    through; 683 tapped twice to room 26 (its class 3 kept), back by 449;
+    Closing seals 683, then 682 (class 3 given on arrival), then 685, no
+    seventh note yet; through a save and a load, 684 tapped twice to the
+    Forge (global script 97), back by 559, sealed last: bit 220.5 and the
+    seventh note; through a save and a load. On the full export the verbs,
+    doors and tour self-tests pass (exit 0). Against the baseline binary on
+    the baseline export the verbs log differs only in Loom's records (110
+    more, 72 things), Loom's touches (299, 295 before), Loom's levels (16
+    to 17), the goes count (22 of 31, 20 of 29 before) and The Curse's two
+    things count (826 of 910, 834 before), which follows the random
+    stream as earlier surveys found.
+  - On a Loom-only export the verbs and doors self-tests stop with "sandbox
+    selftest failed" for the baseline binary too (Fate of Atlantis's fist
+    fight file missing; doors 149 of 152 through, 147 of 150 here); the
+    tour self-test passes.
+  - tools/test_sandbox_engine.py requires 17 where Loom's export is 0493's
+    (loom-v47) with rooms 26, 34 and 46 (16 for 0481's, as before; not run
+    here).
+  - test_panel: a new catalog case (the six kept classes and bit 220.5,
+    682's arrival class, the four bits rows, the readers, 97, the links
+    dropped, room 26 a story place, the seventh note's rows, the draft
+    uses, room 47 unchanged, the version); the kept-classes counts (60 to
+    70), Loom's touches (8 to 12), the draft uses (39 to 45) and two
+    arrival-class checks (0413's, 0464's) allow the new rows, and the
+    value-ways check allows 0481's way to room 46 arriving at 684, no door
+    now (the one played is put by it all the same, as the verbs self-test
+    plays).
+  - The unit tests (S/ut/run-all.sh on this tree): 20 of 21 passed with
+    test_panel failing on count asserts, which were then fixed (also the
+    count of comes-backs with no value, 7 to 8, and one more kept-classes
+    count, 60 to 70); test_panel then passed alone under ASan/UBSan with
+    -Wall -Wextra -Werror. The whole suite was not run again after that.
+- Mutations: five catalog mutations, each caught by test_panel's new case
+  (682's arrival class changed; 97 not on to the Forge; room 26's story
+  place from the wrong room; 683's bits row out of order; 683's kept
+  class wrong). End to end, 682's arrival class changed, built, Loom
+  exported and the verbs self-test run: the new case fails ("Closing on 682
+  not sealing it", 16 of 17); put back, the rebuilt binary differs from
+  the tested one only in 38 bytes (its build date).
+- Not followed.
+  - Room 49 (682's way, global scripts 110 and 99) is no place here, so
+    682's class 3 is given on every arrival instead of by going through.
+  - Room 47's way on (695) stays a door from the start, as before: its
+    entry shuts box 2 until bit 220.5, but the export does not arrive at
+    room 47 with 220.5 set (a kWorldValueArrivals row for it was tried:
+    "not arrived at"; room 47 has no answers in the export before this
+    patch either), so a kWorldShutDoors row would leave it shut for good.
+    703's line there counting the holes sealed is not filed by that count.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0492: + 64 to + 69 follow + 60 to + 63, its four Loom stand-ins (686) and their kept-value rows left out; kept-class counts 70. Its ValueBits rows are + 16 to + 19 as written.

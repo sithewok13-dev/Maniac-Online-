@@ -86,6 +86,9 @@ STORY_PLACES |= {('loom', 12): (13, {})}
 # From 0481 Loom's room 45, reached from room 44 by the Bishop's ritual (its
 # 653 tapped twice: NOT_DOORS), its own way out (655) back to room 43.
 STORY_PLACES |= {('loom', 45): (44, {655: 43})}
+# From 0493 Loom's room 26, reached from room 46 by its 683 tapped twice (a
+# value kept's answer: NOT_DOORS), its own way out (449) back to room 46.
+STORY_PLACES |= {('loom', 26): (46, {449: 46})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -126,6 +129,12 @@ NOT_DOORS |= {('loom', 20, 390), ('loom', 20, 391)}
 # catalog's kWorldValueReaders and kWorldComesBacks); its tap only chooses
 # it. No door.
 NOT_DOORS |= {('loom', 44, 653)}
+# From 0493 Loom's room 46's 683 and 684: tapped twice, each gives itself
+# class 3 and takes Bobbin through (683 to room 26, 684 by global script 97
+# to the Forge, room 34): answers by that class kept (the catalog's
+# kWorldValueReaders and kWorldComesBacks), so that its seal (Closing or
+# Healing) is refused until then, as its game has it. No doors.
+NOT_DOORS |= {('loom', 46, 683), ('loom', 46, 684)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
