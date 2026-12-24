@@ -36162,3 +36162,53 @@ build and export went through the gate.
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0498: + 72 takes the last row of no game; its twelve rows of no game for + 60 to + 71 left out. kWorldKeptClasses has 74 rows, every one a game's; each kWorldKeptValues row for a kept class names that class's game.
+
+## Patch 0500 — the mansion's room 12 as the Green Tentacle's scripts keep it: the way down to the darkroom barred till he is fed and given a drink, and Bernard sent out by 456 with his own line (mansion export version stays 54)
+
+Stacked on 0492. Redone by mmr from mm5's lost work. Rooms, objects, scripts and values were re-read with descumm from the user's copy (Maniac Mansion DOS V2 data). Nothing was copied.
+
+### What was wrong
+- **Door 458 (room 12's way down to the darkroom, room 23).**
+  - In the original, while 99 is 0, script 161 walks back any kid who gets no further than 2 past him. He keeps to x 32, and 458's walk-to point is on his side, as 457's is. So the darkroom, which has no other way in, is out of reach until he is fed and given a drink.
+  - 0467 barred only 457, so the darkroom was always open in Explore mode.
+- **Bernard near him.**
+  - Room 12's script 51 has Bernard (kid 5), within 10 of him while he keeps his post, say his own line and walk out by 456 to room 13. The pointer is off for that walk. So Bernard never gets to give him anything there.
+  - In Explore mode, Bernard was barred like any other kid (0492 gave him his own line), and he could feed him and give him a drink.
+
+### What changed
+- engines/scummverse/sandbox.cpp / sandbox.h:
+  - kManiacGuards has a third row: room 12, door 458, costume 14, while 99 is 0, at home (as 457's).
+  - A new kManiacSentOuts table {room, costume, kid, door}, with one row: room 12, the Green Tentacle, Bernard, 456. A new sentOut() works from it. While he keeps a door of this place, Bernard trying a door he bars, or giving him anything or using anything on him, says his own line (as 0492 recorded it) and is walked to 456 and through it. Nothing is given.
+  - postLineSaid looks its rows up by who keeps the door, not by the door. The Green Tentacle's lines recorded at 457 are said at 458 too.
+  - reachDoor no longer cancels a walk that a guard's stop has just started by another door (sentOut).
+  - The original turns the pointer off for that walk. Here a tap can stop it, and the next try sends him out again.
+  - Self-tests:
+    - "green tentacle" (6 steps) is played as Dave. Its last step (another kid let by once he is home) is now Bernard.
+    - The walked Meteor Police route has Dave feed him, then goes on as Bernard.
+    - A new "green room 12" self-test, 5 steps:
+      1. Bernard at the way up: his own line, walked out by 456 to room 13.
+      2. At 458, the same.
+      3. The cheese given to him: the same, the cheese kept, 98 still 0.
+      4. Dave is barred from the darkroom.
+      5. With 98 at 7 and 99 at 1: through to room 23 and back.
+- tools/test_sandbox_engine.py: from version 54, the "green room 12" line must read 1 (5 of 5).
+- The export is unchanged, so the version stays 54.
+
+### Tests
+- Self-tests with the 0500 build on the full export (seed 4242). The export is the 0492 one, which this build's mansion-only export matches byte for byte (maniac-things.svo).
+  - verbs: PASS (0 failed). New line: "green room 12" 1 (5 of 5 steps). Unchanged: "green tentacle" 1 (6 of 6 steps, as Dave), "green jar" 1 (5 of 5), "green lines" 1, "arcade" 5 of 5. The endings walked are 1/1/1 (9, 5 and 8 steps), and the same with everyone out; the Meteor Police's is fed by Dave.
+  - doors: 1877 tried, 1865 through, 0 failed. Seen opening is now 48 of 48 (49 at 0492): 458 is barred now.
+  - tour: 796 stops, 0 not shown, 0 doors not reached.
+- Story differential (tools/test_story_differential.py against build/stock-2.9.1, with the 0492/0500 export's markers): PASS. All 12 games are identical frame by frame for 3001 frames, and each again for 2001 frames on from its save.
+- Unit tests (S/ut/run-all.sh on this tree): 21 passed, 0 failed.
+- The export is unchanged: the mansion-only export with this build matches 0492's, so the version stays 54. The full export was not run again for 0500.
+- Engine mutations, all caught by the verbs self-test (1 failed, no PASS):
+  - no 458 row in kManiacGuards: "green room 12" 0 (1 of 5);
+  - sentOut always false: 0 (0 of 5);
+  - no sentOut on a Give or Use to him: 0 (2 of 5);
+  - reachDoor cancelling sentOut's walk: 0 (0 of 5).
+- No catalog change, so there are no catalog mutations.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0499: applied as written.

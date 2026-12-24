@@ -1,0 +1,226 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2dc8224a..cfaac9f3 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -842,12 +842,25 @@ static const ManiacDoorNeeds kManiacDoorNeeds[] = {{6, 172, 6, 139, 1}, {10, 69,
+ // room 12's exit puts him back in his room, 20), not gone for good; nobody
+ // leads him away (`friends` 0). While he bars it he is on room 12's stage
+ // too (castThingAway), as well as at home: his room is past him.
++// From 0500 his way down to the darkroom (458, to room 23) barred likewise:
++// script 161 walks back a kid no further than 2 past him, and he keeps to
++// x 32 while 458's walk-to point is at x 24, on his side as 457's is (read
++// with descumm, nothing copied); room 23 has no other way in. And Bernard
++// (kManiacSentOuts): his script 51 has Bernard, within 10 of him, say his
++// own line and walk out by 456 to room 13, so that Bernard never gives him
++// anything there. Here, at a door he bars, or giving him anything or using
++// anything on him while he keeps his post, Bernard says his own line
++// (kWorldPostLines, as recorded) and is walked out by 456; nothing is given.
++// (The original turns the pointer off for that walk; here a tap can stop
++// it, and the next try sends him out again.)
+ struct ManiacLocked { short room, door; const char *line; bool stays; }; // (`stays`: its Close here moves it neither)
+ static const ManiacLocked kManiacLocked[] = {{4, 163, nullptr, false}, {30, 255, "It won't open.", false}, {16, 59, "It won't budge.", true}};
+ struct ManiacSlot { short room, slot, door, key; };
+ static const ManiacSlot kManiacSlots[] = {{30, 415, 255, 104}};
+ struct ManiacGuard { short room, door, costume, gone, friendCostume, friends; bool home; }; // (from 0467 `home`)
+-static const ManiacGuard kManiacGuards[] = {{31, 168, 13, 151, 14, 2960, false}, {12, 457, 14, 99, 0, 0, true}};
++static const ManiacGuard kManiacGuards[] = {{31, 168, 13, 151, 14, 2960, false}, {12, 457, 14, 99, 0, 0, true}, {12, 458, 14, 99, 0, 0, true}}; // (from 0500 458)
++struct ManiacSentOut { short room, costume, kid, door; }; // (from 0500: the kid (the game's actor) sent out by that door near the one of that costume at his post)
++static const ManiacSentOut kManiacSentOuts[] = {{12, 14, 5, 456}};
+ // (What a thing given to one of the cast leaves kept where its export's
+ // record does not say it (kWorldValueReaders' rows): with the value kept it
+ // reads so (`reads` 0: none), `var` at `value`, or (`kid`) the bit of the
+@@ -1880,7 +1893,7 @@ bool SandboxEngine::guardStops(int door, int kind) {
+ 		// (From 0467 the Green Tentacle's: the kid's. From 0492 his own line
+ 		// there as recorded, kWorldPostLines: by 98, or the kid's own.)
+ 		if (guard >= 0 && !g.home) sayAs(guard, "No one goes past me.");
+-		else if (!postLineSaid(_room, door)) say("I can't get past.");
++		else if (!sentOut(g.costume) && !postLineSaid(_room, g.costume)) say("I can't get past."); // (from 0500 Bernard sent out)
+ 		return true;
+ 	}
+ 	return false;
+@@ -1913,13 +1926,15 @@ bool SandboxEngine::guardGone(int key) const {
+ // for the one played come up to them (kWorldPostLines, as recorded): the one
+ // played's own where they have a row, else by the value it reads now. False:
+ // none recorded (an older export).
+-bool SandboxEngine::postLineSaid(int room, int door) {
++// (From 0500 by the one keeping it, the door each row is filed under: the
++// Green Tentacle's at 458 are those recorded at 457.)
++bool SandboxEngine::postLineSaid(int room, int costume) {
+ 	if (_game < 0) return false;
+ 	loadThings(_game);
+ 	const int kid = playedKid(_game);
+ 	const WorldPostLine *own = nullptr, *any = nullptr;
+ 	for (const WorldPostLine &p : kWorldPostLines) {
+-		if (p.game != _game || p.room != room || p.door != door) continue;
++		if (p.game != _game || p.room != room || p.costume != costume) continue;
+ 		if (p.kid && p.kid == kid) own = &p;
+ 		if (!p.kid) any = &p;
+ 	}
+@@ -1927,9 +1942,37 @@ bool SandboxEngine::postLineSaid(int room, int door) {
+ 		if (!p) continue;
+ 		const int valued[2] = {worldPostLineNeed(*p), p->reads ? keptValue(_game, p->reads) & 0xFF : 0};
+ 		int after, flags, others[4 * 64], count, lines;
+-		if (!PanelBridge::valueAnswered(_game, room, door, kWorldVerbWalk, 0, 0, valued[0], valued[1]) ||
+-			!PanelBridge::thingAnswer(_game, room, door, kWorldVerbWalk, 0, 0, after, flags, others, count, 64, lines, valued) || !lines) continue;
+-		sayAnswer(_game, room, door, kWorldVerbWalk, 0, 0, lines, valued);
++		if (!PanelBridge::valueAnswered(_game, room, p->door, kWorldVerbWalk, 0, 0, valued[0], valued[1]) ||
++			!PanelBridge::thingAnswer(_game, room, p->door, kWorldVerbWalk, 0, 0, after, flags, others, count, 64, lines, valued) || !lines) continue;
++		sayAnswer(_game, room, p->door, kWorldVerbWalk, 0, 0, lines, valued);
++		return true;
++	}
++	return false;
++}
++
++// From 0500 the one played sent out where kManiacSentOuts has them, near
++// one of that costume who keeps a door of this place now (kManiacGuards):
++// their own line (postLineSaid), then walked to that door, through it as a
++// tap on it takes them. False: not so (nothing done).
++bool SandboxEngine::sentOut(int costume) {
++	if (_game < 0 || strcmp(kWorldGames[_game].gameid, "maniac") || _player < 0) return false;
++	const int kid = playedKid(_game);
++	for (const ManiacSentOut &s : kManiacSentOuts) {
++		if (s.room != _room || s.costume != costume || s.kid != kid) continue;
++		bool posted = false;
++		for (const ManiacGuard &g : kManiacGuards) posted = posted || (g.room == _room && g.costume == costume && guarding(_room, g.door));
++		const WorldMap *map = worldMap(_game);
++		const WorldLink *link = map ? worldLinkFrom(_game, _room, s.door) : nullptr;
++		if (!posted || !link) continue;
++		postLineSaid(_room, costume);
++		for (int i = 0; i < StageBridge::objectCount(); ++i) {
++			int id, ox, oy, w, h, wx, wy, state;
++			double dx, dy;
++			if (!StageBridge::object(i, id, ox, oy, w, h, wx, wy, state) || id != s.door || !doorPoint(i, dx, dy)) continue;
++			_door = link - map->links; _doorTapX = dx; _doorTapY = dy;
++			walkToDoor(_door, dx, dy);
++			break;
++		}
+ 		return true;
+ 	}
+ 	return false;
+@@ -2649,6 +2692,9 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		// (From 0288 a film one of the cast here given it shows: kept as any
+ 		// close-up, as pairCloseUp's.)
+ 		if (pairFilm(p)) return;
++		// (From 0500 Bernard giving the Green Tentacle at his post anything,
++		// or using anything on him: sent out, nothing given, kManiacSentOuts.)
++		if ((p.kind == kWorldVerbGive || p.kind == kWorldVerbUse) && worldAppearanceGame(_onStage[p.person]) == _game && sentOut(worldAppearanceCostume(_onStage[p.person]))) return;
+ 		// (From 0298 the master or a pirate talked to: their talk.)
+ 		if (p.kind == kWorldVerbTalk && duelBegin(p.person)) return;
+ 		// (From 0302 someone whose talk its game plays: their talk. From 0316
+@@ -10128,7 +10174,9 @@ void SandboxEngine::reachDoor() {
+ 	if (!found || !there) { _door = -1; sentence(waitingLine()); return; }
+ 	// (From 0287 the Purple Tentacle's door while he guards it: barred, or the
+ 	// Green Tentacle's friend saved first.)
+-	if (guardStops(link.object, kWorldVerbWalk)) { _door = -1; return; }
++	// (From 0500 kept when that sent them out by another door, sentOut.)
++	const int barredDoor = _door;
++	if (guardStops(link.object, kWorldVerbWalk)) { if (_door == barredDoor) _door = -1; return; }
+ 	// (From 0469 a pond's walk across, kWorldGatorsRows: on only as the gators
+ 	// lie; on the tour's way, gone through.)
+ 	if (!_touring.on && pondStops(link.object)) { _door = -1; return; }
+@@ -28966,6 +29014,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int edselEmpty = 0, edselEmptySteps = 0, edselShut = 0; // (from 0461)
+ 	int greenFed = 0, greenSteps = 0, arcadeOthers = 0; // (from 0467)
+ 	int greenJar = 0, greenJarSteps = 0, greenLines = 0; // (from 0492)
++	int greenRoom = 0, greenRoomSteps = 0; // (from 0500)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+ 	int labInner = 0, labWires = 0, labFred = 0, labScore = 0, labCode = 0, labGuard = 0, labBadge = 0, labContract = 0, labFriend = 0, labCard = 0, labSlab = 0; // (from 0287)
+@@ -31197,7 +31246,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				{16, 151}, {16, 268}, {16, 340}, {16, 134}, {16, 186}, {20, 215}, // (from 0288 the Edsel's)
+ 				{6, 138}, {16, 143}, {52, 108}, // (from 0461 the ways into the garage)
+ 				{14, 198}, {36, 130}, {7, 90}, {12, 457}, {38, 229}, // (from 0467 the Green Tentacle's food and drink, room 12's way up)
+-				{36, 132}, {7, 88}}; // (from 0492 the glass jar and the kitchen's tap)
++				{36, 132}, {7, 88}, // (from 0492 the glass jar and the kitchen's tap)
++				{12, 458}, {23, 459}, {12, 456}, {13, 194}}; // (from 0500 the darkroom's way and room 12's way out)
+ 			const bool flashlightRoutes = _flashlight; // (from 0287)
+ 			const Common::Array<Carried> carriedRoutes = _carried; // (from 0287: what was carried before, the flashlight among it, carried again after, and the places as they were)
+ 			const Common::HashMap<int, int> picturesRoutes = _pictures, touchedRoutes = _touched;
+@@ -31620,7 +31670,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 			if (endingsThere && installed(maniac, 12) && installed(maniac, 38) && installed(maniac, 14) && installed(maniac, 36)) {
+ 				routeStart();
+ 				const int upLink = linkOf(12, 457), downLink = linkOf(38, 229);
+-				bool ok = upLink >= 0 && downLink >= 0 && as(bernard) && go(12) && person(greenKey) >= 0 && thingIn(457) >= 0;
++				bool ok = upLink >= 0 && downLink >= 0 && as(dave) && go(12) && person(greenKey) >= 0 && thingIn(457) >= 0; // (from 0500 Dave: Bernard is sent out)
+ 				ok = ok && !travel(upLink) && _room == 12 && !doorAllowed(12, 457);
+ 				greenSteps += ok;
+ 				ok = ok && giveTo(greenKey, take(36, 130)) && !keptValue(maniac, 99) && carriedAt(36, 130) < 0 && !doorAllowed(12, 457); // (used up all the same, as script 104 takes it)
+@@ -31632,7 +31682,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				greenSteps += ok;
+ 				ok = ok && doorAllowed(12, 457) && travel(upLink) && _room == 38 && travel(downLink) && _room == 12 && reload() && keptValue(maniac, 99) == 1 && keptValue(maniac, 98) == 7;
+ 				greenSteps += ok;
+-				ok = ok && go(12) && person(greenKey) < 0 && go(20) && person(greenKey) >= 0 && as(dave) && go(12) && doorAllowed(12, 457) && travel(upLink) && _room == 38;
++				ok = ok && go(12) && person(greenKey) < 0 && go(20) && person(greenKey) >= 0 && as(bernard) && go(12) && doorAllowed(12, 457) && travel(upLink) && _room == 38;
+ 				greenSteps += ok;
+ 				if (ok) ++greenFed;
+ 				else fail("the Green Tentacle not barring room 12's way up till fed and given a drink as his scripts have it", maniac);
+@@ -31667,6 +31717,35 @@ Common::Error SandboxEngine::verbsTest() {
+ 				if (ok) ++greenJar;
+ 				else fail("the glass jar not given to the Green Tentacle as a drink as its Give and his script 104 have it (empty: not given; of water: drunk, the jar kept)", maniac);
+ 			}
++			// (6d) From 0500 room 12 as his scripts 51 and 161 keep it: Bernard
++			// at the way up tried, his own line, walked out by 456 to room 13;
++			// at the way down to the darkroom (458), the same; giving him the
++			// cheese there, the same, nothing given; another kid barred from
++			// the darkroom till he is fed and given a drink, then through to
++			// room 23 and back.
++			if (endingsThere && installed(maniac, 12) && installed(maniac, 13) && installed(maniac, 23) && installed(maniac, 38)) {
++				routeStart();
++				const int upLink = linkOf(12, 457), darkLink = linkOf(12, 458), darkBack = linkOf(23, 459);
++				const Common::String own = recorded(12, 457, kWorldVerbWalk, 0, 0, kWorldKidsNeed + (1 << 5), 0);
++				auto sentOutTo13 = [&]() {
++					if (_speech != own || _speaker != _player || own == "(none)") return false;
++					for (int k = 0; k < 900 && _room == 12; ++k) step(1);
++					return _game == maniac && _room == 13;
++				};
++				bool ok = upLink >= 0 && darkLink >= 0 && darkBack >= 0 && as(bernard) && go(12) && person(greenKey) >= 0 && !walkThrough(upLink) && sentOutTo13();
++				greenRoomSteps += ok;
++				ok = ok && go(12) && !walkThrough(darkLink) && sentOutTo13();
++				greenRoomSteps += ok;
++				ok = ok && go(12) && giveTo(greenKey, take(7, 90)) && sentOutTo13() && carriedAt(7, 90) >= 0 && !keptValue(maniac, 98);
++				greenRoomSteps += ok;
++				ok = ok && as(dave) && go(12) && !doorAllowed(12, 458) && !travel(darkLink) && _room == 12;
++				greenRoomSteps += ok;
++				if (ok) { _kept[maniac * 65536 + 98] = 7; _kept[maniac * 65536 + 99] = 1; }
++				ok = ok && doorAllowed(12, 458) && travel(darkLink) && _room == 23 && travel(darkBack) && _room == 12;
++				greenRoomSteps += ok;
++				if (ok) ++greenRoom;
++				else fail("room 12 not as the Green Tentacle's scripts 51 and 161 keep it (Bernard sent out by 456 with his own line, nothing given; the darkroom barred till he is fed and given a drink)", maniac);
++			}
+ 			// (6c) From 0492 his lines at his post (kWorldPostLines, as
+ 			// recorded from room 12's script 51): the way up tried unfed, his
+ 			// line, said by him; fed (98 at 7) and waiting for a drink, his
+@@ -31885,7 +31964,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 					if (pass) { _wanderers = true; buildWanderers(); }
+ 					// (a) The Meteor Police, Bernard.
+ 					walkedFresh();
+-					bool ok = as(bernard) && enter(maniac, 1, 0, problem) && fed();
++					// (From 0500 Dave feeds the Green Tentacle: Bernard near him is sent out.)
++					bool ok = as(dave) && enter(maniac, 1, 0, problem) && fed() && as(bernard);
+ 					ok = ok && onThing(kWorldVerbOpen, 3, 72) && pickUp(3, 73) >= 0;
+ 					walkedPoliceSteps[pass] += ok;
+ 					ok = ok && walkTo(21) && with(kWorldVerbFix, carriedAt(3, 73), 398) && onThing(kWorldVerbTurnOn, 21, 399) && onThing(kWorldVerbRead, 21, 397) && onThing(kWorldVerbUse, 21, 399) &&
+@@ -35981,6 +36061,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest green jar: the glass jar given as a drink %d (%d of 5 steps: empty, nothing given, kept; filled at the running tap and given unfed, his "
+ 		"line, the water drunk, the jar kept, still barred; the wax fruit; filled again and given, let by; up, kept through a save)", greenJar, greenJarSteps);
+ 	warning("SCUMMVERSE sandbox selftest green lines: his own lines at his post %d (unfed, his line, said by him; fed, his other; Bernard there, Bernard's own)", greenLines);
++	// (From 0500 room 12 as his scripts 51 and 161 keep it.)
++	warning("SCUMMVERSE sandbox selftest green room 12: %d (%d of 5 steps: Bernard at the way up, his own line, sent out by 456 to room 13; at the darkroom's way, the same; "
++		"giving him the cheese, the same, nothing given; another kid barred from the darkroom till he is fed and given a drink; then through and back)", greenRoom, greenRoomSteps);
+ 	warning("SCUMMVERSE sandbox selftest arcade: %d of 5 other machines taking the quarter once the wires are fixed (before, its line, the quarter kept)", arcadeOthers);
+ 	// (From 0291 a review of 0288's endings.)
+ 	warning("SCUMMVERSE sandbox selftest endings more: %d the Purple Meteor in the lab with everyone out while the meteor lies there (sent elsewhere, met nowhere else; the book "
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 6f3fa6d5..4b9f83cf 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -248,7 +248,8 @@ private:
+ 	bool guardGone(int key) const;
+ 	void guardPosted(int game, int room, Common::Array<int> &keys) const; // (enter's: the keys of those put on the stage)
+ 	void givenLeaves(int game, int room, int costume, int with, int value);
+-	bool postLineSaid(int room, int door); // (from 0492: kWorldPostLines)
++	bool postLineSaid(int room, int costume); // (from 0492: kWorldPostLines; from 0500 by who keeps the door)
++	bool sentOut(int costume); // (from 0500: kManiacSentOuts)
+ 	Pair slotPair(const Pair &p) const;
+ 	void slotOpens(const Pair &q);
+ 	bool pairCloseUp(const Pair &p);

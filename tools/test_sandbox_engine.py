@@ -4823,6 +4823,16 @@ if __name__ == '__main__':
                                  '\n'.join(re.findall(r"selftest green (?:jar|lines):.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
             if jars and jars.groups() == ('1', '5') and lines and lines.group(1) == '1':
                 print("PASS: the glass jar given to the Green Tentacle as a drink (empty, not given; of water, drunk and kept), and his lines at his post as room 12's script 51 has them")
+            # (From 0500) Room 12 as his scripts 51 and 161 keep it: Bernard near
+            # him says his own line and is walked out by 456 to room 13, nothing
+            # given; the way down to the darkroom (458) barred till he is fed
+            # and given a drink.
+            room12 = re.search(r"selftest green room 12: (\d+) \((\d+) of 5 steps", output)
+            if there(12, 13, 23, 38) and (not room12 or room12.groups() != ('1', '5')):
+                raise SystemExit('FAIL: room 12 not as the Green Tentacle\'s scripts 51 and 161 keep it (Bernard sent out by 456, the darkroom barred till he is fed and given a drink)\n' +
+                                 '\n'.join(re.findall(r"selftest green room 12:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+            if room12 and room12.groups() == ('1', '5'):
+                print("PASS: room 12 as the Green Tentacle's scripts keep it (Bernard sent out by 456 with his own line, the darkroom barred till he is fed and given a drink)")
         # (From 0287) The way up to the lab, as the original's scripts keep it
         # (its export version 48): the dungeon's inner door locked (its keypad,
         # its code none before Dr Fred has played Meteor Mess), the arcade's
