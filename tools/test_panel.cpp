@@ -4881,7 +4881,7 @@ int main() {
 			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
 			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
 			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
-			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144; // (from 0489 the cave and the fender's room too)
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144 && v.room != 46; // (from 0489 the cave and the fender's room too; from 0501 room 46's plaque)
 			// // (from 0355 the parts pile and the torch, from 0365 the cars and the gas tower: below) (from 0478 room 130's wheels and trailer, room 131's pillow, the cave ramp and the gorge's path: see below)
 			assert(!worldLinkFrom(ft, v.room, v.object) || worldDoorVerb(ft, v.room, v.object) == v.kind); // (from 0478 a door's own verb's row, kWorldDoorVerbs: the cave ramp's hand, the gorge's path's walk)
 		}
@@ -9455,9 +9455,40 @@ int main() {
 		assert(rowVar == 1 && also == 1);
 		const WorldLink *mine = worldLinkFrom(ft, 49, 254);
 		assert(mine && mine->target == 48 && !mine->arrival && !worldLinkFrom(ft, 131, 569) && !worldLinkFrom(ft, 131, 572) && worldLinkFrom(ft, 131, 561));
-		assert(worldMap(ft)->linkCount == 99 && worldExportVersion("ft") == kWorldExportVersion + 21);
+		assert(worldMap(ft)->linkCount >= 99 && worldExportVersion("ft") >= kWorldExportVersion + 21); // (from 0501 102, 22)
 	}
 	std::puts("PASS: from 0490 Full Throttle's Mink Ranch's chest by bit 111 (its alarm to the road stop, kWorldRiderPlaces) and room 49's way to the mine road in the catalog, at version 46");
+	// (From 0501) Full Throttle's room 46: a place of its map with its three
+	// doors (45:232 in onto 239, 239 and 240 out onto 232); its plaque's look
+	// and the gorge's look and walk by the three bits with bit 193 (kept) as
+	// their also, each settled (kWorldGoesSettled); the fender fitted first
+	// by five rows of kWorldScriptUses; no way back into room 46; version 47.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0);
+		const WorldMap *map = worldMap(ft);
+		bool room46 = false;
+		for (int i = 0; i < map->roomCount; ++i) room46 = room46 || map->rooms[i].room == 46;
+		const WorldLink *in = worldLinkFrom(ft, 45, 232), *out = worldLinkFrom(ft, 46, 239), *out2 = worldLinkFrom(ft, 46, 240);
+		assert(room46 && map->roomCount == 52 && map->linkCount == 102);
+		assert(in && in->target == 46 && in->arrival == 239 && out && out->target == 45 && out->arrival == 232 && out2 && out2->target == 45 && out2->arrival == 232);
+		int rows = 0, alsos = 0, uses = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			rows += v.game == ft && ((v.room == 46 && v.object == 245 && v.kind == kWorldVerbLook) || (v.room == 45 && v.object == 236 && (v.kind == kWorldVerbLook || v.kind == kWorldVerbWalk))) &&
+				!v.with && v.reads == kWorldBitsValue + 15 && !v.need;
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == ft && (a.object == 245 || a.object == 236) && a.reads == kWorldBitsValue + 15 && a.also == 0x8000 + 193;
+		for (const WorldScriptUse &u : kWorldScriptUses) uses += u.game == ft && u.thing == 648 && u.onRoom == 45 && u.on == 234;
+		assert(rows == 3 && alsos == 3 && uses == 5 && sizeof(kWorldScriptUses) / sizeof(kWorldScriptUses[0]) == 5);
+		assert(worldKeptValue(ft, 0x8000 + 193) && worldGoesSettled(ft, 46, 245, kWorldVerbLook) && worldGoesSettled(ft, 45, 236, kWorldVerbWalk) && !worldGoesSettled(ft, 45, 237, kWorldVerbWalk));
+		assert(worldNoWayBackInto(ft, 46) && !worldNoWayBackInto(ft, 45) && sizeof(kWorldLeftForGoods) / sizeof(kWorldLeftForGoods[0]) == 1);
+		const WorldValueBits *three = worldValueBits(ft, kWorldBitsValue + 15);
+		assert(three && three->vars[0] == 0x8000 + 276 && three->vars[1] == 0x8000 + 141 && three->vars[2] == 0x8000 + 142);
+		assert(worldExportVersion("ft") == kWorldExportVersion + 22);
+	}
+	std::puts("PASS: from 0501 Full Throttle's room 46, its plaque and bit 193, the fender fitted as its script fits it, in the catalog, at version 47");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

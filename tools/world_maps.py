@@ -205,6 +205,14 @@ HAND_DOORS |= {('ft', 49, 255): (50, 0), ('ft', 49, 261): (50, 0), ('ft', 50, 26
 # was edited by hand to match (build/foreign is gone).
 HAND_DOORS |= {('ft', 49, 254): (48, 0)}
 NOT_DOORS |= {('ft', 131, 569), ('ft', 131, 572)}
+# From 0501 the gorge's lookout (room 46), which the analysis has not: a
+# scene, in from the gorge's 232 (its look and walk: loadRoomWithEgo onto
+# 239), back out by 239 and by 240 (each loadRoomWithEgo onto 232). Its
+# plaque (245) is read by the catalog's kWorldValueReaders. Read with
+# descumm, nothing copied. engine/common/scummverse_world_maps.inc was
+# edited by hand to match (build/foreign is gone).
+HAND_ROOMS |= {('ft', 46)}
+HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46, 240): (45, 232)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,

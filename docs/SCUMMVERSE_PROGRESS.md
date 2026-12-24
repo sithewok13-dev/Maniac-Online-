@@ -36212,3 +36212,99 @@ Stacked on 0492. Redone by mmr from mm5's lost work. Rooms, objects, scripts and
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0499: applied as written.
+
+## Patch 0501 — Full Throttle: room 46 and bit 193, the fender fitted as the script fits it, a fixed-seed ride check
+
+Explore mode only; story mode is unchanged. Full Throttle's export goes to
+version 47 ("ft-v47", catalog `+ 22`). Base: 0490 (ft v46). Redone from
+ft12 (S/briefs/ft12.md), re-surveyed with descumm; numbers only, nothing
+from the game's scripts is copied. Gameplay randomness is unchanged; only
+the self-test's own use of the random seed changes.
+
+### What changes
+
+- **Room 46 is now a place of the map** (rooms 51 → 52; links 99 → 102):
+  `{45, 232, 46, 239}`, `{46, 239, 45, 232}`, `{46, 240, 45, 232}`
+  (`tools/world_maps.py` HAND_ROOMS and HAND_DOORS).
+- **Bit 193 is kept.** The plaque's look (46:245) and the gorge's look and
+  walk (45:236) are rows of kWorldValueReaders read by the three gorge bits
+  (kWorldValueBits' sixteenth row: 276, 141 and 142), with bit 193 as their
+  `also` (kWorldValueAlsos). The plaque sets 193 and returns to the gorge.
+  With all three bits it jumps the gorge to room 51, keeping 307 and the
+  owned values that 0489 added.
+- **kWorldGoesSettled (new table).** These three rows are not doors, but
+  their runs leave the room. The export records what each kept value is
+  left at once the run settles, the same as 0478's Full Throttle door rows.
+- **kWorldLeftForGoods (new table, `{7, 46}`).** There is no arrow back
+  into room 46 once an answer has taken the player out of it
+  (`worldNoWayBackInto`).
+- **The fender is fitted automatically, as the original's script does it**
+  (kWorldScriptUses, new table, five rows). Room 45's local script 2004
+  fits a carried fender (648 on 234: bit 142, fender given up) before it
+  reads the three bits. It runs from the gorge's path (always), from the
+  gorge once bit 193 is set, and from the plaque once 193 is set or the
+  bits read 3. The sandbox (`scriptUsesFirst`) plays that use first, in
+  `ownAnswer` and on a door's own verb, then answers by the new values.
+- **Deterministic ride self-test.** The 0450 goggles ride case saves the
+  random seed, plays once from its own fixed seed (`kFtRideSeed`), starting
+  with no earlier meetings, and then restores the old seed. This replaces
+  0483's workaround, which tried up to eight seeds. Gameplay does not use
+  this path.
+- The Mink Ranch check (0490) plays its bit-111 = 1 half only where the
+  export has that record.
+- Sandbox: a thirteenth opening case covers room 46: in and out by its
+  three doors, the plaque keeping 193, no way back, and, with the ramp
+  there, the nitro fitted and the fender carried, the fender fitted first
+  and the gorge jumped to room 51, through a save and a load.
+- Tests: `tools/test_panel.cpp` has a new 0501 block, and the 0490 block's
+  exact link count and version are relaxed to minimums. The FT "others"
+  scan excludes room 46. `tools/test_sandbox_engine.py` expects 13 opening
+  cases from ft-v47 with room 46 exported.
+
+### What was tested
+
+On build n5 (0489 + 0490 + this patch):
+- Full Throttle-only export: exit 0, room 46 exported (ft-46.svw).
+- Verbs self-test: Full Throttle's opening 13 of 13, two things 42 of 42,
+  ride 6 of 6 (now from the fixed seed, in one try), road fights 6 of 6,
+  touches 25 of 25, records 1257 of 1309. Exit 17, the same as the
+  baseline binary gives on an FT-only folder (mansion lines).
+- Doors self-test: PASS. Tour self-test: PASS.
+- Unit tests on n5: 20 of 21. `panel` failed because the 0478 block's FT
+  "others" scan did not exclude room 46. Fixed in this patch's
+  test_panel.cpp after n5; the rerun is queued (below) and has not run.
+- Records checked by hand (numbers only): the plaque's look sets 193 and
+  goes to room 45 at bits 0–6; at bits 7 it goes to room 51 with 307 and
+  the owned values. 236 by look or walk with 193 set stays at bits below 7
+  and goes to room 51 at 7.
+- The three engine patches and three root patches apply in order on the
+  base tree. The resulting engine tree equals the tested tree
+  (13254034fd58).
+
+Final checks on the stacked tree (this binary, n5):
+- Unit tests, rerun with the test_panel fix: 21 passed, 0 failed.
+- Two full exports (all twelve games) with this binary: byte-identical to
+  each other, 1274 files. Against the 8591b97 baseline export (S/worlds-1,
+  1273 files) only four Full Throttle files differ: ft-things.svo
+  changed, ft-46.svw added, and ft-v44.svx replaced by ft-v47.svx. No other
+  game's file differs.
+- tools/test_sandbox_engine.py on the full export: exit 0, 212 PASS lines.
+  Full Throttle's opening is 13 of 13, two things 42 of 42, ride 6 of 6 and
+  road fights 6 of 6.
+- Catalog mutations, each caught by test_panel: M1 (the cave ramp's kept
+  class on 257 instead of 258), M2 (rider actor 6), M3 (a script-use thing
+  647), M4 (bit 194 kept instead of 193).
+- Engine mutations:
+  - E1: `scriptUsesFirst` disabled. The opening drops to 12 of 13, and the
+    room 46 case fails because the fender is not fitted first.
+  - E2: kWorldRiderPlaces ignored in the export. The Mink alarm records
+    are no longer filed, so the Mink case is skipped (12 cases). The engine
+    self-test reports 12 of 12 with no failure; the Python check that
+    expects 13 cases at ft-v47 catches it. That Python check was not run
+    on the mutated export itself.
+- 0489 and 0490 were not given full exports of their own. The full-export
+  comparison covers the three patches together.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0500: applied with its map rows merged (Full Throttle 52 rooms, 102 links). Its ValueBits use is + 15 (0478's row) as written.
