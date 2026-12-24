@@ -36439,3 +36439,156 @@ self-tests above).
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0501: the export's things line keeps 0492's post-line count beside this patch's limits told; test_sandbox_engine.py's valued_answers takes this patch's marks argument after 0484's check_bar_stool.
+
+## Patch 0503 — The Curse of Monkey Island: the banjo challenge (room 25, global 216) played in Explore mode, its rules exported from its scripts (kWorldEchoes, "comi-echo.svd"); won, bit 59 kept and the clearing (room 22) as global 191 puts it (comi export version 45)
+
+Written on the live tree at 8591b97 plus 0497 (comir's 0497-engine.patch and
+0497-root.patch), as an increment on 0497. Design: comi13's design.md, D1,
+with comi14's corrections. D1 needs no kept-class slot (none of + 100 to
++ 125 is used).
+
+Every number was read with descumm from the user's copy and is checked
+again by the export at run time. Nothing was copied: the two lines this
+patch shows after a loss are the game's own menu lines, read by the export
+from the user's data into the user's own echo file.
+
+Story mode is untouched: everything here runs in the export or in the
+Explore sandbox.
+
+### What the scripts do (numbers only)
+- **Global 216** loads room 25 and sets the round (428) to 3. With bit 65
+  (easy) set, the clock (688) is 75 and the last round (687) is 4;
+  otherwise they are 60 and 5. While 428 ≤ 687 it does three things:
+  - Room 25's 2004 draws 429 [0..687], each from 1 to 5.
+  - Global 217 plays notes 0..428 (428 + 1 notes) and waits.
+  - With 689 at 1, it starts 2006 (686, the notes echoed, at 0; 432
+    cleared), 2013 (the clock) and 2009, waits until 686 > 428, then adds
+    1 to 428.
+
+  Past the last round it starts global 191.
+- **Room 25's 2011** is box k or key 48 + k while 216 runs. It sets
+  432 [686] = k, then 2012 compares 0..686: a wrong note starts 214 at
+  once. It adds 1 to 686 and starts the clock (2013) afresh. Its 2010
+  plays the note: room 25's 2014 to 2018, a cut-scene of 6 frames (two
+  delays of 3).
+- **The clock (2013)** counts to 688 one frame at a time, then starts
+  213. Measured by the export:
+  - with no note: lost on frame 61 (clock 60) and 76 (clock 75), the
+    frame after the count;
+  - after a note: lost on frame 67 and 82, the count plus the note's
+    6-frame cut-scene.
+- **The losses.** 213 (too slow) and 214 (a wrong note) both end in
+  global 215, a menu of two verbs:
+  - 500 sets bit 46 and starts 216 again;
+  - 501 sets bit 406, clears bit 46, makes the dapper pirate (556)
+    touchable and returns to the barbershop (room 21).
+- **Global 191 (won)** loads room 22, puts actor 1 at (700, 402), and at
+  its end sets 619's state to 1, gives 556 classes 6 and 32, sets bit 59,
+  and quick-starts room 22's 2000.
+
+### What this patch adds
+- **common/scummverse_duel_echo.{h,cpp}, scummverse_duel_echo_engine.h**
+  (new): the rules as a plain module plus EchoBridge (mutex-guarded, as
+  FistsBridge is). The "SVE1" file holds:
+  - frame's ticks, strings and first round;
+  - per mode (normal, easy): last round, clock;
+  - the two lines of 215's menu.
+
+  EchoGame draws each round's notes (round + 1), takes a string, counts
+  the clock in frames while the strings are up, and ends won, wrong note
+  or timed out.
+- **Catalog**: the kWorldEchoes row {9, 25, 216, easy bit 65, bit 59, won
+  191, room 22 at (700, 402), from room 21, 556}; worldEcho(game); comi
+  export version 19 -> 20 (comi-v45).
+- **Export** (scummverseExportEcho, "comi-echo.svd"): runs 216 and the
+  room's own scripts frame by frame and checks each number above against
+  the catalog. A mismatch fails the export.
+  - Won, easy and not: every round's notes in 1..5; round + 1 right notes
+    end a round, one fewer does not; then 191, with room 22 and the one
+    played at (700, 402) while it runs, and bit 59 set when it is over.
+  - Wrong notes: 214 at once.
+  - The clock, with and without a note.
+  - 215's menu: two lines; 500 restarts 216 with bit 46; 501 leaves room
+    25 for room 21 with bit 406, bit 46 cleared and 556 touchable.
+
+  Strikes wait for each note's cut-scene to end, as input is off in play
+  while it runs.
+- **Sandbox** (Explore): echoBegin and the rest.
+  - The strings are a choice panel (String 1 to 5). Each round's notes
+    are told as numbers in the app's own words.
+  - The clock runs in frames of the file's ticks while the strings are
+    up.
+  - Easy is bit 65 as kept.
+  - Won: bit 59 kept and a walk to room 22 at (700, 402), from where
+    0483's duel goes on.
+  - Lost: the file's two lines as choices. Again begins afresh; not now
+    returns to room 21.
+
+  Not yet begun by play: only the self-test begins it (see "Next").
+- **Tests**:
+  - tools/test_echo.cpp (new; ASan/UBSan and TSan): the file round trip
+    and damaged files, rounds 4, 5, 6 notes (easy 4, 5), wrong notes, the
+    clock's edge, draws, the bridge across threads.
+  - test_panel: 0503's row, version + 20; 0497's case relaxed to ≥ + 19.
+  - test_sandbox_engine.py: check_echo (the file's numbers) and the comi
+    case count.
+  - The sandbox self-test case in comiThingsPlayed.
+  - AGENTS.md line.
+
+### Known differences and limits
+- After a note, the game's clock allows 6 more frames (the note's
+  cut-scene, 30 ticks, half a second) than the sandbox's, which counts
+  from the note. The sandbox is that much stricter.
+- What follows 191's end (its cut-scene's end and room 22's 2000) is not
+  checked. In the export's state it ends in a room of its start, which
+  play never reaches from here.
+- Bits 46, 47, 50 and 406 are not kept. On "not now" the sandbox returns
+  to room 21 without bit 406.
+
+### Next (0538)
+The way in, as patch 0538 (0504 is someone else's): 474 used on the
+dapper pirate (556) -> globals 183, 184 -> 193's field (room 24 with bit
+50; 651's hand -> 212, bit 47) or 195 at once -> 216. See doc-0538.md.
+
+### Tested
+All runs went through S/fix/heavy.sh with make -j2, on the 0497 tree plus
+this patch.
+- **Build**: make 0.
+- **Unit tests** (23 of 23 pass, test_echo and test_echo-tsan among them;
+  ASan/UBSan, TSan).
+- **The comi-only export** with this binary: no banjo challenge mismatch.
+  Both won cases pass: 191 over in 53 frames, placed in room 22 at
+  (700, 402), bit 59 set. The clock lost on frame 61 / 76 with no note
+  and 67 / 82 after a note. The file is 51 bytes, SVE1 5,5,3,5,60,4,75,
+  then two non-empty lines.
+- **Full exports**:
+  - 0497 base: exit 0, 1273 files.
+  - 0503 twice: exit 0, 1274 files each, byte-identical to each other.
+  - Against the base, only comi files differ: comi-echo.svd is new and
+    comi-v44.svx becomes comi-v45.svx. Everything else is identical,
+    comi-things.svo included.
+- **Self-tests** on the 0503 export: verbs, doors and tour PASS. The
+  Curse's things play 21 of 21 with 0 failed (20 before), the banjo
+  challenge case among them. check_echo on the export returns 3.
+- **Mutations**, all caught:
+  - each round's notes one fewer (round, not round + 1): test_echo fails;
+  - easy ignored (the mode always normal; the mutant compiled): test_echo
+    fails;
+  - the clock one frame short: test_echo fails;
+  - comi's export version left at 19: test_panel fails;
+  - won without bit 59 kept (the sandbox rebuilt): verbs fails, the
+    Curse's things 20 of 21, the banjo challenge case failing.
+
+  Restored, the binary passes verbs again: 21 of 21.
+- tools/test_sandbox_engine.py's full data suite was not run (check_echo
+  was run alone).
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0502 (the persisted 0503 on 0497): the comi version line and catalog rows merged.
+- Integrated (0484 to 0503 stacked on 0483): build, the portable unit
+  tests (27 of 27), test_startup, two full exports byte for byte the same
+  (1278 files), test_sandbox_engine on that export, the data suite (50 of
+  50, the stock story differential among them) and test_bootstrap. Three
+  stacker fixes, all test-side, noted under 0484, 0487 and 0496; kept-class
+  rows + 60 to + 73 as each patch's bullet says. Not tested on an iPhone.

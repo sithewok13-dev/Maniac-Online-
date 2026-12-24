@@ -55,6 +55,7 @@ RESTORE POINT: tools/test_restore.cpp with engine/common/scummverse_restore.cpp 
 ASan/UBSan); the mansion's use of it is in test_startup and the sandbox suite's switch.
 SWORD FIGHTING: tools/test_duel.cpp with engine/common/scummverse_duel.cpp (-lpthread; ASan/UBSan, TSan).
 FIST FIGHTS (Fate of Atlantis, from 0466): tools/test_fists.cpp with engine/common/scummverse_duel_fists.cpp (-lpthread; ASan/UBSan, TSan).
+BANJO CHALLENGE (The Curse of Monkey Island, from 0503): tools/test_echo.cpp with engine/common/scummverse_duel_echo.cpp (-lpthread; ASan/UBSan, TSan).
 CONVERSATIONS: tools/test_talks.cpp with engine/common/scummverse_talks.cpp (-std=c++11, -lpthread;
 ASan/UBSan, TSan).
 STORY PLAY (Story mode, kept apart from Explore mode): `python3 tools/test_story_engine.py

@@ -8119,7 +8119,7 @@ int main() {
 		int comi = -1;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 19);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 19); // (from 0503 a later one too)
 		const int duel = 0x8000 + 59, won = kWorldClassValue + 73;
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
@@ -8140,6 +8140,30 @@ int main() {
 		assert(!worldKeptValue(comi - 1, won) && worldKeptValue(comi, duel) && !worldLinkFrom(comi, 22, 590) && worldTouchRun(comi, 22) && worldTouchRun(comi, 22)->thing == 590);
 	}
 	std::puts("PASS: from 0497 The Curse's banjo duel won in the catalog (590 with 649 by bit 59; 556's class 6 kept as its negative, + 73)");
+	// (From 0503) The Curse's banjo challenge in the catalog: one row, The
+	// Curse's (room 25, global 216, its easy bit 65), won by 191 into the
+	// clearing (room 22, at 700, 402) with bit 59 (kept, as 0483 keeps it:
+	// the row reads no value of its own), back to the barbershop (room 21,
+	// the dapper pirate 556); no other game's; 65 not kept (its start read);
+	// its export version 45.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 20);
+		assert((int)(sizeof(kWorldEchoes) / sizeof(kWorldEchoes[0])) == 1);
+		const WorldEcho *e = worldEcho(comi);
+		assert(e == &kWorldEchoes[0] && e->room == 25 && e->script == 216 && e->easyBit == 65 && e->wonBit == 0x8000 + 59 && e->won == 191);
+		assert(e->wonRoom == 22 && e->wonX == 700 && e->wonY == 402 && e->fromRoom == 21 && e->person == 556);
+		for (int g = 0; g < games; ++g) assert(g == comi || !worldEcho(g));
+		assert(worldKeptValue(comi, e->wonBit) && worldKeptValueAs(comi, e->wonBit, 1) == 1 && !worldKeptStart(comi, e->wonBit) && !worldKeptValue(comi, 0x8000 + e->easyBit));
+		assert(worldValueArrival(comi, 22) && worldTouchRun(comi, e->wonRoom) && worldTouchRun(comi, e->wonRoom)->var == e->wonBit);
+		const WorldMap *map = worldMap(comi);
+		assert(map);
+		for (int i = 0; i < map->roomCount; ++i) assert(map->rooms[i].room != e->room);
+	}
+	std::puts("PASS: from 0503 The Curse's banjo challenge in the catalog (room 25, global 216, easy bit 65; won by 191 into room 22 with bit 59)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they

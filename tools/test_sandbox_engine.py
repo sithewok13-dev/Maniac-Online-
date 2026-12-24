@@ -661,6 +661,33 @@ def check_boxing(worlds):
     return len(kinds)
 
 
+def check_echo(worlds):
+    # (From 0503) The Curse of Monkey Island's banjo challenge (kWorldEchoes,
+    # "comi-echo.svd", "SVE1"), wherever its export is 0503's (comi-v45): the
+    # frame's ticks (5), five strings, the first round 3, the last 5 and the
+    # clock 60, easy (bit 65) the last 4 and the clock 75, as global 216 sets
+    # them (read with descumm); then global 215's two choices' lines, the
+    # user's data (only their being there is checked here).
+    path = worlds/'comi-echo.svd'
+    if not exported_since(worlds, 'comi', 45) or not path.exists():
+        return 0
+    data = path.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    head = b'SVE1' + struct.pack('<3BBHBH', 5, 5, 3, 5, 60, 4, 75)
+    ok = data.startswith(head)
+    at, lines = len(head), 0
+    while ok and at < len(data) and lines < 2:
+        n = data[at]
+        ok = n > 0 and at + 1 + n <= len(data)
+        at += 1 + n
+        lines += 1
+    if not ok or lines != 2 or at != len(data):
+        raise SystemExit('FAIL: The Curse of Monkey Island\'s banjo challenge not as its scripts set it (global 216\'s rounds 3 to 5, clock 60; easy 3 to 4, 75; 215\'s two choices) '
+                         '(export comi again: tools/export_worlds.py)')
+    return 3
+
+
 def check_fists(worlds):
     # (From 0466) Fate of Atlantis's fist fights (kWorldFistFights,
     # "atlantis-fists.svd", "SVK1"), wherever its export is 0466's
@@ -2239,6 +2266,9 @@ if __name__ == '__main__':
         boxers = check_boxing(worlds)
         if boxers:
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
+        echo = check_echo(worlds)
+        if echo:
+            print(f'PASS: The Curse of Monkey Island\'s banjo challenge as its scripts set it: rounds from {echo}, its clock, easy and not, 215\'s two choices (from 0503)')
         fists = check_fists(worlds)
         stones = check_stones(worlds)
         if stones:
@@ -3908,9 +3938,15 @@ if __name__ == '__main__':
         # goes on: the duel won with the pistol outside a run, into the
         # barbershop, bit 59 cleared, the dapper pirate's class 6 taken.)
         comiWon = comiBanjo and exported_since(worlds, 'comi', 44)
+        # (From 0503, where its export is 0503's (comi-v45) with its echo file:
+        # the banjo challenge begun by the test in the barbershop, a wrong
+        # note and its clock lost, again and not now; every tune echoed, won,
+        # bit 59 kept, into the clearing; easy, two rounds.)
+        comiEcho = exported_since(worlds, 'comi', 45) and (worlds/'comi-echo.svd').exists() and (worlds/'comi-echo.svd').stat().st_size > 0 and all((worlds/f'comi-{r}.svw').exists() for r in (21, 22))
+        comiCases += 1 if comiEcho else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ('; the banjo\'s runs, the field\'s pistol carried, the banjo player refused inside a run' if comiBanjo else '') + ('; the banjo duel won, into the barbershop' if comiWon else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ('; the banjo\'s runs, the field\'s pistol carried, the banjo player refused inside a run' if comiBanjo else '') + ('; the banjo duel won, into the barbershop' if comiWon else '') + ('; the banjo challenge echoed, lost and won, into the clearing' if comiEcho else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
