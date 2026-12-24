@@ -4678,6 +4678,33 @@ if __name__ == '__main__':
                 raise SystemExit('FAIL: the arcade\'s other machines not taking the quarter once its wires are fixed\n' + '\n'.join(re.findall(r"selftest arcade:.*", output)))
             if arcade and arcade.group(1) == '5':
                 print("PASS: the arcade's other machines taking the quarter once its wires are fixed, before it their line and the quarter kept")
+        # (From 0492) The glass jar given to the Green Tentacle as a drink (its
+        # export version 54), as its own Give and his script 104 have it (an
+        # empty one not given; one of water drunk, the jar kept), and his
+        # lines at his post in room 12 as its script 51 has them (by 98, and
+        # Bernard's own), recorded: the things file's answers of the jar by 98
+        # and its water, and of door 457 walked to (need his costume, by 98;
+        # Bernard's kids' need), each one line.
+        if mansion >= 54 and (worlds/'maniac-1.svw').exists():
+            there = lambda *rooms: all((worlds/f'maniac-{r}.svw').exists() and (worlds/f'maniac-{r}.svw').stat().st_size > 0 for r in rooms)
+            if there(12, 20, 36):
+                answers = valued_answers(worlds/'maniac-things.svo', takes=True)
+                posts = {(need, value): lines for room, obj, kind, frm, with_, value, goes, leaves, taken, need, lines in answers if room == 12 and obj == 457 and kind == 1}
+                jar = {value: leaves for room, obj, kind, frm, with_, value, goes, leaves, taken, need, lines in answers if room == 20 and obj == 0x8000 + 14 and kind == GIVE and with_ == 132}
+                want = {(0x8000 + 14, v): 1 for v in range(8)}
+                want[(0x4000 + (1 << 5), 0)] = 1
+                fed = jar.get(7 | 0x80 << 8, {})
+                if posts != want or len(jar) != 16 or fed.get(99) != 1 or fed.get(166) != 0 or jar.get(0x80 << 8, {}).get(166) != 0 or 99 in jar.get(0x80 << 8, {}) or \
+                        any(jar[v] for v in jar if not v & 0x8000):
+                    raise SystemExit(f'FAIL: the Green Tentacle\'s lines at his post or the glass jar given to him not recorded as room 12\'s script 51 and his script 104 have them '
+                                     f'(posts {sorted(posts.items())}, jar {sorted(jar.items())})')
+            jars = re.search(r"selftest green jar: the glass jar given as a drink (\d+) \((\d+) of 5 steps", output)
+            lines = re.search(r"selftest green lines: his own lines at his post (\d+) ", output)
+            if there(7, 12, 14, 20, 36, 38) and (not jars or jars.groups() != ('1', '5') or not lines or lines.group(1) != '1'):
+                raise SystemExit('FAIL: the glass jar not given to the Green Tentacle as a drink, or his lines at his post not his script\'s\n' +
+                                 '\n'.join(re.findall(r"selftest green (?:jar|lines):.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+            if jars and jars.groups() == ('1', '5') and lines and lines.group(1) == '1':
+                print("PASS: the glass jar given to the Green Tentacle as a drink (empty, not given; of water, drunk and kept), and his lines at his post as room 12's script 51 has them")
         # (From 0287) The way up to the lab, as the original's scripts keep it
         # (its export version 48): the dungeon's inner door locked (its keypad,
         # its code none before Dr Fred has played Meteor Mess), the arcade's

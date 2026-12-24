@@ -9598,7 +9598,7 @@ int main() {
 		int food = 0, fruit = 0, drink = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != maniac || v.object != kWorldPersonThing + 14 || v.kind != kWorldVerbGive) continue;
-			assert(v.room == 20 && !v.need && !v.kids && !v.marks);
+			assert(v.room == 20 && !v.need && !v.kids && (!v.marks || v.with == 132)); // (from 0492 the jar by its water)
 			if (v.with == 87 || v.with == 90 || v.with == 91 || v.with == 92 || v.with == 128 || v.with == 129 || v.with == 96 || v.with == 97) { assert(v.reads == 98); ++food; }
 			if (v.with == 198) { assert(v.reads == 0); ++fruit; }
 			if (v.with == 130) { assert(v.reads == 98); ++drink; }
@@ -9615,6 +9615,28 @@ int main() {
 		assert(machines == 5);
 	}
 	std::puts("PASS: the mansion's Green Tentacle fed and given a drink, and the arcade's other machines by its wires, in the catalog");
+	// (From 0492) The glass jar given to the Green Tentacle (kWorldValueReaders:
+	// in his room, by 98 and the jar's water, kWorldMarks' 166 at 1) and his
+	// lines at his post (kWorldPostLines: room 12's script 51 at door 457, his
+	// by 98 within 3, Bernard's own within 10, filed under his costume and
+	// under Bernard's kids' need). Version 54 on.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(sameId(kWorldGames[maniac].gameid, "maniac") && worldExportVersion("maniac") >= 54);
+		int jar = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == maniac && v.with == 132 && v.object == kWorldPersonThing + 14) { assert(v.room == 20 && v.kind == kWorldVerbGive && v.reads == 98 && v.marks == kManiacMarkWater); ++jar; }
+		assert(jar == 1 && worldVarMark(maniac, 166, 1) == 7 && (1 << worldVarMark(maniac, 166, 1)) == kManiacMarkWater);
+		int his = 0, own = 0;
+		for (const WorldPostLine &p : kWorldPostLines) {
+			assert(p.game == maniac && p.room == 12 && p.door == 457 && p.costume == 14 && p.script == 51 && p.also == 161);
+			if (!p.kid) { assert(p.reads == 98 && p.near == 3 && worldPostLineNeed(p) == kWorldPersonThing + 14); ++his; }
+			else { assert(p.kid == 5 && !p.reads && p.near == 5 && p.near < 10 && worldPostLineNeed(p) == kWorldKidsNeed + (1 << 5)); ++own; }
+		}
+		assert(his == 1 && own == 1);
+	}
+	std::puts("PASS: from 0492 the glass jar given to the Green Tentacle by its water, and his lines at his post, in the catalog");
 	// (From 0473) Monkey Island's poodles and high street: the meat's class
 	// 6 kept as kWorldClassValue + 56 (the last of kWorldKeptClasses), set by
 	// the petal either way and read by the poodles' Give and Use (with bit

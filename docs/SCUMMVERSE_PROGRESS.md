@@ -35198,3 +35198,52 @@ two byte-identical full exports differing from the baseline only in monkey's
 files, and catalog and engine mutations. Not tested on an iPhone.
 
 - Stacked in stack16 on 0490: + 62 and + 63 follow 0487's and 0489's rows, its two Full Throttle stand-ins for + 60 and + 61 and their kept-value rows left out; kept-class counts 64; carried-alone uses 11 (0484's four and this patch's one).
+
+## Patch 0492 — the mansion's glass jar given to the Green Tentacle as a drink by the water in it, and his lines at his post as room 12's script 51 says them (mansion export version 54)
+
+On the live tree at 8591b97 (0483). Redone by mmr from mm4's lost 0501, whose brief survived only in part; rooms, objects, scripts and values re-read with descumm from the user's copy (Maniac Mansion DOS V2 data). Nothing was copied: the lines shown in play are the user's own, read from the things file at run time.
+
+### What was wrong
+- **The glass jar (room 36, 132) given to the Green Tentacle.**
+  - In the original, its Give to him (actor 14) reads 166, what the jar holds. With anything in it (166 above 0), it sets 150 and runs his script 104, as the drink (130) does. Script 104 empties the jar (166 to 0), renames it through script 79, and keeps it with the kid. With 98 below 7 he says one line; at 7 he sets 99 to 1 and says his other. An empty jar given to him does nothing.
+  - The things file had no row for it. In Explore mode the jar given to him did nothing whatever it held, so the tap water in it (kWorldMarks' mark 7, 166 at 1) could never get past him.
+- **His lines at his post.**
+  - While 99 is 0, room 12's script 51 watches the kid played. Within 3 of him he says his line: one while 98 is below 7, the other once he is fed and waits for a drink. Bernard (kid 5) within 10 says his own line instead, and is walked out by 456 (the second half of that is 0500).
+  - 0467 barred the way up (457) with the kid's line ("I can't get past.") only: none of his own lines was recorded or said.
+
+### What changed
+- common/scummverse_world_catalog.h:
+  - A kWorldValueReaders row: Give of the jar (132) to him (kWorldPersonThing + 14) in his room (20), read by 98 and by the jar's mark (kManiacMarkWater).
+  - A new table kWorldPostLines {game, room, door, costume, script, also, kid, reads, near} and worldPostLineNeed(): a keeper's lines at a barred door, played from the script that says them. Two rows: room 12's 457, costume 14, script 51 (161 beside it), by 98 within 3; and Bernard's own (kid 5) within 5.
+  - The mansion's export version is 54.
+- engines/scumm/scummverse_world_export.inc:
+  - A valued answer that clears a mark (here the jar emptied, 166 back to 0) leaves that variable at its new value, as one that sets a mark already did.
+  - Each kWorldPostLines row is played from a fresh start for each value it reads: the room entered, the value set, the kid put beside the keeper and the script run until a line is heard. It is filed as a valued answer to Walk on the door (by the keeper's costume, or by the kid's need for a kid's own line). No new file format and no new tag.
+- engines/scumm/scumm.h, script.cpp: while the export plays a post's scripts (`_scummversePostScripts`), those two scripts are not stopped by Explore mode's safety list. Story mode never sets it.
+- engines/scummverse/sandbox.cpp / sandbox.h:
+  - A guard at home whose door is barred says its recorded post line (postLineSaid: the played kid's own, else the keeper's by the kept value). It falls back to the kid's line if none is recorded.
+  - valuesAfter takes a mark off when an answer leaves its variable at another value (the jar's water drunk).
+  - Self-tests: "green jar" (5 steps: empty, not given, kept; filled at the running tap (7, 88) and given unfed, his line, the water gone, the jar kept, still barred; the wax fruit; filled and given again, 99 at 1; up, kept through a save) and "green lines" (unfed, his line, said by him; fed, his other; Bernard there, Bernard's own).
+- tools/test_panel.cpp: the 0467 case lets the jar's row carry its mark; a new 0492 case checks the jar's row, kWorldPostLines' two rows and their needs, and version 54.
+- tools/test_sandbox_engine.py: from version 54 the post answers (eight by 98, one Bernard's) and the jar's sixteen answers (166 left at 0 with water, 99 at 1 too at 98 = 7, nothing without water) are checked in maniac-things.svo, and the two self-test lines must read 1 (5 of 5) and 1.
+
+### Tests
+- Self-tests with the 0492 build on its full export (seed 4242):
+  - verbs: PASS (0 failed). New lines: "green jar" 1 (5 of 5 steps), "green lines" 1. Unchanged: "green tentacle" 1 (6 of 6 steps), "arcade" 5 of 5, "edsel" 1 and 1 (5 of 5), the endings walked 1/1/1 (9, 5 and 8 steps), and with everyone out the same.
+  - doors: 1877 tried, 1865 through, 0 failed; 49 of 49 seen opening.
+  - tour: 796 stops, 0 not shown, 0 doors not reached.
+- On a mansion-only export the verbs self-test passes the three green lines too. It also reports 7 other mansion failures (the keypad, telescope and film views shown again, and "two things"). These do not appear on the full export, so they come from the other games being missing. The base binary was not run on a mansion-only export to confirm this.
+- Exports: the full export run twice with the 0492 build gave identical folders (1273 files, exit 0 both times). Against the 8591b97 baseline export (S/worlds-1), only maniac-things.svo changed, and the marker moved from v53 to v54. In it: eight post answers by 98 and Bernard's one, each with one line; sixteen jar answers, with 166 left at 0 when there is water and 99 at 1 too when 98 is 7.
+- Unit tests (S/ut/run-all.sh on this tree): 21 passed, 0 failed. test_panel has 193 PASS lines (192 before), with one new case.
+- Catalog mutations, both caught by test_panel (assertion, exit 134):
+  - the jar's row removed;
+  - the keeper's post row's `near` changed from 3 to 2.
+- Engine mutations, all caught:
+  - postLineSaid always false: "green lines" 0;
+  - valuesAfter's mark clears off: "green jar" 0 (1 of 5 steps);
+  - the export's leaves for a cleared mark off: the python check fails (the jar's answers leave no 166).
+- Story mode: unchanged by construction. The new script exemption needs `_scummverseExporting`, and the sandbox changes are Explore mode only. test_story_differential was not run for 0492; it was run for 0500, on top of it.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0491: applied with its table rows after 0491's.
