@@ -3600,6 +3600,17 @@ if __name__ == '__main__':
             ftCases = 7
             if all((worlds/f'ft-{room}.svw').exists() for room in (49, 45, 51)):
                 ftCases = 8
+        # (From 0489, where its export is 0489's (ft-v45) and rooms 50 and 144
+        # are exported too, a ninth: the ramp brought from the cave (room 49's
+        # cave ramp shut as the game starts; its 255 ridden into the cave, room
+        # 50; 265 and 267 by the hand, var439; its way out ridden, the cave
+        # ramp touchable, kept; by its hand to the gorge, shut behind); and a
+        # tenth: the fender got in room 144 (571 used with 647), put on the
+        # bike at the gorge (bit 142, given up), the gorge jumped (room 51,
+        # bit 307, the weapons and the fertilizer given up). Before, the ramp
+        # was played touchable from the start and the fender was never got.)
+        if ftCases == 8 and exported_since(worlds, 'ft', 45) and all((worlds/f'ft-{room}.svw').exists() for room in (50, 144)):
+            ftCases = 10
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

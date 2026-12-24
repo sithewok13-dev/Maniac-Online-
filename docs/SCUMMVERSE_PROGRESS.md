@@ -34923,3 +34923,67 @@ in a copy of live 8591b97 (S/dottr/root).
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0487: the tentacle version line merged with 0484's monkey2 note.
+
+## Patch 0489 — Full Throttle: the ramp brought from the cave, the fender and the gorge's jump
+
+Explore mode only; story mode is unchanged. Full Throttle's export goes to
+version 45 ("ft-v45", catalog `+ 20`). Base: live 8591b97 (0483, ft v44).
+Redone from ft9's lost 0499 (S/briefs/ft9.md, re-surveyed with descumm;
+nothing from the game's scripts is copied here, numbers only).
+
+### What changes
+
+- **The cave (rooms 49 and 50).** Room 49's 255 and 261 and room 50's 264
+  become doors of the map (links 49:255→50, 49:261→50, 50:264→49; ft links
+  97 → 100; `tools/world_maps.py` HAND_DOORS). Each is ridden through its
+  sentence script 2000 (kWorldRowVars `56 = 2000`) and read by var439 (the
+  ramp on the bike): 255/261 with var439 at 1 answer in place instead of
+  going in; 264 with var439 at 1 leaves the cave ramp touchable. Room 50's
+  267 by the hand (local script 2005) is its own row; var439 is kept.
+- **The cave ramp keeps class +61.** kWorldKeptClasses `{7, 258, -32}` at
+  `kWorldClassValue + 61` (pre-assigned slot), replacing the old
+  kWorldValueRevealeds `{7, 49, 258}` row. Room 49's 258 by the hand reads
+  +61. Slot +60 is held by an inert filler `{7, 231, 32}` (never set) so
+  +61 has its index; the stacker replaces it with 0487's Dig Brink row.
+  Kept-class count in tests: 60 → 62.
+- **The fender (room 144, 648).** 571 used on 647 reads 648's picture
+  (kWorldPictureValues `{7, 144, 648}`): at 0 the fender is carried and 648
+  goes to picture 2; at 2, nothing more. 648 is late-carried.
+- **The fender fitted on the bike at the gorge.** 648 used on room 45's 234
+  reads bit 142: sets 142 and gives the fender up (kWorldThingOwners 648 → 0,
+  kept as `kWorldThingOwned + 648`).
+- **The gorge's jump.** The gorge's path (237) at all three bits (276, 141,
+  142 = 7) now keeps bit 307 and the giving-up of 99, 100, 101 and 553
+  (kWorldThingOwners, kept owned values), as global script 125 does.
+- Sandbox: 0478's cave-ramp case sets +61 first; two new opening cases
+  (the ramp brought from the cave; the fender got and fitted, the gorge
+  jumped). Opening cases 8 → 10 where the export is ft-v45.
+- Sandbox two-things check: in a game with kWorldNamedAs rows (Full
+  Throttle only), a kWorldLateCarried thing that a value row gives is
+  carryable for the check, so the fender's five records of two things are
+  played (before this, 37 of 42 were tried and the Python check failed).
+- Tests: `tools/test_panel.cpp` new 0489 block and count updates;
+  `tools/test_sandbox_engine.py` expects 10 opening cases from ft-v45.
+
+### What was tested
+
+On build n3 (this patch on 8591b97, null backend, configured with the
+absolute engine/configure path):
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 passed, 0 failed.
+- Full Throttle-only export (with the mansion): exit 0, 97 scenes.
+- Verbs self-test on it: Full Throttle's opening 10 of 10 (baseline 8 of
+  8), two things 42 of 42 (baseline 37 of 37), ride 6 of 6, road fights 6
+  of 6, touches 25 of 25, records 1201 of 1245 (as baseline). Exit 17, the
+  same as on the baseline binary with an FT-only folder (mansion lines).
+- Doors self-test: PASS. Tour self-test: PASS.
+- Records checked by hand (numbers only): 255/261 ridden at var439 0 go to
+  room 50, at 1 stay; 264 at 1 leaves +61 = 1; 258's hand at +61 = 1 goes to
+  room 45 and leaves +61 = 0; 647 with 571 at 0 leaves 648's picture at 2;
+  234 with 648 sets 142 and the fender's owned value; 237 at 7 goes to room
+  51 and keeps 307 and 99/100/101/553 owned.
+- Not run for this patch alone: two full exports and the mutation checks
+  (run once on the stacked 0501 tree, all passed or caught; see doc-0501.md).
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0488: kWorldClassValue + 60 is 0487's (The Dig's Brink), so this patch's stand-in there (Full Throttle's 231, class 32) and its kept-value row for + 60 are left out; + 61 is the cave ramp as written; 0487's kWorldValueRevealeds row kept beside this patch's removal of 0478's cave-ramp row; kWorldPictureValues' test_panel check keeps both 0487's three parts and the fender; kept-class counts 62; the 0489 case checks + 60 is not Full Throttle's. The patch's own .gitignore line (its scratch tree's) is left out.

@@ -178,6 +178,15 @@ HAND_DOORS |= {('ft', 48, 250): (49, 0)}
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 NOT_DOORS |= {('ft', 45, 236)}
+# From 0489 the cave (room 50) ridden into and out of (read with descumm,
+# nothing copied): room 49's 255 and 261, on the bike its sentence script
+# 2000 (local 2010 or 2014, then global script 142, room 50) while the ramp
+# is not on the bike (var439), and the cave's way out, 264 (its 2000: local
+# 2001 or 2002, then global 137 or 138, room 49, at no thing of it), as the
+# catalog's kWorldValueReaders' rows of Walk on them answer.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+HAND_DOORS |= {('ft', 49, 255): (50, 0), ('ft', 49, 261): (50, 0), ('ft', 50, 264): (49, 0)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
