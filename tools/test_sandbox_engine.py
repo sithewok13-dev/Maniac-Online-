@@ -285,11 +285,12 @@ def things_of(path):
     export version 23 "SVO3" with no effects, then what each is inside;
     from 0254 a game's own answers after the same table, "SVO7" and on,
     read by test_panel: only the table here; from 0267 "SVOA" too; from
-    0296 "SVOB" and "SVOC", whose kept values follow the same table)."""
+    0296 "SVOB" and "SVOC", whose kept values follow the same table; from
+    0502 "SVOD", SVOC wide)."""
     data = path.read_bytes()
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVO' or data[3:4] not in b'13456789ABC':
+    if data[:3] != b'SVO' or data[3:4] not in b'13456789ABCD':
         raise SystemExit(f'FAIL: {path.name}: not a things file')
     rooms, p, found = struct.unpack_from('<H', data, 4)[0], 6, {}
     for _ in range(rooms):
@@ -345,8 +346,8 @@ def answer_keys(path):
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
     # (From 0286 "SVOC" too: its answers as SVOB's, its later steps lines
-    # too, after them.)
-    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC'):
+    # too, after them; from 0502 "SVOD", the same answers.)
+    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC', b'SVOD'):
         return set()
     p = 6
     for _ in range(struct.unpack_from('<H', data, 4)[0]):
@@ -898,7 +899,7 @@ def answer_others(path):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC'):
+    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC', b'SVOD'):
         return {}
     p = 6
     for _ in range(struct.unpack_from('<H', data, 4)[0]):
@@ -971,7 +972,7 @@ def check_bar_stool(worlds):
     return len(stool) + len(held) + len(picked) + len(used)
 
 
-def valued_answers(path, takes=False):
+def valued_answers(path, takes=False, marks=None):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
     Panel::parseThings reads them): a list of (room, object, verb kind, the
@@ -980,13 +981,16 @@ def valued_answers(path, takes=False):
     file. Their lines are counted, not read. (From 0377 `takes`: each with
     the things it takes from the one played too, a list in the order filed:
     an other's byte 128 alone; from 0386 then its `need` and how many lines
-    it says.)"""
+    it says. From 0502 "SVOD" too, SVOC wide: an answer's marks and sets by
+    the marks a u16 each, the value read a u32 key, its marks from bit 16;
+    see PanelBridge::valueKey; `marks`, a list: its count of marks appended.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:4] not in (b'SVOB', b'SVOC'):
+    if data[:4] not in (b'SVOB', b'SVOC', b'SVOD'):
         return []
-    twelfth = data[:4] == b'SVOC'
+    wide = data[:4] == b'SVOD'
+    twelfth = data[:4] in (b'SVOC', b'SVOD')
     at = [4]
     taken = []
 
@@ -1056,12 +1060,15 @@ def valued_answers(path, takes=False):
                 text()
             take('<BBB')
             text()
-    skip(take('<B'))  # (the marks)
+    count = take('<B')  # (the marks)
+    skip(count)
+    if marks is not None:
+        marks.append(count)
     for _ in range(take('<H')):
-        take('<HHBBHHB')
+        take('<HHBBHHH' if wide else '<HHBBHHB')
         take('<B')
         skip(5 * take('<B'))
-        take('<B')
+        take('<H' if wide else '<B')
         text()
     for _ in range(take('<H')):  # (the icons)
         take('<H')
@@ -1070,7 +1077,7 @@ def valued_answers(path, takes=False):
         skip(4 * w * h)
     found = []
     for _ in range(take('<H')):
-        room, obj, kind, frm, with_, need, value = take('<HHBBHHH')
+        room, obj, kind, frm, with_, need, value = take('<HHBBHHI' if wide else '<HHBBHHH')
         goes, lines = effect()
         leaves = dict(take('<HH') for _ in range(take('<B')))
         for _ in range(take('<B')):
@@ -1082,6 +1089,32 @@ def valued_answers(path, takes=False):
     if at[0] != len(data):
         raise SystemExit(f'FAIL: {path.name}: {len(data) - at[0]} bytes left over past its answers with a value kept')
     return found
+
+
+def check_formats(worlds):
+    """(From 0502) Each things file's layout as its marks need it: "SVOD"
+    (wide, see PanelBridge::valueKey) only where it has more marks than
+    kMostMarksNarrow (8), at most kMostMarks (16); else as before, at most 8,
+    each value key in a u16. Each read whole (valued_answers: no byte left
+    over) and each wide key's marks only of its file's. The count of files
+    so read."""
+    checked = 0
+    for path in sorted(worlds.glob('*-things.svo')):
+        data = path.read_bytes()
+        if data[:2] == b'\x1f\x8b':
+            data = gzip.decompress(data)
+        if data[:4] not in (b'SVOB', b'SVOC', b'SVOD'):
+            continue
+        marks = []
+        answers = valued_answers(path, marks=marks)
+        wide = data[:4] == b'SVOD'
+        if wide != (marks[0] > 8) or marks[0] > 16:
+            raise SystemExit(f'FAIL: {path.name}: {data[:4].decode()} with {marks[0]} marks (SVOD only past 8, at most 16; common/scummverse_panel.h)')
+        bad = [a for a in answers if (a[5] >> 16 >> marks[0] if wide else a[5] >> 16)]
+        if bad:
+            raise SystemExit(f'FAIL: {path.name}: {len(bad)} keys of an answer with a value kept past its marks (PanelBridge::valueKey)')
+        checked += 1
+    return checked
 
 
 def check_henry(worlds):
@@ -2166,6 +2199,7 @@ if __name__ == '__main__':
     if not list(worlds.glob('*.svw')):
         print(f'SKIP: no exported places in {worlds} (run tools/export_worlds.py)')
         raise SystemExit(0)
+    print(f'PASS: {check_formats(worlds)} things files with answers by values kept read whole, wide ("SVOD") only past 8 marks (from 0502)')
     exe = ROOT/'build/null/scummvm'
     shots = ROOT/'build/sandbox-shots'
     # (Two games with people of one name in both, as Monkey Island's and
@@ -4972,7 +5006,7 @@ if __name__ == '__main__':
                           r"\((\d+) let go by a line said meanwhile and by another place\)", output)
         snm = worlds/'samnmax-things.svo'
         snmBytes = snm.read_bytes() if snm.exists() else b''
-        snmNinth = (gzip.decompress(snmBytes) if snmBytes[:2] == b'\x1f\x8b' else snmBytes)[:4] in (b'SVO9', b'SVOA', b'SVOB', b'SVOC')  # (from 0267 "SVOA", from 0296 "SVOB" and "SVOC": SVO9 and more)
+        snmNinth = (gzip.decompress(snmBytes) if snmBytes[:2] == b'\x1f\x8b' else snmBytes)[:4] in (b'SVO9', b'SVOA', b'SVOB', b'SVOC', b'SVOD')  # (from 0267 "SVOA", from 0296 "SVOB" and "SVOC": SVO9 and more)
         # (Its export from 0258, version 27, writes "SVO9": one exported so
         # that is not, is not whole.)
         if any((worlds/f'samnmax-v{v}.svx').exists() for v in (27, 28, 29)) and snm.exists() and not snmNinth:
@@ -5067,7 +5101,7 @@ if __name__ == '__main__':
             least_several = most_several = {'monkey': 0, 'monkey2': 0}
             answers = worlds/f'{gameid}-things.svo'
             answerBytes = answers.read_bytes() if answers.exists() else b''
-            ninth = (gzip.decompress(answerBytes) if answerBytes[:2] == b'\x1f\x8b' else answerBytes)[:4] in (b'SVO9', b'SVOA', b'SVOB', b'SVOC')  # (from 0267 "SVOA", from 0296 "SVOB" and "SVOC": SVO9 and more)
+            ninth = (gzip.decompress(answerBytes) if answerBytes[:2] == b'\x1f\x8b' else answerBytes)[:4] in (b'SVO9', b'SVOA', b'SVOB', b'SVOC', b'SVOD')  # (from 0267 "SVOA", from 0296 "SVOB" and "SVOC": SVO9 and more)
             ninthVersion = {'monkey2': 28, 'indy3': 26}.get(gameid, 27)
             if (worlds/f'{gameid}-v{ninthVersion}.svx').exists() and answers.exists() and not ninth:
                 raise SystemExit(f'FAIL: {title}\'s things file not "SVO9" though exported as version {ninthVersion} (export {title} again: tools/export_worlds.py)')
@@ -5084,7 +5118,7 @@ if __name__ == '__main__':
             # kept so, each a thing then or not (the thing itself too).)
             touches = re.search(re.escape(f"selftest {title} touches: ") + r"(\d+) of (\d+) made touchable or untouchable by its answers kept so; (\d+) of (\d+) made touchable things then, "
                                 r"(\d+) of (\d+) made untouchable not things then; (\d+) records of things it starts untouchable answered once made touchable", output)
-            tenth = (gzip.decompress(answerBytes) if answerBytes[:2] == b'\x1f\x8b' else answerBytes)[:4] in (b'SVOA', b'SVOB', b'SVOC')
+            tenth = (gzip.decompress(answerBytes) if answerBytes[:2] == b'\x1f\x8b' else answerBytes)[:4] in (b'SVOA', b'SVOB', b'SVOC', b'SVOD')
             tenthVersion = {'monkey': 30, 'monkey2': 31, 'tentacle': 29, 'indy3': 27}.get(gameid, 28)
             if (worlds/f'{gameid}-v{tenthVersion}.svx').exists() and answers.exists() and not tenth:
                 raise SystemExit(f'FAIL: {title}\'s things file not "SVOA" though exported as version {tenthVersion} (export {title} again: tools/export_worlds.py)')
@@ -5134,7 +5168,7 @@ if __name__ == '__main__':
             data = f.read_bytes() if f.exists() else b''
             # (From 0282 "SVOB" too: SVOA and more, the mansion's from 0282; from
             # 0286 "SVOC", the mansion's from then.)
-            return (gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data)[:4] in (b'SVOA', b'SVOB', b'SVOC')
+            return (gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data)[:4] in (b'SVOA', b'SVOB', b'SVOC', b'SVOD')
         known = [g for g, room in (('dig', 19), ('dig', 20), ('dig', 31), ('dig', 34), ('dig', 49), ('dig', 56), ('dig', 61), ('dig', 65), ('dig', 68), ('dig', 75),
                                    ('ft', 50), ('ft', 54), ('ft', 54), ('ft', 115), ('ft', 131), ('atlantis', 1), ('samnmax', 25), ('samnmax', 25))
                  if svoa(g) and (worlds/f'{g}-{room}.svw').exists()]

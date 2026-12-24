@@ -36308,3 +36308,134 @@ Final checks on the stacked tree (this binary, n5):
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0500: applied with its map rows merged (Full Throttle 52 rooms, 102 links). Its ValueBits use is + 15 (0478's row) as written.
+
+## Patch 0502 — Things files: a wide layout ("SVOD") for more marks and two values with marks, one key helper, and the export's silent limits told (no export version changes)
+
+Written on the live tree at 8591b97 (patches through 0483). This is step P1 of the things-file
+format design (S/fmt1/design.md §2, with its corrections). It lands on its own: no game's
+exported bytes change, so no export version moves.
+
+### What was wrong
+- **A valued answer's key was one u16.** Its low byte held the value read, and its high byte held
+  either the marks set or a second value (kWorldValueAlsos), never both. With 8 marks the high byte
+  was full, so no answer could read marks and a second value, and a ninth mark had nowhere to go.
+- **The export dropped a ninth mark without a word** (`marks.size() < kMostMarks`, 8). Maniac
+  Mansion uses all 8 today.
+- **The sandbox's key overwrote the marks.** Where a row had a second value, its line rebuilt the
+  key from the two values and dropped the marks part. It also read both values with keptValue, not
+  valueNow, so a row reading a kWorldCarriedValues value (0x6800 and up) with a second value
+  would have been read wrongly. No such row exists today.
+- **The Maniac block's limits cut answers without a word:** answers with a value kept past
+  kMostValued (4096), answers by marks at kMostMarked (1024), values left past kMostLeaves (8),
+  later steps past kMostLaterSteps (32), a later script past kMostLaterTicks, and lines past
+  kMostLines (16).
+- **Kept values past a byte are filed by their low byte** (Loom 113 and 196, Monkey Island 2's
+  251, Day of the Tentacle's 223). None of them collide today, but nothing would have caught two
+  values of one variable with the same low byte, or a value whose low byte is 0.
+- **Two internal order keys** (the answers by marks and by values kept, in a reversed export)
+  packed the marks set into 8 bits. With more marks they would collide.
+
+### What changed
+**common/scummverse_panel_engine.h, scummverse_panel.h, scummverse_panel.cpp (the reader):**
+- **"SVOD"** is all of SVOC, but wide:
+  - its marks go up to kMostMarks (now 16);
+  - each answer by the marks keeps its marks and the marks it sets in a u16 each;
+  - each valued key is a u32: the value read in bits 0 to 7, the second value in bits 8 to 15, and
+    the marks in bits 16 to 31.
+- SVO1 to SVOC are read exactly as before. They keep the 8-mark cap (kMostMarksNarrow), and the
+  film's mark check uses the wide cap only in an SVOD.
+- An SVOD key whose marks name a mark the file doesn't have is refused ("bad values").
+- `PanelBridge::valueKey(wide, read, also, marks)` builds the key both ways. A key with no marks
+  is the same in both layouts, and the narrow form is worldValueKey's.
+- `PanelBridge::wideValues(game)` says whether a game's file was an SVOD.
+- The key is unsigned 32-bit end to end: ValueAnswer::value, GameThings::value, valueAnswered,
+  valueLeaves, valueLater and valueLaterLine. A key in a `valued` pair (an int array) is read as
+  unsigned.
+
+**engines/scummverse/sandbox.cpp:** valueReader builds the key once with valueKey. Both values
+are read with valueNow. In an SVOD the marks stay in their own bits. In a narrow file a row with a
+second value files no marks, as before. The save loader now keeps a Mark below 16 (was 8).
+
+**engines/scumm/scummverse_world_export.inc (the writer):**
+- The marks go up to 16. If there are more than 8 the file is written as an SVOD; else it is
+  written as before, byte for byte.
+  - Maniac's key goes through valueKey.
+  - The marks and sets of its answers by marks are u16 in an SVOD, and its keys are u32.
+  - An SVOD always carries the SVO9 parts and the valued count.
+- The order keys of the answers by marks and by values kept are 64-bit, in the same order as
+  before. The valued key layout is: row, picture from, value index, second value's index (0 for
+  now), marks set. scummverseRunOrder now takes any key type.
+- **New warnings** (each ends with "things file limits"):
+  - a mark past 16;
+  - Maniac answers with a value kept past kMostValued, or cut short by kMostLeaves,
+    kMostLaterSteps, kMostLaterTicks or kMostLines;
+  - kMostMarked reached;
+  - more answers with a value kept than a file holds (the reader would refuse the whole file);
+  - a row reading both marks and a second value in a file that isn't wide;
+  - two values of one variable read by a value reader with the same low byte, or a value whose
+    low byte is 0 (kWorldKeptValues, kWorldValueBits, kWorldCarriedValues).
+
+  A value past a byte that stays distinct is only a debug(1) note.
+
+**tools/export_worlds.py:** fails on any "things file limits" warning.
+
+**tools/test_panel.cpp:**
+- An SVOD block:
+  - valueKey both ways, with the narrow form equal to worldValueKey;
+  - a 12-mark file, with an answer by mark 10 and keys with a value, a second value and marks 10
+    and 11, read through the bridge and as an int pair;
+  - a 16-mark file whose key reaches bit 31;
+  - an 8-mark SVOC read.
+  - Refused: 9 marks in SVO8 to SVOC, 17 in an SVOD, key marks or answer marks past the file's, a
+    file cut short anywhere, and an SVOD read as an SVOC.
+- The SVO8 refusal of too many marks now uses kMostMarksNarrow + 1 (9). With kMostMarks + 1 it
+  would no longer show that an old layout keeps the 8-mark cap.
+
+**tools/test_sandbox_engine.py and tools/test_world_setup.py:**
+- The readers accept SVOD. valued_answers reads its u16 marks and sets and its u32 keys.
+- New `check_formats`, run before the sandbox runs: every things file with valued answers is read
+  whole; it is SVOD only past 8 marks, never past 16; and no key has marks past its file's.
+
+### Exported bytes and versions
+No game's file changes: every game has 8 marks or fewer, no row reads marks and a second value,
+and the new checks only warn. So no export version moves (atlantis 42, maniac 53, monkey2 60,
+samnmax 43, indy3 58, monkey 44, zak 41, comi 43, tentacle 61, ft 44, loom 46, dig 59).
+No kept-class slots are used.
+
+### Tested
+Everything below ran on a Linux null build of this tree, through the shared gate, make -j2.
+- **Unit tests:** 21 of 21 pass, test_panel's new SVOD block among them.
+- **Panel mutations, 13 of 13 caught** by test_panel (an unmutated control passes):
+  - marks read as u8, sets read as u8, 17 marks taken, an SVOC taking 9 marks;
+  - an SVOD key read as u16, key marks past the file's taken, an SVOD not told wide;
+  - wideValues always false, a pair key read as signed 16;
+  - valueKey ignoring the marks, putting them at bit 8, its narrow form dropping the second
+    value, and its wide form dropping it.
+- **Game-only export (Maniac and Zak):** two runs with this build, and one with the base binary,
+  are byte-identical, 190 files, all equal to S/worlds-1. check_formats passes.
+- **Self-tests on it:**
+  - doors: 311 tried, 311 through, 0 failed;
+  - tour: passes;
+  - verbs: exits 17 on "Fate of Atlantis's fist fight: 0 of 0", as that export has no Atlantis.
+    The base binary does the same on the same export, and every self-test line is the same.
+- **Two full exports:** byte-identical, 1273 files, all equal to S/worlds-1. No "things file
+  limits" warning. check_formats passes on all 12 games.
+- **Export-side mutations** (Maniac exports from a copy of the tree):
+  - writer always SVOD: caught, as the file no longer reads;
+  - 17 marks plus a kept value of 257 beside 1: caught, the export fails with both new warnings;
+  - a ninth mark (not caught by design; this is the wide path working): Maniac's file becomes an
+    SVOD with 9 marks. Its 259 valued answers equal the SVOC's once their marks move from bit 8 to
+    bit 16. The verbs self-test lines are the same as this build's on the plain export;
+  - that ninth mark with the sandbox's key never wide: caught, the verbs self-test's Edsel
+    ending sticks at 2 of 8 steps.
+- **test_world_setup** (Maniac, Loom, Sam & Max): the first run failed at Sam & Max's debug-level
+  check. That check failed because Maniac's own svx differed between the two runs, and
+  one run left a .tmp beside it. Run again, it passed all 10 checks twice with this build and once with the base binary, so the
+  first failure was a timing flake in when the app is stopped, not this patch.
+
+Not run: the data suite, test_bootstrap and the full self-test set (RULES lists only the
+self-tests above).
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0501: the export's things line keeps 0492's post-line count beside this patch's limits told; test_sandbox_engine.py's valued_answers takes this patch's marks argument after 0484's check_bar_stool.

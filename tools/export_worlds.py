@@ -103,6 +103,16 @@ def main():
         if fists:
             print('\n'.join(fists) + '\nFAIL: fist fights not as their scripts set them (common/scummverse_world_catalog.h, kWorldFistFights)')
             return 1
+        # (From 0502: a things file's limits reached, told by the export: a
+        # mark past the most a file holds, answers with a value kept past the
+        # most or cut short (values left, later steps, their ticks, lines), a
+        # row of marks and a second value in a file not wide, two values kept
+        # filed alike by their low byte. Before, each was left out without a
+        # word.)
+        limits = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and 'things file limits' in line]
+        if limits:
+            print('\n'.join(limits) + '\nFAIL: a things file\'s limits reached (common/scummverse_panel_engine.h, kMostMarks, kMostValued, kMostLeaves, kMostLaterSteps, kMostLaterTicks, kMostLines, valueKey)')
+            return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)
         locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]

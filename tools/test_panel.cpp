@@ -4,7 +4,7 @@
 // line, things carried as names or pictures, arrows when there is more),
 // the game's lettering (widths, wrapping, speech at the scene's scale),
 // the plain rules for each verb, things carried from a scene, what a
-// thing's own script answers (the things files, SVO1 to SVOB), from 0290
+// thing's own script answers (the things files, SVO1 to SVOD), from 0290
 // one with no picture of its own carried by its name, from 0292 an answer
 // of two going elsewhere read by its second, controls
 // over the scene (Sam & Max's box, button and pointer), Full Throttle's
@@ -947,7 +947,7 @@ int main() {
 			for (const std::vector<uint8_t> &refused : {eight({{1400, 0, 1, "Hi"}}, 1308, 0, 2, 1, 2, {0, 1, 2}, false), eight({{168, 0, 1, "Hi"}, {66, 266, 0, ""}}, 1308, 0, 2, 1, 2, {0, 1, 2}, false),
 				eight(film, 1308, 0, 4, 1, 2, {0, 1, 2}, false), eight(film, 1308, 0, 2, 2, 2, {0, 1, 2}, false), eight(film, 1308, 0, 2, 1, 2, {0, 1, 2}, true)})
 				assert(!parseThings(refused.data(), refused.size(), things, error) && error == "bad close-up");
-			for (const std::vector<uint8_t> &refused : {eight(film, 1308, 2, 2, 1, 2, {0, 1, 2}, false), eight(film, 1308, 0, 2, 1, PanelBridge::kMostMarks + 1, {0, 1, 2}, false), eight(film, 1308, 0, 2, 1, 1, {0, 1, 2}, false),
+			for (const std::vector<uint8_t> &refused : {eight(film, 1308, 2, 2, 1, 2, {0, 1, 2}, false), eight(film, 1308, 0, 2, 1, PanelBridge::kMostMarksNarrow + 1, {0, 1, 2}, false), eight(film, 1308, 0, 2, 1, 1, {0, 1, 2}, false),
 				eight(film, 1308, 0, 2, 1, 2, {0, 4, 2}, false)})
 				assert(!parseThings(refused.data(), refused.size(), things, error) && error == "bad marks");
 			// (From a review of 0248: its lead past kMostFilmLead (its thing
@@ -1624,6 +1624,100 @@ int main() {
 		PanelBridge::clearThings();
 	}
 	std::puts("PASS: what a thing's own script does to a verb (from a picture: its picture after, the others, its line; any order; whole or not at all); a close-up's keypad, view (its turns, buttons, coins) or film (its lead, the one there, its events on their ticks, its mark); the marks and the answers that read them; Sam & Max's (taken, a thing given; no power, no close-ups); The Dig's and Full Throttle's (by their own verbs' kinds); Monkey Island's (by its panel's verbs' kinds); from 0258 SVO9, its answers whole (pictures past the second, flags apart, each line with who says it, the things given with their own pictures; cut short or out of range: refused whole; older readers as before); from 0267 SVOA, what its answers make touchable or untouchable (the thing itself, each other, one only that; refused in an SVO9, cut short or out of range; older readers leave out one only that; from 0278 the verbs an answer hands on, in order, left out by the older readers; in an SVO9 or out of range: refused; from 0283 where an answer takes the one played, read into the answer (an SVOB one's too), left out by the older readers; in an SVO9, half or out of range: refused); from 0282 SVOB, the answers played with a value kept, what they leave of them and their later steps (by their key; read in order; cut short, as an SVOA or out of range: refused whole; from 0312 of a kind up to 63, Loom's drafts); from 0286 SVOC, a later step a line with where it is said (its bounds and line through the bridge; in an SVOB, cut short or out of range: refused whole); two things of the later games (Use with one here, Give to someone, own and usual answers); from 0271 Loom's (by its controls' kinds: a tap, a second tap, each draft forwards or backwards)");
+
+	// (From 0502, "SVOD": all SVOC has, wide: up to 16 marks, each answer by
+	// them with its marks and sets a u16, each value read a u32 key, the value
+	// in bits 0 to 7, a second value 8 to 15, the marks 16 to 31
+	// (PanelBridge::valueKey). A file of 12 marks: an answer by mark 10 that
+	// sets mark 11, answers by a value and a second value with marks 10 and 11
+	// set, and one with neither; read through the bridge by valueKey's keys,
+	// wideValues so; of 16 marks, a key reaching bit 31. Refused: 17 marks,
+	// an SVOC (or older) of 9, a key's marks past the file's, cut short
+	// anywhere, read as an SVOC. The key not wide as before: worldValueKey's
+	// where it has no marks, the same wide.)
+	{
+		assert(PanelBridge::valueKey(false, 0x1FF, 0, 5) == 0x5FFu && PanelBridge::valueKey(false, 3, 2, 5) == 0x203u && PanelBridge::valueKey(false, 3, 0, 0x105) == 0x503u);
+		assert(PanelBridge::valueKey(true, 3, 2, 5) == 0x50203u && PanelBridge::valueKey(true, 0x103, 0x1FE, 0xFFFF) == 0xFFFFFE03u && PanelBridge::valueKey(true, 3, 0, 0x8000) == 0x80000003u);
+		for (int read : {0, 1, 7, 255, 1018}) for (int also : {0, 1, 4, 444})
+			assert(PanelBridge::valueKey(true, read, also, 0) == PanelBridge::valueKey(false, read, also, 0) && PanelBridge::valueKey(false, read, also, 0) == (unsigned)WorldCatalog::worldValueKey(read, also));
+		struct Wide { int marks; std::vector<int> marked; std::vector<unsigned> keys; };
+		auto thirteenth = [](const Wide &w, char tag = 'D') {
+			const bool wide = tag == 'D';
+			std::vector<uint8_t> v = {'S', 'V', 'O', (uint8_t)tag};
+			put16(v, 1); put16(v, 30); put16(v, 1); put16(v, 300); v.push_back(0); put16(v, 0); // (a place, its thing)
+			put16(v, 0); put16(v, 0);                              // (no answers, no parents)
+			put16(v, 0); put16(v, 0); v.push_back(0); put16(v, 0); // (no main power)
+			v.push_back(0);                                        // (no close-ups)
+			v.push_back((uint8_t)w.marks);
+			for (int k = 0; k < w.marks; ++k) v.push_back(k & 1);
+			put16(v, (int)w.marked.size());
+			for (int m : w.marked) {
+				put16(v, 30); put16(v, 300); put(v, {kUse, 0}); put16(v, 0); put16(v, 0);
+				if (wide) put16(v, m); else v.push_back((uint8_t)m);
+				put(v, {0, 0});
+				if (wide) put16(v, m << 1); else v.push_back((uint8_t)(m << 1));
+				v.push_back(3); put(v, {'S', 'e', 't'});
+			}
+			put16(v, 0); // (no icons)
+			put16(v, (int)w.keys.size());
+			for (unsigned key : w.keys) {
+				put16(v, 30); put16(v, 300); put(v, {kTurnOn, 0}); put16(v, 0); put16(v, 0);
+				if (wide) { put16(v, (int)(key & 0xFFFF)); put16(v, (int)(key >> 16)); } else put16(v, (int)key);
+				put(v, {1, 0, 0, 0}); // (its picture after 1, no flags, others or lines)
+				v.push_back(1); put16(v, 157); put16(v, (int)(key & 0xFF) + 1); // (a value it leaves: the key's low byte and 1)
+				v.push_back(0);
+			}
+			return v;
+		};
+		GameThings things;
+		std::string error;
+		char problem[64];
+		const unsigned both = PanelBridge::valueKey(true, 3, 2, 1 << 10 | 1 << 11), plain = PanelBridge::valueKey(true, 3, 0, 0), marksOnly = PanelBridge::valueKey(true, 0, 0, 1 << 11);
+		const Wide twelve = {12, {1 << 10}, {both, plain, marksOnly}};
+		const std::vector<uint8_t> wide = thirteenth(twelve);
+		assert(parseThings(wide.data(), wide.size(), things, error) && things.wide && things.marks.size() == 12 && things.marked.size() == 1 && things.marked[0].marks == 1 << 10 &&
+			things.marked[0].sets == 1 << 11 && things.marked[0].line == "Set" && things.valued.size() == 3);
+		assert(things.value(30, 300, kTurnOn, 0, 0, 0, both) && things.value(30, 300, kTurnOn, 0, 0, 0, plain) && things.value(30, 300, kTurnOn, 0, 0, 0, marksOnly) &&
+			!things.value(30, 300, kTurnOn, 0, 0, 0, both & 0xFFFF) && !things.value(30, 300, kTurnOn, 0, 0, 0, PanelBridge::valueKey(false, 3, 2, 0)));
+		assert(PanelBridge::loadThings(6, wide.data(), wide.size(), problem, sizeof(problem)) && PanelBridge::wideValues(6) && !PanelBridge::wideValues(7));
+		assert(PanelBridge::markCount(6) == 12 && PanelBridge::markKind(6, 11) == 1 && PanelBridge::markKind(6, 12) == -1);
+		int after = -1, others[3 * 4], count = -1, flags = -1, sets = -1, leaves[2 * 4];
+		char said[8];
+		assert(PanelBridge::markedAnswer(6, 30, 300, kUse, 0, 0, 1 << 10, after, others, count, 4, said, sizeof(said), flags, sets) && sets == 1 << 11 && std::string(said) == "Set");
+		assert(!PanelBridge::markedAnswer(6, 30, 300, kUse, 0, 0, 0, after, others, count, 4, said, sizeof(said), flags, sets));
+		assert(PanelBridge::valueAnswered(6, 30, 300, kTurnOn, 0, 0, 0, both) && PanelBridge::valueLeaves(6, 30, 300, kTurnOn, 0, 0, 0, both, leaves, 4) == 1 && leaves[0] == 157 && leaves[1] == 4);
+		assert(PanelBridge::valueAnswered(6, 30, 300, kTurnOn, 0, 0, 0, marksOnly) && !PanelBridge::valueAnswered(6, 30, 300, kTurnOn, 0, 0, 0, PanelBridge::valueKey(true, 0, 0, 1 << 10)));
+		const int keyed[2] = {0, (int)both}; // (a key in a pair, an int: read as unsigned)
+		int after13 = -1, flags13 = -1, others13[4 * 4], count13 = -1, lines13 = -1;
+		assert(PanelBridge::thingAnswer(6, 30, 300, kTurnOn, 0, 0, after13, flags13, others13, count13, 4, lines13, keyed) && after13 == 1 && !count13 && !lines13);
+		// (16 marks: the last at bit 31 of a key.)
+		const unsigned top = PanelBridge::valueKey(true, 1, 0, 1 << 15);
+		const std::vector<uint8_t> sixteen = thirteenth({PanelBridge::kMostMarks, {1 << 14}, {top}});
+		assert(top == 0x80000001u && parseThings(sixteen.data(), sixteen.size(), things, error) && things.marks.size() == 16 && things.marked[0].sets == 1 << 15 && things.value(30, 300, kTurnOn, 0, 0, 0, top));
+		assert(PanelBridge::loadThings(6, sixteen.data(), sixteen.size(), problem, sizeof(problem)) && PanelBridge::valueAnswered(6, 30, 300, kTurnOn, 0, 0, 0, top));
+		const int topKeyed[2] = {0, (int)top};
+		assert(PanelBridge::thingAnswer(6, 30, 300, kTurnOn, 0, 0, after13, flags13, others13, count13, 4, lines13, topKeyed) && after13 == 1);
+		// (A file not wide: wideValues not so; up to 8 marks read, 9 refused.)
+		const std::vector<uint8_t> eight = thirteenth({PanelBridge::kMostMarksNarrow, {1 << 7}, {PanelBridge::valueKey(false, 3, 0, 1 << 7)}}, 'C');
+		assert(parseThings(eight.data(), eight.size(), things, error) && !things.wide && things.marks.size() == 8 && things.marked[0].marks == 1 << 7 && things.value(30, 300, kTurnOn, 0, 0, 0, 0x8003u));
+		assert(PanelBridge::loadThings(6, eight.data(), eight.size(), problem, sizeof(problem)) && !PanelBridge::wideValues(6) && PanelBridge::valueAnswered(6, 30, 300, kTurnOn, 0, 0, 0, 0x8003u));
+		for (char tag : {'8', '9', 'A', 'B', 'C'}) {
+			const std::vector<uint8_t> nine = thirteenth({PanelBridge::kMostMarksNarrow + 1, {}, {}}, tag);
+			assert(!parseThings(nine.data(), nine.size(), things, error) && error == "bad marks" && things.marks.empty());
+		}
+		const std::vector<uint8_t> seventeen = thirteenth({PanelBridge::kMostMarks + 1, {}, {}});
+		assert(!parseThings(seventeen.data(), seventeen.size(), things, error) && error == "bad marks" && things.marks.empty());
+		const std::vector<uint8_t> past = thirteenth({12, {}, {PanelBridge::valueKey(true, 3, 0, 1 << 12)}}), pastMarked = thirteenth({12, {1 << 12}, {}});
+		assert(!parseThings(past.data(), past.size(), things, error) && error == "bad values" && things.valued.empty());
+		assert(!parseThings(pastMarked.data(), pastMarked.size(), things, error) && error == "bad marks" && things.marked.empty());
+		for (size_t cut = 1; cut < wide.size() - 4; ++cut) assert(!parseThings(wide.data(), wide.size() - cut, things, error) && things.valued.empty() && things.marks.empty());
+		std::vector<uint8_t> asTwelfth = wide;
+		asTwelfth[3] = 'C';
+		assert(!parseThings(asTwelfth.data(), asTwelfth.size(), things, error) && things.valued.empty());
+		PanelBridge::clearThings();
+		assert(!PanelBridge::wideValues(6));
+	}
+	std::puts("PASS: from 0502 SVOD, its marks and value keys wide (16 marks, each answer's marks and sets in a u16, a key's value, second value and marks each in its own bits, bit 31 reached; read through the bridge by valueKey's keys, wideValues so; 17 marks, 9 in an older file, a key's marks past the file's, cut short or read as an SVOC: refused whole); valueKey not wide as before (worldValueKey's where it has no marks, the same wide)");
 
 	// Things carried from a scene (the bridge; its picture below): only what differs from the
 	// place without it, through the scene's palette; kept panel to panel and
