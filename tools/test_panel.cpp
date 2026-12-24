@@ -2907,7 +2907,7 @@ int main() {
 		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
 		int boxRows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == snm && v.room != 35 && v.room != 56) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's)
+			if (v.game == snm && v.room != 35 && v.room != 56 && v.room != 28) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's; from 0496 nor room 28's ball of twine's)
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
@@ -3165,9 +3165,46 @@ int main() {
 		assert(!worldKeptValue(snm, kWorldVortexValue) && !worldPiecesValue(snm, kWorldVortexValue) && kWorldVortexValue + 3 < kWorldTiedNeed && kWorldVortexValue > kWorldRoadMet + 8);
 		for (int g = 0; g < worldGameCount(); ++g) for (int k = 0; k <= 3; ++k)
 			assert(!worldDialValue(g, kWorldVortexValue + k) && !worldProbeValue(g, kWorldVortexValue + k) && !worldGatorsValue(g, kWorldVortexValue + k) && !worldRoadValue(g, kWorldVortexValue + k));
-		assert(worldExportVersion("samnmax") == kWorldExportVersion + 18);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 18); // (from 0496 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0470 Sam & Max's Mystery Vortex, its magnets' levers opening its hall's doors and its mirror to them, in the catalog (export version 43)");
+	// (From 0496) Sam & Max's mood ring: the ball retriever (242) used on the
+	// ball of twine (room 28, 285), one row read by the magnet on it (its
+	// class 6, kWorldClassValue + 13) and bit 220 too (kWorldValueAlsos),
+	// that bit kept; the ring (286) carried late; room 39's entry played
+	// through, its game's alone; the hall's door drawn preset, the first of
+	// its doors; the version, 44.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		int rows = 0;
+		const WorldValueReader *ball = nullptr;
+		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == snm && v.room == 28) { ball = &v; ++rows; }
+		assert(rows == 1 && ball->object == 285 && ball->kind == kWorldVerbUse && ball->with == 242 && !ball->need && ball->reads == kWorldClassValue + 13 && !ball->later && !ball->kids && !ball->marks);
+		const WorldKeptClass *magnet = worldKeptClass(snm, ball->reads);
+		assert(magnet && magnet->object == 242 && magnet->cls == 6 && worldKeptValue(snm, ball->reads));
+		assert(worldValueAlso(*ball) == 0x8000 + 220 && worldKeptValue(snm, 0x8000 + 220) && !worldKeptValue(snm, 0x8000 + 221) && !worldKeptValue(snm - 1, 0x8000 + 220));
+		int alsos = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) if (a.game == snm && a.room == 28) { ++alsos; assert(a.object == 285 && a.kind == kWorldVerbUse && a.with == 242 && a.reads == ball->reads && a.also == 0x8000 + 220); }
+		assert(alsos == 1);
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) if (l.game == snm) { ++late; assert(l.thing == 286); }
+		assert(late == 1);
+		int played = 0;
+		for (const WorldEntryPlayed &e : kWorldEntriesPlayed) { ++played; assert(e.game == snm && e.room == 39); }
+		assert(played == 1 && worldEntryPlayed(snm, 39) && !worldEntryPlayed(snm, 37) && !worldEntryPlayed(snm, 38) && !worldEntryPlayed(snm - 1, 39));
+		for (int r : {15, 16, 25, 45, 53}) assert(!worldEntryPlayed(snm, r));
+		const WorldVortex *v = worldVortexHall(snm, 37);
+		int presets = 0;
+		for (const WorldPresetVar &p : kWorldPresetVars) if (p.game == snm) { ++presets; assert(p.var == 252 && v && p.value == v->doors[0]); }
+		assert(presets == 1);
+		const WorldLink *back = worldLinkFrom(snm, 39, 365);
+		assert(back && back->target == 37 && !back->arrival);
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 19);
+	}
+	std::puts("PASS: from 0496 Sam & Max's mood ring, given by the ball of twine and to Shuv-Oohl, back into the vortex's hall, in the catalog (export version 44)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

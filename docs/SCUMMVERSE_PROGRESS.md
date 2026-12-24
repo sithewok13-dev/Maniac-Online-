@@ -35609,3 +35609,132 @@ crashed the run (fixed in the case).
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0494: applied with its catalog rows after the others'.
+
+## Patch 0496 — Sam & Max's mood ring: the ball retriever with the magnet on it used on the ball of twine gives the ring, the ring given to Shuv-Oohl gives the potion and goes back into the vortex's hall by the door drawn (samnmax export version 44)
+
+Written on the live tree at 0483 (8591b97, samnmax export version 43). Redone
+from snm9's report of the lost patch (provisional 0491). Checked against the
+original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 28 (the twine museum): its ball of twine (285) used with the ball
+    retriever (242) plays the object's Use (event 3). With the retriever's
+    class 6 (the magnet on it, as its Use with the magnet, 176, in room 24's
+    242 code sets it) and bit 220 clear, it starts local script 202: the
+    mood ring (286) given (global script 54), the magnet picked up again,
+    the retriever's class 6 taken, bit 220 set. With the class 6 gone or bit
+    220 set, its lines. The catalog had no row for it, so it was the usual
+    answer; and the export never captured an inventory picture for things
+    given by a kWorldValueReaders row, so the new engine could not carry the
+    ring even had it been given.
+  - Room 39 (Shuv-Oohl's): its entry starts local script 201, a cut-scene
+    with walks (Sam and Max put at the door, walked in) and lines, which ends
+    by starting global script 87, her talk (its first part a cut-scene, then
+    script 9 takes the verb script for its menus). The export's arrival ran
+    16 cycles without walking anyone, so the cut-scene was left half played;
+    giving the ring to her (costume 201: local 204, event 3 with 286, local
+    202) answered nothing.
+  - Local 202 gives the frog potion (366), drops the ring, sets bit 168 and
+    ends with loadRoomWithEgo(var252, 37): back into the vortex's hall at the
+    door its entry drew (var252, one of 345 to 348). The export had var252
+    0. The new engine arrived from room 39 by the hall's first door to it
+    (345), whichever door was drawn (0470's "not modelled").
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldValueReaders: {6, 28, 285, Use, 242} reading kWorldClassValue + 13
+    (242's class 6, kept since 0326); kWorldValueAlsos: the same row also by
+    bit 220; kWorldKeptValues: bit 220 (1).
+  - kWorldLateCarried: {6, 286}.
+  - New kWorldEntriesPlayed {6, 39} and worldEntryPlayed(game, room).
+  - kWorldPresetVars: {6, 252, 345} (the hall's first door).
+  - samnmax 18 -> 19 (export version 44), and its version note.
+- Export (engines/scumm/scummverse_world_export.inc, Sam & Max's branch).
+  - arrive(): a place of kWorldEntriesPlayed plays on after the usual
+    cycles, its walks walked, until its cut-scenes are over (two frames
+    without one, at most 600), then the verb script is put back as it was
+    before the arrival, and nothing is left running. Only listed places:
+    doing it for every Sam & Max place wiped out the answers of rooms 15,
+    16, 25, 45 and 53 (snm9's finding).
+  - kWorldLateCarried is now read by Sam & Max's branch too: such a thing is
+    carried in its answers of two from the place whose code has it, and its
+    inventory picture captured.
+  - Things given by Sam & Max's rows of kWorldValueReaders are added to
+    `given`, so their inventory pictures are captured.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - vortexArrival(game, room): into a vortex's hall, the door drawn
+    (vortexDrawn first, as the hall's entry draws it); 0 elsewhere.
+  - travel(): a link with no arrival into the hall arrives there (not on the
+    tour's way); goThere(): `at = g.at ? g.at : vortexArrival(...)` on top of
+    0479's g.at.
+  - The doors self-test expects that arrival where it counts "at the door
+    back".
+  - Verbs self-test: new line "Sam & Max's mood ring" (in
+    samnmaxTalksPlayed): the retriever carried from room 24 with its class 6
+    kept at 1 (as the magnet used on it leaves it), held and used on the ball
+    of twine: its lines in turn as recorded for that value; the ring and the
+    magnet carried by their pictures, the class taken, bit 220 kept; through
+    a save and a load; in room 39 the ring held and given to Shuv-Oohl by a
+    tap: her lines in turn as recorded, the one played on their way to room
+    37, then there, the ring gone, the potion carried by its picture, nearer
+    the door drawn than any other hall door (a door other than the first is
+    made the drawn one, so that it is told apart from the preset's); through
+    a save and a load.
+- Root.
+  - tools/test_panel.cpp: new 0496 case (the row, its also and kept bit,
+    the late ring, room 39 alone in kWorldEntriesPlayed and none of rooms
+    15, 16, 25, 45, 53, the preset at the hall's first door, room 39's door
+    back with no arrival, version 44). 0470's case now asks its version at
+    + 18 or more; 0324's boxRows leaves out room 28.
+  - tools/test_sandbox_engine.py: the new line checked, gated on
+    samnmax-v44 and rooms 24 and 28 (and the vortex's case).
+- Not modelled / known gaps.
+  - var244 (local 202 draws it when the ring is first answered) is not kept.
+  - Bit 168 (the potion given) is set by the game; it is not a kept value
+    here (no Sam & Max answer exported reads it).
+  - The magnet put on the retriever is not played in the new test; its
+    class is set as that answer leaves it (0324's box test plays that use).
+- Tests (RESULTS; every build, export and self-test through fix/heavy.sh,
+  make -j2, in a scratch copy of the live tree at 8591b97 plus this patch).
+  - Build: rc 0 (and again after the sandbox mutation was undone, and after
+    the doors self-test's change).
+  - Unit tests (ut/run-all.sh on that tree): 21 passed, 0 failed. test_panel
+    193 PASS lines, the 0496 one among them.
+  - Sam & Max-only export (with the mansion's), against the same export by
+    the live binary: only samnmax-things.svo differs (and samnmax-v43.svx is
+    now samnmax-v44.svx); every scene, room 37's too, is byte for byte the
+    same; the warnings the same by kind and count. Its log (debug level 2):
+    room 39's 0x8000 + 201 given 286 goes to room 37; 286 and 366 given
+    with their inventory pictures (15 things given, 15 pictured, 0
+    without); 1 thing carried by kWorldLateCarried.
+  - Verbs self-test on that export: the new line "Sam & Max's mood ring: 1
+    of 1 played ..., 18 lines said in turn, 1 kept through saves and loads; 0
+    failed". Against the live binary on the live export, the only other
+    changes are Sam & Max's: its own sentences 1562 of 1572 records -> 1566
+    of 1576 (room 39 answering with its entry played through), its two
+    things 647 of 652 -> 648 of 654 (6 not tried, 5 before), answers past
+    the second picture 23 -> 27, lines by someone else 314 -> 315. The run
+    exits 17 both before and after: with only two games exported, Fate of
+    Atlantis's fist fight (its rooms not exported, 1 failed) and the
+    mansion's "verbs" line (3 failed) fail the same way on the live binary.
+  - Doors self-test: 166 tried, 165 through, 164 of 164 at the door back, 0
+    failed; the same line as the live binary's (before the doors test's own
+    arrival was made vortexArrival it read 163 of 164: room 39's door back
+    now arrives by the drawn door). Tour self-test: the same lines as the
+    live binary's.
+  - Two full exports of all twelve games: 1273 files each, byte for byte the
+    same (exit 0). Against the live tree's build/worlds (0483), only
+    samnmax-things.svo differs, besides the version marker (and build/worlds'
+    old zak-van.svv, no longer written). No "world things" warning.
+  - Mutations, each caught by test_panel (abort): kWorldEntriesPlayed room 39
+    -> 38; the late ring 286 -> 287; the kept bit 220 -> 221; the preset door
+    345 -> 346; samnmax 19 -> 18. Sandbox: vortexArrival returning 0 -> the
+    verbs self-test's mood ring 0 of 1 played, 1 failed (exit 17).
+  - tools/test_sandbox_engine.py's new regex tried alone on the self-test's
+    output: it matches (1, 1, 18, 1, 0). The script itself was not run.
+  - Patches checked with git apply --check on a copy of the live files.
+  - Not run: the data suite, tools/test_sandbox_engine.py whole,
+    tools/test_bootstrap.py, make in the live build/null. (The scratch build
+    tree is a copy of live's build/null, configured with a relative srcdir;
+    the setup note's probe tests were not run on it.)
+- Not tested on an iPhone.
+
+- Stacked in stack16 on 0495. Its persisted engine patch also carried 0489's engine changes (its working tree had them); only its own changes are here, taken as the difference from 8591b97 with 0489's engine part. Stacker fix: the verbs self-test's records of two things held from its box count one whose first thing is late carried and listed by no place (this patch's mood ring, 286, given to Shuv-Oohl in room 39, played by its own case) as not tried for want of a picture to carry, a reason test_sandbox_engine.py sums (before: 6 not tried, 5 with a reason).

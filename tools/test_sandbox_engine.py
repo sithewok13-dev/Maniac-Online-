@@ -3334,6 +3334,19 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s Mystery Vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if vortexCases:
             print(f'PASS: {svortex.group(1)} of Sam & Max\'s Mystery Vortex played as a player plays it (its magnets\' levers set, a wrong door turned round, the drawn one on into room 39), {svortex.group(3)} kept')
+        # (From 0496, where its export is 0496's (samnmax-v44): the mood ring as
+        # a player plays it: the ball retriever with the magnet on it used on
+        # the ball of twine (room 28), the ring carried, through a save and a
+        # load; given to Shuv-Oohl (room 39), the potion carried, back in the
+        # vortex's hall (room 37) by the door drawn. Before, the ring had no
+        # picture to carry it by, and given to her it answered nothing.)
+        sring = re.search(r"selftest Sam & Max's mood ring: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        ringCases = 1 if vortexCases and exported_since(worlds, 'samnmax', 44) and all((worlds/f'samnmax-{room}.svw').exists() for room in (24, 28)) else 0
+        if (ringCases and not sring) or (sring and (sring.group(5) != '0' or sring.group(1) != sring.group(2) or int(sring.group(2)) < ringCases or
+                (ringCases and (int(sring.group(3)) < 2 or int(sring.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s mood ring as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if ringCases:
+            print(f'PASS: {sring.group(1)} of Sam & Max\'s mood ring played as a player plays it (the ring given by the ball of twine, given to Shuv-Oohl, back in the hall by the door drawn), {sring.group(3)} lines said, {sring.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
