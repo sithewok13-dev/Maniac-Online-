@@ -378,6 +378,12 @@ NOT_DOORS |= {('monkey', 34, 445)}
 # (The duelling field, room 24, which the clearing's 588 loads, is a screen
 # shown from there, the catalog's kWorldInsides, not a place of the map.)
 NOT_DOORS |= {('comi', 22, 590)}
+# From 0486 Fate of Atlantis's cat figurines on room 7's shelf (116 to 119):
+# trodden on, its game drops Indy into room 3 (local 201) once a second is,
+# the cat or the trap picked by chance (local 207); here things, the one its
+# start gives the cat (119) giving the wax cat as it is picked up (the
+# catalog's kWorldValueReaders).
+NOT_DOORS |= {('atlantis', 7, obj) for obj in range(116, 120)}
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

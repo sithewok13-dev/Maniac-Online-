@@ -5952,7 +5952,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 21 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 22 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -9225,9 +9225,9 @@ int main() {
 				assert(v.object == 83 && v.kind == kWorldVerbUse && v.with == 68 && v.reads == 0x8000 + 217 && !v.need && !worldValueAlso(v));
 			}
 		}
-		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && (v.room == 3 || v.room == 6); // (from 0485 room 7's: see its case)
+		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && v.room == 6; // (from 0485 room 7's, from 0486 room 3's: see their cases)
 		assert(caseRows == 5 && chest == 1 && !others);
-		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 1);
+		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 2); // (from 0486 the furnace's too)
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 68;
 		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 1 && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
@@ -9380,6 +9380,34 @@ int main() {
 		for (const WorldFistFight &f : kWorldFistFights) if (f.room != 32 && f.room != 65) assert(!f.playedX && !f.opponentX);
 	}
 	std::puts("PASS: from 0485 Fate of Atlantis's Lost Dialogue by the coal and the book (bit 218), and Omar's house's fist fight (kWorldFistCatches' second row, bit 319 kept), in the catalog");
+	// (From 0486) Fate of Atlantis's Lost Dialogue by 219, by the wax cat:
+	// room 3's furnace (52) used with the wax cat (112) by bit 219, its one
+	// row in room 3, played the furnace's way (kWorldHandsOns' second row,
+	// not the other way round); room 7's cat figurines (116 to 119) no ways
+	// of its map (its coal chute, 113, still one to room 3), so 260 of them;
+	// version 44 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4, cat = 0x8000 + 219;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 44);
+		int furnace = 0, three = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != atlantis || v.room != 3) continue;
+			++three;
+			furnace += v.object == 52 && v.kind == kWorldVerbUse && v.with == 112 && !v.need && v.reads == cat && !worldValueAlso(v) && !v.bare && !v.later;
+		}
+		assert(furnace == 1 && three == 1 && worldKeptValue(atlantis, cat) && worldTalkChance(atlantis, cat));
+		assert(worldHandsOn(atlantis, 3, 52, 112) && !worldHandsOn(atlantis, 3, 112, 52) && kWorldHandsOns[1].game == atlantis && kWorldHandsOns[1].object == 52);
+		const WorldMap *map = worldMap(atlantis);
+		int statues = 0, chute = 0;
+		for (int i = 0; map && i < map->linkCount; ++i) {
+			const WorldLink &l = map->links[i];
+			statues += l.room == 7 && l.object >= 116 && l.object <= 119;
+			chute += l.room == 7 && l.object == 113 && l.target == 3;
+		}
+		assert(map && map->linkCount == 260 && !statues && chute == 1);
+	}
+	std::puts("PASS: from 0486 Fate of Atlantis's Lost Dialogue by the wax cat (room 7's cat figurines no ways down, room 3's furnace by bit 219, kWorldHandsOns) in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.

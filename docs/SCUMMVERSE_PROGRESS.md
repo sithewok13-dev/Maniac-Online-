@@ -34512,3 +34512,121 @@ this patch), every build and export through the gate:
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0484: applied as written.
+
+## Patch 0486 — Fate of Atlantis's Lost Dialogue by the wax cat: room 7's cat figurine, room 3's furnace (atlantis export version 44)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 44 ("atlantis-v44", catalog `? 19`). It is incremental on 0485
+(v43). It redoes atl11's lost patch (S/briefs/atl11.md), re-surveyed with
+descumm on the DOS floppy edition. Nothing from the game's scripts or text
+is copied; numbers only.
+
+### What the original does
+
+- **Bit 219** is the third place Costa's talk can pick
+  (kWorldTalkChances 217–219).
+- **Room 7's cat figurines (116–119).** Picking one up runs local 206
+  (verb 11).
+  - Only the figurine that has class 18 gives the wax cat: pickupObject(112).
+    The others give only a line.
+  - Its game chooses that figurine by chance the first time a player
+    treads on one (local 207). Here it is 119, as its start has it.
+  - Treading on the figurines (verb 10) also drops Indy into room 3
+    (local 201).
+- **Room 3's furnace (52).**
+  - It opens with verb 3 (global 62, which needs its class 6) and is then
+    at picture 1.
+  - The wax cat's own Use (its verb 8) hands the sentence on to the
+    furnace.
+  - The furnace's verb 8, open, with Local[0] == 112 and the cat owned by
+    Indy:
+    - with 219 set: room 3's local 205, a cut-scene. The cat is taken
+      (owner 0), the Lost Dialogue (937) is given and bit 210 is cleared.
+    - with 219 clear: the cat melts (owner 0) and nothing is given.
+  - Shut, the furnace says a line.
+
+### What changes
+
+- **Catalog.**
+  - kWorldValueReaders: `{4, 3, 52, Use, 112, …, 0x8000 + 219}`.
+  - kWorldHandsOns: a second row `{4, 3, 52, 112}`, the cat's Use played as
+    the furnace's.
+  - Atlantis export version 18 → 19.
+- **Maps.**
+  - Room 7's figurines 116–119 are no longer ways down to room 3. The
+    links 7:116–119 → 3 are removed, so the Atlantis link count goes
+    264 → 260 (`engine/common/scummverse_world_maps.inc`).
+  - `tools/world_maps.py` lists the four in NOT_DOORS, so regenerating the
+    maps keeps them out. The chute (113 → 3) is kept.
+  - The figurines are now things with their own answers. 119's pick-up
+    gives the wax cat.
+- **Sandbox.** atlantisDialoguePlayed gets two new cases, so it goes 6 → 8.
+  1. With 219 kept: 116 picked up gives nothing; 119 gives the cat; the
+     furnace is opened (picture 1); the cat used on it is gone and 937 is
+     carried; this holds through a save and a load; Indy's office's talk
+     begins.
+  2. With 217 kept: the cat used on the open furnace is gone and nothing is
+     given.
+- **Tests.**
+  - `tools/test_panel.cpp`:
+    - Atlantis reader rows go 21 → 22.
+    - The 0400 case's "others" now counts room 6 only.
+    - kWorldHandsOns goes 1 → 2.
+    - A new 0486 case checks the furnace row, its hands-on, the map's 260
+      links, no figurine links and the chute kept.
+  - `tools/test_sandbox_engine.py`:
+    - The Lost Dialogue line expects 8 cases from v44.
+    - A new check_lost3 checks that the furnace answers with the cat at 219
+      clear and set, from pictures 0 and 1.
+
+### Not done
+
+atl13's item 1 is not folded in:
+- the figurines drawn as actors (costume 128);
+- 119 hidden once the cat is taken;
+- 118 never drawn.
+
+The export never runs room 7's entry, so the class-160 change on Var[210]
+needs its own handling. It is left for atl13.
+
+The random choice of the cat's figurine is not modelled either: it is
+always 119.
+
+### What was tested
+
+All of these ran on 0485's tree with this patch applied. Every build and
+export went through the gate.
+
+- **test_panel:** 194 PASS, exit 0, including the new 0486 case.
+- **Build** (null backend): passes.
+- **Two full exports** (all 12 games):
+  - both exit 0;
+  - byte-identical to each other;
+  - against the 8591b97 baseline (S/worlds-1), only Atlantis files differ;
+  - against 0485's export, only atlantis-things.svo and the version marker
+    (v43 → v44) differ.
+- **Sandbox self-tests** (verbs, doors and tour) on the full export: pass.
+  - Lost Dialogue: 8 of 8, 0 failed.
+  - Every self-test line reads 0 failed.
+- **Python checks** on the full export, all passing:
+  - check_lost3: 4
+  - check_lost2: 8
+  - check_fists: 15
+  - check_whole_vars: 565
+  - check_arrivals: 19
+  - check_things: 52
+- **Mutations:**
+  - Furnace row read by 218 instead of 219: test_panel fails.
+  - kWorldHandsOns' furnace row removed: test_panel fails.
+  - Not caught by the self-test: the same hands-on removal, rebuilt and
+    exported, still plays the verbs line 8 of 8. The sandbox plays "cat on
+    furnace" through the furnace's own row with 112, so the hands-on row
+    only matters for the other order. Only test_panel guards it.
+- **Unit tests:** run-all.sh was not rerun for this patch. It ran green
+  (21/21) on 0485, and 0486 changes only the catalog, the maps, the sandbox
+  self-test and the tests, which test_panel covers.
+- **Not run:** the data suite and test_bootstrap.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0485: applied as written.

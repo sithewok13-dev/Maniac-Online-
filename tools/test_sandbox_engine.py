@@ -725,6 +725,22 @@ def check_lost2(worlds):
     return len(rows)
 
 
+def check_lost3(worlds):
+    # (From 0486) Fate of Atlantis's Lost Dialogue by bit 219, wherever its
+    # export is 0486's (atlantis-v44): the wax cat (112) used on room 3's
+    # furnace (52) answered at 219 clear and set from its pictures 0 (shut:
+    # a line) and 1 (open: melted, or the Lost Dialogue's cut-scene, local
+    # 205; the cat used up is played by the verbs check).
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 44) or not path.exists():
+        return 0
+    rows = [a for a in valued_answers(path, takes=True) if a[:3] == (3, 52, 8) and a[4] == 112]
+    if sorted((a[3], a[5]) for a in rows) != [(0, 0), (0, 1), (1, 0), (1, 1)]:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s wax cat on room 3\'s furnace not answered by bit 219 as its scripts have it: {rows} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return len(rows)
+
+
 def talk_steps(path, room, obj, kind, taken=False, ways=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
@@ -2122,6 +2138,9 @@ if __name__ == '__main__':
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
         fists = check_fists(worlds)
         lost2 = check_lost2(worlds)
+        lost3 = check_lost3(worlds)
+        if lost3:
+            print(f'PASS: Fate of Atlantis\'s wax cat on room 3\'s furnace answered by bit 219: {lost3} answers (from 0486)')
         if lost2:
             print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
@@ -3785,12 +3804,14 @@ if __name__ == '__main__':
         # given. Through saves and loads: four cases. (From 0485, atlantis-v43,
         # by 218 the lump of coal (room 3, 53) used on room 7's book (132), the
         # fallen book (133) picked up: the Lost Dialogue given, the office's
-        # talk begun; by 217 the coal used up, nothing given: six cases.)
+        # talk begun; by 217 the coal used up, nothing given: six cases. From
+        # 0486, atlantis-v44, by 219 the wax cat from room 7's cat figurine 119
+        # used on room 3's furnace open: given; by 217 the cat used up: eight.)
         ld = re.search(r"selftest Fate of Atlantis's Lost Dialogue: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talks, picked (\d+), (\d+) and (\d+) times \(217 to 219\), (\d+) kept through saves and loads; (\d+) failed", output)
         lostCases = 4 if exported_since(worlds, 'atlantis', 39) and all((worlds/f'atlantis-{room}.svw').exists() for room in (1, 2, 4, 5, 19)) and \
             (worlds/'atlantis-talks.svq').exists() else 0
         if lostCases and exported_since(worlds, 'atlantis', 43) and all((worlds/f'atlantis-{room}.svw').exists() for room in (3, 7)):
-            lostCases = 6
+            lostCases = 8 if exported_since(worlds, 'atlantis', 44) else 6
         if not ld or ld.group(8) != '0' or ld.group(1) != ld.group(2) or int(ld.group(2)) < lostCases or \
                 (lostCases and (int(ld.group(3)) < 40 or min(int(ld.group(k)) for k in (4, 5, 6)) < 1 or int(ld.group(7)) < 2)):
             raise SystemExit('FAIL: Fate of Atlantis\'s Lost Dialogue (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])

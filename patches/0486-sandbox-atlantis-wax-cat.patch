@@ -1,0 +1,184 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index fc77c1ec..ce0cc3e7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -674,6 +674,11 @@ static const int kWorldExportVersion = 25;
+ // house fought in on the fists path, kWorldFistCatches' second row, bit 319
+ // kept, its fight's two filed where room 65's local 203 walks them):
+ // "atlantis-v43".
++// From 0486 Fate of Atlantis's again (the Lost Dialogue by bit 219 had by the
++// wax cat: room 7's cat figurines no ways down to room 3, the one its game
++// starts with the cat in (119) picked up giving the wax cat, used on room
++// 3's furnace open, kWorldValueReaders, kWorldHandsOns' second row):
++// "atlantis-v44".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -827,7 +832,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 34 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463)
+ 		same(gameid, "indy3") ? 33 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482)
+ 		same(gameid, "samnmax") ? 18 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470)
+-		same(gameid, "atlantis") ? 18 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485)
++		same(gameid, "atlantis") ? 19 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486)
+ 		same(gameid, "loom") ? 21 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -4133,7 +4138,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// its five screws out, their class 6 cleared) and room 7's book (133, by 218 once its
+ 	// local 204 has shown it) are not rows: none of the things they need is
+ 	// had in the new engine (see the survey of 0400). From 0485 room 7's book
+-	// is: see below.)
++	// is, and from 0486 room 3's furnace: see below.)
+ 	{4, 4, 65, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 65, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+ 	{4, 4, 68, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0}, {4, 4, 68, kWorldVerbClose, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+ 	{4, 4, 68, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 37, 0, 0, 0},
+@@ -4151,6 +4156,21 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// it. Read with descumm, nothing copied. Room 6's bookcase (95, by 218
+ 	// with its five screws out) is still not a row.)
+ 	{4, 7, 132, kWorldVerbUse, 53, 0, 0, 0, 0x8000 + 218, 0, 0, 0}, {4, 7, 133, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 218, 0, 0, 0},
++	// (From 0486 the Lost Dialogue given where Costa's talk has it lie by
++	// 219, as its game gives it by the wax cat: the cat figurine its game
++	// starts with class 18 (room 7's 119: its Pick up, local 206, gives the
++	// wax cat, 112, with it; the others, 116 to 118, without it, only a
++	// line) picked up, then the cat used on room 3's furnace (52) open (its
++	// picture 1, as its Open, global 62, leaves it): the cat's own Use hands
++	// it on (kWorldHandsOns), the furnace's verb 8 with 219 set plays room
++	// 3's local 205, a cut-scene: the cat taken, the Lost Dialogue given
++	// (937, bit 210 cleared); with 219 clear the cat melts, taken, nothing
++	// given; the furnace shut, a line. Read with descumm, nothing copied. Its
++	// game picks the figurine with the cat by chance as a player first
++	// treads on one (room 7's local 207: here 119, as its start has it), and
++	// treading on the figurines drops Indy into room 3 (local 201: no ways
++	// down here, NOT_DOORS of tools/world_maps.py).)
++	{4, 3, 52, kWorldVerbUse, 112, 0, 0, 0, 0x8000 + 219, 0, 0, 0},
+ 	// (From 0308 Day of the Tentacle's horse asleep: see below.)
+ 	{5, 21, 145, kWorldVerbUse, 710, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 145, kWorldVerbTalk, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+ 	{5, 21, 146, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0}, {5, 21, 146, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 104, 0, 0, 0},
+@@ -7507,7 +7527,7 @@ static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}};
+ // game's sentence script answered with its default line (why was not
+ // traced).
+ struct WorldHandsOn { short game, room; int object, with; };
+-static const WorldHandsOn kWorldHandsOns[] = {{4, 5, 83, 68}};
++static const WorldHandsOn kWorldHandsOns[] = {{4, 5, 83, 68}, {4, 3, 52, 112}}; // (from 0486 the wax cat, 112, on room 3's furnace)
+ inline bool worldHandsOn(int game, int room, int object, int with) {
+ 	for (const WorldHandsOn &h : kWorldHandsOns) if (h.game == game && h.room == room && h.object == object && h.with == with) return true;
+ 	return false;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index a34c8e39..11ddd404 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -252,25 +252,25 @@ static const WorldLink kWorldMap_atlantisLinks[] = {
+ 	{3, 45, 2, 32, 0}, {3, 44, 2, 32, 0}, {3, 55, 2, 32, 0}, {3, 56, 2, 32, 0}, {3, 57, 2, 32, 0}, {3, 51, 7, 0, 0},
+ 	{4, 61, 5, 0, 0}, {4, 63, 5, 0, 0}, {5, 79, 4, 0, 0}, {5, 82, 4, 0, 0}, {5, 80, 4, 0, 0}, {5, 77, 6, 96, 0},
+ 	{5, 78, 6, 96, 0}, {5, 1388, 4, 0, 0}, {6, 96, 5, 78, 0}, {6, 91, 7, 0, 0}, {6, 92, 2, 31, 0}, {6, 103, 5, 78, 0},
+-	{7, 113, 3, 0, 0}, {7, 116, 3, 0, 0}, {7, 117, 3, 0, 0}, {7, 118, 3, 0, 0}, {7, 119, 3, 0, 0}, {10, 136, 12, 158, 0},
+-	{10, 138, 12, 158, 0}, {10, 140, 75, 0, 0}, {12, 158, 10, 0, 0}, {13, 160, 26, 279, 0}, {13, 161, 75, 0, 0}, {17, 182, 14, 0, 0},
+-	{18, 191, 46, 553, 0}, {18, 195, 31, 0, 0}, {19, 210, 75, 0, 0}, {21, 258, 55, 725, 0}, {22, 260, 55, 780, 0}, {22, 261, 55, 780, 0},
+-	{22, 262, 23, 263, 0}, {23, 263, 22, 0, 0}, {26, 279, 13, 160, 0}, {27, 284, 28, 0, 0}, {27, 287, 75, 0, 0}, {28, 292, 27, 284, 0},
+-	{29, 303, 75, 0, 0}, {29, 301, 80, 1086, 0}, {29, 302, 78, 1064, 0}, {29, 328, 78, 1070, 0}, {29, 304, 64, 856, 0}, {31, 341, 18, 0, 0},
+-	{31, 342, 18, 0, 0}, {33, 379, 43, 521, 0}, {33, 380, 41, 0, 0}, {33, 381, 72, 0, 0}, {39, 424, 40, 0, 0}, {39, 435, 66, 0, 0},
+-	{39, 437, 66, 0, 0}, {39, 445, 40, 0, 0}, {40, 446, 39, 0, 0}, {40, 451, 33, 0, 0}, {40, 458, 66, 0, 0}, {40, 467, 39, 0, 0},
+-	{40, 462, 33, 0, 0}, {41, 479, 66, 0, 0}, {41, 484, 33, 0, 0}, {42, 500, 75, 0, 0}, {42, 497, 75, 0, 0}, {43, 521, 33, 379, 0},
+-	{46, 553, 18, 191, 0}, {46, 573, 88, 0, 0}, {48, 582, 85, 0, 0}, {49, 596, 63, 851, 0}, {52, 706, 61, 0, 0}, {53, 715, 48, 0, 0},
+-	{55, 725, 21, 258, 0}, {55, 780, 22, 260, 0}, {56, 794, 60, 0, 0}, {57, 797, 61, 833, 0}, {59, 812, 72, 0, 0}, {59, 813, 72, 0, 0},
+-	{61, 833, 57, 797, 0}, {63, 851, 49, 596, 0}, {63, 853, 69, 945, 0}, {63, 854, 69, 945, 0}, {63, 855, 69, 945, 0}, {64, 856, 29, 304, 0},
+-	{65, 866, 78, 0, 0}, {65, 874, 20, 0, 0}, {67, 920, 75, 0, 0}, {67, 915, 73, 996, 0}, {67, 925, 32, 0, 0}, {67, 921, 32, 352, 0},
+-	{69, 945, 63, 0, 0}, {69, 942, 72, 0, 0}, {72, 985, 49, 0, 0}, {72, 987, 75, 0, 0}, {72, 978, 41, 0, 0}, {72, 981, 69, 942, 0},
+-	{72, 982, 59, 812, 0}, {72, 983, 33, 381, 0}, {73, 993, 67, 915, 0}, {73, 997, 67, 0, 0}, {75, 1024, 29, 303, 0}, {75, 1018, 2, 0, 0},
+-	{75, 1019, 76, 1035, 0}, {75, 1020, 13, 161, 0}, {75, 1021, 19, 210, 0}, {75, 1027, 29, 303, 0}, {75, 1026, 27, 282, 0}, {75, 1029, 33, 0, 0},
+-	{75, 1030, 49, 0, 0}, {75, 1031, 49, 0, 0}, {75, 1025, 27, 282, 0}, {75, 1028, 2, 0, 0}, {75, 1034, 10, 0, 0}, {76, 1035, 75, 0, 0},
+-	{76, 1049, 77, 1052, 0}, {77, 1052, 76, 1049, 0}, {78, 1064, 29, 328, 0}, {78, 1070, 29, 328, 0}, {78, 1065, 65, 0, 0}, {78, 1066, 65, 0, 0},
+-	{78, 1067, 65, 0, 0}, {78, 1068, 65, 0, 0}, {78, 1069, 65, 0, 0}, {80, 1089, 20, 0, 0}, {80, 1086, 29, 301, 0}, {82, 1096, 48, 0, 0},
+-	{82, 1097, 48, 0, 0}, {82, 1098, 48, 0, 0}, {82, 1099, 48, 0, 0}, {82, 1100, 48, 0, 0}, {82, 1101, 48, 0, 0}, {82, 1102, 48, 0, 0},
++	{7, 113, 3, 0, 0}, {10, 136, 12, 158, 0}, {10, 138, 12, 158, 0}, {10, 140, 75, 0, 0}, {12, 158, 10, 0, 0}, {13, 160, 26, 279, 0},
++	{13, 161, 75, 0, 0}, {17, 182, 14, 0, 0}, {18, 191, 46, 553, 0}, {18, 195, 31, 0, 0}, {19, 210, 75, 0, 0}, {21, 258, 55, 725, 0},
++	{22, 260, 55, 780, 0}, {22, 261, 55, 780, 0}, {22, 262, 23, 263, 0}, {23, 263, 22, 0, 0}, {26, 279, 13, 160, 0}, {27, 284, 28, 0, 0},
++	{27, 287, 75, 0, 0}, {28, 292, 27, 284, 0}, {29, 303, 75, 0, 0}, {29, 301, 80, 1086, 0}, {29, 302, 78, 1064, 0}, {29, 328, 78, 1070, 0},
++	{29, 304, 64, 856, 0}, {31, 341, 18, 0, 0}, {31, 342, 18, 0, 0}, {33, 379, 43, 521, 0}, {33, 380, 41, 0, 0}, {33, 381, 72, 0, 0},
++	{39, 424, 40, 0, 0}, {39, 435, 66, 0, 0}, {39, 437, 66, 0, 0}, {39, 445, 40, 0, 0}, {40, 446, 39, 0, 0}, {40, 451, 33, 0, 0},
++	{40, 458, 66, 0, 0}, {40, 467, 39, 0, 0}, {40, 462, 33, 0, 0}, {41, 479, 66, 0, 0}, {41, 484, 33, 0, 0}, {42, 500, 75, 0, 0},
++	{42, 497, 75, 0, 0}, {43, 521, 33, 379, 0}, {46, 553, 18, 191, 0}, {46, 573, 88, 0, 0}, {48, 582, 85, 0, 0}, {49, 596, 63, 851, 0},
++	{52, 706, 61, 0, 0}, {53, 715, 48, 0, 0}, {55, 725, 21, 258, 0}, {55, 780, 22, 260, 0}, {56, 794, 60, 0, 0}, {57, 797, 61, 833, 0},
++	{59, 812, 72, 0, 0}, {59, 813, 72, 0, 0}, {61, 833, 57, 797, 0}, {63, 851, 49, 596, 0}, {63, 853, 69, 945, 0}, {63, 854, 69, 945, 0},
++	{63, 855, 69, 945, 0}, {64, 856, 29, 304, 0}, {65, 866, 78, 0, 0}, {65, 874, 20, 0, 0}, {67, 920, 75, 0, 0}, {67, 915, 73, 996, 0},
++	{67, 925, 32, 0, 0}, {67, 921, 32, 352, 0}, {69, 945, 63, 0, 0}, {69, 942, 72, 0, 0}, {72, 985, 49, 0, 0}, {72, 987, 75, 0, 0},
++	{72, 978, 41, 0, 0}, {72, 981, 69, 942, 0}, {72, 982, 59, 812, 0}, {72, 983, 33, 381, 0}, {73, 993, 67, 915, 0}, {73, 997, 67, 0, 0},
++	{75, 1024, 29, 303, 0}, {75, 1018, 2, 0, 0}, {75, 1019, 76, 1035, 0}, {75, 1020, 13, 161, 0}, {75, 1021, 19, 210, 0}, {75, 1027, 29, 303, 0},
++	{75, 1026, 27, 282, 0}, {75, 1029, 33, 0, 0}, {75, 1030, 49, 0, 0}, {75, 1031, 49, 0, 0}, {75, 1025, 27, 282, 0}, {75, 1028, 2, 0, 0},
++	{75, 1034, 10, 0, 0}, {76, 1035, 75, 0, 0}, {76, 1049, 77, 1052, 0}, {77, 1052, 76, 1049, 0}, {78, 1064, 29, 328, 0}, {78, 1070, 29, 328, 0},
++	{78, 1065, 65, 0, 0}, {78, 1066, 65, 0, 0}, {78, 1067, 65, 0, 0}, {78, 1068, 65, 0, 0}, {78, 1069, 65, 0, 0}, {80, 1089, 20, 0, 0},
++	{80, 1086, 29, 301, 0}, {82, 1096, 48, 0, 0}, {82, 1097, 48, 0, 0}, {82, 1098, 48, 0, 0}, {82, 1099, 48, 0, 0}, {82, 1100, 48, 0, 0},
++	{82, 1101, 48, 0, 0}, {82, 1102, 48, 0, 0},
+ };
+ static const WorldArea kWorldMap_atlantisAreas[] = {
+ 	{42, "Submarine, surfaced"},
+@@ -550,7 +550,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+ 	{kWorldMap_loomRooms, 41, kWorldMap_loomLinks, 88, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 122, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+-	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 264, kWorldMap_atlantisAreas, 3},
++	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 260, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+ 	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 97, kWorldMap_ftAreas, 10},
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4bb2bf38..62d10a66 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -22057,7 +22057,12 @@ SandboxEngine::AtlantisPath SandboxEngine::atlantisPathPlayed() {
+ // and used on 132: the coal gone, 132 gone, 133 there; 133 picked up: the
+ // Lost Dialogue carried, 218 no longer kept, 133 gone; through a save and a
+ // load; Indy's office's talk begun with it. With 217 kept instead: the coal
+-// used on 132 gone all the same, nothing fallen, nothing given.
++// used on 132 gone all the same, nothing fallen, nothing given. From 0486
++// with 219 kept: in room 7 a cat figurine without the cat (116) picked up,
++// nothing; the one with it (119), the wax cat (112) carried; room 3's
++// furnace (52) opened and the cat used on it: the cat gone, the Lost
++// Dialogue carried; through a save and a load; Indy's office's talk begun.
++// With 217 kept instead: the cat used on it gone, nothing given.
+ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 	AtlantisDialogue c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -22232,6 +22237,33 @@ SandboxEngine::AtlantisDialogue SandboxEngine::atlantisDialoguePlayed() {
+ 			"the coal used on the book where Costa did not tell: the coal kept, the book fallen, or the Lost Dialogue given");
+ 		if (ok) ++c.played;
+ 	}
++	// (From 0486 Barnett College by 219: the wax cat, the furnace.)
++	const int cat = 112, withCat = 119, without = 116, furnace = 52;
++	const bool furnaced = exported && installed(g, 1) && installed(g, 3) && installed(g, 7) && PanelBridge::valueAnswered(g, 3, furnace, kWorldVerbUse, 1, cat, 0, 1);
++	if (furnaced) {
++		what = "the wax cat taken from room 7's cat figurine and used on room 3's furnace open with 219 kept (rooms 7, 3 and 1)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[2]] = 1;
++		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, without, 0) && carriedAt(cat) < 0 && _room == 7, "a cat figurine without the cat gave it, or took the one played elsewhere");
++		ok = ok && check(use(kWorldVerbPickUp, withCat, 0) && carriedAt(cat) >= 0 && _room == 7, "the cat figurine 119 picked up: no wax cat");
++		ok = ok && check(enter(g, 3, 0, problem) && use(kWorldVerbOpen, furnace, 0) && pictureOf(3, furnace) == 1, "room 3's furnace not opened");
++		ok = ok && check(use(kWorldVerbUse, furnace, cat) && carriedAt(cat) < 0 && isCarried(g, 68, dialogue), "the wax cat used on the furnace open: the cat kept, or no Lost Dialogue");
++		ok = ok && check(saved() && isCarried(g, 68, dialogue) && carriedAt(cat) < 0 && enter(g, 1, 0, problem) && arrivalTalk() && (settle(), _dialog.phase == kDialogChoosing),
++			"the Lost Dialogue not kept through a save and a load, or Indy's office's talk not begun with it");
++		if (_dialog.phase) dialogEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (furnaced) {
++		what = "the wax cat used on room 3's furnace open with 217 kept, not 219 (rooms 7 and 3)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + lies[0]] = 1;
++		bool ok = check(enter(g, 7, 0, problem) && use(kWorldVerbPickUp, withCat, 0) && carriedAt(cat) >= 0, "the cat figurine 119 picked up: no wax cat");
++		ok = ok && check(enter(g, 3, 0, problem) && use(kWorldVerbOpen, furnace, 0) && use(kWorldVerbUse, furnace, cat) && carriedAt(cat) < 0 && !isCarried(g, 68, dialogue),
++			"the wax cat used on the furnace where Costa did not tell: the cat kept, or the Lost Dialogue given");
++		if (ok) ++c.played;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -35268,7 +35300,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0400) Where the Lost Dialogue lies, told by Costa, and given in
+ 	// Barnett College: see atlantisDialoguePlayed.
+ 	const AtlantisDialogue lost = atlantisDialoguePlayed();
+-	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest, or the lump of coal on room 7's book and the fallen book picked up: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Lost Dialogue: %d of %d played as a player plays them (Costa's door opened with Sophia's word of a trade and the figurine: his talk, the figurine given, where it lies picked by chance; his talk over for good; the urn taken from its case and used on the dusty chest, or the lump of coal on room 7's book and the fallen book picked up, or the wax cat on room 3's furnace: the Lost Dialogue given only where he told; Indy's office's talk begun with it), %d lines said in its talks, picked %d, %d and %d times (217 to 219), %d kept through saves and loads; %d failed",
+ 		lost.played, lost.cases, lost.talked, lost.picks[0], lost.picks[1], lost.picks[2], lost.kept, lost.failed);
+ 	failed += lost.failed;
+ 	// (From 0448) Sophia on the Azores played a while, his word of a trade
