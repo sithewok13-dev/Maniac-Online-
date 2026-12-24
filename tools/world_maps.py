@@ -540,8 +540,12 @@ def scene_objects(path):
 # 33: pried loose with a thing of class 2 once the squirrel is fed). From
 # 0459 the door inside the tree into the crystal's chamber (room 13, 281),
 # whose Walk goes in only once it is in its picture 1 (the drawing, 282,
-# used with 25 while the fire burns).
-ZAK_SWITCHED = {(12, 267), (13, 281)}
+# used with 25 while the fire burns). From 0495 the markings' matches'
+# ways (global script 28): the Sphinx's leg's secret entry (room 140, 400),
+# shown by its match, and Mars's chamber's doorways (room 193, 300, 302 and
+# 304), shown by its match opening its doors (their Open). Hand-edited into
+# common/scummverse_world_maps.inc too (build/foreign is not in every tree).
+ZAK_SWITCHED = {(12, 267), (13, 281), (140, 400), (193, 300), (193, 302), (193, 304)}
 
 
 def load_zak():

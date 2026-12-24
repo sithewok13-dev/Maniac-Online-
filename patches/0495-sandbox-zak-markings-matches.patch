@@ -1,0 +1,260 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 085fc222..faf2b438 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -863,10 +863,16 @@ static const int kWorldExportVersion = 25;
+ // From 0488 Day of the Tentacle's again (the finale's mouse holes, room 30's
+ // 258 and room 41's 425, walked by bit 185: through only with Bernard small,
+ // kWorldWalkNones; and his growing back, kWorldValueClocks): "tentacle-v62".
++// From 0495 Zak's again (the markings' matches opening their ways: the
++// Sphinx's legs, rooms 139 and 140, exported with their cover 402 hidden
++// and their walk box 2 on, kWorldPresetStates and kWorldPresetBoxes, the
++// box walkable only once the secret entry 400 shows, kWorldDoorBoxes; Mars's
++// chamber's doorways, room 193, kWorldMarkedOpens; Mexico's shard, room
++// 130's 56, picked up by 307, kWorldValueReaders): "zak-v42".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+-		same(gameid, "ft") ? 21 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
++		same(gameid, "ft") ? 21 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 18 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483)
+ 		same(gameid, "dig") ? 35 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+@@ -1271,6 +1277,15 @@ static const WorldPresetState kWorldPresetStates[] = {
+ 	// local script 200 while he stands in its first walk box; read with
+ 	// descumm, nothing copied. Dark all over still: kWorldDarkPlaces.)
+ 	{2, 65, 830, 1},
++	// (From 0495 Zak's Sphinx's legs (rooms 139 and 140, room 22's resource;
++	// its entry and global script 28, read with descumm, nothing copied):
++	// the markings (399) and the secret entry (400) are drawn only while
++	// their cover (402) is hidden, which the entry does only in the leg
++	// entered second (by the other leg's arrival, 387 or 388). The new
++	// engine keeps no such order, so both legs are exported as the second:
++	// 402 hidden. Unlike the original, the first leg entered shows its
++	// markings and entry too.)
++	{11, 139, 402, 0}, {11, 140, 402, 0},
+ };
+ struct WorldPresetPlace { short game, room, object, x8, y8; };
+ static const WorldPresetPlace kWorldPresetPlaces[] = {{1, 93, 874, 27, 6}};
+@@ -1281,6 +1296,10 @@ static const WorldPresetBox kWorldPresetBoxes[] = {
+ 	{4, 14, 1, 0x80}, {4, 14, 2, 0x80}, {4, 14, 3, 0x80}, {4, 14, 4, 0x80}, {4, 14, 5, 0x80}, {4, 14, 6, 0x80},
+ 	{4, 14, 12, 0x80}, {4, 14, 13, 0x80},
+ 	{4, 14, 7, 0}, {4, 14, 8, 0}, {4, 14, 9, 0}, {4, 14, 10, 0}, {4, 14, 11, 0}, {4, 14, 14, 0},
++	// (From 0495 the Sphinx's legs' box 2, inside the secret entry: its
++	// entry switches it off, a match on (global script 28); exported on,
++	// kWorldDoorBoxes switching it by 400.)
++	{11, 139, 2, 0}, {11, 140, 2, 0},
+ };
+ // A class a look clears (the Sahara's dig site, untouchable on that screen
+ // in its script, a place there here).
+@@ -1427,8 +1446,12 @@ inline bool worldRidePlayed(int game, int room) {
+ // code opens it, 248's shuts it, and the cabin's entry, global script 121,
+ // sets it by 246; read with descumm, nothing copied). Before, the exported
+ // box was walkable from the start, the door shut.
++// From 0495 the Sphinx's legs' box 2 (rooms 139 and 140) by the secret
++// entry, 400, shown (its picture 1) by the markings' match (global script
++// 28 sets the box's flags 0 then; the entry 0x80 till then). Before, the
++// box was never walkable.
+ struct WorldDoorBox { short game, room, box, door; };
+-static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}};
++static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}, {11, 139, 2, 400}, {11, 140, 2, 400}};
+ inline bool worldDoorBoxes(int game, int room) {
+ 	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == game && d.room == room) return true;
+ 	return false;
+@@ -5272,6 +5295,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// 147, Annie's coming a long while later (kWorldHeldStarts).
+ 	{11, 129, 21, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 0, 0, 0, 0},
+ 	{11, 129, 55, kWorldVerbPickUp, 0, 298, 0, 0, 0, 0, 0, 0},
++	// From 0495 Mexico's shard (room 130, 56; room 14's entry, its things'
++	// code and global scripts 28 and 119, read with descumm, nothing
++	// copied): picked up only once 307 shows (the markings' match, global
++	// script 28; 307's code: script 119 takes it; else its line).
++	{11, 130, 56, kWorldVerbPickUp, 0, 307, 0, 0, 0, 0, 0, 0},
+ 	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
+ 	// its things' code and global script 35, read with descumm, nothing
+ 	// copied), by 153 (kept): its fireplace (273) used with one of the room's
+@@ -6486,12 +6514,19 @@ inline const WorldMarked *worldMarked(int game, int room, int object, int kind,
+ // 28's end): `picture` (-1: as it is) and touchable or not (`touch` 1, 2;
+ // 0: as it is). Mexico's chamber: 307 in its picture 1, untouchable (its
+ // state bits 8 and 2). The Sphinx's legs: 400 (the secret entry) shown and
+-// touchable, 399 and 389 untouchable and touchable. Not modelled: room 22's
+-// walk box 2 opened, and Mars's 193 (global script 132 opening its doors
+-// 299, 301 and 303).
++// touchable, 399 and 389 untouchable and touchable (from 0495 its walk box
++// 2 on with 400, kWorldDoorBoxes; 400 a door while shown). From 0495 Mars's
++// chamber (193): its doors opened (the script's Open of 301, 299 and 303,
++// their own code): the doorways 300, 302 and 304 shown and touchable, doors
++// while shown (switched, scummverse_world_maps.inc), the shut doors
++// untouchable (as its entry leaves them once open), and the markings (293)
++// untouchable (301's Open), so never drawn again. Not modelled: global
++// script 132's cut-scene with the others there.
+ struct WorldMarkedOpen { short game, room; int object; short picture, touch; };
+ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
+-	{11, 139, 400, 1, 1}, {11, 139, 399, -1, 2}, {11, 139, 389, -1, 1}, {11, 140, 400, 1, 1}, {11, 140, 399, -1, 2}, {11, 140, 389, -1, 1}};
++	{11, 139, 400, 1, 1}, {11, 139, 399, -1, 2}, {11, 139, 389, -1, 1}, {11, 140, 400, 1, 1}, {11, 140, 399, -1, 2}, {11, 140, 389, -1, 1},
++	{11, 193, 300, 1, 1}, {11, 193, 302, 1, 1}, {11, 193, 304, 1, 1}, {11, 193, 299, -1, 2}, {11, 193, 301, -1, 2}, {11, 193, 303, -1, 2},
++	{11, 193, 293, -1, 2}};
+ // From 0460 a thing's state bit 4 read as a value kept (kWorldThingCharged
+ // and the thing, listed in kWorldKeptValues as any): 1 while it is set, as
+ // its game's scripts read it (getState04); the export reads and writes it
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 1c989f28..b91af52a 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -504,7 +504,7 @@ static const WorldLink kWorldMap_zakLinks[] = {
+ 	{135, 396, 20, 386, 0}, {135, 397, 20, 386, 0}, {135, 392, 206, 403, 0}, {183, 396, 184, 456, 0}, {183, 397, 184, 456, 0}, {183, 392, 187, 403, 0},
+ 	{206, 403, 135, 392, 0}, {206, 408, 155, 421, 0}, {155, 421, 206, 408, 0}, {155, 420, 25, 422, 0}, {25, 422, 155, 420, 0}, {187, 403, 183, 392, 0},
+ 	{187, 408, 186, 421, 0}, {186, 421, 187, 408, 0}, {186, 420, 188, 311, 0}, {188, 311, 186, 420, 0}, {20, 389, 207, 403, 0}, {140, 398, 20, 388, 0},
+-	{140, 400, 207, 403, 0}, {139, 398, 20, 387, 0}, {207, 403, 140, 400, 0}, {207, 406, 211, 403, 0}, {207, 407, 208, 404, 0}, {208, 404, 207, 407, 0},
++	{140, 400, 207, 403, 1}, {139, 398, 20, 387, 0}, {207, 403, 140, 400, 0}, {207, 406, 211, 403, 0}, {207, 407, 208, 404, 0}, {208, 404, 207, 407, 0},
+ 	{208, 405, 209, 407, 0}, {208, 407, 209, 405, 0}, {209, 403, 210, 405, 0}, {209, 405, 208, 407, 0}, {209, 407, 208, 405, 0}, {210, 404, 211, 406, 0},
+ 	{210, 405, 209, 403, 0}, {210, 406, 213, 404, 0}, {211, 403, 207, 406, 0}, {211, 404, 212, 403, 0}, {211, 406, 210, 404, 0}, {212, 403, 211, 404, 0},
+ 	{212, 405, 213, 407, 0}, {212, 407, 213, 405, 0}, {213, 404, 210, 406, 0}, {213, 405, 212, 407, 0}, {213, 406, 214, 404, 0}, {213, 407, 212, 405, 0},
+@@ -529,7 +529,7 @@ static const WorldLink kWorldMap_zakLinks[] = {
+ 	{167, 747, 164, 745, 0}, {167, 745, 166, 747, 0}, {182, 534, 185, 444, 0}, {182, 538, 32, 507, 0}, {32, 507, 182, 538, 0}, {32, 508, 189, 515, 0},
+ 	{189, 515, 32, 508, 0}, {189, 516, 32, 508, 0}, {189, 517, 198, 563, 0}, {32, 509, 190, 515, 0}, {190, 515, 32, 509, 0}, {190, 516, 32, 509, 0},
+ 	{190, 517, 197, 563, 0}, {32, 510, 191, 515, 0}, {191, 515, 32, 510, 0}, {191, 516, 32, 510, 0}, {191, 517, 196, 563, 0}, {194, 555, 200, 565, 0},
+-	{195, 543, 196, 566, 0}, {192, 297, 197, 568, 0}, {193, 300, 202, 0, 0}, {193, 302, 199, 565, 0}, {193, 304, 204, 0, 0}, {34, 542, 205, 564, 0},
++	{195, 543, 196, 566, 0}, {192, 297, 197, 568, 0}, {193, 300, 202, 0, 1}, {193, 302, 199, 565, 1}, {193, 304, 204, 0, 1}, {34, 542, 205, 564, 0},
+ 	{196, 563, 191, 517, 0}, {196, 566, 195, 543, 0}, {197, 563, 190, 517, 0}, {197, 568, 192, 297, 0}, {198, 563, 189, 517, 0}, {198, 564, 201, 566, 0},
+ 	{198, 565, 199, 564, 0}, {198, 566, 203, 563, 0}, {198, 567, 202, 566, 0}, {198, 568, 202, 567, 0}, {199, 564, 198, 565, 0}, {199, 565, 193, 302, 0},
+ 	{199, 566, 203, 568, 0}, {199, 567, 203, 565, 0}, {199, 568, 200, 564, 0}, {200, 564, 199, 568, 0}, {200, 565, 194, 555, 0}, {200, 566, 204, 567, 0},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index bc44ad14..1fcd190c 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -743,7 +743,9 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+ 		bool boxes = false;
+ 		for (const auto &p : kWorldPresetBoxes)
+ 			if (p.game == gameIndex && p.room == room && p.box < getNumBoxes()) { setBoxFlags(p.box, p.flags); boxes = true; }
+-		if (boxes) createBoxMatrix();
++		// (From 0495 the oldest games' matrix is their room's own: their
++		// setBoxFlags alone, as their o3_setBoxFlags; Zak's Sphinx's legs.)
++		if (boxes && _game.version >= 3) createBoxMatrix();
+ 		updateObjectStates();
+ 	}
+ 	// Only what its entry script left (the things pass, see
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4fbc6a9e..1ee08df2 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -11255,6 +11255,7 @@ bool SandboxEngine::markingsVerb(int id, int kind, int with) {
+ 	const WorldMarked *row = m ? worldMarked(_game, _room, id, kind, with) : nullptr;
+ 	if (!row || _closeUp.index >= 0 || _touring.on) return false;
+ 	if (row->need && pictureOf(_room, row->need) != row->needPicture) return false; // (its own answer then, as its code hands on)
++	if (touchOf(_game, _room, id) == kTouchedUntouchable) return false; // (from 0495 made untouchable by a match, as its game's state bit 2: Mars's 293, the Sphinx's 399, never drawn on again)
+ 	const int pattern = marksPattern(_game, row->pattern);
+ 	if (pattern < 0 || !_closeUps.contains(_game * 1024 + m->screen)) return false;
+ 	const uint32 drawing = row->slot < 0 ? (uint32)pattern : (uint32)keptValue(_game, kWorldMarksValue + 3 + row->slot) & 0xFFFFFF;
+@@ -33633,7 +33634,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -34278,6 +34279,91 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_touched.erase(thingKey(zak, 130, 307));
+ 			}
+ 		}
++		// (From 0495 the markings' matches opening their ways (global script
++		// 28; kWorldMarkedOpens, kWorldDoorBoxes, kWorldPresetStates): the
++		// Sphinx's leg (room 140) with its cover (402) hidden, its secret
++		// entry (400) no door and its box 2 shut; its pattern drawn with the
++		// crayons (25), a mark tapped at a time: 400 shown, a door, the box
++		// walkable, and a tap on 400 takes the one played into the maze (room
++		// 207). Mars's chamber (193): its doorways (300, 302, 304) no doors;
++		// its pattern drawn: each shown and a door, the markings (293) no
++		// longer drawn on, and a tap on 302 takes the one played on (room
++		// 199). Mexico's chamber (130): the shard (56) picked up before its
++		// match, a line, not taken; its pattern drawn: 307 shown, the shard
++		// taken. Wherever Zak's export is of this version and answers the
++		// shard so.)
++		{
++			const WorldMarkings *mk = worldMarkings(zak);
++			const bool exported = _folder.getChild(Common::String::format("zak-v%d.svx", worldExportVersion("zak"))).exists();
++			Common::String missed;
++			bool ok = true;
++			auto so = [&](bool well, const char *what) { if (ok && !well) missed = what; ok = ok && well; };
++			auto settled = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action); ++t) step(1); };
++			auto tapOn = [&](int id) {
++				const int o = thingIn(id);
++				int oid, ox, oy, w, h, wx, wy, state, sx, sy;
++				if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++				const bool screen = _closeUp.index >= 0;
++				if (!screen) StageBridge::lookAt(ox + w / 2.0);
++				StageBridge::toScreen(ox + w / 2.0, oy + h / 2.0, sx, sy);
++				if (screen) screenTap(sx, sy); else tap(sx, sy); // (as a player taps: a screen's taps there, else the place's)
++				return true;
++			};
++			auto drawn = [&](int on, int pattern) {
++				Pair p;
++				p.kind = kWorldVerbUse; p.item = 0; p.withThing = thingIn(on);
++				if (p.withThing < 0 || _carried.empty() || pattern < 0) return false;
++				pairUp(p);
++				if (_closeUp.index < 0 || _closeUp.screen != mk->screen) return false; // (shown now, not left from before)
++				for (int b = 0; b < mk->count; ++b) if (pattern >> b & 1) { if (_closeUp.index < 0 || _marking.row < 0 || !tapOn(mk->first + b)) return false; }
++				if (_closeUp.index < 0 || _marking.row < 0 || _marking.drawing != (uint32)pattern) return false; // (each mark tapped turned, still drawing)
++				int sx, sy;
++				StageBridge::toScreen(1, 1, sx, sy);
++				screenTap(sx, sy); // (off the marks: done)
++				step(1);
++				return _closeUp.index < 0;
++			};
++			auto through = [&](int id, int from) {
++				if (!tapOn(id)) return false;
++				for (int t = 0; t < 30000 && _room == from && (_door >= 0 || _action || StageBridge::moving(_player)); ++t) step(1);
++				return _room != from;
++			};
++			auto forget = [&]() {
++				_carried.clear(); PanelBridge::clearItems(); forgetThings();
++				for (int k = 0; k < 6; ++k) _kept.erase(zak * 65536 + kWorldMarksValue + k);
++				for (const WorldMarkedOpen &o : kWorldMarkedOpens) { _pictures.erase(thingKey(o.game, o.room, o.object)); _touched.erase(thingKey(o.game, o.room, o.object)); }
++			};
++			if (mk && exported && _folder.getChild("zak-marks.svk").exists() && _closeUps.contains(zak * 1024 + mk->screen) && installed(zak, 140) && installed(zak, 207) &&
++				installed(zak, 193) && installed(zak, 199) && installed(zak, 130) && PanelBridge::valueAnswered(zak, 130, 56, kWorldVerbPickUp, 0, 0, 307, 0)) {
++				++zakMatchesAll;
++				forget();
++				_marksGame = -1;
++				const int p0 = marksPattern(zak, 0), p1 = marksPattern(zak, 1), p2 = marksPattern(zak, 2);
++				so(p0 > 0 && p1 > 0 && p2 > 0, "no patterns");
++				// The Sphinx's leg.
++				so(carry(zak, 2, 25, "", 0, false) && enter(zak, 140, 0, problem) && thingIn(400) >= 0 && thingIn(402) >= 0 && (step(1), true), "room 140 not entered");
++				so(pictureNow(thingIn(402), 402) == 0 && !isDoor(thingIn(400)) && !StageBridge::boxOnNow(2), "the Sphinx's leg not as before its match (402 hidden, 400 no door, its box 2 shut)");
++				so(drawn(399, p0) && _room == 140 && pictureOf(140, 400) == 1 && (step(1), StageBridge::boxOnNow(2)) && isDoor(thingIn(400)), "the Sphinx's match: 400 not a door, or its box 2 not walkable");
++				so(through(400, 140) && _room == 207, "not into the maze (room 207) by a tap on the secret entry");
++				// Mars's chamber.
++				so(enter(zak, 193, 0, problem) && thingIn(293) >= 0 && thingIn(300) >= 0 && thingIn(302) >= 0 && thingIn(304) >= 0, "room 193 not entered");
++				so(!isDoor(thingIn(300)) && !isDoor(thingIn(302)) && !isDoor(thingIn(304)), "Mars's doorways doors before its match");
++				so(drawn(293, p2) && _room == 193, "Mars's markings not drawn on");
++				so(pictureOf(193, 300) == 1 && pictureOf(193, 302) == 1 && pictureOf(193, 304) == 1 && isDoor(thingIn(300)) && isDoor(thingIn(302)) && isDoor(thingIn(304)), "Mars's match: its doorways not shown, or not doors");
++				so(touchOf(zak, 193, 293) == kTouchedUntouchable && !drawn(293, p2) && _closeUp.index < 0, "Mars's markings drawn on again");
++				so(through(302, 193) && _room == 199, "not on to room 199 by a tap on Mars's doorway 302");
++				// Mexico's chamber.
++				so(enter(zak, 130, 0, problem) && thingIn(56) >= 0 && thingIn(294) >= 0 && pictureOf(130, 307) == 0, "room 130 not entered");
++				if (ok) _speech.clear();
++				so(doAt(kWorldVerbPickUp, thingIn(56)) && (settled(), !_speech.empty()) && !isCarried(zak, 130, 56), "the shard taken before Mexico's match");
++				so(drawn(294, p1) && _room == 130 && pictureOf(130, 307) == 1, "Mexico's match: 307 not shown");
++				so(doAt(kWorldVerbPickUp, thingIn(56)) && (settled(), isCarried(zak, 130, 56)), "the shard not taken after Mexico's match");
++				if (_closeUp.index >= 0) closeUpLeave();
++				if (ok) ++zakMatches;
++				else fail(Common::String::format("the markings' matches (global script 28) not opening their ways as its game opens them: %s", missed.c_str()).c_str(), zak);
++				forget();
++			}
++		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+ 		// picked up as a player takes it, the panel's Pick up and a tap on it
+@@ -34478,8 +34564,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the

@@ -35453,3 +35453,159 @@ The original's scripts were read with descumm (numbers only). Nothing was copied
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0493 (the persisted tree tested by its author: Last Crusade 34 of 34; its unbuilt stricter self-test edit is not in it): room 93 merged into the indy3 map beside the other rows.
+
+## Patch 0495 — Zak McKracken: the markings' matches open their ways (the Sphinx's leg's secret entry into the maze, Mars's chamber's doorways, Mexico's shard) (zak export version 42)
+
+Written on the live tree at 8591b97 (patches through 0483), where Zak's export is at version 41
+(0475's markings). It redoes the lost zak9 work (first numbered 0494).
+
+Every number was read with descumm from the user's copy: room 22's entry and its things' code
+(the Sphinx's legs, logical rooms 139 and 140), room 14's entry and its things' code (Mexico's
+chamber 130 and Mars's chamber 193), and global scripts 28, 119 and 132. Nothing was copied.
+
+### What was wrong
+0475 let a player draw on the markings, and a match changed some things, but nothing opened:
+- **The Sphinx's legs (139, 140).** The markings (399) and the secret entry (400) are drawn only
+  while their cover (402) is hidden. Room 22's entry hides 402 only in the leg entered second (it
+  reads the other leg's arrival, 387 or 388), so the export left 402 shown and 400 could never be
+  found by a tap. The entry also switches walk box 2 off (flags 0x80) and on only once 400 is
+  open; global script 28 turns it on with the match. In the new engine box 2 was never walkable.
+  400 is a free door in the door map, so once 402 is hidden it would be a way through before any
+  match.
+- **Mars's chamber (193).** A match runs the doors' own Open (301, 299, 303): the doorways 300,
+  302 and 304 show and can be used, and 301's Open makes the markings (293) untouchable, so they
+  are never drawn again. In the new engine nothing opened, and the three doorways were free doors
+  in the door map, so they were ways out before any match. (Zak's things file marks them away,
+  but the new engine's door check reads only what answers have made untouchable.)
+- **Mexico's chamber (130).** The shard (56) can be taken only while 307 shows (307's code starts
+  global script 119, which picks it up; else a line), and 307 shows only after the match. The new
+  engine had no row for it.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldPresetStates:** two rows, rooms 139 and 140, object 402 in its picture 0 (hidden).
+  **This differs from the original on purpose.** The new engine does not record which leg was
+  entered first, so both legs are exported as the leg entered second: in both, the markings and
+  the secret entry show. In the original game the first leg entered shows neither.
+- **kWorldPresetBoxes:** rooms 139 and 140, box 2 exported with flags 0 (the entry leaves it at
+  0x80, which the stage never walks).
+- **kWorldDoorBoxes:** rooms 139 and 140, box 2 walkable only while 400 is in its picture 1 (the
+  match), as global script 28 sets it.
+- **kWorldMarkedOpens:** seven rows for Mars (193): 300, 302 and 304 in their picture 1 and
+  touchable; 299, 301 and 303 untouchable (as the entry leaves them once open); 293 untouchable.
+- **kWorldValueReaders:** room 130's 56, Pick up, its `need` 307 (as room 129's crystal by 298).
+- **worldExportVersion:** Zak from 41 to 42 (16 to 17 over the base).
+
+**common/scummverse_world_maps.inc (a hand edit), mirrored in tools/world_maps.py's
+ZAK_SWITCHED:** room 140's 400 (to 207) and room 193's 300, 302 and 304 (to 202, 199 and 204) are
+switched: doors only while shown. The door map is generated from build/foreign, which this tree
+does not have, so the file was edited by hand and the generator changed to write the same.
+
+**engines/scumm/scummverse_world_export.inc:** a staged room's kWorldPresetBoxes no longer
+rebuild the box matrix for the oldest games (version 2 and below): their matrix is the room's
+own, and their setBoxFlags (o3_setBoxFlags) sets the flags alone. Before, the first such row
+(these) stopped Zak's export with an assertion in areBoxesNeighbors.
+
+**engines/scummverse/sandbox.cpp:**
+- **markingsVerb:** markings that an answer has made untouchable are not drawn on (Mars's 293
+  after its match, the Sphinx's 399 after its match), as the game's state bit 2 stops them. Before,
+  the crayons opened the grid again.
+- The verbs self-test case below. Nothing else was needed: a match's things, door boxes, switched
+  doors and value readers already work in the new engine.
+
+**Not modelled:**
+- global script 132's cut-scene in Mars's chamber, which plays when the others are there;
+- room 139 has no door into the maze in the door map, so its match shows 400 and opens box 2 but
+  leads nowhere;
+- the shaman and the Stonehenge altar (both need Annie as the one played).
+
+### Tests
+**Verbs self-test:** the "Zak McKracken given and placed" line now ends with "; 1 of 1 of the
+markings' matches opening their ways". The case, every tap through screenTap on the grid and
+tap in a place, as a player taps:
+1. **The Sphinx's leg (140):** 402 is hidden, 400 is no door and box 2 is shut. The crayons on
+   399, the first pattern's marks tapped, done: 400 in its picture 1 and a door, box 2 walkable.
+   A tap on 400 takes Zak into the maze (room 207).
+2. **Mars's chamber (193):** 300, 302 and 304 are no doors. The third pattern drawn on 293: each
+   doorway in its picture 1 and a door, 293 untouchable, and the crayons on it again show no
+   grid. A tap on 302 takes Zak on to room 199.
+3. **Mexico's chamber (130):** the shard picked up before the match: a line, not taken. The
+   second pattern drawn on 294: 307 in its picture 1. Picked up again: carried.
+
+0475's case ("1 of 1 of the markings read and drawn") still passes. Zak's records are 6042 of
+6632 singles. The verbs self-test exits 17 on Fate of Atlantis's fist fight ("0 of 0"), because
+Atlantis is not in a Zak-only export; nothing else in it fails.
+
+**tools/test_sandbox_engine.py:** at zak-v42 it wants Zak's new count equal to its total, and
+1 of 1 wherever rooms 48, 140, 207, 193, 199 and 130 are exported. Its Zak block was run on this
+verbs output with a small harness: it passes.
+
+**Doors self-test:** passes: 307 tried, 307 through, 0 failed, 6 not shown here (Zak's six
+switched doors, shut). The base binary on the base export: 311 tried, 2 not shown. The four new
+switched doors are shut there now, and 305 of 306 arrive at the door back (308 of 308 before),
+since a way back into 140 or 193 now ends at a doorway that is shut. **Tour self-test:** passes (136 stops, 0 not shown, 0 failed).
+
+**test_panel:** a new check, "the markings' matches' ways in the catalog": the two cover rows,
+the two box rows, the door boxes, Mars's seven opens, the four switched ways and their targets,
+room 139's way back and the maze's way back not switched, the shard's row, version 42. The
+switched-door count is now 6, the door boxes 3 and 0475's opens 14.
+
+### Mutations
+**test_panel (14, each caught; the unchanged control passes):**
+| Mutation | Caught by |
+|---|---|
+| Zak's version not bumped | the new check |
+| Room 139's cover row dropped | the new check |
+| Room 140's cover at state 1 | the new check |
+| Room 140's box row dropped | the new check |
+| Room 140's door box dropped | the cabin's check (door boxes 3) |
+| A door box by 399, not 400 | the cabin's check |
+| Mars's 302 not opened | 0475's check (opens 14) |
+| Mars's markings left touchable | the new check |
+| Mars's shut door 299 put in picture 1 | the new check |
+| Mars's 304 not switched | the tree's check (switched 6) |
+| The secret entry not switched | the tree's check |
+| Room 139's way back switched too | the tree's check |
+| The shard's row by 298, not 307 | the new check |
+| The shard's row a Use | the new check |
+
+**Engine (7, each caught by the verbs case and the Python check):**
+| Mutation | The case's failure |
+|---|---|
+| Mars's doorways not switched | the doorways doors before the match |
+| The secret entry not switched | 400 a door before the match |
+| The Sphinx's legs' door boxes dropped | box 2 walkable before the match |
+| Mars's 300 not opened | the doorways not shown after the match |
+| Mars's markings left touchable | the markings drawn on again |
+| The shard's row dropped | the shard not taken after the match |
+| The covers not hidden (re-exported) | 402 shown, so 400 not as the case wants |
+
+Found while testing: the export stopped with an assertion at the first Zak box row (fixed, see
+export.inc above); the case first tapped a door through screenTap outside a close-up, which
+crashed the run (fixed in the case).
+
+### Exports
+- **Zak:** two Zak-only exports are byte-identical (190 files). Against the base binary's, only
+  zak-139.svw and zak-140.svw (402 hidden, box 2's flags 0), zak-things.svo and the version mark
+  (zak-v41 to zak-v42) differ.
+- **Every game:** two full exports by this build are byte-identical (1273 files each, no
+  assertion in either log). A full export by the base binary (8591b97's build, 1273 files) is
+  identical to the setup's baseline export (S/worlds-1). Against it, only zak-139.svw,
+  zak-140.svw, zak-things.svo and the version mark differ.
+- **Unit tests:** all 21 pass (S/ut/run-all.sh on this tree; test_panel 193 passes).
+
+### Not run
+- The data suite, tools/test_sandbox_engine.py itself (only its Zak block, by the harness),
+  test_bootstrap, test_startup and the story differential. Story mode is untouched: nothing here
+  is read outside the sandbox and the export's staged rooms.
+- The doors and tour self-tests on a full export (only on the Zak-only one). The full check's
+  doors line wants some "from as near as the walk boxes allow", which a Zak-only export has none
+  of, with or without this patch.
+- The verbs self-test exits 17 on Fate of Atlantis's fist fight in a Zak-only export. The base
+  binary on the base export exits 17 the same way.
+- Every build and test here used a copy of the configured build/null (srcdir pointed at this
+  tree), not a fresh configure.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0494: applied with its catalog rows after the others'.

@@ -4316,8 +4316,8 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const int zak = 11;
 		int boxes = 0, stands = 0, starts = 0, readers = 0, bins = 0;
-		for (const WorldDoorBox &d : kWorldDoorBoxes) { ++boxes; assert(d.game == zak && d.room == 11 && d.box == 1 && d.door == 246); }
-		assert(boxes == 1 && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
+		for (const WorldDoorBox &d : kWorldDoorBoxes) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400))); } // (from 0495 the Sphinx's legs' too)
+		assert(boxes == 3 && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
 		for (const WorldValueStand &w : kWorldValueStands) { ++stands; assert(w.game == zak && w.room == 11 && w.var == 0x8000 + 1575 && w.value == 1 && w.actor == 9 && w.at == 262); }
 		assert(stands == 1 && worldValueStand(zak, 11, 0x8000 + 1575, 1) && !worldValueStand(zak, 11, 0x8000 + 1575, 0) && !worldValueStand(zak, 11, 248, 1));
 		for (const WorldStartThing &st : kWorldStartThings) if (st.game == zak) { ++starts; assert(st.room == 11 && st.object == 51 && st.entry == 0x8000 + 1475 + 1 && !st.before0308); }
@@ -4367,7 +4367,7 @@ int main() {
 		int switched = 0;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g)
 			for (int room = 1; room < 256; ++room) for (int o = 1; worldHome(g) && o < 800; ++o) { const WorldLink *l = worldLinkFrom(g, room, o); switched += l && l->room == room && l->object == o && l->switched; }
-		assert(switched == 2 && worldExportVersion("zak") >= 38); // (from 0459 two: the crystal's chamber's door too)
+		assert(switched == 6 && worldExportVersion("zak") >= 38); // (from 0459 two: the crystal's chamber's door too; from 0495 six: the Sphinx's leg's secret entry and Mars's three doorways)
 	}
 	std::puts("PASS: Seattle's tree and the blue crystal in the catalog (147 kept, the bark pried loose by it, its door switched, 21 lighting the chamber, the crystal taken then)");
 	// (From 0459) The fire inside Seattle's tree (room 13): Zak's 153 kept at
@@ -4465,10 +4465,39 @@ int main() {
 		}
 		assert(reads == 3 && draws == 4 && worldMarked(zak, 140, 399, kWorldVerbUse, 25) && !worldMarked(zak, 140, 399, kWorldVerbUse, 26) && worldMarked(zak, 34, 541, kWorldVerbRead, 0));
 		int opens = 0;
-		for (const WorldMarkedOpen &o : kWorldMarkedOpens) { assert(o.game == zak && (o.room == 130 || o.room == 139 || o.room == 140) && o.touch >= 1 && o.touch <= 2); ++opens; }
-		assert(opens == 7 && worldExportVersion("zak") >= 41);
+		for (const WorldMarkedOpen &o : kWorldMarkedOpens) { assert(o.game == zak && (o.room == 130 || o.room == 139 || o.room == 140 || o.room == 193) && o.touch >= 1 && o.touch <= 2); ++opens; }
+		assert(opens == 14 && worldExportVersion("zak") >= 41); // (from 0495 Mars's seven too)
 	}
 	std::puts("PASS: the markings in the catalog (room 48's grid, script 48's 33 patterns, three read and four drawn on, a match's things)");
+	// (From 0495) The markings' matches' ways: the Sphinx's legs (rooms 139
+	// and 140) exported with their cover (402) hidden and their box 2 on,
+	// the box walkable by the secret entry (400) shown, which at 140 is a
+	// door into the maze (207) only while shown; Mars's chamber (193): its
+	// match shows its doorways (300, 302, 304), each a door only while
+	// shown, its shut doors and markings (293) untouchable; Mexico's shard
+	// (130, 56) picked up by 307; version 42.
+	{
+		using namespace WorldCatalog;
+		const int zak = 11;
+		int covers = 0, boxes = 0, mars = 0, doorways = 0, shard = 0;
+		for (const WorldPresetState &p : kWorldPresetStates) if (p.game == zak) { assert((p.room == 139 || p.room == 140) && p.object == 402 && p.state == 0); ++covers; }
+		for (const WorldPresetBox &p : kWorldPresetBoxes) if (p.game == zak) { assert((p.room == 139 || p.room == 140) && p.box == 2 && p.flags == 0); ++boxes; }
+		assert(covers == 2 && boxes == 2 && worldStagedRoom(zak, 139) && worldStagedRoom(zak, 140) && !worldStagedRoom(zak, 22) && !worldStagedRoom(zak, 193));
+		for (const WorldMarkedOpen &o : kWorldMarkedOpens) {
+			if (o.room != 193) continue;
+			++mars;
+			if (o.object == 300 || o.object == 302 || o.object == 304) { assert(o.picture == 1 && o.touch == 1); ++doorways; }
+			else assert(o.picture == -1 && o.touch == 2 && (o.object == 299 || o.object == 301 || o.object == 303 || o.object == 293));
+		}
+		assert(mars == 7 && doorways == 3);
+		const int ways[][3] = {{140, 400, 207}, {193, 300, 202}, {193, 302, 199}, {193, 304, 204}};
+		for (const auto &w : ways) { const WorldLink *l = worldLinkFrom(zak, w[0], w[1]); assert(l && l->room == w[0] && l->object == w[1] && l->target == w[2] && l->switched); }
+		const WorldLink *leg = worldLinkFrom(zak, 139, 398), *maze = worldLinkFrom(zak, 207, 403);
+		assert(leg && !leg->switched && maze && maze->target == 140 && !maze->switched);
+		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == zak && v.room == 130) { assert(v.object == 56 && v.kind == kWorldVerbPickUp && !v.with && v.need == 307 && !v.reads && !v.bare); ++shard; }
+		assert(shard == 1 && !worldHeldStart(zak, 130, 56, kWorldVerbPickUp) && worldExportVersion("zak") >= 42);
+	}
+	std::puts("PASS: the markings' matches' ways in the catalog (the Sphinx's legs' cover hidden, box 2 by the secret entry, a door while shown; Mars's doorways; Mexico's shard by 307)");
 	// (From 0304) Monkey Island 2's money's way in: the rat trapped in the
 	// laundry's box and put in the Bloody Lip's soup. A thing put back where
 	// its game lays it (kWorldPutBacks) is a thing of its place; one carried

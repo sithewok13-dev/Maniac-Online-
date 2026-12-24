@@ -4116,7 +4116,8 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of Seattle\'s tree climbed once the squirrel is fed; (\d+) of (\d+) of the blue crystal taken once lit)?'
                        r'(?:; (\d+) of (\d+) of the fire in the tree lighting the way into the crystal\'s chamber)?'
                        r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
-                       r'(?:; (\d+) of (\d+) of the markings read and drawn)?', output)
+                       r'(?:; (\d+) of (\d+) of the markings read and drawn)?'
+                       r'(?:; (\d+) of (\d+) of the markings\' matches opening their ways)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -4160,6 +4161,10 @@ if __name__ == '__main__':
                 raise SystemExit('FAIL: Zak\'s markings\' patterns (zak-marks.svk, global script 48\'s 33) not exported (export Zak again: tools/export_worlds.py)')
             if zp.group(25) is None or zp.group(25) != zp.group(26) or (marks and zp.group(25) != '1'):
                 raise SystemExit('FAIL: Zak\'s markings (global scripts 28 and 68, room 48) not read and drawn as its game plays them (export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        matches = zakv >= 42 and all((worlds/f'zak-{r}.svw').exists() for r in (48, 140, 207, 193, 199, 130))  # (from 0495)
+        if zakv >= 42 and (zp.group(27) is None or zp.group(27) != zp.group(28) or (matches and zp.group(27) != '1')):
+            raise SystemExit('FAIL: Zak\'s markings\' matches (global script 28) not opening their ways as its game opens them (the Sphinx\'s leg\'s entry and walk box, Mars\'s doorways, '
+                             'Mexico\'s shard; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -4169,7 +4174,8 @@ if __name__ == '__main__':
               (f'; {zp.group(14)} of Seattle\'s tree climbed once the squirrel is fed; {zp.group(16)} of the blue crystal taken once lit' if zp.group(14) is not None else '') +
               (f'; {zp.group(18)} of the fire in the tree lighting the way into the crystal\'s chamber' if zp.group(18) is not None else '') +
               (f'; {zp.group(20)} of the crystals\' map drawn (1, 2 once seen); {zp.group(22)} of the yellow crystal travelled by, {zp.group(24)} refused' if zp.group(20) is not None else '') +
-              (f'; {zp.group(25)} of the markings read and drawn (33 patterns exported)' if zp.group(25) is not None else ''))
+              (f'; {zp.group(25)} of the markings read and drawn (33 patterns exported)' if zp.group(25) is not None else '') +
+              (f'; {zp.group(27)} of the markings\' matches opening their ways' if zp.group(27) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the
