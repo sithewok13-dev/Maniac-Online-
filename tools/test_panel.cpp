@@ -5952,7 +5952,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 19 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 21 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -9225,7 +9225,7 @@ int main() {
 				assert(v.object == 83 && v.kind == kWorldVerbUse && v.with == 68 && v.reads == 0x8000 + 217 && !v.need && !worldValueAlso(v));
 			}
 		}
-		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && (v.room == 3 || v.room == 6 || v.room == 7);
+		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && (v.room == 3 || v.room == 6); // (from 0485 room 7's: see its case)
 		assert(caseRows == 5 && chest == 1 && !others);
 		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 1);
 		int late = 0;
@@ -9336,9 +9336,10 @@ int main() {
 		assert(a.room == 32 && a.script == 212 && a.stats == kWorldFistsDrawn && !a.set && b.set == 1 && a.actor == 5 && a.playedX == 154 && a.opponentX == 195);
 		assert(h.room == 65 && h.script == 203 && h.stats == kWorldFistsDefaults && h.actor == 7);
 		for (const WorldFistFight &f : kWorldFistFights) assert(f.game == atlantis && f.script > 0 && (f.stats == kWorldFistsDrawn) == (f.room == 32));
-		assert(sizeof(kWorldFistCatches) / sizeof(kWorldFistCatches[0]) == 1);
+		assert(sizeof(kWorldFistCatches) / sizeof(kWorldFistCatches[0]) == 2); // (from 0485 Omar's house's too: see its case)
 		const WorldFistCatch *c = worldFistCatch(atlantis, 32);
 		assert(c && c->from == 20 && c->path == 238 && c->pathAt == 1 && c->unless == 934 && c->beaten == 0x8000 + 37 + 138 - 123 && c->result == 367 && !worldFistCatch(atlantis, 20));
+		assert(c == &kWorldFistCatches[0] && c->won == 20); // (from 0485 won, back to room 20)
 		bool row = false;
 		for (const WorldFistFight &f : kWorldFistFights) row = row || (f.room == c->room && f.script == c->script && f.set == c->set);
 		assert(row && worldPresetInstance(atlantis, 20) == 138);
@@ -9346,6 +9347,39 @@ int main() {
 		assert(worldKeptValueAs(atlantis, c->result, 3) == 3 && worldKeptValueAs(atlantis, c->result, 4) < 0);
 	}
 	std::puts("PASS: from 0466 Fate of Atlantis's fist fights (kWorldFistFights, the file's rows; the desert chaser's catch, kWorldFistCatches, its end and bit 52 kept) in the catalog");
+	// (From 0485) Fate of Atlantis's Lost Dialogue by 218, by the coal and the
+	// book: room 7's book in its shelves (132) used with the lump of coal
+	// (room 3's 53) and the fallen book (133) picked up, each by bit 218 (kept
+	// at 1, one of kWorldTalkChances' three), the fallen book touchable for
+	// its rows (kWorldValueRevealeds), not 132; no Use the other way round
+	// (kWorldHandsOns' only row still the urn's). Omar's house (room 65) a
+	// fist fight's catch: from the market (room 78), on the fists path (238
+	// at 1), no thing carried keeping it off, its row of kWorldFistFights
+	// (local 203, global 72's own foe, filed walked: Indy at 250, the foe at
+	// 220), its end 367 and bit 319 kept, won staying there; version 43 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4, book = 0x8000 + 218;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 43);
+		int high = 0, fallen = 0, seven = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != atlantis || v.room != 7) continue;
+			++seven;
+			high += v.object == 132 && v.kind == kWorldVerbUse && v.with == 53 && !v.need && v.reads == book && !worldValueAlso(v) && !v.bare && !v.later;
+			fallen += v.object == 133 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == book && !worldValueAlso(v) && !v.bare && !v.later;
+		}
+		assert(high == 1 && fallen == 1 && seven == 2 && worldKeptValue(atlantis, book) && worldKeptValueAs(atlantis, book, 1) == 1 && worldTalkChance(atlantis, book));
+		assert(worldValueRevealed(atlantis, 7, 133) && !worldValueRevealed(atlantis, 7, 132) && !worldHandsOn(atlantis, 7, 132, 53) && !worldHandsOn(atlantis, 7, 53, 132));
+		const WorldFistCatch *h = worldFistCatch(atlantis, 65);
+		assert(h && h == &kWorldFistCatches[1] && h->from == 78 && h->script == 203 && !h->set && h->path == 238 && h->pathAt == 1 && !h->unless && h->beaten == 0x8000 + 319 && h->result == 367 && !h->won);
+		assert(worldKeptValue(atlantis, h->beaten) && worldKeptValueAs(atlantis, h->beaten, 1) == 1 && worldKeptValueAs(atlantis, h->beaten, 2) == -1 && !worldFistCatch(atlantis, 78));
+		int rows = 0;
+		for (const WorldFistFight &f : kWorldFistFights)
+			if (f.game == atlantis && f.room == h->room && f.script == h->script && f.set == h->set) { ++rows; assert(f.stats == kWorldFistsDefaults && f.actor == 7 && f.playedX == 250 && f.opponentX == 220 && !f.nth); }
+		assert(rows == 1);
+		for (const WorldFistFight &f : kWorldFistFights) if (f.room != 32 && f.room != 65) assert(!f.playedX && !f.opponentX);
+	}
+	std::puts("PASS: from 0485 Fate of Atlantis's Lost Dialogue by the coal and the book (bit 218), and Omar's house's fist fight (kWorldFistCatches' second row, bit 319 kept), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.

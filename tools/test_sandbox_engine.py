@@ -663,7 +663,8 @@ def check_fists(worlds):
     # four times 329; elsewhere its other ranges), room 65's house with 72's
     # own, the inline runs of rooms 10, 33, 41 and 97 and of the labyrinth's
     # guards (globals 186 to 191), room 67's two with 72's own; room 97's
-    # without the 0 key's knock-out.
+    # without the 0 key's knock-out. (From 0485, atlantis-v43, room 65's two
+    # where its local 203 walks them: Indy to 250, his foe to 220.)
     path = worlds/'atlantis-fists.svd'
     if not exported_since(worlds, 'atlantis', 42) or not path.exists():
         return 0
@@ -679,7 +680,7 @@ def check_fists(worlds):
         return [(v, 2, 4, 329, 0) if r == 'x4' else (v, 1, r[0], r[1], 1 if len(r) > 2 else 0) for v, r in zip(foe, ranges)]
     rows = [((32, 212, 0, 0, 5, -1, 252, 28, 0, 154, 195), 3, drawn((-10, 20, 1), (20, 10), (35, 15), (7, 13), 'x4', (35, 15), (7, 6), (40, 50), (50, 40), (5, 15))),
             ((32, 212, 0, 1, 5, -1, 252, 28, 0, 154, 195), 3, drawn((150, 150), (20, 20), (20, 30), (5, 10), (20, 80), (30, 20), (5, 5), (30, 60), (30, 70), (1, 19))),
-            ((65, 203, 0, 0, 7, 30, 275, 213, 205, 0, 0), 1, []),
+            ((65, 203, 0, 0, 7, 30, 275, 213, 205) + ((250, 220) if exported_since(worlds, 'atlantis', 43) else (0, 0)), 1, []),
             ((10, 200, 0, 0, 5, 7, 350, 270, 0, 0, 0), 3, sets(400, 30, 30, 10, 40, 20, 8, 50, 25, 3)),
             ((33, 202, 0, 0, 12, 30, 730, 585, 0, 0, 0), 3, sets(231, 40, 20, 30, 50, 20, 8, 20, 25, 20)),
             ((41, 224, 0, 0, 5, 159, 143, 260, 0, 0, 0), 3, sets(50, 60, 10, 2, 10, 20, 5, 40, 10, 20)),
@@ -701,6 +702,26 @@ def check_fists(worlds):
     if data != b''.join(wanted):
         raise SystemExit('FAIL: Fate of Atlantis\'s fist fights not as their scripts set them (global 72\'s, 1\'s, each caller\'s call of 72 and its foe; '
                          'room 32\'s local 200\'s draws) (export atlantis again: tools/export_worlds.py)')
+    return len(rows)
+
+
+def check_lost2(worlds):
+    # (From 0485) Fate of Atlantis's Lost Dialogue by bit 218, wherever its
+    # export is 0485's (atlantis-v43): the lump of coal (room 3's 53) used on
+    # room 7's book (132) answered at 218 clear and set from its pictures 0
+    # and 1 (the coal used up in each, room 7's local 204 or 205: played by
+    # the verbs check); the fallen book (133) picked up answered at both too
+    # (its rows played touchable).
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 43) or not path.exists():
+        return 0
+    rows = [a for a in valued_answers(path, takes=True) if a[0] == 7 and ((a[1], a[2], a[4]) in ((132, 8, 53), (133, PICK_UP, 0)))]
+    coal = [a for a in rows if a[1] == 132]
+    book = [a for a in rows if a[1] == 133]
+    if sorted((a[3], a[5]) for a in coal) != [(0, 0), (0, 1), (1, 0), (1, 1)] or \
+            not {(a[3], a[5]) for a in book} >= {(1, 0), (1, 1)}:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s coal on room 7\'s book, and the fallen book, not answered by bit 218 as room 7\'s scripts have them: {rows} '
+                         '(export atlantis again: tools/export_worlds.py)')
     return len(rows)
 
 
@@ -2100,6 +2121,9 @@ if __name__ == '__main__':
         if boxers:
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
         fists = check_fists(worlds)
+        lost2 = check_lost2(worlds)
+        if lost2:
+            print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
             print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
         officer = check_officer(worlds)
@@ -3758,10 +3782,15 @@ if __name__ == '__main__':
         # again: no menu. Then by 217 the urn (room 4, 68) taken once its case
         # is open, used on the dusty chest (room 5, 83): the Lost Dialogue
         # (937) given, Indy's office's talk begun with it; by 219 nothing
-        # given. Through saves and loads: four cases.
+        # given. Through saves and loads: four cases. (From 0485, atlantis-v43,
+        # by 218 the lump of coal (room 3, 53) used on room 7's book (132), the
+        # fallen book (133) picked up: the Lost Dialogue given, the office's
+        # talk begun; by 217 the coal used up, nothing given: six cases.)
         ld = re.search(r"selftest Fate of Atlantis's Lost Dialogue: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in its talks, picked (\d+), (\d+) and (\d+) times \(217 to 219\), (\d+) kept through saves and loads; (\d+) failed", output)
         lostCases = 4 if exported_since(worlds, 'atlantis', 39) and all((worlds/f'atlantis-{room}.svw').exists() for room in (1, 2, 4, 5, 19)) and \
             (worlds/'atlantis-talks.svq').exists() else 0
+        if lostCases and exported_since(worlds, 'atlantis', 43) and all((worlds/f'atlantis-{room}.svw').exists() for room in (3, 7)):
+            lostCases = 6
         if not ld or ld.group(8) != '0' or ld.group(1) != ld.group(2) or int(ld.group(2)) < lostCases or \
                 (lostCases and (int(ld.group(3)) < 40 or min(int(ld.group(k)) for k in (4, 5, 6)) < 1 or int(ld.group(7)) < 2)):
             raise SystemExit('FAIL: Fate of Atlantis\'s Lost Dialogue (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3796,6 +3825,18 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Fate of Atlantis\'s first bead (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {fb.group(1)} of Fate of Atlantis\'s first bead played as a player has it (Tikal\'s shiny bead, Iceland\'s ice melted with it, the figurine, Costa\'s trade), '
               f'{fb.group(3)} beads had, {fb.group(4)} kept')
+        # (From 0485) Fate of Atlantis's fist fights, where its export is
+        # 0485's (atlantis-v43): the desert's chaser's five (0466's), and Omar's
+        # house (room 65) come into from the market (room 78) on the fists
+        # path: caught, backed off out to the market, won there, bit 319 kept,
+        # no catch after; on the other paths none. Seven cases, each played.
+        ff = re.search(r"selftest Fate of Atlantis's fist fight: (\d+) of (\d+) played as a player plays them .*?, (\d+) turns, (\d+) won, (\d+) lost, (\d+) backed off, (\d+) kept through saves and loads; (\d+) failed", output)
+        ffCases = 7 if exported_since(worlds, 'atlantis', 43) and all((worlds/f'atlantis-{room}.svw').exists() for room in (20, 32, 65, 78)) and (worlds/'atlantis-fists.svd').exists() else 0
+        if ffCases and (not ff or ff.group(8) != '0' or ff.group(1) != ff.group(2) or int(ff.group(2)) < ffCases or int(ff.group(4)) < 2 or int(ff.group(6)) < 2 or int(ff.group(7)) < 2):
+            raise SystemExit('FAIL: Fate of Atlantis\'s fist fights (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if ff:
+            print(f'PASS: {ff.group(1)} of Fate of Atlantis\'s fist fights played as a player plays them (the desert\'s chaser; Omar\'s house from the market, backed off, won there), '
+                  f'{ff.group(3)} turns, {ff.group(4)} won, {ff.group(6)} backed off, {ff.group(7)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the

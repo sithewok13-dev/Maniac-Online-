@@ -34384,3 +34384,131 @@ Read with descumm from the user's copy; nothing copied. This takes up two of 047
 - Not tested on an iPhone.
 
 - Stacked in stack16 on 0483 (8591b97). Stacker fix: the verbs self-test's count of a game's own records (c->all) leaves out those sceneValued skips, as its loop does (before, Monkey Island 2's 6180 against 6115 seen and 62 away failed the whole self-test on a full export; 6177 now, PASS).
+
+## Patch 0485 — Fate of Atlantis's Lost Dialogue by the coal and the book; Omar's house's fist fight (atlantis export version 43)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 43 ("atlantis-v43", catalog `? 18`). Base: live 8591b97 (0483,
+atlantis v42). Redone from atl9's lost patch (S/briefs/atl9.md, atl11.md,
+stack15.md), re-surveyed with descumm on the DOS floppy edition. Nothing
+from the game's scripts or text is copied; numbers only.
+
+### What the original does
+
+- **The Lost Dialogue by bit 218** (one of the three places Costa's talk
+  picks, kWorldTalkChances 217–219). Room 3's lump of coal (53) is picked
+  up. Used on the book high in room 7's shelves (132), the coal's own verb 8
+  sets bit 215 and begins the pile of books' (130) verb 10. With 218 set and
+  220 clear that plays room 7's local 204, a cut-scene: bit 221 set, 132
+  made untouchable, the fallen book (133) set to picture 1 and made
+  touchable, the coal taken (owner 0). Otherwise local 205 runs: the coal is
+  taken all the same and nothing is shown. Picking up 133 (its verb 11)
+  gives the Lost Dialogue (937) and clears bits 218 and 210.
+- **Omar's house in Algiers (room 65), fists path.** Its entry, with 238 at
+  1, 224 at 78 (come in from the market, room 78) and bit 319 clear, puts
+  the man who has come for Omar in (actor 7) and begins local 202. Local
+  202 chains 203 once Indy is a few steps in (box 8 with x < 190, or box 14
+  with x < 210). Local 203 walks Indy to 250 and the foe to 220, then calls
+  global 72 (actor 7, costume 30, the ring's ends 275 and 213, backed-off
+  script 205, no 83, the walk-in skipped). Won (367 at 1): bit 319 is set
+  and Omar's talk (206) is chained. Backed off: local 205 walks Indy out to
+  the market (room 78). Room 78's doors 1065–1069 lead into 65.
+
+### What changes
+
+- **Catalog (`engine/common/scummverse_world_catalog.h`).**
+  - kWorldValueReaders: `{4, 7, 132, Use, 53, …, 0x8000 + 218}` and
+    `{4, 7, 133, PickUp, …, 0x8000 + 218}`.
+  - kWorldValueRevealeds: `{4, 7, 133}`. The fallen book's rows are played
+    touchable, as the coal's answer leaves it.
+  - kWorldKeptValues: `{4, 0x8000 + 319, {1}}`.
+  - kWorldFistFights: the room 65 row is filed with where local 203 walks
+    the two (`playedX` 250, `opponentX` 220). The fist module needs real
+    start positions, so atlantis-fists.svd changes for this row.
+  - WorldFistCatch gains a trailing field `won` (where a won fight leaves
+    the one played; 0 means stay). Room 32's row gets `won` 20, as before. A
+    new second row is `{4, 65, 78, 203, 0, 238, 1, 0, 0x8000 + 319, 367, 0}`.
+  - Atlantis export version 17 → 18 (v42 → v43).
+- **Export (`engines/scumm/scummverse_world_export.inc`).** For a fist
+  fight filed with positions, the export checks that the script really
+  walks Indy (actor 1) and the foe to them (walkActorTo, opcode 0x1E). A
+  mismatch is told and fails tools/export_worlds.py, like the other fist
+  numbers.
+- **Sandbox (`engines/scummverse/sandbox.cpp`).**
+  - fistsEnd: a won fight goes to the row's `won` place; backed off still
+    goes to `from`.
+  - atlantisDialoguePlayed: two new cases, so 4 → 6.
+    1. With 218 kept: 132 there and 133 not; the coal taken in room 3; the
+       coal used on 132 takes the coal and 132 and shows 133; 133 picked up
+       gives 937 and clears 218; through a save and a load; Indy's office's
+       talk begins.
+    2. With 217 kept: the coal is taken, nothing falls, nothing is given.
+  - atlantisFistsPlayed: two new cases, so 5 → 7.
+    1. On the fists path from the market by door 1065: the catch is due and
+       the fight begins (global 72's own foe, 300). Backed off: out in the
+       market, 367 at 3. Come in again: the fight again. Won: still in the
+       house, 367 at 1, 319 kept, through a save and a load, no catch after.
+    2. On the other paths, or with 238 not kept: no catch.
+- **Tests.**
+  - `tools/test_panel.cpp`: Atlantis reader rows 19 → 21; the 0400 case's
+    "others" count drops room 7; fist catches 1 → 2 (the first row's `won`
+    is 20); a new 0485 catalog case.
+  - `tools/test_sandbox_engine.py`:
+    - check_fists expects room 65's positions from v43;
+    - a new check_lost2 checks the coal on 132 at 218 clear and set from
+      pictures 0 and 1, the coal taken in each, and 133's pick-up at both;
+    - the verbs line checks now expect 6 Lost Dialogue cases and 7 fist
+      fight cases (≥ 2 won, ≥ 2 backed off, ≥ 2 kept) from v43.
+
+### Not done
+
+Room 6's bookcase (95, by 218 with its five screws out) is still not a row.
+
+### What was tested
+
+All of these ran in this patch's tree (a full copy of live 8591b97 plus
+this patch), every build and export through the gate:
+
+- **test_panel**: 193 PASS lines, exit 0, including the new 0485 case.
+- **Unit tests** (S/ut/run-all.sh with REPO set to the tree): 21 passed,
+  0 failed.
+- **Build** (null backend, make -j2): OK.
+- **Atlantis-only export**: exit 0, with no fist-fight or naming warnings.
+  The verbs self-test on that export fails overall, but the base binary on
+  the base Atlantis-only export fails in exactly the same way. Every
+  Atlantis line in it reads 0 failed.
+- **Two full exports** (all 12 games, about 37 minutes each): both exit 0,
+  and byte-identical to each other (diff -rq is empty). Against the setup
+  baseline export of 8591b97 (S/worlds-1), only these differ:
+  - atlantis-fists.svd;
+  - atlantis-things.svo;
+  - the version marker, atlantis-v42.svx → atlantis-v43.svx.
+- **Sandbox self-tests on the full export** (verbs, doors, tour; through
+  tools/test_sandbox_engine.py's own checks): all three pass.
+  - Lost Dialogue: 6 of 6, 0 failed.
+  - Fist fight: 7 of 7, 0 failed.
+  - Every self-test line reads 0 failed.
+- **Python checks on the full export**:
+  - check_fists: 15
+  - check_lost2: 8
+  - check_whole_vars: 565
+  - check_arrivals: 19
+  - check_things: 52
+
+  check_lost2 first failed. It required the coal among the answer's
+  recorded takes, but the file does not record a used item that way. The
+  verbs check plays the coal used up instead. The condition was dropped
+  and the check then passed.
+- **Mutations, each caught**:
+  - catalog: 133's row removed → test_panel fails;
+  - catalog: version back to 17 → test_panel fails;
+  - catalog: Omar's catch from room 77 instead of 78 → test_panel fails;
+  - export: the walk check inverted → the Atlantis export fails ("where
+    Indy is walked 250 (65) not as its script has it");
+  - sandbox: fistsEnd sending a won fight to `from` → the verbs fist line
+    reads 6 of 7, 1 failed.
+- **Not run**: the data suite (test_all_data.py) and test_bootstrap.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0484: applied as written.
