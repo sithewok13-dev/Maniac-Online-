@@ -35982,3 +35982,183 @@ All runs were on this machine, a Linux null-backend build of the tree with
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0497: + 70 and + 71 take the places of rows of no game; its nine rows of no game for + 61 to + 69 left out; test_panel's kept-class rows check allows a row of no game only at + 72 (0499's), and its 0498 case reads + 61 to + 69 as not The Dig's.
+
+## Patch 0499 — Fate of Atlantis's stones given: the Thera dig's generator and Sunstone, the labyrinth's Worldstone (atlantis export version 45)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 45 ("atlantis-v45", catalog `? 20`). It is incremental on 0486
+(v44) and redoes atl12's lost patch (S/briefs/atl12.md). Rooms 73, 52, 68,
+23 and 48 were re-surveyed with descumm on the DOS floppy edition. Nothing
+from the game's scripts or text is copied here; numbers only.
+
+### What the original does
+
+- **The stones (934 the Sunstone, 935, 936 the Worldstone).** The game's
+  start leaves them owned by room 68 (OF_OWNER_ROOM). Room 68's entry picks
+  up only 933, 937 and 938. Nearly every script asks only whether Indy owns
+  a stone. The stone-lock places in rooms 23 and 48 instead give back
+  whichever stone the room owns.
+- **The Thera dig (room 73), its generator (1002).** The game starts 1002
+  without class 12: stopped, so the dig is dark.
+  - The entry runs local 202 while 1002 lacks class 12. That sets bit 354
+    to 0 and dims the room.
+  - Otherwise the entry runs local 204 with [1]. That sets bit 354 to 1, lit.
+  - Pushing 1010 (its verb 6) on the fists path (238 at 1):
+    - With class 12: clear it and chain 202 (dark).
+    - Else, while bit 352 is clear: set class 12, cut-scene 220, chain 204
+      (lit).
+    - Off the fists path it works only with 1002's class 18 (fuelled, not
+      modelled). Otherwise there is a cut-scene and a line.
+- **Pushing 1004 (verb 6).** It needs bit 354 (lit) and 994 at state 0.
+  - It clears 994's class 32, making 994 touchable.
+  - Fists path: if 934 is not owned by Indy, 1005 is set to state 1 and made
+    touchable (cut-scene 222).
+  - Wits path: the same for 1013.
+  - Team path: 994 is set to state 1.
+- **Picking up 1005.** 1005 becomes untouchable, Indy gets
+  pickupObject(934, 68), and 994 is drawn in picture 1.
+- **The labyrinth (room 52).** On the fists path its entry sets 703 (and
+  701) to state 1 and untouchable. On the other paths 703's pick-up sets
+  its state to 1, makes it untouchable and gives pickupObject(936, 68).
+
+### On the coordinator's note about +72's polarity
+
+The atl13 survey's note reads class 12 as dark. The scripts say the
+opposite:
+- `classOfIs(1002,[140])` (byte 140 = 128 + 12) is true while 1002 *has*
+  class 12, and that is the branch that turns the lights out.
+- `setClass(1002,[140])` gives the class and turns the lights on.
+- 1002's start classes are 2 and 15, without 12, and the room starts dark.
+
+So class 12 set means running and lit. The row is `{4, 1002, 12}`: +72 is 1
+while running and lit, and 0 while stopped and dark. That is also the only
+way round the export accepts: it warns when a kept class reads 1 at its
+game's start, and mutation 2 below shows that.
+
+A design that dims room 73 by +72 (atl13 item 2) should dim it while +72 is
+0, not 1.
+
+### What changes
+
+- **Catalog.**
+  - New table `kWorldUnownedStarts` `{{4, 934}, {4, 935}, {4, 936}}`: the
+    export starts these owned by none.
+  - kWorldGivenFroms: 934, 935 and 936 from room 68 (1 → 4 rows).
+  - kWorldKeptClasses:
+    - `{4, 1002, 12}` at the pre-assigned kWorldClassValue + 72;
+    - + 60 to + 71 are held by filler rows `{-1, 0, 0}` (no game; the
+      stacker replaces them with the other patches' rows).
+  - kWorldKeptValues: `{4, kWorldClassValue + 72, {1}}`.
+  - kWorldValueReaders:
+    - room 73's 1010 Push and 1004 Push, each reading 238, with
+      kWorldValueAlsos rows that also read +72;
+    - 1005 PickUp, reading nothing;
+    - Atlantis reader rows go 22 → 25.
+  - kWorldValueRevealeds: `{4, 73, 1005}`.
+  - kWorldValueArrivals: `{4, 52, 238, 2, 2, …}`, room 52 on the fists path
+    (238's game value 1, kept 2).
+  - Atlantis export version 19 → 20.
+- **Bit 354 is not kept.** The export writes +72 and then arrives, so room
+  73's own entry sets bit 354 from the class, as the game does.
+- **Export (`scummverse_world_export.inc`).** At the start of the things
+  export, each kWorldUnownedStarts thing that is owned by OF_OWNER_ROOM is
+  given owner 0. Two problems go away:
+  - The stones can now be named from room 68's code (kWorldGivenFroms), as
+    937 is. Before, the export warned they were not named and gave nothing.
+  - Rooms 23 and 48's stone locks no longer hand out a stone at the start.
+- **Sandbox.** A new self-test, atlantisStonesPlayed, with 5 cases:
+  1. The dig on the fists path:
+     - 1004 in the dark gives nothing;
+     - 1010 starts the generator (+72 at 1);
+     - 1004 shows 1005;
+     - 1005 picked up: 934 is carried, 1005 is gone and 994 is at picture 1;
+     - this holds through a save and a load;
+     - 1010 again stops the generator.
+  2. The dig on the team's path: 1010 starts nothing, 1004 shows nothing.
+  3. Room 52 off the fists path: 703 picked up, 936 carried, 703 gone,
+     through a save and a load.
+  4. Room 52 on the fists path: 703 is not there.
+  5. Rooms 23 and 48 at the start: no stone carried.
+- **Tests.**
+  - `tools/test_panel.cpp`:
+    - kept classes 60 → 73, in five places;
+    - filler rows skipped in the kept-class loop;
+    - given-froms 1 → 4;
+    - Atlantis reader rows 22 → 25;
+    - a new 0499 case.
+  - `tools/test_sandbox_engine.py`:
+    - a new check_stones checks that 1010 answers at every path and
+      generator value, leaving +72 at 1 from 0 and 0 from 1 on the fists
+      path only, and that 1004, 1005 and 703 answer;
+    - the stones verbs line expects 5 cases from v45.
+
+### Not done
+
+The following remain for atl13:
+- the dig's lights redrawn (item 2);
+- the wits and team paths at the dig: fuel, 1007/1011, 1013 (item 3);
+- the Moonstone (935 is given-from-ready but no answer gives it);
+- the stone locks.
+
+### What was tested
+
+All of the following ran on 0486's tree with this patch applied. Every
+build and export went through the gate.
+
+**Builds and unit tests**
+- test_panel: 195 PASS, exit 0, including the new 0499 case.
+- Unit tests (run-all.sh): 21 passed, 0 failed.
+- Build (null backend): OK.
+
+**Exports**
+- Atlantis-only export: exit 0, with no naming or kept-class warnings.
+- Two full exports (all 12 games): both exit 0 and byte-identical to each
+  other.
+- Against the 8591b97 baseline (S/worlds-1), only Atlantis files differ.
+- Against 0486's full export, only atlantis-things.svo and the version
+  marker (v44 → v45) differ.
+
+**Sandbox self-test (verbs) on the full export**
+- Stones: 5 of 5, 2 stones had, 2 kept through saves and loads, 0 failed.
+- Lost Dialogue: 8 of 8. Fist fight: 7 of 7.
+- Every self-test line reads 0 failed.
+- The doors and tour self-tests passed on this patch's first full export.
+  That export's binary had the version number left at 19 (fixed since, see
+  below); the things file was otherwise the same.
+
+**Python checks on the full export**
+
+| Check | Count |
+|---|---|
+| check_stones | 27 |
+| check_lost3 | 4 |
+| check_lost2 | 8 |
+| check_fists | 15 |
+| check_whole_vars | 565 |
+| check_arrivals | 19 |
+| check_things | 52 |
+
+**Mutations, each caught**
+- Catalog: 936's given-from row removed → test_panel fails.
+- Catalog: +72's row as `{4, 1002, -12}` → test_panel fails, and the export
+  warns "1002's class 12 kept at 1 as its game starts it". The atlantis
+  export fails.
+- Export: kWorldUnownedStarts not applied → the export warns that 934, 935
+  and 936 are "not named as its code in room 68 names it". The atlantis
+  export fails.
+
+**Found and fixed while testing**
+- The version number was first left at 19.
+- Two older test_panel asserts (`classes == 60`) were not updated.
+- The new case's arrival assert was wrong.
+- The room 52 cases were skipped by a guard that looked for a valued answer
+  where 703's pick-up has its own plain answer.
+
+**Not run**
+- The data suite and test_bootstrap.
+- The verbs-line regex checks in test_sandbox_engine.py's main. They were
+  applied by hand to the saved output, and the numbers meet them.
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0498: + 72 takes the last row of no game; its twelve rows of no game for + 60 to + 71 left out. kWorldKeptClasses has 74 rows, every one a game's; each kWorldKeptValues row for a kept class names that class's game.

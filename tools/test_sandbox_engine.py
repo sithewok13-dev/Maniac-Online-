@@ -749,6 +749,31 @@ def check_lost3(worlds):
     return len(rows)
 
 
+def check_stones(worlds):
+    # (From 0499) Fate of Atlantis's stones, wherever its export is 0499's
+    # (atlantis-v45): the Thera dig's 1010 pushed (room 73) answered at each
+    # path (238 kept 0 to 2) and generator (kWorldClassValue + 72 at 0 and 1),
+    # leaving it 1 from 0 and 0 from 1 on the fists path (kept 2) only;
+    # 1004 pushed answered at each of them; 1005 picked up answered, taking
+    # nothing; room 52's 703 picked up answered.
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 45) or not path.exists():
+        return 0
+    running = 0x5000 + 72
+    rows = [a for a in valued_answers(path, takes=True) if (a[0], a[1], a[2]) in ((73, 1010, PUSH), (73, 1004, PUSH), (73, 1005, PICK_UP))]
+    gen = {(a[5] & 0xFF, a[5] >> 8): a[7].get(running) for a in rows if a[1] == 1010 and a[3] == 0}
+    mound = {(a[5] & 0xFF, a[5] >> 8) for a in rows if a[1] == 1004}
+    stone = [a for a in rows if a[1] == 1005]
+    want = {(p, r) for p in (0, 1, 2) for r in (0, 1)}
+    if set(gen) != want or gen[(2, 0)] != 1 or gen[(2, 1)] != 0 or any(gen[(p, r)] is not None for p in (0, 1) for r in (0, 1)) or \
+            mound != want or not stone or any(a[8] for a in stone):
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig not answered by its path and generator as room 73\'s scripts have them: {rows} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    if (52, 703, PICK_UP, 0, 0) not in answer_keys(path):
+        raise SystemExit('FAIL: Fate of Atlantis\'s room 52\'s 703 not answered (export atlantis again: tools/export_worlds.py)')
+    return len(rows) + 1
+
+
 def talk_steps(path, room, obj, kind, taken=False, ways=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
@@ -2181,6 +2206,9 @@ if __name__ == '__main__':
         if boxers:
             print(f'PASS: the Last Crusade\'s boxing as its scripts set it: {boxers} kinds and the officer\'s, Indy\'s numbers (from 0364)')
         fists = check_fists(worlds)
+        stones = check_stones(worlds)
+        if stones:
+            print(f'PASS: Fate of Atlantis\'s Thera dig answered by its path and generator, the Sunstone under 1005, room 52\'s Worldstone: {stones} answers (from 0499)')
         lost2 = check_lost2(worlds)
         lost3 = check_lost3(worlds)
         if lost3:
@@ -3975,6 +4003,17 @@ if __name__ == '__main__':
         if ff:
             print(f'PASS: {ff.group(1)} of Fate of Atlantis\'s fist fights played as a player plays them (the desert\'s chaser; Omar\'s house from the market, backed off, won there), '
                   f'{ff.group(3)} turns, {ff.group(4)} won, {ff.group(6)} backed off, {ff.group(7)} kept')
+        # (From 0499) Fate of Atlantis's stones, where its export is 0499's
+        # (atlantis-v45): the Thera dig on the fists path (the generator, 1004,
+        # the Sunstone), on the team's path none; room 52's Worldstone off the
+        # fists path, not there on it; none at the start in rooms 23 and 48.
+        sn = re.search(r"selftest Fate of Atlantis's stones: (\d+) of (\d+) played as a player plays them .*?, (\d+) stones had, (\d+) kept through saves and loads; (\d+) failed", output)
+        snCases = 5 if exported_since(worlds, 'atlantis', 45) and all((worlds/f'atlantis-{room}.svw').exists() for room in (23, 48, 52, 73)) else 0
+        if snCases and (not sn or sn.group(5) != '0' or sn.group(1) != sn.group(2) or int(sn.group(2)) < snCases or int(sn.group(3)) < 2 or int(sn.group(4)) < 2):
+            raise SystemExit('FAIL: Fate of Atlantis\'s stones (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if sn:
+            print(f'PASS: {sn.group(1)} of Fate of Atlantis\'s stones played as a player plays them (the Thera dig\'s Sunstone by the generator, the labyrinth\'s Worldstone), '
+                  f'{sn.group(3)} stones had, {sn.group(4)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the
