@@ -3611,6 +3611,14 @@ if __name__ == '__main__':
         # was played touchable from the start and the fender was never got.)
         if ftCases == 8 and exported_since(worlds, 'ft', 45) and all((worlds/f'ft-{room}.svw').exists() for room in (50, 144)):
             ftCases = 10
+        # (From 0490, where its export is 0490's (ft-v46), an eleventh: the
+        # Mink Ranch's chest (room 131): 571 on its lock at bit 111 0, the
+        # alarm played to the road stop (room 130), 111 kept, the chest shown
+        # open; at 1 opened there; and a twelfth: room 49's 254 ridden to the
+        # mine road (room 48), with the ramp on the bike the ramp lost. Before,
+        # the chest and the lock were doors to the cafe and 254 no way.)
+        if ftCases == 10 and exported_since(worlds, 'ft', 46) and (worlds/'ft-48.svw').exists():
+            ftCases = 12
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

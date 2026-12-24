@@ -1,0 +1,220 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a69cd3d2..355c2623 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -832,6 +832,11 @@ static const int kWorldExportVersion = 25;
+ // the fender got in room 144 (571 used with 647, 648's picture) and put on
+ // the bike at the gorge, bit 142, given up; the gorge jumped giving up the
+ // weapons and the fertilizer, bit 307): "ft-v45".
++// From 0490 Full Throttle's again (the Mink Ranch, room 131: its chest
++// (569) and lock (572) no doors, 571 used on either read by bit 111, kept:
++// at 0 the alarm played on to the road stop, room 130, kWorldGoesOn and
++// kWorldRiderPlaces; at 1 the chest opened there; room 49's 254 a door to
++// room 48 ridden, by var439 and the cave ramp, kWorldValueAlsos): "ft-v46".
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -842,7 +847,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 28 : same(gameid, "monkey") ? 19 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+-		same(gameid, "ft") ? 20 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
++		same(gameid, "ft") ? 21 : same(gameid, "zak") ? 16 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475)
+ 		same(gameid, "comi") ? 18 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483)
+ 		same(gameid, "dig") ? 35 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487)
+ 		same(gameid, "indy3") ? 33 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482)
+@@ -3463,6 +3468,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, 0x7000 + 573, {1, 0, 0, 0}}, // (from 0478 room 131's 573 moved aside by the pillow's hand: kWorldPictureValues)
+ 	{7, kWorldClassValue + 61, {1, 0, 0, 0}}, // (from 0489 the cave ramp touchable; + 60, the place it kept for 0487, is The Dig's Brink as stacked)
+ 	{7, 439, {1, 0, 0, 0}}, // (from 0489 the ramp on the bike, room 50's 267 by the hand: local script 2005)
++	{7, 0x8000 + 111, {1, 0, 0, 0}}, // (from 0490 the Mink Ranch's alarm set off once: room 131's 569 and 572)
+ 	{7, 0x7000 + 648, {2, 0, 0, 0}}, {7, kWorldThingOwned + 648, {1, 0, 0, 0}}, // (from 0489 the fender got (room 144, 648 at 2) and given up, put on the bike)
+ 	{7, 0x8000 + 307, {1, 0, 0, 0}}, {7, kWorldThingOwned + 99, {1, 0, 0, 0}}, {7, kWorldThingOwned + 100, {1, 0, 0, 0}}, // (from 0489 the gorge jumped, global script 125:
+ 	{7, kWorldThingOwned + 101, {1, 0, 0, 0}}, {7, kWorldThingOwned + 553, {1, 0, 0, 0}}, // bit 307, three weapons and the fertilizer given up)
+@@ -4790,6 +4796,22 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// gorge, as global script 129 leaves it there), its verb 37: bit 142, the
+ 	// fender given up (kWorldThingOwners); by 142.)
+ 	{7, 144, 647, kWorldVerbUse, 571, 0, 0, 0, 0x7000 + 648, 0, 0, 0},
++	// (From 0490 the Mink Ranch (room 131; read with descumm, nothing
++	// copied): 571 used on its lock (572) hands it verb 35, as on the chest
++	// (569) while the lock is touchable. Read by bit 111: at 0 bit 111 set
++	// and local script 2001, the alarm: the chest shown open (560
++	// touchable, 569 and 572 untouchable), then global scripts 121, 284,
++	// 276 and 296, through rooms 43, 171 and 98 to the road stop (room 130,
++	// the one played shown as the bike, actor 5: kWorldRiderPlaces), played
++	// on through its cut-scenes (kWorldGoesOn); at 1 the chest opened there,
++	// the same three touches. Before, 569 and 572 were doors to the cafe.)
++	{7, 131, 572, kWorldVerbUse, 571, 0, 0, 0, 0x8000 + 111, 0, 0, 0}, {7, 131, 569, kWorldVerbUse, 571, 0, 0, 0, 0x8000 + 111, 0, 0, 0},
++	// (From 0490 room 49's 254 ridden (its sentence script 2000,
++	// kWorldRowVars), by var439: at 0 local 2009 or 2013, global 132, the
++	// mine road (room 48); at 1 local 2008 (the cave ramp shut), global 140,
++	// the ramp lost, room 48 (var439 and bit 239 cleared, 265 touchable
++	// again): also by the cave ramp (kWorldValueAlsos), which 2008 shuts.)
++	{7, 49, 254, kWorldVerbWalk, 0, 0, 0, 0, 439, 0, 0, 0},
+ 	{7, 45, 234, kWorldVerbUse, 648, 0, 0, 0, 0x8000 + 142, 0, 0, 0},
+ #define SCUMMVERSE_INDY3_SLAB(room, slab) {3, room, slab, kWorldVerbUse, 272, kWorldAlsoCarried + 68, 0, 0, 0, 0, 0, 0}
+ #define SCUMMVERSE_INDY3_SLABS(room) SCUMMVERSE_INDY3_SLAB(room, 253), SCUMMVERSE_INDY3_SLAB(room, 254), SCUMMVERSE_INDY3_SLAB(room, 255), \
+@@ -5274,6 +5296,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{3, 77, 847, kWorldVerbUse, 0, 0x8000 + 1487, kWorldThingOwned + 68}, {3, 77, 847, kWorldVerbTurnOn, 0, 0x8000 + 1487, kWorldThingOwned + 68}, // (from 0410 the motorcycle, by the diary's owner: see kWorldValueReaders)
+ 	{7, 76, 400, kWorldVerbTalk, 0, 0x8000 + 72, 0x8000 + 73}, // (from 0365 the siphon by the forks and the torch brought)
+ 	{7, 25, 167, kWorldVerbHand, 0, 0x8000 + 71, 0x8000 + 72}, // (from 0365 the torch by the gas and the forks brought: the third part, the bike fixed, global 87)
++	{7, 49, 254, kWorldVerbWalk, 0, 439, kWorldClassValue + 61}, // (from 0490 room 49's 254 ridden by the ramp on the bike and the cave ramp: see kWorldValueReaders)
+ 	{9, 9, 289, kWorldVerbHand, 0, kWorldClassValue + 32, 0x8000 + 159}, // (from 0370 The Curse's cannon by its rope and its four hit)
+ 	{5, 9, 34, kWorldVerbUse, 114, 215, kWorldSessionValue + 0}, {5, 9, 34, kWorldVerbPickUp, 0, 215, kWorldSessionValue + 0}, // (from 0331 the kite's session)
+ 	{5, 29, 233, kWorldVerbUse, 197, 0x8000 + 36, 0x8000 + 45}, // (from 0351 the coffee on Dr. Fred asleep, his mouth open or not)
+@@ -5482,7 +5505,8 @@ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 18
+ 	// way out (room 50's 264), ridden: each tap on the bike is its place's
+ 	// sentence script's, local 2000 (VAR_SENTENCE_SCRIPT, 56), as getting on
+ 	// the bike there leaves it.)
+-	{7, 49, 255, kWorldVerbWalk, 56, 2000}, {7, 49, 261, kWorldVerbWalk, 56, 2000}, {7, 50, 264, kWorldVerbWalk, 56, 2000}};
++	{7, 49, 255, kWorldVerbWalk, 56, 2000}, {7, 49, 261, kWorldVerbWalk, 56, 2000}, {7, 50, 264, kWorldVerbWalk, 56, 2000},
++	{7, 49, 254, kWorldVerbWalk, 56, 2000}}; // (from 0490 room 49's way to the mine road, likewise)
+ #undef SCUMMVERSE_INDY3_PASSED
+ // From 0377 the things carried by the one played as a row of
+ // kWorldValueReaders is played (as kWorldRowVars sets values): what it
+@@ -10169,7 +10193,22 @@ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
+ 	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
+ 	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
+-	{9, 12, 342, 344}}; // (from 0415 The Curse's ring on the porthole, above)
++	{9, 12, 342, 344}, // (from 0415 The Curse's ring on the porthole, above)
++	// (From 0490 Full Throttle's Mink Ranch's alarm, 571 used on its lock or
++	// chest at bit 111 0 (room 131): global scripts 121, 284, 276 and 296
++	// played on through their cut-scenes to the road stop, room 130.)
++	{7, 131, 572, 571}, {7, 131, 569, 571}};
++// From 0490 a place where an answer's run settles with the one played
++// shown as another actor of it (`actor`), its own put nowhere: Full
++// Throttle's road stop (room 130), where global script 296 shows Ben on his
++// bike (actor 5) as the Mink Ranch's alarm ends. The export takes such a
++// run as settled there, the one played at its own spot (0, 0); no other.
++struct WorldRiderPlace { short game, room, actor; };
++static const WorldRiderPlace kWorldRiderPlaces[] = {{7, 130, 5}};
++inline const WorldRiderPlace *worldRiderPlace(int game, int room) {
++	for (const WorldRiderPlace &r : kWorldRiderPlaces) if (r.game == game && r.room == room) return &r;
++	return nullptr;
++}
+ inline bool worldGoesOnAny(int game, int room, int object) {
+ 	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 802e114c..803f4817 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -350,7 +350,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{20, 132, 26, 176, 0}, {20, 133, 21, 141, 0}, {20, 134, 27, 185, 0}, {20, 135, 27, 185, 0}, {21, 141, 20, 130, 0}, {21, 142, 23, 151, 0},
+ 	{23, 151, 21, 142, 0}, {25, 166, 23, 159, 0}, {26, 175, 76, 396, 0}, {26, 176, 20, 131, 0}, {26, 177, 20, 131, 0}, {27, 184, 20, 134, 0},
+ 	{27, 185, 20, 134, 0}, {27, 187, 91, 454, 0}, {28, 192, 91, 460, 0}, {28, 195, 91, 462, 0}, {43, 214, 131, 561, 0},
+-	{45, 237, 51, 0, 0}, {47, 246, 117, 527, 0}, {47, 247, 117, 527, 0}, {47, 248, 48, 251, 0}, {48, 250, 49, 0, 0}, {49, 255, 50, 0, 0}, {49, 258, 50, 0, 0}, {49, 261, 50, 0, 0}, {50, 264, 49, 0, 0}, {51, 272, 54, 284, 0},
++	{45, 237, 51, 0, 0}, {47, 246, 117, 527, 0}, {47, 247, 117, 527, 0}, {47, 248, 48, 251, 0}, {48, 250, 49, 0, 0}, {49, 254, 48, 0, 0}, {49, 255, 50, 0, 0}, {49, 258, 50, 0, 0}, {49, 261, 50, 0, 0}, {50, 264, 49, 0, 0}, {51, 272, 54, 284, 0},
+ 	{51, 273, 61, 320, 0}, {51, 275, 60, 315, 0}, {51, 276, 54, 284, 0}, {53, 280, 90, 452, 0}, {53, 281, 52, 0, 0}, {54, 284, 51, 272, 0},
+ 	{54, 285, 55, 296, 0}, {55, 296, 54, 285, 0}, {56, 304, 57, 0, 0}, {57, 312, 56, 0, 0}, {57, 313, 56, 0, 0}, {60, 315, 51, 275, 0},
+ 	{60, 316, 51, 275, 0}, {61, 320, 51, 273, 0}, {61, 321, 62, 337, 0}, {62, 337, 61, 321, 0}, {62, 338, 64, 349, 0}, {62, 339, 63, 0, 0},
+@@ -359,7 +359,7 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {76, 396, 26, 175, 0}, {90, 452, 52, 0, 0}, {91, 454, 27, 187, 0}, {91, 460, 28, 192, 0}, {91, 462, 28, 195, 0},
+ 	{95, 467, 54, 0, 0}, {99, 487, 70, 0, 0}, {99, 488, 123, 0, 0}, {99, 493, 123, 0, 0}, {107, 499, 7, 63, 0}, {107, 500, 115, 515, 0},
+ 	{107, 501, 115, 515, 0}, {115, 510, 7, 63, 0}, {115, 514, 116, 517, 0}, {116, 517, 115, 514, 0}, {117, 524, 45, 0, 0}, {117, 526, 130, 0, 0},
+-	{117, 528, 144, 0, 0}, {131, 561, 43, 214, 0}, {131, 569, 43, 0, 0}, {131, 572, 43, 0, 0}, {132, 575, 7, 0, 0}, {174, 667, 129, 0, 0},
++	{117, 528, 144, 0, 0}, {131, 561, 43, 214, 0}, {132, 575, 7, 0, 0}, {174, 667, 129, 0, 0},
+ };
+ static const WorldArea kWorldMap_ftAreas[] = {
+ 	{47, "Highway vista and mine road"},
+@@ -554,7 +554,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_atlantisRooms, 73, kWorldMap_atlantisLinks, 260, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 50, kWorldMap_tentacleLinks, 115, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 93, kWorldMap_samnmaxAreas, 3},
+-	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 100, kWorldMap_ftAreas, 10},
++	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 99, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 70, kWorldMap_digLinks, 164, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 140, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index d3b89dbb..fdab9ce7 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11503,10 +11503,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	// kWorldComesBacks' `plays` has left played (0: none): played there, not
+ 	// the one it began with. Day of the Tentacle's ending, Bernard in room 32.)
+ 	int handedTo = 0;
++	// (From 0490 the one played shown as another actor of the place they are
++	// in, kWorldRiderPlaces, their own put nowhere: Full Throttle's road
++	// stop, room 130, Ben on his bike (actor 5) as global script 296 leaves
++	// him there at the Mink Ranch's alarm's end. Settled there so, at their
++	// own spot. No other place's.)
++	auto riderShown = [&](const Actor *a) {
++		const WorldRiderPlace *r = worldRiderPlace(gameIndex, _currentRoom);
++		return r && a->_room != _currentRoom && r->actor > 0 && r->actor < _numActors && _actors[r->actor]->isInCurrentRoom() && _actors[r->actor]->_costume;
++	};
+ 	auto whyNot = [&](int room, const Actor *a) {
+ 		const int place = _currentRoom;
+ 		const Common::Point at = feet(a);
+ 		if (vm.cutSceneStackPointer > 0 || _userPut < userPut) return 2;
++		if (VAR(VAR_EGO) == ego && place != here(room) && riderShown(a) && Common::find(rooms.begin(), rooms.end(), place) != rooms.end()) return 0; // (from 0490)
+ 		// (From 0382 one of kWorldAnswerScenes: the one played in its costume
+ 		// there allowed, out of view or not (unseen, or put off its edge:
+ 		// Monkey Island 2's room 19, inside Rapp Scallion's coffin).)
+@@ -11570,7 +11580,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			for (int n = 1; n < _numActors; ++n)
+ 				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
+ 			scummverseDropAnimCommands(); dropTexts();
+-			const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && a->_room == _currentRoom && !a->_moving;
++			const bool settled = !vm.cutSceneStackPointer && _userPut >= userPut && !_sentenceNum && VAR(VAR_EGO) == ego && (a->_room == _currentRoom || riderShown(a)) && !a->_moving; // (from 0490 riderShown)
+ 			stable = settled ? stable + 1 : 0;
+ 			if (_currentRoom != leftFor && a->_room == _currentRoom && talkEntered(keptWere)) { talked = true; stable = 10; }
+ 		}
+@@ -11587,6 +11597,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		place = _currentRoom;
+ 		const Common::Point at = feet(a);
+ 		x = at.x; y = at.y;
++		if (a->_room != _currentRoom && riderShown(a)) { x = 0; y = 0; } // (from 0490: at its own spot, kWorldRiderPlaces)
+ 		// (From 0382 one of kWorldAnswerScenes put off its edge (room 19's
+ 		// coffin, at -20): at its edge, as its file holds a spot.)
+ 		if (worldAnswerScene(gameIndex, place)) { x = CLIP(x, 0, _roomWidth - 1); y = CLIP(y, 0, _roomHeight - 1); }
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index c733a8fc..d9d2ea14 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18183,6 +18183,44 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 			"the gorge's path with the ramp, the nitro and the fender: not jumped (room 51), or bit 307 or the weapons and the fertilizer not given up (global script 125)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0490 the Mink Ranch (room 131): 571 taken there; held and tapped
++	// on the lock (572) with bit 111 clear: the alarm played to the road
++	// stop (room 130), 111 kept, the chest shown open (560 touchable, 569
++	// and 572 untouchable), through a save and a load; with 111 set, 571
++	// on the chest (569): opened there, in room 131.)
++	const int alarm = 0x8000 + 111;
++	if (installed(g, 131) && installed(g, 130) && !worldLinkFrom(g, 131, 569) && !worldLinkFrom(g, 131, 572) &&
++		PanelBridge::valueAnswered(g, 131, 572, kWorldVerbUse, 0, 571, 0, worldValueKey(0, 0))) {
++		what = "the Mink Ranch's chest and its alarm (rooms 131 and 130)";
++		++c.cases;
++		fresh();
++		auto itemOf = [&](int id) { for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n; return -1; };
++		auto pillow = [&]() { return enter(g, 131, 0, problem) && there(571) && coinOn(kWorldVerbHand, 571) && (itemOf(571) >= 0 || coinOn(kWorldVerbHand, 571)) && itemOf(571) >= 0; };
++		bool ok = check(pillow() && there(572) && there(569) && !there(560), "571 not taken in room 131, or the chest not shut there");
++		ok = ok && check(holdOn(itemOf(571), 572) && at(130) && keptValue(g, alarm) == 1, "571 held and tapped on the lock (572) at bit 111 0: the alarm not played to the road stop (room 130), or 111 not kept");
++		ok = ok && check(touchOf(g, 131, 560) == kTouchedTouchable && touchOf(g, 131, 569) == kTouchedUntouchable && touchOf(g, 131, 572) == kTouchedUntouchable,
++			"the chest not shown open as the alarm leaves it (560 touchable, 569 and 572 untouchable)");
++		ok = ok && check(saved() && keptValue(g, alarm) == 1 && touchOf(g, 131, 560) == kTouchedTouchable, "the alarm set off not kept through a save and a load");
++		fresh();
++		_kept[g * 65536 + alarm] = 1;
++		ok = ok && check(pillow() && holdOn(itemOf(571), 569) && at(131) && there(560) && !there(569), "571 on the chest (569) at bit 111 1: not opened there (560 touchable, 569 untouchable)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	// (From 0490 room 49's way to the mine road (254) ridden: room 48; with
++	// the ramp on the bike (var439) and the cave ramp touchable, room 48
++	// too, the ramp lost: var439 clear, the cave ramp shut.)
++	if (installed(g, 49) && installed(g, 48) && doorOf(49, 254) >= 0 && PanelBridge::valueAnswered(g, 49, 254, kWorldVerbWalk, 0, 0, 0, worldValueKey(1, 1))) {
++		what = "room 49's way to the mine road (254) ridden (rooms 49 and 48)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 49, 0, problem) && travel(doorOf(49, 254)) && at(48), "room 49's 254 ridden: not room 48");
++		fresh();
++		_kept[g * 65536 + onBike] = 1; _kept[g * 65536 + caveRamp] = 1;
++		keptThingAfter(g, caveRamp, 1);
++		ok = ok && check(enter(g, 49, 0, problem) && there(258) && travel(doorOf(49, 254)) && at(48) && !keptValue(g, onBike) && !keptValue(g, caveRamp),
++			"room 49's 254 ridden with the ramp on the bike: not room 48 with the ramp lost (var439 clear, the cave ramp shut: local script 2008, global 140)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;

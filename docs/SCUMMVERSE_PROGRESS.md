@@ -34987,3 +34987,59 @@ absolute engine/configure path):
 Not tested on an iPhone.
 
 - Stacked in stack16 on 0488: kWorldClassValue + 60 is 0487's (The Dig's Brink), so this patch's stand-in there (Full Throttle's 231, class 32) and its kept-value row for + 60 are left out; + 61 is the cave ramp as written; 0487's kWorldValueRevealeds row kept beside this patch's removal of 0478's cave-ramp row; kWorldPictureValues' test_panel check keeps both 0487's three parts and the fender; kept-class counts 62; the 0489 case checks + 60 is not Full Throttle's. The patch's own .gitignore line (its scratch tree's) is left out.
+
+## Patch 0490 — Full Throttle: the Mink Ranch's chest and alarm (room 131), room 49's way to the mine road
+
+Explore mode only; story mode is unchanged. Full Throttle's export goes to
+version 46 ("ft-v46", catalog `+ 21`). Base: 0489 (ft v45). Redone from
+ft11 (S/briefs/ft11.md), re-surveyed with descumm; numbers only, nothing
+from the game's scripts is copied.
+
+### What changes
+
+- **The chest (569) and its lock (572) are no longer doors.** Their links
+  to the cafe (131:569→43, 131:572→43) are gone (`NOT_DOORS`). 571 used on
+  either is a row of kWorldValueReaders read by bit 111, which is now kept:
+  - at 0, bit 111 is set and the alarm plays (local script 2001: the chest
+    shown open, 560 touchable, 569 and 572 untouchable), on through global
+    scripts 121, 284, 276 and 296 to the road stop, room 130 (kWorldGoesOn
+    rows `{7, 131, 572, 571}` and `{7, 131, 569, 571}`);
+  - at 1, the chest opens in place.
+- **kWorldRiderPlaces (new table, `{7, 130, 5}`).** Global script 296 ends
+  with the player shown as the bike (actor 5), with the player's own actor
+  put nowhere. The export takes such a run as settled in room 130 (in
+  `whyNot` and in `arrives`' settled test), at spot 0, 0. No other place.
+- **Room 49's 254 becomes a door to room 48** (link `{49, 254, 48, 0, 0}`,
+  HAND_DOORS). It is ridden through sentence script 2000 (kWorldRowVars
+  `56 = 2000`) and read by var439 (the ramp on the bike), with the cave ramp
+  (`kWorldClassValue + 61`) as its `also` (kWorldValueAlsos). With the ramp
+  on the bike, local script 2008 and global 140 lose the ramp: var439 and
+  the cave ramp are cleared, and the ride still ends in room 48.
+- FT links 100 → 99 (−2 chest/lock, +1 for 254).
+- Sandbox: two new opening cases (the Mink Ranch's chest and alarm; 254
+  ridden, with and without the ramp). The Mink case is gated on the export
+  having the 111 = 0 record. Opening cases 10 → 12 where the export is
+  ft-v46 and has room 48.
+- Tests: `tools/test_panel.cpp` new 0490 block (rows, kept bit, GoesOn,
+  RiderPlaces, row var, also, links, version) and the row-var count
+  (3 + 18 + 6); `tools/test_sandbox_engine.py` expects 12 cases from ft-v46.
+
+### What was tested
+
+On build n4 (0489 + this patch):
+- Unit tests: 21 passed, 0 failed.
+- Full Throttle-only export: exit 0.
+- Verbs self-test: Full Throttle's opening 12 of 12, two things 42 of 42,
+  ride 6 of 6, road fights 6 of 6, touches 25 of 25, records 1217 of 1269.
+  Exit 17, the same as the baseline binary gives on an FT-only folder.
+- Doors self-test: PASS. Tour self-test: PASS.
+- Records checked by hand (numbers only): 572 and 569 with 571 at bit 111
+  0 go to room 130 and set 111; at 1 they stay in room 131. 254 goes to room
+  48 at every value; with var439 at 1 it clears var439, and with the cave
+  ramp also set it clears +61.
+- Not run for this patch alone: two full exports and the mutation checks
+  (run once on the stacked 0501 tree, all passed or caught; see doc-0501.md).
+
+Not tested on an iPhone.
+
+- Stacked in stack16 on 0489: applied with its map rows merged (Full Throttle's links 99). kWorldGoesOn is defined only here in this range.

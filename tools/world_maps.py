@@ -187,6 +187,15 @@ NOT_DOORS |= {('ft', 45, 236)}
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 HAND_DOORS |= {('ft', 49, 255): (50, 0), ('ft', 49, 261): (50, 0), ('ft', 50, 264): (49, 0)}
+# From 0490 room 49's 254 ridden to the mine road (room 48: its sentence
+# script 2000, local 2009 or 2013, global 132; with the ramp on the bike
+# 2008 and global 140, which end there too), and the Mink Ranch's chest
+# (room 131, 569) and lock (572) no doors: 571 used on either sets off the
+# alarm or opens the chest (bit 111), the catalog's kWorldValueReaders.
+# Read with descumm, nothing copied. engine/common/scummverse_world_maps.inc
+# was edited by hand to match (build/foreign is gone).
+HAND_DOORS |= {('ft', 49, 254): (48, 0)}
+NOT_DOORS |= {('ft', 131, 569), ('ft', 131, 572)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
