@@ -39699,3 +39699,121 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0524: applied as written (each game's version line
   on the stack's).
+
+## Patch 0526 — Full Throttle's room 51, the bike and the road out (ft export version 49)
+
+Built by ftd (scripts p0526.py and fix1 to fix4), handed over and finished by
+ftbuild. Base: live 8591b97 + FT 0489, 0490, 0501 (persist/ftr) + 0525
+(persist/ftd/out). Story mode is untouched: only the catalog, the generated door
+map and the scummverse sandbox (Explore) change.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- After the gorge's jump, global script 145 parks the bike (278) in room 51
+  and takes away its class 32. As the game starts, 278 is shut (class 32 in its
+  DOBJ).
+- 278's hand: local script 2003 gets on the bike (bit 54) and sets the bike's
+  sentence script (local 2000).
+- 271's walk on foot (54 clear) says a line. Ridden (54 set), local 2001 then
+  global 147 play room 52's road cut-scene. That leads to the minefield (room
+  95 at 467), or, with bit 65 (set by g149), to the hideout (room 90 at 452).
+- The ways back: room 95's 467, room 53's 281 and room 90's 452. Each goes
+  through global 148 (the road again) and 144, which parks the bike in room 51
+  (54 clear), with the one played at it.
+- 452's walk picks up 358 (of room 65) the first time, when it isn't carried.
+- 467 with 302 set and 303 clear runs global 150 first, which sets 303 and
+  118 and shows room 54, then 148.
+- Room 52 is only a cut-scene, never a place the player stands in.
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- kWorldKeptClasses: + 90 = {7, 278, -32}, the bike touchable once parked.
+  + 62 to + 89 are padded with rows of no game, {-1, 0, 0}, for other patches.
+- kWorldKeptValues: + 90 (1), bits 54, 65, 302, 303 and 118 (1 only).
+- kWorldValueReaders (5 rows):
+  - 51:278 hand by + 90;
+  - 51:271 walk by 54;
+  - 95:467 walk by 302;
+  - 53:281 walk (plain);
+  - 90:452 walk (plain).
+- kWorldValueAlsos (2 rows): 271 by 54 also 65; 467 by 302 also 303.
+- kWorldRowVars (4 rows): 271 walk with 56 = 2000 (the bike's sentence
+  script); 467, 281 and 452 walks with 54 = 1 (as the ride leaves it).
+- Export version: ft 24 ("ft-v49", as stacked).
+
+Door map (engine/common/scummverse_world_maps.inc, from tools/world_maps.py):
+- Room 52 is removed as a place: FT now has 51 rooms (was 52) and 103 links
+  (was 102).
+- 467, 281 and 452 now lead to room 51 at the bike (278), not to room 52 or 54.
+
+Sandbox (engine/engines/scummverse/sandbox.cpp):
+- New in SandboxEngine::travel: a walk answer's given things are carried as
+  the door is gone through, skipping one already carried. Before this, a
+  walk's answer gave nothing. (fix3; fix4 repairs fix3's if/else chain.)
+- New FT opening case 15, "room 51's bike, the road out and the ways back",
+  played through two saves and loads.
+
+Tools: test_panel gets a new 0526 block. tools/test_sandbox_engine.py counts
+ftCases 15 at v49. tools/world_maps.py changes for room 52.
+
+### Stack-safety changes (coordinator's request, on top of ftd's)
+
+- test_panel no longer asserts that the kept-class rows + 62 to + 89 belong to
+  no game. That would break as soon as another patch fills a slot. A row of no
+  game must still be {-1, 0, 0}, wherever it is.
+- `classes == 91` is now `>= 91` in all eight places, the kWorldRowVars count
+  `== 3 + 18 + 11` is now `>=`, and so are the FT map's room and link counts
+  and the 0526 version assert.
+
+### Tests (run here)
+
+- Build (build/null) rc 0. The warning messages (file and text, line numbers
+  dropped) are a subset of 0525's full build: none are new.
+- Unit suites (incl. test_panel, ASan/TSan as listed): 21 passed, 0 failed.
+- FT-only export (mansion + FT) exit 0, 137 files.
+- verbs self-test on it: FT opening 15 of 15, 29 lines said in turn, 15 kept
+  through saves and loads, 0 failed. Exit 17 overall, as at 0525 on an
+  FT-only folder (the other games' cases fail there by design).
+  Self-test lines against 0525:
+  - FT records 1249 of 1301 (was 1257 of 1309), things 163 (was 164): room
+    52's records are gone with the place.
+  - Pairs with no entry for changing them: 2 of 164 (was 2 of 166).
+  - The ride is still 6 of 6; its won/lost tallies (7/9, was 1/1) vary with
+    the random draws, as doc-0525 notes.
+  - Nothing else changed.
+- doors and tour: exit 0, PASS.
+- Mutations: see doc-0527. mut.sh's B1 to B7 cover 0526's rows and run on the
+  0527 tree, because they are listed with 0527's.
+- Full exports and the full test_sandbox_engine.py: see "Full checks" at the
+  end.
+
+### Counts for the stacker
+
+- Patch 0526, ft export version + 24 (v49), as stacked.
+- Kept class + 90 (FT's own), + 62 to + 89 padding. No ValueBits, session
+  values or CarriedValues, and no new pseudo-values.
+- kWorldKeptClasses: 91 rows. kWorldRowVars: 3 + 18 + 11 FT rows (asserted
+  >=).
+
+### Full checks
+
+- Two full exports (all 12 games) with the 0526 binary: both exit 0, 1273
+  files each, byte-identical (diff -rq: none).
+- Against 0525's full export (1274 files), only FT files differ:
+  ft-things.svo and ft-ride.svd changed, ft-52.svw gone (room 52 is no
+  longer a place), ft-v48.svx replaced by ft-v49.svx. No other game's file
+  changed.
+- The full tools/test_sandbox_engine.py runs once, on the final export of
+  this round (0630's): see doc-0630.
+- git apply --cached: 0525's trees + 0526 give exactly the packaged trees,
+  and 0527 and 0630 apply on top (see doc-0527, doc-0630).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0525: ftbuild's final; version ft 24; kept class +
+  90 placed into the rows of no game (0526's own + 62 to + 89 fillers
+  dropped); maps: Full Throttle 51 rooms/103 links on the stack's other
+  counts; test_panel's kept-class totals stay exact (stack's) and its
+  no-game-row check stays the stack's range-free one; its Full Throttle + 60
+  assert stays the stack's (+ 60 is The Dig's Brink, as stacked).

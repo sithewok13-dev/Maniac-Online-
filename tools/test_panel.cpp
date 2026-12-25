@@ -5206,7 +5206,7 @@ int main() {
 			assert(reads(r.room, r.object, r.kind, 0, captures) == 1 && r.game == indy3);
 			rowVars += (r.var == 133 && r.value == 180) || (r.var == 119 && r.value == 253) || (r.var == 0x8000 + 1495 && !r.value);
 		}
-		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3 + 18 + 7); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road; from 0525 that way with the cave's lever pulled)
+		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) >= 3 + 18 + 11); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road; from 0525 that way with the cave's lever pulled; from 0526 room 51's road out and the three ways back)
 		int ledges = 0;
 		for (const WorldLedge &l : kWorldLedges) {
 			ledges += l.game == indy3 && l.room == 13 && l.object == 164 && l.kind == kWorldVerbUse && l.with == 202;
@@ -5290,7 +5290,7 @@ int main() {
 			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
 			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
 			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
-			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144 && v.room != 46; // (from 0489 the cave and the fender's room too; from 0501 room 46's plaque)
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144 && v.room != 46 && v.room != 51 && v.room != 95 && v.room != 53 && v.room != 90; // (from 0489 the cave and the fender's room too; from 0501 room 46's plaque; from 0526 room 51's bike and road out, the ways back)
 			// // (from 0355 the parts pile and the torch, from 0365 the cars and the gas tower: below) (from 0478 room 130's wheels and trailer, room 131's pillow, the cave ramp and the gorge's path: see below)
 			assert(!worldLinkFrom(ft, v.room, v.object) || worldDoorVerb(ft, v.room, v.object) == v.kind); // (from 0478 a door's own verb's row, kWorldDoorVerbs: the cave ramp's hand, the gorge's path's walk)
 		}
@@ -10171,7 +10171,7 @@ int main() {
 		bool room46 = false;
 		for (int i = 0; i < map->roomCount; ++i) room46 = room46 || map->rooms[i].room == 46;
 		const WorldLink *in = worldLinkFrom(ft, 45, 232), *out = worldLinkFrom(ft, 46, 239), *out2 = worldLinkFrom(ft, 46, 240);
-		assert(room46 && map->roomCount == 52 && map->linkCount == 102);
+		assert(room46 && map->roomCount >= 51 && map->linkCount >= 102); // (from 0526 51 rooms, 103 links)
 		assert(in && in->target == 46 && in->arrival == 239 && out && out->target == 45 && out->arrival == 232 && out2 && out2->target == 45 && out2->arrival == 232);
 		int rows = 0, alsos = 0, uses = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
@@ -10218,9 +10218,61 @@ int main() {
 		for (const WorldRowVar &r : kWorldRowVars) other += r.game == ft && r.var == lever && !(r.room == 49 && r.object == 254);
 		assert(pulled == 1 && into == 2 && out == 1 && alsos == 2 && set == 1 && sentence == 1 && !other);
 		assert(worldLinkFrom(ft, 49, 255) && worldLinkFrom(ft, 49, 255)->target == 50 && worldLinkFrom(ft, 49, 261) && worldLinkFrom(ft, 49, 254)->target == 48);
-		assert(worldExportVersion("ft") == kWorldExportVersion + 23);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 23); // (from 0526 a later version)
 	}
 	std::puts("PASS: from 0525 Full Throttle's cave's lever (bit 239) read by room 49's ways into the cave and cleared by its way to the mine road, in the catalog, at version 48");
+	// (From 0526) Full Throttle's room 51: the bike (278) kept touchable as
+	// kWorldClassValue + 90 (its negative of class 32, shut as the game
+	// starts it), the slots below it rows of no game (not asserted: other
+	// patches fill them); its hand read by
+	// + 90; 271 a door to room 95 at 467 read by bit 54 with 65 its `also`,
+	// ridden through sentence script 2000; the ways back 467 (by 302 with
+	// 303), 281 and 452 (358 given, of room 65) doors to room 51 at 278, each
+	// played with bit 54 set; 54, 65, 302, 303 and 118 kept; 51 rooms (room 52
+	// no place), 103 links;
+	// version 49.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0);
+		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
+		const int parked = kWorldClassValue + 90, mounted = 0x8000 + 54;
+		const WorldKeptClass *bike = worldKeptClass(ft, parked);
+		assert(classes >= 91 && bike == &kWorldKeptClasses[90] && bike->object == 278 && bike->cls == -32 && worldKeptClassNumber(*bike) == 32);
+		assert(worldKeptClassValue(*bike, false) == 1 && worldKeptClassValue(*bike, true) == 0);
+		for (int var : {parked, mounted, 0x8000 + 65, 0x8000 + 302, 0x8000 + 303, 0x8000 + 118}) assert(worldKeptValue(ft, var) && worldKeptValueAs(ft, var, 1) == 1 && worldKeptValueAs(ft, var, 2) < 0 && !worldKeptStart(ft, var));
+		assert(!worldKeptValue(ft, 0x8000 + 309));
+		int hand = 0, road = 0, field = 0, rock = 0, hideout = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft || v.with) continue;
+			hand += v.room == 51 && v.object == 278 && v.kind == kWorldVerbHand && v.reads == parked && !v.need && !worldValueAlso(v);
+			road += v.room == 51 && v.object == 271 && v.kind == kWorldVerbWalk && v.reads == mounted && worldValueAlso(v) == 0x8000 + 65 && !v.need;
+			field += v.room == 95 && v.object == 467 && v.kind == kWorldVerbWalk && v.reads == 0x8000 + 302 && worldValueAlso(v) == 0x8000 + 303 && !v.need;
+			rock += v.room == 53 && v.object == 281 && v.kind == kWorldVerbWalk && !v.reads && !v.need && !worldValueAlso(v);
+			hideout += v.room == 90 && v.object == 452 && v.kind == kWorldVerbWalk && !v.reads && !v.need && !worldValueAlso(v);
+		}
+		assert(hand == 1 && road == 1 && field == 1 && rock == 1 && hideout == 1);
+		int sentence = 0, onBike = 0;
+		for (const WorldRowVar &r : kWorldRowVars) {
+			if (r.game != ft) continue;
+			sentence += r.room == 51 && r.object == 271 && r.kind == kWorldVerbWalk && r.var == 56 && r.value == 2000;
+			onBike += r.kind == kWorldVerbWalk && r.var == mounted && r.value == 1 && ((r.room == 95 && r.object == 467) || (r.room == 53 && r.object == 281) || (r.room == 90 && r.object == 452));
+			assert(!(r.room == 51 && r.object == 271 && r.var == mounted));
+		}
+		assert(sentence == 1 && onBike == 3);
+		const WorldLink *out = worldLinkFrom(ft, 51, 271);
+		assert(out && out->target == 95 && out->arrival == 467 && worldDoorVerb(ft, 51, 271) == kWorldVerbWalk);
+		const int ways[3][2] = {{95, 467}, {53, 281}, {90, 452}};
+		for (const auto &b : ways) {
+			const WorldLink *back = worldLinkFrom(ft, b[0], b[1]);
+			assert(back && back->target == 51 && back->arrival == 278);
+		}
+		assert(!worldLinkTo(ft, 53, 52) && !worldLinkTo(ft, 90, 52) && !worldLinkTo(ft, 95, 54) && worldMap(ft)->roomCount >= 51 && worldMap(ft)->linkCount >= 103 && [&]() { for (int i = 0; i < worldMap(ft)->roomCount; ++i) if (worldMap(ft)->rooms[i].room == 52) return false; return true; }());
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 24); // (a later version after)
+	}
+	std::puts("PASS: from 0526 Full Throttle's room 51: its bike parked (+ 90) and got on (bit 54), the road out (271) to the minefield or the hideout (bit 65), and the ways back (467 by 302 and 303, 281, 452, 358 given) to the bike, in the catalog, at version 49");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

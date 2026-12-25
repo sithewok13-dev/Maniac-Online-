@@ -223,6 +223,19 @@ NOT_DOORS |= {('ft', 131, 569), ('ft', 131, 572)}
 # edited by hand to match (build/foreign is gone).
 HAND_ROOMS |= {('ft', 46)}
 HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46, 240): (45, 232)}
+# From 0526 room 51's road out and the ways back (read with descumm, nothing
+# copied): 271 ridden on the bike (its sentence script 2000, local 2001,
+# then global script 147, which shows the road, room 52, and ends at the
+# minefield's 467, room 95, or with bit 65 at the hideout's 452, room 90:
+# the catalog's kWorldValueReaders), and the minefield's 467, Vulture Rock's
+# 281 (room 53) and the hideout's 452, each through global scripts 148 (the
+# road, room 52, shown again; with 467 after bit 302 first 150, room 54)
+# and 144, which loads room 51 and puts the one played at the bike, 278.
+# Before, 271 was no door and those three led to rooms 54, 52 and 52.
+# Room 52, the road's cut-scene room, is no place then: no door leads there.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 95, 467): (51, 278), ('ft', 53, 281): (51, 278), ('ft', 90, 452): (51, 278)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
