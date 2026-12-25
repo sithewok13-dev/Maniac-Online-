@@ -3786,7 +3786,7 @@ int main() {
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows - money >= 5 + 1 + 2 + 1 + 1 + 1 + 4 + 4 + 2 + 1 && money >= 8); // (from 0590 less the life crystals' eight, and >=: a shared table; from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders; from 0434 its four ways back; from 0487 the slot's two; from 0498 the body)
+		assert(rows - money >= 5 + 1 + 2 + 1 + 1 + 1 + 4 + 4 + 2 + 1 && money >= 8); // (from 0590 less the life crystals' eight; from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders; from 0434 its four ways back; from 0487 the slot's two; from 0498 the body)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -4216,25 +4216,31 @@ int main() {
 	// a tap turning its dial (15 round to 1), then checking them (right with
 	// the power on: the door opened; with it off: lit; a code not drawn
 	// never right); the kept values,
-	// only its own 8 taken as these. Version 52 on.
+	// only its own 8 taken as these. Version 52 on. (From 0591 its row of
+	// kWorldDialScreens, its code's of kWorldDialCodes, its engravings'
+	// kWorldDialEngravings: the same in effect, its keys the same.)
 	{
 		using namespace WorldCatalog;
 		int dig = -1;
 		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "dig")) dig = g;
-		assert(dig >= 0 && sizeof(kWorldDialLocks) / sizeof(kWorldDialLocks[0]) == 1);
-		const WorldDialLock *l = worldDialLock(dig, 23, 178);
-		assert(l && l == worldDialScreen(dig, 96) && l == worldDialScreen(dig, 50) && !worldDialScreen(dig, 23) && !worldDialLock(dig, 23, 175) && !worldDialLock(dig - 1, 23, 178));
+		assert(dig >= 0 && sizeof(kWorldDialScreens) / sizeof(kWorldDialScreens[0]) >= 1 && &kWorldDialScreens[0] == worldDialLock(dig, 23, 178)); // (from 0591 its row 0 of several)
+		const WorldDialScreen *l = worldDialLock(dig, 23, 178);
+		const WorldDialCode *lc = l ? worldDialCode(dig, l->codes[0]) : nullptr;
+		const WorldDialEngraving *le = worldDialEngraving(dig);
+		assert(l && lc && le && l == worldDialScreen(dig, 96) && le == worldDialEngraving(dig, 50) && !worldDialScreen(dig, 50) && !worldDialScreen(dig, 23) && !worldDialLock(dig, 23, 175) && !worldDialLock(dig - 1, 23, 178));
+		assert(lc == &kWorldDialCodes[0] && lc == worldDialRod(dig, 182) && l->codes[0] == 337 && !l->codes[1] && l->check == 280 && lc->drawer == 278 && lc->rodRoom == 23);
+		for (int c = 0; c < kWorldDialCodesMost; ++c) assert(!l->effects[c].set && !l->effects[c].also && !l->effects[c].touch && !l->effects[c].topic); // (its own: the panel and the door)
 		const WorldInside *in = worldInside(dig, 23, 178);
 		assert(in && in->screen == 96 && worldInsideScreen(dig, 96) == in && !worldInsideScreen(dig, 50));
-		for (int k = 0; k < 4; ++k) assert(l->buttons[k] == 706 + k && l->costumes[k] == 282 + k && l->dials[k] == 449 + k && l->code[k] == 337 + k);
-		assert(l->firstDial == 6 && l->values == 15 && l->power == 0x8000 + 39 && l->door == 175 && l->opened == 0x8000 + 47 && l->rod == 182 && l->examine == 653 && l->engraving == 319);
+		for (int k = 0; k < 4; ++k) assert(l->buttons[k] == 706 + k && l->costumes[k] == 282 + k && l->dials[k] == 449 + k && lc->code[k] == 337 + k);
+		assert(l->firstDial == 6 && l->values == 15 && l->power == 0x8000 + 39 && l->door == 175 && l->opened == 0x8000 + 47 && lc->rod == 182 && le->examine == 653 && le->costume == 319);
 		const int gx[4] = {162, 205, 249, 293}, gy[4] = {93, 67, 41, 15}, others[4] = {349, 344, 360, 364};
-		for (int k = 0; k < 4; ++k) assert(l->glyphX[k] == gx[k] && l->glyphY[k] == gy[k] && l->others[k] == others[k]);
+		for (int k = 0; k < 4; ++k) assert(le->glyphX[k] == gx[k] && le->glyphY[k] == gy[k] && worldDialCode(dig, others[k]) && worldDialCode(dig, others[k]) != lc); // (from 0591 the others, kWorldDialCodes' other rows)
 		bool opened = false;
 		for (const WorldKeptValue &k : kWorldKeptValues) opened = opened || (k.game == dig && k.var == l->opened && k.values[0] == 1);
 		assert(opened);
 		assert(worldDialPose(1) == 6 && worldDialPose(15) == 34 && worldGlyphPose(1) == 6 && worldGlyphPose(15) == 20);
-		for (int v = 1; v <= 15; ++v) assert(worldGlyphScale(*l, v) == (v == 2 || v == 7 || v == 12 ? 155 : 175));
+		for (int v = 1; v <= 15; ++v) assert(worldGlyphScale(*le, v) == (v == 2 || v == 7 || v == 12 ? 155 : 175));
 		int known[5][4];
 		for (int c = 0; c < 5; ++c) for (int k = 0; k < 4; ++k) known[c][k] = c == 2 ? 4 + k : -1;
 		const int ones[4] = {1, 1, 1, 1}, twin[4] = {4, 5, 6, 7}, near[4] = {4, 5, 6, 8}, notDrawn[4] = {-1, -1, -1, -1};
@@ -4249,10 +4255,125 @@ int main() {
 		assert(worldDialPress(*l, dials, code, 1, true) == 2 && dials[0] == 3 && dials[1] == 15 && dials[2] == 1 && dials[3] == 7);
 		assert(worldDialPress(*l, dials, code, 2, false) == 0 && dials[2] == 2);
 		for (int k = 0; k < 8; ++k) assert(worldDialKept(*l, k) == kWorldDialValue + k && worldDialValue(dig, worldDialKept(*l, k)) && !worldKeptValue(dig, worldDialKept(*l, k)));
+		for (int k = 0; k < 4; ++k) assert(worldDialCodeKept(*lc, k) == kWorldDialValue + 4 + k); // (from 0591: the code's keys as 0416 kept them)
 		assert(!worldDialValue(dig, kWorldDialValue + 8) && !worldDialValue(dig, kWorldDialValue - 1) && !worldDialValue(dig - 1, kWorldDialValue) && !worldPiecesValue(dig, kWorldDialValue));
 		assert(worldExportVersion("dig") >= 52);
 	}
 	std::puts("PASS: The Dig's nexus door's lock (its dials' screen, its code's engravings, its taps' rules) in the catalog");
+	// (From 0591) The Dig's map spire's control (kWorldDialScreens' row 1):
+	// room 48's 364 shows its screen (room 40, kWorldInsides), four dials
+	// (costumes 278 to 281, actors 6 on) by 461 to 464, buttons 325 to 328,
+	// checked by 277 against five codes in turn (kWorldDialCodes: 337, 344,
+	// 349, 360, 364, each its rod and the global that draws it, 364's by
+	// none there), their effects: 337 and 349 bit 80; 344 bit 55 while
+	// matched and 80; 360 bit 78, 80 and topic 365 (kWorldTopics, by 78); 364
+	// the eye part (room 22, 171) touchable, no 80. 364's look, which reads
+	// 80, has no row: the new engine gives The Dig no look (its tap and Use
+	// only, kWorldVerbs), so the export never plays one; 55, 78 and 80 kept. The keys: row 1's dials at
+	// 0x7B10, the four new codes' at 0x7B80 on, none shared, 0416's kept; at
+	// most 8 rows. The rules: a tap's turn (15 round to 1), the matches in
+	// turn, the effects (a while's let go). Version 66 on.
+	{
+		using namespace WorldCatalog;
+		const int dig = 8;
+		assert(sameId(kWorldGames[dig].gameid, "dig") && worldExportVersion("dig") >= 66);
+		// (The codes' values: after every screen row's 16, up to the probes'
+		// 0x7C00, none in 0416's dial values but the first code's, which are
+		// 0416's own keys; the base derived, not a number.)
+		static_assert(kWorldDialCodeValue == kWorldDialValue + 16 * kWorldDialRows, "the dial codes' base not after the screens' rows");
+		static_assert(kWorldDialCodeValue + 4 * (int)(sizeof(kWorldDialCodes) / sizeof(kWorldDialCodes[0])) <= kWorldProbeValue, "the dial codes' values past 0x7C00, the probes'");
+		for (unsigned n = 0; n < sizeof(kWorldDialCodes) / sizeof(kWorldDialCodes[0]); ++n) {
+			const WorldDialCode &c = kWorldDialCodes[n];
+			assert(n == 0 ? c.kept == kWorldDialValue + 4 : c.kept >= kWorldDialCodeValue && c.kept + 4 <= kWorldProbeValue);
+			for (unsigned m = 0; m < n; ++m) assert(c.kept + 4 <= kWorldDialCodes[m].kept || kWorldDialCodes[m].kept + 4 <= c.kept);
+		}
+		const WorldDialScreen *s = worldDialLock(dig, 48, 364);
+		assert(s && s == worldDialScreen(dig, 40) && s == &kWorldDialScreens[1] && !worldDialScreen(dig, 48) && s->check == 277 && !s->door && !s->power && !s->opened);
+		const WorldInside *in = worldInside(dig, 48, 364);
+		assert(in && in->screen == 40 && worldInsideScreen(dig, 40) == in);
+		for (int k = 0; k < 4; ++k) assert(s->buttons[k] == 325 + k && s->costumes[k] == 278 + k && s->dials[k] == 461 + k);
+		assert(s->firstDial == 6 && s->values == 15);
+		const int codes[5] = {337, 344, 349, 360, 364}, rods[5] = {182, 447, 213, 264, 891}, rodRooms[5] = {23, 65, 24, 34, 46}, drawers[5] = {278, 281, 284, 287, 0};
+		for (int c = 0; c < 5; ++c) {
+			const WorldDialCode *dc = worldDialCode(dig, codes[c]);
+			assert(s->codes[c] == codes[c] && dc && dc == worldDialRod(dig, rods[c]) && dc->rodRoom == rodRooms[c] && dc->drawer == drawers[c]);
+			for (int k = 0; k < 4; ++k) assert(dc->code[k] == codes[c] + k);
+		}
+		// (The effects, by code.)
+		const WorldDialEffect *e = s->effects;
+		assert(!e[0].set && e[0].also == 0x8000 + 80 && !e[0].touch && !e[0].topic);
+		assert(e[1].set == 0x8000 + 55 && e[1].value == 1 && e[1].held && e[1].also == 0x8000 + 80 && !e[1].touch && !e[1].topic);
+		assert(!e[2].set && e[2].also == 0x8000 + 80 && !e[2].touch && !e[2].topic);
+		assert(e[3].set == 0x8000 + 78 && e[3].value == 1 && !e[3].held && e[3].also == 0x8000 + 80 && e[3].topic == 365 && !e[3].touch);
+		assert(!e[4].set && !e[4].also && e[4].touch == 171 && e[4].touchRoom == 22 && !e[4].topic);
+		for (int c = 0; c < 5; ++c) {
+			if (e[c].set) assert(worldKeptValue(dig, e[c].set) && worldKeptValueAs(dig, e[c].set, e[c].value) == 1);
+			if (e[c].also) assert(worldKeptValue(dig, e[c].also));
+			if (e[c].topic) {
+				int found = 0;
+				for (const WorldTopic &w : kWorldTopics) if (w.game == dig && w.topic == e[c].topic) { assert(w.script == 100 && w.when[0] == e[c].set && w.at[0] == e[c].value); ++found; }
+				assert(found == 1);
+			}
+		}
+		bool look = false;
+		for (const WorldValueReader &v : kWorldValueReaders) look = look || (v.game == dig && v.kind == kWorldVerbLook);
+		for (const WorldVerb &v : kWorldVerbs) look = look || (v.game == dig && v.kind == kWorldVerbLook);
+		assert(!look && worldKeptValue(dig, 0x8000 + 55) && worldKeptValue(dig, 0x8000 + 78) && worldKeptValue(dig, 0x8000 + 80));
+		// (Its talks read 78: topic 365 offered by it.)
+		int reading = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == dig) for (int k = 0; k < kWorldTalkAlso; ++k) reading += t.also[k] == 0x8000 + 78;
+		assert(reading >= 2); // (Brink's in the nest and the crystal cave)
+		// (The keys: each screen's row its own 16, at most 8 rows; each code's
+		// four its own, the first 0416's, the others from 0x7B80; none shared.)
+		assert(kWorldDialScreenCount >= 2 && kWorldDialScreenCount <= kWorldDialRows && kWorldDialCodeValue == 0x7B80);
+		for (int k = 0; k < 4; ++k) assert(worldDialKept(*s, k) == kWorldDialValue + 16 + k && worldDialValue(dig, kWorldDialValue + 16 + k) && !worldKeptValue(dig, kWorldDialValue + 16 + k));
+		std::vector<int> keys;
+		for (int r = 0; r < kWorldDialScreenCount; ++r) for (int k = 0; k < 4; ++k) keys.push_back(worldDialKept(kWorldDialScreens[r], k));
+		for (const WorldDialCode &dc : kWorldDialCodes) {
+			assert(dc.kept == kWorldDialValue + 4 || (dc.kept >= kWorldDialCodeValue && dc.kept + 4 <= kWorldProbeValue && (dc.kept - kWorldDialCodeValue) % 4 == 0));
+			for (int k = 0; k < 4; ++k) { keys.push_back(worldDialCodeKept(dc, k)); assert(worldDialValue(dc.game, worldDialCodeKept(dc, k))); }
+		}
+		for (size_t i = 0; i < keys.size(); ++i) for (size_t j = i + 1; j < keys.size(); ++j) assert(keys[i] != keys[j]);
+		for (size_t i = 0; i < keys.size(); ++i) assert(keys[i] >= kWorldDialValue && keys[i] < kWorldProbeValue && !worldPiecesValue(dig, keys[i]) && !worldProbeValue(dig, keys[i]));
+		assert(worldDialCodeKept(*worldDialCode(dig, 344), 0) == kWorldDialCodeValue + 4 && worldDialCodeKept(*worldDialCode(dig, 364), 3) == kWorldDialCodeValue + 19);
+		// (The rules: the turn, the matches in turn, the effects.)
+		int dials[4] = {15, 3, 4, 5};
+		int known[kWorldDialCodesMost][4];
+		for (int c = 0; c < kWorldDialCodesMost; ++c) for (int k = 0; k < 4; ++k) known[c][k] = c == 0 ? (k ? 2 + k : 1) : c + 5 + k;
+		assert(worldDialTurn(*s, 15) == 1 && worldDialTurn(*s, 1) == 2 && worldDialTurn(*s, 14) == 15);
+		assert(worldDialPress(*s, dials, known[0], 0, false) == 1 && dials[0] == 1); // (337's {1, 3, 4, 5}, from 15 round to 1)
+		assert(worldDialMatches(*s, dials, known) == 1);
+		const int at344[4] = {known[1][0], known[1][1], known[1][2], known[1][3]};
+		assert(worldDialMatches(*s, at344, known) == 2);
+		const int nearly[4] = {known[3][0], known[3][1], known[3][2] - 1, known[3][3]};
+		assert(worldDialMatches(*s, nearly, known) == 0);
+		int unknown[kWorldDialCodesMost][4];
+		for (int c = 0; c < kWorldDialCodesMost; ++c) for (int k = 0; k < 4; ++k) unknown[c][k] = -1;
+		const int minus[4] = {-1, -1, -1, -1};
+		assert(!worldDialMatches(*s, minus, unknown));
+		int v55 = 1, v78 = 0, v80 = 0, touched = 0;
+		auto put = [&](int var, int value) { if (var == 0x8000 + 55) v55 = value; else if (var == 0x8000 + 78) v78 = value; else if (var == 0x8000 + 80) v80 = value; else assert(false); };
+		auto touch = [&](int room, int id) { assert(room == 22 && id == 171); ++touched; };
+		worldDialEffects(*s, 0, put, touch);
+		assert(v55 == 0 && !v78 && !v80 && !touched); // (344's while let go at any other check)
+		worldDialEffects(*s, 2, put, touch);
+		assert(v55 == 1 && !v78 && v80 == 1 && !touched);
+		worldDialEffects(*s, 1, put, touch);
+		assert(v55 == 0 && !v78 && v80 == 1);
+		v80 = 0;
+		worldDialEffects(*s, 8, put, touch);
+		assert(v78 == 1 && v80 == 1 && v55 == 0 && !touched);
+		v80 = 0; v78 = 0;
+		worldDialEffects(*s, 16, put, touch);
+		assert(touched == 1 && !v80 && !v78 && v55 == 0); // (364's: no 80)
+		// (The nexus door's row gives none of these.)
+		v55 = 1;
+		worldDialEffects(kWorldDialScreens[0], 1, put, touch);
+		assert(v55 == 1 && touched == 1);
+		// (Every code's engravings by its rod; one game's engravings.)
+		assert(worldDialEngraving(dig, 50) && !worldDialEngraving(dig, 40) && !worldDialEngraving(dig - 1));
+	}
+	std::puts("PASS: from 0591 The Dig's map spire's control (room 40's dials, five codes and their effects, every rod's engravings, the keys) in the catalog");
 	// (From 0417) The Dig's power room (kWorldProbes): a place of its door
 	// map, up the nexus's ramp (23, 185) and back by 229; its control panel
 	// (232) shows its program's screen (room 107, kWorldInsides), its buttons
@@ -4551,15 +4672,16 @@ int main() {
 		assert(tt && tt->talk == 124 && tt->who == 263 && tt->scripts == 228 && tt->topics == 229 && tt->count == 230 && tt->choice == 226 && tt->goodbye == 656 && tt->add == 122 && tt->remove == 123);
 		for (int g = 0; g < games; ++g) assert(g == dig || !worldTalkTopics(g));
 		assert(!worldTalkIcons(dig) && !worldTalkChoices(dig) && worldTalkTouches(dig));
-		const int topic[4] = {353, 348, 172, 499}, script[4] = {190, 192, 99, 104};
+		const int topic[5] = {353, 348, 172, 499, 365}, script[5] = {190, 192, 99, 104, 100}; // (from 0591 365)
 		int rows = 0;
 		for (const WorldTopic &w : kWorldTopics) {
-			assert(w.game == dig && rows < 4 && w.topic == topic[rows] && w.script == script[rows]);
+			assert(w.game == dig && (rows >= 5 || (w.topic == topic[rows] && w.script == script[rows])));
 			for (int k = 0; k < kWorldTopicWhens; ++k) assert(!w.when[k] || worldKeptValue(dig, w.when[k]));
 			assert(w.when[0]);
 			++rows;
 		}
-		assert(rows == 4);
+		assert(rows >= 5); // (from 0591 365's too)
+		assert(kWorldTopics[4].when[0] == 0x8000 + 78 && kWorldTopics[4].at[0] == 1 && !kWorldTopics[4].sets); // (from 0591)
 		assert(kWorldTopics[0].when[0] == 0x8000 + 72 && kWorldTopics[1].when[1] == 0x8000 + 73 && kWorldTopics[2].when[0] == 0x8000 + 117);
 		const int bits[7] = {72, 73, 75, 76, 117, 128, 120};
 		for (int b : bits) assert(worldKeptValue(dig, 0x8000 + b));

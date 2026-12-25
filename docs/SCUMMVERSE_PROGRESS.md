@@ -43147,3 +43147,172 @@ Not tested on an iPhone.
   unless rows 4; export_worlds: 0502's limits failure, then 0590's money
   one, each returning 1. kWorldCountSetValue 0x5D00 (the ledger's) used by
   nothing else here.
+
+## Patch 0591 — The Dig: the map spire's control (room 40), a dial screen of five codes (dig export version 66)
+
+Stacked on 0590. Provisional numbers: patch 0591, dig-v66 (the stacker
+renumbers in chain order). Built by a helper agent on 0515. digbuild
+rebased it onto 0590 and reran its tests there.
+
+Every number was read with descumm from the user's copy (scripts extracted
+into an ignored folder, deleted at the end). Nothing was copied.
+
+### What the original does
+- Room 48's 364, used with nothing held, loads room 40. Its look branches
+  on bit 80.
+- Room 40's entry loads codes 277, 279, 285, 288 and 173, and starts local
+  2001. That script sets up actors 6 to 9 (costumes 278 to 281) at
+  elevations 4 to 1, each posed var461..464 * 2 + 4.
+- Buttons 325 to 328 (verb 3): sound 121, then local 2000 with 1 to 4,
+  which adds 1 to var460+n (past 15 it wraps to 1) and sets the pose.
+  Then global 277 runs. 324 and 333 to 335 leave.
+- Global 277 checks the codes in order: 279 (337..340), 282 (344..347),
+  285 (349..352), 288 (360..363) and 173 (364..367). Each sets var222.
+  - A match of 279, 282, 285 or 288 sets bit 80 if it is clear.
+  - 288 also sets bit 78 and starts 122 with (100, 365): topic 365.
+  - 173 gives 171 class 32 (touchable); it does not set bit 80.
+  - Each match plays a film (not shown here).
+- Global 282 sets bit 55 on a match and clears it on every miss: a while.
+- Topic 365 is answered by global 100 and taken away by global 157.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's version is 41 ("dig-v66").
+  - 0416's kWorldDialLocks becomes three tables:
+    - `kWorldDialCodes`: each code's four values, its rod, the rod's room,
+      who draws its engravings, and its kept values.
+    - `kWorldDialEngravings`: 0416's engraving fields.
+    - `kWorldDialScreens`: 0416's screen fields, plus up to five codes,
+      each code's effects, and the global script that checks them.
+  - Row 0 is 0416's nexus door, unchanged in effect. Row 1 is room 40.
+  - A screen row keeps its four dials at `kWorldDialValue` (0x7B00) +
+    16 × row. The codes' values follow at `kWorldDialCodeValue =
+    kWorldDialValue + 16 * kWorldDialRows` (0x7B80, 4 each), below
+    kWorldProbeValue's 0x7C00. The first code's values stay 0416's own
+    keys (0x7B04..07), so saves are unchanged. The coordinator's ledger
+    has 0x7B80 onward as this patch's.
+  - Other rows:
+    - kWorldInsides `{8, 48, 364, 40}`.
+    - kWorldKeptValues: bits 55, 78 and 80.
+    - kWorldTopics: 365, by bit 78.
+    - kWorldTalks: Brink's talks in the nest (44) and the crystal cave (105)
+      read bit 78. Maggie's lab talk does not: with it, that talk has more
+      than kMostTopicMenus (24) menus and the export refuses it.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - The dial screens run from the new tables; 0416's door path is
+    unchanged.
+  - A screen with no door goes back to room 48 on any match, as 277's
+    actorFollowCamera does. Any rod's engravings can be examined.
+  - A new verbs self-test case plays the codes; its new count is `spire`.
+- `engines/scumm/scummverse_world_export.inc`:
+  - Each screen's poses are exported, with each code's engravings.
+  - A screen with no door is checked: each code one tap short, then
+    right. The effects, topic, touch and the way back to room 48 must be
+    as the screen's rules play them.
+  - The miss tap starts each effect at 1, as an earlier match leaves it,
+    so a while's must fall to 0 and a plain set's stay at 1.
+- `tools/export_worlds.py`: fails on "(kWorldDialScreens)" lines.
+- `tools/test_panel.cpp`:
+  - 0416's block runs on the new tables, with the same asserts in effect.
+  - A new 0591 block.
+  - Added in the rebase: static asserts that the codes' base is derived
+    and their range ends at or below 0x7C00. A loop checks each code's
+    values: inside 0416's values only for the first code, and no two
+    codes overlapping. Shared-table counts are `>=`.
+- `tools/test_sandbox_engine.py`:
+  - `check_dig_spire` (spire codes 5).
+  - A file check: dig-40.svw and the poses of costumes 278 to 281, from
+    dig-v66.
+  - Added in the rebase: dig-40.svw in the tour's set of close-ups that are
+    not stops (without it the whole suite stops at the tour).
+
+### Left out
+- 364's look (it branches on bit 80): no row. The new engine gives The Dig
+  no look (its tap and Use only, kWorldVerbs), so the export never plays
+  one. The helper's version had a kWorldValueReaders row for it; every
+  export warned that it was "not played with a value kept". digbuild
+  removed the row in the rebase, and test_panel now asserts that the Dig
+  has no look row and that bits 55, 78 and 80 are kept.
+- The matches' films are not shown. 288's line (by bit 93) and 173's
+  lines are not told.
+- Topic 365 is not offered in Maggie's lab talk: the menu limit above. It
+  is offered in Brink's talks in the nest and the crystal cave.
+- The 365 row of kWorldTopics sets nothing. Global 100's var315 branches
+  (11, 12, 13) are left as other rows leave them.
+- 891's code (364) is drawn by its engravings on the first examine, not
+  by global 172 / topic 172.
+
+### Counts for the stacker
+- Pseudo-values: 0x7B80 onward (dial codes, 4 each; 5 codes, so up to
+  0x7B94), inside the Dig's 0x7B00 block, ledgered by the coordinator.
+- No new kept classes, no ValueBits rows, no session values.
+- kWorldDialScreens: at most kWorldDialRows (8) rows, by a static_assert.
+
+### Tested
+Base: 0590 (out/0590-*.patch).
+- The helper's runs on 0515 are in its notes (built, exported, verbs,
+  doors, tour, talk, test_startup, six mutations). Below are digbuild's
+  runs after the rebase onto 0590, on this patch's final code.
+- The rebase: six hunks of the helper's diffs did not apply on 0590 and
+  were merged by hand. Four were catalog lines (the version note, the
+  version counter, the kept values' row, a reader row). The others were
+  the Dig's summary line and its counts struct, where 0590 added
+  `crystals`, and one test_panel count, made `>=` for both.
+- Chain check (`git apply --cached`): 0487 to 0590, 0591 and 0593 on the
+  live tree's indexes give the tested tree (engine 21227 files, root 649).
+- Build rc 0. tools/test_panel.cpp (ASan/UBSan): 199 PASS, rc 0.
+- Dig-only export (debug): rc 0. Room 48's dials 40 and room 23's lock 175
+  are dialled as named. Against 0590's export, the only new log line is
+  one more "film passed over" (the matches' films).
+- Verbs self-test: the Dig case 5 of 5, 0 failed. topics, slot, machine,
+  revival, guardian, ending, brink and crystals are each 1; spire codes 5.
+  The run exits 17 from the same 3 Maniac pair checks as 0515 and 0590.
+  Doors and tour: rc 0.
+- Catalog mutations, each caught by test_panel (8 of 8):
+  - M1: 360's effect swapped with 349's.
+  - M2: bit 80's kept row gone.
+  - M3: 55's while made a plain set.
+  - M4: the version not bumped.
+  - M5: the dials wrap at 16.
+  - M6: 0416's code key moved.
+  - M7: a code's values moved into 0416's: caught by an existing assert.
+  - M8: two codes' values overlapping: caught by the new overlap assert.
+  M2 and M4 were rerun after the look row was removed; both are still
+  caught.
+- On the helper's tree, its notes record the export catching M1, M3 (once
+  the miss tap was fixed) and M5. The verbs self-test does not catch M6:
+  a moved key reads back the same within one run.
+- One full export (every world) of 0590 + 0591: rc 0, 1336 files. Against
+  0590's full export only The Dig's files differ: new dig-40.svw and the
+  dials' poses (costumes 278 to 281) and engravings; changed dig-talks.svq
+  and dig-things.svo; dig-v66.svx. Log lines differing: four more "Local
+  script 2005/2006 is not in room 24", one more "film passed over". The
+  byte-identity of two exports was checked on the stack with 0593 (see
+  doc-0593), not on 0591 alone.
+- tools/test_sandbox_engine.py on that export: **rc 0, 212 PASS, 0 FAIL**
+  (989 s). check_dig_spire (spire codes 5) ran in it (dig-v66). Before
+  dig-40.svw was added to the tour's set of close-ups, the stack's run
+  stopped at the tour.
+- tools/test_text.cpp (CI's flags): rc 0. tools/test_world.cpp: fails at
+  testMaps' class-row assert from 0515 (bit 131), as 0515 does. It passes
+  in full with stack17's test-side fix for that row (tried here as an
+  equivalent edit).
+- Not run at delivery: the story differential (run since: see below);
+  tools/test_story_engine.py, tools/test_playthrough_*.py, test_startup
+  after the rebase (the helper ran it on 0515: OK).
+- Story differential (2026-12-25, after delivery):
+  tools/test_story_differential.py on the stack's top tree (0515 + 0590 +
+  0591 + 0593), against a stock 2.9.1 build made with --make-stock, and
+  --worlds its full export: "PASS: story differential", rc 0. All 12 game
+  folders are identical frame by frame, and identical when played on from
+  their saves. This patch's Story-mode code is part of that tree, so the
+  pass covers it.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0590: dig 41 (v66 as written); kept values: its
+  three bits after 0590's; the export's screens: 0530's book and 0531's
+  stone lock, then 0591's engravings (in place of 0416's dial lock's); its
+  glyph export closed, then 0531's stone lock poses; sandbox.h's forward
+  declarations and the scene test take 0591's dial structs; the sandbox
+  suite's insides: the stack's (atlantis-81, atlantis-83) and 0591's dig-40.
