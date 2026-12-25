@@ -1,0 +1,176 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 1a0a475c..40a5edcb 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -710,7 +710,9 @@ static const int kWorldExportVersion = 25;
+ // script 106 played to its end's lines, kWorldGameEnds): "loom-v55"; from
+ // 0625 again (room 31's way across kept, 525's vision, global script 111):
+ // "loom-v56"; from 0626 again (room 4's owls flown kept, 177's view, room
+-// 64 an answer's scene, kWorldAnswerScenes): "loom-v57".
++// 64 an answer's scene, kWorldAnswerScenes): "loom-v57"; from 0627 again
++// (room 47's first walk-in, local script 205, its arrival talk: Loom's
++// first talks file, Var[211] kept): "loom-v58".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1180,7 +1182,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+-		same(gameid, "loom") ? 32 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626)
++		same(gameid, "loom") ? 33 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -1521,7 +1523,8 @@ static const WorldPresetClass kWorldPresetClassesOff[] = {
+ 	// with descumm, nothing copied): its game starts it untouchable (class
+ 	// 24), and room 47's first walk-in (205 while Var[211] is 0, a cut-scene)
+ 	// clears it, which a player always has had by the time they stand there
+-	// in control. That walk-in is not played here: see kWorldArrivalVars.)
++	// in control. That walk-in is not played here: see kWorldArrivalVars;
++	// from 0627 it is, as its arrival talk: see kWorldTalks.)
+ 	{2, 697, 24},
+ };
+ // From 0438 one of a game's bits (0x8000 and its number) so too: Day of the
+@@ -2882,7 +2885,9 @@ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65,
+ 	// every arrival, as no one in room 47 in control is without it (its
+ 	// entry's local script 205 plays that walk-in while 211 is 0, and it
+ 	// counts 211 up; kWorldPresetClassesOff' row of 697). Before, its
+-	// arrival with bit 220.5 was told as not arrived at.)
++	// arrival with bit 220.5 was told as not arrived at. From 0627 the walk-in
++	// itself played as its arrival talk, kWorldTalks: the talks export plays
++	// it with 211 at 0.)
+ 	{2, 47, 211, 1, 1},
+ 	// (From 0464 Loom's room 41, the Bishop's sword collected (read with
+ 	// descumm, nothing copied): its scene is a loop of lines and walks, local
+@@ -4349,6 +4354,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
+ 	{2, 0x8000 + 3461, {1, 0, 0, 0}}, {2, kWorldClassValue + 311, {1, 0, 0, 0}}, // (from 0626 room 4's owls flown, bit 216.5, local script 202; 177's class 4, its first lines said: see kWorldKeptClasses)
+ 	{2, 0x8000 + 3506, {1, 0, 0, 0}}, // (from 0625 room 31's way across, bit 219.2, set by Emptying on 523, local script 201, cleared by 202: see kWorldValueArrivals)
++	{2, 211, {1, 0, 0, 0}}, // (from 0627 room 47's first walk-in had, Var[211], local script 205: see kWorldTalks)
+ 	{2, 0x8000 + 3442, {1, 0, 0, 0}}, // (from 0624 the end: bit 215.2 as global script 106 leaves it, kWorldGameEnds)
+ 	{2, 0x8000 + 3537, {1, 0, 0, 0}}, // (from 0622 Unmaking on the sanctuary's 272, global script 104, bit 221.1, on to room 51: see kWorldComesBacks)
+ 	{2, kWorldClassValue + 127, {1, 0, 0, 0}}, {2, kWorldClassValue + 128, {1, 0, 0, 0}}, // (from 0523 room 47's vision seen, 697's class 3, and 703 touchable: see kWorldKeptClasses)
+@@ -9326,7 +9332,11 @@ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193
+ 	{3, 114, 120, 125}, // (from 0349 the Last Crusade's: its talks' verb script, 18, puts the verb chosen in 114)
+ 	{7, 255, 120, 128}, // (from 0350 Full Throttle's, a version 7 game's: see kWorldTalks)
+ 	{9, 255, 500, 515}, // (from 0369 The Curse of Monkey Island's: its menus' choices numbered from 500, the small pirate's to 507, within a menu's most)
+-	{4, 165, 120, 128}}; // (from 0397 Fate of Atlantis's: its talk verb script, 17, puts the verb chosen in 165)
++	{4, 165, 120, 128}, // (from 0397 Fate of Atlantis's: its talk verb script, 17, puts the verb chosen in 165)
++	// (From 0627 Loom's: no menus at all (its talks are cut-scenes of lines,
++	// begun by an arrival: kWorldTalks), so no verb is in its empty range
++	// and no choice variable is read.)
++	{2, 0, 1, 0}};
+ inline const WorldTalkChoices *worldTalkChoices(int game) {
+ 	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
+ 	return nullptr;
+@@ -10074,6 +10084,19 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	{1, 9, 73, kWorldVerbTalk, 17, 0x8000 + 74, 0, {0x8000 + 71, 0x8000 + 77, 0x8000 + 72}}, // (from 0304; from 0330 by 72 too)
+ 	{0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 0, 276, 940, {}}, // (from 0316)
+ 	{3, 22, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 1493, 0, {}}, // (from 0349 the Last Crusade's butler at Brunwald's door)
++	// (From 0627 Loom's room 47, its first walk-in (its entry and local
++	// script 205, read with descumm, nothing copied): its entry starts 205,
++	// which while Var[211] is 0 counts it up and plays a cut-scene of lines
++	// as Bobbin walks in (actor 3 and Bobbin; 697's class 24 cleared at its
++	// end, as kWorldPresetClassesOff has it already). Its arrival talk, by
++	// 211 (kept), filed at 0 only (kWorldTalkNevers' row at 1): played once.
++	// (The talks export at 1 played the first walk-in's lines all the same,
++	// which local script 205 at 1 does not.) Before, it
++	// was never played (kWorldArrivalVars' `always` row of 211, kept for the
++	// things export, which arrives as a player in control). Not followed:
++	// 205's later walk-ins (211 at 1), each a cut-scene of a line or two by
++	// how many of room 46's holes are sealed and bit 220.5, not played.)
++	{2, 47, kWorldArrivalAnswer, kWorldVerbWalk, 0, 211, 0, {}},
+ 	{0, 61, 720, kWorldVerbTalk, 25, 0x8000 + 20, 0, {0x8000 + 304, 0, 0}},
+ 	{0, 37, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 88, 0, {0x8000 + 304, 0, 0}},
+ 	// (From 0318 Sam & Max's, its icons': Snuckey's clerk (room 11, costume
+@@ -10690,7 +10713,8 @@ inline bool worldTalkCutAways(int game) {
+ 	return false;
+ }
+ struct WorldTalkNever { short game, room; int object, var; short value; };
+-static const WorldTalkNever kWorldTalkNevers[] = {{5, 13, 86, 216, 5}};
++static const WorldTalkNever kWorldTalkNevers[] = {{5, 13, 86, 216, 5},
++	{2, 47, kWorldArrivalAnswer, 211, 1}}; // (from 0627 Loom's room 47's later walk-ins, Var[211] at 1, not played: see kWorldTalks)
+ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
+ 	for (const WorldTalkNever &n : kWorldTalkNevers) if (n.game == game && n.room == room && n.object == object && n.var == var && n.value == value) return true;
+ 	return false;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 4443c1b7..b783d3d0 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -12573,9 +12573,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	// (From 0316 the ways by values kept, kWorldValueWays: each door gone
+ 	// through as a player goes through it with its row's values so (taken to
+ 	// its place, its value set), and with each of them not so (not so).)
+-	int valuedWays = 0;
++	// (From 0627 not a game with no walk verb of its own, as the things
++	// export (0356): Loom's walk is a tap, no sentence walks it; its ways by
++	// values kept are played by the verbs self-test instead, counted here.
++	// Before, Loom had no talks, so none came here.)
++	int valuedWays = 0, waysTapped = 0;
+ 	for (const WorldValueWay &w : kWorldValueWays) {
+ 		if (w.game != gameIndex) continue;
++		if (!walkVerb) { ++waysTapped; continue; }
+ 		for (int flip = -1; flip < kWorldValueWayNeeds && !shouldQuit(); ++flip) {
+ 			if (flip >= 0 && !w.needs[flip]) break;
+ 			fresh(seed + w.room);
+@@ -12940,6 +12945,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		"%d menus come back to with own values set, choices set aside as their scripts do, %d choices taken on from them as their scripts play them; %d menus come to again past a phase's forgotten values; %d runs gone on from a saved state", gameid, filed, menus, choices, banded, runs, size, doors, entries, valuedWays, cameBack, wentOn, forgotten, resumed);
+ 	if (icons) debug(1, "SCUMMVERSE world talks: %s %d icons", gameid, iconed); // (from 0318)
+ 	if (talkNumbersDrawn) debug(1, "SCUMMVERSE world talks: %s %d draws of its talks' numbers written back (kWorldTalkNumbers)", gameid, talkNumbersDrawn); // (from 0556)
++	if (waysTapped) debug(1, "SCUMMVERSE world talks: %s %d ways by values kept left to the verbs self-test (no walk verb)", gameid, waysTapped); // (from 0627)
+ 	return true;
+ }
+ 
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d18e47ec..0fee308e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -30366,6 +30366,26 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		_kept.erase(g * 65536 + owlsFlown); _kept.erase(g * 65536 + seen177);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0627 room 47's first walk-in: through room 46's 681 the first
++	// time (Var[211] 0, as its game starts it), its arrival talk begun (its
++	// entry's local script 205, a cut-scene of lines: kWorldTalks, filed at
++	// 211's 0 only), Var[211] kept 1 once it ends, 697 touchable; kept
++	// through a save and a load; through 696 and 681 again: no talk.)
++	if (installed(g, 46) && installed(g, 47) && dialogLoad(g) && TalksBridge::find(g, 47, kWorldArrivalAnswer, kWorldVerbWalk, 0) >= 0) {
++		what = "room 47's first walk-in: through 681 the first time, its arrival talk (local script 205), Var[211] kept, not again (rooms 46 and 47)";
++		++c.cases;
++		fresh();
++		auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase); ++t) step(1); };
++		const int walkedIn = 211;
++		bool ok = check(enter(g, 46, 0, problem) && keptValue(g, walkedIn) == 0 && through(46, 681) && _game == g && _room == 47, "room 46's 681 not into room 47");
++		ok = ok && check(_dialog.phase != 0, "room 47's arrival talk (local script 205) not begun the first time");
++		talkSettle();
++		ok = ok && check(!_dialog.phase && keptValue(g, walkedIn) == 1 && _game == g && _room == 47 && shown(697), "room 47's first walk-in not leaving Var[211] kept at 1, Bobbin there, 697 shown");
++		ok = ok && check(saved() && keptValue(g, walkedIn) == 1 && _room == 47, "Var[211] not kept through a save and a load");
++		ok = ok && check(through(47, 696) && _room == 46 && through(46, 681) && _room == 47 && (step(1), !_dialog.phase) && !arrivalTalk(), "room 47's first walk-in begun again (or a talk filed at Var[211]'s 1)");
++		_kept.erase(g * 65536 + walkedIn);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -43060,7 +43080,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51; room 51's 743, Healing on 742, 741 on to room 66; the end, Transcendence on 833; the view from room 4, 177 and room 64), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51; room 51's 743, Healing on 742, 741 on to room 66; the end, Transcendence on 833; the view from room 4, 177 and room 64; room 47's first walk-in), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
+@@ -46519,6 +46539,11 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 							in = travel(j) && _room == on.target;
+ 							if (!in && _room != link.target) enter(g, link.target, arrival, problem);
+ 						}
++						// (From 0627 a talk begun by arriving there with no menus, its
++						// game's lines in turn (Loom's room 47's first walk-in), let run to
++						// its end first, as its game holds the one played until then.)
++						const WorldTalkChoices *menus = in ? worldTalkChoices(g) : nullptr;
++						for (int t = 0; menus && !menus->choice && _dialog.phase && t < 20000; ++t) step(1);
+ 						deeper += in;
+ 						const int here = _room;
+ 						const bool sign = backSign(bx0, by0, bx1, by1);

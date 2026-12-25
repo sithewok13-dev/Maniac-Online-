@@ -47938,3 +47938,143 @@ From its builder's state notes ("Story differential, literal results"): the stac
 - Stacked in stack19 on 0625: loom 32 (v57). Loom's + 311 filled;
   kWorldAnswerScenes: its row after 0540's (scenes 4). Not tested on an
   iPhone.
+
+## Patch 0627: Loom, room 47's first walk-in (its arrival talk; Loom's first talks file) (loom export version 58)
+
+### What the original does
+
+Loom EGA, read with descumm, nothing copied:
+- Room 47's entry starts local script 205.
+- While Var[211] is 0, 205 counts it up to 1 and waits for Bobbin to stop walking in. Then it plays a cut-scene: actor 3 walks to 516,120, there are eight lines between actor 3 and Bobbin, and Bobbin walks to 697. At its end, 697's class 24 is cleared.
+- With Var[211] at 1, each later walk-in is another cut-scene. It stops at once while 703 has class 24, or once bit 220.6 is set. Otherwise it says one or two lines, chosen by bit 220.5 and by how many of room 46's holes are sealed.
+
+Before this patch, Explore mode never played the first walk-in. loomd's 0523 had the things export arrive with Var[211] at 1 on every arrival (kWorldArrivalVars' `always` row), because a player standing there in control has always had the walk-in. 697 started touchable (kWorldPresetClassesOff).
+
+### What changed
+
+Explore only; Story mode untouched.
+
+Catalog:
+- kWorldTalks: {2, 47, kWorldArrivalAnswer, Walk, 0, reads 211, 0, {}}. Room 47's arrival talk, so Loom gets a talks file ("loom-talks.svq").
+- kWorldTalkChoices: {2, 0, 1, 0}. Loom's talks have no menus: the verb range is empty and no choice variable is read.
+- kWorldTalkNevers: {2, 47, kWorldArrivalAnswer, 211, 1}. The talk is filed at 211's 0 only.
+- kWorldKeptValues: {2, 211, {1}}.
+- Version: loom-v58 (33).
+- Comments of 0523's rows updated. The rows are unchanged: the `always` row of 211 stays for the things export, and 697's class 24 stays off.
+
+Export:
+- The talks export's check of ways by values kept (kWorldValueWays) now skips a game with no walk verb, and counts the ways it skips in a debug line. This follows the things export's rule from 0356: Loom's ways are walked by taps and played by the verbs self-test. Before, Loom had no talks, so its ways never came here.
+
+Sandbox: the verbs case "room 47's first walk-in" (from the final run, its last check calls arrivalTalk() directly, as Day of the Tentacle's kite case does):
+1. Room 46 entered with Var[211] at 0; through 681 into room 47.
+2. The arrival talk is begun.
+3. Once it ends: Var[211] kept at 1, Bobbin in room 47, 697 shown.
+4. Through a save and a load: Var[211] still kept.
+5. Through 696 to room 46 and 681 back again: no talk, and arrivalTalk() begins none.
+
+Tests:
+- test_panel gets a 0627 case.
+- test_panel's kWorldTalkNevers check required every row to be Day of the Tentacle's. Loom's row is now skipped by it; the 0627 case checks that row.
+- test_sandbox_engine.py: levelCases 27 at loom-v58, with loom-talks.svq and loom-46/47.svw.
+
+### Deviations and what is not followed
+
+- **The faithful talk route.** The walk-in is played as an arrival talk, the machinery the Last Crusade's butler (0349) uses. The coordinator ordered it faithful unless unreachable.
+- **Value 1 is never filed, and why.**
+  - What the export produced at 211's 1: one opening, 8 lines, leaving 211=1 and bit 215.11. These are exactly the lines and leaves of 211's 0.
+  - What local script 205 does at 1: its else branch. It stops at once while 703 has class 24 (703 starts with it), so there are no lines and 211 is not written.
+  - The cause, found by experiment (a Loom-only export with 0523's kWorldArrivalVars `always` row of 211 and this Never row both removed): the opening at 1 then has 0 lines and leaves only bit 215.11, as 205 plays it. So that row is the cause. The things export writes Var[211]=1 on every arrival there, which the talks export needs not to do.
+  - Inferred, not traced: the talks export writes 211's value before the arrival, and the `always` row's write and its snapshot being put back leave 205 reading 0.
+  - The fix kept here: kWorldTalkNevers' row of 211 at 1. A talk with no lines and no new value at 1 is the same, for a player, as no talk at 1, which is what the row files. The `always` row stays, because the things export needs it (0523).
+  - The sandbox check that the row is there (no talk at 211's 1, arrivalTalk() false) catches its removal.
+- **Not followed: 205's later walk-ins** (211 at 1). Faithful play would need bit 220.6 kept and five more values read (bit 220.5, and the classes of 703 and room 46's four holes). That is above a talk's six with 220.6 kept, and it would play every combination. The later walk-ins are not played.
+
+### For the stacker
+
+- kWorldTalks +1, kWorldTalkChoices +1, kWorldTalkNevers +1, kWorldKeptValues +1.
+- Loom's first talks file.
+- Loom export version 33 (loom-v58), provisional.
+- No classes, ValueBits, session values or format bumps.
+
+### Tested
+
+- Build rc 0.
+- test_panel: 204 PASS.
+- Loom-only export: rc 0, no warnings in its full log. The talks file has one talk (room 47, reads 211) with one opening (211 at 0: 8 lines; leaves 211=1 and bit 215.11). The things file is the same as 0626's.
+- Verbs: Loom tower and workers 27 of 27. Loom's other cases as before. Loom's records 4108 of 4221, as 0626.
+
+Mutations, each caught:
+
+| Mutation | Caught by |
+|---|---|
+| the Never row dropped | test_panel; verbs (26 of 27: "begun again, or a talk filed at Var[211]'s 1") |
+| the talk row dropped | test_panel; the case then skipped, 26 of 26, which levelCases 27 counts |
+| Var[211] not kept | test_panel, verbs |
+| the menus row dropped | test_panel; export "loom talks skipped (no talks)", rc 1 (export_worlds.py fails) |
+| the ways guard dropped | 6 talks warnings, export rc 1 (export_worlds.py fails); test_panel cannot see it |
+
+The ways-guard mutation's verbs result is from a build that may already have had the final sandbox check; it is not needed for that mutation.
+
+Chain check from the final loomd base OK: e0627 9d59048a, r0627 a840b301.
+
+### Fixed after the full checks (fix C)
+
+The first full checks of 0627 found two problems.
+- **test_talks (ASan/UBSan and TSan) aborted.**
+  - Loom's kWorldTalkChoices row {2, 0, 1, 0} (no menus: no choice variable, an empty range) failed the assert that every row has a
+    real range.
+  - The old assert `!worldTalks(2)` ("Loom has no talks") was also no longer true.
+  - Fix (tools/test_talks.cpp): the assert accepts exactly the no-menus form {game, 0, 1, 0}. The old line became a check of
+    Loom's talk: it exists from export version 58 on, room 47 has an arrival talk, and room 46 has none.
+  - test_talks is not in CI's build.yml list, which is why CI's pass did not catch this. The coordinator adds it to CI in a root patch
+    of their own.
+- **doors failed on loom-34's object 559: no way back from room 46 (47 further in).**
+  - On the stuck-room path, the doors check goes on into room 47, then taps the arrow back. Room 47's first walk-in now begins its
+    talk (8 lines, no menus), and the tap was taken while it played.
+  - In the original, that walk-in is a cut-scene that holds the player until it ends.
+  - Fix (sandbox doors check): after arriving further in, a talk with no menus that the arrival began is let run to its end (at most
+    20000 frames) before the arrow is tapped. Only games whose kWorldTalkChoices row has no choice variable (Loom's) are affected.
+
+Mutations, each alone:
+- the no-menus form refused: test_talks aborts;
+- Loom's talk row dropped: test_talks' new Loom check aborts;
+- the let-run removed: doors fails again on loom-34 object 559. A first run of this mutation built while another mutation briefly had
+  the catalog edited. That run did not count; redone alone, it was caught.
+
+Trees after the fix: e0627 4a184ed1, r0627 4c5a6417.
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1278 files): one with the binary before the fixes, one with the fixed binary. The export
+    code is the same; the fixes are in the sandbox only.
+  - Against 0626's full export only Loom's files changed: loom-v58.svx and a new loom-talks.svq (loom-things.svo unchanged).
+  - Full verbs, doors and tour self-tests with the fixed binary: PASS (Loom's tower and workers 27 of 27).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+- Final trees: e0627 4a184ed1, r0627 4c5a6417. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0626: loom 33 (v58); its export debug line after
+  0556's. Not tested on an iPhone.

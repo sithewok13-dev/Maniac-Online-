@@ -5317,6 +5317,8 @@ if __name__ == '__main__':
             levelCases = 25
         if levelCases == 25 and exported_since(worlds, 'loom', 57) and all((worlds/f'loom-{room}.svw').exists() for room in (4, 64)):  # (from 0626 the view from room 4)
             levelCases = 26
+        if levelCases == 26 and exported_since(worlds, 'loom', 58) and (worlds/'loom-talks.svq').exists() and all((worlds/f'loom-{room}.svw').exists() for room in (46, 47)):  # (from 0627 room 47's first walk-in)
+            levelCases = 27
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')

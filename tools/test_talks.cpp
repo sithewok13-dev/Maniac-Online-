@@ -1221,7 +1221,10 @@ int main() {
 				for (int j = 0; j < k; ++j) assert(!t.also[k] || t.also[j] != t.also[k]);
 			}
 			const WorldTalkChoices *c = worldTalkChoices(t.game);
-			assert(!c || (c->first > 0 && c->last >= c->first && c->last - c->first < kMostChoices && c->choice > 0));
+			// (From 0627 or a game with no menus at all, its choices an empty range
+			// and no choice variable read: Loom's, {game, 0, 1, 0}.)
+			const bool noMenus = c && !c->choice && c->first == 1 && !c->last;
+			assert(!c || noMenus || (c->first > 0 && c->last >= c->first && c->last - c->first < kMostChoices && c->choice > 0));
 			assert(t.object != kWorldArrivalAnswer || t.object <= 0xFFFF); // (from 0316 written as its u16)
 			// (A person's: of its game's cast in that place.)
 			bool cast = !t.costume;
@@ -1282,7 +1285,10 @@ int main() {
 		// woodsmith away, as 0301's rows read it; the mud in the bucket.)
 		int mi2 = -1;
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "monkey2")) mi2 = g;
-		assert(mi2 == 1 && worldExportVersion("monkey2") >= 40 && worldTalks(mi2) && !worldTalks(2));
+		assert(mi2 == 1 && worldExportVersion("monkey2") >= 40 && worldTalks(mi2));
+		// (From 0627 Loom's one talk, room 47's first walk-in, begun by arriving
+		// there; none before its version 58.)
+		assert(worldTalks(2) == (worldExportVersion("loom") >= 58) && worldArrivalTalk(2, 47) && !worldArrivalTalk(2, 46));
 		// (From 0316 Monkey Island's: the dock's and Meathook's house's begun by
 		// arriving, the Sword Master's by her object talked to, her costume;
 		// its things a talk gives the note; its version 42 on.)
