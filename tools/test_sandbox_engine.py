@@ -3463,6 +3463,17 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s dunk booth as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if boothCases:
             print(f'PASS: {sbooth.group(1)} of Sam & Max\'s dunk booth played as a player plays it (Max in the booth, the mange, the hatch, the snow globe carried), {sbooth.group(3)} lines said, {sbooth.group(4)} kept')
+        # (From 0506, where its export is 0506's (samnmax-v47): the ice pick
+        # given to the psychic repairman (room 30), used on the cork in the
+        # box, the cork on the snow globe, each refused before its step,
+        # through saves and loads. Before, none of the three classes was kept.)
+        scork = re.search(r"selftest Sam & Max's cork: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        corkCases = 1 if boothCases and exported_since(worlds, 'samnmax', 47) and all((worlds/f'samnmax-{room}.svw').exists() for room in (30, 53, 56)) else 0
+        if (corkCases and not scork) or (scork and (scork.group(5) != '0' or scork.group(1) != scork.group(2) or int(scork.group(2)) < corkCases or
+                (corkCases and (int(scork.group(3)) < 2 or int(scork.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s cork as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if corkCases:
+            print(f'PASS: {scork.group(1)} of Sam & Max\'s cork played as a player plays it (the pick read by the repairman, the cork cut free, the globe corked), {scork.group(3)} lines said, {scork.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

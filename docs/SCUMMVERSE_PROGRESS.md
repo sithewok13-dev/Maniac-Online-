@@ -36961,3 +36961,128 @@ Not tested on an iPhone.
   with their reason in a self-test line of their own (snow globe's vs
   others'), others fail the self-test, and test_sandbox_engine.py reads it:
   every one the snow globe's (room 26, 272), none of others.
+
+## Patch 0506 — Sam & Max's ice pick, cork and snow globe: the pick given to the psychic repairman, the pick on the cork, the cork on the globe, each kept by its class (samnmax export version 47)
+
+Written on 0505 (samnmax export version 46), on the live tree at 0483
+(8591b97) with 0496 and 0504. Plan: S/snm10/design.md, D2. Checked against
+the original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 30, the psychic repairman (actor 5, costume 158), local script
+    209, given the ice pick (530):
+    - while 530 still has class 6: a long cut-scene that waits on var323
+      being 0, 1 or 2; then 530's class 6 is taken and local 215 starts;
+    - without class 6: lines only.
+  - The cork (496, room 53), event 3:
+    - while its own class 6 is clear: a doSentence swap;
+    - otherwise, with the pick whose class 6 is clear: the cork's class 6
+      is taken (it is cut free);
+    - with the pick still class 6: lines;
+    - anything else: global 63.
+    The pick's event 3 hands the sentence on to the thing it is used on.
+  - The globe (272), event 3 with the cork while the cork's class 6 is
+    clear: setClass(272, 7) and global 32 (the cork used up).
+  - None of these classes was kept, so in the new engine each answer was
+    the first one (none of the three steps ever happened).
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses at + 203 to + 205: {6, 530, -6}, {6, 496, -6},
+    {6, 272, 7}. The two -6 are negatives because the game starts both
+    things with class 6, so each value is 1 once the class is taken. All
+    three are in kWorldKeptValues as {1}. Slots used: + 202 to + 205 in all
+    (0505's + 202).
+  - kWorldValueReaders:
+    - {6, 30, kWorldPersonThing + 158, Give, 530} read by + 203;
+    - {6, 53, 496, Use, 530} and {6, 56, 530, Use, 496}, both read by
+      + 203;
+    - {6, 26, 272, Use, 496} and {6, 53, 496, Use, 272}, both read by
+      + 204.
+    The last four are played in the box, because each thing is carried
+    from that room.
+  - samnmax 21 -> 22 (export version 47), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc, the S&M reader loop).
+  - A row of a person (kWorldPersonThing + costume): played as given to
+    them where its people are found (heldOn's actor entry). Its answer is
+    filed as kWorldVerbGive. Before this, Sam & Max's reader loop played only
+    things.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - Only the self-test is added: the new engine already plays a person's
+    valued answer (given to them by a tap) and a box use's valued answer.
+  - New verbs self-test case "Sam & Max's cork" in samnmaxTalksPlayed.
+    Its steps:
+    1. The three things are carried; room 30 is shown; nothing is kept.
+    2. The cork used on the globe in the box: its lines as recorded at
+       value 0; nothing is kept and the cork stays.
+    3. The pick used on the cork in the box: its lines at 0; the cork is
+       not cut free.
+    4. The pick held from the box and given to the repairman by a tap: his
+       lines in turn as recorded at 0 (more than one). Then + 203 is 1 and
+       the pick is kept.
+    5. Given again: his lines at 1; nothing more is kept.
+    6. The pick on the cork: its lines at 1, then + 204 is 1 and both are
+       kept.
+    7. A save and a load.
+    8. The cork on the globe: its lines at 1, then + 205 is 1, the cork is
+       used up and the globe is kept.
+    9. A save and a load.
+  - New summary line "selftest Sam & Max's cork: N of M played ...".
+- Root.
+  - tools/test_panel.cpp:
+    - kept-class counts 203 -> 206 (five asserts);
+    - 0324's box rows leave out rooms 30 and 53;
+    - the 0505 case skips the globe's new box row in room 26, and its
+      version check is now "at least";
+    - new 0506 case: + 203 to + 205, the five rows, version 47.
+    - Two general checks of person readers (from 0311/0313) allowed only
+      people given to through a thing (kWorldGivenAs). They now also allow
+      a game of things held (worldHeldThing), whose people are given to as
+      they stand. Sam & Max is the only such game.
+  - tools/test_sandbox_engine.py: the new line is checked, gated on
+    samnmax-v47 and rooms 30, 53 and 56.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    0504, 0505 and 0506 PASS lines.
+  - Two bugs were found by the first run and fixed before the final run:
+    - a comment in the Valued line had swallowed the rest of the line, so
+      the things file had valued answers with unset with/value, and the new
+      engine refused it ("an answer twice");
+    - test_panel's two person-reader checks (see Root).
+  - Sam & Max-only export compared with 0505's: only samnmax-things.svo and
+    the marker (v46 -> v47) differ. Export rc 0. Valued answers 34 -> 44 (5
+    rows x 2 values). Two things: 16746 -> 16756 runs, 763 answers.
+  - Verbs self-test:
+    - Cork: 1 of 1 played, 14 lines said in turn, 1 kept, 0 failed.
+    - Dunk booth 1 of 1 and Mystery Vortex 1 of 1, as before.
+    - Sam & Max two things: 655 of 663 -> 650 of 658 (8 not tried, as
+      before): 5 fewer records of two things, because these pairs are now
+      answered by their values. The held speakers line went from 73 to 69
+      for the same reason.
+    - Sam & Max one thing: unchanged, 1572 of 1590.
+    - Every other line is the same as 0505's. Exit 17 as before, from the
+      same two lines that were already failing.
+  - Doors and tour self-tests: the same as 0505's, 0 failed.
+  - Mutations, each caught by test_panel:
+    - 530's class 6 -> 7;
+    - the cork-on-globe row's reads + 204 -> + 203;
+    - the globe-on-cork box row dropped;
+    - the version 22 -> 21;
+    - the repairman's row as Use instead of Give.
+  - Two full exports of all games with the 0506 binary: byte for byte the
+    same as each other. Against 0505's full export, only
+    samnmax-things.svo differs, plus the marker (samnmax-v46.svx ->
+    samnmax-v47.svx). The full export's samnmax-things.svo is the same as
+    the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0505's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The pick used on the cork while the cork lies in room 53: only the
+    box's rows are modelled.
+  - The pictures the box shows the three in, by those classes.
+  - var323, which the repairman's cut-scene waits on, is played through by
+    the export, not kept. Local 215, which his cut-scene starts, is not
+    followed further.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0505: kept-class totals 203 -> 206 on stack16's
+  count asserts too; otherwise as written.
