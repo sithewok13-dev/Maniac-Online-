@@ -268,6 +268,19 @@ NOT_DOORS |= {('ft', 62, 339)}
 # scummverse_world_maps.inc was edited by hand to match (build/foreign is
 # gone).
 NOT_DOORS |= {('ft', 64, 353), ('ft', 65, 357), ('ft', 65, 359), ('ft', 65, 360)}
+# From 0636 the cargo plane's hold and the trailer (rooms 70 and 99; their
+# things' verbs, local scripts 2006 to 2009 of room 70, global scripts 277
+# and 278, read with descumm, nothing copied): room 70's 373 and 374 are no
+# doors (378 used on them, local script 2009, goes on to room 99 by global
+# script 277, the catalog's kWorldGoesOn; their walks do nothing); room
+# 99's 488 and 493 are no doors (571 used on them, global script 278, goes
+# on to room 123 through 279 and 287; their walks do nothing). Room 70's 372
+# stays a door into room 99, its walk the catalog's kWorldValueReaders (by
+# 372's class 28 and bit 243, local script 2007), and room 99's 487 one back
+# into room 70 (local script 2003, global script 237).
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('ft', 70, 373), ('ft', 70, 374), ('ft', 99, 488), ('ft', 99, 493)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
@@ -408,6 +421,12 @@ VALUED_WAYS |= {('loom', 28, 465, 30)}
 # its story area), so a place an answer takes the one played to.
 NOT_DOORS |= {('comi', 12, 342)}
 ANSWER_PLACES |= {('comi', 12)}
+# From 0636 Full Throttle's room 123, reached only by 571 used on room 99's
+# 488 or 493 (global scripts 278, 279 and 287; NOT_DOORS above): kept with
+# no door of its own, as Loom's beach (ANSWER_PLACES and STORY_PLACES,
+# reached from room 99).
+ANSWER_PLACES |= {('ft', 123)}
+STORY_PLACES |= {('ft', 123): (99, {})}
 # From 0417 The Dig's power room (room 27; read with descumm, nothing
 # copied), which the analysis left out (taller than a screen: build/foreign
 # is gone): a scene, in by the nexus's ramp (room 23, 185: its verb 3 with

@@ -52505,3 +52505,238 @@ export_worlds.py list and words after 0571's (a row going on). Both
 owner-count checks read 12 (0571's at 8 had been left so by 0630's replay;
 fixed here, noted). The patches bootstrap to the stacked tree. Not tested
 on an iPhone.
+
+# 0636: Full Throttle's cargo plane's hold and trailer, rooms 70 and 99: the grab window and the one-minute deadline (P8a; ft v56)
+
+Patch 0636 is in ftbuild's range. It builds on 0635 (engine 0f99936e, root
+66eaa9d3, the reissued root) and gives engine 5b8ff2e8, root 06be639a. Its
+changes are limited to Explore mode, the export and the tests. Story mode
+is unchanged: the Story differential below passes. The FT export version
+goes from 30 (v55) to 31 (v56), marker "ft-v56" (provisional). An agent
+built it in its own tree; ftbuild then checked it on full exports, cut the
+patches and wrote this doc.
+
+## What the original does (read with descumm, nothing copied; numbers only)
+
+Room 70 (entry, local scripts 2006 to 2011):
+- The entry always sets bit 265 to 0, makes 378 untouchable (class 32),
+  runs 2011 (Ben at 160,100), starts global script 236, then runs a
+  sentence on 373. Its test of 239 and 243 is only for its music.
+- 375's hand starts 2008; 376's and 377's hand start 375's.
+- 2008: with bit 245 set, a line. Otherwise a cut-scene, then 265 = 1 and
+  378 touchable; it waits 30 ticks, then until the normal UI mode (not the
+  coin, not the inventory); then 378 untouchable again and 265 = 0.
+- 378's hand while touchable: stops 2008, 265 = 0, 375 to 377 untouchable,
+  bit 245 = 1, 378 picked up. 2010 with 265 = 1 lets only 378's hand
+  through.
+- 372's hand runs 2006, which gives 372 class 28. 373's and 374's hand: with
+  class 28, a line; otherwise 2006.
+- 378 used on 373 or 374: with class 28, 2009 sets bit 243, starts 236
+  again, gives up 378 (owner 0, then 255), plays a film and goes on through
+  global script 277 into room 99 at 222,103; without class 28, a line.
+- 372's walk: with class 28 and bit 243, 2007 (film, 277); with class 28
+  only, lines; without it, nothing.
+
+Room 99:
+- 487's walk gives 372 class 28 and goes back through 2003 and global
+  script 237 into room 70.
+- 571 used on 488 or 493 starts global script 278.
+
+Global scripts:
+- 236 waits delayMinutes 1 (60000 ms, 3600 ticks). Then it clears 265, 245
+  and 243, clears 372's class 28 and 375 to 377's class 32, puts 378 back (owner 0, then 255), plays 235 and jumps to 239,
+  which loads room 70.
+- 278 stops 236 and goes on through 279 and 287 into room 123 (at
+  107,150), where 285 starts a minute of its own (P8b, not here).
+
+## What changed
+
+Map (tools/world_maps.py; engine/common/scummverse_world_maps.inc edited
+to match):
+- 70:373, 70:374, 99:488 and 99:493 are no longer doors (NOT_DOORS). FT
+  links go from 98 to 94; rooms stay 50 and areas 10.
+- Room 123 has no door in: ANSWER_PLACES and STORY_PLACES (from 99).
+- 70:372 -> 99 and 99:487 -> 70 stay doors.
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- FT export version offset 31 (v56), history "31 from 0636".
+- kWorldKeptClasses +326..+329 (approved): 372's class 28, and 375, 376
+  and 377's class 32.
+- Kept values +7: bits 243, 245 and 265, and the four classes. Bit 265 is
+  listed so the export plays 378's hand at 0 and at 1; the sandbox never
+  leaves it kept.
+- Session value +21 (approved): the deadline's time left in ticks. No new
+  pseudo-value block.
+- Rows added to shared tables: kWorldValueReaders +15, kWorldValueAlsos +1
+  (372's walk with bit 243), kWorldGoesOn +4 (none a door),
+  kWorldLateCarried +1 (378), kWorldUnhurrieds +1 ({7, 285}, so the export
+  settles in room 123), kWorldDoorLocks +1 (70:372 by class +326, no key),
+  kWorldStoryPlaces +1 ({7, 123, 99}).
+- New table kWorldGrabWindows (1 row: room 70, opener 375 with 376 and 377,
+  hand, thing 378, 30 frames, gate bit 245, busy bit 265, scripts 2008 and
+  2010), helpers worldGrabWindow, worldGrabOpener, worldGrabBusy.
+- New table kWorldDeadlines (1 row: global script 236, 60000 ms, rooms 70
+  and 99, begun in room 70 and again by 2009, stopped by 278, its resets,
+  classes and thing, its fail through 239 into room 70 at 160,100, time
+  left in session value +21), helpers worldDeadlineTicks, worldDeadlineRoom,
+  worldDeadlineIn, worldDeadlineOf, worldDeadlineValue, worldDeadlineStops,
+  worldDeadlineAgain. Every new helper is `static inline`. Unused: value
+  bits +68..+69 and session value +22.
+
+Export (engine/engines/scumm/scummverse_world_export.inc, export mode only):
+- Checks of both new rows against the scripts' bytecode (opener, gate, busy
+  set and clear, 378's class, the 30-tick wait and the UI-mode wait; the
+  minute's ms, who starts and stops it, the resets, 378's owners, the jump
+  into room 70 and the spot). Either warns "... not as its scripts have
+  it", and tools/export_worlds.py fails on that warning.
+- While 265 = 1, 378's untouchable class is cleared for the valued loop, as
+  2008 leaves it.
+- The door-lock check gains a class lock with no key on a walk door: its
+  walk at 0 must go nowhere, at 1 it must go on.
+
+Sandbox (engine/engines/scummverse/sandbox.{h,cpp}, Explore mode only):
+- The grab window opens on 375's (376's, 377's) hand while bit 245 is
+  clear; 378 is touchable while it is open; it closes after its 30 frames
+  once neither the coin nor the inventory is open; 378's hand inside it is
+  played with 265 = 1.
+- The deadline: arriving in room 70 by play gives 3600 ticks; it counts in
+  rooms 70 and 99 while nothing is under way; 278's rows stop it and 2009's
+  rows begin it again; when it runs out the resets, classes and 378 are put
+  back and play goes to room 70 at 160,100 ("Out of time: back where it
+  began.", the sandbox's own words). The time left is kept through saves
+  (session value +21, 1..3600).
+- A new selftest of 9 cases, run by sandbox steps (every skip counted with
+  its reason): the window and 378 taken; the window shut after 30 frames
+  and held by the inventory; 378 on 373 before and after 372's hand; 372's
+  walk three ways; 487 back; 571 on 488 and 493 stopping the minute; the
+  minute run out in room 70 and in room 99; and a save and a load in the
+  middle of the minute, whose time left is the same after the load.
+
+Tools:
+- test_sandbox_engine.py: FT held-door cap 6 from v56; a new v56 check that
+  every cargo-plane case is played (>= 9, none skipped, none failed, >= 3
+  kept) and that the time left before the save equals the time left after
+  the load, with 0 < left < full.
+- test_panel.cpp: a 0636 block, field by field, with no row-address
+  compares; FT link asserts >= 94; 70:372 named as a door with a hand row.
+- export_worlds.py: the new warnings fail the export.
+
+## Deviations (faithful defaults)
+
+- The window opens when 375's hand is answered; 2008's cut-scene is not
+  shown first.
+- The minute counts only while nothing is under way; the original's
+  delayMinutes also runs through lines and films.
+- Running out skips global script 235's film; the way into room 70 has no
+  way-back arrow.
+- Global script 277's first-time bits 246 and 244 are not kept.
+- 373 and 374 with 288 (2002's struggle), room 70's entry sentence on 373
+  and room 99's entry pickup of 571 are not modelled. The tests carry 571.
+- Room 123's own minute (global script 285) is P8b; the export only leaves
+  it unhurried.
+
+## Tests
+
+ftbuild's checks on the final trees (logs in the private work dir):
+- Build `make -C build/null -j3`: rc 0. Clean build's warnings against the
+  base: 96 and 96, 0 new.
+- Two full 12-game exports, one per binary (the agent's, and ftbuild's on
+  the final binary): both exit 0 with "832 scenes, 449 characters, 12 verb
+  panels" and 0 "not as its scripts have it".
+  - The two exports are identical (1336 files).
+  - Against 0635's full export, only ft-things.svo differs, plus
+    ft-v55.svx becoming ft-v56.svx. Every other file, FT's scenes
+    included, is byte for byte the same.
+- Full test_sandbox_engine.py on the first export with the final binary:
+  rc 0, "PASS: sandbox engine", 218 PASS lines (217 at 0635), 19 min. The
+  new line: "PASS: from 0636 9 of 9 cases of Full Throttle's cargo plane
+  played (the grab window, 372's class 28, 571 on 488 and 493, the minute
+  run out in rooms 70 and 99), 3 kept through saves and loads; its time left
+  3000 of 3600 ticks before a save, 3000 after the load". Changed lines:
+  - doors of every place: 1856 of 1874 through, 4 elsewhere, 8 short (was
+    1861 of 1878; 4 fewer links, 1 more held);
+  - 73 arrivals at places with no way back (was 75);
+  - "1318 of 1370 answers of Full Throttle's 173 things" (was 1290 of 1342
+    of 169; the same 52 away); "59 of 59" answers of two things (was 55);
+  - tour: 795 stops, 649 on foot, 146 warped (was 650, 145): room 123 is
+    reached by warp.
+  - Monkey Island's sword fighting: 36 fights, 19 won (was 23, 11). The
+    agent saw the same with its catalog and export changes alone and the
+    sandbox as at 0635, and the monkey things file is unchanged. The cause
+    is presumed to be FT's 28 more records drawing from the shared seed
+    earlier in the verbs run. Not proven.
+- Story differential (`--stock .../stock-2.9.1 --ours build/null --worlds
+  <first full export>`, final binary): rc 0, "PASS: story differential:
+  every game in Story mode as in stock ScummVM 2.9.1, frame by frame
+  (screen, palette, sound, variables, objects, actors, scripts), the same
+  inputs and seed". Full Throttle: "3001 frames ...: identical", and "gone
+  on from its save (room 6) for 2001 frames: identical".
+- CI's build.yml list (ftbuild's run): all PASS (test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net, test_net TSan, test_world, test_talk_runtime,
+  test_mines, test_mines TSan). test_bootstrap NOT RUN: this tree has no
+  engine git.
+- run-all (ftbuild's run): 21 passed, 0 failed; test_panel 204 PASS lines,
+  with its 0636 block.
+- Apply chain: both patches apply onto the 0635 trees and reproduce the
+  0636 sources.
+- No temporary prints remain, in the sources or in the binary's strings.
+
+The agent's checks, on an FT-only export:
+- Clean, with "ft room 70's window (378's 30 frames) as its scripts have
+  it", "global script 236's 60000 ms (delayMinutes 1), rooms 70 and 99, as
+  its scripts have it", "ft 1 doors' locks as their scripts have them" and
+  12 goes-on rows (8 before).
+- Doors selftest PASS: 167 tried, 159 through, 0 short, 6 held (70:372
+  added).
+- Tour PASS: 87 stops, 0 failed.
+- Verbs: FT's line "9 of 9 played ..., 3 kept through saves and loads, 0
+  skipped; 0 failed", and "the minute's time left 3000 of 3600 ticks before
+  the save, 3000 after the load". The run as a whole exits 17, as on every
+  FT-only export, because of the mansion's own check.
+
+Mutations (by the agent; each restored and rebuilt):
+- M1, the window's 30 frames made 60: the export warns and export_worlds.py
+  returns rc 1; the sandbox case fails (8 of 9).
+- M2, the deadline's rooms without 99: two sandbox cases fail (7 of 9).
+- M3, bit 245 not reset: the sandbox's run-out case fails (8 of 9).
+- M4, the stop script 278 made 277: the export warns and export_worlds.py
+  returns rc 1. The sandbox still plays 9 of 9: it stops the minute by the
+  stop rows' things and verb, not the script number.
+
+## The map script's check
+
+tools/world_maps.py, with 0573's import fix applied by hand in a private
+copy, run on the persisted private analysis: rc 0.
+- Generated, 0635 to 0636: exactly the four links 70:373, 70:374, 99:488
+  and 99:493 gone (FT 99 -> 95 generated, 98 -> 94 committed). Area rows
+  are the same set; only order and wrapping differ.
+- Generated against the committed 0636 .inc, FT: only the differences
+  already there at 0639 (95:467; the extra 46:245 -> 45:232; story areas 49
+  and 95). They are for the later root-only patch.
+
+## Not done / not run
+
+- P8b: room 123's minute (global script 285) and after.
+- The deviations above.
+- test_bootstrap was not run here. test_world_visit.py, the playthroughs,
+  test_story_engine.py and the damaged-files suite were not run either.
+
+Local NPC tests are not multiplayer tests. Native compilation is not iOS
+device acceptance.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0635: ft 31 (its 31 as written). Its kept classes +
+  326 to + 329 placed at their indices, padding rows of 0603's held range in
+  the stack (the table stays 377 rows; its counts unchanged). Its session
+  value kWorldSessionValue + 21 (a deadline's ticks, not a kWorldSessions
+  row) is past the stack's five rows (+0 to +4), worldSession's bound check
+  returns none for it: no renumbering. Its map count ft links 94 on the
+  stack's kWorldMaps line (the merged array has 94). Its story place after
+  0622's, its door lock after the stack's last (0513's), its WorldDeadline
+  forward declaration added to the stack's list, its nothingUnderWay() in
+  the stack's 0551 sessionStep in place of the same condition, its grab line
+  after 0600's blink block, its deadlineStep after 0574's cockpitStep, its
+  vent exception after 0593's in the door-lock test. Not tested on an
+  iPhone.
