@@ -47114,3 +47114,176 @@ The Curse's rows. tentacle 43 to 45 as landed; kWorldValueBits + 64
 kWorldValueBits + 64 (0610's lobby) between The Curse's rows. tentacle 43
 to 45 as landed; kWorldValueBits + 64 (0610's lobby) between The Curse's
 rows. The patches bootstrap to the stacked tree. Not tested on an iPhone.
+
+## Patch 0614 — Day of the Tentacle's zoo (room 51): the guard given 577, the cat let loose (D6)
+
+Written on the final 0613 (tentacle v70), on 0536. Built by dottbuild:
+dott17's dead end D6, the highest-value one left after 0516-0518, 0535,
+0536 and 0610-0613. Export change: tentacle v71 (46 from 0614,
+provisional: the stacker renumbers).
+
+Read with descumm, nothing copied: room 51's entry and its local
+scripts 200, 201, 202, 203, 205, 207, 211, 212 and 216; the objects 508,
+519, 522 and 577; global scripts 75 and 121. Numbers only below.
+
+### Before
+In Explore mode the zoo was a dead end. Giving 577 (from room 55) to the
+guard, 522, answered nothing, so bit 17 was never set. Without it, using
+the cat (508, from room 49, 0535) in room 51 did nothing either: global
+script 75 (bit 19) needs bit 17. So the humans and the guard stayed for
+good and 527 never became touchable.
+
+The export had two causes:
+1. No rows read bits 16, 17 or 19 there.
+2. Every Give to 522 was "too far". Room 51's local script 200 opens the
+   cage's walk boxes, 4 and 11, only for one standing in either as the
+   room is entered, and locks them for anyone else while bit 48 (the
+   cage shut) is set. The guard (106,130) is in box 4. The export puts
+   the one played at the thing only after the entry has run, and
+   startScene's showActors had already stepped them out of box 4 into
+   box 10 (175,127). Global script 121 then found Laverne more than 16
+   from 522 and answered with its walk-away line.
+
+### Now
+Catalog (engine/common/scummverse_world_catalog.h):
+- **kWorldValueReaders:**
+  - 522 by Give and by Use with 577, reading bit 16 (the guard is
+    touchable only with Laverne disguised: local 202). Local 205 sets
+    bit 17, gives 577 up and makes 520 and 522 untouchable.
+  - 508 by Use, Push and Pull carried (kWorldCarriedNeed), reading bit
+    17. Global 75 acts only while the room is 51. With bit 17 it gives
+    508 up, sets bit 19, makes 527 touchable and makes 524, 525, 526 and
+    528 untouchable.
+- **kWorldKeptValues:** bit 17, none at the start.
+- **kWorldValueRevealeds:** {5, 51, 527}.
+- **kWorldCarriedIns:** 508 in room 51 by Use, Push and Pull.
+- **kWorldComesBacks:** global script 75 by bit 19 at 1 (it goes
+  through rooms 71, 67 and 49 and back to 51).
+- **kWorldValueArrivals:** three rows for room 51 after room 31's, in
+  this order:
+  1. bit 19 with bit 17 (local 203: the humans out, the cat in);
+  2. bit 17 (local 202: the guard out);
+  3. bit 16 (local 202: 522 touchable, 520 not).
+- **kWorldCastGones:** costumes 252 and 253 gone from room 51 by bit 19.
+- **New table kWorldEntryAts:** {game, room, var, value, x, y, box}.
+  While its value is kept, the export stands the one played at the
+  spot, in that box, as the place is entered, before its entry runs, as
+  a player comes in by a door there. Its only row is {5, 51, bit 16, 1,
+  80, 122, 4}: door 519's walk-to (the cage's way in, box 4), Laverne
+  disguised.
+- worldValueClockIndex and the other 0610-0612 helpers are unchanged.
+
+Export (engines/scumm/scummverse_world_export.inc and room.cpp, export
+only):
+- arriveOnce reads kWorldEntryAts before startScene and sets
+  `_scummverseEntryX/Y/Box`, a new member in scumm.h (-1 none). It
+  resets the member after startScene.
+- startScene, after showActors() and before the entry script, opens
+  that box (setBoxFlags 0) and puts VAR_EGO there, then resets the
+  member. The member is never set outside the export, so Story mode
+  and normal play are unchanged.
+- Room 51's l200 then reads walk box 4 and takes its inside branch: it
+  opens 4 and 11 and locks 2, 3, 10, 1 and 6, as when a player comes in
+  by 519.
+
+Sandbox (engines/scummverse/sandbox.cpp):
+- carriedAnswer: a thing used alone carried in a place that has a
+  kWorldCarriedIns row for that verb is now answered for any game.
+  Before, only Zak's was (0447); others were held for a second thing.
+  Only Zak's row and the cat's exist.
+
+**Self-test (tentacleThingsPlayed), new case "Day of the Tentacle's zoo
+(room 51)":**
+1. 577 (room 55) and the cat (room 49) carried.
+2. The cat used in room 49: nothing kept.
+3. Disguised (bit 16), room 51 entered: 522 shown, 520 not.
+4. The cat used there before the guard is gone: nothing kept.
+5. 577 given to 522: bit 17, 577 gone, 520 and 522 not shown, still in
+   room 51.
+6. The cat used: bit 19, the cat gone, back in room 51.
+7. 527 shown; 524, 525, 526 and 528 not.
+8. Saved, loaded, room 51 entered again: the guard and the humans gone.
+
+**Tests:**
+- tools/test_panel.cpp, a 0614 block:
+  - the two guard rows and three cat rows;
+  - nothing else reads bit 17;
+  - bit 17 kept, not at the start;
+  - the three CarriedIns (not in room 49);
+  - global 75 comes back by bit 19;
+  - 527 revealed;
+  - the arrival order;
+  - the humans gone;
+  - kWorldEntryAts' one row;
+  - version 71 or more.
+
+  Counts that 0614 changes:
+  - 0477's rows 11;
+  - CarriedIns 9;
+  - Use-alone rows 7;
+  - CarriedIn's next-kind check allows the cat's three verbs;
+  - the cast-gone room check allows 252 and 253 in room 51;
+  - the arrival-need check allows room 51's second and third rows.
+- tools/test_sandbox_engine.py: "41 if exported_since(worlds,
+  'tentacle', 71)".
+
+### How it was tested
+The full checks ran once, on the final tree (0536 + 0610 to 0614:
+engine tree 8f51a272, root tree 2fb0253d).
+- Build (make): rc 0.
+- CI's build.yml list, with its flags: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net (ASan/UBSan), test_net (TSan), test_world (with
+  scummverse_world.cpp) and test_talk_runtime: all exit 0.
+  test_talk_runtime first failed on a CMake cache copied from another
+  work folder. Its build directory was cleared and the test passed.
+- ut/run-all.sh, 21 of 21: portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan. All pass.
+- Two full exports: byte-identical (diff -r empty). Against 0613's
+  export, only tentacle-things.svo differs, and the v70 marker became
+  v71. Nothing else changed.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 41 of 41 (0613: 40 of 40).
+  - Day of the Tentacle: 4271 of 4778 records (0613: 4271 of 4770). The
+    8 new records are 522's Give and Use with 577, from pictures 0 and
+    1, at bit 16 clear and set.
+  - Every other game's self-test line is as 0613's (two things for Day
+    of the Tentacle: 10071 of 10206).
+- Doors and tour self-tests: exit 0, their lines as 0613's.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS lines,
+  as 0613.
+- Story differential (startScene is touched):
+  tools/test_story_differential.py game-data/mm-dos --worlds <this
+  export>, with the stock 2.9.1 build made for 0613's run. Exit 0. All
+  12 game folders identical: 3001 frames, then 2001 more from each
+  one's save.
+- git apply --cached chain from live through 0488, 0516, 0517, 0518,
+  0535, 0536 and 0610 to 0614: the trees above.
+- Mutations, each on the final tree (test_panel ASan/UBSan, then a
+  tentacle-only debug export with the verbs self-test):
+  - kWorldEntryAts' row never applying (value 2): the self-test fails
+    (40 of 41: "577 given to the zoo's guard not as its game has it").
+  - Bit 17 not kept: caught by test_panel; the case also stops counting
+    (40 of 40, which test_sandbox_engine's v71 line rejects).
+  - The cat's Use row in CarriedIns naming room 49: test_panel.
+  - Global 75's comes-back row gone: test_panel.
+  - Room 51's first two arrival rows swapped: test_panel.
+  - A first try with the spot in box 10 also passed. It is not a fair
+    mutation, because the startScene hook opens whichever box the row
+    names. The fair one is the never-applying row above.
+
+### Known limits
+- The guard's talk (local 215, bit 122) is not played (D6t).
+- The cage's own door, 521, and bit 48 are not part of this patch
+  (D10). With the guard gone, the door toggles bit 48 (object 521's
+  code).
+- The grandfather clock barred until bit 19 (rooms 47 and 53) is D7,
+  not this patch.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0613: tentacle 46 (v71). test_panel: the zoo's
+  arrival clause; the cat's cast-gone row after 0556's; aloneUses 12. Not
+  tested on an iPhone.
