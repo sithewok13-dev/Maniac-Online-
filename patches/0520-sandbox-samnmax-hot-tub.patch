@@ -1,0 +1,225 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 76183205..2ed10e32 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -785,6 +785,12 @@ static const int kWorldExportVersion = 25;
+ // + 207; the charge lost leaving room 40 uncorked, kWorldLeftSets; the
+ // globe looked at carried by its three classes, kWorldValueBits' 27th row,
+ // a row of kWorldCarriedNeed): "samnmax-v48".
++// From 0520 Sam & Max's again (the hot tub's gifts, room 54's 515: the snow
++// globe charged, kWorldClassValue + 206, and the pillow, 428, each given
++// sets its bit, 169 and 172, kept, and draws its totem of room 55, 522 and
++// 525, in its picture 1; the four totems looked at by their bits, 169 to
++// 172; by kWorldValueReaders, a place's thing looked at played by the
++// export so; the ritual after the fourth not yet): "samnmax-v49".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -980,7 +986,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+-		same(gameid, "samnmax") ? 23 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519)
++		same(gameid, "samnmax") ? 24 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520)
+ 		same(gameid, "atlantis") ? 23 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512)
+ 		same(gameid, "loom") ? 22 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493)
+ }
+@@ -3974,7 +3980,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{6, kWorldClassValue + 203, {1, 0, 0, 0}}, {6, kWorldClassValue + 204, {1, 0, 0, 0}}, {6, kWorldClassValue + 205, {1, 0, 0, 0}}, // (from 0506 Sam & Max's ice pick read, cork cut free, snow globe corked: kWorldKeptClasses)
+ 	{8, kWorldClassValue + 74, {1, 0, 0, 0}}, {8, 0x8000 + 121, {1, 0, 0, 0}}, {8, 0x8000 + 186, {1, 0, 0, 0}}, {8, 0x8000 + 209, {1, 0, 0, 0}}, {8, 0x8000 + 236, {1, 0, 0, 0}}, // (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 	{8, 0x8000 + 57, {1, 0, 0, 0}}, {8, 0x8000 + 170, {1, 0, 0, 0}}, {8, 0x8000 + 131, {1, 0, 0, 0}}, {8, 0x8000 + 163, {1, 0, 0, 0}}, // (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+-	{6, kWorldSessionValue + 1, {1, 0, 0, 0}}, {6, kWorldClassValue + 206, {1, 0, 0, 0}}, {6, kWorldClassValue + 207, {1, 0, 0, 0}}}; // (from 0519 Sam & Max's mini-vortex booth running, the snow globe charged, charged since looked at: kWorldSessions, kWorldKeptClasses)
++	{6, kWorldSessionValue + 1, {1, 0, 0, 0}}, {6, kWorldClassValue + 206, {1, 0, 0, 0}}, {6, kWorldClassValue + 207, {1, 0, 0, 0}}, // (from 0519 Sam & Max's mini-vortex booth running, the snow globe charged, charged since looked at: kWorldSessions, kWorldKeptClasses)
++	{6, 0x8000 + 169, {1, 0, 0, 0}}, {6, 0x8000 + 170, {1, 0, 0, 0}}, {6, 0x8000 + 171, {1, 0, 0, 0}}, {6, 0x8000 + 172, {1, 0, 0, 0}}}; // (from 0520 Sam & Max's hot tub's four gifts given: see kWorldValueReaders)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -5182,6 +5189,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// with 12 set.)
+ 	{6, 40, 378, kWorldVerbUse, 0, 0, 0, 0, kWorldSessionValue + 1, 0, 0, 0}, {6, 40, 378, kWorldVerbUse, 272, 0, 0, 0, kWorldSessionValue + 1, 0, 0, 0},
+ 	{6, 26, 272, kWorldVerbLook, 0, kWorldCarriedNeed, 0, 0, kWorldBitsValue + 26, 0, 0, 0},
++	// (From 0520 Sam & Max's hot tub (room 54, 515; its verb 3, read with
++	// descumm, nothing copied): the snow globe given by its charge (its class
++	// 29, kWorldClassValue + 206): charged, a cut-scene, bit 169, totem 522
++	// (room 55) and pole 516 in their pictures 1 (global script 111 shows
++	// room 55 through a temporary save, kWorldTemporarySaves), the globe used
++	// up (global 32); else lines. The pillow (428): bit 172, totem 525 and
++	// pole 519 so, the pillow used up; its row reads its own bit, which no
++	// script reads, for the bit to be filed. Each ends in local 201, the
++	// ritual once all four totems are in their pictures 1 (not yet: the tooth,
++	// 571, and the gourd, 548, are not yet given). The totems (room 55, 522
++	// to 525) looked at, each by its bit (169 to 172): a line each.)
++	{6, 54, 515, kWorldVerbUse, 272, 0, 0, 0, kWorldClassValue + 206, 0, 0, 0}, {6, 54, 515, kWorldVerbUse, 428, 0, 0, 0, 0x8000 + 172, 0, 0, 0},
++	{6, 55, 522, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 169, 0, 0, 0}, {6, 55, 523, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 170, 0, 0, 0},
++	{6, 55, 524, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 171, 0, 0, 0}, {6, 55, 525, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 172, 0, 0, 0},
+ 	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
+ 	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
+ 	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c8998c6d..e4f88ffa 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5343,7 +5343,8 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				if (presetLook) doSentence(presetLook, t.id, 0);
+ 				else if (getVerbEntrypoint(t.id, boxUse->verb)) { args[0] = first; runObjectScript(t.id, boxUse->verb, false, true, args); }
+ 				else { args[0] = boxUse->verb; args[1] = t.id; args[2] = first; runScript(boxUse->generic, false, false, args); }
+-			} else if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
++			} else if (presetLook) doSentence(presetLook, on, 0); // (from 0520 a place's thing looked at, kWorldValueReaders)
++			else if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
+ 			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; e.from = t.from; e.with = first;
+ 			round = false;
+ 			// (From 0519 a run with a session it reads (kWorldSessions) off that
+@@ -5633,8 +5634,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			// new engine asks for one carried; its `reads` several values at once
+ 			// (kWorldValueBits), played at 0 and each of its values. Sam & Max's
+ 			// snow globe.)
+-			const bool carriedLook = v.need == kWorldCarriedNeed && v.kind == kWorldVerbLook && !v.with;
+-			if (v.game != gameIndex || !heldThing || (!v.with && v.kind != kWorldVerbUse && !carriedLook) || !v.reads || (v.need && !carriedLook) || v.kids || v.marks || v.later || shouldQuit()) continue;
++			// (From 0520 also one of a place's thing looked at, no `with` and no
++			// `need`: looked at there, its game's look sentence, filed as Look
++			// from the picture it is found in. Sam & Max's totems, room 55.)
++			// (Sam & Max's alone, as stacked: another game's Look rows here, Full
++			// Throttle's 0501 rows of rooms 45 and 46, are its own answers'.)
++			const bool carriedLook = _game.id == GID_SAMNMAX && v.need == kWorldCarriedNeed && v.kind == kWorldVerbLook && !v.with;
++			const bool placeLook = _game.id == GID_SAMNMAX && !v.need && v.kind == kWorldVerbLook && !v.with;
++			if (v.game != gameIndex || !heldThing || (!v.with && v.kind != kWorldVerbUse && !carriedLook && !placeLook) || !v.reads || (v.need && !carriedLook) || v.kids || v.marks || v.later || shouldQuit()) continue;
+ 			int lookVerb = 0;
+ 			for (const WorldVerb &w : kWorldVerbs) if (!lookVerb && w.game == gameIndex && w.kind == kWorldVerbLook) lookVerb = w.verb;
+ 			if (carriedLook && (!boxUse || !lookVerb || !carryable.contains(v.object))) { warning("SCUMMVERSE world things: %s room %d: %d looked at carried not played (kWorldValueReaders: %s)", kWorldGames[gameIndex].gameid, v.room, v.object, !boxUse || !lookVerb ? "no box or look verb" : "never carried"); continue; }
+@@ -5666,23 +5673,33 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			Common::Array<int> alsos(1, 0);
+ 			for (const WorldKeptValue &k : kWorldKeptValues) if (also && k.game == gameIndex && k.var == also) for (short y : k.values) if (y) alsos.push_back(y);
+ 			if (const WorldValueBits *b = also ? worldValueBits(gameIndex, also) : nullptr) for (short y : b->values) if (y) alsos.push_back(y); // (from 0409)
+-			for (int value : values) for (int alsoValue : alsos) {
+-				HeldOn t = {v.room, v.object, box ? kWorldInBox : from, 0, box ? 1 : 0};
++			// (From 0520 one of a place's thing looked at played too from each
++			// picture an earlier valued answer leaves it in (its others), as the
++			// new engine has it then: Sam & Max's totems (room 55), drawn in their
++			// pictures 1 by the hot tub's gifts (room 54).)
++			Common::Array<int> froms(1, from);
++			for (const Valued &a : valued)
++				for (uint k = 0; placeLook && k + 2 < a.answer.others.size(); k += 3)
++					if (a.answer.others[k] == v.room && a.answer.others[k + 1] == v.object && a.answer.others[k + 2] != kGiven && !(a.answer.others[k + 2] & kScummverseTouchOnly) &&
++						Common::find(froms.begin(), froms.end(), a.answer.others[k + 2] & 0xFF) == froms.end()) froms.push_back(a.answer.others[k + 2] & 0xFF);
++			for (int pictured : froms) for (int value : values) for (int alsoValue : alsos) {
++				HeldOn t = {v.room, v.object, box ? kWorldInBox : pictured, 0, box ? 1 : 0};
+ 				// (From 0506 one of a person's (kWorldPersonThing and their
+ 				// costume): given to them where its people are found, as their
+ 				// answers of two are (heldOn's). Sam & Max's psychic repairman
+ 				// given the ice pick. Before, never played.)
+ 				for (const HeldOn &h : heldOn) if (!box && v.object >= kWorldPersonThing && h.actor && h.room == v.room && h.id == v.object) t = h;
+ 				Effect e;
+-				preset = v.reads; presetValue = value; presetAlso = also; presetAlsoValue = alsoValue; presetLook = carriedLook ? lookVerb : 0;
++				preset = v.reads; presetValue = value; presetAlso = also; presetAlsoValue = alsoValue; presetLook = carriedLook || placeLook ? lookVerb : 0;
+ 				const int result = useHeld(t, v.with, e);
+ 				preset = presetAlso = presetLook = 0;
+ 				++valuedRuns;
+ 				if (result != 1) { warning("SCUMMVERSE world things: %s room %d: %d with %d at %d (and %d) not played (kWorldValueReaders)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, value, alsoValue); continue; }
+ 				Valued a;
+-				a.room = v.room; a.id = v.object; a.kind = t.actor ? kWorldVerbGive : carriedLook ? kWorldVerbLook : kWorldVerbUse; a.from = carriedLook ? 1 : t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF; // (from 0506 a person's: kWorldVerbGive; from 0519 one looked at carried: Look, from 1)
++				a.room = v.room; a.id = v.object; a.kind = t.actor ? kWorldVerbGive : carriedLook || placeLook ? kWorldVerbLook : kWorldVerbUse; a.from = carriedLook ? 1 : t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF; // (from 0506 a person's: kWorldVerbGive; from 0519 one looked at carried: Look, from 1)
+ 				a.answer = e; a.leaves = presetLeaves;
+ 				if (carriedLook) { a.answer.kind = kWorldVerbLook; a.answer.from = 1; a.answer.after = 1; }
++				else if (placeLook) a.answer.kind = kWorldVerbLook;
+ 				valued.push_back(a);
+ 			}
+ 		}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index ec1bcf60..1c6c4d01 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -20642,6 +20642,69 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && miniBoothFailed(saved() && keptValue(g, charged) == 1 && keptValue(g, unlooked) == 1 && keptValue(g, corked) == 1 && carriedAny(globe) == 1, "the charge or the globe not kept through a save and a load");
+ 		if (ok) { ++c.miniPlayed; ++c.miniKept; }
+ 	}
++	// (From 0520 Sam & Max's hot tub as a player plays it (rooms 54 and 55,
++	// 515 and the totems 522 to 525; read with descumm, nothing copied): the
++	// snow globe and the pillow (428) carried; the globe held and used on the
++	// hot tub uncharged: its lines as recorded, nothing kept, the globe kept;
++	// charged (kWorldClassValue + 206, as 0519's case leaves it): its lines in
++	// turn as recorded, bit 169 kept, the globe used up, totem 522 (room 55)
++	// in its picture 1; the pillow: its lines, bit 172, the pillow used up,
++	// totem 525 so; bits 170 and 171 not set; into room 55 by its door (514):
++	// totem 522 looked at, its lines by bit 169 as recorded, 523 its lines
++	// without 170; through a save and a load. Before, none of the bits was
++	// kept: every totem answered as if nothing had been given.)
++	auto tubFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.tubFailed; warning("SCUMMVERSE sandbox Sam & Max's hot tub: %s: %s", what, how); }
++		return ok;
++	};
++	auto tubSaid = [&](int room, int id, int kind, int from, int with, int key) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int valuedKey[2] = {0, key};
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valuedKey)) return -1;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kind, from, with, l, speaker, costume, color, text, sizeof(text), valuedKey) && said == text;
++			c.tubSaid += ok;
++		}
++		return ok ? lines : -1;
++	};
++	const int tub = 515, pillow = 428, tubDoor = 514, firstTotem = 522, gift1 = 0x8000 + 169, gift4 = 0x8000 + 172;
++	const WorldLink *into55 = worldLinkFrom(g, 54, tubDoor);
++	int tAfter, tFlags, tOthers[4 * 64], tCount, giftLines = 0;
++	const int giftKey[2] = {0, worldValueKey(1, 0)};
++	if (installed(g, 26) && installed(g, 45) && installed(g, 54) && installed(g, 55) && into55 && into55->target == 55 && worldKeptValue(g, gift1) && worldKeptValue(g, gift4) &&
++		PanelBridge::thingAnswer(g, 54, tub, kWorldVerbUse, pictureIn(g, 54, tub), globe, tAfter, tFlags, tOthers, tCount, 64, giftLines, giftKey)) {
++		what = "the snow globe (272) and the pillow (428) given to the hot tub (room 54, 515), the totems (room 55, 522 to 525) looked at";
++		++c.tubCases;
++		fresh();
++		const int tubFrom = pictureIn(g, 54, tub);
++		bool ok = tubFailed(carry(g, 26, globe, "", 0, false) && carry(g, 45, pillow, "", 0, false) && shownAsPlayed(54) && !keptValue(g, charged), "the globe or the pillow not carried into room 54, or the globe charged before");
++		for (int b = 169; ok && b <= 172; ++b) ok = tubFailed(!keptValue(g, 0x8000 + b) && pictureIn(g, 55, firstTotem + b - 169) == 0, "a gift's bit kept or its totem drawn before");
++		ok = ok && tubFailed(tapOn(carriedItem(globe), tub, kWorldVerbUse) && tubSaid(54, tub, kWorldVerbUse, tubFrom, globe, worldValueKey(0, 0)) >= 0, "the globe uncharged on the hot tub: not its lines as recorded");
++		if (ok) settle();
++		ok = ok && tubFailed(carriedAny(globe) == 1 && !keptValue(g, gift1), "the globe uncharged on the hot tub: used up, or bit 169 set");
++		if (ok) _kept[g * 65536 + charged] = 1;
++		ok = ok && tubFailed(tapOn(carriedItem(globe), tub, kWorldVerbUse) && tubSaid(54, tub, kWorldVerbUse, tubFrom, globe, worldValueKey(1, 0)) == giftLines && giftLines > 1,
++			"the globe charged on the hot tub: not its lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && tubFailed(keptValue(g, gift1) == 1 && !carriedAny(globe) && pictureIn(g, 55, firstTotem) == 1, "the globe given: bit 169 not kept, the globe not used up, or totem 522 not in its picture 1");
++		ok = ok && tubFailed(tapOn(carriedItem(pillow), tub, kWorldVerbUse) && tubSaid(54, tub, kWorldVerbUse, tubFrom, pillow, worldValueKey(0, 0)) > 0, "the pillow on the hot tub: not its lines as recorded");
++		if (ok) settle();
++		ok = ok && tubFailed(keptValue(g, gift4) == 1 && !carriedAny(pillow) && pictureIn(g, 55, firstTotem + 3) == 1 && !keptValue(g, 0x8000 + 170) && !keptValue(g, 0x8000 + 171) && _game == g && _room == 54,
++			"the pillow given: bit 172 not kept, the pillow not used up, totem 525 not drawn, another bit set, or room 54 left (the ritual begun)");
++		ok = ok && tubFailed(doorTapped(tubDoor) && _game == g && _room == 55 && pictureIn(g, 55, firstTotem) == 1 && pictureIn(g, 55, firstTotem + 1) == 0, "not in room 55 by its door, or its totems not drawn as given");
++		ok = ok && tubFailed(tapOn(-1, firstTotem, kWorldVerbLook) && tubSaid(55, firstTotem, kWorldVerbLook, 1, 0, worldValueKey(1, 0)) > 0, "totem 522 looked at: not its lines (the globe given) as recorded");
++		if (ok) settle();
++		ok = ok && tubFailed(tapOn(-1, firstTotem + 1, kWorldVerbLook) && tubSaid(55, firstTotem + 1, kWorldVerbLook, 0, 0, worldValueKey(0, 0)) > 0, "totem 523 looked at: not its lines (nothing given) as recorded");
++		if (ok) settle();
++		ok = ok && tubFailed(saved() && keptValue(g, gift1) == 1 && keptValue(g, gift4) == 1 && pictureIn(g, 55, firstTotem) == 1 && pictureIn(g, 55, firstTotem + 3) == 1 && !carriedAny(globe) && !carriedAny(pillow),
++			"the gifts' bits, the totems or the gifts gone not kept through a save and a load");
++		if (ok) { ++c.tubPlayed; ++c.tubKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -38673,6 +38736,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's mini vortex: %d of %d played as a player plays it (the globe on the booth refused before, the booth used, its session on, the booth looked at refused, the globe looked at, the globe charged, the session run out, out uncorked the charge lost, the globe looked at emptied, corked charged and out kept, looked at corked, through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.miniPlayed, snmTalks.miniCases, snmTalks.miniSaid, snmTalks.miniKept, snmTalks.miniFailed);
+ 	failed += snmTalks.miniFailed;
++	// (From 0520) Sam & Max's hot tub: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's hot tub: %d of %d played as a player plays it (the globe uncharged refused, the globe charged and the pillow given, their bits kept and totems drawn, room 55's totems looked at by them, through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.tubPlayed, snmTalks.tubCases, snmTalks.tubSaid, snmTalks.tubKept, snmTalks.tubFailed);
++	failed += snmTalks.tubFailed;
+ 	// (From 0324) Sam & Max's things carried used on each other in its box:
+ 	// see samnmaxBoxPlayed.
+ 	const SamnmaxBox snmBox = samnmaxBoxPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 1d48def8..7969ebb5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1278,7 +1278,8 @@ private:
+ 		int ringCases = 0, ringPlayed = 0, ringSaid = 0, ringKept = 0, ringFailed = 0; // (from 0496: the mood ring)
+ 		int boothCases = 0, boothPlayed = 0, boothSaid = 0, boothKept = 0, boothFailed = 0; // (from 0505: the dunk booth)
+ 		int corkCases = 0, corkPlayed = 0, corkSaid = 0, corkKept = 0, corkFailed = 0; // (from 0506: the ice pick, the cork and the globe corked)
+-		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; }; // (from 0519: the mini-vortex booth)
++		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; // (from 0519: the mini-vortex booth)
++		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; }; // (from 0520: the hot tub's gifts)
+ 	SamnmaxTalks samnmaxTalksPlayed();
+ 	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
+ 	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)

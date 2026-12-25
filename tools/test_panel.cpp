@@ -3008,7 +3008,7 @@ int main() {
 		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
 		int boxRows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == snm && v.room != 35 && v.room != 56 && v.room != 28 && v.room != 26 && v.room != 30 && v.room != 53 && v.room != 40) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's; from 0496 nor room 28's ball of twine's; from 0505 nor room 26's dunk booth's; from 0506 nor rooms 30's and 53's, the ice pick's and the cork's; from 0519 nor room 40's, the mini-vortex booth's)
+			if (v.game == snm && v.room != 35 && v.room != 56 && v.room != 28 && v.room != 26 && v.room != 30 && v.room != 53 && v.room != 40 && v.room != 54 && v.room != 55) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's; from 0496 nor room 28's ball of twine's; from 0505 nor room 26's dunk booth's; from 0506 nor rooms 30's and 53's, the ice pick's and the cork's; from 0519 nor room 40's, the mini-vortex booth's; from 0520 nor rooms 54's and 55's, the hot tub's and its totems')
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
@@ -3441,9 +3441,37 @@ int main() {
 		assert(alone == 1 && globeOn == 1 && looked == 1);
 		const WorldLeftSet &l = kWorldLeftSets[0];
 		assert(l.game == snm && l.room == 40 && l.var == charged && l.to == 0 && l.whileVar == corked && l.whileValue == 0);
-		assert(worldExportVersion("samnmax") == kWorldExportVersion + 23);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 23); // (from 0520 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0519 Sam & Max's mini-vortex booth's session, the snow globe charged, its charge lost leaving uncorked and looked at carried, in the catalog (export version 48)");
+	// (From 0520) Sam & Max's hot tub's gifts and the totems: bits 169 to 172
+	// kept at 1; the hot tub (room 54, 515) given the snow globe by its
+	// charge (kWorldClassValue + 206) and the pillow (428) by bit 172; the
+	// totems (room 55, 522 to 525) looked at each by its own bit; no other
+	// row of rooms 54 and 55 reading them; the version, 49.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		for (int b = 169; b <= 172; ++b) assert(worldKeptValue(snm, 0x8000 + b) && worldKeptValueAs(snm, 0x8000 + b, 1) == 1 && worldKeptValueAs(snm, 0x8000 + b, 2) < 0 && !worldKeptValue(snm - 1, 0x8000 + b));
+		int globe = 0, pillow = 0, totems[4] = {0, 0, 0, 0};
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != snm || (v.room != 54 && v.room != 55)) continue;
+			assert(!v.need && !v.later && !v.kids && !v.marks && !worldValueAlso(v));
+			if (v.room == 54) {
+				assert(v.object == 515 && v.kind == kWorldVerbUse);
+				if (v.with == 272) { ++globe; assert(v.reads == kWorldClassValue + 206); }
+				else { ++pillow; assert(v.with == 428 && v.reads == 0x8000 + 172); }
+				continue;
+			}
+			assert(v.object >= 522 && v.object <= 525 && v.kind == kWorldVerbLook && !v.with && v.reads == 0x8000 + 169 + (v.object - 522));
+			++totems[v.object - 522];
+		}
+		assert(globe == 1 && pillow == 1 && totems[0] == 1 && totems[1] == 1 && totems[2] == 1 && totems[3] == 1);
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 24);
+	}
+	std::puts("PASS: from 0520 Sam & Max's hot tub given the charged snow globe and the pillow, its totems by their bits, in the catalog (export version 49)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

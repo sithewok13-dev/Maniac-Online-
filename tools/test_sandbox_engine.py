@@ -3762,6 +3762,16 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s mini vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if miniCases:
             print(f'PASS: {smini.group(1)} of Sam & Max\'s mini vortex played as a player plays it (the session, the globe charged, lost uncorked, kept corked, looked at), {smini.group(3)} lines said, {smini.group(4)} kept')
+        # (From 0520, where its export is 0520's (samnmax-v49): the hot tub
+        # given the charged snow globe and the pillow, their bits kept and
+        # totems drawn, room 55's totems looked at by them.)
+        stub = re.search(r"selftest Sam & Max's hot tub: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        tubCases = 1 if exported_since(worlds, 'samnmax', 49) and all((worlds/f'samnmax-{room}.svw').exists() for room in (26, 45, 54, 55)) else 0
+        if (tubCases and not stub) or (stub and (stub.group(5) != '0' or stub.group(1) != stub.group(2) or int(stub.group(2)) < tubCases or
+                (tubCases and (int(stub.group(3)) < 2 or int(stub.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s hot tub as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if tubCases:
+            print(f'PASS: {stub.group(1)} of Sam & Max\'s hot tub played as a player plays it (the globe and the pillow given, the totems), {stub.group(3)} lines said, {stub.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

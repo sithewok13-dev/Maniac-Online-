@@ -39026,3 +39026,130 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0518: Sam & Max's ValueBits row placed at +26
   (+22..+25 rows of no game; 0519's own +16..+25 padding dropped: +16..+19
   Loom, +21 Atlantis); kept classes +206/+207 after 0506's; totals 208.
+
+## Patch 0520 — Sam & Max's hot tub: the charged snow globe and the pillow given, their bits kept, the totems drawn and looked at by them (samnmax export version 49)
+
+Written on 0519 (samnmax export version 48), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506 and 0519. Plan: S/snm10/design.md, D4.
+Checked against the original's scripts, read with descumm; nothing was
+copied.
+
+- What was wrong, traced.
+  - Room 54, the hot tub (515), event 3, by the thing used on it:
+    - the snow globe (272) with its class 29 (0519's charge, + 206): a
+      cut-scene; bit 169; global 111 with 522 (a temporary save, room 55
+      shown, back); then 522 (room 55's first totem) and 516 (room 54's
+      first pole) in their state 1, the globe used up (global 32);
+    - the globe without class 29: lines;
+    - the dinosaur tooth (571): bit 170, 523 and 517;
+    - the gourd (548): bit 171, 524 and 518;
+    - the pillow (428): bit 172, 525 and 519, the pillow used up.
+    Each ends by starting local 201. While all four totems are in their
+    state 1, local 201 runs the ritual and loads room 56.
+  - Room 55, the totems 522 to 525, event 4 (Look): each reads its own
+    bit, 169 to 172 (lines only).
+  - None of the bits was kept, and the globe's charge was not kept before
+    0519. So the totems always answered as if nothing had been given, and
+    the globe was never taken.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptValues: bits 169 to 172, each {1}. No kept-class slot and
+    no new pseudo-value is used.
+  - kWorldValueReaders:
+    - {6, 54, 515, Use, 272} read by + 206 (the charge);
+    - {6, 54, 515, Use, 428} read by bit 172, its own bit. No script reads
+      it there; the row is there so that the bit is filed (left by the
+      answer);
+    - {6, 55, 522 to 525, Look}, each read by its bit, 169 to 172.
+  - samnmax 23 -> 24 (export version 49), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc, the S&M reader loop).
+  - A row of a place's thing looked at (Look, no `with`, no `need`) is
+    played there through the game's look sentence and filed as Look.
+  - Such a row is also played from each picture that an earlier valued
+    answer leaves its thing in (that answer's others). The totems are
+    drawn in their picture 1 by the hot tub's answers, so the new engine
+    asks for their Look from picture 1.
+  - 0519's save step covers global 111's temporary save here too (room 55
+    not shown).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - Only the self-test is added: the new engine already plays a thing's
+    valued answer of two and a place's valued Look. It draws another
+    room's thing in the picture an answer leaves it in.
+  - New verbs self-test case "Sam & Max's hot tub" in
+    samnmaxTalksPlayed:
+    1. The globe and the pillow carried into room 54; no bit kept; no
+       totem drawn.
+    2. The globe used on the hot tub uncharged: its lines; nothing is
+       kept; the globe stays.
+    3. Charged (+ 206 set, as 0519's case leaves it): its lines in turn
+       as recorded. Then bit 169 is 1, the globe is used up, and 522 is in
+       its picture 1.
+    4. The pillow: its lines; bit 172 is 1, the pillow is used up, 525 is
+       drawn. Bits 170 and 171 are not set, and room 54 is not left (no
+       ritual).
+    5. Into room 55 by its door (514): 522 and 525 drawn as given, 523 not.
+    6. 522 looked at: its lines by bit 169 as recorded; 523 looked at: its
+       lines without bit 170.
+    7. A save and a load.
+  - New summary line "Sam & Max's hot tub", checked by
+    tools/test_sandbox_engine.py from samnmax export 49.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above. 0519's version check is now
+    "at least" (>= 23). The box-rows count leaves out rooms 54 and 55.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed.
+  - Sam & Max-only export against 0519's: only samnmax-things.svo
+    differs, plus the marker (samnmax-v48.svx -> samnmax-v49.svx). 72
+    answers of two by a value kept; no warning from the reader loop.
+  - Verbs self-test: "Sam & Max's hot tub: 1 of 1 ..., 12 lines said in
+    turn, 1 kept through saves and loads; 0 failed". 0519's mini vortex
+    case: still 1 of 1.
+  - Against 0519's verbs self-test, these lines changed:
+    - Sam & Max two things: 648 of 656 -> 644 of 652 (47 -> 45 using up,
+      32 -> 28 of several lines, 81 -> 73 lines by someone else);
+    - Sam & Max two things held speakers: 69 -> 61;
+    - Sam & Max: 1570 of 1586 -> 1562 of 1578 (1951 -> 1943 lines);
+    - Sam & Max whole: 1905 -> 1897 lines drawn in their colours.
+    The hot tub's gifts and the totems' looks are now filed by their
+    values, so their plain records went. I did not check this record by
+    record. Every other line is the same; exit 17 as before.
+  - Doors and tour self-tests: the same as 0519's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: bit 169's kept value -> 168; the globe's row read by
+      + 205 instead of + 206; the pillow's row dropped; it read by 171; totem
+      522 read by 170; totem 525's row dropped; the version 24 -> 23;
+    - by the export and the verbs self-test (the case fails): the place's
+      Look rows not played (placeLook off); those rows played only from the
+      picture their thing is found in (no picture from another answer's
+      others).
+  - Rebuilt (rc 0) after 0519's bits row moved from + 16 to + 26, and
+    test_panel passed. The Sam & Max-only export is byte for byte the same,
+    with the same export warnings, and the verbs self-test is the same line
+    for line.
+  - Two full exports of all 12 games with the final 0520 binary (after
+    the move): byte for byte the same as each other (1273 files). Against
+    the live baseline export (S/worlds-1, 8591b97), only
+    samnmax-things.svo differs, plus the marker (samnmax-v43.svx ->
+    samnmax-v49.svx). Every Sam & Max file of the full export is the same
+    as the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0519's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The tooth (571) and the gourd (548): the export never has them
+    carried here (571 is never carried by the things export; 548 comes
+    with 0521's talk). Their rows are left out, so bits 170 and 171 and
+    totems 523 and 524 cannot be given yet. 0521 adds the gourd's row.
+  - The ritual (local 201 once all four totems are in their state 1, room
+    56 loaded): it cannot be reached with two of four. Left to D12.
+  - Room 55 shown by global 111 (taken as a temporary save at once).
+  - The poles 516 to 519 are drawn as the answers leave them. They are
+    not checked by the self-test beyond the totems.
+  - The design suggested kWorldPictureValues for the totems. They are not
+    needed: the answers' others draw them and the totems are read by
+    their bits.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0519: review fix (CONFIRMED snmb major): the
+  value-reader loop's carried/place Look rows are Sam & Max's only (_game.id
+  == GID_SAMNMAX), so Full Throttle's 0501 Look rows (rooms 45, 46) are not
+  replayed into ft-things.svo.
