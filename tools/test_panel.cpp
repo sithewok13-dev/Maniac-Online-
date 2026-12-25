@@ -8002,7 +8002,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
-			assert((!worldHome(v.game) || v.game == 11 || v.game == 10) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond; from 0436 `reads` several at once, kWorldValueBits, Monkey Island 2's statue and coffins; from 0532 the mansion's, its export playing them)
+			assert((!worldHome(v.game) || v.game == 11 || v.game == 10) && !v.marks && (!v.kids || v.game == 10) && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond; from 0436 `reads` several at once, kWorldValueBits, Monkey Island 2's statue and coffins; from 0532 the mansion's, its export playing them)
 			alsoRows += v.game == dott || v.game == 3 || sameId(kWorldGames[v.game].gameid, "loom"); // (from 0338 the Last Crusade's torch's too; from 0356 Loom's too)
 		}
 		int alsoTable = 0;
@@ -11383,7 +11383,7 @@ int main() {
 			assert(found == 1);
 		}
 		int alsos = 0, rowVars = 0;
-		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac && a.also != 174; // (from 0533 the plant's its own)
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac && a.also != 174 && a.also != 155; // (from 0533 the plant's its own; from 0534 the film's)
 		for (const WorldRowVar &r : kWorldRowVars) if (r.game == maniac) { assert(r.room == 7 && r.object == 85 && r.kind == kWorldVerbTurnOn && r.var == 85 && r.value == 4); ++rowVars; }
 		assert(alsos == 3 && rowVars == 1);
 	}
@@ -11413,6 +11413,30 @@ int main() {
 		assert(alsos == 4);
 	}
 	std::puts("PASS: from 0533 the man-eating plant grown by what the jar and the sponge hold and given the Pepsi, in the catalog");
+	// (From 0534) The film: 155 (1 to 3) and 93 (1) kept; opened and read by
+	// 155; the darkroom's tray used with it by Michael alone, powered, by 171
+	// and 155 (kWorldValueAlsos); given to Weird Ed by 155; the version.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(worldExportVersion("maniac") >= 57);
+		assert(worldKeptValueAs(maniac, 155, 3) == 3 && worldKeptValueAs(maniac, 155, 4) == -1 && worldKeptValueAs(maniac, 93, 1) == 1 && worldKeptValueAs(maniac, 93, 2) == -1);
+		static const int rows[][8] = {{1, 56, kWorldVerbOpen, 0, 155, 0, 0, 0}, {1, 56, kWorldVerbRead, 0, 155, 0, 0, 0},
+			{23, 391, kWorldVerbUse, 56, 171, 155, 1, 1 << 4}, {26, kWorldPersonThing + 11, kWorldVerbGive, 56, 155, 0, 0, 0}};
+		for (const int (&w)[8] : rows) {
+			int found = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == maniac && v.room == w[0] && v.object == w[1] && v.kind == w[2] && v.with == w[3]) {
+					assert(!v.need && !v.bare && v.reads == w[4] && worldValueAlso(v) == w[5] && v.powered == w[6] && v.kids == w[7] && !v.marks && !v.later);
+					++found;
+				}
+			assert(found == 1);
+		}
+		int alsos = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac && a.also == 155;
+		assert(alsos == 1);
+	}
+	std::puts("PASS: from 0534 the film opened, read, developed by Michael in the darkroom's tray and given to Weird Ed by what it is, in the catalog");
 	// (From 0473) Monkey Island's poodles and high street: the meat's class
 	// 6 kept as kWorldClassValue + 56 (the last of kWorldKeptClasses), set by
 	// the petal either way and read by the poodles' Give and Use (with bit

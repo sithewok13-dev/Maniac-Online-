@@ -5681,6 +5681,35 @@ if __name__ == '__main__':
                     raise SystemExit('FAIL: the man-eating plant not grown, given the Pepsi or climbed in the new engine as its scripts keep it\n' +
                                      '\n'.join(re.findall(r"selftest plant:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
                 print('PASS: the man-eating plant grown by what the jar and the sponge hold (every pair), given the Pepsi, climbed and back down as its scripts keep it')
+            # (From 0534) The film (export version 57): the darkroom's tray
+            # used with it, every pair of what the tray holds (171: 0 to 4)
+            # and what the film is (155: 0 to 3), as script 77 has it (171 at
+            # 3 or 4: ruined, 2, if exposed or the developer heated, else
+            # developed, 3; less, the kid's line, nothing); given to Weird Ed:
+            # below 2 refused, his line; else his, 93 at 1; and the
+            # self-test's line.
+            if mansion >= 57 and there(1, 23, 26, 31):
+                answers = valued_answers(worlds/'maniac-things.svo', takes=True)
+                by = lambda room, obj, kind, with_: {(frm, value): (leaves, goes, lines) for r, o, k, frm, w, value, goes, leaves, taken, need, lines in answers if (r, o, k, w) == (room, obj, kind, with_)}
+                problems = []
+                got = by(23, 391, USE, 56)
+                for tray in range(5):
+                    for was in range(4):
+                        after = was if tray < 3 else 2 if was == 1 or tray == 4 else 3
+                        want = {155: after} if after != was else {}
+                        rows = [got.get((frm, tray | was << 8)) for frm in (0, 1)]
+                        if not any(rows) or any(r and (r[0] != want or not r[2]) for r in rows):
+                            problems.append(f'the tray at {tray} with the film at {was}: {rows}, want {want}')
+                ed = by(26, 0x8000 + 11, GIVE, 56)
+                if sorted(v for f, v in ed) != [0, 1, 2, 3] or any(ed[(f, v)][0] != ({93: 1} if v >= 2 else {}) or not ed[(f, v)][2] for f, v in ed):
+                    problems.append(f'the film given to Weird Ed: {sorted(ed.items())}')
+                if problems:
+                    raise SystemExit('FAIL: the film not recorded as script 77 and its own Give have it:\n' + '\n'.join(problems))
+                developed = re.search(r"selftest film: (\d+) \((\d+) of 7 steps", output)
+                if not developed or developed.groups() != ('1', '7'):
+                    raise SystemExit('FAIL: the film not developed, given to Weird Ed, or the Purple Tentacle not led away by him in the new engine as their scripts keep them\n' +
+                                     '\n'.join(re.findall(r"selftest film:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+                print('PASS: the film developed in the darkroom\'s tray (every pair), given to Weird Ed, and the Purple Tentacle led away by him, as their scripts keep them')
             # (From 0500) Room 12 as his scripts 51 and 161 keep it: Bernard near
             # him says his own line and is walked out by 456 to room 13, nothing
             # given; the way down to the darkroom (458) barred till he is fed

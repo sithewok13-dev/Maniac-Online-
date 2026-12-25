@@ -42032,3 +42032,103 @@ Common to 0532, 0533 and 0534 (one build tree, staged base → +0532 → +0533 �
 Not tested on an iPhone.
 
 - Stacked in stack18 on 0532: maniac 31; its other lines merged clean.
+
+## Patch 0534 — Maniac Mansion: the film is developed in the darkroom by Michael, given to Weird Ed, and Ed leads the Purple Tentacle away (kept values 155, 93; maniac export 56 → 57)
+
+Step P4 of the things-file format design (S/fmt1/design.md). On top of 0533.
+
+### What was wrong
+- The film (room 1, object 56) answered as at the game's start. Its scripts (76, 77, 93, read with
+  descumm) keep its state in 155: 0 new, 1 exposed, 2 ruined, 3 developed.
+- Weird Ed (actor 11) given the film refuses it below 2; else script 93 takes it and sets 93 to 1.
+- The Purple Tentacle's catch (script 49, room 31) starts script 99 when 93 is 1: Ed comes and
+  leads him away (151 at 1). The sandbox had only the Green Tentacle's friend rescue.
+
+### What changed
+**common/scummverse_world_catalog.h**
+- maniac export version 57.
+- kWorldKeptValues: `{10, 155, {1, 2, 3, 0}}`, `{10, 93, {1, 0, 0, 0}}`.
+- kWorldValueReaders (4 maniac rows): the film's Open (starts 76: exposed while its holder is in
+  a lit place with the main power on) and Read (its line by 155), both reading 155; the darkroom
+  tray with the film (23/391 Use 56: script 77; reads 171, powered, kids mask `1 << 4`, Michael
+  only); Ed given the film (`kWorldPersonThing + 11`, Give 56, reads 155).
+- kWorldValueAlsos (1 row): the tray with the film reads 155 as its second value.
+  Script 77: the main power off, its line; not Michael, his line; 171 below 3, the kid's line;
+  else 155 at 2 if it was exposed (1) or the developer heated (171 at 4), else 3.
+
+**engines/scummverse/sandbox.cpp**
+- `ManiacGuard.rescue` (new field; 93 for the Purple Tentacle's row, 0 for the others):
+  guardStops lets the kid through and sends him away (151 at 1, announced) when it is 1, after the
+  Green Tentacle's friend check, as script 49 orders them.
+- Self-test (6f) "film", 7 steps: Dave at the tray, nothing; Michael at the empty tray, his line;
+  developed; ruined by heated developer and by exposure; given to Ed exposed, refused; developed,
+  his (93 at 1, the film gone); Bernard through the Purple Tentacle's door, Ed leading him away
+  (151 at 1); kept through a save.
+
+**tools/test_panel.cpp** — a 0534 case; the "rows with a second value" check allows a kids mask
+for the mansion; the 0532 count leaves out 155's also.
+
+**tools/test_sandbox_engine.py** — a 0534 block: every pair of tray (0..4) and film (0..3), Ed's
+Give at 0..3, the self-test line 1 of 7.
+
+### Deviations from the design, and why
+- **171 at 4 ruins the prints** (script 77), not "ideally heated" as the design's notes have it.
+- **Open's exposure is recorded where the film lies (room 1).** In the original, script 76 keeps
+  checking every 900 ticks; opened inside the darkroom, the film is exposed only once its holder is
+  in a lit place. Here, opening it exposes it at once wherever it is (kept so for now). Still open
+  for the user (the answers relayed so far were about Sam & Max, not this): model
+  the darkroom wait, or leave it.
+- Ed's own catch in his room, and the deaths, are not modelled.
+
+### Counts for the stacker
+- Export versions: maniac 56 → 57.
+- kWorldKeptValues +2 (maniac 155, 93). kWorldValueReaders +4 maniac. kWorldValueAlsos +1.
+- kManiacGuards gains a field (`rescue`). ValueBits: none (+42..+43 unused). No kept classes. No
+  new pseudo-values.
+
+### Tested
+Common to 0532, 0533 and 0534 (one build tree, staged base → +0532 → +0533 → +0534, all on
+8591b97 + 0492 + 0500 + 0502):
+- `git apply --cached` chain: the three engine patches apply in order on the base index, the
+  three root patches on the base root commit.
+- Unit tests (S/ut/run-all.sh): 21/21 at each stage with its own tools (test_panel PASS lines
+  195 / 196 / 197). After the last fix (the old-state self-test's revision bytes, sandbox
+  self-test code only) the final stage was rebuilt: 21/21, test_panel 197.
+- Quick exports (Maniac + Zak) of each rebuilt stage are byte-identical to the earlier ones;
+  0 "things file limits" warnings.
+- Full exports (all 12 games, 1273 files), exit 0, 0 limits warnings each: base, a, b, c and a
+  second c. **Fc and Fc2 are byte-identical.** Stage to stage, only maniac-things.svo and the
+  maniac version file differ (base 54 → 55 → 56 → 57). Fbase differs from the shared
+  baseline worlds-1 only in the mansion's files (0492/0500/0502).
+- File checks (py/chk053x.py, numbers only): chk0532 OK on Fa, chk0533 OK on Fb, chk0534 OK on
+  Fc and Fc2.
+- Self-tests verbs, doors and tour of each stage on its own full export: all exit 0 with their
+  PASS line. Differences from stage to stage are this game's new lines (jar contents 8/8, plant
+  6/6, film 7/7, two more of the mansion's touch records), the doors count of "the game does not
+  open" 15 → 14 (the plant's climb, opened by its need from 0533), and counts that change from
+  run to run in other games (Atlantis's fist fight frames, Full Throttle's ride, Monkey Island's
+  fights, the Curse's two-thing records: they change between runs of the same stage too).
+- Story differential (tools/test_story_differential.py) of the final stage against stock
+  2.9.1, every game installed: all identical, the first 3001 frames and 2001 frames on from the
+  save (1 PASS, exit 0). Run only on the final stage: the tool relinks a probe binary from the
+  build tree's objects, which are the final stage's.
+- tools/test_sandbox_engine.py on Fc with the final build: 218 PASS, 0 FAIL, exit 0 (the jar's,
+  the plant's and the film's checks among them).
+- Mutations: catalog c01–c15 each caught by test_panel (c01–c05 0532's rows, c06–c09 0533's,
+  c10–c15 0534's and 0532's sponge row). Export e1 (no second value set) caught by chk0533 and
+  e2 (no row variables) by chk0532; c04 (the microwave's count at 3) is caught by test_panel but
+  not by the file checks. Sandbox: s1 (no rescue) fails the film self-test (5 of 7); s2 (the
+  plant's door never barred) fails plant (0 of 6); s4 (the revision gate removed) fails jar
+  contents (7 of 8). s3 (meetDoorNeed not setting the plant's values, run with s1) is not a
+  self-test failure: it shows only as one door fewer gone through and one more stopped short in
+  the doors self-test's counts. B restored: its sources equal the delivered tree; the rebuilt
+  binary is not byte-equal to the tested one (link layout), so the tests above ran on the
+  tested binary.
+- Not run: the full data suite (test_all_data.py) and test_bootstrap.
+- 0534's own: the film self-test 7/7. The darkroom wait is not modelled (question above, still open).
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0533: maniac 32; kManiacGuards' rescue field and
+  kManiacValueDoors merged clean (only in sandbox.cpp; no stacked patch adds
+  guard rows).
