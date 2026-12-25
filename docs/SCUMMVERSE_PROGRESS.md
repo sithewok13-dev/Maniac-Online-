@@ -37251,3 +37251,151 @@ files, and catalog and engine mutations. Not tested on an iPhone.
   test_panel picture-values allowlist takes the union (0507's shop door with
   stack16's FT/Dig clauses); talk_steps signature takes 0507's moneys= on
   stack16's body.
+
+## Patch 0508 — Monkey Island's circus: the Fettucini brothers' talk, its wait for the pot given, the cannon and its 478 pieces of eight, and the tent shut after (monkey export version 47)
+
+Written on 0507 (live 8591b97 + 0491 + 0507; monkey at v46). Item A2 of
+the Monkey Island plan (S/mi12s/design.md). Checked against the VGA
+floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The circus (room 51).** It is reached by the tent (room 52, 621, a
+  door on the map). Its entry runs local script 207. That script meets
+  the brothers (bit 71) and asks (bit 72). After their offer it hands
+  the player back control and waits with its own verb script (local
+  200) until bit 103 is set. Giving the pot (333) to either brother
+  (costume 27, actors 3 and 4) sets bit 103. So does using the pot alone.
+  Then come the cannon (bit 118) and 478 pieces of eight, and the player
+  is put out by the tent. Without the pot, the talk is over at the offer.
+- In the new engine the circus had no talk, so its 478 pieces of eight
+  could never be had. The tent could also be walked into again after.
+  In the game the tent's own script refuses with a line once bit 103 is
+  set.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCarriedValues + 16 {0, {41}, {333}}: the pot (17 rows, was 16).
+  - kWorldKeptValues: bits 71, 72, 103 and 118.
+  - kWorldTalks: the circus's arrival {0, 51, kWorldArrivalAnswer, Walk},
+    read by bit 71; also bit 72 and + 16.
+  - New table kWorldTalkWaits {game, room, object, kind, verbs, verbVar,
+    objectVar, withVar, thing, costume, bit} with one row {0, 51, arrival,
+    Walk, 200, 107, 108, 110, 333, 27, bit 103}. In that talk, the menu
+    after the offer is a wait. Its one choice is the pot given to a
+    brother (or used alone). The talk plays on once bit 103 is set.
+  - kWorldValueReaders {0, 52, 621, Walk, reads bit 103}: the tent's
+    line once the pot is given.
+  - kWorldDoorLocks {0, 52, 621, bit 103, no key, locked at 1}: the tent
+    is a map door, and the new engine's door taps do not read
+    kWorldValueReaders (locked rows 2, were 1).
+  - "monkey-v47".
+- Talks file (common/scummverse_talks.h/.cpp, scummverse_talks_engine.h):
+  - Version "SVQ7", written only where a menu is a wait. Each menu has a
+    u16 before its choices: the costume the wait waits on (0 for none).
+  - A wait has exactly one choice, with a thing's number and no text.
+  - TalksBridge::menuWait() gives the costume.
+- Export (engines/scumm/scummverse_world_export.inc):
+  - A talk of kWorldTalkWaits files its wait as such a menu. Without the
+    thing carried, the talk is over at the wait.
+  - With the thing, the export gives it as a player's tap does. It puts
+    the game's verb Give in verbVar, the thing in objectVar and 1 in
+    withVar (the second part of the sentence next). Without withVar, the
+    game's global script 23 puts whatever is under the pointer in 108.
+    The pointer goes on the person as drawn, and the click runs through
+    the game's verb script. The export then plays on until bit 103 is
+    set; if it is not set, the export warns (with the actor, strips and
+    verb script) and tools/export_worlds.py fails.
+  - A locked door with no Open rows is checked by its Walk rows (refused
+    and opened).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - A wait's phase (kDialogWaiting): the panel comes back and any other
+    verb is answered as before.
+  - The thing given to one of the cast in the wait's costume (or used
+    alone) takes the wait's choice, and the talk goes on.
+  - A locked door with no Open answer says its Walk answer.
+
+### Results
+In Explore mode, walking into the circus with the brothers' talk read
+plays their talk. Without the pot it ends at their offer. With it, the
+talk waits: give the pot to either brother and the cannon is played,
+478 pieces of eight are paid, bits 103 and 118 are kept, the pot is gone,
+and the player is out by the tent. After that the tent refuses with its
+line. Only Monkey Island's files change in the export: monkey-talks.svq,
+monkey-things.svo (the tent's answer by bit 103) and monkey-v47.svx,
+which replaces v46. Story mode is untouched.
+
+### Tests
+Built on 0507's tree. Every heavy job went through the gate with make
+-j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21.
+  - test_panel's new "from 0508" case checks every row above, and its
+    0507 case now allows later versions.
+  - test_talks has a new SVQ7 round trip with a wait. After the
+    pre-stack review, its damaged-file case refuses a version one past
+    the newest known, whatever that is. It used to refuse a fixed "SVQ8",
+    which would fail once indybuild's 0570 (planned as SVQ8 after 0508)
+    lands.
+  - For the stacker: indybuild's 0570 also took "SVQ7" (a u8 share per
+    step). Stacked after 0508 it must become SVQ8: written with a wait's
+    u16 and its share byte both, and read as 0508's for 7. The python
+    readers in tools/test_sandbox_engine.py take 2 to 7. For 8 they need
+    0570's share byte too, not only "p += 2 if version >= 7".
+  - After the review, this patch's own new count asserts are lower
+    bounds (kWorldCarriedValues >= 17, kWorldTalkWaits >= 1). The
+    kWorldDoorLocks locked == 2 count is still exact, as that assert has
+    always been. kWorldCarriedValue + 16 (the pot) is a position and must
+    be renumbered if another patch puts a carried row before it.
+  - The review fixes are test-only. They were re-run: unit tests 21 of 21 on this tree (test_talks included); the 8 catalog mutations are all still caught (exit 134, the same lines), and the control passes.
+  - Counts this tree changes (the stacker fixes them):
+    kWorldCarriedValues 17, kWorldDoorLocks' locked rows 2 (asserted),
+    kWorldValueReaders + 1, kWorldKeptValues + 4. New table:
+    kWorldTalkWaits (1). No kept-class or ValueBits slots used.
+- Monkey-only export: exit 0, monkey-v47. Against 0507's, only
+  monkey-talks.svq and monkey-things.svo differ, and v46.svx is now
+  v47.svx.
+  - "Code for object 3 not in room 51" warnings now appear. They come
+    from the game's global script 23 hovering over a brother, as a
+    player's pointer does.
+  - check_circus (tools/test_sandbox_engine.py) on that export: passes
+    (110 steps). check_shop_paid: passes.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's circus: 3 of 3 ... 478 pieces
+  of eight; the tent after; 7 choices), 1 kept through saves and loads;
+  0 failed". The new test_sandbox_engine.py regex matches it. Every other
+  selftest line is identical to 0507's run.
+- Two full exports of every game (2743 s and 2660 s): exit 0 both, and
+  byte-identical (diff -r, 1273 files). Against 0507's full export, only
+  monkey-talks.svq and monkey-things.svo differ, and monkey-v46.svx is
+  now monkey-v47.svx.
+- Doors and tour self-tests on that full export: exit 0 both. Their
+  selftest lines are identical to 0507's runs (7 doors lines; tour 796
+  stops).
+- Catalog mutations, each compiled into test_panel against a mutated
+  catalog: all 8 caught (exit 134). The pot's thing 333 to 334 (line
+  9529); the wait's bit 103 to 104 (9535); its withVar 110 to 109
+  (9535); the tent's lock locked 1 to 0 (5145); the tent's reader by bit
+  118 (9544); bit 103's kept row removed (2432); the arrival without + 16
+  (9532); the version 22 to 21 (9526). The unmutated control: exit 0.
+- Engine mutation: the sandbox line that takes a give as the wait's
+  choice removed. The verbs self-test then fails (exit 17, "circus: 1 of
+  3", 1 failed). The real build was then restored: make exit 0, and the
+  source matches (cmp).
+
+### Not done
+- The pot used alone, which the game also accepts: the new engine takes
+  it as the wait's choice (the same step as the give), but the export
+  plays only the give, and the self-test only gives it to a brother.
+- The self-test checks the tent refuses after; it does not check the
+  tent's line.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story
+differential and the full tools/test_sandbox_engine.py were not run
+here; the stacker runs them. Only their new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export, verbs, doors and tour
+self-tests, two full exports, and catalog and engine mutations. Not
+tested on an iPhone.
+
+- Stacked in stack17 on 0507: talk-wait hook kept after stack16's 0494
+  ending hook in sandbox's use path.

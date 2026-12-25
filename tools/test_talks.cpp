@@ -799,7 +799,17 @@ int main() {
 		longer.push_back(0);
 		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says");
 		std::vector<uint8_t> seven = five;
-		seven[3] = '7';
+		// (From 0508 "SVQ7" a version: one past the newest known refused,
+		// whichever that is; a later patch's own version read as its own.)
+		char newest = '7';
+		for (;;) {
+			std::vector<uint8_t> next = five;
+			next[3] = (uint8_t)(newest + 1);
+			error.clear();
+			if (newest < '9' && (parse(next.data(), next.size(), in, error) || error != "not a talks file")) ++newest;
+			else break;
+		}
+		seven[3] = (uint8_t)(newest + 1);
 		assert(!parse(seven.data(), seven.size(), in, error) && error == "not a talks file");
 		int refused = 0;
 		for (size_t at = 4; at < five.size(); at += at < 1200 ? 1 : 3)
@@ -886,6 +896,90 @@ int main() {
 		Bridge::clear();
 	}
 	std::puts("PASS: from 0462 a strip's pages (\"SVQ6\" only where a choice is past its first page, with touches too; \"SVQ3\" and \"SVQ4\" read as written, each choice on page 0; damaged ones refused, a choice's page out of turn refused; the bridge's pages, the builder's same bytes)");
+	// ---- From 0508 a wait ("SVQ7", only where a menu is one). ----
+	{
+		Data dw = data();
+		Menu waits;
+		waits.wait = 27;
+		waits.choices.push_back(choice(333, "", kEnd));
+		waits.choices[0].step.lines.clear(); // (the thing given: no line of the one played)
+		waits.choices[0].step.money = 478;
+		waits.choices[0].step.leaves.push_back(std::make_pair(0x8000 + 103, 1));
+		waits.choices[0].step.taken.push_back(333);
+		dw.talks[1].menus.push_back(waits);
+		dw.talks[1].openings[0].step.next = (int)dw.talks[1].menus.size() - 1;
+		const std::vector<uint8_t> w7 = write(dw);
+		Data in;
+		assert(!std::memcmp(w7.data(), "SVQ7", 4) && parse(w7.data(), w7.size(), in, error) && same(dw, in));
+		assert(in.talks[1].menus.back().wait == 27 && in.talks[1].menus.back().choices.size() == 1 && in.talks[1].menus.back().choices[0].text.empty() && !in.talks[1].menus[0].wait);
+		// (With no wait: as before, the same bytes.)
+		assert(write(data())[3] == '2');
+		// (Refused: a wait of two choices, a wait's thing 0, another menu's
+		// choice of no text; cut short anywhere.)
+		auto refused = [&](const Data &x, const char *why) {
+			const std::vector<uint8_t> b = write(x);
+			Data out;
+			std::string e;
+			const bool ok = parse(b.data(), b.size(), out, e);
+			if (ok) std::printf("not refused: %s\n", why);
+			assert(!ok && out.talks.empty());
+		};
+		Data x = dw;
+		x.talks[1].menus.back().choices.push_back(choice(334, "", kEnd));
+		refused(x, "a wait of two choices");
+		x = dw;
+		x.talks[1].menus.back().choices[0].id = 0;
+		refused(x, "a wait's thing 0");
+		x = dw;
+		x.talks[1].menus[0].choices[0].text.clear();
+		refused(x, "a choice of no text, not a wait's");
+		for (size_t n = 0; n < w7.size(); ++n) { Data out; assert(!parse(w7.data(), n, out, error) && out.talks.empty()); }
+		// (The bridge's: begun, the wait up, its costume and its one choice,
+		// chosen; the builder's the same bytes.)
+		char why[64];
+		assert(Bridge::load(7, w7.data(), w7.size(), why, sizeof(why)) && Bridge::begin(7, 1, 0, 0) && Bridge::menuUp() && Bridge::menuWait() == 27 && Bridge::choices() == 1);
+		int id;
+		char text[64];
+		assert(Bridge::choice(0, id, text, sizeof(text)) && id == 333 && !*text && Bridge::choose(0) && Bridge::stepMoney() == 478 && !Bridge::menuUp() && !Bridge::menuWait());
+		Bridge::end();
+		assert(Bridge::begin(7, 0, 0, 30) && Bridge::menuUp() && !Bridge::menuWait());
+		Bridge::end();
+		Bridge::fileBegin(305, 9, 76, "one coin", "a purse of ", " coins");
+		assert(!Bridge::fileMenuWait(0, 0, 27));
+		for (const Talk &t : dw.talks) {
+			const int ti = t.also.empty() ? Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads) : Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also.data(), (int)t.also.size());
+			for (size_t m = 0; m < t.menus.size(); ++m) {
+				assert(Bridge::fileMenu(ti) == (int)m);
+				if (t.menus[m].wait) assert(!Bridge::fileMenuWait(ti, (int)m, 0) && Bridge::fileMenuWait(ti, (int)m, t.menus[m].wait));
+			}
+			auto build = [&](const Step &st) {
+				Bridge::stepNew();
+				for (const Line &l : st.lines) Bridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+				for (const auto &l : st.leaves) Bridge::stepAddLeave(l.first, l.second);
+				Bridge::stepSetMoney(st.money);
+				for (const Given &g : st.given) Bridge::stepAddGiven(g.room, g.object, g.name.c_str());
+				for (int k : st.taken) Bridge::stepAddTaken(k);
+				for (const auto &p : st.pictures) Bridge::stepAddPicture(p.first, p.second);
+				Bridge::stepSetNext(st.next);
+				if (st.goesRoom) Bridge::stepSetGoes(st.goesRoom, st.goesX, st.goesY, st.goesFacing);
+			};
+			for (const Opening &o : t.openings) {
+				build(o.step);
+				assert(o.also.empty() ? Bridge::fileOpening(ti, o.value, o.moneyFrom, o.moneyTo) : Bridge::fileOpening(ti, o.value, o.also.data(), (int)o.also.size(), o.moneyFrom, o.moneyTo));
+			}
+			for (size_t m = 0; m < t.menus.size(); ++m)
+				for (const Choice &c : t.menus[m].choices) {
+					const int ci = Bridge::fileChoice(ti, (int)m, c.id, c.text.c_str());
+					build(c.step);
+					assert(ci >= 0 && Bridge::fileChoiceStep(ti, (int)m, ci));
+				}
+		}
+		const int size = Bridge::written(nullptr, 0);
+		std::vector<uint8_t> out(size > 0 ? size : 0);
+		assert(size == (int)w7.size() && Bridge::written(out.data(), size) == size && out == w7);
+		Bridge::clear();
+	}
+	std::puts("PASS: from 0508 a wait (\"SVQ7\" only where a menu is one: its costume, its one choice the thing given, of no text; read as written, as before without; refused of two choices, of thing 0, cut short; the bridge's wait up and chosen, the builder's same bytes)");
 	std::puts("PASS: from 0320 a step's touches (\"SVQ4\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), 0302's \"SVQ1\" read as written");
 	// ---- From 0421 what a step leaves of other places' things ("SVQ5"). ----
 	{

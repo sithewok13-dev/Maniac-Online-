@@ -5640,7 +5640,7 @@ int main() {
 			opens += v.game == indy3 && v.room == 25 && v.object == 361 && v.kind == kWorldVerbOpen && !v.with && !v.need && v.reads == lock;
 			walks += v.game == indy3 && v.room == 25 && v.object == 363 && v.kind == kWorldVerbWalk && !v.with && v.need == 364 && v.reads == 0x8000 + 1487;
 		}
-		assert(locked == 1 && opens == 1 && walks == 1);
+		assert(locked == 2 && opens == 1 && walks == 1); // (from 0508 2: Monkey Island's circus tent too)
 		const WorldCapture *c = worldCapture(indy3, kWorldScriptTalk + 7);
 		assert(c && c->sets[3] == lock && c->to[3] == 1 && c->shut == 361 && c->actor == 2 && c->costume == 7);
 		bool cast = false;
@@ -10294,7 +10294,7 @@ int main() {
 	{
 		using namespace WorldCatalog;
 		const int mi = 0;
-		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 46);
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 46); // (from 0508 47)
 		const int carried = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
 		const WorldCarriedValue &sword = kWorldCarriedValues[14], &shovel = kWorldCarriedValues[15];
 		assert(carried >= 16 && sword.game == mi && sword.rooms[0] == 30 && sword.things[0] == 402 && !sword.things[1] && shovel.game == mi && shovel.rooms[0] == 30 && shovel.things[0] == 410 && !shovel.things[1]);
@@ -10329,6 +10329,41 @@ int main() {
 		assert(asked && asked->counts[0] == 31 && !asked->counts[1] && sizeof(kWorldTalkMoneyCounts) / sizeof(kWorldTalkMoneyCounts[0]) >= 4); // (at least)
 	}
 	std::puts("PASS: from 0507 Monkey Island's shop's sale paid at its door (the sword and the shovel carried, + 14 and + 15, bits 98 and 99, its door's talk begun open) and Captain Smirk's fee (bits 106 and 107, handed off to his training) in the catalog");
+	// (From 0508) Monkey Island's circus: the pot (room 41, 333) carried as
+	// kWorldCarriedValue + 16; bits 71, 72, 103 and 118 kept, 1 each; room
+	// 51's arrival talk by bits 71 and 72 and the pot carried; its wait
+	// (kWorldTalkWaits, its one row): Give in variable 107 (its game's verb
+	// 3), the pot in 108, through verb script 200, on either brother
+	// (costume 27), setting bit 103, the pot one its talk reads carried; the
+	// tent's Walk (52, 621, a door of the map into 51) read by bit 103; the
+	// version.
+	{
+		using namespace WorldCatalog;
+		const int mi = 0;
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 47);
+		const int carried = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
+		const WorldCarriedValue &pot = kWorldCarriedValues[16];
+		assert(carried >= 17 && pot.game == mi && pot.rooms[0] == 41 && pot.things[0] == 333 && !pot.things[1] && worldCarriedValue(mi, kWorldCarriedValue + 16) == &pot);
+		for (int bit : {71, 72, 103, 118}) assert(worldKeptValue(mi, 0x8000 + bit) && worldKeptValueAs(mi, 0x8000 + bit, 1) == 1 && worldKeptValueAs(mi, 0x8000 + bit, 2) == -1 && !worldKeptStart(mi, 0x8000 + bit));
+		const WorldTalk *circus = worldArrivalTalkRow(mi, 51);
+		assert(circus && circus->kind == kWorldVerbWalk && !circus->costume && !circus->gives && circus->reads == 0x8000 + 71 && circus->also[0] == 0x8000 + 72 && circus->also[1] == kWorldCarriedValue + 16 && !circus->also[2]);
+		assert(!worldTalkElsewhere(mi, 51, kWorldArrivalAnswer, kWorldVerbWalk) && !worldTalkBegin(mi, 51, kWorldArrivalAnswer));
+		const WorldTalkWait *w = worldTalkWait(mi, 51, kWorldArrivalAnswer, kWorldVerbWalk);
+		assert(w && w->verbs == 200 && w->verbVar == 107 && w->objectVar == 108 && w->withVar == 110 && w->thing == pot.things[0] && w->costume == 27 && w->bit == 0x8000 + 103 && worldKeptValue(mi, w->bit));
+		assert(!worldTalkWait(mi, 51, kWorldArrivalAnswer, kWorldVerbTalk) && !worldTalkWait(1, 51, kWorldArrivalAnswer, kWorldVerbWalk) && sizeof(kWorldTalkWaits) / sizeof(kWorldTalkWaits[0]) >= 1); // (at least)
+		int give = 0;
+		for (const WorldVerb &v : kWorldVerbs) give += v.game == mi && v.kind == kWorldVerbGive && v.verb == 3;
+		assert(give == 1);
+		const WorldLink *tent = worldLinkFrom(mi, 52, 621);
+		assert(tent && tent->target == 51);
+		int tents = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == mi && v.room == 52 && v.object == 621) { assert(v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == w->bit); ++tents; }
+		assert(tents == 1);
+		const WorldDoorLock *shut = worldDoorLock(mi, 52, 621);
+		assert(shut && shut->var == w->bit && !shut->key && shut->locked == 1);
+	}
+	std::puts("PASS: from 0508 Monkey Island's circus (the pot carried, + 16, bits 71, 72, 103 and 118, its arrival's talk, its wait for the pot given to a brother, kWorldTalkWaits, the tent shut after) in the catalog");
 	{
 		using namespace Scummverse::WorldCatalog;
 		// From 0680 every door's tap index (the sandbox's _door: a door's index

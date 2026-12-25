@@ -804,7 +804,7 @@ def check_stones(worlds):
 
 def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
-    common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
+    common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too; from 0508 "SVQ7") talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
     (variable, value) and the things it gives (room, object); None, none.
     (From 0375 with `taken`, each step the things it takes too, third.)
@@ -814,7 +814,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6', b'7'):  # (from 0462 0421's and 0462's too; from 0508 its waits')
         return None
     version, p = int(data[3:4]), 10
     moneyed = []
@@ -861,6 +861,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
             p, st = step(p + 2 + 2 * also + 8)
             steps.append(st)
         for _ in range(menus):
+            p += 2 if version >= 7 else 0  # (from 0508 the costume a wait waits on)
             choices, p = data[p], p + 1
             for _ in range(choices):
                 found.append(data[p + 3:text(p + 2)])
@@ -906,6 +907,28 @@ def check_shop_paid(worlds):
                              '(export monkey again: tools/export_worlds.py)')
         count += len(found[1])
     return count
+
+
+def check_circus(worlds):
+    # (From 0508) Monkey Island's circus (room 51's arrival, Walk), wherever
+    # its export is 0508's (monkey-v47): read by bit 71; a step leaving bit
+    # 103 set (the pot given, kWorldTalkWaits' wait) and one paying 478 that
+    # leaves 118 set, as room 51's local scripts 207 and 200 have them, read
+    # with descumm. Before, its talk was not filed.
+    talks = worlds/'monkey-talks.svq'
+    if not exported_since(worlds, 'monkey', 47) or not talks.exists() or not (worlds/'monkey-51.svw').exists():
+        return 0
+    moneys = []
+    found = talk_steps(talks, 51, 0xFFFE, 1, moneys=moneys)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island\'s circus\'s talk (room 51) not filed (export monkey again: tools/export_worlds.py)')
+    reads, steps = found
+    given = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 103) == 1]
+    paid = [m for (leaves, _), m in zip(steps, moneys) if m and dict(leaves).get(0x8000 + 118) == 1] + [m for (leaves, _), m in zip(steps, moneys) if m > 0]
+    if reads != 0x8000 + 71 or not given or set(m for m in paid if m) != {478}:
+        raise SystemExit(f'FAIL: Monkey Island\'s circus\'s talk not as room 51\'s local scripts 207 and 200 play it (reads {reads}, the pot given {len(given)} times, paid {sorted(set(paid))}) '
+                         '(export monkey again: tools/export_worlds.py)')
+    return len(steps)
 
 
 def check_officer(worlds):
@@ -1726,7 +1749,7 @@ def talk_tree(path, room, obj, kind):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6', b'7'):  # (from 0462 0421's and 0462's too; from 0508 its waits')
         return None
     version, p = int(data[3:4]), 10
 
@@ -1769,6 +1792,7 @@ def talk_tree(path, room, obj, kind):
             p, st = step(p + 2 + 2 * also + 8)
             opened.append(st)
         for _ in range(count):
+            p += 2 if version >= 7 else 0  # (from 0508 the costume a wait waits on)
             choices, p, menu = data[p], p + 1, []
             for _ in range(choices):
                 number = struct.unpack_from('<H', data, p)[0]
@@ -2321,6 +2345,9 @@ if __name__ == '__main__':
             print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
             print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
+        circus = check_circus(worlds)
+        if circus:
+            print(f'PASS: Monkey Island\'s circus\'s talk as its local scripts 207 and 200 play it: {circus} steps, its wait for the pot, 478 paid (from 0508)')
         shop = check_shop_paid(worlds)
         if shop:
             print(f'PASS: Monkey Island\'s shop\'s door\'s and Captain Smirk\'s talks as their scripts play them: {shop} steps, the sword paid 100, the shovel 75, his fee 30 (from 0507)')
@@ -2733,6 +2760,16 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s shop\'s sale not paid as its game has it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {sp.group(1)} of Monkey Island\'s shop\'s sale played as a player pays it (its door, the sword and the shovel; '
               f'{sp.group(3)} paid, {sp.group(4)} choices), {sp.group(5)} kept')
+        # (From 0508) Monkey Island's circus, where its export is 0508's
+        # (monkey-v47): without the pot over at the offer; with it waiting,
+        # the pot given, 478; the tent after; through a save and a load.
+        # Before, the circus had no talk.
+        ci = re.search(r"selftest Monkey Island's circus: (\d+) of (\d+) played as a player plays them .*?, (\d+) pieces of eight; the tent after; (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        circus47 = 3 if exported_since(worlds, 'monkey', 47) and (worlds/'monkey-51.svw').exists() and (worlds/'monkey-52.svw').exists() else 0
+        if not ci or ci.group(6) != '0' or ci.group(1) != ci.group(2) or int(ci.group(2)) < circus47 or (circus47 and (int(ci.group(3)) != 478 or int(ci.group(5)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s circus not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {ci.group(1)} of Monkey Island\'s circus played as a player plays it (its wait, the pot given, {ci.group(3)} pieces of eight; '
+              f'{ci.group(4)} choices), {ci.group(5)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then
