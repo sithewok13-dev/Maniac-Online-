@@ -44955,3 +44955,140 @@ Not tested on an iPhone.
   place of the three row addresses (rope, caveRamp, door), and the stack's
   +60 line (The Dig's Brink, as stacked) kept. replayed in stack18 over
   0550-0613: its by-fields comparison on the stack's count line.
+
+## Patch 0640 — Zak McKracken: its four players, switched between by one verb listing them (zak export version 43)
+
+Written on 8591b97 with 0495 applied (Zak's export at version 42), as the design's Z1
+(wip/dec22/zmm6/design.md, its "Verification" fixes taking precedence over its text).
+
+Every number was read with descumm from the user's copy: global scripts 2, 19, 20, 59 and 62,
+room 6's entry and its things' code (176, 179), and room 19's entry. Nothing was copied; the
+extracted scripts were kept in an ignored directory and deleted.
+
+### What the original does
+- Global 19 runs after every switch. It adds verb 45 to slot 14 only while variable 199 is set and
+  the Society's mail box (169) has its state bit 4 set (global 62 sets that when Annie joins).
+- Global 2 plays verb 45 with the player picked (actors 1 to 4: Zak, Annie, Melissa and Leslie,
+  each with the costume of the same number). Global 59 lists verbs 46 to 49 to pick them from.
+- Each player stays where they were left and keeps what they carry. Giving a thing to another
+  player here hands it over (global 20) unless the thing has a Give answer of its own.
+- Room 19's entry (the guru) clears 199, so there is no switch there. The plane's inside (11)
+  leaves it cleared too.
+- Room 6's 176 (verbs 1, 10, 12 and 14) and 179 (verbs 9, 10 and 14) read VAR_EGO: Annie gets a
+  line of her own, and anyone else gets the other line.
+
+### What was wrong
+The new engine played Zak alone. It had no switch, no list of players, no holders of things and
+no answers by who is played. The mansion's own switch code covered the mansion only.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldSwitches:** 2 rows to 6 (Zak's 4: verb 45, actors and costumes 1 to 4).
+  `worldSwitchChooser` (one verb, several rows: a list), `worldSwitchChooses`, `worldSwitchOfActor`.
+- **kWorldSwitchPlaces:** +3 Zak rows (rooms 1 to 10, 12 to 18 and 20 to 220; not 11 or 19).
+- **kWorldVerbs:** +1 (Zak's 45 as kWorldVerbNewKid).
+- **kWorldSwitchGates (new):** {11, kWorldThingCharged + 169, 1}. The switch is offered only once
+  Annie has joined.
+- **kWorldPanelLates (new):** {11, 19, 199, 1, 169}. The export runs global 19 with 199 set and
+  169 locked, records verb 45's slot, then puts both back. Verb 45 is drawn lit only, and the
+  panel's picture is otherwise unchanged.
+- **kWorldThingStates:** 1 row to 2 ({11, 169}). **kWorldKeptValues:** +1 (Charged + 169).
+- **kWorldValueReaders:** +14 `kids` rows (room 6's 176 and 179, one row for Annie and one for
+  the others per verb). These are the first `kids` rows of an oldest game other than the mansion.
+- **kWorldPlayerHeld = 0x4400 (0x4400..0x47FF)** and **kWorldPlayerAt = 0x4300 (16 wide)**. Both
+  are approved by the coordinator and in the ledger. Each is one named constant.
+- **kWorldSandboxSwitchRequest = kWorldSandboxRequest + 48 (8 wide).** Approved provisionally,
+  behind its one constant.
+- **worldExportVersion:** Zak from 42 to 43 (offset 17 to 18), marked provisional.
+
+**engines/scumm/scummverse_world_export.inc:**
+- An oldest game's `kids` row (a game whose switch lists its players) is played as the first
+  actor of its kids bits, as the mansion's rows are.
+- kWorldPanelLates is applied to the verb panel's export.
+
+**engines/scummverse/sandbox.cpp / sandbox.h:**
+- switchTo / switchChosen: verb 45 lists the other players, and the one picked is played where
+  they were left, with their own box.
+- playerHolder / playerLeave / playersHere / playersPlaced: holders and places are kept
+  (kWorldPlayerHeld, kWorldPlayerAt), and the players left in a room are shown there.
+- playerGive: a thing given to another player here becomes theirs, unless it has a Give answer of
+  its own (the CashCard's is kept).
+- forgetAside: things held by another player are let go with their holder.
+- The gate, the places and the panel's late verb are applied.
+- A new verbs self-test case, "four players", played through a save and a load.
+
+**tools/test_panel.cpp:**
+- Checks every row above.
+- Checks that kWorldPlayerAt and kWorldPlayerHeld overlap neither kWorldArrayValue, the kids need
+  range, kWorldStartGiven, kWorldClassValue nor each other.
+- Checks that kWorldSandboxSwitchRequest's 8 overlap no other request range.
+- Checks that every actor's place fits in kWorldPlayerAt's 16, and that every chooser row's index
+  is below 8.
+- The pre-existing overlap of kWorldStartGiven (0x4002) with kWorldKidsNeed + kids is not
+  asserted. It predates this patch and is reported here for the stacker.
+
+**tools/test_sandbox_engine.py:** "N of N of its four players switched between" is required from
+zak-v43 on (1 when rooms 1, 6, 19 and 185 are exported).
+
+### Not modelled
+- The kazoo (16) used with the mail box: the original hands it to Annie. The sandbox says the
+  line and keeps it. This predates 0640 (16 is not class 8) and is left as it was.
+- Verbs 46 to 49 as separate panel verbs: the list replaces them, one entry per player.
+
+### Tests (this container, Linux, null backend)
+- Build rc 0.
+- Unit tests (ut/run.sh): rc 0. Run under ASan/UBSan: portrait, mobile_layout, seats,
+  conversation, camera, tour, stage, wander, net, restore, duel, fists, talks; also
+  custom_characters. Not rerun for this patch: talk_runtime and the TSan builds.
+- test_panel: 194 PASS, rc 0, with the range checks.
+- test_startup: 37 OK.
+- Two full exports with the 0640 binary (all 12 games, 1273 files each): byte-identical
+  (`diff -rq` empty).
+- Against the base export (8591b97 + 0495): only zak-things.svo and zak-ui.svi differ, plus the
+  version mark (zak-v42.svx to zak-v43.svx). 832 scenes, 387 characters and 12 verb panels in all
+  three runs.
+- Zak-only export (with the mansion): verbs self-test "1 of 1 of its four players switched
+  between"; doors and tour exit 0 with the same warnings as base. The verbs self-test exits 17 there,
+  the same as the base binary on the base export: the Atlantis fist-fight files are missing from a
+  Zak-only export.
+- Full export (all 12 games, 0640 binary): verbs exit 0 (12 panels, "1 of 1 of its four players
+  switched between"), doors exit 0 (1873 tried, 1861 through), tour exit 0.
+- Full tools/test_sandbox_engine.py on the full 0640 export, with a separate copy of the tree at
+  0640 built from its own sources: exit 0, 212 PASS lines (its Zak line includes "1 of its four
+  players switched between").
+- Mutations, each caught by the four players case (its count goes to 0 of 1, with the reason):
+  - M1, the played kid for the mansion only: "room 6's 176 not answered by who is played".
+  - M2, the box ignoring holders: "Annie not played in room 6 with her own box".
+  - M3, the players' values not kept through a load: "... not kept through a save and a load".
+  - M4, the gate ignored: "a switch offered before Annie has joined".
+  - M5, Give between players not handed over: "the kazoo given to Annie not hers".
+  - M6, the export skipping Zak's kids rows: "room 6's 176 not answered ...".
+  - M7, the export without kWorldPanelLates: "the switch (verb 45) not on its panel ...".
+- Chain check: git apply --cached of 0495 then 0640 onto 8591b97 gives the tree exactly.
+- Story mode: the changes are in the sandbox (Explore mode) and the export. Nothing in the scumm
+  engine's play path was changed. tools/test_story_differential.py was not run, because
+  build/stock-2.9.1 is not in this container. The full suite's Story-mode passes (Maniac to the new engine to Story mode and back; the
+  mansion's own story opened, put away and restored) passed. Those cover the mansion, not Zak's
+  Story play (tools/test_story_engine.py, not run here).
+
+### For the stacker
+- Patch number 0640 is provisional.
+- kWorldSwitches 2 to 6; kWorldSwitchPlaces +3; kWorldVerbs +1; kWorldThingStates 1 to 2;
+  kWorldKeptValues +1; kWorldValueReaders +14.
+- New tables: kWorldSwitchGates (1 row) and kWorldPanelLates (1 row).
+- Value ranges 0x4300..0x430F and 0x4400..0x47FF are approved.
+- Request + 48 (8 wide) is provisional.
+- zak export offset 18 (v43), provisional.
+- Kept classes, ValueBits and session values: none used.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0638: zak 18; its version note after the stack's Day
+  of the Tentacle notes; sandbox's kept-values loop: 0640's players block
+  first, then the stack's condition line (with 0530's worldReadingValue);
+  test_panel: the stack's 0506 held-things line with 0640's (!v.kids ||
+  worldSwitchChooses) in place of !v.kids. Its ranges (0x4300..,
+  0x4400..0x47FF, request + 48) checked for overlaps by its own test_panel
+  case, passing on the stack. replayed in stack18 over 0550-0613: its
+  players' values in loadState before 0612's game end and the stack's
+  condition.

@@ -2529,7 +2529,7 @@ int main() {
 			// given to through a thing of the place: see below. From 0506 one
 			// of the people of a game of things held (kWorldHeldThings), given
 			// to as they stand: Sam & Max's psychic repairman, room 30.)
-			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && (worldGivenAs(v.game, v.room, v.object - kWorldPersonThing) || worldHeldThing(v.game)))) && !v.kids && !v.marks && !v.powered && !v.later);
+			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && (worldGivenAs(v.game, v.room, v.object - kWorldPersonThing) || worldHeldThing(v.game)))) && (!v.kids || worldSwitchChooses(v.game)) /* (from 0640 a game whose switch chooses its players) */ && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
 			// (From 0465 a game's money too, any count from `first`: Fate of
@@ -6613,9 +6613,63 @@ int main() {
 		for (const WorldLead &l : kWorldLeads) lead = lead || (l.game == indy3 && l.costume == indy->costume);
 		const WorldStartThing *coins = worldStartThing(indy3, 843);
 		assert(lead && coins && coins->room == 76 && !coins->entry && worldStartBit(indy3, 843) == 1 && worldStartBit(indy3, 202) == 0);
-		for (const WorldSwitch &w : kWorldSwitches) assert(w.game == indy3 || !worldSwitchPlace(w.game, 1));
+		for (const WorldSwitch &w : kWorldSwitches) assert(w.game == indy3 || worldSwitchChooses(w.game) || !worldSwitchPlace(w.game, 1)); // (from 0640 but Zak's, which lists its players)
 	}
 	std::puts("PASS: from 0442 a verb its game turns on only where it offers it drawn and tapped only then; the Last Crusade's switch to Henry and back, his coins, in the catalog");
+	// (From 0640) Zak McKracken's four players (kWorldSwitches): one verb, 45,
+	// for all (its kWorldVerbs row a New kid), listed to pick from; actors and
+	// costumes 1 to 4; offered in its places but the guru's (19) and the
+	// plane's inside (11), only while the mail box (169) is locked (Annie
+	// joined), kept so (kWorldThingStates, kWorldKeptValues); the verb added
+	// later to its panel (kWorldPanelLates: global 19 by 199 and 169); room 6's
+	// 176 and 179 answering Annie apart (`kids` rows of an oldest game); the
+	// players' values in their own ranges; zak-v43.
+	{
+		using namespace WorldCatalog;
+		int zak = -1, indy3 = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) { if (sameId(kWorldGames[g].gameid, "zak")) zak = g; if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g; }
+		assert(zak >= 0 && indy3 >= 0 && worldExportVersion("zak") >= 43);
+		int rows = 0;
+		for (const WorldSwitch &w : kWorldSwitches) if (w.game == zak) { ++rows; assert(w.verb == 45 && w.actor == w.costume && w.actor >= 1 && w.actor <= 4 && !w.holds && worldSwitchOfActor(zak, w.actor) == &w); }
+		assert(rows == 4 && worldSwitch(zak, 45) && worldSwitch(zak, 45)->actor == 1 && worldSwitchChooser(zak, 45) && worldSwitchChooses(zak) && !worldSwitchChooses(indy3) && !worldSwitchChooser(indy3, 33));
+		assert(worldVerbKind(zak, 45) == kWorldVerbNewKid && !worldSwitch(zak, 46) && worldSwitchOf(zak, 2)->actor == 2 && !worldSwitchOf(zak, 5));
+		for (int room : {1, 5, 6, 10, 12, 18, 20, 133, 150, 185, 206, 220}) assert(worldSwitchPlace(zak, room));
+		for (int room : {11, 19, 221, 0}) assert(!worldSwitchPlace(zak, room));
+		int gates = 0;
+		for (const WorldSwitchGate &g : kWorldSwitchGates) if (g.game == zak) { ++gates; assert(g.var == kWorldThingCharged + 169 && g.value == 1 && worldKeptValue(zak, g.var)); }
+		const WorldThingState *box = worldThingState(zak, kWorldThingCharged + 169);
+		assert(gates == 1 && box && box->object == 169);
+		int lates = 0;
+		for (const WorldPanelLate &l : kWorldPanelLates) if (l.game == zak) { ++lates; assert(l.script == 19 && l.var == 199 && l.value == 1 && l.object == 169); }
+		assert(lates == 1);
+		int annie = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || !v.kids) continue;
+			assert(v.room == 6 && (v.object == 176 || v.object == 179) && !v.need && !v.reads && !v.with && worldValueNeed(v) == kWorldKidsNeed + v.kids);
+			for (int k = 0; k < 16; ++k) if (v.kids & 1 << k) assert(worldSwitchOfActor(zak, k));
+			if (v.kids == 1 << 2) ++annie; else if (v.kids == (1 << 1 | 1 << 3 | 1 << 4)) ++others; else assert(false);
+		}
+		assert(annie >= 7 && others == annie);
+		assert(worldPlayerValue(zak, kWorldPlayerHeld) && worldPlayerValue(zak, kWorldPlayerHeld + 774) && worldPlayerValue(zak, kWorldPlayerAt + 3 * 4 + 2) && !worldPlayerValue(zak, kWorldPlayerAt + 16) && !worldPlayerValue(indy3, kWorldPlayerHeld + 1));
+		// (The ranges, as the coordinator's ledger assigns them: none overlaps
+		// another, nor kWorldArrayValue's, nor the values and requests beside.)
+		struct Range { int from, to; }; // [from, to)
+		const Range values[] = {{kWorldPlayerAt, kWorldPlayerAt + 16}, {kWorldPlayerHeld, kWorldPlayerHeld + 0x400},
+			{kWorldArrayValue, kWorldArrayValue + kWorldArrayMost * kWorldArrayRows}, {kWorldKidsNeed, kWorldKidsNeed + 0x100},
+			{kWorldStartGiven, kWorldStartGivenRows + 1}, {kWorldClassValue, kWorldClassValue + 1}};
+		// (Each of the two, the first, against every other; the others' own
+		// spans, as 0x4000 + kids and kWorldStartGiven, are not this check's.)
+		for (int i = 0; i < 2; ++i) for (const Range &y : values) assert(&values[i] == &y || values[i].to <= y.from || y.to <= values[i].from);
+		const Range requests[] = {{kWorldSandboxSwitchRequest, kWorldSandboxSwitchRequest + 8}, {kWorldSandboxRequest, kWorldSandboxTripRequest},
+			{kWorldSandboxTripRequest, kWorldSandboxTripRequest + 10}, {kWorldSandboxGameRequest, kWorldSandboxGameRequest + games},
+			{kWorldStoryModeRequest, kWorldStoryRequest + 1}};
+		for (const Range &y : requests) assert(&requests[0] == &y || requests[0].to <= y.from || y.to <= requests[0].from);
+		for (int a = 1; a <= 7; ++a) if (worldSwitchOfActor(zak, a)) assert(kWorldPlayerAt + 3 * a + 2 < kWorldPlayerAt + 16); // (each player's three)
+		for (int i = 0; i < (int)(sizeof(kWorldSwitches) / sizeof(kWorldSwitches[0])); ++i) // (a listed row's request, kWorldSandboxSwitchRequest + its index in the table: within the 8)
+			if (worldSwitchChooser(kWorldSwitches[i].game, kWorldSwitches[i].verb)) assert(i < 8);
+	}
+	std::puts("PASS: from 0640 Zak's four players switched between by one verb listing them, while Annie has joined, in its places, the verb added later to its panel, room 6 answering Annie apart, in the catalog");
 	// (From 0454) The Last Crusade's zeppelin's bowl (room 38, 582): its talk,
 	// room 38's local 202 (a local script: 200 on, its game's globals fewer),
 	// begun by Henry's coins (843, of room 76) used on it (kWorldTalkUses),

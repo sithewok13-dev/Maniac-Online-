@@ -1,0 +1,637 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 1b2dbfbf..3d28f59f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1136,10 +1136,15 @@ static const int kWorldExportVersion = 25;
+ // Tentacle, room 29's 241, by global script 204 and bits 209, 210 and 211;
+ // its last choice the end, global script 38: bit 260, Bernard grown back,
+ // room 34): "tentacle-v70" (provisional: the stacker renumbers).
++// From 0640 (provisional number) Zak's again (its four players: the switch,
++// verb 45, exported off as its global 19 adds it later, kWorldPanelLates;
++// listed, each where they were left and with their own box, kWorldSwitches,
++// kWorldSwitchGates; room 6's 176 and 179 answering Annie apart, its first
++// `kids` rows of an oldest game but the mansion): "zak-v43".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 45 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612) */
+-		same(gameid, "ft") ? 28 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from x, 27 from x, 28 from x; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 28 : same(gameid, "zak") ? 18 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from x, 27 from x, 28 from x; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 42 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593)
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -2435,6 +2440,7 @@ static const int kWorldSandboxCastRequest = kWorldSandboxRequest + 2;
+ static const int kWorldSandboxVanRequest = kWorldSandboxRequest + 3; // (board the Shuttle Bug where it is)
+ static const int kWorldSandboxStayRequest = kWorldSandboxRequest + 4;
+ static const int kWorldSandboxTripRequest = kWorldSandboxRequest + 5; // (from 0460: + a kWorldTripPlaces index, up to 10)
++static const int kWorldSandboxSwitchRequest = kWorldSandboxRequest + 48; // (from 0640: + a kWorldSwitches row, up to 8; PROVISIONAL for the stacker, free in 8591b97)
+ static const int kWorldSandboxGameRequest = kWorldSandboxRequest + 16;
+ // Story play: the original games, each in its own engine as ScummVM runs
+ // it, from Maniac's Worlds menu. kWorldStoryRequest + a game: that game's
+@@ -2575,7 +2581,7 @@ static const WorldVerb kWorldVerbs[] = {
+ 	{11, 9, kWorldVerbPush}, {11, 1, kWorldVerbOpen}, {11, 13, kWorldVerbWalk}, {11, 6, kWorldVerbPutOn},
+ 	{11, 4, kWorldVerbTurnOn}, {11, 10, kWorldVerbPull}, {11, 2, kWorldVerbClose}, {11, 14, kWorldVerbPickUp},
+ 	{11, 7, kWorldVerbTakeOff}, {11, 5, kWorldVerbTurnOff}, {11, 3, kWorldVerbGive}, {11, 12, kWorldVerbRead},
+-	{11, 15, kWorldVerbWhatIs}, {11, 11, kWorldVerbUse},
++	{11, 15, kWorldVerbWhatIs}, {11, 11, kWorldVerbUse}, {11, 45, kWorldVerbNewKid}, // (from 0640 Zak's switch, kWorldSwitches)
+ 	// Sam & Max Hit the Road: five, its pointer's (see kWorldOverlays).
+ 	{6, 7, kWorldVerbWalk}, {6, 4, kWorldVerbLook}, {6, 5, kWorldVerbUse}, {6, 6, kWorldVerbTalk},
+ 	{6, 3, kWorldVerbPickUp},
+@@ -2664,10 +2670,36 @@ inline int worldPlayedIn(int game, int room) {
+ // played). Henry holds the coins (843), which room 76's entry, loaded by
+ // the start (global 1), gives actor 2. Before, Indy alone was played, and
+ // nothing of Henry's (room 38's bowl's talk, the radioman) could begin.
++// From 0640 (provisional number) Zak McKracken's four (read with descumm,
++// nothing copied): its global 19, run after each switch, adds verb 45 in
++// slot 14 only while variable 199 is set and the Society's mail box (169)
++// has its state bit 4 (Annie joined, global 62); global 2 plays verb 45
++// with a player picked (actors 1 to 4: Zak, Annie, Melissa, Leslie, their
++// costumes the same numbers), else global 59 lists verbs 46 to 49 for
++// them (while variable 21 is 1, unless bits 1471 to 1474). So one verb,
++// several rows (worldSwitchChooser): tapped, the list of the others to pick
++// from, each kept where they were left and with their own box (by
++// kWorldPlayerAt and kWorldPlayerHeld, below). Offered only while
++// kWorldSwitchGates holds, in Zak's places but room 19's (the guru's: its
++// entry clears 199) and the plane's inside (11), as variable 199's clears
++// leave it; 31 and 40, its other clears, are no places.
+ struct WorldSwitch { short game, verb, actor, costume; int holds; };
+-static const WorldSwitch kWorldSwitches[] = {{3, 33, 1, 2, 0}, {3, 34, 2, 7, 843}};
++static const WorldSwitch kWorldSwitches[] = {{3, 33, 1, 2, 0}, {3, 34, 2, 7, 843},
++	{11, 45, 1, 1, 0}, {11, 45, 2, 2, 0}, {11, 45, 3, 3, 0}, {11, 45, 4, 4, 0}}; // (from 0640 Zak's)
+ struct WorldSwitchPlace { short game, first, last; };
+-static const WorldSwitchPlace kWorldSwitchPlaces[] = {{3, 35, 35}, {3, 38, 40}};
++static const WorldSwitchPlace kWorldSwitchPlaces[] = {{3, 35, 35}, {3, 38, 40},
++	{11, 1, 10}, {11, 12, 18}, {11, 20, 220}}; // (from 0640 Zak's)
++// (From 0640: the switch offered only while `var` is at `value`, as its
++// scripts add its verb: Zak's while 169's state bit 4 is set, kWorldThingStates.)
++struct WorldSwitchGate { short game; int var; short value; };
++static const WorldSwitchGate kWorldSwitchGates[] = {{11, kWorldThingCharged + 169, 1}};
++// (From 0640 the values kept of a game whose switch lists its players: each
++// of its things carried, the actor who holds it, kWorldPlayerHeld + the
++// thing (0: the game's lead); each player left somewhere, kWorldPlayerAt +
++// 3 * actor: its room (0 none kept), + 1 and + 2 x and y in sixteenths of a
++// stage pixel. Both bases approved by the coordinator, in the ledger: ranges
++// 0x4400 to 0x47FF and 0x4300 to 0x430F.)
++static const int kWorldPlayerHeld = 0x4400, kWorldPlayerAt = 0x4300;
+ inline const WorldSwitch *worldSwitch(int game, int verb) {
+ 	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.verb == verb) return &w;
+ 	return nullptr;
+@@ -2684,6 +2716,30 @@ inline bool worldSwitchPlace(int game, int room) {
+ 	for (const WorldSwitchPlace &p : kWorldSwitchPlaces) if (p.game == game && room >= p.first && room <= p.last) return true;
+ 	return false;
+ }
++// (From 0640 a switch verb of more than one row: its players listed to pick from.)
++inline bool worldSwitchChooser(int game, int verb) {
++	int rows = 0;
++	for (const WorldSwitch &w : kWorldSwitches) rows += w.game == game && w.verb == verb;
++	return rows > 1;
++}
++inline bool worldSwitchChooses(int game) {
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && worldSwitchChooser(game, w.verb)) return true;
++	return false;
++}
++inline const WorldSwitch *worldSwitchOfActor(int game, int actor) {
++	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.actor == actor) return &w;
++	return nullptr;
++}
++// (From 0640 a verb the oldest games' scripts add only later, exported with
++// their verb panel off: `script` run once its verbs show with variable
++// `var` at `value` and `object`'s state bit 4 set, as they are then, both
++// put back after. Zak's switch, verb 45: global 19 with 199 set and the
++// mail box 169 locked, as once Annie has joined.)
++struct WorldPanelLate { short game, script; int var; short value; int object; };
++static const WorldPanelLate kWorldPanelLates[] = {{11, 19, 199, 1, 169}};
++inline bool worldPlayerValue(int game, int var) {
++	return worldSwitchChooses(game) && ((var >= kWorldPlayerHeld && var < kWorldPlayerHeld + 0x400) || (var >= kWorldPlayerAt && var < kWorldPlayerAt + 16));
++}
+ // From 0303 a thing its game's start gives one of its players (the one it
+ // plays, or another of kWorldPlayedIn) where its code lies in a room no
+ // place exports (`room`): never carried before, as the export carried only
+@@ -4330,6 +4386,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{11, 147, {1, 0, 0, 0}}, // (from 0447 Seattle's squirrel fed: see kWorldValueReaders)
+ 	{11, 0x8000 + 1456, {1, 0, 0, 0}}, {11, 193, {1, 2, 0, 0}}, {11, 194, {1, 2, 0, 0}}, // (from 0460 the crystals' map seen and drawn: see kWorldValueReaders)
+ 	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
++	{11, kWorldThingCharged + 169, {1, 0, 0, 0}}, // (from 0640 the mail box locked, Annie joined: kWorldSwitchGates)
+ 	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
+ 	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
+ 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+@@ -6586,6 +6643,17 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// copied): picked up only once 307 shows (the markings' match, global
+ 	// script 28; 307's code: script 119 takes it; else its line).
+ 	{11, 130, 56, kWorldVerbPickUp, 0, 307, 0, 0, 0, 0, 0, 0},
++	// (From 0640 room 6's two things that answer by who is played (read with
++	// descumm: 176 by its verbs 1, 10, 12 and 14, 179 by 9, 10 and 14, Annie's
++	// line for actor 2, the others' for anyone else): one row for Annie and
++	// one for Zak, Melissa and Leslie, `kids` bit k actor k (kWorldSwitches).)
++	{11, 6, 176, kWorldVerbOpen, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 176, kWorldVerbOpen, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 176, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 176, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 176, kWorldVerbRead, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 176, kWorldVerbRead, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 176, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 176, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 179, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 179, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
++	{11, 6, 179, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
+ 	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
+ 	// its things' code and global script 35, read with descumm, nothing
+ 	// copied), by 153 (kept): its fireplace (273) used with one of the room's
+@@ -8017,7 +8085,7 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
+ // the shaman (global script 45 sets it), which its trips need (global
+ // script 60, kWorldTripThings). Read with descumm, nothing copied.
+ struct WorldThingState { short game; int object; };
+-static const WorldThingState kWorldThingStates[] = {{11, 81}};
++static const WorldThingState kWorldThingStates[] = {{11, 81}, {11, 169}}; // (from 0640 the Society's mail box locked once Annie joins: kWorldSwitchGates)
+ inline const WorldThingState *worldThingState(int game, int var) {
+ 	for (const WorldThingState &t : kWorldThingStates) if (t.game == game && var == kWorldThingCharged + t.object) return &t;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 010474f9..878c59ec 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -17875,7 +17875,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// filed under them: given to that thing, the one played beside the
+ 			// one who stands under it, as its answers of two give to them.)
+ 			const WorldGivenAs *as = v.game == gameIndex && v.object >= kWorldPersonThing && v.kind == kWorldVerbGive && v.with ? worldGivenAs(gameIndex, v.room, v.object - kWorldPersonThing) : nullptr;
+-			if (v.game != gameIndex || (v.object >= kWorldPersonThing && !as) || v.kids || v.marks || v.later || (heldThing && (as || v.object >= kWorldPersonThing))) continue;
++			// (From 0640 an oldest game's row of its players (`kids`, a game whose
++			// switch lists them: Zak's), played as the first of them, as the
++			// mansion's are; filed under them, worldValueNeed.)
++			int kidEgo = 0;
++			for (int k = 1; k <= 7 && old && v.kids && !kidEgo && worldSwitchChooses(gameIndex); ++k)
++				if (v.kids & 1 << k) kidEgo = worldSwitchOfActor(gameIndex, k) && k < _numActors ? k : -1;
++			if (v.game != gameIndex || (v.object >= kWorldPersonThing && !as) || (v.kids && kidEgo <= 0) || v.marks || v.later || (heldThing && (as || v.object >= kWorldPersonThing))) continue;
+ 			const int on = as ? (int)as->object : (int)v.object;
+ 			// (From 0311 a `need` of its game's cast: the actor its entries make
+ 			// them (kWorldCastActors), else one wearing their costume; none, not
+@@ -17951,7 +17957,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					const int fromAt = carriedThing ? (v.with ? 0 : 1) : scummverseRunAt(fn, froms, reversed), from = fromAt < 2 ? fromAt : worldPastPictureAt(gameIndex, v.room, v.object, fromAt - 2), x = values[at / alsos.size()], y = alsos[at % alsos.size()];
+ 					putBack();
+ 					const int played = worldPlayedIn(gameIndex, v.room);
+-					ego = played > 0 && played < _numActors ? played : startEgo;
++					ego = kidEgo > 0 ? kidEgo : played > 0 && played < _numActors ? played : startEgo; // (from 0640 its player's)
+ 					_rnd.setSeed(0x5C0BE + v.room);
+ 					_scummverseStepBudget = kRunSteps;
+ 					valueSet.var = v.reads; valueSet.value = x; valueSet.need = carriedThing || person || alsoCarried ? 0 : v.need;
+@@ -20929,11 +20935,28 @@ bool ScummEngine_v2::scummverseExportPanelOld(int gameIndex, const Common::Path
+ 	for (uint i = 0; i < NUM_SCRIPT_SLOT; ++i) vm.slot[i].status = ssDead;
+ 	_currentScript = 0xFF;
+ 	if (most < 4 || verbsUp() < 4 || shouldQuit()) { problem = "its verbs never showed"; return false; }
++	// (From 0640 those its scripts add later, kWorldPanelLates: added as
++	// then, drawn lit only, off in the panel's picture; the game as before.)
++	Common::Array<int> lateVerbs;
++	for (const WorldPanelLate &l : kWorldPanelLates) {
++		if (l.game != gameIndex || l.object <= 0 || l.object >= _numGlobalObjects || l.var < 0 || l.var >= _numVariables) continue;
++		Common::Array<int> had;
++		for (int i = 1; i < _numVerbs; ++i) if (action(i)) had.push_back(_verbs[i].verbid);
++		const int was = _scummVars[l.var], state = getState(l.object);
++		_scummVars[l.var] = l.value; putState(l.object, state | kObjectStateLocked);
++		runScript(l.script, false, false, nullptr);
++		for (uint i = 0; i < NUM_SCRIPT_SLOT; ++i) vm.slot[i].status = ssDead;
++		_currentScript = 0xFF;
++		_scummVars[l.var] = was; putState(l.object, state);
++		for (int i = 1; i < _numVerbs; ++i) if (action(i) && Common::find(had.begin(), had.end(), (int)_verbs[i].verbid) == had.end()) lateVerbs.push_back(_verbs[i].verbid);
++	}
++	auto late = [&](int i) { return Common::find(lateVerbs.begin(), lateVerbs.end(), (int)_verbs[i].verbid) != lateVerbs.end(); };
++	if (lateVerbs.empty()) for (const WorldPanelLate &l : kWorldPanelLates) if (l.game == gameIndex) warning("SCUMMVERSE world panel: %s's verb its script %d adds later not added (kWorldPanelLates)", kWorldGames[gameIndex].gameid, l.script);
+ 	auto at = [&](int x, int y) -> byte & { return *((byte *)vs.getPixels(x, y)); };
+ 	// The panel as the engine draws it with nothing carried and the sentence
+ 	// line empty: its verbs on black.
+ 	for (int y = 0; y < rows; ++y) for (int x = 0; x < W; ++x) at(x, y) = 0;
+-	for (int i = 1; i < _numVerbs; ++i) if (action(i)) drawVerb(i, 0);
++	for (int i = 1; i < _numVerbs; ++i) if (action(i) && !late(i)) drawVerb(i, 0);
+ 	ScummverseUi ui;
+ 	ui.width = W; ui.screenHeight = _screenHeight; ui.top = top; ui.rows = rows; ui.palette = _currentPalette;
+ 	ui.image.resize(W * rows);
+@@ -20956,6 +20979,7 @@ bool ScummEngine_v2::scummverseExportPanelOld(int gameIndex, const Common::Path
+ 		verb.x = x0; verb.y = y0; verb.width = x1 - x0; verb.height = y1 - y0;
+ 		for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) verb.lit.push_back(at(x, y));
+ 		drawVerb(i, 0);
++		if (late(i)) for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) at(x, y) = ui.image[y * W + x]; // (from 0640 off again: the panel's own)
+ 		ui.verbs.push_back(verb);
+ 	}
+ 	// The sentence line, the inventory's four names and its arrows: where
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index a8037b00..68233474 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -684,6 +684,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// likewise: castThingPosted.)
+ 	if (!_enteringCloseUp) castThingPosted(game, room, keys);
+ 	if (!_enteringCloseUp) castWhilesPosted(game, room, keys); // (from 0342)
++	if (!_enteringCloseUp) playersHere(game, room, keys); // (from 0640 its players left where they were)
+ 	for (int key : keys) {
+ 		// (The same person as someone here already, by name, or as one
+ 		// following the one played (come along after them, bringFollowers:
+@@ -749,6 +750,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		StageBridge::place(_player, xs[skip], ys[skip]);
+ 	}
+ 	spreadOthers();
++	playersPlaced(); // (from 0640)
+ 	_noWayOn = _wayBack.game >= 0;
+ 	StageBridge::follow(_player);
+ 	bringFollowers();
+@@ -2544,6 +2546,8 @@ bool SandboxEngine::isThing(int object) const {
+ 	// likewise: Loom's Elders' sanctuary, room 8, 255.)
+ 	if (!StageBridge::object(object, id, ox, oy, w, h, wx, wy, state) || (StageBridge::objectName(object, name, sizeof(name)) <= 0 && !worldActorThing(_game, _room, id) && !(PanelBridge::distaff() && worldValueTap(_game, _room, id))) ||
+ 		isCarried(_game, _room, id)) return false;
++	// (From 0640 nor one another of its game's players holds, put aside.)
++	for (const Carried &c : _carriedAway) if (c.aside && c.game == _game && c.room == _room && c.id == id && worldSwitchChooses(_game)) return false;
+ 	// (Not one inside another shut: the fridge's food, the key under the mat.)
+ 	if (insideShut(object)) return false;
+ 	// (From 0263 not one a timed event that has happened took away
+@@ -2821,6 +2825,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		// (From 0463 in a game of topics, kWorldTalkTopicsTable, its one tap:
+ 		// The Dig's Brink, whose topics are asked so.)
+ 		if ((p.kind == kWorldVerbTalk || (p.kind == kWorldVerbAct && worldTalkTopics(_game))) && dialogBegin(-1, kWorldVerbTalk, p.person, -1)) return;
++		if (p.kind == kWorldVerbGive && playerGive(p.person, p.item)) return; // (from 0640 to another of its players here: theirs)
+ 		if (p.kind != kWorldVerbGive || !(pairPerson(p) || pairPersonValued(p) || heldUsual(p))) sayAs(p.person, p.kind == kWorldVerbGive ? "No, thanks." : "Hello.");
+ 	} else if (pairCloseUp(p)) {
+ 		return; // (from 0287: a film the two show, kept as any close-up)
+@@ -5016,6 +5021,9 @@ int SandboxEngine::switchOffered() const {
+ 	if (_game < 0 || !worldSwitchPlace(_game, _room) || _touring.on || _closeUp.index >= 0) return 0;
+ 	const WorldSwitch *played = worldAppearanceGame(_playerKey) == _game ? worldSwitchOf(_game, worldAppearanceCostume(_playerKey)) : nullptr;
+ 	if (!played) return 0;
++	// (From 0640 only while its gates hold, as its scripts add the verb:
++	// Zak's once Annie has joined, kWorldSwitchGates.)
++	for (const WorldSwitchGate &g : kWorldSwitchGates) if (g.game == _game && valueNow(_game, g.var) != g.value) return 0;
+ 	for (const WorldSwitch &w : kWorldSwitches) if (w.game == _game && &w != played && hasCharacter(worldAppearanceKey(_game, w.costume))) return w.verb;
+ 	return 0;
+ }
+@@ -5025,6 +5033,25 @@ int SandboxEngine::switchOffered() const {
+ void SandboxEngine::switchTo(int verb) {
+ 	const WorldSwitch *w = _game >= 0 ? worldSwitch(_game, verb) : nullptr;
+ 	if (!w || switchOffered() != verb) { say("There's no one else here to play."); return; }
++	// (From 0640 one verb for several: the others listed, as its global 59
++	// lists their verbs; picked, switchChosen.)
++	if (worldSwitchChooser(_game, verb)) {
++		const int played = playedActor(_game);
++		_phone.placesBegin("Switch to");
++		_phone.placesCancel(kWorldSandboxStayRequest);
++		int offered = 0;
++		for (int i = 0; i < (int)ARRAYSIZE(kWorldSwitches) && i < 8; ++i) {
++			const WorldSwitch &o = kWorldSwitches[i];
++			const WorldCastGuest *guest = nullptr;
++			for (const WorldCastGuest &c : kWorldCast) if (!guest && c.game == _game && c.guest.costume == o.costume) guest = &c;
++			if (o.game != _game || o.verb != verb || o.actor == played || !hasCharacter(worldAppearanceKey(_game, o.costume)) || !guest) continue;
++			_phone.placesItem(guest->guest.name, kWorldSandboxSwitchRequest + i);
++			++offered;
++		}
++		if (!offered) { say("There's no one else here to play."); return; }
++		_phone.placesShow();
++		return;
++	}
+ 	newKid(worldAppearanceKey(_game, w->costume));
+ 	switchBox(); switchStep();
+ 	if (!_testing) saveState();
+@@ -5049,6 +5076,9 @@ void SandboxEngine::switchBox() {
+ 	for (const WorldLead &l : kWorldLeads) if (played && l.game == pg) asLead = l.costume == played->costume;
+ 	auto theirs = [&](const Carried &c) {
+ 		for (const WorldSwitch &w : kWorldSwitches) if (w.game == c.game && w.holds == c.id) return played == &w;
++		// (From 0640 a game whose switch lists its players: the one who holds
++		// it, as each keeps their own (none kept: its lead).)
++		if (played && c.game == pg && worldSwitchChooses(pg)) return playerHolder(pg, c.id) == played->actor;
+ 		return asLead;
+ 	};
+ 	bool changed = false;
+@@ -5056,7 +5086,10 @@ void SandboxEngine::switchBox() {
+ 		if (!theirs(_carried[n])) { _carriedAway.push_back(_carried[n]); _carriedAway.back().aside = true; PanelBridge::removeItem(n); _carried.remove_at(n); changed = true; }
+ 	for (uint n = 0; n < _carriedAway.size();) {
+ 		const Carried c = _carriedAway[n];
+-		if (c.aside && theirs(c) && !isCarried(c.game, c.room, c.id) && carry(c.game, c.room, c.id, c.name, c.picture, false)) { _carriedAway.remove_at(n); changed = true; } else ++n;
++		if (!c.aside || !theirs(c) || isCarried(c.game, c.room, c.id)) { ++n; continue; }
++		// (Out of those aside first: from 0640 carry lets go any the same.)
++		_carriedAway.remove_at(n);
++		if (carry(c.game, c.room, c.id, c.name, c.picture, false)) changed = true; else _carriedAway.insert_at(n++, c);
+ 	}
+ 	if (changed) _dirty = true;
+ }
+@@ -5067,11 +5100,134 @@ void SandboxEngine::switchBox() {
+ void SandboxEngine::switchLead(int game, int room) {
+ 	const int pg = worldAppearanceGame(_playerKey);
+ 	if (pg < 0 || pg >= worldGameCount() || (pg == game && worldSwitchPlace(game, room))) return;
++	// (From 0640 not one whose switch lists its players: each goes on where
++	// they are, as Zak's scripts leave the one played where the verb is not
++	// offered.)
++	if (worldSwitchChooses(pg)) return;
+ 	const WorldSwitch *played = worldSwitchOf(pg, worldAppearanceCostume(_playerKey));
+ 	for (const WorldLead &l : kWorldLeads)
+ 		if (played && l.game == pg && l.costume != played->costume && worldSwitchOf(pg, l.costume) && hasCharacter(worldAppearanceKey(pg, l.costume))) _playerKey = worldAppearanceKey(pg, l.costume);
+ }
+ 
++// (From 0640) The actor of its game's switch played (a game whose switch
++// lists its players), else the one its places play (kWorldPlayedIn), else
++// its lead's (Zak).
++int SandboxEngine::playedActor(int game) const {
++	if (game < 0 || game >= worldGameCount()) return 0;
++	const WorldSwitch *w = worldAppearanceGame(_playerKey) == game ? worldSwitchOf(game, worldAppearanceCostume(_playerKey)) : nullptr;
++	if (w) return w->actor;
++	const int played = worldPlayedIn(game, _room);
++	if (played) return played;
++	for (const WorldLead &l : kWorldLeads) if (l.game == game) { const WorldSwitch *lead = worldSwitchOf(game, l.costume); if (lead) return lead->actor; }
++	return 1;
++}
++
++// (From 0640) What its players hold put aside let go with their holders.
++void SandboxEngine::forgetAside() {
++	for (uint n = _carriedAway.size(); n-- > 0;) if (_carriedAway[n].aside && worldSwitchChooses(_carriedAway[n].game)) _carriedAway.remove_at(n);
++}
++
++// (From 0640) Who holds a thing of its game carried: the actor kept
++// (kWorldPlayerHeld), else its lead.
++int SandboxEngine::playerHolder(int game, int id) const {
++	const int key = game * 65536 + kWorldPlayerHeld + id;
++	if (id >= 0 && id < 0x400 && _kept.contains(key) && worldSwitchOfActor(game, _kept[key])) return _kept[key];
++	for (const WorldLead &l : kWorldLeads) if (l.game == game) { const WorldSwitch *lead = worldSwitchOf(game, l.costume); if (lead) return lead->actor; }
++	return 1;
++}
++
++// (From 0640) The one played left where they stand, kept (kWorldPlayerAt).
++void SandboxEngine::playerLeave() {
++	if (_game < 0 || _player < 0 || !worldSwitchChooses(_game)) return;
++	const WorldSwitch *w = worldAppearanceGame(_playerKey) == _game ? worldSwitchOf(_game, worldAppearanceCostume(_playerKey)) : nullptr;
++	if (!w || w->actor < 0 || w->actor > 4) return;
++	double x, y;
++	StageBridge::position(_player, x, y);
++	const int at = _game * 65536 + kWorldPlayerAt + 3 * w->actor;
++	_kept[at] = _room; _kept[at + 1] = (int)(x * 16); _kept[at + 2] = (int)(y * 16);
++}
++
++// (From 0640) The one picked from the list played where they were left
++// (none kept: where their cast has them, else here), the one before left
++// standing where they are; the box theirs.
++void SandboxEngine::switchChosen(int row) {
++	if (_game < 0 || row < 0 || row >= (int)ARRAYSIZE(kWorldSwitches)) return;
++	const WorldSwitch &w = kWorldSwitches[row];
++	if (w.game != _game || !worldSwitchChooser(_game, w.verb) || switchOffered() != w.verb || w.actor == playedActor(_game)) return;
++	const int key = worldAppearanceKey(_game, w.costume);
++	if (!hasCharacter(key)) return;
++	if (_closeUp.index >= 0) closeUpLeave();
++	if (_touring.on) tourEnd(false);
++	playerLeave();
++	const int before = _playerKey, fromGame = _game, fromRoom = _room;
++	double fx, fy;
++	StageBridge::position(_player, fx, fy);
++	const int at = _game * 65536 + kWorldPlayerAt + 3 * w.actor;
++	int room = _kept.contains(at) ? _kept[at] : 0;
++	const bool kept = room > 0 && installed(_game, room) && walkable(_game, room);
++	if (!kept && !castHome(key, room)) room = _room;
++	Common::String problem;
++	_playerKey = key;
++	if (!enter(_game, room, 0, problem)) {
++		_playerKey = before;
++		if (enter(fromGame, fromRoom, 0, problem)) placePlayer(fx, fy);
++		say("There's no one else here to play.");
++		return;
++	}
++	if (kept) placePlayer(_kept[at + 1] / 16.0, _kept[at + 2] / 16.0);
++	_kept.erase(at); _kept.erase(at + 1); _kept.erase(at + 2);
++	switchBox(); switchStep();
++	_dirty = true;
++	if (!_testing) saveState();
++}
++
++// (From 0640) Its switch's players not played, where they were left: out
++// of where their cast has them, in here where they were left here.
++void SandboxEngine::playersHere(int game, int room, Common::Array<int> &keys) const {
++	if (!worldSwitchChooses(game)) return;
++	for (const WorldSwitch &w : kWorldSwitches) {
++		if (w.game != game || w.actor < 0 || w.actor > 4) continue;
++		const int key = worldAppearanceKey(game, w.costume), at = game * 65536 + kWorldPlayerAt + 3 * w.actor;
++		if (key == _playerKey || !_kept.contains(at) || !hasCharacter(key)) continue;
++		for (uint k = keys.size(); k-- > 0;) if (keys[k] == key) keys.remove_at(k);
++		if (_kept[at] == room) keys.push_back(key);
++	}
++}
++
++// (From 0640) Those left here placed where they stand.
++void SandboxEngine::playersPlaced() {
++	if (_game < 0 || !worldSwitchChooses(_game)) return;
++	for (uint n = 0; n < _onStage.size(); ++n) {
++		if ((int)n == _player || worldAppearanceGame(_onStage[n]) != _game) continue;
++		const WorldSwitch *w = worldSwitchOf(_game, worldAppearanceCostume(_onStage[n]));
++		const int at = w ? _game * 65536 + kWorldPlayerAt + 3 * w->actor : 0;
++		if (w && _kept.contains(at) && _kept[at] == _room && _kept.contains(at + 1)) StageBridge::place(n, _kept[at + 1] / 16.0, _kept[at + 2] / 16.0);
++	}
++}
++
++// (From 0640) A thing given to another of its game's players here: theirs
++// now (put aside until they are played), as its global 20 hands it over
++// where the thing has no Give of its own; its own answer where it has one
++// (the CashCard's: kept), and one that its answer uses up given so too.
++bool SandboxEngine::playerGive(int person, int item) {
++	if (_game < 0 || person < 0 || person >= (int)_onStage.size() || item < 0 || item >= (int)_carried.size() || !worldSwitchChooses(_game)) return false;
++	const int key = _onStage[person];
++	const WorldSwitch *to = worldAppearanceGame(key) == _game ? worldSwitchOf(_game, worldAppearanceCostume(key)) : nullptr;
++	const WorldSwitch *from = worldAppearanceGame(_playerKey) == _game ? worldSwitchOf(_game, worldAppearanceCostume(_playerKey)) : nullptr;
++	if (!to || !from || to == from || _carried[item].game != _game) return false;
++	const Carried c = _carried[item];
++	Pair p;
++	p.kind = kWorldVerbGive; p.item = item; p.person = person;
++	const bool answered = pairPerson(p);
++	if (answered && isCarried(c.game, c.room, c.id)) return true;
++	_kept[_game * 65536 + kWorldPlayerHeld + c.id] = to->actor;
++	if (!isCarried(c.game, c.room, c.id) && carry(c.game, c.room, c.id, c.name, c.picture, false)) _kept[_game * 65536 + kWorldPlayerHeld + c.id] = to->actor;
++	switchBox();
++	_dirty = true;
++	if (!_testing) saveState();
++	return true;
++}
++
+ // A right click (two fingers on the iPhone): over the scene, as in Sam &
+ // Max, the next verb for the pointer (where the click was), or the box shut;
+ // Full Throttle's box opened or shut.
+@@ -5789,6 +5945,14 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+ 		c.name = named;
+ 	}
+ 	_carried.push_back(c);
++	// (From 0640 in a game whose switch lists its players, the one played's,
++	// carried by them: kWorldPlayerHeld. One carried again from a state read
++	// is given its own after, as kept.)
++	if (worldSwitchChooses(game) && worldAppearanceGame(_playerKey) == game && worldSwitchOf(game, worldAppearanceCostume(_playerKey)) && id >= 0 && id < 0x400)
++		_kept[game * 65536 + kWorldPlayerHeld + id] = worldSwitchOf(game, worldAppearanceCostume(_playerKey))->actor;
++	// (Held by one only: one put aside for another the same thing let go.)
++	for (uint n = _carriedAway.size(); worldSwitchChooses(game) && n-- > 0;)
++		if (_carriedAway[n].aside && _carriedAway[n].game == game && _carriedAway[n].id == id) _carriedAway.remove_at(n);
+ 	// (The flashlight is found off; carried still, as left.)
+ 	if (found && isFlashlight(c) && _flashlight) { _flashlight = false; if (!_testing) { ConfMan.setBool(kFlashlightKey, false); ConfMan.flushToDisk(); } }
+ 	return true;
+@@ -10791,6 +10955,9 @@ void SandboxEngine::keptFromActorThings() {
+ 
+ int SandboxEngine::playedKid(int game) const {
+ 	const int g = worldAppearanceGame(_playerKey), costume = worldAppearanceCostume(_playerKey);
++	// (From 0640 a game whose switch lists its players: the actor played,
++	// its rows' `kids` bit k actor k, as its scripts test VAR_EGO.)
++	if (worldSwitchChooses(game)) return playedActor(game);
+ 	return worldManiacKid(game, costume) && (g == game || g == kWorldManiacLooks) ? costume : 0;
+ }
+ 
+@@ -11695,6 +11862,8 @@ void SandboxEngine::request(int code) {
+ 	}
+ 	// (From 0460 a place the yellow crystal goes to, chosen.)
+ 	if (code >= kWorldSandboxTripRequest && code < kWorldSandboxTripRequest + 10) { tripChosen(code - kWorldSandboxTripRequest); return; }
++	// (From 0640 a player picked from a switch's list.)
++	if (code >= kWorldSandboxSwitchRequest && code < kWorldSandboxSwitchRequest + 8) { switchChosen(code - kWorldSandboxSwitchRequest); return; }
+ 	if (code == kWorldSandboxStayRequest) { _tripValue = 0; rideStay(); return; }
+ 	if (code == kWorldStoryModeRequest) { tourEnd(false); enterStoryMode(); return; }
+ 	if (code < kGameRequest) return;
+@@ -14198,6 +14367,13 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			bool ended = false;
+ 			for (const WorldTalkFinal &f : kWorldTalkFinals) ended = ended || (f.game == g && f.ends == var);
+ 			if (ended && value != 1) continue;
++			// (From 0640 its players', a game whose switch lists them: who holds
++			// a thing one of them; a place left a room installed, x and y not
++			// below 0; else let go.)
++			if (g >= 0 && g < worldGameCount() && worldPlayerValue(g, var)) {
++				if (var >= kWorldPlayerHeld ? worldSwitchOfActor(g, value) != nullptr : (var - kWorldPlayerAt) % 3 ? value >= 0 : value > 0 && installed(g, value)) keptNow[g * 65536 + var] = value;
++				continue;
++			}
+ 			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 		}
+@@ -34796,6 +34972,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					ok = ok && !_holding.kind && (speaker >= 0 ? _speech == expected && (expected.empty() || _speaker == speaker) : _speech.empty() && _notice == expected);
+ 					givenOwn += ok && own;
+ 					if (!ok) fail("Give to someone not as two things", g); else ++given;
++					forgetAside(); // (from 0640 one handed to another of its game's players let go: none held after)
+ 				}
+ 				// (Someone in front of what is behind them: looked at, them.)
+ 				const int lookVerb = verbOf(kWorldVerbLook) >= 0 ? verbOf(kWorldVerbLook) : verbOf(kWorldVerbWhatIs);
+@@ -40074,7 +40251,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -40803,6 +40980,88 @@ Common::Error SandboxEngine::verbsTest() {
+ 				else fail(Common::String::format("the markings' matches (global script 28) not opening their ways as its game opens them: %s", missed.c_str()).c_str(), zak);
+ 				forget();
+ 			}
++
++			// (From 0640 its four players, kWorldSwitches: no switch before
++			// Annie has joined (169 locked, kWorldSwitchGates); then offered in
++			// room 1, not in the guru's (19); listed (Annie, Melissa, Leslie);
++			// the kazoo (16) Zak's: Annie picked, in room 6, her box without it;
++			// Zak picked back, in room 1 where he stood, it carried; Zak with
++			// Annie in room 6 gives it to her: hers, not his; room 6's 176 Read
++			// by each, each's own line (its `kids` rows); kept through a save and
++			// a load. Wherever Zak's export is of this version.)
++			{
++				const int charged169 = zak * 65536 + kWorldThingCharged + 169;
++				int rowOf[5] = {-1, -1, -1, -1, -1};
++				for (int i = 0; i < (int)ARRAYSIZE(kWorldSwitches); ++i) if (kWorldSwitches[i].game == zak && kWorldSwitches[i].actor >= 1 && kWorldSwitches[i].actor <= 4) rowOf[kWorldSwitches[i].actor] = i;
++				bool installedAll = true;
++				for (int a = 1; a <= 4; ++a) installedAll = installedAll && rowOf[a] >= 0 && hasCharacter(worldAppearanceKey(zak, kWorldSwitches[rowOf[a]].costume));
++				if (exported && installedAll && installed(zak, 1) && installed(zak, 6) && installed(zak, 19) && installed(zak, 185)) {
++					++zakPlayersAll;
++					ok = true; missed.clear();
++					const int keyWas = _playerKey;
++					const Phone phone = _phone;
++					_phone.placesBegin = TripPlaces::begin; _phone.placesItem = TripPlaces::item; _phone.placesShow = TripPlaces::show;
++					_phone.placesCancel = TripPlaces::cancelWith; _phone.placesHide = TripPlaces::hide;
++					auto playersForget = [&]() {
++						_kept.erase(charged169);
++						for (int k = 0; k < 16; ++k) _kept.erase(zak * 65536 + kWorldPlayerAt + k);
++						for (int k = 0; k < 0x400; ++k) _kept.erase(zak * 65536 + kWorldPlayerHeld + k);
++					};
++					forget(); playersForget();
++					auto keyOf = [&](int actor) { return worldAppearanceKey(zak, kWorldSwitches[rowOf[actor]].costume); };
++					auto listed = [&]() { TripPlaces::requests.clear(); const int before = TripPlaces::shown; switchTo(45); return TripPlaces::shown != before; };
++					auto pick = [&](int actor) { return listed() && Common::find(TripPlaces::requests.begin(), TripPlaces::requests.end(), kWorldSandboxSwitchRequest + rowOf[actor]) != TripPlaces::requests.end() && (request(kWorldSandboxSwitchRequest + rowOf[actor]), _playerKey == keyOf(actor)); };
++					auto onStage = [&](int actor) { for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == keyOf(actor)) return (int)n; return -1; };
++					_playerKey = keyOf(1);
++					so(enter(zak, 1, 0, problem) && switchOffered() == 0 && (switchStep(), PanelBridge::offered() != 45), "a switch offered before Annie has joined");
++					_kept[charged169] = 1;
++					so(switchOffered() == 45, "no switch in room 1 once Annie has joined");
++					// (Its verb drawn on the panel then, as its global 19 adds it: kWorldPanelLates.)
++					int switchVerb = -1;
++					for (int v = 0; v < PanelBridge::verbCount(); ++v) if (PanelBridge::verbId(v) == 45) switchVerb = v;
++					switchStep();
++					so(switchVerb >= 0 && PanelBridge::offered() == 45 && PanelBridge::verbShown(switchVerb), "the switch (verb 45) not on its panel once Annie has joined");
++					so(enter(zak, 19, 0, problem) && switchOffered() == 0, "a switch offered in the guru's room (19)");
++					so(enter(zak, 1, 0, problem) && listed() && TripPlaces::requests.size() == 3 && TripPlaces::cancel == kWorldSandboxStayRequest, "not Annie, Melissa and Leslie listed");
++					for (int a = 2; a <= 4; ++a) so(Common::find(TripPlaces::requests.begin(), TripPlaces::requests.end(), kWorldSandboxSwitchRequest + rowOf[a]) != TripPlaces::requests.end(), "a player not listed");
++					so(carry(zak, 1, 16, "", 0, false) && playerHolder(zak, 16) == 1, "the kazoo not carried as Zak's");
++					double zx = 0, zy = 0;
++					if (_player >= 0) StageBridge::position(_player, zx, zy);
++					so(pick(2) && _room == 6 && !isCarried(zak, 1, 16), "Annie not played in room 6 with her own box");
++					so(onStage(1) < 0, "Zak shown in room 6, left in room 1");
++					so(pick(1) && _room == 1 && isCarried(zak, 1, 16) && onStage(2) < 0, "Zak not played back in room 1 with the kazoo");
++					double bx = -1, by = -1;
++					if (_player >= 0) StageBridge::position(_player, bx, by);
++					so(fabs(bx - zx) < 1 && fabs(by - zy) < 1, "Zak not where he stood");
++					so(enter(zak, 6, 0, problem) && onStage(2) >= 0, "Annie not in room 6 where she was left");
++					if (ok) {
++						Pair p;
++						p.kind = kWorldVerbGive; p.item = -1; p.person = onStage(2);
++						for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].id == 16) p.item = c;
++						pairUp(p);
++						settled();
++					}
++					so(!isCarried(zak, 1, 16) && playerHolder(zak, 16) == 2, "the kazoo given to Annie not hers");
++					Common::String zakLine, hers;
++					if (ok) { doAt(kWorldVerbRead, thingIn(176)); settled(); zakLine = _speech; }
++					so(pick(2) && _room == 6 && isCarried(zak, 1, 16) && onStage(1) >= 0, "Annie not played in room 6 with the kazoo, Zak beside her");
++					if (ok) { doAt(kWorldVerbRead, thingIn(176)); settled(); hers = _speech; }
++					so(!zakLine.empty() && !hers.empty() && zakLine != hers, "room 6's 176 not answered by who is played (Annie's own line)");
++					if (ok) {
++						saveState();
++						playersForget();
++						int sg, sr;
++						double sx, sy;
++						so(loadState(sg, sr, sx, sy) && keptValue(zak, kWorldThingCharged + 169) == 1 && playerHolder(zak, 16) == 2 && _kept.contains(zak * 65536 + kWorldPlayerAt + 3) && _kept[zak * 65536 + kWorldPlayerAt + 3] == 6,
++							"the players' places, holders or the join not kept through a save and a load");
++					}
++					if (ok) ++zakPlayers;
++					else fail(Common::String::format("Zak's four players not switched between as its game switches them: %s", missed.c_str()).c_str(), zak);
++					_phone = phone;
++					_playerKey = keyWas;
++					forget(); playersForget();
++				}
++			}
+ 		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+@@ -41004,8 +41263,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 9863b7b0..ae1db0d4 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -124,6 +124,18 @@ private:
+ 	void switchStep();
+ 	void switchBox();
+ 	void switchLead(int game, int room);
++	// From 0640 a switch that lists its players (worldSwitchChooser, Zak's):
++	// the one picked (a row of kWorldSwitches) played where they were left;
++	// the one played left there (kept, kWorldPlayerAt); who holds a thing
++	// (kWorldPlayerHeld, 0 none kept: the lead), and the players left here
++	// shown where they stand.
++	void switchChosen(int row);
++	void playerLeave();
++	int playerHolder(int game, int id) const;
++	int playedActor(int game) const;
++	void playersHere(int game, int room, Common::Array<int> &keys) const;
++	void playersPlaced();
++	bool playerGive(int person, int item);
+ 	void useItem(int item, int kind = 0); // (kind 0: the verb chosen)
+ 	void useOn(int kind, int verb, int thing); // walked to, then the verb
+ 	// A sentence of two things (from 0170, the panels under the scene: "Use
+@@ -1714,7 +1726,8 @@ private:
+ 	// (The selftests': a thing as its game starts it again, its picture and
+ 	// touch; every thing so.)
+ 	void forgetThing(int key) { _pictures.erase(key); _touched.erase(key); }
+-	void forgetThings() { _pictures.clear(); _touched.clear(); _kept.clear(); _later.clear(); _stepsAway.clear(); _stepAway = StepAway(); } // (from 0282 the values kept and later steps too; from 0292 the keepers sent away)
++	void forgetThings() { _pictures.clear(); _touched.clear(); _kept.clear(); _later.clear(); _stepsAway.clear(); _stepAway = StepAway(); forgetAside(); } // (from 0282 the values kept and later steps too; from 0292 the keepers sent away; from 0640 what a game's players hold put aside, whose holders were kept values)
++	void forgetAside();
+ 	struct Press { bool down = false, held = false, moved = false; int x = 0, y = 0, object = -1, item = -1, person = -1, under = -1; uint32 at = 0; };
+ 	int coinPart(int screenX, int screenY) const; // the coin's part there, not the one it opened under till moved
+ 	Press _press;                           // (a coin game's press)
