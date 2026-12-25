@@ -39988,3 +39988,213 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0526: ftbuild's final; version ft 25; given-only and
   entry-values tails (its row of room 54 first, before 0457's, as it has
   it); no shared slots.
+
+## Patch 0530 — Fate of Atlantis's book read: 937's picks drawn and kept, its pages shown on their own screen (atlantis export version 49)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 49 ("atlantis-v49", catalog `? 24`). Incremental on 0512. Item 4
+(D3b) of S/atl13/design.md. Room 83, room 68's 937, global scripts 98 and
+119 and the rooms that take the book's class 12 were re-read with descumm.
+Nothing was copied: numbers only.
+
+### What the original does
+
+- **937's Look** (room 68's object, verb 9). Room 79: a line. Room 80: a
+  line. Otherwise, only while 937 has class 12 (readable): if Var 239 is 0,
+  global 98 picks first. Then global 119 [83, 1] makes a temporary save and
+  loads room 83. Without class 12: a line. 937 starts with classes 2 and 12.
+  Room 73's local 202 (the dig going dark) takes class 12 away. Its 204
+  (lit), its exit, room 67's entry and room 28's exit give it back. Room
+  28's local 201 and room 48's local 200 are dark rooms too; they are not
+  modelled here (see the questions).
+- **Global 98** (the picks). Var 239 = 10 × (getRandomNr(3) + base), where
+  base is 15, 24 or 33 by getRandomNr(2). getRandomNr(n) gives 0 to n, so
+  239 takes 12 values: 150-180, 240-270 and 330-360. Var 240 is 1-3. Vars
+  241 and 242 are 1-4. Var 243 is 2 × 242 - 1 or 2 × 242.
+- **Room 83** (the pages). Its entry sets VERB_SCRIPT to 200 and runs 201
+  (page 1). Local 200 finds the object at the pointer:
+  - none: back (global 119 [Var 224, 2], which loads the temporary save);
+  - an object in state 0: nothing;
+  - 1103 or 1104: back;
+  - 1105, 1106 or 1115: page 1 (local 201); 1107, 1108 or 1116: page 2
+    (202); 1109, 1110 or 1117: page 3 (203); 1111, 1112 or 1118: page 4
+    (204); 1113, 1114 or 1119: page 5 (205);
+  - 1120: nothing.
+- Each page sets bit 37 + n, sets the states of 1103-1120 (its corners) and
+  prints 21 to 26 lines with print(254), colour 8. Only page 3 depends on
+  the picks: on 239, 240, both together, 241, 242 and 243. Because the
+  load is a temporary save, nothing done on the screen is kept.
+
+### What changes
+
+- **Catalog.**
+  - New table `kWorldReadings`, one row: `{4, 937, 83, 98, {239, 240, 241,
+    242, 243}, 200, 201, 5, 73, kWorldClassValue + 72}` (game, book,
+    screen, picks script, the five pick vars, taps script, first page, page
+    count, dark room, its lit value).
+  - Helpers: `worldReadingOf`, `worldReadingScreen`, `worldReadingCount`,
+    `worldReadingValueAt`, `worldReadingIndex`, `worldReadingPicked`,
+    `worldReadingPick` (98 ported, with a draw function),
+    `worldReadingKey` (mixed radix over the picks a print reads) and
+    `worldReadingValue` (for loading saves).
+  - Version `? 24`, header "atlantis-v49".
+  - No kept class, no `kWorldKeptValues` row, no ValueBits row, no new
+    pseudo-value. Kept-class slots +83 to +89 and ValueBits +22 to +25 are
+    untouched.
+- **Export** (`scummverseExportReading`, run in Atlantis's things export
+  after its own answers):
+  - Runs 98 3000 times with a fixed seed. Each draw must be one that
+    `worldReadingPick` can make, and each value must turn up (243 both
+    ways). Otherwise a "(kWorldReadings)" warning.
+  - Sets up room 83 without its entry. For each object, it makes that
+    object the only touchable one, sets its state to 1, puts the pointer at
+    its centre and runs 200. The result is filed: the page it shows (bits
+    38-42) or back (`_saveLoadFlag` 2). Every page must be reached.
+  - Runs each page for every one of the 1152 pick combinations, frame by
+    frame until it ends. It captures each print's text and position (new
+    `_scummverseDrawnAt` next to 0340's `_scummverseDrawn`, in
+    drawString) and the objects' states after. Positions, counts and
+    states must be the same for every pick; only the text may differ.
+  - Files "SVOB" answers in room 83, all Look, from 0:
+    - id 200, with 0: the taps (each object with its page, 0 for back);
+    - id 201-205, with 0: the page's object states;
+    - id 201-205, with k + 1: print k's line. `need` is the smallest set
+      of picks that decides the text (bit k for the k-th var). `value` is
+      `worldReadingKey`. The line is speaker 255, colour as printed.
+  - Room 83 is added to the exported screens (atlantis-83.svw).
+  - tools/export_worlds.py fails on any "(kWorldReadings)" warning.
+- **Sandbox.**
+  - Room 83 counts as a close-up: it cannot be entered directly.
+  - The carried book's Look shows the screen at page 1. It is refused in
+    room 73 while + 72 reads 0 (the dig dark): the book is just named, as
+    before. On first need, the picks are drawn by the new engine's own
+    `_draws` through `worldReadingPick`. They are then kept in `_kept`, and
+    loading a save keeps them (`worldReadingValue`).
+  - A page shows its objects' states as filed. Its prints are looked up by
+    the kept picks and joined, then told over the screen in chunks of up to
+    200 characters, split at sentence ends.
+  - A tap uses the first object whose rectangle holds it:
+    - state 0: nothing;
+    - one filed with a page: that page;
+    - one filed with 0, or no object: back (the usual close-up back).
+- **Self-test** `atlantisReadingPlayed` (verbs), 4 cases:
+  1. 937 carried in room 1: no picks; its Look shows room 83 at page 1; the
+     picks are drawn and valid; page 1's objects and text are as filed.
+  2. Tapping the object filed for page 3 shows page 3, its text by the kept
+     picks; a different first pick gives a different page 3; a tap on
+     nothing goes back to room 1.
+  3. Through a save and a load: the same picks; Look again shows the same
+     page 1.
+  4. In room 73 with the dig dark: no screen. Lit: the screen.
+- **Tools.**
+  - test_panel: the 0530 case. It checks the row, the counts and values,
+    every one of 98's 1152 draw paths (each picked, each key different),
+    the 243 rule and keys.
+  - test_sandbox_engine.py: `check_reading` (room 83 exported; the taps
+    exactly as local 200 maps them; each page's states; each print filed
+    once per value of its picks; pages 1, 2, 4 and 5 by no pick, page 3 by
+    all five between them) and the reading verbs line (4 cases from v49).
+  - export_worlds.py: the "(kWorldReadings)" fail block.
+
+### Tests
+
+All runs went through S/fix/heavy.sh with make -j2, on atla's 0512 tree.
+
+How the patch got here:
+- First Atlantis export: check_reading passed (215 rows), but the sandbox
+  rejected the whole things file ("bad effect"): every print's line had
+  empty text. A comment on the speaker line had swallowed the colour and
+  text assignments. Fixed. The verbs self-test was 0 of 0 then, and
+  Atlantis's other self-tests failed because the things file was not
+  loaded.
+- Second run: verbs PASS, reading 4 of 4.
+
+- One more fix after the full checks: tools/test_sandbox_engine.py's tour
+  counted room 83 as a place ("796 stops of 797 places"). It is now in the
+  tour's list of screens that are not places, as 0340's Grail diary page
+  is.
+
+Results of the patch as delivered:
+- Build rc 0 (make -j2). ut/run-all.sh: 21/21 PASS. test_panel: 199 PASS
+  (198 + the 0530 case).
+- Atlantis-only export: rc 0, no "(kWorldReadings)" warning. Its other
+  warnings are the same lines and counts as 0512's.
+- Python checks on the full export: check_reading 215 rows (taps 1, pages
+  5, prints 209). check_statues 4, check_stones 51, check_fists 15,
+  check_lit73 1, check_dig_wits 20, check_whole_vars 569. All PASS.
+- Two full exports are byte-identical (diff -rq: 0 lines). Against 0512's
+  full export (S/atla/exp/f1-512), 4 entries differ, all Atlantis's: the
+  new atlantis-83.svw, atlantis-things.svo (215 valued answers added, the
+  rest byte-identical), and the v48 -> v49 marker. No other game's file
+  changed.
+- Self-tests on the full export, compared with 0512's binary's run:
+  - doors and tour: PASS, their selftest lines identical.
+  - verbs: PASS, identical apart from one new line: "Fate of Atlantis's
+    reading: 4 of 4 ..., 2 pages, 1 kept through saves and loads, 1 dark;
+    0 failed". The test saves and restores the new engine's own draws, so
+    the other tests' random streams did not move.
+- tools/test_sandbox_engine.py on the final full export: rc 0, 225 PASS,
+  including "PASS: Fate of Atlantis's book read on its own screen ...: 215
+  rows (from 0530)" and the reading line (4 of 4).
+- Mutations of the catalog, each caught by test_panel (abort in the 0530
+  case):
+  - the row's fields one at a time: book 936, screen 82, picks script 97,
+    vars 242 and 243 swapped, taps 201, first page 202, pages 4, dark room
+    72, its value + 71, game 3;
+  - the fifth pick's count 7;
+  - 239's values with the wrong group step;
+  - the 243 rule as v4 / 2;
+  - the port of 98 drawing 243 one too high;
+  - the version left at 23.
+- Mutations of the new mechanisms, each rebuilt and each caught:
+  - export, need masks searched from one pick up: check_reading FAIL
+    (pages 1, 2, 4 and 5 filed by a pick);
+  - export, the shown page read one bit along: the export fails on its
+    "(kWorldReadings)" warnings, and check_reading FAILs on the taps;
+  - sandbox, picks drawn but not kept: verbs FAIL (case 1);
+  - sandbox, no dark refusal: verbs FAIL (case 4);
+  - sandbox, picks not kept on loading a save: verbs FAIL (case 3);
+  - sandbox, prints looked up only without picks: verbs FAIL (case 2,
+    page 3 the same for another pick).
+  - A first try of the page mutation did not compile (`page` is const).
+    It was replaced by the bit mutation above.
+- After the mutations, a clean rebuild from the same sources. It differs
+  from the tested binary in 38 bytes (build stamps), as 0512's did. Its
+  sources are identical to the tested tree's.
+- Not run: the story differential (no configured stock 2.9.1 tree here, as
+  in 0512) and test_all_data.py.
+
+### Questions (most faithful default taken)
+
+- The design says 239 has 9 values. 98 gives 12 (three groups of four).
+  The export checks and files all 12.
+- The design says page 4 depends on the picks. It does not. Only page 3
+  does (all five picks between its prints).
+- Rooms 28 and 48 are also dark rooms (their locals 201 and 200 take class
+  12), but the new engine does not model them, so the book can be read
+  there. In room 73, while it is dark, the book is just named, as before.
+  The game's own line for that case is not filed.
+- The picks are drawn the first time the book is read. The original draws
+  them at the same first read (98 runs only while 239 is 0). So a talk that
+  reads them before that (room 49's, by 239; design item 12) will need them
+  drawn at its own first need. readingPicks is the place for that.
+- The pages' text is told over the screen in chunks of up to 200
+  characters, split at sentence ends, in the order printed (left page
+  first). It is not drawn at the printed positions.
+
+### Counts the stacker must fix
+
+- test_panel: 198 -> 199 PASS lines (the 0530 case, placed after 0512's).
+- New table kWorldReadings (1 row) and its helpers. No kept classes, no
+  ValueBits rows, no kWorldKeptValues rows, no new pseudo-values. Slots +83
+  to +89 and ValueBits +22 to +25 are unused.
+- Atlantis export `? 24` ("atlantis-v49").
+- Atlantis's valued answers ("SVOB") 215 -> 430.
+- test_sandbox_engine.py: the tour's screens list gains atlantis-83.svw;
+  check_reading and the reading verbs line are gated on v49.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0527: its reading export after 0502's value-bytes
+  check in export.inc; the tour's close-up list keeps stack16's dig-74 with
+  0530's atlantis-83.

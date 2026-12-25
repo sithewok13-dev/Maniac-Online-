@@ -320,6 +320,12 @@ def main():
         if dims:
             print('\n'.join(dims) + '\nFAIL: a place\'s colours not dimmed or lit as its entry leaves them (common/scummverse_world_catalog.h, kWorldLitPlaces)')
             return 1
+        # (From 0530 a book read on a screen of its own not as its scripts
+        # read it, kWorldReadings.)
+        readings = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldReadings)' in line]
+        if readings:
+            print('\n'.join(readings) + '\nFAIL: a book\'s pages not as its scripts show them (common/scummverse_world_catalog.h, kWorldReadings)')
+            return 1
         # (From 0470 a vortex's doors or levers not as its game starts them, kWorldVortexRows.)
         vortices = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldVortexRows)' in line]
         if vortices:

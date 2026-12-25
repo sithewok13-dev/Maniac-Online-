@@ -901,6 +901,61 @@ def check_dig_wits(worlds):
     return len(jar) + len(tank) + len(part) + len(opened) + len(back) + len(bead) + len(mound)
 
 
+def check_reading(worlds):
+    """(From 0530) Fate of Atlantis's book read on its own screen, wherever
+    its export is 0530's (atlantis-v49): room 83 exported; its taps (local
+    200, Look, filed with nothing) each of the five pages turned to by some
+    thing, back by some; each page (201 to 205) its things' pictures; each
+    print a line or none, filed once for each pick its `need` turns on (12,
+    3, 4, 4 and 8 values: 239 to 243), all prints of pages 1, 2, 4 and 5 by
+    none, page 3's by all five between them. The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 49) or not path.exists():
+        return 0
+    if not (worlds/'atlantis-83.svw').exists():
+        raise SystemExit('FAIL: Fate of Atlantis\'s book\'s screen (room 83) not exported (export atlantis again: tools/export_worlds.py)')
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 83 and a[2] == LOOK and a[3] == 0]
+    counts = (12, 3, 4, 4, 8)
+    wrong = []
+    taps = [a for a in rows if a[1] == 200 and a[4] == 0]
+    turned = {o[1]: o[2] for a in taps for o in a[11] if o[0] == 83}
+    # (Room 83's local 200: 1103 and 1104 back; then three a page, 1105 to
+    # 1114 two by two and 1115 to 1119 one by one; 1120 nothing.)
+    want = {1103: 0, 1104: 0, 1115: 1, 1116: 2, 1117: 3, 1118: 4, 1119: 5}
+    want.update({1105 + k: 1 + k // 2 for k in range(10)})
+    if len(taps) != 1 or turned != want:
+        wrong.append(('taps', len(taps), sorted(turned.items())))
+    total = len(taps)
+    for page in range(1, 6):
+        script = 200 + page
+        base = [a for a in rows if a[1] == script and a[4] == 0]
+        if len(base) != 1 or not base[0][11] or base[0][9] or base[0][5]:
+            wrong.append(('page', page, len(base)))
+        prints = {}
+        for a in rows:
+            if a[1] == script and a[4]:
+                prints.setdefault(a[4], []).append(a)
+        if not prints or sorted(prints) != list(range(1, len(prints) + 1)):
+            wrong.append(('prints', page, sorted(prints)))
+        needs = 0
+        for slot, filed in prints.items():
+            need = {a[9] for a in filed}
+            values = sorted(a[5] for a in filed)
+            many = 1
+            for k in range(5):
+                if next(iter(need)) >> k & 1:
+                    many *= counts[k]
+            if len(need) != 1 or values != list(range(many)) or any(a[10] > 1 for a in filed):
+                wrong.append(('print', page, slot, sorted(need), len(values)))
+            needs |= next(iter(need))
+        if needs != (31 if page == 3 else 0):
+            wrong.append(('picks', page, needs))
+        total += len(base) + sum(len(f) for f in prints.values())
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s book\'s pages not filed as room 83\'s scripts show them: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return total
+
+
 def answer_effects(path):
     """(From 0510) A things file's answers ("SVO9" and on) as
     {(room, object, verb kind, the picture played from, the thing with it):
@@ -2499,6 +2554,9 @@ if __name__ == '__main__':
         wits = check_dig_wits(worlds)
         if wits:
             print(f'PASS: Fate of Atlantis\'s Thera dig off the fists path: the jar\'s fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead, 1004 on the wits and team paths: {wits} answers (from 0512)')
+        reading = check_reading(worlds)
+        if reading:
+            print(f'PASS: Fate of Atlantis\'s book read on its own screen: its taps, five pages, their prints by the picks 98 draws: {reading} rows (from 0530)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4472,6 +4530,15 @@ if __name__ == '__main__':
         dwCases = 4 if exported_since(worlds, 'atlantis', 48) and (worlds/'atlantis-67.svw').exists() else 0
         if dwCases and (not dw or dw.group(7) != '0' or dw.group(1) != dw.group(2) or int(dw.group(2)) < dwCases or any(int(dw.group(k)) < 1 for k in (3, 4, 5, 6))):
             raise SystemExit('FAIL: Fate of Atlantis\'s dig off the fists path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0530) Fate of Atlantis's book read, where its export is 0530's
+        # (atlantis-v49).
+        rb = re.search(r"selftest Fate of Atlantis's reading: (\d+) of (\d+) played as a player plays them .*?, (\d+) pages, (\d+) kept through saves and loads, (\d+) dark; (\d+) failed", output)
+        rbCases = 4 if exported_since(worlds, 'atlantis', 49) and (worlds/'atlantis-83.svw').exists() else 0
+        if rbCases and (not rb or rb.group(6) != '0' or rb.group(1) != rb.group(2) or int(rb.group(2)) < rbCases or int(rb.group(3)) < 2 or int(rb.group(4)) < 1 or int(rb.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s reading (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if rb:
+            print(f'PASS: {rb.group(1)} of Fate of Atlantis\'s reading played as a player plays them (937 looked at: room 83, its picks drawn, pages 1 and 3 as filed, back; refused in the dig unlit), '
+                  f'{rb.group(3)} pages, {rb.group(4)} kept, {rb.group(5)} dark')
         if dw:
             print(f'PASS: {dw.group(1)} of Fate of Atlantis\'s dig off the fists path played as a player plays them (the jar\'s fuel, the generator, 1013 powered, 1007 and 1011, 994 on the team\'s path), '
                   f'{dw.group(3)} fuelled, {dw.group(4)} powered, {dw.group(5)} parts, {dw.group(6)} kept')
@@ -5857,8 +5924,10 @@ if __name__ == '__main__':
         # close-up its markings show, no place; from 0483 The Curse's duelling
         # field, room 24, the screen shown from the clearing's way to it, 588,
         # no place; from 0487 The Dig's lab's panel's close-up, room 74, the
-        # close-up its tap shows (counted here from 0515).)
-        insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # close-up its tap shows (counted here from 0515); from 0530 Fate of
+        # Atlantis's book's pages, room 83, the screen its Look shows carried,
+        # no place.)
+        insides = {'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

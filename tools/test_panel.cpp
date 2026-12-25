@@ -10815,6 +10815,61 @@ int main() {
 		assert(late == 1);
 	}
 	std::puts("PASS: from 0512 Fate of Atlantis's Thera dig off the fists path (the jar's fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead: + 80 to + 82, bit 352) in the catalog");
+	// (From 0530) Fate of Atlantis's book read (kWorldReadings): 937, its
+	// screen room 83, its picks by global 98 into 239 to 243, its taps by
+	// local 200, its pages locals 201 to 205, refused in room 73 while 1002's
+	// class 12 (kWorldKeptClasses' +72) reads 0; 98's draws as its script
+	// makes them, each pick's values, the fifth by the fourth; the keys one
+	// for each pick; version 49 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(worldExportVersion("atlantis") >= 49);
+		const WorldReading *rd = worldReadingOf(atlantis, 937);
+		assert(rd && rd == worldReadingScreen(atlantis, 83) && rd->game == atlantis && rd->book == 937 && rd->screen == 83 && rd->picks == 98 && rd->taps == 200 && rd->first == 201 && rd->pages == 5 &&
+			rd->darkRoom == 73 && rd->dark == kWorldClassValue + 72);
+		const int vars[kWorldReadingPicks] = {239, 240, 241, 242, 243};
+		for (int k = 0; k < kWorldReadingPicks; ++k) assert(rd->vars[k] == vars[k]);
+		const WorldKeptClass *generator = worldKeptClass(atlantis, rd->dark);
+		assert(generator && generator->object == 1002 && generator->cls == 12);
+		assert(!worldReadingOf(atlantis, 936) && !worldReadingOf(atlantis + 1, 937) && !worldReadingScreen(atlantis, 81) && sizeof(kWorldReadings) / sizeof(kWorldReadings[0]) == 1);
+		const int counts[kWorldReadingPicks] = {12, 3, 4, 4, 8};
+		for (int k = 0; k < kWorldReadingPicks; ++k) {
+			assert(worldReadingCount(k) == counts[k] && worldReadingIndex(k, 0) < 0);
+			for (int i = 0; i < counts[k]; ++i) assert(worldReadingIndex(k, worldReadingValueAt(k, i)) == i && worldReadingValue(atlantis, vars[k], worldReadingValueAt(k, i)) && !worldReadingValue(atlantis + 1, vars[k], worldReadingValueAt(k, i)));
+			assert(!worldReadingValue(atlantis, vars[k], 0));
+		}
+		assert(worldReadingCount(5) == 0 && !worldReadingValue(atlantis, 238, 1) && !worldReadingValue(atlantis, 244, 1));
+		const int firsts[12] = {150, 160, 170, 180, 240, 250, 260, 270, 330, 340, 350, 360};
+		for (int i = 0; i < 12; ++i) assert(worldReadingValueAt(0, i) == firsts[i]);
+		assert(worldReadingIndex(0, 190) < 0 && worldReadingIndex(0, 230) < 0 && worldReadingIndex(1, 4) < 0 && worldReadingIndex(2, 5) < 0 && worldReadingIndex(4, 9) < 0);
+		// (Every way 98 draws: its six draws each 0 to n.)
+		const int most[6] = {2, 3, 2, 3, 3, 1};
+		std::vector<bool> made(12 * 3 * 4 * 4 * 8, false);
+		int ways = 0;
+		for (int w = 0; w < 3 * 4 * 3 * 4 * 4 * 2; ++w) {
+			int left = w, at = 0, d[6];
+			for (int j = 0; j < 6; ++j) { d[j] = left % (most[j] + 1); left /= most[j] + 1; }
+			int v[kWorldReadingPicks];
+			worldReadingPick([&](int n) { assert(at < 6 && n == most[at]); return d[at++]; }, v);
+			assert(at == 6 && worldReadingPicked(v));
+			const int key = worldReadingKey(31, v);
+			assert(key >= 0 && key < 12 * 3 * 4 * 4 * 8 && !made[key]);
+			made[key] = true;
+			++ways;
+			int u[kWorldReadingPicks];
+			for (int k = 0; k < kWorldReadingPicks; ++k) u[k] = v[k];
+			u[4] = v[3] == 4 ? 1 : 2 * v[3] + 1;
+			assert(!worldReadingPicked(u));
+			u[4] = v[4]; u[0] = 190;
+			assert(!worldReadingPicked(u) && worldReadingKey(1, u) < 0 && worldReadingKey(30, u) == worldReadingKey(30, v));
+		}
+		assert(ways == 1152 && std::count(made.begin(), made.end(), true) == 1152);
+		const int one[kWorldReadingPicks] = {150, 1, 1, 1, 1}, last[kWorldReadingPicks] = {360, 3, 4, 4, 8}, mid[kWorldReadingPicks] = {250, 2, 3, 1, 2};
+		assert(worldReadingKey(31, one) == 0 && worldReadingKey(0, last) == 0 && worldReadingKey(1, last) == 11 && worldReadingKey(2, last) == 2 && worldReadingKey(31, last) == 12 * 3 * 4 * 4 * 8 - 1);
+		assert(worldReadingKey(1 | 4, mid) == 5 + 12 * 2 && worldReadingKey(8 | 16, mid) == 0 + 4 * 1 && worldReadingPicked(mid) && worldReadingPicked(one) && worldReadingPicked(last));
+	}
+	std::puts("PASS: from 0530 Fate of Atlantis's book read on its own screen (937, room 83, its picks by 98 into 239 to 243, kWorldReadings), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
