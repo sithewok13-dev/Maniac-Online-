@@ -1,0 +1,276 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 783f4184..3970e6f7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1120,9 +1120,13 @@ static const int kWorldExportVersion = 25;
+ // From 0611 Day of the Tentacle's (the finale's doors and stairs refused
+ // while Bernard is small, bit 185: 31's 263 and 260, 41's 415 and 32's
+ // 273): "tentacle-v69" (provisional: the stacker renumbers).
++// From 0612 Day of the Tentacle's (the finale's talk with the Purple
++// Tentacle, room 29's 241, by global script 204 and bits 209, 210 and 211;
++// its last choice the end, global script 38: bit 260, Bernard grown back,
++// room 34): "tentacle-v70" (provisional: the stacker renumbers).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 44 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 45 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 42 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593)
+@@ -4258,6 +4262,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{5, 217, {2, 0, 0, 0}}, {5, 218, {2, 3, 0, 0}}, // (from 0535 the yard's fence (room 49's 506) opened, and where the cat is, 2 by the fence and 3 caught: see kWorldValueReaders)
+ 	{5, 0x8000 + 81, {1, 0, 0, 0}}, {5, 0x8000 + 82, {1, 0, 0, 0}}, {5, 0x8000 + 83, {1, 0, 0, 0}}, {5, 0x8000 + 143, {1, 0, 0, 0}}, {5, 0x8000 + 144, {1, 0, 0, 0}}, {5, 0x8000 + 145, {1, 0, 0, 0}},
+ 	{5, 0x8000 + 154, {1, 0, 0, 0}}, {5, 0x8000 + 196, {1, 0, 0, 0}}, // (from 0536 the human show's judging: each of its three won and asked, all won, and the mummy back from the show: see kWorldTalks)
++	{5, 0x8000 + 209, {1, 0, 0, 0}}, {5, 0x8000 + 210, {1, 0, 0, 0}}, {5, 0x8000 + 211, {1, 0, 0, 0}}, {5, 0x8000 + 260, {1, 0, 0, 0}}, // (from 0612 the finale's talk with the Purple Tentacle (room 29, 241): its menus' choices kept, and the end: see kWorldTalks)
+ 	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
+ 	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
+ 	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
+@@ -4883,7 +4888,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{4, 73, 1003}, {4, 73, 1006}, // (from 0531 the Thera dig's pedestal, made touchable by 998 used with 1000; the Sunstone in it, by 1003 used with 934)
+ 	{4, 67, 917}, {4, 67, 924}, // (from 0542 the desert dig's 917 and 924, made touchable by 929 opened: see kWorldValueReaders)
+ 	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
+-	{5, 39, 377}, {5, 39, 381},
++	{5, 39, 377}, {5, 39, 381}, {5, 29, 241}, // (from 0612 the Purple Tentacle, made touchable by global script 35)
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+ 	{2, 34, 586}, // (from 0429 Rusty dead in the Forge, made touchable by room 38's cut-scene, global script 87)
+ 	{2, 47, 703}, // (from 0523 Loom's room 47's 703, made touchable by global script 100, 697's vision: see kWorldValueReaders)
+@@ -9649,11 +9654,36 @@ inline bool worldTalkCamera(int game, int room, int object) {
+ 	for (const WorldTalkCamera &c : kWorldTalkCameras) if (c.game == game && c.room == room && c.object == object) return true;
+ 	return false;
+ }
+-static const WorldTalkGameEnd kWorldTalkGameEnds[] = {{3, 46, 83}};
++static const WorldTalkGameEnd kWorldTalkGameEnds[] = {{3, 46, 83}, {5, 29, 38}}; // (from 0612 Day of the Tentacle's lab: global 38, the end)
+ inline const WorldTalkGameEnd *worldTalkGameEnd(int game, int room) {
+ 	for (const WorldTalkGameEnd &e : kWorldTalkGameEnds) if (e.game == game && e.room == room) return &e;
+ 	return nullptr;
+ }
++// From 0612 a game's end, a trial value kept at 1 once the one played has
++// played to it (0x5C00 + its game; provisional: the same base as digd's
++// 0514, whose taps end a game so too). Not one of its game's own variables.
++// (From 0612: shared with 0514, which defines it the same, its game's
++// end: one definition kept as stacked, 0514's.)
++// From 0612 a talk whose step chains its game's end (its room's
++// kWorldTalkGameEnds row, `script`), as the new engine plays it: the
++// export leaves `ends` at 1 in that step; the new engine, at its end, keeps
++// `sets` at 1 and `clears` at 0, takes the one played to `to` and tells the
++// end in its own words (nothing of its end's own scenes played). Keyed by
++// the talk's thing, not its room: Day of the Tentacle's lab (room 29) has
++// Dr. Fred's talk too. The Purple Tentacle's (241, global script 36; its
++// end global 38, which sets bit 260 and grows Bernard back, then rooms 90,
++// 34 and the credits, 88).
++struct WorldTalkFinal { short game, room; int object; short script; int sets, clears; short to; int ends; };
++static const WorldTalkFinal kWorldTalkFinals[] = {{5, 29, 241, 38, 0x8000 + 260, 0x8000 + 185, 34, kWorldEndTapValue + 5}};
++static inline const WorldTalkFinal *worldTalkFinal(int game, int room, int object) {
++	for (const WorldTalkFinal &f : kWorldTalkFinals) if (f.game == game && f.room == room && f.object == object) return &f;
++	return nullptr;
++}
++static inline int worldTalkFinalRow(int game, int room, int object) { // (by its index, not its address: each unit has its own copy of the table)
++	for (int k = 0; k < (int)(sizeof(kWorldTalkFinals) / sizeof(kWorldTalkFinals[0])); ++k)
++		if (kWorldTalkFinals[k].game == game && kWorldTalkFinals[k].room == room && kWorldTalkFinals[k].object == object) return k;
++	return -1;
++}
+ struct WorldTalk { short game, room; int object; short kind, costume; int reads, gives; int also[kWorldTalkAlso]; };
+ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
+ 	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
+@@ -9777,6 +9807,10 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// 201; with his contract carried, until he has given his word (bit 37),
+ 	// 202; else 203.)
+ 	{5, 29, 222, kWorldVerbTalk, 0, 0x8000 + 198, 0, {kWorldCarriedValue + 3, 0x8000 + 37, 0}},
++	// (From 0612 the Purple Tentacle's in the finale (room 29, 241; global
++	// script 36, read with descumm, nothing copied): by the ball's film
++	// (bit 204) and his menus' choices (bits 209, 210 and 211).)
++	{5, 29, 241, kWorldVerbTalk, 0, 0x8000 + 204, 0, {0x8000 + 209, 0x8000 + 210, 0x8000 + 211, 0}},
+ 	// (From 0350 Full Throttle's Mo, room 17, 106: the coin's teeth on her
+ 	// (her verb 10) start her local script 2003, which sets its verb script
+ 	// to 12 and has global 3 [5] set its verbs 120 to 128 up, each of her
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index b8fb5a51..5697c1a6 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -11285,6 +11285,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (gameEnd && taken && isScriptRunning(gameEnd->script)) {
+ 				after(b, t.room, s);
+ 				s.pictures.clear(); s.touches.clear();
++				// (From 0612 a talk's own end of its game, kWorldTalkFinals: its
++				// end value left at 1 in that step, the new engine's to tell.)
++				if (const WorldTalkFinal *fin = worldTalkFinal(gameIndex, t.room, t.object))
++					if (fin->script == gameEnd->script && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(fin->ends); s.leaves.push_back(1); }
+ 				r.steps.push_back(s);
+ 				r.ended = true;
+ 				break;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 3357c6d7..b5bc6485 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -8031,9 +8031,17 @@ void SandboxEngine::dialogDoes() {
+ 	// what a value only added to holds and the money summed wide, held within
+ 	// 0 to the most an int holds: a damaged file's or state's would overflow.)
+ 	auto held = [](long long v) { return (int)(v < 0 ? 0 : v > 0x7FFFFFFFLL ? 0x7FFFFFFFLL : v); };
++	// (From 0612 a talk's own end of its game, kWorldTalkFinals: the step
++	// that leaves its end value at 1, told as the talk ends.)
++	int finalRow = -1;
++	{
++		int room, object, kind, costume, reads;
++		if (_catch.game < 0 && TalksBridge::talk(g, _dialog.talk, room, object, kind, costume, reads)) finalRow = worldTalkFinalRow(g, room, object);
++	}
+ 	for (int k = 0; k < TalksBridge::stepLeaves(); ++k) {
+ 		int var, value;
+ 		if (!TalksBridge::stepLeave(k, var, value)) continue;
++		if (finalRow >= 0 && var == kWorldTalkFinals[finalRow].ends && value == 1) { _dialog.final = finalRow; continue; }
+ 		if (_catch.game == g && _catch.ends && var == _catch.ends) _catch.ended = value; // (from 0352 a guard's catch's end, kept or not)
+ 		// (From 0426 one its script reads by a threshold, kWorldCatchEnds: at
+ 		// it or above talked past, below a fight. The ticket taker's.)
+@@ -8244,10 +8252,13 @@ void SandboxEngine::dialogChoose(int index) {
+ // away; kept.
+ void SandboxEngine::dialogEnd(bool keep) {
+ 	if (!keep) _handOff = HandOff(); // (from 0507)
++	const int final = _dialog.final;
+ 	PanelBridge::clearChoices();
+ 	TalksBridge::end();
+ 	_dialog = DialogPlay();
+ 	_dirty = true;
++	// (From 0612 its game's end, kWorldTalkFinals: told, not let go.)
++	if (keep && final >= 0 && _catch.game < 0) { talkFinal(final); return; }
+ 	// (From 0352 a guard's catch's talk over: the catch over, as its end
+ 	// has it; let go, nothing.)
+ 	if (_catch.game >= 0) {
+@@ -8258,6 +8269,31 @@ void SandboxEngine::dialogEnd(bool keep) {
+ 	if (keep && !_testing) saveState();
+ }
+ 
++// From 0612 a talk's own end of its game (kWorldTalkFinals; Day of the
++// Tentacle's Purple Tentacle's, room 29, 241: global script 38 begun):
++// as its end leaves things where the new engine plays on, `sets` kept at 1
++// and `clears` at 0 (bit 260 set, Bernard grown back, bit 185), its end
++// value at 1, the one played taken to `to` (room 34, where its last scene
++// plays), the end told in the engine's own words; its scenes (rooms 90 and
++// 34) and its credits (88) not played, nor what global 38 leaves in room 29
++// (236 to 238, 224, 301: noted).
++void SandboxEngine::talkFinal(int row) {
++	if (row < 0 || row >= (int)(sizeof(kWorldTalkFinals) / sizeof(kWorldTalkFinals[0]))) return;
++	const WorldTalkFinal &f = kWorldTalkFinals[row];
++	if (f.game != _game) return;
++	if (f.sets) _kept[f.game * 65536 + f.sets] = 1;
++	if (f.clears) _kept.erase(f.game * 65536 + f.clears);
++	_kept[f.game * 65536 + f.ends] = 1;
++	if (_player >= 0) StageBridge::stop(_player);
++	_action = 0; _target = -1; _door = -1; _opening = 0;
++	Common::String problem;
++	if (f.to && installed(f.game, f.to) && !enter(f.game, f.to, 0, problem)) warning("SCUMMVERSE sandbox: the end's place (%d) not entered: %s", f.to, problem.c_str());
++	_dirty = true;
++	if (_testing) return;
++	announce("The original game ends here. (Its last scenes and its credits are not played here.)");
++	saveState();
++}
++
+ // From 0352 a talk begun by a script (kWorldScriptTalks): its things to show
+ // (its show menu's, kWorldTalkShows) not carried now, not among its choices;
+ // any other talk's choices all.
+@@ -13878,7 +13914,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// index among those its game draws from, a drawing 24 bits.)
+ 			const bool marked = g >= 0 && g < worldGameCount() && worldMarksValue(g, var) && value >= 0 &&
+ 				(var < kWorldMarksValue + 3 ? value <= worldMarkings(g)->patterns : value <= 0xFFFFFF);
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
++			// (From 0612 a game's end, kWorldTalkFinals' `ends`: 1 only, of a game
++			// one of whose talks ends it.)
++			bool ended = false;
++			for (const WorldTalkFinal &f : kWorldTalkFinals) ended = ended || (f.game == g && f.ends == var);
++			if (ended && value != 1) continue;
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 		}
+ 		Common::Array<Later> later;
+@@ -16932,6 +16973,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		// scripts 31 and 32 shrink him (bit 185, by global script 113).
+ 		// Through a save and a load.)
+ 		const int finaleOn = 0x8000 + 186, small = 0x8000 + 185, taken = 0x8000 + 357, filmed = 0x8000 + 204;
++		Common::HashMap<int, int> keptBall, picturesBall, touchedBall; // (from 0612 as the ball's case leaves it: the lab, 241 touchable)
+ 		const bool ball = ok && orders && installed(g, 41) && installed(g, 29) && PanelBridge::valueAnswered(g, 41, 423, kWorldVerbPickUp, 0, 0, 0, worldValueKey(1, 0));
+ 		if (ball) {
+ 			++c.cases;
+@@ -16943,7 +16985,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			ok = ok && check(keptValue(g, small) == 1, "Bernard not shrunk at the end of global script 35 (global scripts 31, 32 and 113: bit 185)");
+ 			ok = ok && check(saved() && keptValue(g, taken) == 1 && keptValue(g, filmed) == 1 && keptValue(g, small) == 1 && !carriedCount(41, 423) && enter(g, 29, 0, problem) && shown(241) && !shown(240),
+ 				"the bowling ball's answers not kept through a save and a load");
+-			if (ok) { ++c.played; ++c.kept; }
++			if (ok) { ++c.played; ++c.kept; keptBall = _kept; picturesBall = _pictures; touchedBall = _touched; }
+ 		}
+ 		// (From 0488, where its export has them, "tentacle-v62": Bernard
+ 		// growing back and the mouse holes, a case more (kWorldValueClocks;
+@@ -17105,6 +17147,55 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 			ok = ok && check((smallNow(false), walkDoor(31, 260)) && _room == 34, "the lobby's stairs (260) not climbed big to room 34");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0612, where its export has them, "tentacle-v68" (provisional):
++		// the finale's talk with the Purple Tentacle and the end, a case more
++		// (global scripts 36 and 38, read with descumm, nothing copied). As the
++		// ball's case leaves the lab (bits 204 and 185, 241 touchable): 241
++		// talked to, 124 not offered; 123 ends the talk, nothing kept. Again:
++		// 121 (bit 210), its 122 (bit 209), 123. Through a save and a load,
++		// both kept; again: 124 not offered yet, 120 (bit 211), its 120 back,
++		// 124 offered, 123. Again: 124 (offered with bits 209 and 211): the
++		// end (kWorldTalkFinals: global 38 begun), bit 260 set, Bernard grown
++		// back (bit 185 clear), the end value at 1, the one played in room
++		// 34; kept through a save and a load.)
++		const bool endCase = ok && installed(g, 43) && installed(g, 29) && !keptBall.empty();
++		if (endCase) {
++			what = "Day of the Tentacle's finale: the Purple Tentacle's talk and the end (rooms 29 and 34)";
++			++c.cases;
++			fresh();
++			const int asked = 0x8000 + 209, told = 0x8000 + 210, chosen = 0x8000 + 211, over = 0x8000 + 260, end = kWorldEndTapValue + g;
++			auto talkSettle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++			auto offered = [&](int number) {
++				if (_dialog.phase != kDialogChoosing) return false;
++				for (int k = 0; k < TalksBridge::choices(); ++k) { int id; char text[8]; if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) return true; }
++				return false;
++			};
++			auto choose = [&](int number) {
++				if (_dialog.phase != kDialogChoosing) return false;
++				int index = -1;
++				for (int k = 0; k < TalksBridge::choices(); ++k) { int id; char text[8]; if (TalksBridge::choice(k, id, text, sizeof(text)) && id == number) index = k; }
++				if (index < 0) return false;
++				dialogChoose(index);
++				talkSettle();
++				return true;
++			};
++			auto talk = [&]() { return _room == 29 && tap(kWorldVerbTalk, 241) && (talkSettle(), _dialog.phase == kDialogChoosing); };
++			_kept = keptBall; _pictures = picturesBall; _touched = touchedBall;
++			ok = check(enter(g, 29, 0, problem) && keptValue(g, filmed) == 1 && keptValue(g, small) == 1 && shown(241) && !shown(240),
++				"the finale's lab not as the ball's case leaves it (bits 204 and 185, 241 touchable, 240 not)");
++			ok = ok && check(talk() && offered(121) && offered(120) && offered(122) && !offered(124) && choose(123) && !_dialog.phase && _room == 29 && !keptValue(g, end) && !keptValue(g, asked),
++				"the Purple Tentacle's talk (241, global script 36) not begun, or not ended by 123, as its game has it");
++			ok = ok && check(talk() && choose(121) && keptValue(g, told) == 1 && choose(122) && keptValue(g, asked) == 1 && choose(123) && !_dialog.phase && !keptValue(g, end) && !keptValue(g, over),
++				"the Purple Tentacle's 121 and its 122 not as its game has them (bits 210 and 209, no end)");
++			ok = ok && check(saved() && keptValue(g, asked) == 1 && keptValue(g, told) == 1 && enter(g, 29, 0, problem) && talk() && !offered(124) && choose(120) && keptValue(g, chosen) == 1 &&
++				choose(120) && offered(124) && choose(123) && !_dialog.phase && !keptValue(g, end),
++				"the Purple Tentacle's 124 not offered as its game offers it (bits 209 and 211; kept through a save and a load)");
++			ok = ok && check(talk() && offered(124) && choose(124) && !_dialog.phase && keptValue(g, end) == 1 && keptValue(g, over) == 1 && !keptValue(g, small) && _room == 34,
++				"the Purple Tentacle's 124 not ending the game as its game ends it (global script 38: bit 260, Bernard grown back, room 34)");
++			ok = ok && check(saved() && keptValue(g, end) == 1 && keptValue(g, over) == 1 && !keptValue(g, small) && _room == 34,
++				"the end not kept through a save and a load");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0477, where its export has them, "tentacle-v60": Laverne's
+ 	// disguise and the lobby's guards as a player plays them, a case more.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e731d9bd..42f5a58e 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -651,7 +651,7 @@ private:
+ 	// (kWorldMoneys) is a value kept, its thing carried while there is any,
+ 	// named by its count; a door's and an entry's values (kWorldDoorValues,
+ 	// kWorldEntryValues) as their scripts leave them.
+-	struct DialogPlay { int phase = 0, game = -1, talk = -1, person = -1, thing = -1; };
++	struct DialogPlay { int phase = 0, game = -1, talk = -1, person = -1, thing = -1, final = -1; }; // (from 0612 `final`: a kWorldTalkFinals row its step ended, by its index)
+ 	DialogPlay _dialog;
+ 	// (From 0507 a talk of kWorldTalkHandOffs whose step set its value: its
+ 	// thing and verb, gone on with by the new engine's own rules once the
+@@ -665,6 +665,7 @@ private:
+ 	bool dialogTapWhile(int screenX, int screenY);
+ 	void dialogStep(int ticks);
+ 	void dialogChoose(int index);
++	void talkFinal(int row); // (from 0612 a talk's own end of its game, kWorldTalkFinals)
+ 	void dialogDoes();
+ 	void dialogEnd(bool keep = true);
+ 	bool dialogWaitGiven(int item, int person); // (from 0508: kWorldTalkWaits)

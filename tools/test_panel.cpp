@@ -6383,7 +6383,7 @@ int main() {
 		for (const WorldTalkShowBare &b : kWorldTalkShowsBare) { assert(worldTalkShow(b.game) && b.script > 0 && b.verbScript > 0); bare += b.game == indy3 && b.script == 117 && b.verbScript == 18; }
 		assert(bare == 1 && (int)(sizeof(kWorldTalkShowsBare) / sizeof(kWorldTalkShowsBare[0])) == 1);
 		const WorldTalkGameEnd *end = worldTalkGameEnd(indy3, 46);
-		assert(end && end->script == 83 && !worldTalkGameEnd(indy3, 185) && !worldTalkGameEnd(indy3, 45) && (int)(sizeof(kWorldTalkGameEnds) / sizeof(kWorldTalkGameEnds[0])) == 1);
+		assert(end && end->script == 83 && !worldTalkGameEnd(indy3, 185) && !worldTalkGameEnd(indy3, 45) && (int)(sizeof(kWorldTalkGameEnds) / sizeof(kWorldTalkGameEnds[0])) == 2); // (from 0612 two: Day of the Tentacle's lab too)
 		for (int g = 0; g < games; ++g) assert(g == indy3 || !worldTalkGameEnd(g, 46));
 	}
 	std::puts("PASS: from 0425 the Last Crusade's Berlin in the catalog (room 46 a place past the first checkpoint, global 117's talk, its show menu with no cancel, its game's end)");
@@ -10060,6 +10060,48 @@ int main() {
 			if (v.game == dott && v.room == 31 && (v.object == 262 || v.object == 261 || v.object == 264)) assert(v.reads == kWorldLobbyBits);
 	}
 	std::puts("PASS: from 0611 Day of the Tentacle's finale doors and stairs refused while Bernard is small (seven readers by bit 185: rooms 31, 41 and 32) in the catalog");
+	// (From 0612 Day of the Tentacle's finale talk and its end: the Purple
+	// Tentacle's talk (room 29, 241) by bit 204, its `also` bits 209, 210 and
+	// 211, each kept at 1 with bit 260, none at the start; 241 revealed; the
+	// lab's game end (global 38) beside the Last Crusade's Berlin; one final
+	// row, keyed by its talk's thing (not Dr. Fred's, 222, in the same room),
+	// its script its room's game end, its `sets` and `clears` kept values,
+	// its end value kWorldEndTapValue + its game, past every other pseudo
+	// value's range; export version 70 (provisional).)
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 70);
+		int talks = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != dott || t.room != 29 || t.object != 241) continue;
+			assert(t.kind == kWorldVerbTalk && !t.costume && t.reads == 0x8000 + 204 && !t.gives && t.also[0] == 0x8000 + 209 && t.also[1] == 0x8000 + 210 && t.also[2] == 0x8000 + 211 && !t.also[3]);
+			++talks;
+		}
+		assert(talks == 1);
+		for (int v : {0x8000 + 209, 0x8000 + 210, 0x8000 + 211, 0x8000 + 260}) assert(worldKeptValue(dott, v) && !worldKeptStart(dott, v) && worldKeptValueAs(dott, v, 1) == 1);
+		bool revealed = false;
+		for (const WorldValueRevealed &r : kWorldValueRevealeds) revealed = revealed || (r.game == dott && r.room == 29 && r.object == 241);
+		assert(revealed);
+		const WorldTalkGameEnd *lab = worldTalkGameEnd(dott, 29);
+		assert(lab && lab->script == 38);
+		assert((int)(sizeof(kWorldTalkFinals) / sizeof(kWorldTalkFinals[0])) == 1);
+		for (const WorldTalkFinal &f : kWorldTalkFinals) {
+			const WorldTalkGameEnd *e = worldTalkGameEnd(f.game, f.room);
+			assert(f.game >= 0 && f.game < games && e && e->script == f.script && f.object > 0 && worldKeptValue(f.game, f.sets) && worldKeptValue(f.game, f.clears) && f.sets != f.clears && f.to > 0);
+			assert(f.ends == kWorldEndTapValue + f.game && !worldKeptValue(f.game, f.ends));
+			int rows = 0;
+			for (const WorldTalk &t : kWorldTalks) rows += t.game == f.game && t.room == f.room && t.object == f.object;
+			assert(rows == 1);
+		}
+		const WorldTalkFinal *fin = worldTalkFinal(dott, 29, 241);
+		assert(fin && fin->script == 38 && fin->sets == 0x8000 + 260 && fin->clears == 0x8000 + 185 && fin->to == 34 && worldTalkFinalRow(dott, 29, 241) == 0);
+		assert(!worldTalkFinal(dott, 29, 222) && worldTalkFinalRow(dott, 29, 222) == -1 && !worldTalkFinal(dott + 1, 29, 241));
+		assert(kWorldEndTapValue > kWorldBitsValue + (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldEndTapValue > kWorldSessionValue + 0x100 && kWorldEndTapValue + 0xFF < kWorldAlsoCarried && kWorldEndTapValue + 0xFF < kWorldCarriedValue); // (0x5C00 to 0x5CFF: no other value's)
+	}
+	std::puts("PASS: from 0612 Day of the Tentacle's finale talk with the Purple Tentacle and the end (room 29, 241: bits 209, 210, 211 and 260 kept, global 38 the lab's game end, kWorldTalkFinals by its thing, the end value) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

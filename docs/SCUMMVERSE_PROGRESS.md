@@ -43862,3 +43862,212 @@ Not tested on an iPhone.
 
 - Stacked in stack18 on 0610: tentacle 44 (v69 as written); merged clean but
   for the version line.
+
+## Patch 0612 — Day of the Tentacle's finale: the Purple Tentacle's talk in the lab (room 29, 241) and the game's end (kWorldTalkFinals; tentacle export version 70)
+
+Written on the rebased 0611 (tentacle v69), on 0536. Built by dottbuild from dott17's design,
+section D9.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted at the end of the run.
+
+### What the original does
+- After the ball is used on 240 (0480: global 35, bit 204, 241 made
+  touchable, Bernard shrunk), **241 Talk** starts global 36. It shows
+  menus of verbs 120 to 128.
+- **The first menu:**
+  - 121 opens a menu with bit 210 set, whose 122 sets bit 209;
+  - 120 sets bit 211 and opens a menu whose 122 ends the talk with its
+    local flag set;
+  - 122 gives lines;
+  - 123 ends the talk;
+  - 124 is offered with bits 209 and 211 set, and ends the talk with the
+    flag set.
+- **At its end:** with the flag set, global 38. Otherwise global 33 is
+  begun again (his idle lines).
+- **Global 38:**
+  - grows Bernard back if small (global 34 with 0);
+  - redraws parts of the lab;
+  - shows room 90;
+  - sets bit 260;
+  - loads room 34 and starts global 57, the last scene, which ends with
+    the credits (room 88).
+  Nothing comes after the credits.
+
+### Before
+- 241 had no talk row: tapping Talk on it gave a plain line.
+- Nothing ended Day of the Tentacle in the new engine.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldTalks:** room 29, 241, Talk, read by bit 204, `also` bits 209,
+  210 and 211.
+- **kWorldKeptValues:** bits 209, 210, 211 and 260, each {1}, none at the
+  start. Bits 212 and 239 to 245 are lines only and not kept.
+- **kWorldValueRevealeds:** 29:241.
+- **kWorldTalkGameEnds:** {5, 29, 38}, beside the Last Crusade's Berlin.
+- **kWorldEndTapValue** (shared with 0514; keep one definition at stack):
+  0x5C00, plus the game's index
+  for each game's end value.
+  - It is the same base as digd's 0514; the stacker should merge the two
+    definitions.
+  - The range 0x5C00 to 0x5CFF is free in this chain.
+- **kWorldTalkFinals** (new): {game, room, object, script, sets, clears,
+  to, ends}, with one row, {5, 29, 241, 38, bit 260, bit 185, 34,
+  kWorldEndTapValue + 5}.
+  - It is keyed by the talk's thing. Room 29 also has Dr. Fred's talk
+    (222), which must not end the game.
+  - worldTalkFinalRow() gives a row's index by lookup (each unit has its
+    own copy of the table).
+- tentacle export version 69 to 70 (provisional).
+
+**Export (engines/scumm/scummverse_world_export.inc):** in the talks
+export's game-end branch (0425's), when the talk has a kWorldTalkFinals
+row whose script is that room's game-end script, that step also leaves
+`ends` at 1. That is how the new engine knows which step ended the game:
+the talks file has no other per-step mark, and the choices alone don't
+say it (122 appears in several menus).
+
+**Sandbox (engines/scummverse/sandbox.cpp):**
+- dialogDoes notes a step that leaves its talk's final row's `ends` at 1
+  (not a catch's talk).
+- dialogEnd, for a talk that ended normally, calls the new talkFinal():
+  - `sets` kept at 1 (bit 260);
+  - `clears` let go (bit 185: Bernard grown back);
+  - the end value kept at 1;
+  - the one played stopped and taken to `to` (room 34);
+  - the announcement "The original game ends here. (Its last scenes and
+    its credits are not played here.)".
+- loadState keeps an end value, at 1 only.
+- Not modelled: what global 38 leaves in room 29 (236 to 238, 224 and
+  301), rooms 90 and 34's last scene, and the credits.
+
+**Self-test (tentacleThingsPlayed):** case `end`, the 40th, from the lab
+as the ball's case leaves it (a snapshot taken at that case's end):
+- 241 talked to: 121, 120, 122 and 123 offered, 124 not; 123 ends the
+  talk, nothing kept;
+- again: 121 (bit 210), its 122 (bit 209), 123: no end;
+- after a save and a load, both kept; again: 124 not offered, 120 (bit
+  211), its 120 back to the first menu, 124 now offered, 123;
+- again: 124 ends the game: bit 260 set, bit 185 clear, the end value 1,
+  the one played in room 34;
+- after a save and a load: the same.
+
+**Tests:**
+- tools/test_panel.cpp, a 0612 block, checks:
+  - the talk row and its `also` bits;
+  - the four kept bits;
+  - the revealed row;
+  - the lab's game end;
+  - the final row: its script is its room's game-end script, `sets` and
+    `clears` are kept values, it is keyed by object (none for 222), and
+    its end value is kWorldEndTapValue + game and clear of the
+    neighbouring ranges;
+  - version 70 or more.
+  0425's assert on kWorldTalkGameEnds now counts two rows.
+- tools/test_sandbox_engine.py: 40 Day of the Tentacle cases from v70.
+
+### Design changes (found by tracing; please confirm)
+1. **The export marks the final step.** The design keyed the end on the
+   final row in the sandbox alone. The talks file has no per-step end
+   flag, though, and 123, 122 and 124 all end the talk, with the same
+   values left. So the export adds `ends` at 1 to the step where global
+   38 starts, and the sandbox reads it from there.
+2. **No kWorldTalkBusyIdles.** 241's talk exports without "a talk that
+   never ends", as the review predicted. Tentacle now has 6 talks (5
+   before).
+3. **End value:** kWorldEndTapValue, 0x5C00 + game, defined here as
+   because 0514 is not in this chain. The coordinator confirmed option
+   (b): shared with 0514; keep one definition at stack.
+4. 124 ends the game too, as the menu's 122 does. The self-test plays the
+   end by 124; a debug run also reached it by 121, 122, 120 and 122.
+
+### Rebased onto 0535 and 0536
+- The version line and history (tentacle 45 from 0612), the kept values
+  (next to 0535's and 0536's) and the test script's case line (40 from
+  v70) conflicted. A version comment of its own (v70) is added.
+- kWorldEndTapValue is behind a guard, SCUMMVERSE_WORLD_END_TAP_VALUE,
+  as the coordinator chose option (b): the same definition as 0514's
+  (`static const int kWorldEndTapValue = 0x5C00;`). Shared with 0514; keep
+  one definition at stack. 0514 defines it without a guard, so the
+  stacker drops one of the two.
+- worldTalkFinal() and worldTalkFinalRow() are static inline; the row is
+  found by its index, never by its address.
+
+### How it was tested (this version, on 0536)
+The full checks ran once, on the final tree (0536 + 0610 to 0613: engine
+tree 2613a36c, root tree 9ea1e358). Each of 0610, 0611 and 0612 was also
+built on its own and checked with test_panel (ASan/UBSan) and a
+tentacle-only debug export with the verbs self-test.
+- Build (make): rc 0.
+- CI's build.yml list, with its flags: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net (ASan/UBSan), test_net (TSan), test_world (with
+  scummverse_world.cpp) and test_talk_runtime: all exit 0.
+- ut/run-all.sh, 21 of 21: portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan. All pass.
+- Two full exports: byte-identical (diff -r empty). Against 0536's export,
+  tentacle-c301.svc is new, tentacle-things.svo and tentacle-talks.svq
+  differ, and the v67 marker became v70. Nothing else changed.
+- Verbs self-test: exit 0. Day of the Tentacle's things: 40 of 40 (0536:
+  37 of 37). Day of the Tentacle: 4271 of 4770 records, as 0536. Two
+  things: 10071 of 10206 (0536: 10072 of 10207): the room 59 record
+  traced in doc-0610.
+- Doors self-test: exit 0, as 0536 (1879 tried, 1867 through). Tour
+  self-test: exit 0.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- git apply --cached chain from live through 0488, 0516, 0517, 0518, 0535,
+  0536 and 0610 to 0613: the trees above.
+- Story differential: not run (no stock 2.9.1 build in this session).
+  Story mode is not touched.
+- Debug run of 0612 (engine d861d741, root bc985b1d): test_panel PASS,
+  DOTT 40 of 40.
+- Mutation on the final tree: the final row keyed to 240: caught by
+  test_panel and the self-test ("124 not ending the game").
+
+### How it was tested (first delivery, on the 0518 chain)
+- Build (make -j4): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- tools/test_panel.cpp with ASan/UBSan: PASS, including the 0612 block.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0611's export, only tentacle-talks.svq changed, and the v67
+    marker became v68. Tentacle has 6 talks, 5 before.
+  - No "a talk that never ends" warning.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 38 of 38 (0611: 37 of 37).
+  - Day of the Tentacle: 4241 of 4732 records, and two things 9854 of
+    9983: the same as 0611.
+- Doors self-test: exit 0, the same as 0611 (1877 tried, 1865 through).
+- Tour self-test: exit 0.
+- tools/test_sandbox_engine.py, the full run on this export: exit 0, 212
+  PASS, including 38 Day of the Tentacle cases.
+- Mutations, each with a debug tentacle export and the verbs self-test:
+  - the final row keyed to another thing: caught by test_panel and the
+    self-test ("124 not ending the game");
+  - bit 209 not kept: caught by test_panel and the self-test ("121 and
+    its 122 not as its game has them");
+  - the export's end mark removed: caught by the self-test ("124 not
+    ending the game");
+  - the sandbox's talkFinal call removed: caught by the self-test (the
+    same message);
+  - the end value not kept by a load: caught by the self-test ("the end
+    not kept through a save and a load").
+  The design's "final row keyed by room" mutation doesn't apply: the
+  table is looked up by thing, and the export marks only a step in which
+  global 38 runs. test_panel asserts that 222 has no final row.
+- git apply --cached chain from live through 0612: engine tree bfaab4e9,
+  root tree 2e659a54, the trees these patches were made from.
+- Story differential: not run. There is no stock 2.9.1 build in this
+  session. Story mode is not touched: the change is in the export and the
+  Explore sandbox only.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0611: tentacle 45 (v70 as written); its guarded
+  kWorldEndTapValue dropped for 0514's one definition (the same 0x5C00), its
+  note kept; dialogEnd: 0507's hand-off reset, then 0612's final;
+  loadState's kept values: 0612's game end (1 only) before the stack's
+  condition, `ended` added to it.
