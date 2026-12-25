@@ -42946,3 +42946,204 @@ Not tested on an iPhone.
 
 - Stacked in stack18 on 0572: root only (tools/world_maps.py NameError fix,
   tools/test_world_maps.py new, a build.yml step); merged clean.
+
+## Patch 0590 — The Dig: the life crystals counted (var 280), the lab's arrival taking them, the lockup's crystal by its class (dig export version 65)
+
+Stacked on 0515. Provisional numbers: patch 0590, dig-v65 (the stacker
+renumbers in chain order).
+
+Every number was read with descumm from the user's copy (scripts extracted
+into an ignored folder, deleted at the end). Nothing was copied.
+
+### What the original does
+- **The count is var 280.** Global 18 with 661 adds 1 (only the first is a
+  pickup), global 19 takes 1 while var 280 > 0 (the last is dropped), and
+  global 20 with n sets var 280 to n (with 0 it drops 661; with n it picks
+  661 up if needed).
+- **Sources** (as the export now files them, each checked in the debug
+  export's things file):
+  - room 34's 265 tapped: 20 with 1, then 18: the count **set to 2**;
+  - the lab's machine's holders (room 74, 909 and 910) tapped at picture 1:
+    +1 each (the crystal back), the holder and the machine's part (498 or
+    502) to picture 0;
+  - the crystal cave's 792 tapped: +2; 171 used on 791 the first time
+    (Brink alive): +2;
+  - the lockup's 560 (room 82) tapped while its class 20 is set: +1; once
+    cleared, nothing;
+  - room 82's first entry (local 2000): 20 with 15, then 18: 16
+    (kWorldEntryValues 82: 280 = 16, before 0515's 170 and 57 rows).
+- **Sinks** (each -1 by 19), filed: 909 and 910 used with 661, 23's 186
+  (local 2003), the pool creature (32's 257, 0368/0515 rows) and Maggie's
+  body (73's 501, 0498).
+- **The lab's arrival** (room 73's entry: 171 owned by the one played and
+  bit 117 clear) starts global 232. 232 plays two cut-scenes (rooms 73 and
+  109; 981 and 982 add 1 each in 109), sets 502 and 498 to state 0, loads
+  73 again, and after its second override sets var 280 to 0. Its unskipped
+  path also runs 20 with 0 (661 dropped); its override jump passes over
+  that call. 560's class 20 is cleared there too; 909 and 910 go to 0.
+- **560's class 20** is set in its room's data and cleared only by 232.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 40 ("dig-v65", provisional).
+  - `WorldMoney` gains `set` (the global script that sets the count) and
+    `place` (the room its thing is carried as, when not `room`). The Dig's
+    row is `{8, 280, 93, 661, 0, 20, 82}`. names 0 means the thing is shown
+    by the count, not by a verb's name. Its data is in room 93, but the
+    export files 661 as given from room 82, the first scene that lists it.
+    MI2's and Atlantis's rows get `set` 0 and `place` 0, unchanged. `kWorldCountSetValue = 0x5D00` (assigned by the
+    coordinator): a leaf `0x5D00 + game` files a set, at the count after.
+  - `kWorldKeptClasses + 280 = {8, 560, -20}` (kept 1 while 560's class 20
+    is cleared; its start is set); +75..+279 are `{-1, 0, 0}` filler.
+    `kWorldKeptValues` for +280 and for 909's and 910's pictures;
+    `kWorldPictureValues {8, 74, 909}, {8, 74, 910}`.
+  - `kWorldValueReaders`: 34/265, 74/909 and 910 (tap and with 661),
+    105/792, 23/186 with 661 (read by none: valued for their count leaves)
+    and 82/560 read by +280.
+  - `kWorldEntryValues {8, 82, 280, 16, unless bit 57}`, before 0515's rows.
+  - `WorldEntryCarried` gains `unless`; six lab rows (room 73 with 171, unless
+    bit 117): 280 to 0, +280 to 1, 498, 502, 909 and 910 to picture 0; then
+    0487's bit 117 row, so they are read while 117 is still clear.
+- `engines/scumm/` (export):
+  - `script.cpp`, `scumm.h`: the money's variable written by its `set`
+    script (global 20) is marked, so the run files a set instead of a delta.
+  - `scummverse_world_export.inc`: a valued run of a game with a count starts
+    at 2 if the thing is carried (0 if not), so a take is filed as -1, not as
+    a drop; a set is filed as `kWorldCountSetValue + game` with the count
+    after; the money's thing given by no reader row is told ("not as its
+    script counts it (kWorldMoneys)", which fails tools/export_worlds.py);
+    kWorldEntryCarrieds rows with an `unless` are checked carried (set),
+    not carried (left) and with `unless` set (left), and their arrival's
+    global scripts are played to their end (`arriveKeeps`: arrive() no
+    longer stops them; 232 runs through room 109 and back). The count's row
+    is checked by its value alone (the skipped scene does not drop 661;
+    the sandbox drops it at 0, as the played scene does).
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `valuesAfter`: a set leaf sets the count; `moneyShown` for a counted
+    money carries the thing while the count is > 0 and lets it go at 0.
+  - `entryValues`: kWorldEntryCarrieds rows in order, skipped while their
+    `unless` is set, picture values set as pictures; the count's thing shown
+    after kWorldEntryValues and these rows.
+  - The verbs self-test's Dig case: a new count, `crystals`. Its steps:
+    - the count > 0 with 661 carried;
+    - the lockup's 560 tapped with its class set: +1;
+    - the lab entered from the cathedral with the eye part: the count 0,
+      661 let go, +280 kept, 498, 502, 909 and 910 at picture 0;
+    - 560 tapped again: nothing;
+    - a save and a load;
+    - in the lab's close-up, the slot's two crystals into 909 (count 1)
+      and 910 (count 0, 661 let go);
+    - the eye part used on the cave's slot again, Brink dead: 792 shown,
+      tapped: count 2; the eye part back;
+    - the lab entered again with the eye part, bit 117 kept: nothing
+      changes (the count 2, 498 and 502 at 1);
+    - the eye part on the panel's 908;
+    - Maggie's revival: count 1, 661 still carried;
+    - the museum's 265 tapped again at count 1: count 2 (a set, not +2).
+      It is made touchable again for this step, since this case doesn't
+      reach it otherwise.
+    The pair checks skip a pair with the counted thing that a row answers
+    by its count alone (its record is of none counted).
+- `tools/test_talks.cpp`: a money row may have no names when it has a
+  `set` script. A kWorldEntryValues row may name a counted money's
+  variable.
+- `tools/test_panel.cpp`: a 0590 catalog test; shared-table counts as `>=`
+  (kept classes >= 281, moneys >= 3); 0487's and 0515's blocks count only
+  their own rows; the Dig reader block counts the crystals' eight apart.
+- `tools/test_sandbox_engine.py`: `check_dig_crystals` from dig-v65.
+- `tools/export_worlds.py`: fails on the new "(kWorldMoneys) ... not as its
+  script" line.
+
+### Left out (faithful defaults; numbers for later)
+- 20's 163 and 46's 889 with 661 (local 2009 and 2004) take one only from
+  states no export run reaches (160 and 886 at state 1): not read. They are
+  not played today either.
+- 93's 661 event 5B (the carried icon by count: 657, 657, 658, 659, 660):
+  not done; the icon stays the one it is.
+- Global 202 (topic 348 via 192): its 20 with 0. Not checked whether 348 can
+  follow a crystal pickup (the design's open check).
+- Room 105's cycle (bit 109, 792 rounds, 2001's +2 after the first time):
+  D5b, a later patch.
+- 2019's stash (20 with 50, then 18: 51): not filed by this patch (kWorldWindows).
+- 89's local 2003 (var 280 at 0 unless bit 99): not done.
+
+### Counts for the stacker
+- Kept classes: +280 used ({8,560,-20}); +75..+279 filler; table size 281.
+- Pseudo-values: 0x5D00 (`kWorldCountSetValue`), from the coordinator's ledger.
+- No ValueBits rows; no session values.
+- kWorldEntryValues rows with an `unless`: one more (3 in the 0427 block).
+- kWorldMoneys: 3 rows.
+
+### Tested
+Base: 0515 as delivered in finishing (out/0515-*.patch). Each run below
+is on this patch's final code, unless it says otherwise.
+- Chain check (`git apply --cached`): 0487, 0498, 0513, 0514, 0515 and
+  0590 on the live tree's indexes give the tested tree (engine 21227
+  files, root 649).
+- Build rc 0 (null backend). tools/test_panel.cpp (ASan/UBSan): 198 PASS,
+  rc 0. Unit tests (AGENTS.md's portable contracts, test_talks included):
+  23 passed, 0 failed. The first run had 2 failures (test_talks, ASan and
+  TSan, on the two asserts above) and was fixed.
+- Dig-only export (debug): rc 0. The things file has these leaves: 34/265 a
+  set to 2 (0x5D08); 74/909 and 910 with 661 -1, tapped +1; 105/792 +2;
+  791 first time +2; 82/560 +1 by +280 at 0, nothing at 1; 23/186, 32/257,
+  73/501 and 88/585 -1. The verbs self-test plays the Dig case 5 of 5, 0
+  failed. Every count is 1: topics, slot, machine, revival, guardian,
+  ending, brink, crystals. The run exits 17 from the 3 Maniac pair checks,
+  as on 0515. Doors and tour: rc 0.
+- Two full exports (every world): rc 0, byte-identical (1275 files).
+  Against 0515's full export only The Dig's files differ: dig-talks.svq,
+  dig-things.svo, dig-v64.svx to dig-v65.svx. Log lines differing: one
+  more "Local script 2006 is not in room 82", two more "film passed over".
+- tools/test_sandbox_engine.py on the full export: **rc 0, 212 PASS,
+  0 FAIL** (1104 s). check_dig_crystals is among them.
+- Catalog mutations, each caught by test_panel (8 of 8): the set script
+  0 (noset), the money row gone (nomoney), +280's row filler
+  (noclass280), a lab row's `unless` 0 (nounless), the version not bumped
+  (version), 82's entry row gone (noentry16), the holders' picture values
+  gone (nopictures), `place` 0 (noplace).
+- Engine mutations (exact text swaps, a tree built on its own, the binary
+  checked to differ from the unmutated one):
+  - e1drop (moneyShown not letting the thing go at 0): caught by the verbs
+    self-test (failed 1, crystals 0).
+  - e2unless (the lab's rows played whatever their `unless`): not caught
+    at first. Caught after the second lab entry was added (failed 2,
+    crystals 0).
+  - e3set (the set script's write filed as an add): not caught at first
+    (265 was tapped at count 0 only). Caught after the museum step was
+    added (failed 1, crystals 0).
+  - e4keeps (arrive() stopping the arrival's scripts again): caught by the
+    export's own check ("a place's entry not setting its value as its
+    script does by a thing carried (kWorldEntryCarrieds) 73", export rc 1).
+  e1drop and e4keeps ran before the two steps were added; the steps only
+  add checks.
+- Not run at delivery: the story differential (run since: see below);
+  tools/test_story_engine.py, tools/test_playthrough_*.py.
+- Correction (2026-12-25, after delivery): "unit tests 23/23" was
+  AGENTS.md's listed portable contracts. tools/test_world.cpp and
+  tools/test_text.cpp, which CI runs, were not in that list. Run since with
+  CI's flags: test_text passes. test_world fails at testMaps' class-row
+  assert (the kWorldValueClasses row of bit 131, from 0515, has no value
+  reader). It passes on 0514, and it passes in full with stack17's
+  test-side fix: 0515's kWorldCastWhiles row of 131 counts as that row's
+  reader (tried here as an equivalent edit).
+- Story differential (2026-12-25, after delivery):
+  tools/test_story_differential.py on the stack's top tree (0515 + 0590 +
+  0591 + 0593), against a stock 2.9.1 build made with --make-stock, and
+  --worlds its full export: "PASS: story differential", rc 0. All 12 game
+  folders are identical frame by frame, and identical when played on from
+  their saves. This patch's Story-mode code is part of that tree, so the
+  pass covers it.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0573: dig 40 (v65 as written); its kept class at +
+  280 as written (the coordinator's ledger), + 238 to + 279 held after
+  0556's + 237 (kept classes 281: every count assert 238 -> 281);
+  kWorldMoneys' two new fields (set, place) 0 on the stack's four rows, The
+  Dig's crystals fifth (test_panel == 5); its rows appended to
+  kWorldKeptValues and kWorldPictureValues (909 and 910, the table closed
+  after them; test_panel's picture check takes them); kWorldEntryValues'
+  unless rows 4; export_worlds: 0502's limits failure, then 0590's money
+  one, each returning 1. kWorldCountSetValue 0x5D00 (the ledger's) used by
+  nothing else here.

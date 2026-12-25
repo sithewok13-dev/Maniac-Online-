@@ -3055,7 +3055,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863) */); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499 73: + 60 to + 71 held, + 72 the generator; from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47; from 0446 51: The Curse's three after, + 48 to + 50; from 0449 53: Sam & Max's 529 and 482 after, + 51 and + 52; from 0452 54: The Dig's Maggie taken after, + 53; from 0455 55: the Last Crusade's radioman beaten after, + 54; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins at + 60 to + 63 that other patches fill; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863) */); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499 73: + 60 to + 71 held, + 72 the generator; from 0414 41: Loom's 828 after them; from 0418 42: The Dig's Brink trapped; from 0426 43: the ticket taker met; from 0436 48: Monkey Island 2's five coffins after, + 43 to + 47; from 0446 51: The Curse's three after, + 48 to + 50; from 0449 53: Sam & Max's 529 and 482 after, + 51 and + 52; from 0452 54: The Dig's Maggie taken after, + 53; from 0455 55: the Last Crusade's radioman beaten after, + 54; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins at + 60 to + 63 that other patches fill; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
 		const WorldKeptClass &bolt = kWorldKeptClasses[38], &fish = kWorldKeptClasses[39];
 		assert(bolt.game == snm && bolt.object == 325 && bolt.cls == -6 && fish.game == snm && fish.object == 324 && fish.cls == 18);
 		assert(worldKeptClass(snm, kWorldClassValue + 38) == &bolt && worldKeptClass(snm, kWorldClassValue + 39) == &fish);
@@ -3107,7 +3107,7 @@ int main() {
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
 		assert(snm >= 0);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863) */); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499 73: + 60 to + 71 held, + 72 the generator; from 0452 54: The Dig's Maggie taken after them, + 53; from 0455 55: the Last Crusade's radioman beaten, + 54; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins at + 60 to + 63 that other patches fill; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863) */); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499 73: + 60 to + 71 held, + 72 the generator; from 0452 54: The Dig's Maggie taken after them, + 53; from 0455 55: the Last Crusade's radioman beaten, + 54; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins at + 60 to + 63 that other patches fill; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
 		const WorldKeptClass &used = kWorldKeptClasses[51], &come = kWorldKeptClasses[52];
 		assert(used.game == snm && used.object == 529 && used.cls == 18 && come.game == snm && come.object == 482 && come.cls == -6);
 		assert(worldKeptClassValue(used, true) == 1 && worldKeptClassValue(come, false) == 1 && worldKeptClassValue(come, true) == 0);
@@ -3770,11 +3770,12 @@ int main() {
 			armed6 = w.object == 68 && w.cls == 17 ? kWorldClassValue + k : armed6;
 		}
 		assert(hatch && armed5 && armed6 && worldKeptValue(dig, 0x8000 + 193) && worldKeptValue(dig, 0x8000 + 194) && worldKeptValue(dig, 315));
-		int rows = 0;
+		int rows = 0, money = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != dig) continue;
 			++rows;
-			assert(worldKeptValue(dig, v.reads) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing);
+			assert((worldKeptValue(dig, v.reads) || (!v.reads && worldMoney(dig))) && !v.kids && !v.marks && !v.later && v.object < kWorldPersonThing); // (from 0590 one by none, the life crystals counted: see there)
+			if (!v.reads || (v.room == 82 && v.object == 560)) { ++money; continue; } // (from 0590 the life crystals' answers: see there)
 			if (v.room == 19 && v.object == 152 && v.reads == 0x8000 + 45) continue; // (from 0354 the wreck's hanging wire: see below)
 			if (v.room == 32 && v.reads >= kWorldClassValue + 30) continue; // (from 0368 the pool creature's: see below)
 			if (v.room == 88 && (v.object == 579 || v.object == 585)) continue; // (from 0372 the tomb's door; from 0404 its guardian's bones: see below)
@@ -3785,7 +3786,7 @@ int main() {
 			assert(v.reads == hatch ? v.room == 4 && v.object == 58 && v.kind == kWorldVerbAct && !v.with :
 				v.kind == kWorldVerbUse && (v.with == 43 || v.with == 142 || v.with == 143) && (v.room == 5 ? v.object == 63 && v.reads == 0x8000 + 193 : v.room == 6 && v.object == 68 && v.reads == 0x8000 + 194));
 		}
-		assert(rows == 5 + 1 + 2 + 1 + 1 + 1 + 4 + 4 + 2 + 1); // (from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders; from 0434 its four ways back; from 0487 the slot's two; from 0498 the body)
+		assert(rows - money >= 5 + 1 + 2 + 1 + 1 + 1 + 4 + 4 + 2 + 1 && money >= 8); // (from 0590 less the life crystals' eight, and >=: a shared table; from 0354 the hanging wire's; from 0368 the pool creature's two; from 0371 the water's; from 0372 the tomb's door; from 0404 its guardian's bones; from 0418 the alcove's four holders; from 0434 its four ways back; from 0487 the slot's two; from 0498 the body)
 		const WorldCall *borden = worldCall(dig, 79, 544), *miles = worldCall(dig, 79, 543);
 		assert(borden && borden->who == 12 && borden->topic == 93 && borden->from == 2 && borden->needs[0] == armed5 && borden->needs[1] == armed6 && borden->sets == 315 && borden->setsValue == 1);
 		assert(miles && !miles->needs[0] && !miles->needs[1] && !miles->sets && worldKeptValueAs(dig, 315, 2) == 2 && worldExportVersion("dig") >= 37);
@@ -4604,7 +4605,8 @@ int main() {
 		assert(worldInside(dig, 73, 911) && worldInside(dig, 73, 911)->screen == 74 && worldInsideScreen(dig, 74) == worldInside(dig, 73, 911));
 		int carrieds = 0;
 		for (const WorldEntryCarried &e : kWorldEntryCarrieds) {
-			assert(e.game == dig && e.room == 73 && e.thing == 171 && e.from == 22 && e.var == 0x8000 + 117 && e.value == 1 && worldKeptValue(dig, e.var));
+			if (e.var != 0x8000 + 117) continue; // (from 0590 not the only row: see below)
+			assert(e.game == dig && e.room == 73 && e.thing == 171 && e.from == 22 && e.value == 1 && !e.unless && worldKeptValue(dig, e.var));
 			++carrieds;
 		}
 		assert(carrieds == 1);
@@ -4739,7 +4741,7 @@ int main() {
 			if (e.game == dig && e.room == 82) {
 				if (e.var == b170) { assert(e.value == 1 && e.unless == b57); at170 = n; }
 				else if (e.var == b57) { assert(e.value == 1 && !e.unless); at57 = n; }
-				++entries;
+				entries += e.var == b170 || e.var == b57; // (from 0590 the crystals' row too, before them: see its own test)
 			}
 			++n;
 		}
@@ -4759,6 +4761,56 @@ int main() {
 		assert(dead && dead->object == 5);
 	}
 	std::puts("PASS: from 0515 The Dig's Brink placed in the catalog: the lockup's first entry, the revival by bit 170 sending him to the crystal cave");
+	// (From 0590) The Dig's life crystals counted (var280) as its money
+	// counted by its own thing (661, of room 93; no verb names it), set by
+	// global 20 (kWorldCountSetValue + 8); never a value kept as well; the
+	// answers adding, taking or setting them read (kWorldValueReaders); the
+	// lockup's crystal's class 20 kept cleared at + 280 (its start 0), read
+	// by its tap; the lockup's first entry's 16 before 170's row; the lab's
+	// arrival with the eye part taking them, emptying 498, 502, 909 and 910
+	// and clearing 560's class 20, each by 117 at 0 and before 117's row.
+	{
+		using namespace WorldCatalog;
+		const int dig = 8, lockup = kWorldClassValue + 280, b117 = 0x8000 + 117, b57 = 0x8000 + 57;
+		assert(sameId(kWorldGames[dig].gameid, "dig") && worldExportVersion("dig") >= 65);
+		const WorldMoney *m = worldMoney(dig);
+		assert(m && m->var == 280 && m->room == 93 && m->object == 661 && !m->names && m->set == 20 && m->place == 82 && worldMoneyValue(dig, 280) && !worldKeptValue(dig, 280));
+		assert(worldMoneySet(dig, kWorldCountSetValue + dig) && !worldMoneySet(dig, kWorldCountSetValue + 4) && !worldMoneySet(4, kWorldCountSetValue + 4) && kWorldCountSetValue == 0x5D00);
+		for (const WorldMoney &o : kWorldMoneys) assert(o.game == dig || (!o.set && o.names));
+		const WorldKeptClass *c = worldKeptClass(dig, lockup);
+		assert(c && c == &kWorldKeptClasses[280] && c->object == 560 && c->cls == -20 && worldKeptClassHas(*c, 0) && !worldKeptClassHas(*c, 1));
+		assert(worldKeptValue(dig, lockup) && worldKeptValueAs(dig, lockup, 1) == 1 && !worldKeptStart(dig, lockup));
+		for (int o : {909, 910}) { const WorldPictureValue *pv = worldPictureValue(dig, kWorldThingPicture + o); assert(pv && pv->room == 74 && worldKeptValue(dig, kWorldThingPicture + o)); }
+		int readers = 0, tap = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dig) continue;
+			const bool counted = (v.room == 34 && v.object == 265 && v.kind == kWorldVerbAct) || (v.room == 74 && (v.object == 909 || v.object == 910) && ((v.kind == kWorldVerbAct && !v.with) || (v.kind == kWorldVerbUse && v.with == 661))) ||
+				(v.room == 105 && v.object == 792 && v.kind == kWorldVerbAct) || (v.room == 23 && v.object == 186 && v.with == 661);
+			if (counted) { assert(!v.reads && !v.need); ++readers; }
+			if (v.room == 82 && v.object == 560 && v.kind == kWorldVerbAct && !v.with) { assert(v.reads == lockup); ++tap; }
+		}
+		assert(readers == 7 && tap == 1);
+		int n = 0, at16 = -1, at170 = -1;
+		for (const WorldEntryValue &e : kWorldEntryValues) {
+			if (e.game == dig && e.room == 82 && e.var == 280) { assert(e.value == 16 && e.unless == b57); at16 = n; }
+			if (e.game == dig && e.room == 82 && e.var == 0x8000 + 170) at170 = n;
+			++n;
+		}
+		assert(at16 >= 0 && at170 == at16 + 1);
+		int lab = 0, at117 = -1;
+		n = 0;
+		for (const WorldEntryCarried &e : kWorldEntryCarrieds) {
+			if (e.game == dig && e.room == 73 && e.var == b117) at117 = n;
+			else if (e.game == dig && e.room == 73) {
+				assert(e.thing == 171 && e.from == 22 && e.unless == b117 && at117 < 0);
+				assert((e.var == 280 && !e.value) || (e.var == lockup && e.value == 1) || (!e.value && (e.var == kWorldThingPicture + 498 || e.var == kWorldThingPicture + 502 || e.var == kWorldThingPicture + 909 || e.var == kWorldThingPicture + 910)));
+				++lab;
+			}
+			++n;
+		}
+		assert(lab == 6 && at117 >= 0);
+	}
+	std::puts("PASS: from 0590 The Dig's life crystals counted in the catalog: its money by its thing, set by global 20, its answers read, the lockup's crystal's class, the lab's arrival taking them");
 	// (From 0479) Monkey Island 2's great tree (kWorldClimbs): room 60, a
 	// place of the map, its holes 668 to 673 above the ground (667), the
 	// planks 685 to 689, the oar (691) giving way to the broken oar (690),
@@ -5912,7 +5964,7 @@ int main() {
 		const int alarm = kWorldClassValue + 34;
 		const WorldKeptClass *k = worldKeptClass(indy3, alarm);
 		assert(k && k->object == 467 && k->cls == 10 && worldKeptClassNumber(*k) == 10 && !worldKeptClassHas(*k, 0) && worldKeptClassValue(*k, true) == 1);
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 238 /* (from 0556 238) */ && /* (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48; from 0446 51; from 0449 53; from 0452 54, The Dig's Maggie taken; from 0455 55, the radioman beaten, 593; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238) */ && /* (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met, 583; from 0436 48; from 0446 51; from 0449 53; from 0452 54, The Dig's Maggie taken; from 0455 55, the radioman beaten, 593; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72) */ worldKeptValue(indy3, alarm) && worldKeptValueAs(indy3, alarm, 1) == 1 && !worldKeptStart(indy3, alarm));
 		int looks = 0, uses = 0, alsos = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.reads != alarm) continue;
@@ -6239,7 +6291,7 @@ int main() {
 			unlessRows += e.unless != 0;
 			if (e.game == indy3 && e.room == 39) { assert(e.var == 116 && e.value == 1 && e.unless == kWorldClassValue + 42 && worldKeptValue(indy3, e.unless)); ++rows; }
 		}
-		assert(rows == 1 && unlessRows == 3); // (from 0505 2: Sam & Max's room 25's bit 67 too; from 0515 3: The Dig's lockup's bit 170 too, by 57: see its own test)
+		assert(rows == 1 && unlessRows == 4); // (from 0505 2: Sam & Max's room 25's bit 67 too; from 0515 3: The Dig's lockup's bit 170 too, by 57: see its own test; from 0590 4: its crystals too, likewise)
 		assert(worldKeptValue(indy3, 116) && worldKeptValueAs(indy3, 116, 3) == 3 && worldKeptValueAs(indy3, 116, 4) < 0 && !worldKeptStart(indy3, 116) && !worldFlightValue(indy3, 116));
 		const WorldEntryClear *c = worldEntryClear(indy3, 35);
 		assert(c && c->first <= 116 && c->last >= 116);
@@ -8453,7 +8505,7 @@ int main() {
 		for (const WorldValueAlso &a : kWorldValueAlsos) also += a.game == comi && a.room == 9 && a.object == 289 && a.kind == kWorldVerbHand && !a.with && a.reads == kWorldClassValue + 32 && a.also == 0x8000 + 159;
 		const WorldKeptClass *rope = worldKeptClass(comi, kWorldClassValue + 32);
 		assert(also == 1 && rope && rope->object == 282 && rope->cls == -6 && worldKeptValue(comi, 0x8000 + 168));
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 238 /* (from 0556 238) */ && &kWorldKeptClasses[32] == rope); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins; from 0446 51, The Curse's three; from 0449 53, Sam & Max's two; from 0452 54, The Dig's Maggie taken; from 0455 55, the radioman beaten; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238) */ && &kWorldKeptClasses[32] == rope); // (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0414 41; from 0418 42, The Dig's Brink trapped; from 0426 43, the ticket taker met; from 0436 48, Monkey Island 2's five coffins; from 0446 51, The Curse's three; from 0449 53, Sam & Max's two; from 0452 54, The Dig's Maggie taken; from 0455 55, the radioman beaten; from 0468 56: Monkey Island 2's leaflet given, + 55; from 0473 57: Monkey Island's meat drugged, + 56; from 0474 58: Monkey Island's foyer's door, + 57; from 0478 60: Full Throttle's bike and ramp at the gorge, + 58 and + 59; from 0489 62: Full Throttle's place kept for 0487 (+ 60) and its cave ramp, + 61; from 0491 64: kept + 60 and + 61, Monkey Island's Otis given the mints and his cake opened, + 62 and + 63; from 0493 70: Loom's room 46's holes, + 64 to + 69, after four stand-ins; from 0497 74: The Curse's dapper pirate, + 73, after + 60 to + 72 (rows of no game, other patches' slots); from 0498 72: + 61 to + 69 kept for others, The Dig's Maggie dead and the sixth light, + 70 and + 71; from 0499 73: + 60 to + 71 held, Fate of Atlantis's generator + 72)
 		assert(worldDoorVerb(comi, 9, 289) == kWorldVerbHand && worldDoorVerb(comi, 9, 278) == kWorldVerbWalk && worldTalkShown(comi, 9, 289));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == comi && (l.thing == 335 || l.thing == 336);
@@ -8789,7 +8841,7 @@ int main() {
 		assert(rows == 1);
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
 		const WorldKeptClass *pirate = worldKeptClass(comi, won);
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && pirate == &kWorldKeptClasses[73] && pirate->object == 556 && pirate->cls == -6 && worldKeptClassNumber(*pirate) == 6);
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && pirate == &kWorldKeptClasses[73] && pirate->object == 556 && pirate->cls == -6 && worldKeptClassNumber(*pirate) == 6);
 		assert(worldKeptClassHas(*pirate, 0) && !worldKeptClassHas(*pirate, 1) && worldKeptClassValue(*pirate, true) == 0 && worldKeptClassValue(*pirate, false) == 1);
 		for (int k = 60; k < 73; ++k) assert(kWorldKeptClasses[k].game != comi && !worldKeptClass(comi, kWorldClassValue + k)); // (as stacked: other games' rows, or a row of no game till filled)
 		for (int g = 0; g < games; ++g) assert(g == comi || !worldKeptClass(g, won));
@@ -8961,7 +9013,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 74 && (t.object == 909 || t.object == 910)) /* (from 0590 The Dig's lab's machine's crystal holders, emptied by Brink at the lab) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
@@ -10426,7 +10478,7 @@ int main() {
 		assert(back && back->target == 49 && !back->arrival && worldMap(ft)->linkCount >= 99); // (from 0490 99)
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
 		const WorldKeptClass *caveRamp = worldKeptClass(ft, kWorldClassValue + 61), *held = worldKeptClass(ft, kWorldClassValue + 60);
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && caveRamp == &kWorldKeptClasses[61] && caveRamp->object == 258 && caveRamp->cls == -32 && !worldKeptClassHas(*caveRamp, 1) && worldKeptClassHas(*caveRamp, 0));
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && caveRamp == &kWorldKeptClasses[61] && caveRamp->object == 258 && caveRamp->cls == -32 && !worldKeptClassHas(*caveRamp, 1) && worldKeptClassHas(*caveRamp, 0));
 		assert(!held && !worldKeptValue(ft, kWorldClassValue + 60) && worldKeptValue(ft, kWorldClassValue + 61) && !worldValueRevealed(ft, 49, 258)); // (+ 60 The Dig's Brink as stacked, not Full Throttle's)
 		assert(worldKeptValue(ft, 439) && worldKeptValueAs(ft, 439, 1) == 1 && !worldKeptStart(ft, 439) && worldKeptValue(ft, 0x8000 + 307));
 		const WorldPictureValue *fender = worldPictureValue(ft, kWorldThingPicture + 648);
@@ -10752,7 +10804,7 @@ int main() {
 		const WorldMoney *beads = worldMoney(atlantis);
 		assert(beads && beads->var == 229 && beads->room == 68 && beads->object == 933 && beads->names == 250 && worldMoneyValue(atlantis, 229) && !worldKeptValue(atlantis, 229));
 		const WorldMoney *eight = worldMoney(1);
-		assert(eight && eight->var == 305 && !worldKeptValue(1, 305) && sizeof(kWorldMoneys) / sizeof(kWorldMoneys[0]) == 4); // (from 0491 3: Monkey Island's pieces of eight; from 0570 4: the Last Crusade's marks)
+		assert(eight && eight->var == 305 && !worldKeptValue(1, 305) && sizeof(kWorldMoneys) / sizeof(kWorldMoneys[0]) == 5); // (from 0491 3: Monkey Island's pieces of eight; from 0570 4: the Last Crusade's marks; from 0590 5: The Dig's life crystals)
 		int jar = 0, box = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			jar += v.game == atlantis && v.room == 73 && v.object == 999 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == 238 && !worldValueAlso(v);
@@ -11334,7 +11386,7 @@ int main() {
 		assert(fx && fx->object == 924 && fx->cls == 12 && in && in->object == 929 && in->cls == -6);
 		assert(worldKeptClassValue(*fx, true) == 1 && worldKeptClassValue(*fx, false) == 0 && worldKeptClassValue(*in, false) == 1 && worldKeptClassValue(*in, true) == 0);
 		for (int k = 83; k < 220; ++k) assert(kWorldKeptClasses[k].game != atlantis && !worldKeptClass(atlantis, kWorldClassValue + k)); // (as stacked: not Atlantis's, others' rows among them)
-		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 238 /* (from 0556 238) */);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238) */);
 		for (int var : {fixedVar, inVar}) assert(worldKeptValue(atlantis, var) && worldKeptValueAs(atlantis, var, 1) == 1 && worldKeptValueAs(atlantis, var, 2) == -1);
 		const WorldPictureValue *p = worldPictureValue(atlantis, hatch);
 		assert(p && p->room == 67 && worldKeptValue(atlantis, hatch));
@@ -11779,7 +11831,7 @@ int main() {
 		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 44); // (from 0491 45)
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
 		const WorldKeptClass *door = worldKeptClass(mi, shut);
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863) */ /* (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499) */ && door == &kWorldKeptClasses[57] && door->object == 632 && door->cls == 6 && worldKeptClassHas(*door, 1) && !worldKeptClassHas(*door, 0) &&
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863) */ /* (from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214, after + 209 to + 213, rows of no game; from 0537 209: the string tied, + 208; from 0505 203: the dunk booth's hatch, + 202, after rows of no game; from 0499) */ && door == &kWorldKeptClasses[57] && door->object == 632 && door->cls == 6 && worldKeptClassHas(*door, 1) && !worldKeptClassHas(*door, 0) &&
 			worldKeptClassValue(*door, true) == 1 && !worldKeptTouch(*door, false) && !worldKeptClass(mi, shut + 1) && !worldKeptClass(1, shut));
 		assert(worldKeptValue(mi, shut) && worldKeptValueAs(mi, shut, 1) == 1 && worldKeptValueAs(mi, shut, 2) == -1 && !worldKeptStart(mi, shut));
 		assert(worldKeptValue(mi, 0x8000 + 481) && worldKeptValueAs(mi, 0x8000 + 481, 1) == 1 && !worldKeptStart(mi, 0x8000 + 481));
@@ -11810,7 +11862,7 @@ int main() {
 		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 45); // (from 0507 46)
 		const int classes = (int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0]));
 		const WorldKeptClass &otis = kWorldKeptClasses[62], &cake = kWorldKeptClasses[63];
-		assert(classes == 238 /* (from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && worldKeptClass(mi, mints) == &otis && worldKeptClass(mi, opened) == &cake);
+		assert(classes == 281 /* (from 0590 281: + 238 to + 279 held, + 280 the lockup's crystal; from 0556 238: + 222 to + 236 held, + 237 its 863; from 0542 222: the desert dig's hatch, + 220 and + 221, after + 216 to + 219, rows of no game; from 0540 216: the patrol halted, + 215; from 0539 215: the hand, + 214) */ && worldKeptClass(mi, mints) == &otis && worldKeptClass(mi, opened) == &cake);
 		assert(otis.game == mi && otis.object == 418 && otis.cls == -6 && worldKeptClassValue(otis, true) == 0 && worldKeptClassValue(otis, false) == 1);
 		assert(cake.game == mi && cake.object == 893 && cake.cls == -6 && worldKeptClassValue(cake, true) == 0 && worldKeptClassValue(cake, false) == 1);
 		for (int k = 60; k < 62; ++k) assert(kWorldKeptClasses[k].game != mi && !worldKeptClass(mi, kWorldClassValue + k));

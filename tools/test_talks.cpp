@@ -1244,8 +1244,10 @@ int main() {
 			for (const WorldScriptTalk &t : kWorldScriptTalks) filed += t.game == g;
 			assert(filed <= kMostTalks);
 		}
+		// (From 0590 a money with no names is a count, as The Dig's life
+		// crystals: then its setting script given, its place a room or 0.)
 		for (const WorldMoney &m : kWorldMoneys) {
-			assert(m.game >= 0 && m.game < games && m.var > 0 && m.object > 0 && m.names > 0 && worldMoney(m.game) == &m && worldMoneyValue(m.game, m.var));
+			assert(m.game >= 0 && m.game < games && m.var > 0 && m.object > 0 && (m.names > 0 || (m.names == 0 && m.set > 0)) && m.set >= 0 && m.place >= 0 && worldMoney(m.game) == &m && worldMoneyValue(m.game, m.var));
 			assert(!worldKeptValue(m.game, m.var) && !worldKeptCount(m.game, m.var) && !worldDuelValue(m.game, m.var));
 		}
 		for (const WorldDoorValue &v : kWorldDoorValues) {
@@ -1253,7 +1255,8 @@ int main() {
 			const WorldLink *link = worldLinkFrom(v.game, v.room, v.door);
 			assert(link);
 		}
-		for (const WorldEntryValue &v : kWorldEntryValues) assert(v.game >= 0 && v.game < games && worldKeptValue(v.game, v.var));
+		// (From 0590 or a count, kWorldMoneys': The Dig's life crystals'.)
+		for (const WorldEntryValue &v : kWorldEntryValues) assert(v.game >= 0 && v.game < games && (worldKeptValue(v.game, v.var) || (worldMoney(v.game) && !worldMoney(v.game)->names && worldMoney(v.game)->var == v.var)));
 		// (From 0320 one an entry turns into another: both kept, neither the
 		// other, its value one it can hold; a talk's own values: of a later
 		// game with a talk, kept, each once, none a talk reads or its money.)

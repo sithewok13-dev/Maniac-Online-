@@ -401,6 +401,14 @@ def check_dig_brink(output):
     return int(found.group(2))
 
 
+def check_dig_crystals(output):
+    """(From 0590) The Dig's life crystals counted (var 280): set at the museum, added at the lockup, taken at the lab by global script 232, used up by the machine and the revival, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them with Brink sent to the crystal cave by the pool creature's revival, (\d+) of them with the life crystals counted", output)
+    if not found or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s life crystals not counted as its scripts count them (var 280, global scripts 18, 19, 20 and 232: kWorldMoneys, kWorldEntryCarrieds)\n' + output[-2000:])
+    return int(found.group(2))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -4385,6 +4393,11 @@ if __name__ == '__main__':
         # revival, bit 170 from the lockup's first entry.)
         if armCase and exported_since(worlds, 'dig', 64):
             check_dig_brink(output)
+        # (From 0590, dig-v65: the life crystals counted, var 280 as The
+        # Dig's money, its sets filed by kWorldCountSetValue; the lab's
+        # arrival with the eye part, global script 232.)
+        if armCase and exported_since(worlds, 'dig', 65):
+            check_dig_crystals(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

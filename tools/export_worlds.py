@@ -113,6 +113,12 @@ def main():
         if limits:
             print('\n'.join(limits) + '\nFAIL: a things file\'s limits reached (common/scummverse_panel_engine.h, kMostMarks, kMostValued, kMostLeaves, kMostLaterSteps, kMostLaterTicks, kMostLines, valueKey)')
             return 1
+        # (From 0590: a money its thing counts (kWorldMoneys) given by an
+        # answer no row files, told by the export.)
+        moneys = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and '(kWorldMoneys)' in line and 'not as its script' in line]
+        if moneys:
+            print('\n'.join(moneys) + '\nFAIL: a money counted by its thing given by an answer not filed so (common/scummverse_world_catalog.h, kWorldMoneys)')
+            return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)
         locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]
