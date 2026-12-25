@@ -50805,3 +50805,204 @@ context, catalog positions, counts and export-version notes differ
 stacked" notes, test_panel floor, sandbox-test floors and its verb-panel
 row (cell 161) read 57. Its selftest and sandbox.h case after 0557's. The
 patches bootstrap to the stacked tree. Not tested on an iPhone.
+
+## Patch 0563 — Fate of Atlantis's room 72 as 178: 985, 988, 990 and the pedestal 992, a second stone lock (atlantis export version 66, provisional)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the export's things pass and stone-lock export, the sandbox
+engine and tests only). Fate of Atlantis's export goes to version 66
+("atlantis-v66", catalog `? 41`), provisional: the stacker renumbers.
+Incremental on 0550 + 0562 (T1) + 0531 (the stone lock), as merged by the
+coordinator (alternate index e-0562+0531). Item T2 of
+wip/dec22/atl16/design.md. Read again with descumm: room 72's local
+scripts 200, 203, 204, 205, 209, 210 and 211, the verbs of 985, 988, 990
+and 992, and global 23. Nothing was copied: numbers only.
+
+### What the original does
+
+- 985: Open with class 6 set clears it (the first time, with 986's class
+  26 clear, local 203, a cut-scene that sets it); Close with class 6 clear
+  sets it; each then runs global 10 [1], which takes 985 when it lies
+  there. Pick up: pickupObject, untouchable, state 1, the quake (local 205)
+  once without bit 417.
+- 988: Open with class 6 set: a cut-scene, 990 state 0 and touchable only
+  with 990's class 6 set, 988's class 18 set and 992's class 6 clear; 988
+  state 1; 992 state 0; class 6 cleared; the quake once. Close with class 6
+  clear: state 0, 992 touchable and state 3 (988's class 18 clear) or 4
+  (set); 990 untouchable; class 6 set.
+- 990: Pick up and Pull: picked up, state 1, class 6 cleared, untouchable,
+  988's class 18 cleared, the quake once.
+- 992: Use with 934 at state 3: bit 650, Var 244 = 2, state 4, class 18
+  set, 934 laid there. Use, Push, Pull at state 4 with class 18: loadRoom
+  81 (the stone lock's screen); Look at state 4: loadRoom 81. Pick up at
+  state 4: class 18 cleared, classes 6 and 2 set, bit 650 and Var 244
+  cleared, state 3, 934 given back.
+- Local 200 (178): draws 985 by its owner, 988 by its class 6 (open: 992
+  state 0; shut: 992 state 3 or 4 by its class 18), 990 shown only as 988's
+  Open shows it. Back from 81 (Var 224 = 81) with bit 653: clears it; with
+  990's class 6 set, local 209 (points) while 992's class 6 is set, then
+  992's class 6 cleared. Otherwise (and, as the export's run shows, with
+  990 taken) local 210 (a line) and 992's class 6 set.
+
+### What changes
+
+- **Catalog** (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses: + 83 to + 248 held (rows of no game, provisional),
+    + 249 {4, 985, -6} (unfolded), + 250 {4, 988, 6} (shut), + 251 {4, 988,
+    -18} (out of it), + 252 {4, 990, -6} (taken), + 253 {4, 992, -6} (the
+    lock solved), + 254 {4, 992, 18} (the Sunstone in 992); six
+    kWorldKeptValues rows at {1}.
+  - kWorldValueBits: + 17 to + 53 held; + 54 {+ 250, + 251, + 252, + 253}
+    at {1, 6, 7, 8, 9, 14, 15}; + 55 {+ 250, + 254, bit 650, + 253} at {1,
+    4, 5, 6, 7, 14, 15}.
+  - kWorldValueReaders (room 178): 985 Open/Close by + 249, lying and
+    carried (kWorldCarriedNeed); 988 Open by + 54, Close by + 55; 990 Pick
+    up and Pull by + 252; 992 Use with 934, Use, Push, Pull, Look, Pick up
+    by + 55 (fourteen rows).
+  - kWorldValueRevealeds {4, 178, 990}, {4, 178, 992}; kWorldValueAways
+    992's Push, Pull, Use, Look to 81; kWorldValueAlsos 992's Pick up by
+    244 too; kWorldValueArrivals {4, 178, + 54 bits, 8, 8}.
+  - kWorldPastPictures {4, 178, 992, 3}, {4, 178, 992, 4}: 992's rows
+    played from its pictures 3 and 4 (as local 200 draws it), not 0 and 1.
+  - WorldStoneLock gains `opens` and `unless` (0 for room 73's row); a
+    second row: room 178, pedestal and stone 992, screen 81, the same
+    stones, bits, dials, targets and screen geometry as 73's, hole state 2
+    (the export checks it), no light (`lit` 0), arrival local 200, no door,
+    `opens` + 253, `unless` + 252. New `worldStoneLockFrom(game, screen,
+    room)` (by fields).
+- **Export** (engines/scumm/scummverse_world_export.inc).
+  - scummverseExportStoneLocks: a row that opens no door is checked by
+    `opens` (read back after the arrival), its arrivals played on each path
+    opened and not, by `unless` at 0 and 1, each with `opens` preset 0 and
+    1; what it leaves of `opens` filed (worldValueKey second byte: opened |
+    unless << 1); told where not 1 opened with `unless` 0, else 0. A
+    screen's grid is filed by its first row only (the second row's checked).
+  - The things pass's arrival (arriveOnce): a pseudo room's own rows
+    (kWorldPresetInstanceVars, kWorldPresetInstanceClassesOn) checked after
+    each arrival at it; a mismatch told once per room, and
+    tools/export_worlds.py fails on it. This is the test owed for 0562's
+    M9.
+- **Sandbox** (engines/scummverse/sandbox.cpp, .h): the lock shown and
+  played by the row of the room it is shown from (worldStoneLockFrom), so
+  room 81 from 178 is 178's row; its arrival back keeps what the filed
+  arrival leaves (+ 253). New self-test "Fate of Atlantis's room 72" in
+  the verbs check (five cases, below).
+- **Tools**: test_panel case for 0563 and the counts it changes;
+  test_sandbox_engine.py check_room72 (the filed answers) and the
+  self-test's summary; export_worlds.py fails on the new pseudo-room line.
+
+### Deviations from the design
+
+- Slots: + 249 to + 254 (allocated) in place of the design's + 141 to +
+  148; their signs set so each starts 0 (985 -6, 988 6, 988 -18, 990 -6,
+  992 -6), and + 254 (992's class 18) added. kWorldValueBits + 54 and + 55
+  in place of kWorldValueAlsos for 988 and 990 (more than one other value).
+- 990's Pick up reads + 252 only; what it needs (988 open, the lock solved)
+  is how it is shown (988's Open, the arrival), as in the original.
+- With 990 taken an arrival back from 81 leaves the lock unsolved, as the
+  original's run does (the export tells otherwise).
+- 992's Pick up leaves the lock unsolved (+ 253 at 0), as its class 6 set.
+- Not kept: 986's class 26 (local 203's lines come with each first Open of
+  985), bit 417 (the quake's lines with each answer that starts it), 988's
+  and 992's class 26; local 209's points line comes with each solve.
+- 985's Open lying there takes it too (global 10 [1]), as the original.
+
+### Tests
+
+All on the final tree (binary built after the base's `static inline
+worldGameIndex` change; a first final binary before it gave byte-identical
+full exports).
+
+- Build (`make -C build/null`): rc 0.
+- run-all.sh (portable unit tests with their sanitizers): exit 0, each PASS: portrait, mobile_layout, seats, conversation, camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks, talks-tsan.
+- CI's build.yml list (ci-unit.sh, CI's flags), each PASS: test_bootstrap,
+  test_startup, portrait, mobile_layout, seats, conversation, text (c++11
+  ASan/UBSan), net (ASan/UBSan), net (TSan), world (c++14 ASan/UBSan),
+  test_talk_runtime.py.
+- test_panel (with sanitizers): rc 0, 203 PASS (new case "from 0563 Fate of
+  Atlantis's room 72 as 178 ..."; counts updated in earlier cases:
+  kept classes 255, value bits 56, atlantis
+  readers 37 + 14, carried readers 5, alsos 5, arrivals 3, stone locks 2,
+  aways filter).
+- Atlantis-only export: rc 0, 155 scenes, 79 characters, 2 panels; no
+  stone-lock, pseudo-room or other things-pass warning. Against the merged
+  base's: only atlantis-things.svo differs (and the version marker v65 ->
+  v66).
+- Verbs self-test (on the full export): Fate of Atlantis's room 72: 5 of 5
+  played, 1 shown, 1 solved, 1 taken, 1 kept through saves and loads; 0
+  failed. Stone lock 4 of 4 (0 failed), template places 6 of 6 (0 failed);
+  the overall verbs line 0 failed.
+- Two full exports (fe.sh): exit 0, 868 scenes, 419 characters, 12
+  panels, 1341 files each, byte-identical to each other; against the
+  merged base's full export only atlantis-things.svo and the version
+  marker differ.
+- `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <final
+  full export>`: exit 0, 232 PASS lines, including check_room72 (31 rows)
+  and the room-72 self-test (5 of 5).
+- Story differential (`tools/test_story_differential.py --stock
+  stock-2.9.1 --worlds <final full export>`): PASS, all 12 games
+  identical frame by frame.
+  Literal result line (`--stock (the builder's scratch) --worlds (the builder's scratch)`, the full export of 0563):
+
+  ```
+  PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:
+  ```
+
+- Chain check: `git apply --cached` of 0563-engine.patch onto a copy of
+  the base index gives the same write-tree as the final engine
+  (aa79950a...).
+- Mutations, each caught:
+  - C1 the arrival row's first/last 0: test_panel (generic arrival check).
+  - C2 985's kept class +6 for -6: test_panel (0563 case).
+  - C3 988's Close reading + 54: test_panel (0563 case).
+  - C4 + 54's bit 3 (solved) dropped: test_panel (0563 case).
+  - C5 the lock row's `opens` 0: test_panel (0563 case).
+  - C6 992's past picture 3 -> 2: test_panel (0563 case).
+  - X1 the 178 arrival filed without what it leaves: check_room72 (all
+    twelve arrival keys wrong) in test_sandbox_engine.py.
+  - S1 the shown lock by its screen alone (0531's way): room-72 self-test
+    ("992 pushed: the screen not shown from 178", 2 of 3 played).
+  - S2 the arrival's leaves not kept: room-72 self-test ("the middle
+    tapped at 1: not ... solved", 2 of 3 played).
+  - M9 (0562's, owed): the Atlantis-only export fails ("pseudo room 178
+    arrived at with 224 at 75, not 179 (kWorldPresetInstanceVars)";
+    export_worlds.py FAIL, rc 1). The unmutated export prints no such line.
+  (The mutation runs were before two comment/name-only edits and the
+  `static inline` changes.)
+- Not run: device tests; the long data-suite tests other than
+  test_sandbox_engine.py and the story differential (test_story_engine,
+  playthroughs, world visit, etc.).
+
+### Counts for the stacker
+
+- kWorldKeptClasses 83 -> 255 (+ 83 to + 248 held rows of no game, + 249
+  to + 254 room 72's); kWorldKeptValues + 6.
+- kWorldValueBits 17 -> 56 (+ 17 to + 53 held, + 54, + 55).
+- kWorldValueReaders + 14 (room 178); kWorldValueRevealeds + 2;
+  kWorldValueAways + 4; kWorldValueAlsos + 1; kWorldValueArrivals + 1;
+  kWorldPastPictures + 2; kWorldStoneLocks + 1 (two fields added to its
+  struct).
+- New helper: `static inline worldStoneLockFrom`.
+- Version: atlantis v65 -> v66, catalog `? 40` -> `? 41`.
+- Engine patch: 4 files (catalog, export, sandbox.cpp, sandbox.h), 441
+  lines added, 22 removed; root patch: tools/export_worlds.py,
+  tools/test_panel.cpp, tools/test_sandbox_engine.py.
+- Base note: the base index (and tree) got the coordinator's
+  `static inline int worldGameIndex(const WorldGame *g)` change (0680's
+  form); it is not in this patch.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0562: atlantis 33 (v58; v66 as written): its version
+  floors (test_panel, sandbox test) and notes read 58. Kept classes + 249 to
+  + 254 and value bits + 54 and + 55 at their indices as written (255 and 56
+  rows), placed into the stack's tables; its held-range checks (+ 83 to +
+  248, + 17 to + 53) read "a padding row is empty" (other patches' rows are
+  there as stacked). Its pseudo-room block in the export after 0551's
+  session block (its base has no 0509 turn-lock block there: kept). Its
+  export_worlds.py tell, kWorldPresetInstanceVars, added to the stack's
+  list. Merged counts: kept 255, Atlantis readers 67 (room 28 filtered),
+  carried-need 6, alsos 7, arrivals 2 + 4 + 1; its value-bit row-count check
+  (== 56) at the stack's generator index (+ 21). Its side of one conflict
+  still had Full Throttle's {7, 49, 258} revealed row, which the stack
+  removed: not revived. Not tested on an iPhone.
