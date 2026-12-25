@@ -5225,7 +5225,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == indy3;
 		bool carried = false;
 		for (const WorldLateCarried &l : kWorldLateCarried) carried = carried || (l.game == indy3 && l.thing == 203);
-		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 + 2 + 4 + 3 + 1 && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467; from 0377 room 25's door and fireplace; from 0410 room 77's gate, twice, and motorcycle, twice; from 0440 room 40's radio, three; from 0455 room 39's 584)
+		assert(rows == 10 + 45 + 5 + 8 + 12 + 2 + 6 + 15 + 4 + 2 + 4 + 3 + 1 + 2 /* (from 0570 room 142's 350 and room 164's 513, the marks) */ && carried && worldExportVersion("indy3") >= 32); // (from 0333 the library's slabs and the catacombs' plug too; from 0338 the doors' own, the brick, the fountains and the torch; from 0340 the diary, the window, the shield and the manhole; from 0358 the uniform and the stamping machine; from 0373 Indy's own clothes, the uniform 406 twice, the hook, its key and pass 337 stamped; from 0374 the cells' doors, five a cell; from 0375 the alarm's 466 and 467; from 0377 room 25's door and fireplace; from 0410 room 77's gate, twice, and motorcycle, twice; from 0440 room 40's radio, three; from 0455 room 39's 584)
 	}
 	std::puts("PASS: a class kept as its negative (one its game starts the thing with, taken), the Last Crusade's Henry's house and wine bottle in the catalog");
 	// (From 0333) The Last Crusade's Venice: its places' things listed with
@@ -6596,6 +6596,55 @@ int main() {
 		assert(speakers == 4);
 	}
 	std::puts("PASS: from 0494 the Last Crusade's ending's way down and lines in the catalog: room 93 a place, the whip on the Grail's ledge and its way up back to room 82 by the crack, global 65's speakers of room 82's cast");
+	// (From 0570) The Last Crusade's marks a money (kWorldMoneys: 246, 842
+	// of room 76, its verb 250), never kept as a value too; room 142's 350
+	// looked at by bit 1492 and room 164's 513 opened by its class 6 (+ 133,
+	// after + 74 to + 132, rows the stacker places), both kept; a won fight's search by
+	// the guard's type (kWorldCatchMoneys: 1 gives 15 unless bit 1507, kept;
+	// 7 gives 25; no other type); the ticket taker's 225 and the road
+	// guards' bands, by shares; indy3-v60.
+	{
+		using namespace WorldCatalog;
+		int indy3 = -1;
+		for (int g = 0; g < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++g) if (sameId(kWorldGames[g].gameid, "indy3")) indy3 = g;
+		assert(indy3 == 3);
+		const WorldMoney *marks = worldMoney(indy3);
+		assert(marks && marks->var == 246 && marks->room == 76 && marks->object == 842 && marks->names == 250 && worldMoneyValue(indy3, 246) && !worldKeptValue(indy3, 246));
+		const int opened = kWorldClassValue + 133;
+		const WorldKeptClass *lid = worldKeptClass(indy3, opened);
+		assert(lid && lid->object == 513 && lid->cls == 6 && worldKeptValue(indy3, opened) && worldKeptValueAs(indy3, opened, 1) == 1 && worldKeptValueAs(indy3, opened, 2) == -1);
+		for (int k = 74; k < 133; ++k) assert(kWorldKeptClasses[k].game != indy3 && !worldKeptClass(indy3, kWorldClassValue + k)); // (stacked: other games' rows there, none the Last Crusade's)
+		for (int bit : {1492, 1507}) assert(worldKeptValue(indy3, 0x8000 + bit) && worldKeptValueAs(indy3, 0x8000 + bit, 1) == 1 && !worldKeptStart(indy3, 0x8000 + bit));
+		int drawer = 0, lidRows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != indy3) continue;
+			if (v.object == 350) { assert(v.room == 142 && v.kind == kWorldVerbLook && !v.with && !v.need && v.reads == 0x8000 + 1492); ++drawer; }
+			if (v.object == 513) { assert(v.room == 164 && v.kind == kWorldVerbOpen && !v.with && !v.need && v.reads == opened); ++lidRows; }
+		}
+		assert(drawer == 1 && lidRows == 1);
+		const WorldCatchMoney *one = worldCatchMoney(indy3, 1), *seven = worldCatchMoney(indy3, 7);
+		assert(one && one->script == 120 && one->amount == 15 && one->unless == 0x8000 + 1507 && seven && seven->script == 120 && seven->amount == 25 && !seven->unless);
+		for (int type : {0, 2, 3, 4, 5, 6, 8, 9, 11}) assert(!worldCatchMoney(indy3, type));
+		for (const WorldCatchMoney &m : kWorldCatchMoneys) {
+			bool caught = false;
+			for (const WorldCatch &c : kWorldCatches) caught = caught || (c.game == m.game && c.type == m.type);
+			assert(caught && worldMoney(m.game) && m.amount > 0 && (!m.unless || worldKeptValue(m.game, m.unless)));
+		}
+		const WorldTalkMoneyCount *taker = worldTalkMoneyCount(indy3, 39, kWorldScriptTalk + 11, kWorldVerbWalk);
+		assert(taker && taker->counts[0] == 225 && taker->shares == 1 && worldTalkMoneyCount(indy3, 186, kWorldScriptTalk + 12, kWorldVerbWalk)->shares == 1);
+		// (Each row's counts rising, none after a 0; the road's bands as
+		// global 95 compares: 50 offered from 50, refused below 150 in
+		// rooms 186 and 191, else below 50, half from twice that.)
+		for (const WorldTalkMoneyCount &m : kWorldTalkMoneyCounts)
+			for (int k = 1; k < kWorldTalkMoneyCuts; ++k) assert(!m.counts[k] || (m.counts[k - 1] && m.counts[k] > m.counts[k - 1]));
+		for (int room = 185; room <= 192; ++room) {
+			const WorldTalkMoneyCount *road = worldTalkMoneyCount(indy3, room, kWorldScriptTalk + (room == 185 ? 9 : room - 174), kWorldVerbWalk);
+			const int least = room == 186 || room == 191 ? 150 : 50;
+			assert(road && road->shares == 1 && road->counts[0] == 50 && road->counts[least == 150 ? 1 : 0] == least && road->counts[least == 150 ? 2 : 1] == 2 * least);
+		}
+		assert(worldExportVersion("indy3") >= 60);
+	}
+	std::puts("PASS: from 0570 the Last Crusade's marks in the catalog: a money never kept, its things answers once (room 142's 350 by bit 1492, room 164's 513 by + 133), a won fight's search by the guard's type, the ticket taker's 225 and the road guards' bribes by shares");
 	// (From 0307) Fate of Atlantis's Tikal temple. A row of kWorldCarriedNeed
 	// (its thing carried) a later game's, a verb of one thing reading a value
 	// kept, its need none of the others (one of the cast, its kids, an
@@ -10703,7 +10752,7 @@ int main() {
 		const WorldMoney *beads = worldMoney(atlantis);
 		assert(beads && beads->var == 229 && beads->room == 68 && beads->object == 933 && beads->names == 250 && worldMoneyValue(atlantis, 229) && !worldKeptValue(atlantis, 229));
 		const WorldMoney *eight = worldMoney(1);
-		assert(eight && eight->var == 305 && !worldKeptValue(1, 305) && sizeof(kWorldMoneys) / sizeof(kWorldMoneys[0]) == 3); // (from 0491 3: Monkey Island's pieces of eight)
+		assert(eight && eight->var == 305 && !worldKeptValue(1, 305) && sizeof(kWorldMoneys) / sizeof(kWorldMoneys[0]) == 4); // (from 0491 3: Monkey Island's pieces of eight; from 0570 4: the Last Crusade's marks)
 		int jar = 0, box = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			jar += v.game == atlantis && v.room == 73 && v.object == 999 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == 238 && !worldValueAlso(v);

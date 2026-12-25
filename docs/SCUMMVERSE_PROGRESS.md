@@ -42746,3 +42746,106 @@ self-tests (only the parameter's name and its linkage changed).
   suite's checks); kWorldPresetVars: Var 412 after the stack's rows;
   scummverse_world_maps.inc's map rows merged row by row against 0550's
   (Atlantis's from 0562, the other games' as stacked).
+
+## Patch 0570 — the Last Crusade's marks: a money carried by its count, its sources (room 142's 350, room 164's 513, a won fight's search) and its sinks in talks, the road guards' bribe by shares (indy3 export version 60)
+
+Stacked on a3accff (patches to 0503; 0494 landed, indy3 v59). Design: wip/dec22/indy4/design.md, I1a and I1b (merged here: I1b's shares are what I1a's road-talk bands need).
+
+### What the original does (read with descumm; numbers only, nothing copied)
+
+- The marks are Var[246]; thing 842 (of room 76) is carried while it is above 0. Its verb 250 [in, out] adds `in` and takes `out`, names the thing by the count, and gives it to 14 at none.
+- Sources: room 142's 350 looked at once its drawer is open (picture 0): +50, bit 1492 set (not again). Room 164's 513 opened: +75, class 6 (once). Global 120, a guard's search once his fight is won: type 1 +15 unless bit 1507 (the type-1 guard's talk's marks already taken), type 7 +25, types 8/9 +20, type 11 +70 (only types 1 and 7 can be reached in Explore here; the others' fights aren't caught).
+- Sinks: global 93, the ticket taker, with 842 shown: 225 paid while Var[246] >= 225, else a line naming the count. Global 95, the road guards (rooms 185 to 192): Choice 124 runs the show menu (global 21 with 6, global 12 filling slots 101 to 106); 842 shown at the talk's row 16 opens the bribe menu: 120 all of Var[246], 121 half of it, 122 a fixed 50 (offered only while Var[246] >= 50), 125 back. The amount is compared with 150 in rooms 186 and 191, 50 elsewhere; paid: verb 250 [0, amount], on past him (to Berlin, room 46, where its talk begins); refused: his fight.
+- Global 94 (the road's entry) runs global 95 after its cut-scene ends (cutscene([1]) ... endCutscene(), global 23 restoring the verbs global 22 saved).
+
+### What changed
+
+- Catalog (engine/common/scummverse_world_catalog.h):
+  - kWorldMoneys: 4th row {3, 246, 76, 842, 250}.
+  - kWorldKeptValues: bits 1492 and 1507, and kWorldClassValue + 133.
+  - kWorldKeptClasses: + 74 to + 132 padding {-1, 0, 0} (59 rows, other patches' slots, placed by the stacker), + 133 {3, 513, 6}: 134 rows.
+  - kWorldValueReaders: {3, 142, 350, Look, ... reads 0x8000 + 1492} and {3, 164, 513, Open, ... reads + 133}.
+  - New kWorldCatchMoneys {game, type, script, amount, unless}: {3, 1, 120, 15, 0x8000 + 1507}, {3, 7, 120, 25, 0}.
+  - kWorldTalkMoneyCounts gains `shares` (0 none, 1 the talk's steps may pay a share). The ticket taker (+11, room 39) {225}, shares 1. The road guards: +9 (185), +13 to +16 (187 to 190) and +18 (192) {50, 100}; +12 (186) and +17 (191) {50, 150, 300}; all shares 1.
+  - indy3 export version 34 -> 35 ("indy3-v60"; provisional, renumbered at stacking).
+- Talks file (common/scummverse_talks.{h,cpp}, talks_engine.h): a step's share (kShareNone 0, kShareAll 1, kShareHalf 2) after its money, from format version Talks::kSharesVersion = 7. **Talks format version provisional: SVQ7 here, renumber at stack (0508 also takes SVQ7).** The number is in one place, `Talks::kSharesVersion` in common/scummverse_talks_engine.h, with `Talks::kNewestVersion` (the newest a file may be: newer ones are refused) beside it. test_talks derives its "SVQ7" and its first-unknown version from them, and tools/test_sandbox_engine.py's readers from `SVQ_SHARES` and `SVQ_NEWEST`, reading any version up to the newest. At stacking after 0508 (SVQ7) these become 8, in those four places only. It is written only when a step has a share; older files are read as before (no share). Step::paid(carried) gives the money a step pays: all, half (rounded down) or its own. A talk's text marks the count: kCountMark (from 0468) and new kHalfMark (half of it).
+- Export (engines/scumm/scummverse_world_export.inc):
+  - A talk with `shares` is played at both ends of each band, with each step's money as it began kept; a step paying all of it at both ends, or half at both, is filed as that share, and its lines' count marked. The last band of a sharing talk is played at plenty too.
+  - The script talks keep the money's thing carried (842), so the show menus list it.
+  - Before a road guard's talk (a kWorldTalkPlaceSets row) the game's cut-scene end script runs with 1, as global 94 ends its cut-scene before global 95. Without it the verbs stayed saved, and the show menu listed nothing but its cancel.
+  - Each kWorldCatchMoneys row is played (global 120 with the guard's type, `unless` clear and set) and checked against the row.
+- Sandbox (engines/scummverse/sandbox.cpp): a won bout's search adds its kWorldCatchMoneys amount (none while `unless` is kept set) and shows 842 by the count.
+- Self-test (Last Crusade's things):
+  - New case "the marks": none at the start; 142's 350: 50, named, bit kept; again: still 50; saved; 164's 513: 125, + 133 kept; again: 125; a type-1 win: 140; type 2: nothing; with 1507 set, type 1: nothing; each through a save and a load.
+  - New road-bribe checks in the road case: 49 all refused into his fight, marks kept; 100 half: 50 left, on to Berlin's talk; 50 all: none, 842 gone; put back by a load.
+  - **Fix to an older patch (0373's self-test, carried since):** the officer's lost bout (room 140). It blocked low with a bout begun normally, and the officer stood off and never struck, so the bout never ended. The check passed only on an earlier case's stale bout end, which the new marks case (a won fight) changed. Now the bout begins with his attack first (opening 2), Indy waits, and the stale end is cleared first: lost for real.
+- Export, from the review: once a band is filed its steps forget the count they began with (`forget`), so the leniency between a band's two ends (a share's money, a line naming the count) never lets graphs of different bands merge. In this data no band would have merged so; the export is unchanged by it (see Tests).
+- Root tests: tools/test_sandbox_engine.py's talks readers (talk_steps, talk_tree) read SVQ7 (a step's share after its money), talk_tree gives each step's money and share, and a new talk_band gives a band's menus. From indy3 v60: the road checkpoints allow 519 shown, taken and fought over (as global 95 takes it) and 187 and 191 talked past (by the bribe); the captor's ends are checked in each of its two bands; the ticket taker's three bands and Berlin's two are checked each as before, but 842 among the things shown from the band of some marks: the ticket taker's refused below 225 (paying nothing) and paid at 225 or more (225, talked past), Berlin's its line and the things again (paying nothing); every menu reached by one band. Exports before v60 are checked exactly as before (the checks' results on a3accff's full export unchanged).
+- tools/test_panel.cpp (kept-class counts 74 -> 134; padding rule + 74 to + 132; money rows 3 -> 4; indy3 reader rows + 2; new 0570 case: the rows above, catch moneys, each money-count row rising, the road's bands and shares); tools/test_talks.cpp (SVQ7 shares round trip, plain files stay SVQ2, damaged share refused, bridge play of all / half / fixed); tools/test_sandbox_engine.py (check_marks: the things file's 142/350 and 164/513 answers, from indy3 v60).
+
+### Tests (on a3accff + 0570, null backend)
+
+- Build rc 0 (and after the debug-free rebuild).
+- Unit tests (S/bin/run-all.sh: every portable test AGENTS.md lists, with its sanitizers): 21 passed, 0 failed.
+- indy3 export: exit 0; two exports byte-identical.
+- verbs on the indy3 export: "the Last Crusade's things: 35 of 35 played", exit 17 (expected: other games absent).
+- Full export (all games): exit 0, 1278 files. Against a full export of a3accff's code (from 0572's tree, whose change touches only the self-test): only indy3-talks.svq, indy3-things.svo and the marker (v59 -> v60) differ.
+- After the review's fixes (binary a3b): build rc 0; unit tests 21 passed, 0 failed; indy3 export: all its 216 files (indy3 and the mansion) byte-identical to the export before the `forget` fix.
+- Second full export (a3b): exit 0, 1278 files, byte-identical to the first (`diff -r` none).
+- On the full export: "verbs" exit 0, selftest PASS, the Last Crusade's things 35 of 35; "doors" exit 0, PASS; "tour" exit 0, PASS.
+- Data suite: `tools/test_sandbox_engine.py game-data/mm-dos --worlds` (the full export): exit 0, 225 PASS lines, "PASS: sandbox engine". Among them the marks (from 0570), the captor (19 steps), the checkpoints 185 and 186 to 192, Berlin and the ticket taker, checked band by band. The new check rules were also run on a3accff's full export: results unchanged.
+- CI's build.yml unit tests, run with its own commands and flags on the 0570 + 0572 tree: test_bootstrap (0570 and 0572 added to patches/ for the run), test_startup (37 tests), test_portrait, test_mobile_layout, test_seats, test_conversation, test_text (c++11, ASan/UBSan), test_net (c++14, ASan/UBSan and TSan), test_world (with engine/common/scummverse_world.cpp), test_talk_runtime: all PASS.
+- git apply --cached --check: 0570-engine.patch on a3accff's engine index, then 0572-engine.patch on top; 0570-root.patch on a3accff's root: all OK.
+
+- After the format constants and `static inline` (binary a3d, on the 0570 + 0572 tree): build rc 0; run-all (test_talks, test_panel and the rest) 21 passed; CI's list: test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime all PASS. Not re-exported after it: the change moves a constant (still 7) and adds `static`, so no output can change.
+
+### Mutations (each alone, unit tests compiled with ASan/UBSan and run, restored after)
+
+- kWorldCatchMoneys type 7 as 6: caught by test_panel (0570 case).
+- 513's kept-class row (+ 133) dropped to padding: caught by test_panel (kept-class validity).
+- bit 1492 not kept: caught by test_panel (every value reader's `reads` kept, carried or bits).
+- the marks named by verb 251: caught by test_panel (0570 case).
+- a half share paid as all: caught by test_talks (0570 block).
+- room 186's count 150 as 15: first not caught by the unit tests; caught by test_panel once the rising-counts assert was added (0570 case).
+- an old-format file read with a share byte: caught by test_talks (SVQ2 round trip).
+- In the data suite's new checks (0570's export as read, each step changed in the reader's result alone): the ticket taker's 842 paying 224 at 225 or more; talked past below 225; taking 842; Berlin's 842 paying 50; going to room 35; 842 among the things shown with no marks; the ticket taker begun by two bands, not three: each caught by check_zeppelin or check_berlin.
+- Not run as mutations through the engine: the cut-scene end before the road talk dropped (the export would file the road talks without 842 shown: the self-test's bribe checks fail, as seen before the fix: "show menu ... offers only choice 14").
+
+### Counts for the stacker
+
+- Helpers: the one new catalog helper, worldCatchMoney, is `static inline` (the coordinator's rule after 0680); no row address compared, no pointer difference into a kWorld table.
+
+- Fixes to older patches: 0373's self-test (the officer's lost bout passed on a stale bout end; see What changed). No engine behaviour of 0373 changes.
+
+- Engine files: 6 (talks.cpp, talks.h, talks_engine.h, world_catalog.h, scummverse_world_export.inc, sandbox.cpp). No new files. Root files: 3 (tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp).
+- kWorldKeptClasses: rows + 74 to + 132 padding, + 133 the Last Crusade's 513 (134 rows). 0571 (I4a) uses + 130 in its tree: the stacker merges the padding.
+- kWorldMoneys 4 rows; kWorldKeptValues + 3; kWorldValueReaders + 2 (indy3); new table kWorldCatchMoneys (2 rows); kWorldTalkMoneyCounts' new `shares` field (other patches' rows, e.g. 0507's, need ", 0").
+- Talks format: SVQ7 (provisional; 0508 also takes it).
+- indy3 export version 60 (provisional), from 59.
+- Self-test: the Last Crusade's things 34 -> 35 (the marks).
+
+### Not run
+
+- test_world_setup, test_world_visit, test_story_engine, test_story_differential, test_playthrough_engine/zak, the rest of the data suite (tools/test_all_data.py) beyond test_sandbox_engine.py.
+- The keep and resume self-tests.
+- The cut-scene-end mutation through the engine (see Mutations).
+- Story mode: not run here. Nothing it plays changed: the changes are in the export, the sandbox and the talks files, which only Explore mode reads.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0562: indy3 35. Talks format: 0508's waits stay
+  "SVQ7", 0570's shares "SVQ8": Talks::kSharesVersion = 8, kNewestVersion =
+  8 (talks_engine.h), test_sandbox_engine.py SVQ_SHARES = 8 / SVQ_NEWEST =
+  8, test_talks derives its first-unknown version from kNewestVersion
+  (0508's loop dropped); the writer's version: shares ? 8 : waits ? 7 :
+  pages ? 6 ...; readers read the wait from 7 and the share from 8; the file
+  comment lists both. Kept class +133 {3, 513, 6} into a filler slot (222
+  rows still); 0570's test of +74..+132 as fillers relaxed to "none the Last
+  Crusade's" (other games' rows there). kWorldTalkMoneyCounts: 6 cuts
+  (0507's), 0570's `shares` field, the stack's 0507 rows given shares 0,
+  0570's rows padded to six counts (13 rows). Kept values: 0570's rows after
+  0542's. export.inc: 0507's cutBands line and 0570's comment both.
+  test_sandbox_engine.py: the stack's checks, then 0570's SVQ constants,
+  then talk_steps with 0507's `moneys` and both versions in its docstring;
+  the version checks theirs (up to SVQ_NEWEST), each with 0508's note;
+  talk_steps reads its money (0507) and steps past the share (0570).

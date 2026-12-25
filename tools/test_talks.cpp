@@ -799,17 +799,9 @@ int main() {
 		longer.push_back(0);
 		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says");
 		std::vector<uint8_t> seven = five;
-		// (From 0508 "SVQ7" a version: one past the newest known refused,
-		// whichever that is; a later patch's own version read as its own.)
-		char newest = '7';
-		for (;;) {
-			std::vector<uint8_t> next = five;
-			next[3] = (uint8_t)(newest + 1);
-			error.clear();
-			if (newest < '9' && (parse(next.data(), next.size(), in, error) || error != "not a talks file")) ++newest;
-			else break;
-		}
-		seven[3] = (uint8_t)(newest + 1);
+		// (From 0508 a version past the newest refused; from 0570, stacked, the
+		// newest is kNewestVersion, "SVQ8".)
+		seven[3] = (uint8_t)('0' + kNewestVersion + 1); // (from 0570 the first past the newest a file may be)
 		assert(!parse(seven.data(), seven.size(), in, error) && error == "not a talks file");
 		int refused = 0;
 		for (size_t at = 4; at < five.size(); at += at < 1200 ? 1 : 3)
@@ -1599,6 +1591,78 @@ int main() {
 			for (int k = 1; k < kWorldTalkMoneyCuts; ++k) assert(!m.counts[k] || m.counts[k] > m.counts[k - 1]);
 		}
 	}
+	// ---- From 0570 a step taking a share of the money (Talks::kShareAll,
+	// kShareHalf), its lines naming what is offered by Talks::kCountMark and
+	// kHalfMark: written "SVQ7" only so, read back the same; a file without
+	// one written as before; a share of what is carried as the step begins
+	// (half rounded down), and a mark at none 0; a share with an amount, or
+	// one past half, refused; the catalog's road guards' bands. ----
+	{
+		using namespace Scummverse::WorldCatalog;
+		Data dr;
+		dr.money.var = 246; dr.money.room = 76; dr.money.object = 842; dr.money.manyAfter = " marks";
+		Talk road;
+		road.room = 187; road.object = 0x6C00 + 13; road.kind = 1; road.costume = 80;
+		Opening o;
+		o.moneyFrom = 0; o.moneyTo = kNoMost; o.step.next = 0;
+		road.openings.push_back(o);
+		Menu m;
+		Choice all = choice(120, "All.", kEnd), half = choice(121, "Half.", kEnd), fifty = choice(122, "Fifty.", kEnd);
+		all.step.share = kShareAll;
+		half.step.share = kShareHalf;
+		Line said;
+		said.speaker = kSpeakerSomeone; said.costume = 80; said.color = 12; said.text = std::string("Only ") + kHalfMark + "? No.";
+		half.step.lines.push_back(said);
+		fifty.step.money = -50;
+		m.choices.push_back(all); m.choices.push_back(half); m.choices.push_back(fifty);
+		road.menus.push_back(m);
+		dr.talks.push_back(road);
+		const std::vector<uint8_t> roadBytes = write(dr);
+		Data roadBack;
+		assert(roadBytes.size() > 4 && roadBytes[3] == '0' + kSharesVersion && !std::memcmp(roadBytes.data(), "SVQ", 3) && parse(roadBytes.data(), roadBytes.size(), roadBack, error) && same(dr, roadBack));
+		assert(roadBack.talks[0].menus[0].choices[0].step.share == kShareAll && roadBack.talks[0].menus[0].choices[1].step.share == kShareHalf && !roadBack.talks[0].menus[0].choices[2].step.share);
+		assert(roadBack.talks[0].menus[0].choices[0].step.paid(301) == -301 && roadBack.talks[0].menus[0].choices[1].step.paid(301) == -150 && roadBack.talks[0].menus[0].choices[2].step.paid(301) == -50);
+		// (Without a share: as before, "SVQ2"; its steps read as their amounts.)
+		Data plain = dr;
+		plain.talks[0].menus[0].choices[0].step.share = kShareNone; plain.talks[0].menus[0].choices[0].step.money = -7;
+		plain.talks[0].menus[0].choices[1].step.share = kShareNone;
+		const std::vector<uint8_t> plainBytes = write(plain);
+		Data plainBack;
+		assert(!std::memcmp(plainBytes.data(), "SVQ2", 4) && parse(plainBytes.data(), plainBytes.size(), plainBack, error) && same(plain, plainBack) && plainBack.talks[0].menus[0].choices[0].step.paid(301) == -7);
+		// (A share with an amount too, or a share past half: refused.)
+		std::vector<uint8_t> bad = roadBytes;
+		size_t shareAt = 0;
+		for (size_t n = 4; n + 5 < bad.size(); ++n) if (bad[n] == 'A' && bad[n + 1] == 'l' && bad[n + 2] == 'l' && bad[n + 3] == '.') shareAt = n + 4 + 1 + 4; // (its line's text, the choice's own said, then u8 leaves, s32 money)
+		assert(shareAt && bad[shareAt] == kShareAll);
+		Data badBack;
+		bad[shareAt] = 3;
+		assert(!parse(bad.data(), bad.size(), badBack, error));
+		bad[shareAt] = kShareAll; bad[shareAt - 4] = 1;
+		assert(!parse(bad.data(), bad.size(), badBack, error));
+		// (Played by the bridge: what is carried as each step begins.)
+		char why[64], text[64];
+		int id, speaker, costume, color;
+		assert(Bridge::load(3, roadBytes.data(), roadBytes.size(), why, sizeof(why)));
+		assert(Bridge::begin(3, 0, 0, 301) && Bridge::choose(0) && Bridge::stepMoney() == -301 && !Bridge::menuUp());
+		assert(Bridge::begin(3, 0, 0, 301) && Bridge::choose(1) && Bridge::stepMoney() == -150 && Bridge::stepLines() == 2 && Bridge::stepLine(1, speaker, costume, color, text, sizeof(text)) && !std::strcmp(text, "Only 150? No."));
+		assert(Bridge::begin(3, 0, 0, 1) && Bridge::choose(1) && Bridge::stepMoney() == 0 && Bridge::stepLine(1, speaker, costume, color, text, sizeof(text)) && !std::strcmp(text, "Only 0? No."));
+		assert(Bridge::begin(3, 0, 0, 301) && Bridge::choose(2) && Bridge::stepMoney() == -50);
+		assert(Bridge::begin(3, 0, 0, 0) && Bridge::choice(0, id, text, sizeof(text)) && id == 120);
+		Bridge::clear();
+		// (The catalog's: the ticket taker's 225, the road guards' bands from
+		// 50, by shares; the marks a money, never kept.)
+		const WorldTalkMoneyCount *taker = worldTalkMoneyCount(3, 39, kWorldScriptTalk + 11, kWorldVerbWalk);
+		assert(taker && taker->counts[0] == 225 && !taker->counts[1] && taker->shares == 1);
+		int roads = 0;
+		for (const WorldTalkMoneyCount &c : kWorldTalkMoneyCounts) {
+			if (c.game != 3 || c.room < 185 || c.room > 192) continue;
+			++roads;
+			const bool high = c.room == 186 || c.room == 191;
+			assert(c.shares == 1 && c.counts[0] == 50 && c.object == kWorldScriptTalk + (c.room == 185 ? 9 : c.room - 174) && (high ? c.counts[1] == 150 && c.counts[2] == 300 : c.counts[1] == 100 && !c.counts[2]));
+		}
+		assert(roads == 8 && worldMoney(3) && worldMoney(3)->var == 246 && worldMoney(3)->object == 842 && !worldKeptValue(3, 246) && worldExportVersion("indy3") >= 60);
+	}
+	std::puts("PASS: from 0570 a step taking all or half of the money carried, its lines naming what is offered (written \"SVQ7\" only so, read back the same, refused damaged, played by the bridge) and the catalog's Last Crusade marks' counts (the ticket taker's 225, the road guards' bribes by shares)");
 	std::puts("PASS: from 0468 a choice naming the money carried (three ways of beginning by it, the count put in by the bridge as the talk goes on, written and read as is) and the catalog's woman in the big hat (her values, her questions asked once, her money's counts, her voyage set aside)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
