@@ -5404,7 +5404,7 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
                        r'(?:; (\d+) of (\d+) of the markings read and drawn)?'
                        r'(?:; (\d+) of (\d+) of the markings\' matches opening their ways)?'
-                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?(?:; (\d+) of (\d+) of the shaman charging the crystal)?', output)
+                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?(?:; (\d+) of (\d+) of the shaman charging the crystal)?(?:; (\d+) of (\d+) of the shaman.s other things)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -5468,6 +5468,21 @@ if __name__ == '__main__':
         if zakv >= 46 and (zp.group(35) is None or zp.group(35) != zp.group(36) or (shaman and zp.group(35) != '1')):
             raise SystemExit('FAIL: the shaman not charging the crystal as Zak\'s game has him (the yellow crystal given before the golf club a line only; the club given, '
                              'global script 70 into room 150 and the club his; the crystal given then, global script 45 charging it; Annie\'s not; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0644 kWorldGivenFroms' things of Zak's, given to people only
+        # (the export's `givenOnes`): every answer with one of them a Give to
+        # someone; none filed plain where a row of kWorldValueReaders gives it
+        # (46 to the sentry, room 133; 81 to the shaman, room 151).)
+        if zakv >= 47:
+            givenFrom = {45, 46, 55, 56, 81}
+            keys = answer_keys(worlds/'zak-things.svo')
+            used = sorted(k for k in keys if k[4] in givenFrom and (k[2] != 9 or k[1] < 0x8000))
+            plain = sorted(k for k in keys if (k[0], k[1], k[2], k[4]) in ((133, 0x8018, 9, 46), (151, 0x8015, 9, 81)))
+            if used or plain:
+                raise SystemExit(f'FAIL: Zak\'s things given from their rooms (kWorldGivenFroms) used otherwise than given to someone {used[:6]}, or filed plain where read by a value {plain} '
+                                 '(export Zak again: tools/export_worlds.py)')
+        if zakv >= 47 and (zp.group(37) is None or zp.group(37) != zp.group(38) or (shaman and zp.group(37) != '1')):  # (from 0644, provisional number)
+            raise SystemExit('FAIL: the shaman\'s other things not answered as Zak\'s game answers them (33, 56, 55, 45 and 79 a line each, still carried; the CashCard a line, '
+                             'then once the club is his global script 70 again into room 150; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -5482,7 +5497,8 @@ if __name__ == '__main__':
               (f'; {zp.group(29)} of its four players switched between' if zp.group(29) is not None else '') +
               (f'; {zp.group(31)} of Annie joining' if zp.group(31) is not None else '') +
               (f'; {zp.group(33)} of Stonehenge' if zp.group(33) is not None else '') +
-              (f'; {zp.group(35)} of the shaman charging the crystal' if zp.group(35) is not None else ''))
+              (f'; {zp.group(35)} of the shaman charging the crystal' if zp.group(35) is not None else '') +
+              (f'; {zp.group(37)} of the shaman\'s other things' if zp.group(37) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the
@@ -6371,7 +6387,14 @@ if __name__ == '__main__':
         # its own sentence answers, used up as it uses up.
         zak = re.search(r"selftest Zak McKracken: (\d+) of (\d+) records of one thing of (\d+) things as its own sentences answer \((\d+) away; (\d+) lines, (\d+) pictures changed, "
                         r"(\d+) taken \((\d+) places entered again as left\), (\d+) given, (\d+) of them with no picture to carry\), (\d+) taken with its panel, in its slots; "
-                        r"(\d+) of (\d+) of two things \(Use\) as its own sentence answers \((\d+) not tried; (\d+) a usual answer, (\d+) using up, (\d+) with both carried\)", output)
+                        r"(\d+) of (\d+) of two things \(Use\) as its own sentence answers \((\d+) not tried(?:: [^;]*)?; (\d+) a usual answer, (\d+) using up, (\d+) with both carried\)", output)
+        # (From 0644 those not tried tallied by why, every one: by who is
+        # played (its own case's), nothing carryable to use it with, already
+        # carried, no answer filed for it, not shown here, not carried.)
+        zakWhy = re.search(r"of two things \(Use\) as its own sentence answers \((\d+) not tried: (\d+) by who is played, (\d+) with nothing carryable to use it with, "
+                           r"(\d+) already carried, (\d+) with no answer filed for it, (\d+) not shown here, (\d+) not carried;", output)
+        if zak and int(zak.group(2)) and (not zakWhy or zakWhy.group(1) != zak.group(14) or sum(int(zakWhy.group(i)) for i in range(2, 8)) != int(zakWhy.group(1))):
+            raise SystemExit('FAIL: Zak\'s two things not tried, not each tallied by why\n' + output[-2000:])
         answers = worlds/'zak-things.svo'
         if answers.exists() and answers.stat().st_size and gzip.decompress(answers.read_bytes())[:4] != b'SVO3' and \
                 (not zak or int(zak.group(2)) < 4000 or int(zak.group(1)) + int(zak.group(4)) != int(zak.group(2)) or int(zak.group(7)) < 20
@@ -6381,7 +6404,9 @@ if __name__ == '__main__':
         if zak and int(zak.group(2)):
             print(f"PASS: {zak.group(1)} of {zak.group(2)} answers of Zak's {zak.group(3)} things as its own sentences give them ({zak.group(5)} lines, {zak.group(6)} pictures changed, "
                   f"{zak.group(7)} taken, each place entered again as left; {zak.group(4)} away); one taken with its panel's verb, in its slots; "
-                  f"{zak.group(12)} of {zak.group(13)} Use of two as its sentences give them ({zak.group(15)} usual answers, {zak.group(16)} using up, {zak.group(17)} both carried; {zak.group(14)} not tried)")
+                  f"{zak.group(12)} of {zak.group(13)} Use of two as its sentences give them ({zak.group(15)} usual answers, {zak.group(16)} using up, {zak.group(17)} both carried; {zak.group(14)} not tried: "
+                  f"{zakWhy.group(2)} by who is played, {zakWhy.group(3)} with nothing carryable to use it with, {zakWhy.group(4)} already carried, "
+                  f"{zakWhy.group(5)} with no answer filed for it, {zakWhy.group(6)} not shown here, {zakWhy.group(7)} not carried)")
         # (From 0270) Who says a line, whatever the things files hold, in a
         # place of a later game with someone of its own there: the one played
         # their own, someone here over them, someone hidden, of a costume nobody

@@ -1,0 +1,282 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a104e97f..468d7f26 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1207,7 +1207,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 21 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643)
++		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 22 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644)
+ 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -2793,16 +2793,16 @@ inline bool worldSwitchPlace(int game, int room) {
+ 	return false;
+ }
+ // (From 0640 a switch verb of more than one row: its players listed to pick from.)
+-inline bool worldSwitchChooser(int game, int verb) {
++static inline bool worldSwitchChooser(int game, int verb) {
+ 	int rows = 0;
+ 	for (const WorldSwitch &w : kWorldSwitches) rows += w.game == game && w.verb == verb;
+ 	return rows > 1;
+ }
+-inline bool worldSwitchChooses(int game) {
++static inline bool worldSwitchChooses(int game) {
+ 	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && worldSwitchChooser(game, w.verb)) return true;
+ 	return false;
+ }
+-inline const WorldSwitch *worldSwitchOfActor(int game, int actor) {
++static inline const WorldSwitch *worldSwitchOfActor(int game, int actor) {
+ 	for (const WorldSwitch &w : kWorldSwitches) if (w.game == game && w.actor == actor) return &w;
+ 	return nullptr;
+ }
+@@ -2813,7 +2813,7 @@ inline const WorldSwitch *worldSwitchOfActor(int game, int actor) {
+ // mail box 169 locked, as once Annie has joined.)
+ struct WorldPanelLate { short game, script; int var; short value; int object; };
+ static const WorldPanelLate kWorldPanelLates[] = {{11, 19, 199, 1, 169}};
+-inline bool worldPlayerValue(int game, int var) {
++static inline bool worldPlayerValue(int game, int var) {
+ 	return worldSwitchChooses(game) && ((var >= kWorldPlayerHeld && var < kWorldPlayerHeld + 0x400) || (var >= kWorldPlayerAt && var < kWorldPlayerAt + 16));
+ }
+ // From 0303 a thing its game's start gives one of its players (the one it
+@@ -3214,11 +3214,11 @@ inline const WorldGivenAs *worldGivenAs(int game, int room, int costume) {
+ // once he has moved; its hut (room 151, by 579): the shaman's 585.
+ struct WorldGiveWatcher { short game, room; int object, stand; };
+ static const WorldGiveWatcher kWorldGiveWatchers[] = {{11, 133, 655, 639}, {11, 133, 652, 639}, {11, 151, 585, 579}};
+-inline int worldGiveWatcherStand(int game, int room) {
++static inline int worldGiveWatcherStand(int game, int room) {
+ 	for (const WorldGiveWatcher &w : kWorldGiveWatchers) if (w.game == game && w.room == room) return w.stand;
+ 	return 0;
+ }
+-inline bool worldGiveWatcher(int game, int room, int object) {
++static inline bool worldGiveWatcher(int game, int room, int object) {
+ 	for (const WorldGiveWatcher &w : kWorldGiveWatchers) if (w.game == game && w.room == room && w.object == object) return true;
+ 	return false;
+ }
+@@ -7055,6 +7055,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// row, and the others' as played with Zak elsewhere (read with descumm,
+ 	// nothing copied).)
+ 	{11, 151, kWorldPersonThing + 21, kWorldVerbGive, 44, 0, 0, 0, 0, 0, 0, 0},
++	// (From 0644 a thing of class 128 given to the shaman (18 and 32, 585's
++	// code; read with descumm, nothing copied): while the club (44) is not
++	// his, a line; once it is, global script 70 again where the one played
++	// has 1000 or more (Var[61 + them], paid; not kept here), else a line.)
++	{11, 151, kWorldPersonThing + 21, kWorldVerbGive, 18, 0, 0, 0, kWorldThingOwned + 44, 0, 0, 0}, {11, 151, kWorldPersonThing + 21, kWorldVerbGive, 32, 0, 0, 0, kWorldThingOwned + 44, 0, 0, 0},
+ 	{11, 151, kWorldPersonThing + 21, kWorldVerbGive, 81, 0, 0, 0, kWorldThingOwned + 44, 0, 1 << 1, 0}, {11, 151, kWorldPersonThing + 21, kWorldVerbGive, 81, 0, 0, 0, kWorldThingOwned + 44, 0, 1 << 2 | 1 << 3 | 1 << 4, 0},
+ 	{11, 133, 643, kWorldVerbUse, 38, 0, 0, 0, 0x7000 + 642, 0, 0, 0}, // (0x7000: kWorldThingPicture, below)
+ 	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
+@@ -8969,6 +8974,18 @@ inline const WorldComesBack *worldComesBack(int game, int script) {
+ 	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && c.script && c.script == script) return &c;
+ 	return nullptr;
+ }
++// From 0644 a row of kWorldComesBacks whose script plays on, as the row
++// plays it, where the value it sets is already so too: a run with the row's
++// value already its `value` is otherwise none of its (nothing to come back
++// for). Zak's global script 70, the shaman's dance, paid for again once the
++// club is his: a thing of class 128 given (585's code; read with descumm,
++// nothing copied).
++struct WorldComesAgain { short game, script; };
++static const WorldComesAgain kWorldComesAgains[] = {{11, 70}};
++static inline bool worldComesAgain(int game, int script) {
++	for (const WorldComesAgain &c : kWorldComesAgains) if (c.game == game && c.script == script) return true;
++	return false;
++}
+ // From 0409 a value kept (kWorldKeptValues') that the cut-scene of a row of
+ // kWorldComesBacks (`script`, its own or one played on within another's)
+ // leaves at `value` whatever it was: filed with the answer so, even where the
+@@ -10359,7 +10376,9 @@ struct WorldGivenFrom { short game, room; int thing; };
+ // labyrinth's 703 (room 52).
+ static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}, {4, 68, 934}, {4, 68, 935}, {4, 68, 936},
+ 	{7, 62, 340}, {7, 62, 344}, // (from 0635 Full Throttle's safe's two, room 62's, which its scene lists not (global script 194 gives them, kWorldDialPads): used at Corley Motors, rooms 64 and 65, kWorldLateCarried)
++	{11, 129, 55}, {11, 130, 56}, // (from 0644, given to someone only (the export's `givenOnes`): things a place lists, taken there only by an answer of a value kept; given to the shaman)
+ 	{11, 134, 81}, // (from 0643 the yellow crystal, which Stonehenge's altar gives (room 134, LFL 44), given to the shaman: as 46 below)
++	{11, 143, 45}, // (from 0644 one in the bum's room (LFL 8) as 46, which its scene lists not; given to the shaman)
+ 	{11, 143, 46}}; // (from 0642 Zak's 46 in the bum's room, LFL 8: named from there as the Indy's 937; carried into the rows of kWorldValueReaders given to a watched one, kWorldGiveWatchers)
+ // From 0499 a thing its game's start leaves owned by a room no place
+ // exports, its code there (OF_OWNER_ROOM), that the export starts owned by
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 1ff1b106..ad264460 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -18438,6 +18438,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	const uint answersBefore = answers.size();
+ 	Common::HashMap<int, int> putBacks; // (from 0300: kWorldPutBacks, each thing's answers putting it back)
+ 	Common::Array<uint32> answerOrder, heldOrder;
++	// (From 0644 an oldest game's things of kWorldGivenFroms given to someone
++	// too, `givenOnes`: each from the room its row names, after the targets
++	// are listed (a place's thing lying there still one), carried as the
++	// others are, given to people only. Zak's 55 and 56 (in rooms 129 and
++	// 130) and 45 (room 143, no place's), given to the shaman.)
++	Common::Array<int> givenOnes;
++	for (const WorldGivenFrom &f : kWorldGivenFroms)
++		if (old && f.game == gameIndex && f.thing > 0 && f.thing < _numGlobalObjects && !carryable.contains(f.thing) && Common::find(givenOnes.begin(), givenOnes.end(), f.thing) == givenOnes.end()) {
++			if (!placeOf.contains(f.thing) && !unlisted.contains(f.thing)) { warning("SCUMMVERSE world things: %s %d not named, not given (kWorldGivenFroms)", kWorldGames[gameIndex].gameid, f.thing); continue; }
++			carryable[f.thing] = f.room; givenOnes.push_back(f.thing);
++		}
+ 	for (uint tn = 0; (useVerb || heldThing) && !carriedOnes.empty() && tn < targets.size() && !shouldQuit(); ++tn) {
+ 		const uint t = scummverseRunAt(tn, targets.size(), reversed);
+ 		const Target &target = targets[t];
+@@ -18450,12 +18461,20 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// (From 0385 a thing of the place used on it too, both lying there,
+ 		// kWorldThingPairs: after those carried, never carried itself.)
+ 		Common::Array<int> firsts = carriedOnes;
++		// (From 0644 not one a row of kWorldValueReaders gives them, played by
++		// its own loop below: Zak's 81 to the shaman, 46 to the sentry.)
++		for (int o : givenOnes) {
++			bool read = !target.actor;
++			for (const WorldValueReader &v : kWorldValueReaders) read = read || (v.game == gameIndex && v.room == target.room && v.object == target.id && v.kind == kWorldVerbGive && v.with == o);
++			if (!read) firsts.push_back(o);
++		}
++		const uint carriedCount = firsts.size();
+ 		for (const WorldThingPair &tp : kWorldThingPairs)
+ 			if (!old && !heldThing && tp.game == gameIndex && tp.room == target.room && tp.object == target.id && !target.actor && !target.carried && !target.give) firsts.push_back(tp.with);
+ 		for (uint cn = 0; cn < firsts.size(); ++cn) {
+ 			const uint ci = scummverseRunAt(cn, firsts.size(), reversed);
+ 			const int first = firsts[ci];
+-			const bool lyingFirst = ci >= carriedOnes.size();
++			const bool lyingFirst = ci >= carriedCount;
+ 			if (first == target.id || shouldQuit()) continue;
+ 			// (From 0260 Day of the Tentacle's Use only with a first its verb
+ 			// script asks "with" for, as a player can make it.)
+@@ -19523,7 +19542,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// cut-scene: what that room's entry starts may be one).)
+ 					if (!back && !controls && _currentRoom != shownRoom) back = worldComesBackVia(gameIndex, _currentRoom);
+ 					// (From 0343 one leaving no value kept, `var` 0: whatever is kept.)
+-					const bool comesBack = back && _scummverseStepBudget && (!back->var || (!(back->var == v.reads && back->value == x) && !(back->var == worldValueAlso(v) && back->value == y)));
++					const bool comesBack = back && _scummverseStepBudget && (!back->var || worldComesAgain(gameIndex, back->script) || (!(back->var == v.reads && back->value == x) && !(back->var == worldValueAlso(v) && back->value == y))); // (from 0644 kWorldComesAgains)
+ 					handedTo = 0;
+ 					// (From 0409 the scripts of kWorldComesBacks its cut-scene played,
+ 					// its own and those played on within it: kWorldComesBackLeaves.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 719746af..34bb0c7a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -41927,7 +41927,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		return false;
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0;
++	int zakPairsWhy[6] = {0, 0, 0, 0, 0, 0}; // (from 0644: by who is played; nothing carryable to use it with; already carried; no answer filed; not shown here; not carried)
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0, zakOthers = 0, zakOthersAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -42036,17 +42037,20 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// played by Zak Annie's joining, its own case's.)
+ 			int byWho[2];
+ 			const WorldValueReader *kidsRow = first >= 0 ? valueReader(zak, room, id, kind, from, first, byWho) : nullptr;
+-			if (kidsRow && kidsRow->kids) { ++zakPairsAway; continue; }
+-			if (first < 0 || !carryable.contains(first) || isCarried(zak, carryable[first], first) || (carried && isCarried(zak, room, id)) ||
+-				!PanelBridge::pairEffect(zak, room, id, kind, from, first, after, others, count, 64, said, sizeof(said), flags)) { ++zakPairsAway; continue; }
++			// (From 0644 each not tried tallied by why, kWorldPairsWhy: the
++			// sum asserted below, and by tools/test_sandbox_engine.py.)
++			if (kidsRow && kidsRow->kids) { ++zakPairsAway; ++zakPairsWhy[0]; continue; }
++			if (first < 0 || !carryable.contains(first)) { ++zakPairsAway; ++zakPairsWhy[1]; continue; }
++			if (isCarried(zak, carryable[first], first) || (carried && isCarried(zak, room, id))) { ++zakPairsAway; ++zakPairsWhy[2]; continue; }
++			if (!PanelBridge::pairEffect(zak, room, id, kind, from, first, after, others, count, 64, said, sizeof(said), flags)) { ++zakPairsAway; ++zakPairsWhy[3]; continue; }
+ 			if ((_game != zak || _room != room) && !enter(zak, room, 0, problem)) { fail("a place of Zak's not shown", zak); continue; }
+ 			const int o = carried ? -1 : thingIn(id);
+-			if (!carried && (o < 0 || !isThing(o))) { ++zakPairsAway; continue; }
+-			if (!carry(zak, carryable[first], first, "", 0)) { ++zakPairsAway; continue; }
++			if (!carried && (o < 0 || !isThing(o))) { ++zakPairsAway; ++zakPairsWhy[4]; continue; }
++			if (!carry(zak, carryable[first], first, "", 0)) { ++zakPairsAway; ++zakPairsWhy[5]; continue; }
+ 			Pair p;
+ 			p.kind = kind; p.item = _carried.size() - 1;
+ 			if (carried) {
+-				if (!carry(zak, room, id, "", 0)) { putBack(carryable[first], first); ++zakPairsAway; continue; }
++				if (!carry(zak, room, id, "", 0)) { putBack(carryable[first], first); ++zakPairsAway; ++zakPairsWhy[5]; continue; }
+ 				p.withItem = _carried.size() - 1;
+ 			} else {
+ 				if (StageBridge::objectPictures(o) > 1) showPicture(o, id, from); else _pictures[thingKey(zak, room, id)] = from;
+@@ -42955,6 +42959,67 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_playerKey = keyWas;
+ 				forget(); shamanForget();
+ 			}
++			// (From 0644 the shaman's other things, room 151: the crystal shards
++			// (33, 56), 55, 45 and the scroll (79) given, each its line, still in
++			// the hut, still carried; a thing of class 128 (the CashCard, 18)
++			// given while the club (44) is not his, a line, still in the hut;
++			// once it is, global script 70 again, into the village (room 150),
++			// the card still carried. Wherever Zak's export is of this version.)
++			if (exported && installed(zak, 150) && installed(zak, 151)) {
++				++zakOthersAll;
++				ok = true; missed.clear();
++				const int keyWas = _playerKey;
++				const int owned44 = zak * 65536 + kWorldThingOwned + 44;
++				int zakKey = -1;
++				for (const WorldSwitch &w : kWorldSwitches) if (w.game == zak && w.actor == 1) zakKey = worldAppearanceKey(zak, w.costume);
++				auto othersForget = [&]() {
++					_kept.erase(owned44); _kept.erase(zak * 65536 + kWorldThingCharged + 81);
++					for (int k = 0; k < 16; ++k) _kept.erase(zak * 65536 + kWorldPlayerAt + k);
++					for (int k = 0; k < 0x400; ++k) _kept.erase(zak * 65536 + kWorldPlayerHeld + k);
++				};
++				forget(); othersForget();
++				auto shaman = [&]() { for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == worldAppearanceKey(zak, 21)) return (int)n; return -1; };
++				auto carriedAt = [&](int id) { for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].id == id) return (int)c; return -1; };
++				int lines = 0;
++				Common::String heard; // (each line said, one after the other)
++				auto give = [&](int id, bool leaves) {
++					Pair q;
++					q.kind = kWorldVerbGive; q.item = carriedAt(id); q.person = shaman();
++					if (q.item < 0 || q.person < 0) return false;
++					_speech.clear();
++					pairUp(q);
++					Common::String was = _speech;
++					lines = !was.empty();
++					heard = was;
++					for (int t = 0; !leaves && t < 2400; ++t) { step(1); if (!_speech.empty() && _speech != was) { ++lines; was = _speech; heard += "|" + was; } }
++					settled();
++					for (int t = 0; leaves && t < 20000 && _room == 151; ++t) step(1);
++					return true;
++				};
++				so(zakKey >= 0, "no row of Zak in kWorldSwitches");
++				if (ok) _playerKey = zakKey;
++				struct Thing { int room, id; };
++				const Thing things[] = {{6, 33}, {130, 56}, {129, 55}, {143, 45}, {136, 79}, {1, 18}, {7, 40}}; // (40, one of Lou's: none of its own, the shaman's usual answer)
++				for (const Thing &t : things) so(carry(zak, t.room, t.id, "", 0, false), Common::String::format("%d (room %d) not carried", t.id, t.room).c_str());
++				so(enter(zak, 151, 0, problem) && shaman() >= 0, "room 151 not entered, or no shaman (costume 21) there");
++				Common::HashMap<int, Common::String> said;
++				for (const Thing &t : things) {
++					if (!ok) break;
++					so(give(t.id, false) && lines >= 1 && _room == 151 && carriedAt(t.id) >= 0,
++						Common::String::format("%d given: no line, left the hut, or not carried still", t.id).c_str());
++					said[t.id] = heard;
++				}
++				// (Each its own answer, not his usual one; the shards' one line.)
++				so(ok && said[56] == said[33] && said[55] != said[40] && said[56] != said[40] && said[45] != said[40] && said[55] != said[56],
++					"55, 56 or 45 given: his usual answer, not their own (or 56 not as 33)");
++				if (ok) _kept[owned44] = 1; // (the club given before: 0643's case)
++				so(give(18, true) && _room == 150 && carriedAt(18) >= 0 && keptValue(zak, kWorldThingOwned + 44) == 1,
++					"the CashCard given once the club is his: not into room 150 (global script 70 again), or not carried still");
++				if (ok) ++zakOthers;
++				else fail(Common::String::format("the shaman's other things not answered as its game answers them: %s", missed.c_str()).c_str(), zak);
++				_playerKey = keyWas;
++				forget(); othersForget();
++			}
+ 		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+@@ -43148,16 +43213,17 @@ Common::Error SandboxEngine::verbsTest() {
+ 			else fail("a thing of Zak's not taken as its game takes it, with its panel", zak);
+ 		}
+ 		_enteringInside = false;
+-		if (zakSeen + zakAway != zakSingles || !zakSeen || !zakTaken || zakKept != zakTaken || zakPanel != 1 || zakPairsSeen + zakPairsAway != zakPairs || !zakPairsSeen)
++		if (zakSeen + zakAway != zakSingles || !zakSeen || !zakTaken || zakKept != zakTaken || zakPanel != 1 || zakPairsSeen + zakPairsAway != zakPairs || !zakPairsSeen ||
++			zakPairsWhy[0] + zakPairsWhy[1] + zakPairsWhy[2] + zakPairsWhy[3] + zakPairsWhy[4] + zakPairsWhy[5] != zakPairsAway)
+ 			fail("Zak's records not all as its own sentences answer, none taken or kept, none taken with its panel, or no two things", zak);
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried; %d a usual answer, %d using up, %d with both carried)",
+-		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakUsual, zakUsedUp, zakBothCarried);
++	warning("SCUMMVERSE sandbox selftest Zak McKracken: %d of %d records of one thing of %d things as its own sentences answer (%d away; %d lines, %d pictures changed, %d taken (%d places entered again as left), %d given, %d of them with no picture to carry), %d taken with its panel, in its slots; %d of %d of two things (Use) as its own sentence answers (%d not tried: %d by who is played, %d with nothing carryable to use it with, %d already carried, %d with no answer filed for it, %d not shown here, %d not carried; %d a usual answer, %d using up, %d with both carried)",
++		zakSeen, zakSingles, (int)zakThings.size(), zakAway, zakLines, zakPictures, zakTaken, zakKept, zakGiven, zakUnpictured, zakPanel, zakPairsSeen, zakPairs, zakPairsAway, zakPairsWhy[0], zakPairsWhy[1], zakPairsWhy[2], zakPairsWhy[3], zakPairsWhy[4], zakPairsWhy[5], zakUsual, zakUsedUp, zakBothCarried);
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal; %d of %d of the shaman's other things",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll, zakOthers, zakOthersAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the

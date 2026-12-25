@@ -49180,3 +49180,187 @@ as landed. 0642: its watched branch after 0634's dial pad; its
 picture-values clause and given-froms size (7) with the stack's. 0643:
 given-froms 8; its owner row after 0635's. The patches bootstrap to the
 stacked tree. Not tested on an iPhone.
+
+## Patch 0644 (provisional number) — Zak McKracken: the shaman's other things; the untried pairs tallied; kWorldStartGiven's range asserted (zak export version 47)
+
+Written on 8591b97 + 0495 + 0640 to 0643, as the design's Z4b (wip/dec22/zmm6/design.md), with
+the coordinator's asks on 0640–0643 that land in code.
+
+Every number was read with descumm from the user's copy: room 151's watcher 585 (LFL 38) and
+the class byte of every object's code in Zak's rooms. Nothing was copied; the extracted scripts
+were kept in an ignored directory outside any repository and are deleted at the end.
+
+### What the original does (585, after 44 and 81: 0643)
+- **33 and 56** (crystal shards): one line, the same for both.
+- **55, 45 and 79:** a line each.
+- **A thing of class 128** (byte 6 of its code has bit 128: 18 and 32, also 74 and 75 in
+  LFL 30, never carried here):
+  - While the club (44) has an owner (lying in its room it is the room's, owner 15; carried, the
+    player's): a line.
+  - Once the club is given (owner 0): if the player has 1000 or more in Var[61 + VAR_EGO], they
+    pay 1000 and global script 70 plays again into the village (room 150). Otherwise a line.
+- **Anything else:** his usual line.
+
+### What was wrong
+- 45, 55 and 56 were never given to anyone in the export, so the shaman answered them with his
+  usual line:
+  - 55 (room 129) and 56 (room 130) are taken where they lie only by an answer of a value kept,
+    so they were never in the export's carried list.
+  - 45 lies in room 143 (LFL 8), which its scene does not list, like 0642's 46.
+- 18 and 32 had one answer each, from the start state (the club lying in room 7): the line. Once
+  the club was his, the paid dance was never recorded. The value-kept run plays global 70, but
+  kWorldComesBacks' row for 70 sets the club's owner, which was already so, and a run whose value
+  is already the row's `value` was not counted as coming back.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldGivenFroms** += {11, 129, 55}, {11, 130, 56}, {11, 143, 45}.
+- **kWorldValueReaders, +2 rows:** 151 Person+21 Give 18 and Give 32, each reading
+  kWorldThingOwned + 44 (no `kids`).
+- **New kWorldComesAgains** {game, script} = {{11, 70}}, with `static inline` worldComesAgain:
+  a row of kWorldComesBacks whose script plays on as the row plays it even when its value is
+  already so.
+- **worldExportVersion:** Zak from 46 to 47 (offset 21 to 22), marked provisional.
+- The 0640–0642 helpers worldSwitchChooser, worldSwitchChooses, worldSwitchOfActor,
+  worldPlayerValue, worldGiveWatcherStand and worldGiveWatcher are now `static inline` (the
+  0680 rule). Their bodies are unchanged; the one caller of the pointer-returning one only
+  checks it against nullptr.
+
+**engines/scumm/scummverse_world_export.inc** (scummverseExportOwnAnswers, the oldest games'):
+- **`givenOnes`:** an oldest game's things of kWorldGivenFroms, listed after the pair loop's
+  targets, so a thing lying in a place is still a target there.
+  - They are tried only in Gives to people, and not where a row of kWorldValueReaders gives
+    that thing to that person (46 to the sentry, 81 to the shaman: their own loop).
+  - A row whose thing is in no place and was not named by the kWorldGivenFroms loop is warned
+    of and skipped.
+- comesBack: also true for a row of kWorldComesAgains.
+
+**engines/scummverse/sandbox.cpp:**
+- The verbs case "the shaman's other things", counted in the summary line ("; %d of %d of the
+  shaman's other things"). As Zak, carrying 33, 56, 55, 45, 79, 18 and 40:
+  - Each is given in room 151: at least one line, still in the hut, still carried.
+  - 40 (one of Lou's things, with no answer of its own) gives his usual line. 55, 56 and 45
+    must each say something else, 56 exactly what 33 says, and 55 not what 56 says.
+  - Then, the club his: the CashCard (18) given plays into room 150, and the card is still
+    carried.
+- **Zak's untried pairs tallied by why:** zakPairsWhy[6] (by who is played; nothing carryable
+  to use it with; already carried; no answer filed for it; not shown here; not carried).
+  - Printed in the summary line in place of the bare count.
+  - The engine's own check fails unless they sum to the count.
+
+**Root:**
+- tools/test_panel.cpp:
+  - A 0644 block for the shaman's rows, kWorldComesAgains (each of them a script of
+    kWorldComesBacks) and v47.
+  - The 0x4002 block (below).
+  - 0643's block skips the two card rows.
+- tools/test_sandbox_engine.py:
+  - Groups 37/38 "the shaman's other things", from zakv >= 47.
+  - The tally read and asserted: its six reasons sum to the count, which equals the main
+    regex's count.
+  - From zakv >= 47, two checks on zak-things.svo. Every answer with 45, 46, 55, 56 or 81 must
+    be a Give to a person. Neither (133, sentry, Give, 46) nor (151, shaman, Give, 81) may be
+    filed plain.
+
+### kWorldStartGiven (0x4002) and kWorldKidsNeed (the coordinator's ask on 0640)
+- They can't collide today, because they're different kinds of number:
+  - kWorldKidsNeed + kids exists only as a things-file key's `need`, made by worldValueNeed when
+    a row has no `need` of its own.
+  - kWorldStartGiven is a kept value's id (a row's `reads`, the sandbox's _kept key).
+- Facts checked, now asserted in test_panel:
+  - No row's own `need` lies in 0x4000–0x40FF.
+  - Every `kids` fits its byte; Zak's widest is 30, so 0x401E.
+  - Every other need constant is above the range; the lowest is kWorldTiedNeed, 0x7FE0.
+  - The kept-value ids around 0x4000 are pairwise disjoint: kWorldHeld, kWorldHeldFor,
+    kWorldStartGiven, kWorldStartGivenRows, kWorldPlayerAt..+15, kWorldPlayerHeld..+0x3FF and
+    kWorldArrayValue..+0x7FF.
+
+### The coordinator's asks on 0640–0643 (results; these runs are on 0643's tree)
+1. **The door 1763 → 1762 (0642):** Zak's link 134 → 133, arriving at 644. A temporary print in
+   the doors self-test (in no patch), built into a 0641 and a 0642 tree, gave 1861 links each.
+   The only difference: "g=11 134->133 arrival=644 with=1 at=1" (0641), "at=0" (0642).
+   - 644 stands in walk boxes 2 and 3. 0642 keeps those shut until the fence (643) is cut, as
+     room 133's entry sets them.
+   - The test walks 134 → 133 from the start state, with the fence whole. The original can't
+     reach that state, since 134 is only entered through the cut fence. So the player is put at
+     the nearest walkable spot.
+2. **The cast:** build/foreign/ isn't in this container. tools/world_cast.py was run in a
+   scratch copy with a stand-in Zak map (the rooms of the 0643 full export's scenes). All 16 Zak
+   rows it wrote, every line, equal the committed scummverse_world_cast.inc (Zak is a HOME game,
+   whose rows come from the tool's own table). The tints are equal too. The map is a stand-in,
+   not links/zak-objects.json.
+3. **The untried pairs:** tallied, as above. On 0643's export, 409 = 1 + 330 + 0 + 0 + 78 + 0.
+4. **Story differential** on 0643 (stock made with --make-stock, --worlds the 0643 full
+   export): PASS, all 12 identical. A first run without --worlds set worlds up at launch and
+   diverged or hung: setup, not a difference.
+5. **CI build.yml's list** on 0643's tree: all eleven rc 0 (the same names as below).
+6. **kWorldStartGiven:** see above.
+- Also checked: no catalog-row address compares or pointer differences in 0640–0644.
+
+### Checks
+- Build rc 0. test_panel (ASan/UBSan): rc 0, 199 PASS.
+- **Zak-only export** against 0643's:
+  - Answer keys 9172 to 9178. Added: the shaman with 45, 55 and 56, and room 6's person 32770
+    (costume 2) with 55, 56 and 81. None lost.
+  - Answers with a value kept: 396 to 404. Added: 18 and 32, from 0 and 1, at value 0 (a line)
+    and value 1 (into room 150). None lost.
+  - The export's own count: 408 runs (396 filed, 12 saying nothing) became 416 (404 filed, 12
+    saying nothing).
+- **The verbs self-test** on it:
+  - "1 of 1 of the shaman's other things", "1 of 1 of the shaman charging the crystal", "1 of
+    1 of Stonehenge", "1 of 1 of Annie joining".
+  - Zak's two things: "415 not tried: 1 by who is played, 336 with nothing carryable to use it
+    with, 0 already carried, 0 with no answer filed for it, 78 not shown here, 0 not carried".
+    The 6 new pairs are the 6 new Give answers, whose things the sandbox's pair loop can't
+    carry.
+  - Exit 17, the known Atlantis fist line on a Zak-only export.
+- **Mutations** (each applied alone, built, Zak exported again, the verbs self-test run, then
+  reverted; the tree was checked equal to its snapshot afterwards: RESTORED):
+  - R1 (`givenOnes` not given to people) and R2 (55's and 56's rows dropped): "55, 56 or 45
+    given: his usual answer, not their own".
+  - R3 (45's row dropped): "45 (room 143) not carried".
+  - R4 (the card rows dropped), R5 (kWorldComesAgains emptied) and R6 (comesBack not reading
+    it): "the CashCard given once the club is his: not into room 150".
+  - R7 (one untried pair not tallied): the engine's own check fails (2 failed, against the
+    usual 1 on a Zak-only export).
+  - R8 (`givenOnes` added to every target, its people-only test and the readers filter both
+    dropped) passed the sandbox: 237 Use answers with these things and 2 plain Gives (46 to the
+    sentry, 81 to the shaman) were filed, and the case still passed. The two new
+    test_sandbox_engine.py checks on zak-things.svo were added for it. On R8's export they find
+    237 and 2; on this patch's, 0 and 0.
+- **Two full exports** (every game folder here, the same binary, side by side), full-z5a and
+  full-z5b: identical (1273 files each, `diff -rq` empty). Against 0643's full export only
+  zak-things.svo and the mark (zak-v46.svx to zak-v47.svx) differ.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z5a>`, in the separate tree: rc 0, 212 PASS lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - From it: "1 of 1 of the shaman's other things", "1 of 1 of the shaman charging the
+    crystal", "1 of 1 of Stonehenge", "1 of 1 of Annie joining".
+  - Zak's two things, with the tally in its PASS line: "415 not tried: 1 by who is played, 336
+    with nothing carryable to use it with, 0 already carried, 0 with no answer filed for it, 78
+    not shown here, 0 not carried".
+  - Doors as 0642 and 0643: "1873 tried, 1861 through (1762 of 1770 at the door back)". The
+    one arrival not at its door back is Zak's 134 -> 133 at 644, which is right: see the
+    coordinator report.
+- **CI build.yml's list**, on a separate tree whose engine and root equal this patch's, every one
+  rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+  test_conversation, test_text, test_net (ASan/UBSan), test_net (TSan), test_world and
+  test_talk_runtime. test_talk_runtime first failed there with a CMake error, because that
+  tree's build/llama-host was copied from another tree and its cache named the other path. With
+  that cache removed it was re-run: rc 0, 6 PASS.
+- **Story differential**, tools/test_story_differential.py with --worlds set to the full export
+  above, against stock 2.9.1 (made with --make-stock): PASS. All 12 game folders are identical
+  frame by frame, each also gone on from its save for 2001 frames.
+- **Chain:** 0643's index with 0644-engine.patch applied by `git apply --cached` gives tree
+  f9fda577, this patch's index's own and the working tree's (CHAIN_OK). 0644-root.patch applied
+  to the 0643 root commit gives the 0644 root commit's tree (ROOT_OK).
+
+### Not done / not tested
+- The paid dance's cost: Zak's money (Var[61 + ego]) is not a kept value here (0396's Lou's
+  Loans does not keep it either), so in the sandbox the dance can be paid for again and again.
+- 74 and 75 (class 128, LFL 30) are never carried here, so they aren't given.
+- Still to come as follow-ups: the altar (648), the scroll read (79) and the fence's twin (640).
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0643: zak 22 (v47); kWorldGivenFroms 11 (its 55, 56
+  and 45). Not tested on an iPhone.
