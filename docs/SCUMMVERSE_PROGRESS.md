@@ -43316,3 +43316,153 @@ Not tested on an iPhone.
   glyph export closed, then 0531's stone lock poses; sandbox.h's forward
   declarations and the scene test take 0591's dial structs; the sandbox
   suite's insides: the stack's (atlantis-81, atlantis-83) and 0591's dig-40.
+
+## Patch 0593 — The Dig: the nexus's screens 98 and 99, their doors 183 and 177 (dig export version 67)
+
+Stacked on 0591. Provisional numbers: patch 0593, dig-v67 (the stacker
+renumbers in chain order). The design's numbering said v68 to v69. Built by
+a helper agent on its own D6. digbuild rebased it onto 0590 + 0591 and
+reran its tests there.
+
+Every number was read with descumm from the user's copy (scripts extracted
+into an ignored folder, deleted at the end). Nothing was copied.
+
+### What the original does
+- Room 23's 184, used with nothing held, loads room 98; 181 loads room 99.
+  With a rod held (182, 213, 447, 264), local 2021 or 2022 answers by bit 47
+  instead (lines only).
+- Rooms 98 and 99: each entry loads its codes (285 and 286; 288 and 289) and
+  starts local 2003. That script sets up actors 6 to 9 at elevations 4 to 1:
+  costumes 290 to 293 posed var453..456 in room 98, and 294 to 297 posed
+  var445..448 in room 99.
+- The buttons (738 to 741; 754 to 757) play sound 121 and run local 2002
+  with 1 to 4, which adds 1 to a dial (past 15 it wraps to 1). Then global
+  286 or 289 runs. 734 to 737 and 750 to 753 leave.
+- Global 286 checks code 349:
+  - on a match, outside room 23: 184 to state 1, and room 23 loaded;
+  - in room 23 with 183 at 0: a film, 183 to state 1, class 6.
+- Global 289 checks code 360 the same way. On a match it sets 181 to
+  state 1, 195 to 2 and 199 to 1, then 177 to state 1 and class 6.
+- Room 23's 183 and 177 (verb 3), at state 1, lead to rooms 94 and 83. No
+  power is read by either.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's version is 42 ("dig-v67").
+  - kWorldDialScreens rows 2 and 3 (rooms 98 and 99): no power; their
+    doors 183 and 177. 99's first effect sets 195 to 2 and 199 to 1. Their
+    dial keys are at 0x7B20 and 0x7B30, apart from every other row.
+  - `worldDialDoor(game, room, door)`: the screen whose door it is.
+  - Other rows:
+    - kWorldDoorLocks: 183 and 177, each locked by its own picture.
+    - kWorldPictureValues: 23/183 and 23/177.
+    - kWorldInsides: 23/184 to room 98, 23/181 to room 99.
+  - **0513's `worldDoorLockAfter` finds its `after` row by its fields, not
+    by its address.** Once the export also called worldDoorLock, the
+    sandbox's copy returned a row from the export file's own copy of the
+    table. The guardian's second lock row was then never found, and the
+    verbs self-test failed. The coordinator asked that this fix stay here.
+    Patch 0680 (stack16) fixes the whole bug class at its root.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - A screen with no power counts as powered.
+  - An effect on a thing's picture sets that picture.
+  - The doors self-test unlocks a lock by a thing's picture by moving the
+    thing to its other picture.
+  - A new verbs case for 98 and 99, adding the count `nexus`. For each:
+    - its rod is taken and examined (the code drawn);
+    - the door, at picture 0, is refused by its tap;
+    - the panel shows the screen, and the dials are turned to the code;
+    - back in room 23, the door and panel are at 1 (99 also: 195 at 2,
+      199 at 1), kept through a save and a load;
+    - the door is gone through to its map room (94 or 83).
+- `engines/scumm/scummverse_world_export.inc`:
+  - Screens with no power are checked on their own path: a tap without
+    the code drawn is not right; with it drawn, the effects, the doors and
+    their lock rows must be as named.
+  - The kWorldDoorLocks check skips a screen's door, which is checked with
+    its screen.
+- `tools/test_panel.cpp`:
+  - A new 0593 block.
+  - 0374's block skips the screens' doors.
+  - The picture values' allowed list gets 23/183 and 23/177.
+- `tools/test_sandbox_engine.py`:
+  - `check_dig_nexus` (nexus screens 2).
+  - Added in the rebase: dig-98.svw and dig-99.svw in the tour's set of
+    close-ups that are not stops.
+  - A file check from dig-v67: dig-98.svw, dig-99.svw and the poses of
+    costumes 290 to 297.
+
+### Left out
+- The films of 286 and 289 are not shown, and the rods' held lines (2021,
+  2022) are not told. The name changes of 183, 199 and 177 are not carried
+  (names only).
+- The doors self-test unlocks 183 and 177 (their pictures) as it unlocks
+  every lock. The refusal and the opening are checked by the verbs case.
+- D8b (screen 97, bit 210, door 173) is not started.
+
+### Counts for the stacker
+- No new pseudo-values (dial screen rows 2 and 3 inside 0x7B00..0x7B7F).
+- No new kept classes, ValueBits rows or session values.
+
+### Tested
+Base: 0591 (out/0591-*.patch).
+- The helper's runs on its own D6 are in its notes. Below are digbuild's
+  runs after the rebase, on this patch's final code.
+- The rebase: seven hunks were merged by hand (the version note and
+  counter, the picture values, the summary line and counts struct, and
+  the picture values' allowed list in test_panel). The version checks were
+  moved to 42 / dig-v67.
+- Chain check (`git apply --cached`): 0487 to 0593 on the live tree's
+  indexes give the tested tree (engine 21227 files, root 649).
+- Build rc 0. tools/test_panel.cpp (ASan/UBSan): 200 PASS, rc 0.
+- Dig-only export (debug): rc 0. Room 23's locks 183, 177 and 175 and room
+  48's dials 40 are dialled as named.
+- Verbs self-test: the Dig case 5 of 5, 0 failed, every count as on 0591
+  (spire codes 5), nexus screens 2. The run exits 17 from the same 3
+  Maniac pair checks. Doors and tour: rc 0.
+- Catalog mutations, each caught by test_panel (3 of 3): N1 (98's code
+  swapped with 99's), N2 (177's door lock row gone), N3 (the version not
+  bumped).
+- On its own tree, the helper's notes record the export also catching N1
+  and N2.
+- Two full exports (every world) of 0590 + 0591 + 0593: rc 0,
+  byte-identical (1458 files). Against 0590's full export only The Dig's
+  files differ: new dig-40.svw, dig-98.svw, dig-99.svw and the dials' and
+  engravings' poses; changed dig-talks.svq and dig-things.svo; dig-v67.svx.
+  Log lines differing: four more "Local script 2005/2006 is not in room
+  24", one more "film passed over".
+- Where the files come from: 0515's and 0590's full exports have 1275
+  files; 0591's has 1336; this stack's has 1458. All 183 more are The Dig's:
+  - three screens: dig-40.svw (0591), dig-98.svw and dig-99.svw (0593);
+  - 180 dial poses: 12 dial costumes × 15 positions (pose 2 × value + 4,
+    values 1 to 15). Costumes 278 to 281 are room 40's dials (0591);
+    290 to 293 room 98's and 294 to 297 room 99's (0593).
+  The marker dig-v65.svx becomes dig-v67.svx. test_sandbox_engine.py's
+  file checks require every one of these poses. A tree of the stack
+  without 0591 and 0593 has none of them; 1275 + 183 = 1458.
+- tools/test_sandbox_engine.py on that export:
+  - First run: stopped at the tour, "797 stops of 800 places". Rooms 40,
+    98 and 99 are close-ups (kWorldInsides) but were not in the tour's
+    list of screens that are not stops; 0591 and 0593 now add them.
+  - Rerun: **rc 0, 212 PASS, 0 FAIL** (988 s). check_dig_spire (spire
+    codes 5) and check_dig_nexus (nexus screens 2) ran in it (dig-v67).
+- tools/test_text.cpp (CI's flags): rc 0. tools/test_world.cpp: fails at
+  testMaps' class-row assert from 0515 (bit 131), as 0515 does. It passes
+  in full with stack17's test-side fix for that row (tried here as an
+  equivalent edit).
+- Not run at delivery: the story differential (run since: see below); tools/test_story_engine.py,
+  tools/test_playthrough_*.py, test_startup after the rebase (the helper
+  ran it: OK).
+- Story differential (2026-12-25, after delivery):
+  tools/test_story_differential.py on the stack's top tree (0515 + 0590 +
+  0591 + 0593), against a stock 2.9.1 build made with --make-stock, and
+  --worlds its full export: "PASS: story differential", rc 0. All 12 game
+  folders are identical frame by frame, and identical when played on from
+  their saves. This patch's Story-mode code is part of that tree, so the
+  pass covers it.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0591: dig 42 (v67 as written); kWorldPictureValues:
+  its nexus doors after 0590's crystal holders, last; test_panel's picture
+  check takes them; the sandbox suite's insides add dig-98 and dig-99.

@@ -417,6 +417,14 @@ def check_dig_spire(output):
     return int(found.group(1))
 
 
+def check_dig_nexus(output):
+    """(From 0593) The Dig's nexus screens 98 and 99 (room 23's 184 and 181): each code dialled from its rod's engravings opening its door (183, 177; locked till then, kWorldDoorLocks) and the door gone through, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?, nexus screens (\d+)", output)
+    if not found or found.group(1) != '2':
+        raise SystemExit('FAIL: The Dig\'s nexus screens 98 and 99 not as their scripts play them (global scripts 286 and 289: doors 183 and 177 by codes 349 and 360; kWorldDialScreens, kWorldDoorLocks)\n' + output[-2000:])
+    return int(found.group(1))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -4413,6 +4421,13 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: The Dig\'s map spire\'s control (its dials\' screen, room 40) or its dials\' poses not exported (export The Dig again: tools/export_worlds.py)')
         if armCase and exported_since(worlds, 'dig', 66):
             check_dig_spire(output)
+        # (From 0593, dig-v67: the nexus's screens 98 and 99 exported with each
+        # dial's 15 poses; played as its game plays them: each door locked till
+        # its code is dialled, then gone through.)
+        if armCase and exported_since(worlds, 'dig', 67) and not all((worlds/f).exists() for f in ['dig-98.svw', 'dig-99.svw'] + [f'dig-c{c}-p{2 * v + 4}.svc' for c in range(290, 298) for v in range(1, 16)]):
+            raise SystemExit('FAIL: The Dig\'s nexus screens (rooms 98 and 99) or their dials\' poses not exported (export The Dig again: tools/export_worlds.py)')
+        if armCase and exported_since(worlds, 'dig', 67):
+            check_dig_nexus(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
@@ -6468,7 +6483,7 @@ if __name__ == '__main__':
         # no place; from 0531 its stone lock, room 81, the screen the Thera
         # dig's stone shows lit, no place.)
         insides = {'atlantis-81.svw', 'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw', 'dig-40.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw', 'dig-40.svw', 'dig-98.svw', 'dig-99.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')

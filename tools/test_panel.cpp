@@ -4374,6 +4374,53 @@ int main() {
 		assert(worldDialEngraving(dig, 50) && !worldDialEngraving(dig, 40) && !worldDialEngraving(dig - 1));
 	}
 	std::puts("PASS: from 0591 The Dig's map spire's control (room 40's dials, five codes and their effects, every rod's engravings, the keys) in the catalog");
+
+	// From 0593 The Dig's nexus screens 98 and 99 (by 184 and 181), doors'
+	// screens with no power: 349 and 360 checked by 286 and 289, their doors
+	// 183 and 177 locked at picture 0 (kWorldDoorLocks, no key), read as a
+	// thing's picture (kWorldPictureValues); 99's first effect 195 at 2 and 199
+	// at 1 (pictures); their keys rows 2 and 3, apart from every other's.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int i = 0; i < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++i) if (sameId(kWorldGames[i].gameid, "dig")) dig = i;
+		assert(dig >= 0 && worldExportVersion("dig") >= 67);
+		const int screens[2] = {98, 99}, panels[2] = {184, 181}, doors[2] = {183, 177}, buttons[2] = {738, 754}, costumes[2] = {290, 294}, dials[2] = {453, 445}, codes[2] = {349, 360}, checks[2] = {286, 289};
+		std::vector<int> keys;
+		for (int n = 0; n < 2; ++n) {
+			const WorldDialScreen *s = worldDialScreen(dig, screens[n]);
+			assert(s && s == worldDialLock(dig, 23, panels[n]) && s == worldDialDoor(dig, 23, doors[n]) && s->room == 23 && s->door == doors[n] && !s->power && !s->opened && s->check == checks[n]);
+			assert(s->codes[0] == codes[n] && !s->codes[1] && worldDialCode(dig, codes[n]) && s->firstDial == 6 && s->values == 15);
+			for (int k = 0; k < 4; ++k) assert(s->buttons[k] == buttons[n] + k && s->costumes[k] == costumes[n] + k && s->dials[k] == dials[n] + k);
+			const WorldInside *in = worldInside(dig, 23, panels[n]);
+			assert(in && in->screen == screens[n] && worldInsideScreen(dig, screens[n]) == in);
+			const WorldDoorLock *l = worldDoorLock(dig, 23, doors[n]);
+			assert(l && l->var == kWorldThingPicture + doors[n] && !l->key && l->locked == 0 && !worldDoorLockAfter(dig, 23, doors[n], l));
+			const WorldPictureValue *pv = worldPictureValue(dig, kWorldThingPicture + doors[n]);
+			assert(pv && pv->room == 23 && pv->object == doors[n]);
+			// (No power: right is opened.)
+			int d[4] = {3, 4, 5, 5}, c[4] = {3, 4, 5, 6};
+			assert(worldDialPress(*s, d, c, 3, true) == 2 && d[3] == 6);
+			for (int k = 0; k < 4; ++k) { assert(worldDialValue(dig, worldDialKept(*s, k))); keys.push_back(worldDialKept(*s, k)); }
+		}
+		const WorldDialEffect *e = worldDialScreen(dig, 98)->effects, *f = worldDialScreen(dig, 99)->effects;
+		assert(!e[0].set && !e[0].also && !e[0].touch && !e[0].topic && !e[0].held);
+		assert(f[0].set == kWorldThingPicture + 195 && f[0].value == 2 && !f[0].held && f[0].also == kWorldThingPicture + 199 && !f[0].touch && !f[0].topic);
+		int put195 = -1, put199 = -1;
+		worldDialEffects(*worldDialScreen(dig, 99), 1, [&](int var, int value) { if (var == kWorldThingPicture + 195) put195 = value; if (var == kWorldThingPicture + 199) put199 = value; }, [](int, int) { assert(false); });
+		assert(put195 == 2 && put199 == 1);
+		put195 = put199 = -1;
+		worldDialEffects(*worldDialScreen(dig, 99), 0, [&](int var, int value) { if (var == kWorldThingPicture + 195) put195 = value; if (var == kWorldThingPicture + 199) put199 = value; }, [](int, int) { assert(false); });
+		assert(put195 == -1 && put199 == -1);
+		// (Their keys apart from every other screen's and code's.)
+		for (const WorldDialScreen &o : kWorldDialScreens) if (o.game == dig && o.screen != 98 && o.screen != 99) for (int k = 0; k < 4; ++k) keys.push_back(worldDialKept(o, k));
+		for (const WorldDialCode &o : kWorldDialCodes) if (o.game == dig) for (int k = 0; k < 4; ++k) keys.push_back(worldDialCodeKept(o, k));
+		for (size_t i = 0; i < keys.size(); ++i) for (size_t j = i + 1; j < keys.size(); ++j) assert(keys[i] != keys[j]);
+		assert(worldDialKept(*worldDialScreen(dig, 98), 0) == kWorldDialValue + 32 && worldDialKept(*worldDialScreen(dig, 99), 0) == kWorldDialValue + 48);
+		// (0416's door 175 still powered, 611 still no screen's.)
+		assert(worldDialLock(dig, 23, 178)->power == 0x8000 + 39 && !worldDialDoor(dig, 91, 611) && worldDialDoor(dig, 23, 175) == worldDialLock(dig, 23, 178));
+	}
+	std::puts("PASS: from 0593 The Dig's nexus screens 98 and 99 (doors 183 and 177 locked till their codes, no power) in the catalog");
 	// (From 0417) The Dig's power room (kWorldProbes): a place of its door
 	// map, up the nexus's ramp (23, 185) and back by 229; its control panel
 	// (232) shows its program's screen (room 107, kWorldInsides), its buttons
@@ -6049,7 +6096,7 @@ int main() {
 		assert((int)(sizeof(kWorldKeptLaters) / sizeof(kWorldKeptLaters[0])) == 1 && kWorldKeptLaters[0].game == indy3 && kWorldKeptLaters[0].var == 183 && kWorldKeptLaters[0].count == 182);
 		int locks = 0;
 		for (const WorldDoorLock &l : kWorldDoorLocks) {
-			if (l.locked || worldCastAway(l.game, l.var) || worldGuardianDoor(l.game, l.room, l.door)) continue; // (from 0377 room 25's door, below; from 0455 the radio room's, its own case; from 0513 The Dig's Eye's, its own case)
+			if (l.locked || worldCastAway(l.game, l.var) || worldGuardianDoor(l.game, l.room, l.door) || worldDialDoor(l.game, l.room, l.door)) continue; // (from 0377 room 25's door, below; from 0455 the radio room's, its own case; from 0513 The Dig's Eye's, its own case; from 0593 The Dig's nexus screens' doors, their own case)
 			assert(l.game == indy3 && l.key == 359 && worldKeptValue(indy3, l.var) && worldKeptValueAs(indy3, l.var, 1) == 1 && worldDoorLock(indy3, l.room, l.door) == &l);
 			const int n = l.door == 500 ? l.room - 164 : 131 - l.room;
 			assert(n >= 0 && n < 3 && l.var == 0x8000 + 1437 + n && (l.door == 500 || l.door == 311));
@@ -9135,7 +9182,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 74 && (t.object == 909 || t.object == 910)) /* (from 0590 The Dig's lab's machine's crystal holders, emptied by Brink at the lab) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 74 && (t.object == 909 || t.object == 910)) /* (from 0590 The Dig's lab's machine's crystal holders, emptied by Brink at the lab) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 23 && (t.object == 183 || t.object == 177)) /* (from 0593 The Dig's nexus doors 183 and 177, read by their locks) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
