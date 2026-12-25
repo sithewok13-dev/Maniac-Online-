@@ -38846,3 +38846,183 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0517: applied as written (each game's version line
   on the stack's).
+
+## Patch 0519 — Sam & Max's mini-vortex booth: its session, the snow globe charged in it and kept, the charge lost leaving uncorked, the globe looked at carried by its classes (samnmax export version 48)
+
+Written on 0506 (samnmax export version 47), on the live tree at 0483
+(8591b97) with 0496 and 0504 to 0506. Plan: S/snm10/design.md, D3.
+Checked against the original's scripts, read with descumm; nothing was
+copied.
+
+- What was wrong, traced.
+  - Room 40, the booth (378), event 3:
+    - used alone while local script 204 is not running: local 201, a
+      cut-scene that puts Sam in the booth (378 given class 8, its state
+      1 then 2) and starts local 203 (the vortex, about 130 frames, then
+      Sam put back and 204 stopped) and 204 (Sam walked back whenever he
+      is moved; it stops the sentence);
+    - with the snow globe (272) while 204 runs and 272's class 18 is
+      clear: local 202. 202 asks for a temporary save and shows room 79
+      (global 24), stops 203 and 204, puts 378 back in its state 0, and,
+      if 272's class 29 is clear, sets 29 (the charge) and 12 (charged
+      since last looked at); else a line;
+    - with the globe otherwise: lines.
+  - Room 40's exit: 272's class 29 cleared while its class 7 (the cork,
+    0506's + 205) is clear.
+  - 272, event 4 (Look), carried: with class 7 clear, a line by class 12
+    (12 set: 12, 29 and 18 cleared); with class 7 set, a line by class 29.
+    272's class 18 is only read, never set on it by any script.
+  - None of this was kept, so the booth's session never ran in the new
+    engine and the globe was never charged (room 54's hot tub reads the
+    charge: 0520).
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses + 206 {6, 272, 29} and + 207 {6, 272, 12}. Slots
+    used: + 206 and + 207 (of + 206 to + 213). Both, and the session,
+    in kWorldKeptValues as {1}.
+  - kWorldSessions' second row {6, 40, 204, verbs 0}: the session is
+    local 204 running in room 40, its verbs the game's own (new: `verbs`
+    0, read by the export and the talks export as "the script running").
+    New pseudo-value used: kWorldSessionValue + 1.
+  - New table kWorldSessionHolds {game, session, start, over}:
+    {6, 1, 378, 780}. A session that holds the one played: begun by
+    `start` used alone; ends after `over` ticks (60 a second). 780 is
+    local 203's 130 frames at the game's 6 ticks a frame, as the export
+    measured it.
+  - kWorldValueBits' 27th row (new pseudo-value kWorldBitsValue + 26,
+    the slot this round gives it): + 205, + 206, + 207 as bits 0 to 2,
+    values {1, 4, 5, 6, 7}. Rows + 16 to + 25 are rows of no game (game
+    -1), for other patches of this round to fill.
+  - kWorldValueReaders: {6, 40, 378, Use} and {6, 40, 378, Use, 272},
+    both read by the session; {6, 26, 272, Look, need kWorldCarriedNeed}
+    read by kWorldBitsValue + 26. kWorldValueAlsos: the globe-on-booth
+    row also reads + 206.
+  - New table kWorldLeftSets {game, room, var, to, whileVar, whileValue}:
+    {6, 40, + 206, 0, + 205, 0}. 0521 adds a row to it.
+  - samnmax 22 -> 23 (export version 48), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The S&M reader loop reads and writes a session: written at 1 by the
+    booth used alone through the game's sentence, played until the
+    session is on and no cut-scene runs; at 0 its script stopped. If it
+    is not begun, a warning "(kWorldSessions)".
+  - It reads and writes a kWorldValueBits value bit by bit.
+  - A row of kWorldCarriedNeed with Look and no `with`: the thing carried
+    is looked at in the box through the game's look sentence, and filed
+    as Look from picture 1, as the new engine asks for one carried.
+  - A run whose session it begins ends once the session is on and the
+    cut-scene is over. The thing is put back in its picture.
+  - Each kWorldSessionHolds row is measured: the session begun and
+    played to its end, its frames times VAR_TIMER_NEXT against `over`,
+    within one frame. A mismatch warns "(kWorldSessionHolds)".
+  - Each kWorldLeftSets row is checked: the place's exit run with
+    `whileVar` at `whileValue` (the value must come to `to`) and with it
+    otherwise (the value must stay). A mismatch warns "(kWorldLeftSets".
+  - In the answer-of-two frame loop, a temporary save that the sentence
+    asks for as it begins is taken as saved and loaded back before the
+    scripts run on in that frame. Before this, global 24 ran on unsaved
+    in the same frame and showed room 79 (the run was filed as leaving
+    the place). Only Sam & Max asks for such saves (kWorldTemporarySaves).
+  - tools/export_worlds.py fails on the three new warnings.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - In a session of kWorldSessionHolds, a verb on a thing or person of
+    the place that no reader row of the session takes is refused
+    silently; the session goes on. A verb on a thing carried is played
+    as usual; the session goes on.
+  - sessionStep counts a hold's ticks while nothing is under way. At
+    `over` the session ends and the game saves.
+  - On leaving a place, each kWorldLeftSets row of it is applied.
+  - New verbs self-test case "Sam & Max's mini vortex" in
+    samnmaxTalksPlayed:
+    1. The globe used on the booth before the session: its lines;
+       nothing is kept.
+    2. The booth used: the session is on.
+    3. The booth looked at: refused, with the session kept.
+    4. The globe looked at carried: its lines; the session kept.
+    5. The globe on the booth: its lines (charged) in turn as recorded.
+       Then + 206 and + 207 are 1 and the session is off.
+    6. The booth used again and left alone: still on 60 ticks before
+       `over`, off after.
+    7. Out by 376, uncorked: + 206 is taken, + 207 kept.
+    8. Back; the globe looked at: its lines at 4; + 207 is taken.
+    9. Corked (+ 205), charged again, out: + 206 is kept. Looked at: its
+       lines at 7; nothing taken.
+    10. A save and a load.
+  - New summary line "Sam & Max's mini vortex", checked by
+    tools/test_sandbox_engine.py from samnmax export 48.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above; the kept-class count is now
+    208; the 0506 case's version check is now "at least" (>= 22). The
+    session's general check allows `verbs` 0 for a hold. The carried-need
+    check allows a kWorldValueBits `reads`. The box-rows count leaves out
+    room 40.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed.
+  - Sam & Max-only export against 0506's: only samnmax-things.svo
+    differs, plus the marker (samnmax-v47.svx -> samnmax-v48.svx). The
+    export measured the session at 130 frames of 6 ticks; the left-set
+    check passed.
+  - Verbs self-test: "Sam & Max's mini vortex: 1 of 1 ..., 8 lines said
+    in turn, 1 kept through saves and loads; 0 failed".
+  - Against 0506's verbs self-test, these lines changed:
+    - Sam & Max two things: 650 of 658 -> 648 of 656;
+    - Sam & Max: 1572 of 1590 -> 1570 of 1586 (18 away -> 16);
+    - Sam & Max whole: 152 of 156 -> 152 of 154 lines in turn, 315 of
+      327 -> 315 of 321 by someone else.
+    The booth used alone and the globe on it are now filed by their
+    values, so their plain records went. I did not check this record by
+    record. Every other line is the same. Exit 17, as for 0506 (the same
+    lines that were already failing).
+  - Doors and tour self-tests: the same summaries as 0506's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the session's script 204 -> 203; the hold's start
+      378 -> 377; its over 0; + 206's class 29 -> 28; the left set's
+      whileValue 0 -> 1; its var + 206 -> + 207; the bits row with + 207
+      dropped; a bits value 4 -> 2; the Look row's need dropped; the
+      also's + 206 -> + 205; the booth-alone reader dropped; the
+      session's kept value dropped; the version 23 -> 22;
+    - by the verbs self-test (the case fails): the carried branch of the
+      hold refusal removed; the hold refusal removed; the left sets not
+      applied; sessionStep not counting holds; useItem not passing
+      "carried";
+    - by the export's warnings: the session begun by 379 instead of 378
+      "(kWorldSessions)"; the hold's over 780 -> 700 "(kWorldSessionHolds)";
+      the left set's `to` 0 -> 1 "(kWorldLeftSets"; the new save step in the
+      answer-of-two loop removed (the globe on the running booth is "not
+      played", and then the self-test case does not run).
+    - by test_panel: a row of no game (+ 16) made Sam & Max's.
+  - The bits row was first at + 16, and the results above are from that
+    build. After the move to + 26, the tree was rebuilt (rc 0) and test_panel
+    passed. Its Sam & Max-only export is byte for byte the same as before
+    the move, with the same export warnings, and the verbs self-test is
+    the same line for line.
+  - Two full exports of all 12 games with the final 0519 binary (after
+    the move): byte for byte the same as each other (1273 files). Against
+    the live baseline export (S/worlds-1, 8591b97), only
+    samnmax-things.svo differs, plus the marker (samnmax-v43.svx ->
+    samnmax-v48.svx). Every Sam & Max file of the full export is the same
+    as the Sam & Max-only export's. The full exports made before the move
+    gave the same result.
+  - The patches apply (git apply --cached) on 0506's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The close-up of room 79 that local 202 shows (taken as a temporary
+    save at once).
+  - Walking on the floor during the session: the new engine does not
+    walk Sam back (local 204 does); leaving ends the session.
+  - The booth's picture while it runs (378's state 2 is put back).
+  - The line local 203 says as the session runs out: the session just
+    ends, silently.
+  - Local 211, the globe given to the vortex's actors 5 and 6, which
+    also runs local 202.
+  - 272's class 18. The "already charged" line of local 202 cannot be
+    reached in the new engine, because the session is begun only by the
+    booth used alone.
+  - A choice for the user: whether a verb on the place's things during
+    the session should say local 204's walk-back line instead of nothing.
+    I took silence, which keeps the session as the game does without
+    copying the line.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0518: Sam & Max's ValueBits row placed at +26
+  (+22..+25 rows of no game; 0519's own +16..+25 padding dropped: +16..+19
+  Loom, +21 Atlantis); kept classes +206/+207 after 0506's; totals 208.

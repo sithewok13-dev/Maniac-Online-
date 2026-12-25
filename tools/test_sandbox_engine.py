@@ -3751,6 +3751,17 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s cork as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if corkCases:
             print(f'PASS: {scork.group(1)} of Sam & Max\'s cork played as a player plays it (the pick read by the repairman, the cork cut free, the globe corked), {scork.group(3)} lines said, {scork.group(4)} kept')
+        # (From 0519, where its export is 0519's (samnmax-v48): the snow globe
+        # charged in the mini-vortex booth (room 40), its session on and run
+        # out, the charge lost leaving uncorked, kept corked, the globe looked
+        # at carried, through a save and a load.)
+        smini = re.search(r"selftest Sam & Max's mini vortex: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        miniCases = 1 if exported_since(worlds, 'samnmax', 48) and all((worlds/f'samnmax-{room}.svw').exists() for room in (26, 37, 40)) else 0
+        if (miniCases and not smini) or (smini and (smini.group(5) != '0' or smini.group(1) != smini.group(2) or int(smini.group(2)) < miniCases or
+                (miniCases and (int(smini.group(3)) < 2 or int(smini.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s mini vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if miniCases:
+            print(f'PASS: {smini.group(1)} of Sam & Max\'s mini vortex played as a player plays it (the session, the globe charged, lost uncorked, kept corked, looked at), {smini.group(3)} lines said, {smini.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
