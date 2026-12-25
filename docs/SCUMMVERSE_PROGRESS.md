@@ -47611,3 +47611,93 @@ From its builder's state notes ("Story differential, literal results"): the stac
   test_panel: room 51 left out of the arrival loops beside the stack's Loom
   filter. 0519's kWorldLeftSets size assert reads 3: The Curse's row from
   0600 (stacker fix). Not tested on an iPhone.
+
+## Patch 0624 — Loom: the end, Transcendence on room 66's 833 (loom export version 55)
+
+What the original does (Loom EGA, read with descumm, nothing copied): Transcendence (draft 15) spun on room 66's 833 sets bit
+214.8 and starts global 106, which has no cut-scene override. Before 0x354 it freezes scripts (127), hides the cursor, puts the user
+off, sets 214.14 and 214.8, gives 833 class 24 (setClass(833,[152])), may clear 3425, dresses Bobbin (costume 125, then 53), draws
+846-863, and has its three lines said in room 66. At 0x354 it takes Bobbin out of play (putActorInRoom(1,0)), at 0x357 sets 215.2
+(3442), and from 0x35C plays a wordless epilogue through rooms 2, 23, 34 and 2 with other actors only (12 in costumes 87 and 4, 4 in
+68 and 103, 7 in 140). It ends in room 2 with the user on and verb script 115, which answers only F5 (the save/load menu). Before,
+the export filed this answer as none (it leaves the place), so Transcendence on 833 did nothing in Explore.
+
+What changed (Explore only; Story mode untouched):
+- Catalog: new kWorldGameEnds {game, room, object, kind, script, at, ends, value}, one row {2, 66, 833, 32+15, 106, 0x0354,
+  0x8000+3442, 1}; kWorldKeptValues {3442, {1}}; loom-v55.
+- Export: before playing a kWorldGameEnds row's answer, its script's bytes at `at` are checked (2D 01 00, then 1A and `ends`'s word
+  and `value` 0, then 72), and so is setClass(object,[152]) before `at`. On a mismatch it gives "... not as its script has it
+  (kWorldGameEnds)", files no answer, and tools/export_worlds.py fails (a new check there). While the answer plays, the byte at `at`
+  is stopObjectCode (the resource locked), and it is put back after. The scripts it froze are let go, the user and cursor restored,
+  and the distaff's `held` put back. Filed: 3 lines, 18 parts (846-863), 833 untouchable after, staying in room 66.
+- Sandbox: after a kWorldGameEnds answer, `ends` is kept at `value`. Once its lines are said, the end is told in the app's own words
+  (no game text): "The end. (The original's closing scenes after these lines are not played here.)". Bobbin stays in room 66.
+- Tests: test_panel 0624 case (the row, the kept value, no comes-back for 106, no reader for 833, version >= 55); verbs case "the
+  end"; test_sandbox_engine.py levelCases 25 at loom-v55.
+
+The epilogue (scheduled follow-up, coordinator's plan): the faithful epilogue is not played. It needs a scene export of its actors'
+costumes and walks in rooms 2, 23, 34 and 2, ending in room 2 with only F5 answered, about 400+ lines. It is scheduled as its own
+patch in 0627-0629, after L8a and L8b, and will replace the app's notice. The user can override that.
+
+Deviations from loom16's design: none in the rows. The end notice is deferred until the lines are said (else it expired while
+they played). The design's check "with seven notes, Transcendence cannot be played" is done as "Transcendence's notes include the
+eighth, and tapping them with seven known ends nothing" (its notes stay tappable).
+
+For the stacker: new table kWorldGameEnds (1 row); kept values +1 (3442); Loom export version 30 (loom-v55), provisional. No kept
+classes, ValueBits, session values, CarriedValues or format bumps. A new member, SandboxEngine::_endToTell (not saved).
+
+Tested: build; test_panel 201 PASS; Loom-only export rc 0, no warnings in its full log, only room 66's 833 kind 47 answers added vs
+0623; verbs Loom tower 25 of 25. Mutations: `at` 0x355 (test_panel, export fails, verbs), `ends` 3441 (test_panel, export fails),
+the notice off (verbs), the kept value dropped (test_panel), the sandbox's call dropped (verbs). Chain check from 0072be6/335e9f4 OK
+(e0624 dc4f8bf0, r0624 13233cfe). (Superseded: see Final checks.)
+
+### Fixed after the full checks (fix A)
+
+The first full verbs self-test on the stacked tree failed on 833 Transcendence (draft 15 forwards, from pictures 0 and 1).
+- Its record has 3 lines. The third is said by someone not here, so it is told over the place, as a notice.
+- The end notice waited only for speech to end (and for its lines to be queued). It replaced that third line at once (79 letters,
+  no speaker).
+- Fix (sandbox): the end is told only once a notice line is done too (_noticeClock <= 0), as 0348's taught note already waits.
+
+The end notice still holds: the level case "the end" (tower and workers, 25 of 25 at 0624, 27 of 27 stacked) checks it after
+the three lines, and through a save and a load.
+
+Caught by the general verbs check on the full export and on the Loom-only one. Mutation: the extra wait removed, and verbs fails
+again on 833 from pictures 0 and 1. Engine tree after the fix: e0624 f93f5736 (root unchanged). It carries up to 0625-0627, where
+only index lines change.
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1276 files).
+  - Against 0623's full export only Loom's files changed: loom-things.svo and loom-v55.svx.
+  - Full verbs, doors and tour self-tests PASS (Loom's tower and workers 25 of 25).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+  - Rerun after the fixes (see 0624's fix A): one new full export with the fixed binary, identical to the earlier complete one (1 and 3). The self-tests and ut ran with the fixed binary and snapshot.
+- Final trees: e0624 f93f5736, r0624 d72fa04a. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0623: loom 30 (v55); kWorldGameEnds after the
+  stack's endings; its export_worlds check after 0590's moneys check. Not
+  tested on an iPhone.

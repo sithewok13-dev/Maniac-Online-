@@ -130,6 +130,12 @@ def main():
         if moneys:
             print('\n'.join(moneys) + '\nFAIL: a money counted by its thing given by an answer not filed so (common/scummverse_world_catalog.h, kWorldMoneys)')
             return 1
+        # (From 0624: an answer that ends its game (kWorldGameEnds) not as its
+        # script has it, told by the export.)
+        ends = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldGameEnds' in line and 'not as its script' in line]
+        if ends:
+            print('\n'.join(ends) + '\nFAIL: an end not as its script has it (common/scummverse_world_catalog.h, kWorldGameEnds)')
+            return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)
         locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]
