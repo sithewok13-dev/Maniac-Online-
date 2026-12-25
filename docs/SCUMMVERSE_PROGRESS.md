@@ -38553,3 +38553,165 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0515: a touchable-things tail merged after stack16's
   0498 row (Maggie's body); otherwise as written.
+
+## Patch 0517 — Day of the Tentacle's mummy to the human show: the skates and the name tag on the mummy, the registrar's tag, the mummy pushed through the lobby to the show (rooms 45, 52, 47 and 54; tentacle export version 64)
+
+Written on 0516 (tentacle v63), which sits on live 8591b97 (0483) plus
+0488. Built by dottd from dott16's design, section D3.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **The skates (room 45's 451)** are a plain pick-up. Used with the
+  mummy (452), local script 200 plays a cut-scene. It sets bit 24, uses
+  up the skates, and makes 452 untouchable and the mummy on skates (457)
+  touchable. Its lines differ by bit 25.
+- **The registrar (room 52's 534), talked to.**
+  - With bit 16 (Laverne disguised), local script 202 runs. The first
+    time (bit 80 clear) it sets bit 80 and gives the name tag (533).
+    After that it is a line.
+  - Without bit 16, local 201 says a line.
+- **The tag used with 452 or 457** sets bit 25 and is used up. Both go
+  through the same branch of 533's verb-13 hook, with lines by bit 24.
+- **457 pushed** (bit 196 clear, which nothing sets before the judging):
+  global script 67, a cut-scene.
+  - It makes 457 untouchable, sets 222 to 47 and shows the mummy carried
+    into the lobby (room 47).
+  - With bit 25 set it starts global 70 at its end.
+  - The cut-scene's end puts the player back where they were.
+- **Global 70:** the tag used up, 222 at 54, bit 103 set. It shows the
+  mummy taken backstage (room 54), then returns.
+- **The lobby's mummy (room 47's 478)** is touchable through room 47's
+  entry when 222 is 47. The tag used on it also starts global 70.
+- **Bit 103** (the show begun) changes two entries:
+  - the lobby's entry puts the show's things away (478 among them) and
+    the host (costume 275) out;
+  - room 52's entry makes 534 untouchable and puts the registrar
+    (costume 263) out.
+- With 222 at 54, room 54's entry (local 209) makes 561 and the
+  contestants (569 to 571) touchable.
+
+### Before
+- None of this was in the catalog. The skates and the tag answered with
+  plain lines, and nothing moved the mummy.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 45:452 Use with 451, read by bit 25;
+  - 45:457 Push, read by bit 25;
+  - 52:534 Talk, read by bit 16, with `also` bit 80 (kWorldValueAlsos);
+  - 45:452 and 45:457 Use with 533, read by bit 24;
+  - 47:478 Use with 533, read by 222.
+- **kWorldKeptValues:**
+  - bits 24, 25, 80 and 103 (1);
+  - 222 (47 and 54);
+  - none at the start.
+- **kWorldComesBacks:**
+  - global 67, 222 at 47, back where it began;
+  - global 70, bit 103 at 1, back where it began.
+- **kWorldValueArrivals:**
+  - room 47 by bit 103, then by 222 at 47;
+  - room 52 by bit 103;
+  - room 54 by 222 at 54.
+- **kWorldCastGones:** costume 263 from room 52 and costume 275 from
+  room 47, both by bit 103.
+- **kWorldValueRevealeds:** 45:457. **kWorldLateCarried:** 533.
+- tentacle export version 63 to 64.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 34th. It starts with bit 16 set, as 0477's flag leaves it.
+- **Order A:**
+  - the registrar talked to: bit 80 set and the tag carried; talked to
+    again, no second tag;
+  - the skates on the mummy: bit 24, 457 shown;
+  - 457 pushed: back in room 45, 222 at 47, 457 gone, 478 shown in the
+    lobby;
+  - the tag on 478: 222 at 54, bits 103 and 25, the tag used up, 561
+    shown in room 54;
+  - after a save and a load: the same, with the lobby's mummy and the
+    registrar gone.
+- **Order B:**
+  - the tag on 452 first: bit 25;
+  - the skates on, 457 pushed: both cut-scenes, 222 at 54, bit 103;
+  - kept through a save and a load.
+
+**Self-test, two things (the same file):** a thing of kWorldLateCarried
+that no earlier branch finds is now carried from the first place whose
+things list it. The export already carries it from there. The name tag
+(533) is the case here: it is given only by the registrar's answer (a
+row of kWorldValueReaders). Without this branch its 477 records of two
+were not tried. That broke test_sandbox_engine.py's limit of one in fifty
+not tried (595 of 9445).
+
+**Tests:**
+- tools/test_panel.cpp: a 0517 check of the rows, kept values, readers
+  of its bits, comes-backs, arrivals, cast gones and the version. Two
+  older checks were widened:
+  - 0397/0422's kWorldCastGones assert now allows the two new
+    room-bound rows by bit 103;
+  - 0346's count of bit-16 readers, 7 to 8 (the registrar's row).
+- tools/test_sandbox_engine.py: 34 Day of the Tentacle cases from v64,
+  with rooms 52 and 54 added to its list.
+
+### Design changes (found by tracing; please confirm)
+1. **The two cut-scenes come back.** The design sent global 67 on to
+   room 47 and global 70 on to room 54. The export plays both through
+   and finds the player back in the room they began in, so the rows have
+   `to` 0. The self-test checks room 45 after the push and room 47 after
+   the tag on 478.
+2. **The tag on 457** uses the same branch as on 452, so it has a row
+   too.
+3. **The design's `also` bit 196 on the Push row is left out.** Bit 196
+   is not kept until D5. Nothing sets it before the judging, so the
+   answer is the same.
+4. **No room 54 cast rows.** The contestants and the host by 222 and
+   bit 26 are left to the export's own entry play. I judged a
+   kWorldCastWhiles row too risky, since its last row must stay 0448's.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0516's export, only tentacle-things.svo changed, and the
+    v63 marker became v64.
+  - No warnings for rooms 45, 47, 52 or 54. Both cut-scenes are filed as
+    coming back (global 67 through room 47, global 70 through room 54).
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 34 of 34 (0516: 33 of 33).
+  - Day of the Tentacle: 4241 of 4708 records (0516: 4234 of 4661).
+  - Two things: 9319 of 9445 records, 126 not tried (0516: 8852 of
+    8970, 118 not tried).
+  - Touches: 90 of 90, 258 records (0516: 251).
+  - The new carry branch also plays more of the other games' records:
+    - Monkey Island 2: 12349 of 13198 (849 not tried, was 893);
+    - The Curse: 838 of 910 (72 not tried, was 76).
+    No failures.
+  - The first run, before the carry branch, had 8850 of 9445 with 595
+    not tried, which test_sandbox_engine.py refuses.
+- Doors self-test: exit 0, the same as 0516.
+- Tour self-test: exit 0, the same as 0516.
+- Mutations, each on the D3 tree with a debug tentacle export and the
+  verbs self-test:
+  - 222 not kept: caught by test_panel (a reader of a value not kept).
+  - 534's row without bit 16: caught by test_panel.
+  - global 70's comes-back gone: caught by test_panel.
+  - In each case the export files no answer for the case's gate. The
+    self-test drops the case (33 of 33), which test_sandbox_engine.py's
+    count of 34 would catch.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- The carry branch was added after the two exports. It is in
+  engines/scummverse/sandbox.cpp, the new engine's self-test, which the
+  export does not run, so the exports were not redone. The rebuild
+  (make rc 0), ut 21/21, verbs, doors, tour and test_sandbox_engine.py
+  above are from the final tree, on the same export.
+- The mutations ran before the carry branch. All three were caught by
+  test_panel, which the branch does not touch.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0516: applied as written (each game's version line
+  on the stack's).

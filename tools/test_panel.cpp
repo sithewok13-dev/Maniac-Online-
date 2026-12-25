@@ -6678,7 +6678,7 @@ int main() {
 		assert(loom >= 0 && mi >= 0 && gone && touches == 12); // (from 0366 6: 422's and 419's too; from 0379 7: 433's; from 0414 8: 828's; from 0493 12: room 46's four holes)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
-			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76) || (c.game == 5 && c.costume == 145 && c.room == 29 && !c.var))); // (from 0397 Fate of Atlantis's Sternhart kept busy; from 0422 the kids as one never in Dr. Fred's lab)
+			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76) || (c.game == 5 && c.costume == 145 && c.room == 29 && !c.var) || (c.game == 5 && c.var == 0x8000 + 103 && ((c.costume == 263 && c.room == 52) || (c.costume == 275 && c.room == 47))))); // (from 0397 Fate of Atlantis's Sternhart kept busy; from 0422 the kids as one never in Dr. Fred's lab; from 0517 the registrar and the show's host gone from the desk and the lobby once the show has begun)
 			castGone += c.game == loom && (c.costume == 73 || c.costume == 79) && c.var == gone && c.room == 18;
 		}
 		assert(castGone == 2);
@@ -8955,7 +8955,7 @@ int main() {
 			yard += v.room == 47 && v.object == 472 && v.kind == kWorldVerbWalk && !v.with && !v.need && v.reads == disguised && also == loose;
 			rows += v.reads == sewn || v.reads == disguised || v.reads == loose || v.reads == taken || also == loose;
 		}
-		assert(chart == 1 && crank == 2 && flag == 1 && worn == 1 && stairs == 1 && yard == 1 && rows == 7);
+		assert(chart == 1 && crank == 2 && flag == 1 && worn == 1 && stairs == 1 && yard == 1 && rows == 8); // (from 0517 8: the registrar's talk, room 52's 534, by bit 16 too)
 		assert(worldValueRevealed(dott, 56, 584) && worldValueRevealed(dott, 56, 586) && !worldValueRevealed(dott, 56, 583));
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == dott && l.thing == 586;
@@ -9080,6 +9080,56 @@ int main() {
 		assert(worldHeldStart(dott, 23, 161, kWorldVerbUse) == 205 && worldHeldStart(dott, 23, 159, kWorldVerbUse) == 205 && !worldHeldStart(dott, 23, 163, kWorldVerbPickUp)); // (the cat's return held: kWorldHeldStarts)
 	}
 	std::puts("PASS: from 0516 Day of the Tentacle's squeaky toy (room 23's 160 used with 159 by bit 49, global script 27 back in room 23; 161 and 159 used by bit 51 and 49; the toy picked up by bit 51, carried late) in the catalog");
+	// (From 0517) Day of the Tentacle's mummy to the human show in the
+	// catalog: the skates (451) with the mummy (room 45's 452) read by bit
+	// 25; the mummy on skates (457) pushed read by bit 25, played touchable;
+	// the registrar (room 52's 534) talked to read by bit 16 with `also` bit
+	// 80; the name tag (533, carried late) with 452 and 457 read by bit 24,
+	// with the lobby's mummy (room 47's 478) by 222; global scripts 67 (to
+	// room 47, 222 at 47, its things kept) and 70 (to room 54, bit 103) by
+	// kWorldComesBacks; rooms 47 (bit 103 first, then 222 at 47), 52 (bit
+	// 103) and 54 (222 at 54) by kWorldValueArrivals; the registrar and the
+	// host gone by bit 103; bits 24, 25, 80 and 103 and 222 (47 and 54)
+	// kept, none at the start; export version 64.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 64);
+		const int skated = 0x8000 + 24, tagged = 0x8000 + 25, tagGiven = 0x8000 + 80, begun = 0x8000 + 103, mummyAt = 222;
+		for (int var : {skated, tagged, tagGiven, begun, mummyAt}) assert(worldKeptValue(dott, var) && !worldKeptStart(dott, var));
+		bool at47 = false, at54 = false;
+		for (const WorldKeptValue &k : kWorldKeptValues)
+			if (k.game == dott && k.var == mummyAt) for (short x : k.values) { at47 = at47 || x == 47; at54 = at54 || x == 54; assert(!x || x == 47 || x == 54); }
+		assert(at47 && at54);
+		struct Want { short room; int object; short kind, with; int reads, also; };
+		const Want want[] = {{45, 452, kWorldVerbUse, 451, tagged, 0}, {45, 457, kWorldVerbPush, 0, tagged, 0}, {52, 534, kWorldVerbTalk, 0, 0x8000 + 16, tagGiven},
+			{45, 452, kWorldVerbUse, 533, skated, 0}, {45, 457, kWorldVerbUse, 533, skated, 0}, {47, 478, kWorldVerbUse, 533, mummyAt, 0}};
+		int found = 0;
+		for (const Want &w : want)
+			for (const WorldValueReader &v : kWorldValueReaders)
+				found += v.game == dott && v.room == w.room && v.object == w.object && v.kind == w.kind && v.with == w.with && !v.need && v.reads == w.reads && worldValueAlso(v) == w.also;
+		assert(found == 6);
+		int readers = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) readers += v.game == dott && (v.reads == skated || v.reads == tagged || v.reads == tagGiven || v.reads == begun);
+		assert(readers == 4);
+		assert(worldValueRevealed(dott, 45, 457) && !worldValueRevealed(dott, 47, 478));
+		bool late = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) late = late || (l.game == dott && l.thing == 533);
+		assert(late);
+		const WorldComesBack *pushed = worldComesBack(dott, 67), *shown = worldComesBack(dott, 70);
+		assert(pushed && pushed->var == mummyAt && pushed->value == 47 && !pushed->to && !pushed->keeps && !pushed->plays);
+		assert(shown && shown->var == begun && shown->value == 1 && !shown->to && !shown->keeps && !shown->plays);
+		const WorldValueArrival *lobby = worldValueArrival(dott, 47);
+		assert(lobby && lobby->var == begun && lobby->first == 1 && lobby[1].game == dott && lobby[1].room == 47 && lobby[1].var == mummyAt && lobby[1].first == 47 && lobby[1].last == 47);
+		const WorldValueArrival *desk = worldValueArrival(dott, 52), *show = worldValueArrival(dott, 54);
+		assert(desk && desk->var == begun && show && show->var == mummyAt && show->first == 54 && show->last == 54);
+		int gone = 0;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == dott && c.var == begun && ((c.costume == 263 && c.room == 52) || (c.costume == 275 && c.room == 47));
+		assert(gone == 2);
+	}
+	std::puts("PASS: from 0517 Day of the Tentacle's mummy to the human show (the skates and the name tag on the mummy by bits 25 and 24, rooms 47 and 54 shown and back by global scripts 67 and 70; the registrar's tag by bits 16 and 80; rooms 47, 52 and 54 by bit 103 and 222) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
