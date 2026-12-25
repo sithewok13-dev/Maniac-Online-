@@ -53575,3 +53575,242 @@ Not tested on an iPhone.
   for startUsed's things at values 0 to 2 in every game (its comment kept, a
   stacker note added). The sandbox gate must confirm the Sam & Max records
   of two (mood ring 286, tooth 571). Not tested on an iPhone.
+
+## Patch 0654 — Sam & Max's virtual reality (rooms 48, 49, 43): the attendant's catch, the helmet played on, the dragon's fight begun by its walk box, won with the sword, lost by its clock or a tap off him (samnmax export version 56, provisional)
+
+Written on 0653 (0540m + 0650 to 0653; samnmax v55). Plan item D9 of wip/dec22/snm11/design.md.
+Read with descumm from the user's copy; nothing was copied, numbers only.
+
+### What the original does
+- **Room 48 (the VR booth):** while bit 77 is clear, the entry puts the
+  attendant (actor 10) there and starts local script 200. That script
+  watches the one played. When they walk into box 2 or 3 (where the helmet,
+  457, is), it begins a cut-scene: their sentence is stopped, his lines are
+  said, and they are walked back out to box 4 (204,156). Nothing is kept.
+- **The helmet (457), events 3 and 4 (this engine's PickUp):**
+  - with bit 77 set and the helmet not broken, it plays on into room 49 (local 205);
+  - broken (class 6, kept here as + 342), a line and nothing more.
+- **Room 49 (the fight):**
+  - the sword (458), event 5, is taken;
+  - the walk from box 3 into box 2, while the heart (459) still has its
+    starting class 6, begins the fight: local 204 brings the dragon
+    (costume 248);
+  - local 205 waits 7 seconds (420 ticks), then local 210 ends it lost:
+    on to room 43, bit 77 taken, 322 counted, the patrol (0540's, jack 0)
+    let go;
+  - the sword given to the dragon wins: the heart touchable in picture 1 (+ 343);
+  - any other verb or tap in the fight ends it lost at once, as 210 does.
+- **The heart (459), Use, once won:** carried, on to room 43; bit 217 set,
+  bit 77 taken, the helmet broken.
+
+### Before
+- The attendant was not modelled: the helmet was taken past him.
+- Room 49's fight never began, and it had no end.
+- The helmet's record at bit 77 = 0 told "not played (kWorldValueReaders)".
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- Kept classes (index = slot):
+  - + 341 {6, 459, -6}: the dragon come;
+  - + 342 {6, 457, 6}: the helmet broken;
+  - + 343 {6, 459, -32}: the heart touchable.
+- Kept values: those three, kWorldSessionValue + 25, 0x8000 + 217 and 322.
+  322 is counted (kWorldKeptCounts {6, 322}).
+- kWorldSessions:
+  - rows 2 to 24 are fillers {-1, 0, ...}, kept only so that the row's index
+    gives its value;
+  - row 25 is {6, 49, 205, 0, ...}.
+- **New struct and table kWorldSessionEnds** {game, session, person, actor,
+  begins, script, over, patrol, thing}, with one row:
+  {6, 25, kWorldPersonThing + 248, 4, 204, 210, 7 * 60, 50, 459}.
+  - It is a session its game ends lost.
+  - The lost end is filed under `thing`, Walk, at {session value, 1}.
+  - Lookup: worldSessionEnd(game, var).
+- Readers:
+  - 457 PickUp by bit 77, also + 342;
+  - 458 Use by the session;
+  - the dragon (Give, 458) by the session;
+  - 459 Use by + 343, also bit 77.
+- GoesOn: 457, 458, the dragon with 458, and 459.
+- CastWhile {6, 49, 248, session + 25, 0}.
+- PutBack {6, 49, 458}.
+- Box answers:
+  - {6, 48, 2 and 3, 457, Walk, 0x8000 + 77, 0, own, from 4}: the catch;
+  - {6, 49, 2, 459, Walk, + 341, 0, own, from 3}: the fight begun.
+- samnmax version line: 31, "31 from 0654" (v56, provisional).
+
+**Export (engines/scumm/scummverse_world_export.inc):**
+- S&M's reader loop takes PickUp rows alone (the held verb's own kind).
+- A held-thing game's walk-box answers (kWorldBoxAnswers' `own`, as 0379's
+  are for the others), except one that begins a kWorldSessionEnds session:
+  - the place is arrived at with the row's value, the entry run again,
+    and its own cut-scenes let finish;
+  - the one played stands in box `from` for 2 frames (nothing may begin),
+    then in the box, played on until it settles;
+  - it is filed under the thing, Walk, at kWorldBoxNeed + box, from each
+    picture the thing is answered from;
+  - the thing's records alone at that value, and its own records of one
+    thing and of two (not Walk) at the start value, are filed as the catch
+    too, as the game catches the walk to it.
+- Each kWorldSessionEnds row:
+  - begun by its box row, with Sam in box `from` for 2 frames first;
+  - the clock played with the game's own waits counted down
+    (decreaseScriptDelay), until `script` runs: 71 frames of 6 ticks, 426
+    against 420, within a tick;
+  - its lines, and the values it leaves (the patrol's `halted` at 0 when
+    its count has started), filed as the end;
+  - then the tap pass: `script` must run, and the put-back thing must not
+    be owned, must be in state 0 and must not be untouchable.
+  - A mismatch warns "(kWorldSessionEnds)"; tools/export_worlds.py fails
+    on it.
+- A going answer played on (GoesOn) hears its lines, where it used to skip
+  its cut-scene.
+  - This adds lines to 0651's head piece and 0520's tooth records: 6 to 8
+    for the head piece, and the self-test cases' counts go from 17 to 21
+    and from 10 to 13.
+  - Their cases still pass.
+
+**Engine (engines/scummverse/sandbox.cpp, sandbox.h):**
+- sessionStep counts a kWorldSessionEnds session's `over` (paused while
+  lines are said, as 0332's clocks are), then calls sessionLost.
+- sessionTapLost: a tap in the place during the session, but not on its
+  person, ends it lost and the tap is not played. The box's controls come
+  first: a thing can be taken from the box during the fight.
+- sessionVerb: a verb on the person is played as any; on anything else the
+  session ends lost.
+- pairUp: a give to someone in such a session passes the person's thing
+  (kWorldPersonThing + costume), so the win is played.
+- sessionLost:
+  - a thing held is let go;
+  - the put-back thing, if carried, is used up and laid back where it lies
+    (picture 0, touchable);
+  - then the end's keyed answer (lines, values, the going to room 43);
+  - the session is cleared and the game saved.
+- castWhilesShown: one of the place's own cast that a kWorldCastWhiles row
+  names is hidden while its value is not so. Called on entering and each
+  tick, so the dragon is there only in his fight.
+- boxStep: after a held-thing game's walk-box answer that does not begin
+  such a session, the one played is walked back to box `from`.
+- Self-test case "Sam & Max's virtual reality" (counters vr*), played as
+  a player plays it:
+  - bit 77 clear: box 4, then box 2, the catch's 3 lines in turn, back in box 4, nothing kept;
+  - the helmet picked up: caught, not taken;
+  - bit 77 set: the helmet, on to room 49;
+  - no dragon; the sword taken; box 3 then 2: the session on, + 341, the dragon there;
+  - a save and a load: so still;
+  - the sword given to him: won, + 343, the session off, the heart shown,
+    the sword used up; a save and a load;
+  - the heart used: its lines, carried into room 43, 217 kept, 77 taken, + 342;
+  - bit 77 again: the broken helmet's line, not gone;
+  - a fresh fight with the patrol halted: lost by its clock (not before
+    over - 60 ticks), the end's lines in turn, room 43, 322 counted, + 215
+    let go, the sword put back; a save and a load;
+  - another: lost by a tap on box 3's floor, its lines, so too.
+
+**Root:**
+- tools/test_panel.cpp: the case "from 0654 Sam & Max's virtual reality".
+  - Three older asserts were loosened, each only so far as needed:
+    - 0324's reader-row count leaves rooms 48 and 49 out;
+    - 0462's cast-while count leaves room 49 out (checked in the new case);
+    - 0331's kWorldSessions loop skips filler rows, and lets a
+      session-end row have `verbs` 0.
+- tools/export_worlds.py fails on "(kWorldSessionEnds)".
+- tools/test_sandbox_engine.py:
+  - a gate on the case's summary from export v56 (rooms 43, 48 and 49);
+  - Sam & Max's floor of "verbs a thing has no answer to" is 5 from v56,
+    where it was 6 from v33. The helmet's pick up (457, from pictures 0
+    and 1) had no record at 0653 and is answered now.
+
+### Not done / not checked
+- D9b (the attendant's cast name, personality and lines for this engine's
+  talk) was asked of the coordinator and not answered, so it is left out.
+- A tap on the dragon himself cannot be checked in the export (no actor
+  is drawn there). The self-test checks the give, and the tap off him.
+- The menagerie alarm is left out, as the user decided. The patrol is
+  jack 0 only.
+
+### Tests (final tree: 0540m + 0650 to 0654, null backend)
+- Build rc 0. ut 22 of 22 (my run-all of the AGENTS.md contracts, with
+  ASan/UBSan and TSan as listed). test_panel passes. test_startup rc 0.
+- Sam & Max-only exports:
+  - two are byte-identical;
+  - against 0653's, only samnmax-things.svo and v55.svx -> v56.svx change.
+- Verbs self-test on that export:
+  - "Sam & Max's virtual reality: 1 of 1 played as a player plays it …
+    16 lines said in turn, 1 kept through saves and loads; 0 failed".
+  - The other lines are as at 0653 except for counts: "Sam & Max whole"
+    152/152 and 315/315 -> 158/158 and 333/333; the head piece's lines
+    17 -> 21; the tooth's 10 -> 13.
+  - The summary's failures are the base's 3, and the exit status is 17 as
+    at the base.
+- Full all-game exports:
+  - two are byte-identical (833 scenes, 388 characters, 12 verb panels);
+  - against 0652's, only samnmax-things.svo and the version marker change.
+- On the full export: doors self-test rc 0; tour rc 0 (797 stops, 0
+  doors not reached).
+- tools/test_sandbox_engine.py on it: rc 0, 224 PASS, which is 0653's 223
+  plus the new case.
+  - The first run failed on the "no answer" floor (5 against 6). The cause
+    is above; the floor was lowered for v56 only, and the run passed again.
+- Mutations, each caught:
+  - test_panel: `over` 420 -> 0; the session's script 205 -> 207 (caught
+    once the new case checked the script); box 2 -> 3; `from` 3 -> 1; the
+    win's `with` 458 -> 459; the helmet's goes-on row dropped; the gate's
+    bit 77 -> 78; + 342's class 6 -> 7; the put-back row dropped; the
+    dragon's cast-while value -> 0; the person 248 -> 249; the version
+    31 -> 30.
+  - Self-test, rebuilt each time on the S&M export: E7 off (the tap
+    lost); the put-back off in sessionLost; castWhilesShown off (the
+    dragon always there); the give's person thing off (not won); the
+    clock off; no walk back after the catch.
+  - Export + self-test: E4 off (the patrol's `halted` not let go): "lost:
+    the patrol still halted (+ 215)".
+  - Each gave 0 of 1 with the named failure.
+- git apply --cached chain check: 0650 to 0654 (engine) and 0651, 0652,
+  0654 (root) on 0540m give this tree.
+
+### For the stacker
+- New struct and table kWorldSessionEnds (1 row), with forward
+  declarations in sandbox.h.
+- kWorldSessions: filler rows 2 to 24 ({-1, ...}) before row 25.
+  Provisional: if another patch adds session rows, keep 25 as this row's
+  index.
+- Kept classes + 341 to + 343 in my range (+ 340 is 0651's).
+- Session value + 25 (confirmed by the coordinator).
+- samnmax version +1 (31; v56 provisional).
+- sandbox.h: one counters line after 0651's, and three method
+  declarations after sessionEnd.
+- No ValueBits or new pseudo-values. No CarriedValues or format version
+  change.
+
+### Not modelled
+- E4b (open question 8: room 43's entry from room 42 resets the patrol
+  while bits 217 and 77 are clear). Its default was "model it in D9"; it
+  is not in this patch. It is planned as a later patch in 0656 to 0659.
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0653: samnmax 31 as written (its samnmax-v56 test
+  unchanged: the stack's Sam & Max numbers are its base's). Its kept classes
+  + 341 to + 343 at their indices (padding of 0603's held range; 377 rows).
+  Its session + 25 at its index in the stack's sessions table (nine fields:
+  its row given the stack's `shows` 0; + 5 to + 24 padding, nine fields;
+  0636's deadline value + 21 lies on one of them, a value of no row, as
+  before). Its kept values after 0591's, its kept count (with its note)
+  after 0651's, its live-entry row after 0610's. Its virtual-reality test
+  block (127 lines), which git aligned against the fishing test, placed
+  after 0652's end test, where its own tree has it. Other lines merged 3-way
+  (m3.py) and checked with addcmp.py: every line it adds is in, or merged
+  into a stack line. Not tested on an iPhone.
