@@ -346,6 +346,14 @@ def main():
         if walks:
             print('\n'.join(walks) + '\nFAIL: a door\'s walk by a value not as its script has it (common/scummverse_world_catalog.h, kWorldWalkNones)')
             return 1
+        # (From 0600 a thing touchable now and then not as its script plays
+        # it: its open spans, the closed ones between, its passes, its frame's
+        # ticks, kWorldBlinks; and a value a place's exit turns not so turned,
+        # kWorldLeftSets.)
+        blinks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and ('(kWorldBlinks)' in line or '(kWorldLeftSets' in line)]
+        if blinks:
+            print('\n'.join(blinks) + '\nFAIL: a thing touchable now and then, or a value a place\'s exit turns, not as its scripts play it (common/scummverse_world_catalog.h, kWorldBlinks, kWorldLeftSets)')
+            return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
         # device in the alcove by bit 206, kWorldOwnTapPlaces.)

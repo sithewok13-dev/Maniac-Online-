@@ -46440,3 +46440,155 @@ Not tested on an iPhone.
 
 - Stacked in stack19 on 0593: dig 43 (v68) as written. Not tested on an
   iPhone.
+
+## Patch 0600 — The Curse of Monkey Island: the salty pirate's chain (rooms 16 and 21) in Explore mode. The cook's two clocks (global 149 with 1 and with 0) are exported from its scripts as kWorldBlinks; 398 reaches the salty pirate (comi export version 22, provisional)
+
+Written on the live tree at 8591b97 plus 0497, 0503 and 0538 (FINAL), as an increment on 0538. It was first written on 0503 and then rebased (see Tests). Design: comi15's design.md, D2, using the faithful default for every open question. The coordinator ruled (2026-12-24) that the cook's pot gets its own clock rather than "always offered".
+
+Every number was read with descumm from the user's copy, and the export checks each one again at run time. Nothing was copied.
+
+Story mode is untouched: everything here runs in the export or in the Explore sandbox.
+
+### What the scripts do (numbers only; Explore plays easy mode, bit 65)
+- **The pot (446), Use.**
+  - Bit 36 with class 21: local 2005 (bit 629, global 149 with 1).
+  - Bit 36 without class 21: a cut-scene.
+  - Otherwise: 2008, a cut-scene that also begins 149, with 0 here.
+  - Each of these first clears bit 630 and waits for 149 to end.
+  - 555 on the pot: 2004 (bit 36, 149 with 0).
+- **447, Use (verb 55).** Without class 32: 149 is stopped and 2006 runs. 2006 sets bit 657 to 1 and 629 to 0. It gives 447 class 32, sets 448 to state 1, takes 448's class 32 and 446's class 21, sets owner 255, and begins 149 with 0. With class 32: nothing.
+- **448, Hand.** Script 2 then 2016 (bit 37, 448's owner 0, 398 picked up).
+- **553, Use with 398** (needs classes 6 and 13). 2019: bit 206, class 6 taken, then global 180 (the crew count, D3, 0601).
+- **Global 149 with 1 (447).** It loops while bit 630 is set (it sets 630 itself). Each pass draws getRandomNumber(4):
+  - On 0: chore 19 and delayFrames(20). Then 447 loses classes 32 and 6, delayFrames(2) and (18), delay(30..90). Then 447 gets them back, followed by delayFrames(6).
+  - Otherwise: delayFrames(5).
+- **Global 149 with 0 (446).** The pot starts touchable. Each round:
+  - delay(30..90).
+  - Then, unless bit 682 is up, the pot gets class 32 (untouchable): delayFrames(4) and (5), delay(30..90). Then, while getRandomNumberRange(0,8) is not 0:
+    - one in 3: (0..3)+1 strokes of delayFrames(8);
+    - otherwise one in 7: delayFrames(30) and (16);
+    - then delay(30..90).
+  - Then the pot's class 32 is taken, followed by delayFrames(4) and (4).
+- **Room 16's local 2018** is begun by the entry, through 2001. Every delaySeconds(3..6), where the cook's chore is not in its list, it raises bit 682 for 3 frames. That holds the pot open for one more round.
+- **Room 16's entry (2002)** gives 447 class 32 and takes the pot's. It does not begin 149.
+- **Room 16's exit** clears 629 and stops 149. Bit 630 is left set, and nothing else reads it.
+- A delay of n ticks lasts n/5 + 1 frames (VAR_TIMER_NEXT 5).
+
+### What this patch adds
+- **Catalog:**
+  - Kept bits 36, 629, 657, 37 and 630.
+  - Kept classes +290 {9,553,-6}, +291 {9,448,-32} and +292 {9,446,-21}. +74..+289 are padded {-1,0,0}.
+  - ValueBits +62 = {bit 36, +292}, values {1,3}. +16..+61 are padded.
+  - Readers:
+    - 446 Use 555 (bit 36);
+    - 446 Use 717 (+62);
+    - 447 Use 707 (629);
+    - 448 Hand (+291);
+    - 553 Use 398 (+290).
+  - Revealeds: 447 and 448.
+  - kWorldLateCarried: 717 and 398.
+  - New kWorldLeftSets (as snmb's 0519): {16, 629 → 0}.
+  - New kWorldBlinks: the 447 row (149 with 1) and the 446 row (149 with 0, loop-shaped, notVar 629, leftStops, idle flag 3 frames every 3..6 s, recheck 0).
+  - comi export version 20 → 22.
+- **Export:**
+  - kWorldBlinks is checked by running 149 frame by frame (described under Tests).
+  - The LeftSets check includes a control run without the exit script.
+  - ValueBits reads and writes go through scummverseGameVar. This is the first v8 row; other games are unchanged.
+- **Sandbox:**
+  - Each blink row of a place is a clock. While shut, the thing is not offered.
+  - 447 is also refused on arrival, because its verb rechecks; the pot is not.
+  - Leaving the room lets bit 630 go.
+  - The clocks begin again on arrival.
+  - Self-test case "the salty pirate's chain".
+
+### Tests
+### Rebased onto 0538 (FINAL) — these are the results for the patches in this folder
+The tree was 8591b97 + 0497 + 0503 + 0538 (comid1's FINAL, persist/comid1/0538/) + 0600 + 0605.
+- 0600 was 3-way applied, with conflicts only in:
+  - the comi version comment and line (now 21 from 0538, 22 from 0600);
+  - comiThingsPlayed's summary string (both kept);
+  - test_panel's version asserts and blocks (both kept; 0538's exact `== + 21` made `>= + 21`);
+  - test_sandbox_engine's comi case (both kept).
+- The 0680 rule: 0600's helpers (worldBlinkAt, worldBlink, worldBlinkDelay) and 0605's worldDoorLockAt are `static inline`.
+- **Build**: make 0.
+- **CI's build.yml list, with CI's flags**, on 0538+0600 (built in a separate tree) and on 0538+0600+0605:
+  - test_startup PASS
+  - test_portrait PASS
+  - test_mobile_layout PASS
+  - test_seats PASS
+  - test_conversation PASS
+  - test_text PASS
+  - test_net PASS (ASan/UBSan)
+  - test_net-tsan PASS
+  - test_world PASS (with scummverse_world.cpp)
+  - test_talk_runtime PASS
+  - test_bootstrap: not applicable in a work tree whose engine HEAD is a local commit. On the original checkout it had not finished after 20 minutes, so it was not run to completion.
+- **Further unit tests** (run-all.sh, ASan/UBSan and TSan): camera, tour (+tsan), stage, panel, world, wander (+tsan), net (+tsan), restore, duel (+tsan), fists (+tsan), echo (+tsan), talks (+tsan), and portrait, mobile_layout, seats, conversation again. All PASS.
+- **Full exports** (0538+0600+0605): f1 with the binary before the `static inline` change, f2 with the final binary.
+  - Both exit 0, with 1274 files each, and are byte-identical to each other.
+  - Against 0538's full export (bin-0538), only comi files differ: comi-things.svo, comi-talks.svq, and comi-v46.svx → comi-v47.svx.
+  - No kWorldBlinks or kWorldLeftSets warnings.
+- **Self-tests** (final binary): verbs, doors and tour exit 0. The Curse's things: 23 of 23 (0538's way in and 0600's chain among them).
+- **Data suite**: `tools/test_sandbox_engine.py game-data/mm-dos --worlds <the export>` exits 0 on the rebased tree (the run 0538 alone didn't have).
+- **Not repeated on the rebased tree**: the mutations, which were run on 0503+0600 (below); only the base changed under them.
+- **git apply --cached**: 0538 → 0600 → 0605 apply in turn, engine and root, on "0503".
+
+### Earlier results (before the rebase)
+All runs were on the 0503 tree plus this patch (0538 not under it), with make -j2 and -j3.
+- **Build**: make 0.
+- **Unit tests**: tools/run-all, 23 of 23 pass (ASan/UBSan, TSan).
+- **test_panel**: passes, 195 PASS lines. The 0600 case covers both blink rows, the readers, padding and the kept values.
+- **Full exports** (12 games):
+  - 0503 base: exit 0, 1274 files.
+  - 0600 twice: exit 0, 1274 files each, byte-identical to each other.
+  - Against the base, only comi files differ: comi-things.svo, comi-talks.svq (446's talk now leaves bit 630), and comi-v45.svx becomes comi-v47.svx. Every other game is identical. No kWorldBlinks or kWorldLeftSets warning.
+- **The export's own checks** (from the comi-only debug export, same export code; the full exports print no warnings):
+  - 447: 767 open spans of 27..39 frames, as named, 0 wrong. 766 closed spans hold passes averaging 3.92, against 4 named.
+  - 446: 399 open spans of 15..27 frames, as named; 12 of them held by the idle flag (at most 41 allowed). 400 shut spans average 200 frames against 210 named, the least 16. 149 is stopped by the exit.
+  - kWorldLeftSets: 629 turned to 0 by the exit, and kept without it.
+  - All five readers played. 446/717 was played with +62 at 0, 1 and 3.
+- **Self-tests** on the full export:
+  - doors exit 0 and tour exit 0, with bin-0600.
+  - verbs exit 0, with the final binary (bin-0600 plus the verbs self-test fix below).
+  - The Curse's things: 22 of 22, including "the salty pirate's chain". That case also covers both clocks, the save and load with 36 and 629 set, and the one after 707.
+- **The data suite**: tools/test_sandbox_engine.py on the 0600 export with the final binary exits 0 (213 PASS lines).
+- **Mutations**, each caught:
+  - V0 (+62) without its +292: the verbs self-test fails ("717 on the pot after 707: bit 629 set again"). The export does not catch it.
+  - 448's class kept positive: the export fails its 0433 sign check.
+  - 447 chance 4 and 446 loop 4, in one binary: the export fails both rows (447's pass average; 446's shut average, 92 named against 200 seen).
+  - 447 open 0 and 446 idle flag off, in one binary: the export fails both rows (767 open spans wrong for 447; 12 for 446).
+  - The sandbox's kWorldLeftSets disabled: the verbs self-test fails ("out of room 16 ...").
+  - 446's leftStops 0: the export skips its exit check, but the verbs self-test fails (same step).
+- **No row-address compares** (the coordinator's bug class): none in the engine patch. test_panel's two blink-row checks compare fields (thing) instead of addresses.
+- **git apply --cached --check**: 0600-engine.patch applies to "0503 engine", and 0600-root.patch to "0503 root".
+- **A fix found on the way**: verbs' generic "two things through its own controls" check now skips rows that kWorldValueReaders answers by a ValueBits value, as 0402 did for box games. Before the fix, it played 446/717 against the plain record and failed. That failure was already there in the earlier comi-only runs, where I had wrongly put verbs' exit 17 down to the missing games.
+- **Story differential**: tools/test_story_differential.py game-data/mm-dos, run three times, each rc 0:
+  - on 0538 + 0600 + 0605, engine "0605 engine" dbaa3717 (a clean clone built with its own configure), --ours that build, --stock (the builder's scratch) (built from the pin 9d9b9e93), --worlds (the builder's scratch) (this tree's full export, comi-v47). All 12 games identical, and 12 of 12 continue runs identical. It was first run at about 06:30Z and re-run at about 16:15Z for the line below;
+  - on 0538 + 0600 + 0601 (without 0605), --worlds (the builder's scratch), during 0601's gate (run/fin-601b/sd.out). The result is the same.
+  - The literal line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:" (followed by its per-game list).
+- **Not run**: test_story_engine and test_playthrough_*. They cover Story mode, which is untouched.
+
+### Known differences
+- The cook's idle (2018) is modelled without his chore, so it holds the pot open a little more often than the original.
+- The sandbox replays 149's timing from its own random source; the draws are not those of the game.
+- The pot is refused only while shut. If it shuts while the player walks to it, the verb is played on arrival, as the game does: 446's verbs do not test class 32 again.
+- 2018's chores aren't modeled, and nor is bit 682's own effect on 447's clock: 149 with 1 does not read 682.
+
+### For the stacker
+- Rebased onto 0538 FINAL; the conflicts are resolved (see Tests).
+- Count asserts in test_panel are >= (kept classes 293, comi version >= 22).
+- The edit scripts are in comibuild's wip/comibuild/edits/, for a replay.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0594: comi 22 (v47). kWorldLeftSets: the stack's two
+  Sam & Max rows, then The Curse's room 16 row; the sandbox's left-set loop
+  takes 0600's `(!l.whileVar || ...)`. The answered-row filter joins 0600's
+  counted-with rows to the stack's value-bits rows. kWorldKeptClasses: + 281
+  to + 289 held (rows of no game), The Curse's + 290 to + 292.
+  kWorldValueBits: + 47 to + 61 held, its + 62. Its blinkStep (kWorldBlinks)
+  is named blinksStep here: Full Throttle's 0633 already has a blinkStep
+  (kWorldBlinkWindows). Two of its blocks were merged into the end of the
+  function before them, each without a closing brace: the export's blinks
+  case, now after the clocks loop's close, and the sandbox's blinks helpers,
+  now after machineBegin's `return false; }`. Not tested on an iPhone.
