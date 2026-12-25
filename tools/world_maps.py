@@ -220,8 +220,9 @@ NOT_DOORS |= {('ft', 131, 569), ('ft', 131, 572)}
 # 239), back out by 239 and by 240 (each loadRoomWithEgo onto 232). Its
 # plaque (245) is read by the catalog's kWorldValueReaders. Read with
 # descumm, nothing copied. engine/common/scummverse_world_maps.inc was
-# edited by hand to match (build/foreign is gone).
-HAND_ROOMS |= {('ft', 46)}
+# edited by hand to match (build/foreign is gone). (From 0573 the set is
+# made here, its first use, and added to below: 0501 used it before it was made.)
+HAND_ROOMS = {('ft', 46)}
 HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46, 240): (45, 232)}
 # From 0526 room 51's road out and the ways back (read with descumm, nothing
 # copied): 271 ridden on the bike (its sentence script 2000, local 2001,
@@ -307,7 +308,7 @@ NOT_DOORS |= {('dig', 32, 255)}
 # it is open (its picture 1, the wreck's rod in the slot 588): an answer the
 # new engine plays as such (the catalog's kWorldValueReaders, its things
 # file's "goes"), not a door.
-HAND_ROOMS = {('dig', 88)}
+HAND_ROOMS |= {('dig', 88)}
 # From 0411 the Last Crusade's road to Berlin's first checkpoint (room 185,
 # an instance of the template room 72: global script 118's PseudoRoom,
 # 185 to 192; read with descumm, nothing copied), which the analysis left

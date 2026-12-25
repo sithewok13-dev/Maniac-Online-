@@ -42898,3 +42898,51 @@ Not tested on an iPhone.
 
 - Stacked in stack18 on 0570: engine only (the self-test helper saidAs);
   merged clean.
+
+## Patch 0573 — tools/world_maps.py imports again (a fix to 0501)
+
+Root only: no engine patch, no game data, no export change.
+
+### What was wrong
+
+Patch 0501 added Full Throttle's room 46 to the door-map generator's hand-placed rooms with
+`HAND_ROOMS |= {('ft', 46)}` at tools/world_maps.py line 214, but the set is first made at
+line 284 (`HAND_ROOMS = {('dig', 88)}`, from 0370). Importing the module therefore raised
+NameError, so neither tools/world_maps.py nor tools/world_cast.py (which imports it) could run
+on a3accff, even with build/foreign/. Moving the definition up alone would not do: line 284
+would then replace the set and lose room 46.
+
+### What changed
+
+- tools/world_maps.py: line 214 makes the set (`HAND_ROOMS = {('ft', 46)}`); line 284 adds to
+  it (`HAND_ROOMS |= {('dig', 88)}`). The set's contents are what 0501 meant: its comment says
+  engine/common/scummverse_world_maps.inc was edited by hand to match, as no run was possible.
+- .github/workflows/build.yml: runs it as CI's step "Test the world map tools import (from 0573)".
+- tools/test_world_maps.py (new): imports world_maps and world_cast, and checks the six
+  hand-placed rooms (ft 46, dig 88, loom 65, dig 27, dig 105, dig 73) are all in HAND_ROOMS.
+
+### Tests
+
+- tools/test_world_maps.py: PASS on the fix.
+- Mutations, each caught by it: the a3accff file (NameError on import); line 284 back to `=`
+  (FAIL: hand-placed rooms lost: ft 46).
+- git apply --cached: on a3accff's root, and on a3accff + 0570's root: OK. It touches no file
+  0570, 0571 or 0572 touch.
+
+### Counts for the stacker
+
+- Root files: tools/world_maps.py (changed), tools/test_world_maps.py (new), .github/workflows/build.yml (one step). Engine: none.
+- .github/workflows/build.yml: a new step "Test the world map tools import (from 0573)" (`python3 tools/test_world_maps.py`, null backend), after "Test other-worlds scene loader" (build.yml has no step named for catalog units; that is the nearest).
+- Root files: also .github/workflows/build.yml.
+
+### Not run
+
+- tools/world_maps.py and tools/world_cast.py themselves (they need build/foreign/, not in this
+  container), so whether their output equals the committed scummverse_world_maps.inc and
+  scummverse_world_cast.inc is not checked.
+- test_bootstrap (no patch in patches/ changes; root tools only).
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0572: root only (tools/world_maps.py NameError fix,
+  tools/test_world_maps.py new, a build.yml step); merged clean.

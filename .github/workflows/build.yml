@@ -61,6 +61,9 @@ jobs:
         run: |
           c++ -std=c++14 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_world.cpp engine/common/scummverse_world.cpp -o build/test-world
           build/test-world
+      - name: Test the world map tools import (from 0573)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_world_maps.py
       - name: Test the world catalog across translation units (from 0681)
         if: matrix.backend == 'null'
         run: |
