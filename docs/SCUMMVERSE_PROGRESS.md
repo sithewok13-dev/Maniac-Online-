@@ -51608,3 +51608,223 @@ regenerated against the tree up to 0571. Each keeps its own change;
 context, catalog positions, counts and export-version notes differ
 (conflict and renumbering only). applied clean. The patches bootstrap to
 the stacked tree. Not tested on an iPhone.
+
+# Patch 0574 (I3a): the Last Crusade's biplane cockpit (rooms 36 and 37)
+
+Base (stacked): engine a3accff + 0570 + 0572 + 0571 (its index), root a3accff + 0570 + 0571
++ 0573. The engine patch is incremental against that engine and adds no new files; the root
+patch is against 0571's root (tools only). The Last Crusade's export goes to indy3-v62 (it was
+v61 after 0571). Explore mode only. Story mode is untouched: the export's new checks run only
+while exporting, and every other engine change is in engines/scummverse.
+
+## What the original does (read with descumm; numbers only, nothing copied)
+
+- Room 36's 537, Walk: its object code loads room 37 (0x24 551 37), which is the cockpit.
+- Room 37's local 201 is the clock. It has six waits, in ticks: 180, 600, 480, 420, 300 and 240
+  (0x2E delays, in that order). Each wait is followed by its lines, which come from Indy or
+  from another speaker. After the 4th wait it raises Var[104] (0x46), which makes him late.
+  After the last wait it starts global 48 (0x2A 48).
+- The exits 551 and 552 each start local 200 from their own object code. Local 200 checks
+  Var[104] (0xA8 104):
+  - if it is set, it starts global 48 (0x2A 48);
+  - otherwise it does loadRoomWithEgo 537 in room 36 (0x24 537 36), which takes Indy back
+    out to 537.
+- Global 48 is the boarding. It loads room 36 (0x72 36), then runs doSentence with the
+  game's own Walk verb (number 10, not kWorldVerbWalk 1) on 538. Door 538 loads room 39 at
+  583 (0x24 583 39).
+
+## Why Explore could not
+
+537's Walk answer was filed to room 39, because the clock ran out while the export was
+playing the answer. Room 37 is an answer scene, so it has no map doors: its exits had no
+filed answer and led nowhere. The waits, their lines, and being late or early were not
+played at all.
+
+## What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- **Kept classes:** + 129 = {3, 537, 6} (in 0570's padding, as allocated).
+- **Kept values:** kWorldClassValue + 129 {1, 0, 0, 0}.
+- **Value readers:** {3, 36, 537, kWorldVerbWalk, ..., kWorldClassValue + 129, ...}.
+- **Answer scenes:** {3, 37, 0}, so there are 3 rows.
+- **indy3 version:** 37 (v62).
+- **New struct WorldCockpit and table kWorldCockpits,** one row:
+  - game 3, room 37, entered by 537 with Walk, kept class + 129;
+  - clock local 201, waits {180, 600, 480, 420, 300, 240}, late from wait 4 (Var[104]);
+  - exits {551, 552} by local 200;
+  - boarding by global 48 from room 36, on 538 with verb 10, to room 39 at 583.
+- **Cockpit values:** kWorldCockpitValue = 0x5B00, 17 values. Within them, index 5 counts the
+  ticks, 6 is the step and 7 marks a wait's lines as said. A static_assert keeps the range
+  below kWorldEndTapValue (0x5C00).
+- **Helpers (all `static inline`):** worldCockpit, worldCockpitValue, worldCockpitLateTicks
+  (1680), worldCockpitParse (the SVK1 file) and worldCockpitClockIs. No row addresses are
+  compared and no pointer differences are taken.
+
+Export (engines/scumm/scummverse_world_export.inc, scumm.h): scummverseExportCockpit.
+- **Byte checks:** before it writes anything, it checks every number above against the
+  bytes of 537, local 201, local 200, 551, 552, global 48 and door 538.
+- **The clock:** it then plays the clock and writes indy3-cockpit.svd (SVK1: 335 bytes raw,
+  276 gzipped). It re-reads that file and checks it.
+- **Failures:** a mismatch logs "world cockpit ... not as its script" or "cockpit skipped",
+  and tools/export_worlds.py fails on either. Its rule matches only those lines, so other
+  editions' exports are not failed.
+- **The holds:** while answers are played, the cockpit's clock is held:
+  - in the things export's `held`;
+  - in the value readers' `clockHeld`;
+  - in the `arrives` loop.
+  So 537's Walk answer is filed to room 37.
+
+Sandbox (engines/scummverse/sandbox.cpp/.h):
+- **Loading:** cockpitLoad reads the SVK1 file.
+- **The clock (cockpitStep):**
+  - It counts ticks only while idle, so not while lines are said.
+  - At each wait it queues that wait's lines and marks them said. The next idle frame moves
+    it to the next step.
+  - A load sets `_cockpitSaying = false`. Lines that were under way at the save are then said
+    again.
+  - When the last wait has passed, Indy boards.
+- **Late (cockpitLate):** true from the 4th step on.
+- **The exits (cockpitExit):** a Walk on 551 or 552 boards when Indy is late. Otherwise he
+  goes back to room 36 at 537, as local 200 has it.
+- **The boarding (cockpitBoard):** it enters 36 at 537, then travels 538's link to 39. If
+  that fails, it resets the clock.
+- **Entering elsewhere:** enter() erases all 17 cockpit values when the place is not the
+  cockpit.
+- **Saves:** they keep the cockpit range.
+- **The back-arrow:** none in the cockpit, as the original has none.
+- **Self-test:** a new verbs case (below).
+
+Root:
+- **tools/test_panel.cpp:**
+  - a new 0574 block: the row, boardVerb 10, the value range and its indexes, the SVK1 parse
+    round trip, and rejection of a bad speaker and of unprintable text;
+  - the Last Crusade's readers count + 1;
+  - answer scenes 3;
+  - the padding loops skip 129 and 130.
+- **tools/test_sandbox_engine.py:** check_cockpit, gated on v62 and on rooms 36, 37 and 39
+  being in the export. It parses the clock file and expects:
+  - the six waits, late from the 4th;
+  - the boarding;
+  - 537's Walk filed to room 37 with {+ 129: 1} twice, and to nowhere twice.
+- **tools/export_worlds.py:** the failing rule above.
+
+## Self-test case (verbs; "the cockpit (rooms 36 and 37: ...)")
+
+1. **Aboard:** 537 Walk enters 37.
+2. **Idle gating:** a line is queued and 10 ticks are counted. No tick is counted while it is
+   said, and no step is taken.
+3. **The waits:** the first wait's lines are said when its ticks are reached.
+4. **A save during lines:** a save while the 2nd wait's lines are said, then a load. Step 1
+   and the said mark are kept, nothing is queued, and the lines are said again. One step
+   follows.
+5. **Late:** only after the 4th wait's lines.
+6. **A save and enter(37):** the values are kept.
+7. **A save when late:** 551 then boards to 39, with the values erased.
+8. **An exit at once:** 551 right away goes to 36.
+9. **Part way:** at step 2, not late, 552 goes to 36 with all 17 values 0.
+10. **537 again:** only a line.
+11. **The clock run out:** Indy boards to 39.
+
+## Mutations (each applied, rebuilt, checked, restored byte for byte, rebuilt rc 0)
+
+1. Late from wait 5, not 4 (catalog):
+   - test_panel aborts at line 10323;
+   - the indy3 export exits 1;
+   - check_cockpit fails, because the clock is not exported.
+2. Wait 180 as 18 (catalog):
+   - test_panel aborts at 10326;
+   - the export exits 1;
+   - check_cockpit fails.
+3. The `arrives` loop not holding the clock (export):
+   - the self-test plays 36 of 37;
+   - check_cockpit fails, because 537 is filed to room 39.
+4. No early exit (sandbox): the self-test plays 36 of 37.
+5. + 129's kept-value row dropped:
+   - test_panel aborts at 2526;
+   - the self-test plays 36 of 37;
+   - check_cockpit fails.
+6. The load's `_cockpitSaying` reset removed (sandbox): the self-test plays 36 of 37, with
+   "a save made while a wait's lines were said: its lines not said again after its load".
+
+All six were caught. Mutations 1 to 5 ran before the review's changes, and 6 ran after them.
+The final build was made from the restored tree.
+
+## Review (adversarial) and what came of it
+
+Fixed:
+- **Lines lost by a save during them, and late too early:** the said value (index 7) and
+  `_cockpitSaying` fix both.
+- **Other editions' exports failed:** export_worlds.py's rule failed them on any cockpit
+  line; it now matches only the two failure lines.
+- **Test gaps:** idle gating, a save during lines, a load in the cockpit and an exit part
+  way are now steps of the case.
+- **An exit with no way out:** an export byte check now confirms that 551 and 552 start
+  local 200.
+
+Noted, not changed:
+- The 0x2E search is single-byte and could mismatch by chance. It fails closed, refusing
+  the export rather than writing a wrong clock.
+- The clock file is re-parsed every frame. It is small, so this is cheap.
+- A stale comment in cockpitLoad.
+- When enter() or travel fails, the clock is reset and Indy stays where he is.
+- Other suites that enter room 37 may hear the clock's lines, as in the original.
+
+## Final checks (the 0574 tree)
+
+- **Build:** `make -C build/null -j3` rc 0.
+- **indy3-only export:** exit 0, writing indy3-cockpit.svd and indy3-v62.svx.
+- **Two full exports:** exit 0, 1282 files each, byte-identical. Compared with 0571's full
+  export, only the Last Crusade's files differ:
+  - indy3-things.svo;
+  - indy3-37.svw (new);
+  - indy3-cockpit.svd (new);
+  - the marker, v61 to v62.
+- **On the full export:**
+  - "verbs", "doors" and "tour" exit 0 with PASS;
+  - the Last Crusade's things play 37 of 37, all 37 kept through saves and loads, 0 failed.
+- **Data suite tools/test_sandbox_engine.py:** exit 0 with 226 PASS lines, including
+  "PASS: the Last Crusade's cockpit (its clock's six waits, late from the fourth, the
+  boarding; 537 to room 37 once)".
+- **CI's build.yml list:** PASS for test_startup, test_portrait, test_mobile_layout,
+  test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan) and test_world.
+  test_talk_runtime first failed by method: the copied tree's llama CMake cache named the
+  main tree's folder. Rerun in the same tree with a fresh cache (the copied cache moved aside), it passes: "PASS: dialogue runtime tests (scripted provider; no weights, device or Metal)", rc 0. It does not touch this patch's files.
+- **test_panel (ASan/UBSan):** run=0.
+- **git apply --cached:**
+  - the engine chain a3accff + 0570 + 0572 + 0571 + 0574 applies;
+  - the root chain a3accff + 0570 + 0571 + 0573 + 0574 applies.
+- **Story differential:** `tools/test_story_differential.py game-data/mm-dos --worlds <this
+  tree's full export>`, against stock 2.9.1, gives "PASS: story differential". All 12 games
+  are identical frame by frame, and each is identical again from its save. Copy protection is
+  answered in both builds, as intended: Monkey Island 2 12 times, Sam & Max 2 times.
+- **test_bootstrap** with 0570, 0571, 0572 and 0574 in patches/: "PASS: clean source, every
+  patch prefix, idempotence and preservation of local/conflicting edits".
+
+## Counts for the stacker
+
+- kWorldKeptClasses: + 129 is now {3, 537, 6} (0574). + 130 is 0571's, + 133 is 0570's, and
+  + 131, + 132, + 134 and + 135 are padding {-1, 0, 0}.
+- kWorldKeptValues + 1, kWorldValueReaders + 1 (the Last Crusade's readers + 1), and
+  kWorldAnswerScenes 3 rows.
+- New table kWorldCockpits (1 row).
+- New value block kWorldCockpitValue 0x5B00 to 0x5B10 (17 values, allocated). No ValueBits
+  or session values are used.
+- indy3 version 37 (v62).
+
+## Not run
+
+- The data suite beyond tools/test_sandbox_engine.py.
+- test_world_setup, test_world_visit, and the story and playthrough suites.
+- The keep and resume self-tests.
+- The I3b controls and flight: they are the next patch.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0572: indy3 37 as written: no renumbering. Kept +
+  129 in the stack's padding. Its cockpit values (0x5B00 to 0x5B10) meet no
+  other range (0x5A00 ValueBits', 0x5C00 end taps'). Its answer scene after
+  0540's (four rows: its count check reads 4); its sandbox keptNow test, its
+  cockpit reset lines and its catalog cockpit helpers after the stack's
+  (0551's, 0513's, 0540's). Its kept-row count check (134 as written) reads
+  258; its + 74 to + 132 checks keep the stack's "none the Last Crusade's"
+  form; the held total reads 147 + 27 + 1. Not tested on an iPhone.

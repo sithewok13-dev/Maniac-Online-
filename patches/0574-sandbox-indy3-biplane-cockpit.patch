@@ -1,0 +1,767 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index bc863880..c718608b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1127,13 +1127,16 @@ static const int kWorldExportVersion = 25;
+ // stamped pass, 402 ready 1200 ticks later and picked up; room 34's dog fed
+ // with 402, asleep, and his bar on the room's left while awake): "indy3-v61",
+ // after 0570's v60 (provisional: renumbered by the stacker).
++// From 0574 the Last Crusade's again (the biplane, rooms 36 and 37: 537
++// boarded once, the cockpit an answer scene, Henry's clock and the
++// boarding by it): "indy3-v62", after 0571's v61 (provisional).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+-		same(gameid, "indy3") ? 36 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571)
++		same(gameid, "indy3") ? 37 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+@@ -3726,7 +3729,7 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// 220.5 clears 703's class 24, so 703 is touchable: kWorldClassValue + 127
+ 	// (697's class 3) and + 128 (703's class 24, its negative: 1 while
+ 	// touchable).)
+-	{2, 697, 3}, {2, 703, -24}, {-1, 0, 0}, {3, 402, -6}, {-1, 0, 0}, {-1, 0, 0}, 
++	{2, 697, 3}, {2, 703, -24}, {3, 537, 6}, {3, 402, -6}, {-1, 0, 0}, {-1, 0, 0}, 
+ 	// (From 0570 the Last Crusade's 513 opened in room 164 (its class 6, as
+ 	// its Open sets it once in the game), + 133: see kWorldMoneys.)
+ 	{3, 513, 6},
+@@ -4476,7 +4479,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// looked at (bit 1492), the type-1 guard's talk's marks taken (bit 1507,
+ 	// global 71's, read by global 120's search), and room 164's 513 opened
+ 	// (its class 6, kWorldClassValue + 133): see kWorldMoneys.)
+-	{3, 0x8000 + 1492, {1, 0, 0, 0}}, {3, 0x8000 + 1507, {1, 0, 0, 0}}, {3, kWorldClassValue + 133, {1, 0, 0, 0}}};
++	{3, 0x8000 + 1492, {1, 0, 0, 0}}, {3, 0x8000 + 1507, {1, 0, 0, 0}}, {3, kWorldClassValue + 133, {1, 0, 0, 0}},
++	{3, kWorldClassValue + 129, {1, 0, 0, 0}}}; // (from 0574 the biplane boarded once, 537)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -6422,6 +6426,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// and its value set. Read with descumm, nothing copied.)
+ 	{3, 142, 350, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 1492, 0, 0, 0},
+ 	{3, 164, 513, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 133, 0, 0, 0},
++	{3, 36, 537, kWorldVerbWalk, 0, 0, 0, 0, kWorldClassValue + 129, 0, 0, 0}, // (from 0574 the biplane: at 0 room 37 at 551, + 129 then 1; at 1 Indy's line, still in room 36)
+ 	// (From 0374 the cells' doors, by the bit that locks each
+ 	// (kWorldDoorLocks): Open (room 33's 500, its event 1; room 21's 311,
+ 	// its event 1: while it is clear, a line) and the key (359) used with
+@@ -14146,7 +14151,11 @@ struct WorldAnswerScene { short game, room, costume; };
+ // hidden (no answer of its export goes there: kWorldPatrolPanels' row does). Sam & Max's patrol's panel (room
+ // 50: see kWorldPatrolPanels).
+ static const int kWorldSceneUnseen = -2;
+-static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}};
++// From 0574 the Last Crusade's biplane's cockpit (room 37, costume 0: Indy
++// and Henry seen close up, the one played unseen), entered only by room
++// 36's 537 (kWorldValueReaders), left by its 551 and 552 (local 200).
++// Not a story place: worldNoWayBackInto(3, 36) stays false.
++static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}, {3, 37, 0}}; // (from 0574 + 3, the Last Crusade's cockpit; from 0540 + 2)
+ inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
+ 	for (const WorldAnswerScene &a : kWorldAnswerScenes) if (a.game == game && a.room == room) return &a;
+ 	return nullptr;
+@@ -14209,6 +14218,101 @@ inline int worldPatrolJack(const WorldPatrolPanel &p, int id, bool &plugged) {
+ // (The patrol halted by `halted` (1: jack `haltJack` pulled out), as its
+ // walk reads the count: `start`, less `step` while pulled, under `threshold`.)
+ inline bool worldPatrolHalted(const WorldPatrolPanel &p, int pulled) { return p.start - (pulled ? p.step : 0) < p.threshold; }
++// From 0574 a cockpit: a place entered once by an answer (`from`, its
++// `fromKind`, room 36's 537 by its Walk, its kept class + 129), where a
++// local script of its game (`clock`) counts the player's time there: after
++// each of its waits in turn (`waits`, 60 a second, its delays) its lines,
++// the variable `lateVar` set after the `late`-th, then, its last said,
++// global script `board` started; its `exits` (local script `exitScript`)
++// take the one played back where they came from (the answer filed so)
++// unless `lateVar` is set, when they start `board` too. `board` takes them
++// as its game does: back into `boardFrom` at `from`, then through its door
++// `boardThing` by its game's own walk (`boardVerb`, the verb's number as
++// its scripts have it: 10 here) (the map's way, its arrival talk). The Last Crusade's
++// biplane (rooms 36 and 37; read with descumm, nothing copied): room 37's
++// entry starts local 201, whose waits are 180, 600, 480, 420, 300 and 240
++// (Henry and Indy after the first, Henry after the next four, Var[104] at
++// 1 after the fourth, Indy after the last), then global 48 (room 36, Indy at
++// 537, walked onto 538: room 39 at 583); its 551 and 552 (local 200) start
++// 48 with Var[104] set, else room 36 at 537. The export checks each number
++// against those scripts' bytes, plays 201 with its own waits for its lines
++// ("<game>-cockpit.svd", "SVK1": worldCockpitParse) and fails where either
++// is not as the catalog has it (tools/export_worlds.py). The new engine
++// counts the clock while the one played is there and nothing is under way,
++// in the session values kWorldCockpitValue + kWorldCockpitTicks and
++// + kWorldCockpitStep (the waits passed), kept by a save made there and
++// erased as the place is left. Its things (the controls; the start of the
++// engine, global 49) are not played here: their answers as filed.
++static const int kWorldCockpitWaits = 6;
++struct WorldCockpit {
++	short game, room; int from; short fromKind, fromKept, clock; short waits[kWorldCockpitWaits]; short late; int lateVar;
++	int exits[2]; short exitScript, board, boardFrom; int boardThing; short boardVerb, boardRoom; int boardArrival;
++};
++static const WorldCockpit kWorldCockpits[] = {{3, 37, 537, kWorldVerbWalk, 129, 201, {180, 600, 480, 420, 300, 240}, 4, 104,
++	{551, 552}, 200, 48, 36, 538, 10, 39, 583}};
++// (Its session values: from kWorldCockpitValue, kWorldCockpitValues of them,
++// below 0x5C00 (kWorldEndTapValue's, taken by later patches; from 0574 the
++// range 0x5B00 to 0x5B10 assigned to it). + 5 the ticks since the last
++// wait's end, + 6 the waits passed; the rest are the controls' (later).)
++static const int kWorldCockpitValue = 0x5B00, kWorldCockpitValues = 17, kWorldCockpitTicks = 5, kWorldCockpitStep = 6, kWorldCockpitSaid = 7;
++static_assert(kWorldCockpitValue + kWorldCockpitValues <= 0x5C00, "kWorldCockpitValue's range runs into 0x5C00");
++static inline const WorldCockpit *worldCockpit(int game, int room) {
++	for (const WorldCockpit &c : kWorldCockpits) if (c.game == game && c.room == room) return &c;
++	return nullptr;
++}
++static inline bool worldCockpitValue(int game, int var) {
++	if (var < kWorldCockpitValue || var >= kWorldCockpitValue + kWorldCockpitValues) return false;
++	for (const WorldCockpit &c : kWorldCockpits) if (c.game == game) return true;
++	return false;
++}
++// (The ticks of its waits before `late`: when `lateVar` is set at the soonest.)
++static inline int worldCockpitLateTicks(const WorldCockpit &c) {
++	int t = 0;
++	for (int k = 0; k < c.late && k < kWorldCockpitWaits; ++k) t += c.waits[k];
++	return t;
++}
++// Its clock's file ("SVK1", u8 waits; per wait u16 its ticks, u8 1 if
++// `lateVar` is set by the end of its lines, u8 lines, per line u8 speaker
++// (0 the one played, 1 another), u8 colour, u8 length, its text (the game's
++// own, printable); then u8 1 if its end starts `board`).
++static const int kWorldCockpitLinesMost = 4, kWorldCockpitTextMost = 256;
++struct WorldCockpitLine { int speaker, color; char text[kWorldCockpitTextMost]; };
++struct WorldCockpitWait { int ticks, lines; bool late; WorldCockpitLine line[kWorldCockpitLinesMost]; };
++struct WorldCockpitClock { int waits; bool boards; WorldCockpitWait wait[kWorldCockpitWaits]; };
++static inline bool worldCockpitParse(const unsigned char *d, int n, WorldCockpitClock &out) {
++	int at = 0;
++	auto next = [&](int &v) { if (at >= n) return false; v = d[at++]; return true; };
++	out.waits = 0; out.boards = false;
++	int waits = 0, v = 0;
++	if (!d || n < 5 || d[0] != 'S' || d[1] != 'V' || d[2] != 'K' || d[3] != '1') return false;
++	at = 4;
++	if (!next(waits) || waits < 1 || waits > kWorldCockpitWaits) return false;
++	for (int k = 0; k < waits; ++k) {
++		WorldCockpitWait &w = out.wait[k];
++		int lo = 0, hi = 0, late = 0;
++		if (!next(lo) || !next(hi) || !next(late) || !next(w.lines) || late > 1 || w.lines > kWorldCockpitLinesMost) return false;
++		w.ticks = lo | hi << 8; w.late = late == 1;
++		for (int l = 0; l < w.lines; ++l) {
++			WorldCockpitLine &line = w.line[l];
++			int length = 0;
++			if (!next(line.speaker) || !next(line.color) || !next(length) || line.speaker > 1 || length < 1 || at + length > n) return false;
++			for (int c = 0; c < length; ++c) if (d[at + c] < 32 || d[at + c] > 126) return false;
++			for (int c = 0; c < length; ++c) line.text[c] = (char)d[at + c];
++			line.text[length] = 0; at += length;
++		}
++	}
++	if (!next(v) || v > 1 || at != n) return false;
++	out.waits = waits; out.boards = v == 1;
++	return true;
++}
++// (A clock's file as its row has it: its waits each, `lateVar` first set
++// by the end of the `late`-th, its end the boarding, a line after each.)
++static inline bool worldCockpitClockIs(const WorldCockpit &c, const WorldCockpitClock &f) {
++	if (f.waits != kWorldCockpitWaits || !f.boards) return false;
++	for (int k = 0; k < f.waits; ++k)
++		if (f.wait[k].ticks != c.waits[k] || f.wait[k].late != (k + 1 >= c.late) || f.wait[k].lines < 1) return false;
++	return true;
++}
+ // From 0383 an answer of two whose record its game follows with a talk
+ // begun by a script (kWorldScriptTalks, `talk` its kWorldTalks object):
+ // the new engine, its answer played, begins that talk there while the
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 79da7a98..7493351b 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1665,6 +1665,7 @@ protected:
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
+ 	bool scummverseExportFlight(int game, const Common::Path &file, Common::String &problem);
++	bool scummverseExportCockpit(int game, const Common::Path &file, Common::String &problem); // (from 0574: kWorldCockpits)
+ 	void scummverseCheckScripted(int game); // (from 0571: kWorldTimedCounts, kWorldCastSpots, kWorldWalkClamps)
+ 	// (From 0466 a game's fist fights, kWorldFistFights: "<game>-fists.svd".)
+ 	bool scummverseExportFists(int game, const Common::Path &file, Common::String &problem);
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index a24d9348..3208cdbb 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2247,6 +2247,14 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportFlight(gameIndex, flight, problem)) warning("SCUMMVERSE_WORLD_FLIGHT %s", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s flight skipped (%s)", game->gameid, problem.c_str()); empty(flight); }
+ 			}
++			// (From 0574 its cockpit, kWorldCockpits: "<game>-cockpit.svd".)
++			const Common::Path cockpit = dir.appendComponent(Common::String::format("%s-cockpit.svd", game->gameid));
++			bool hasCockpit = false;
++			for (const WorldCockpit &k : kWorldCockpits) hasCockpit = hasCockpit || k.game == gameIndex;
++			if (hasCockpit) {
++				if (scummverseExportCockpit(gameIndex, cockpit, problem)) warning("SCUMMVERSE_WORLD_COCKPIT %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s cockpit skipped (%s)", game->gameid, problem.c_str()); empty(cockpit); }
++			}
+ 			// (From 0466 its fist fights, kWorldFistFights: "<game>-fists.svd".)
+ 			const Common::Path fists = dir.appendComponent(Common::String::format("%s-fists.svd", game->gameid));
+ 			if (worldFistFights(gameIndex)) {
+@@ -7983,6 +7991,209 @@ bool ScummEngine::scummverseExportFlight(int gameIndex, const Common::Path &file
+ 	return true;
+ }
+ 
++// From 0574 a game's cockpit (kWorldCockpits; "<game>-cockpit.svd", "SVK1":
++// see worldCockpitParse). Its numbers checked against its scripts' bytes
++// (read with descumm, nothing copied): the thing come from loads the
++// place with the one played at an exit; the clock's waits, in order, each
++// its own delay; `lateVar` raised after the `late`-th; `board` started
++// after the last; each exit's script reading `lateVar`, starting `board`,
++// and loading the place come from at the thing come from; `board` loading
++// that place and walking the one played onto `boardThing`, which loads
++// `boardRoom` at `boardArrival`. Then the place entered as its game enters
++// it and its clock played with its own waits (each wait read as it is
++// begun, then let go): its lines heard after each, who said them (the one
++// played or another) and in what colour, `lateVar` read after each, and
++// `board` caught as it is started (stopped there). Not as the row has it:
++// told, nothing written (tools/export_worlds.py fails). Everything put back
++// as it was after.
++bool ScummEngine::scummverseExportCockpit(int gameIndex, const Common::Path &file, Common::String &problem) {
++	const WorldCockpit *c = nullptr;
++	for (const WorldCockpit &k : kWorldCockpits) if (k.game == gameIndex) { c = &k; break; }
++	if (!c || _game.version != 3 || !(_game.features & GF_SMALL_HEADER) || VAR_EGO == 0xFF || VAR_HAVE_MSG == 0xFF) { problem = "no cockpit"; return false; }
++	int mismatches = 0;
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world cockpit: %s %s %d (%d) not as its scripts have it", kWorldGames[gameIndex].gameid, what, a, b);
++		++mismatches;
++	};
++	auto block = [&](int room, bool local, int id, Common::Array<byte> &out) {
++		out.clear();
++		if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return false;
++		ensureResourceLoaded(rtRoom, room);
++		const byte *p = getResourceAddress(rtRoom, room);
++		const int size = getResourceSize(rtRoom, room);
++		for (int at = 6; p && at + 8 <= size;) {
++			const int n = (int)READ_LE_UINT32(p + at);
++			if (n < 6 || at + n > size) break;
++			if (local ? (p[at + 4] == 'L' && p[at + 5] == 'S' && p[at + 6] == id) : (p[at + 4] == 'O' && p[at + 5] == 'C' && (int)READ_LE_UINT16(p + at + 6) == id)) {
++				out.resize(n - 7); memcpy(out.data(), p + at + 7, n - 7);
++				return true;
++			}
++			at += n;
++		}
++		return false;
++	};
++	auto global = [&](int id, Common::Array<byte> &out) {
++		out.clear();
++		if (id <= 0 || id >= (int)_res->_types[rtScript].size()) return false;
++		ensureResourceLoaded(rtScript, id);
++		const byte *p = getResourceAddress(rtScript, id);
++		const int size = getResourceSize(rtScript, id);
++		if (!p || size <= 0) return false;
++		out.resize(size); memcpy(out.data(), p, size);
++		return true;
++	};
++	auto bytes = [](std::initializer_list<int> l) { Common::Array<byte> a; for (int v : l) a.push_back((byte)v); return a; };
++	// (Where `want` first is at or after `from`; -1 none.)
++	auto find = [](const Common::Array<byte> &b, const Common::Array<byte> &want, int from) {
++		for (uint at = MAX(from, 0); at + want.size() <= b.size(); ++at) if (!memcmp(b.data() + at, want.data(), want.size())) return (int)at;
++		return -1;
++	};
++	auto lo = [](int v) { return v & 0xFF; };
++	auto hi = [](int v) { return v >> 8 & 0xFF; };
++	Common::Array<byte> from, clock, exits, board, door, exitWays[2];
++	if (!block(c->boardFrom, false, c->from, from) || !block(c->room, true, c->clock, clock) || !block(c->room, true, c->exitScript, exits) ||
++		!global(c->board, board) || !block(c->boardFrom, false, c->boardThing, door) ||
++		!block(c->room, false, c->exits[0], exitWays[0]) || !block(c->room, false, c->exits[1], exitWays[1])) { problem = "its scripts not there"; return false; }
++	// (Each exit's own code: `exitScript` started (startScript, 0x0A with its
++	// argument bits, the script's number as a byte).)
++	for (int k = 0; k < 2; ++k) {
++		bool starts = false;
++		for (byte op : {(byte)0x0A, (byte)0x2A, (byte)0x4A, (byte)0x6A}) starts = starts || find(exitWays[k], bytes({op, (byte)c->exitScript}), 0) >= 0;
++		if (!starts) mismatch("an exit's way out", c->exits[k], c->exitScript);
++	}
++	// (loadRoomWithEgo: 0x24, the thing, the room.)
++	if (find(from, bytes({0x24, lo(c->exits[0]), hi(c->exits[0]), c->room}), 0) < 0) mismatch("its way in", c->from, c->room);
++	// (The clock's waits: each a delay (0x2E, three bytes), in order; `lateVar`
++	// raised (0x46) between the `late`-th and the next; `board` started (0x2A,
++	// its number) after the last.)
++	int at = 0, lateAt = -1, lastAt = -1;
++	for (int k = 0; k < kWorldCockpitWaits; ++k) {
++		const int found = find(clock, bytes({0x2E, lo(c->waits[k]), hi(c->waits[k]), 0}), at);
++		if (found < 0) { mismatch("a wait of its clock", k, c->waits[k]); break; }
++		if (k == c->late) lateAt = found;
++		at = found + 4; lastAt = at;
++	}
++	const int raised = find(clock, bytes({0x46, lo(c->lateVar), hi(c->lateVar)}), 0);
++	if (raised < 0 || lateAt < 0 || raised > lateAt || find(clock, bytes({0x2E}), raised) != lateAt) mismatch("its late value raised after its wait", c->late, c->lateVar);
++	if (lastAt < 0 || find(clock, bytes({0x2A, c->board}), lastAt) < 0) mismatch("its end's script", c->board, c->clock);
++	// (Each exit: `lateVar` read (0xA8: unless it is set), `board` started,
++	// else the place come from at the thing come from.)
++	if (find(exits, bytes({0xA8, lo(c->lateVar), hi(c->lateVar)}), 0) < 0 || find(exits, bytes({0x2A, c->board}), 0) < 0 ||
++		find(exits, bytes({0x24, lo(c->from), hi(c->from), c->boardFrom}), 0) < 0) mismatch("its exits' script", c->exitScript, c->lateVar);
++	// (`board`: that place loaded (0x72), the walk onto its door (doSentence:
++	// 0x19, Walk, the door); the door loading the place it boards at.)
++	if (find(board, bytes({0x72, c->boardFrom}), 0) < 0 || find(board, bytes({0x19, c->boardVerb, lo(c->boardThing), hi(c->boardThing)}), 0) < 0) mismatch("its boarding's script", c->board, c->boardThing);
++	if (find(door, bytes({0x24, lo(c->boardArrival), hi(c->boardArrival), c->boardRoom}), 0) < 0) mismatch("its boarding's door", c->boardThing, c->boardRoom);
++	if (mismatches) { problem = "not as its scripts have it"; return false; }
++	// ---- Its clock played. ----
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const int ego = VAR(VAR_EGO), cursorState = _cursor.state, userPut = _userPut;
++	auto quiet = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands();
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto printable = [&](const byte *s, int most) {
++		Common::String line;
++		for (int k = 0; s && k < most && s[k] && line.size() < 255; ++k) {
++			const byte b = s[k];
++			if (b == 0xFF || b == 0xFE) {
++				const byte code = k + 1 < most ? s[++k] : 0;
++				if (code >= 9 && code <= 14) k += 2;
++				if (!line.empty() && line.lastChar() != ' ') line += ' ';
++				continue;
++			}
++			if (b >= 32 && b < 127) line += (char)b;
++			else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++		}
++		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++		return line;
++	};
++	auto clockSlot = [&]() {
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == c->clock) return (int)s;
++		return -1;
++	};
++	quiet();
++	_EXCD_offs = 0;
++	const int exitScript = VAR_EXIT_SCRIPT != 0xFF ? VAR(VAR_EXIT_SCRIPT) : 0, exitScript2 = VAR_EXIT_SCRIPT2 != 0xFF ? VAR(VAR_EXIT_SCRIPT2) : 0;
++	if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++	if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++	_actors[ego]->putActor(c->room);
++	startScene(c->room, nullptr, 0);
++	if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = exitScript;
++	if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = exitScript2;
++	WorldCockpitClock played;
++	played.waits = 0; played.boards = false;
++	bool before = false, overflow = false;
++	if (clockSlot() < 0) mismatch("its clock not started by its entry", c->clock, c->room);
++	for (int f = 0; f < 20000 && !mismatches && !shouldQuit(); ++f) {
++		const int slot = clockSlot();
++		if (slot < 0) break;
++		if (vm.slot[slot].status == ssPaused && vm.slot[slot].delay > 0) {
++			if (played.waits >= kWorldCockpitWaits) { overflow = true; break; }
++			WorldCockpitWait &w = played.wait[played.waits++];
++			w.ticks = vm.slot[slot].delay; w.lines = 0; w.late = false;
++		}
++		VAR(VAR_HAVE_MSG) = 0;
++		_talkDelay = 0; _drawObjectQueNr = 0;
++		for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++		runAllScripts(); walkActors(); _sound->stopAllSounds();
++		scummverseDropAnimCommands();
++		if (VAR(VAR_HAVE_MSG)) {
++			VAR(VAR_HAVE_MSG) = 0;
++			const Common::String text = printable(_charsetBuffer, sizeof(_charsetBuffer));
++			const int actor = getTalkingActor();
++			stopTalk();
++			if (!text.empty()) {
++				if (!played.waits) before = true;
++				else if (played.wait[played.waits - 1].lines >= kWorldCockpitLinesMost) overflow = true;
++				else {
++					WorldCockpitLine &l = played.wait[played.waits - 1].line[played.wait[played.waits - 1].lines++];
++					l.speaker = actor == ego ? 0 : 1;
++					l.color = actor > 0 && actor < _numActors ? _actors[actor]->_talkColor : _string[0].color;
++					Common::strlcpy(l.text, text.c_str(), sizeof(l.text));
++				}
++			}
++		}
++		if (played.waits && readVar(c->lateVar)) played.wait[played.waits - 1].late = true;
++		if (isScriptRunning(c->board)) { played.boards = true; break; }
++	}
++	quiet();
++	scummverseRestore(kept);
++	if (before) mismatch("a line of its clock before its first wait", c->clock, 0);
++	if (overflow) mismatch("its clock's waits or lines more than kept", c->clock, kWorldCockpitWaits);
++	// (Its late value read once raised: each wait after too.)
++	for (int k = 1; k < played.waits; ++k) played.wait[k].late = played.wait[k].late || played.wait[k - 1].late;
++	if (!mismatches && !worldCockpitClockIs(*c, played)) mismatch("its clock played", played.waits, played.boards);
++	if (mismatches) { problem = "not as its scripts have it"; return false; }
++	Common::Array<byte> out;
++	out.push_back('S'); out.push_back('V'); out.push_back('K'); out.push_back('1');
++	out.push_back((byte)played.waits);
++	for (int k = 0; k < played.waits; ++k) {
++		const WorldCockpitWait &w = played.wait[k];
++		out.push_back((byte)lo(w.ticks)); out.push_back((byte)hi(w.ticks)); out.push_back(w.late ? 1 : 0); out.push_back((byte)w.lines);
++		for (int l = 0; l < w.lines; ++l) {
++			const int length = (int)strlen(w.line[l].text);
++			out.push_back((byte)w.line[l].speaker); out.push_back((byte)w.line[l].color); out.push_back((byte)length);
++			for (int i = 0; i < length; ++i) out.push_back((byte)w.line[l].text[i]);
++		}
++	}
++	out.push_back(played.boards ? 1 : 0);
++	WorldCockpitClock back;
++	if (!worldCockpitParse(out.data(), out.size(), back) || !worldCockpitClockIs(*c, back)) { problem = "not a whole cockpit file"; mismatch("its file", (int)out.size(), 0); return false; }
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(out.data(), out.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	debug(1, "SCUMMVERSE world cockpit: %s %d bytes", kWorldGames[gameIndex].gameid, (int)out.size());
++	return true;
++}
++
+ // From 0471 a game's trials (kWorldTrials, kWorldTrialGrids; "<game>-trial.svd",
+ // "SVT1"), each checked in its place's bytes (its entry and local scripts):
+ // its entry's VAR_VERB_SCRIPT at its `script` (not a way through's); its
+@@ -13551,7 +13762,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// (From 0488 a place's clock of kWorldValueClocks, its entry's local
+ 		// script, kept waiting: a player arrives before it runs out.)
+ 		const WorldValueClock *clockHere = worldValueClockIn(gameIndex, logical);
+-		auto clockHeld = [&](uint s) { return clockHere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockHere->script && _currentRoom == logical; };
++		// (From 0574 a cockpit's clock too, kWorldCockpits, in its place wherever
++		// the answer arrives there: let go, its waits pass at once and it boards.)
++		auto clockHeld = [&](uint s) {
++			const WorldCockpit *ck = worldCockpit(gameIndex, _currentRoom);
++			if (ck && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == ck->clock) return true;
++			return clockHere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockHere->script && _currentRoom == logical;
++		};
+ 		auto playedOn = [&]() {
+ 			for (int more = 0; more < 16 && asPlayer && _currentRoom != logical && vm.cutSceneStackPointer > 0 && !vm.cutScenePtr[vm.cutSceneStackPointer]; ++more) {
+ 				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
+@@ -14234,8 +14451,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// (From 0488 not a place's clock of kWorldValueClocks there: a player
+ 			// arrives before it runs out.)
+ 			const WorldValueClock *clockThere = worldValueClockIn(gameIndex, _currentRoom);
++			// (From 0574 nor a cockpit's clock, kWorldCockpits: a player arrives
++			// in it before its waits pass.)
++			const WorldCockpit *cockpitThere = worldCockpit(gameIndex, _currentRoom);
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
+-				if (vm.slot[s].status == ssPaused && !(clockThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockThere->script)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (vm.slot[s].status == ssPaused && !(clockThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockThere->script) &&
++					!(cockpitThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == cockpitThere->clock)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 			_talkDelay = 0; _drawObjectQueNr = 0;
+ 			runAllScripts(); walkActors(); _sound->stopAllSounds();
+@@ -18108,6 +18329,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 						if (heldStart && (vm.slot[slot].where == WIO_GLOBAL || vm.slot[slot].where == WIO_LOCAL) && vm.slot[slot].number == heldStart) return true; // (from 0516 a room's local script too: its numbers are past the global scripts')
+ 						if (clockAfter && vm.slot[slot].where == WIO_GLOBAL && vm.slot[slot].number == clockAfter->script) return true;
+ 						if (clockHere && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == clockHere->script) return true;
++		// (From 0574 a cockpit's clock, kWorldCockpits: as a player's time there
++		// counts it; let go, an answer's frames would pass all its waits and
++		// board.)
++		if (const WorldCockpit *ck = worldCockpit(gameIndex, _currentRoom)) if (vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == ck->clock) return true;
+ 						return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room;
+ 					};
+ 					Common::Array<int> varsWere;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 8f2d7f69..3ed877a6 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -599,6 +599,13 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k)
+ 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+ 	_sessionSeated = _sessionNear = false; // (from 0551 kWorldSessionNears: seated again as it goes on there)
++	// (From 0574 a cockpit left, kWorldCockpits: its clock's values let go, as
++	// its game begins them again as the place is entered. A load into it
++	// keeps them: that enters its place.)
++	for (const WorldCockpit &c : kWorldCockpits)
++		if (c.game != game || c.room != room)
++			for (int v = 0; v < kWorldCockpitValues; ++v) _kept.erase(c.game * 65536 + kWorldCockpitValue + v);
++	_cockpitSaying = false;
+ 	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
+ 	_clockTicks = -1; // (from 0488 a place's clock begun again as it is entered, kWorldValueClocks)
+ 	// (From 0396 the cabin's stewardess let go, as its exit script stops her
+@@ -5956,6 +5963,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && runRefused(sid)) return; } // (from 0483: kWorldTouchRuns)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sessionVerb(sid, kind, 0)) return; } // (from 0331; from 0332 its talk begun)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rideBegin(sid, kind)) return; } // (from 0389: the road ridden)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cockpitExit(sid, kind)) return; } // (from 0574: a cockpit's exits once late)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && flightBegin(sid, kind)) return; } // (from 0426: the biplane flown)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && carBegin(target, sid, kind)) return; } // (from 0440: the road's car)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (kind == kWorldVerbRead && StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && markingsVerb(sid, kind, 0)) return; } // (from 0475)
+@@ -9539,6 +9547,115 @@ bool SandboxEngine::flightLoad(int game) {
+ 	return true;
+ }
+ 
++// ---- A cockpit (from 0574; kWorldCockpits) ----
++
++// A game's cockpit's clock file, read once (none, or not as the catalog's
++// row has it: no clock counted there). One that could not be read is not
++// read again until the worlds are scanned again.
++bool SandboxEngine::cockpitLoad(int game) {
++	const WorldCockpit *c = nullptr;
++	for (const WorldCockpit &k : kWorldCockpits) if (k.game == game) { c = &k; break; }
++	if (!c || _cockpitUnread.contains(game)) return false;
++	if (_cockpitGame == game) return true;
++	Common::Array<byte> data;
++	WorldCockpitClock clock;
++	if (!read(Common::String::format("%s-cockpit.svd", kWorldGames[game].gameid), data) || !worldCockpitParse(data.data(), data.size(), clock) || !worldCockpitClockIs(*c, clock)) {
++		if (!data.empty()) warning("SCUMMVERSE sandbox: %s cockpit not read", kWorldGames[game].gameid);
++		_cockpitUnread[game] = true;
++		return false;
++	}
++	_cockpitData = data; _cockpitGame = game;
++	return true;
++}
++
++bool SandboxEngine::cockpitClock(WorldCockpitClock &out) const {
++	return _cockpitGame >= 0 && worldCockpitParse(_cockpitData.data(), _cockpitData.size(), out);
++}
++
++// Its clock, while the one played is there and nothing is under way (a
++// talk, a line, a way there, a close-up, an action): each wait in turn
++// counted, its lines then said (the one played's over them, another's over
++// the place in their colour), and only once they are said the next wait
++// (`kWorldCockpitSaid` kept while they are: a save made then says them again
++// after its load; late, as its game raises it, after the `late`-th wait's
++// lines); its last said, the boarding.
++void SandboxEngine::cockpitStep(int ticks) {
++	const WorldCockpit *c = _game >= 0 && _player >= 0 && !_touring.on ? worldCockpit(_game, _room) : nullptr;
++	WorldCockpitClock clock;
++	if (!c || !cockpitLoad(_game) || !cockpitClock(clock)) return;
++	if (_dialog.phase || !_saying.empty() || _speechClock > 0 || _noticeClock > 0 || _going.room || _closeUp.index >= 0 || _action) return;
++	const int base = _game * 65536 + kWorldCockpitValue;
++	const int step = keptValue(_game, kWorldCockpitValue + kWorldCockpitStep);
++	if (step >= clock.waits) { cockpitBoard(); return; }
++	if (keptValue(_game, kWorldCockpitValue + kWorldCockpitSaid)) {
++		if (_cockpitSaying) {
++			// (Its lines said: the next wait.)
++			_cockpitSaying = false;
++			_kept[base + kWorldCockpitSaid] = 0; _kept[base + kWorldCockpitTicks] = 0; _kept[base + kWorldCockpitStep] = step + 1;
++			return;
++		}
++	} else {
++		const int now = keptValue(_game, kWorldCockpitValue + kWorldCockpitTicks) + ticks;
++		if (now < clock.wait[step].ticks) { _kept[base + kWorldCockpitTicks] = now; return; }
++		_kept[base + kWorldCockpitTicks] = clock.wait[step].ticks; _kept[base + kWorldCockpitSaid] = 1;
++	}
++	_cockpitSaying = true;
++	_saying.clear();
++	const WorldCockpitWait &w = clock.wait[step];
++	for (int l = 0; l < w.lines; ++l) {
++		Said said;
++		said.actor = w.line[l].speaker ? -1 : _player; said.color = w.line[l].speaker ? w.line[l].color : -1; said.text = w.line[l].text;
++		_saying.push_back(said);
++	}
++	if (!_saying.empty()) sayNext();
++}
++
++// Whether its clock is late (`lateVar` set by its game): its `late` waits passed.
++bool SandboxEngine::cockpitLate() const {
++	const WorldCockpit *c = _game >= 0 ? worldCockpit(_game, _room) : nullptr;
++	return c && keptValue(_game, kWorldCockpitValue + kWorldCockpitStep) >= c->late;
++}
++
++// Its exits once late: the boarding, as their script starts it; before, as
++// filed (the place come from).
++bool SandboxEngine::cockpitExit(int id, int kind) {
++	const WorldCockpit *c = _game >= 0 && !_touring.on ? worldCockpit(_game, _room) : nullptr;
++	if (!c || kind != kWorldVerbWalk || (id != c->exits[0] && id != c->exits[1])) return false;
++	if (cockpitLate()) { cockpitBoard(); return true; }
++	// (Not late: out as `exitScript` has it, back into the place come from at
++	// the thing come from (its map has no door here: an answer scene). Its
++	// clock's values let go by entering it.)
++	if (_holding.kind || _pairing.kind) letGo();
++	_saying.clear(); _going = Going();
++	Common::String problem;
++	const int game = _game;
++	if (!enter(game, c->boardFrom, c->from, problem)) warning("SCUMMVERSE sandbox: %s-%d not shown (%s)", kWorldGames[game].gameid, (int)c->boardFrom, problem.c_str());
++	return true;
++}
++
++// The boarding, as `board` takes them: back into the place come from at the
++// thing come from, then through its door (the map's way, its arrival's
++// talk). Not installed there: there still, told so.
++void SandboxEngine::cockpitBoard() {
++	const WorldCockpit *c = _game >= 0 ? worldCockpit(_game, _room) : nullptr;
++	const WorldMap *map = c ? worldMap(_game) : nullptr;
++	if (!c || !map) return;
++	int link = -1;
++	for (int k = 0; k < map->linkCount && link < 0; ++k) if (map->links[k].room == c->boardFrom && map->links[k].object == c->boardThing) link = k;
++	if (link < 0 || !installed(_game, c->boardFrom) || !installed(_game, map->links[link].target)) {
++		if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way isn't installed yet."));
++		_kept[_game * 65536 + kWorldCockpitValue + kWorldCockpitStep] = 0; _kept[_game * 65536 + kWorldCockpitValue + kWorldCockpitTicks] = 0; _kept[_game * 65536 + kWorldCockpitValue + kWorldCockpitSaid] = 0;
++		_cockpitSaying = false;
++		return;
++	}
++	if (_holding.kind || _pairing.kind) letGo();
++	_saying.clear(); _going = Going();
++	Common::String problem;
++	const int game = _game;
++	if (!enter(game, c->boardFrom, c->from, problem)) { warning("SCUMMVERSE sandbox: %s-%d not shown (%s)", kWorldGames[game].gameid, (int)c->boardFrom, problem.c_str()); return; }
++	travel(link);
++}
++
+ // Its thing's verb (kWorldFlights: the Last Crusade's room 41's 601, its
+ // Walk): as its script begins it, its planes set and its bit (kept), then
+ // flown a turn at a time (Duel::Flight, its rules as room 70's scripts
+@@ -11108,7 +11225,9 @@ bool SandboxEngine::goThere() {
+ 	// (From 0434 `backRoom`, `backDoor`: the way back to another place than
+ 	// where it began, by its door: see rescueUsed.)
+ 	const int backRoom = g.backRoom ? g.backRoom : g.from, backDoor = g.backRoom ? g.backDoor : g.id;
+-	if (!g.final && _wayBack.game < 0 && !reaches(g.game, g.room, backRoom) && !worldNoWayBackInto(g.game, backRoom)) {
++	// (From 0574 none out of a cockpit, kWorldCockpits: its exits are its way back,
++	// and once its clock is late they board instead.)
++	if (!g.final && _wayBack.game < 0 && !reaches(g.game, g.room, backRoom) && !worldNoWayBackInto(g.game, backRoom) && !worldCockpit(g.game, g.room)) {
+ 		_wayBack.game = g.game; _wayBack.room = backRoom; _wayBack.door = backDoor; _wayBack.atGame = g.game; _wayBack.atRoom = g.room;
+ 		_noWayOn = true;
+ 		if (!_touring.on) announce("No way back from here: tap the arrow at the left to go back.");
+@@ -11282,6 +11401,7 @@ void SandboxEngine::step(int ticks) {
+ 	if (_fistsDue > 0 && (_fistsDue -= ticks) <= 0) { _fistsDue = 0; fistsBegin(); } // (from 0466)
+ 	echoClock(ticks); // (from 0503)
+ 	sessionStep(ticks); // (from 0332)
++	cockpitStep(ticks); // (from 0574)
+ 	runStep(ticks); // (from 0483)
+ 	if (!_touring.on) valueClockStep(ticks); // (from 0488)
+ 	machineStep(ticks); // (from 0537)
+@@ -13738,6 +13858,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 	_gather = Gather(); // (from 0418: gathered as loaded, not as just taken)
+ 	_window = Window(); // (from 0453: the bat creatures' while not kept through a load)
+ 	_guardian = GuardianWhile(); // (from 0513: nor the guardian's)
++	_cockpitSaying = false; // (from 0574: a cockpit's wait's lines, if they were under way, said again)
+ 	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(kStateFile));
+ 	const uint32 tag = in ? in->readUint32BE() : 0;
+ 	if (tag != MKTAG('S', 'V', 'S', '1') && tag != MKTAG('S', 'V', 'S', '2') && tag != MKTAG('S', 'V', 'S', '3') && tag != MKTAG('S', 'V', 'S', '4') && tag != MKTAG('S', 'V', 'S', '5') && tag != MKTAG('S', 'V', 'S', '6') &&
+@@ -13950,7 +14071,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool marked = g >= 0 && g < worldGameCount() && worldMarksValue(g, var) && value >= 0 &&
+ 				(var < kWorldMarksValue + 3 ? value <= worldMarkings(g)->patterns : value <= 0xFFFFFF);
+ 			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
+-				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
++				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")) || (worldCockpitValue(g, var) && value >= 0 && value <= 0xFFFF))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings'; from 0574 a cockpit's)
+ 		}
+ 		Common::Array<Later> later;
+ 		const int laterCount = tag == MKTAG('S', 'V', 'S', '9') ? in->readUint16LE() : 0;
+@@ -18514,6 +18635,111 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			_kept.erase(g * 65536 + planes); _kept.erase(g * 65536 + shot); _kept.erase(g * 65536 + bit);
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0574 the biplane's cockpit (kWorldCockpits), on an export with its
++		// clock's file: room 36's 537 walked to, room 37 there and + 129 kept at 1,
++		// no way back by the arrow; its clock counted only while nothing is under
++		// way, its first wait's lines said as it ends, late (Var[104]) not before
++		// its first four waits; kept through a save and a load made there; then
++		// 551 walked: the boarding, room 39 (by 538, as global 48 has it), its
++		// values let go. Its clock not counted while a line is said; a save
++		// made while its second wait's lines are said, those lines said again
++		// after the load; late only once the fourth's are said; a load into
++		// the place itself keeping its values. Again, 551 walked at once: room
++		// 36 (as script 200 has it); 552 walked part way: room 36, every value
++		// let go; and 537
++		// again only its line. Again, the clock let run out: room 39.)
++		what = "the cockpit (rooms 36 and 37: 537 once, Henry's clock, its exits, the boarding by 538)";
++		if (installed(g, 36) && installed(g, 37) && installed(g, 39) && cockpitLoad(g)) {
++			++c.cases;
++			const WorldCockpit *ck = worldCockpit(g, 37);
++			const int once = kWorldClassValue + ck->fromKept, stepped = kWorldCockpitValue + kWorldCockpitStep, counted = kWorldCockpitValue + kWorldCockpitTicks, saidV = kWorldCockpitValue + kWorldCockpitSaid;
++			auto aboard = [&]() {
++				fresh();
++				_kept.erase(g * 65536 + once);
++				if (!enter(g, 36, 0, problem)) return false;
++				const int at = thingIn(ck->from);
++				if (at < 0) return false;
++				useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 4000 && _room != ck->room && (StageBridge::moving(_player) || _action || _going.room || !_saying.empty()); ++t) step(1);
++				return _game == g && _room == ck->room;
++			};
++			auto exitBy = [&](int id) {
++				const int at = thingIn(id);
++				if (at < 0) return false;
++				useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 4000 && _room == ck->room && (StageBridge::moving(_player) || _action || _going.room || !_saying.empty()); ++t) step(1);
++				return true;
++			};
++			ok = check(aboard() && keptValue(g, once) == 1 && !keptValue(g, stepped) && !(_wayBack.game == g && _wayBack.atRoom == ck->room),
++				"537 walked: not in room 37, or + 129 not kept, or its clock already on, or an arrow back out");
++			// (Counted only while nothing is under way: a line of the one played's
++			// said, its clock not counted until it is over.)
++			{
++				_kept[g * 65536 + counted] = 10;
++				Said line;
++				line.actor = _player; line.color = -1; line.text = "...";
++				_saying.push_back(line);
++				sayNext();
++				int during = 0;
++				bool counting = false;
++				for (; during < 4000 && (!_saying.empty() || _speechClock > 0 || _noticeClock > 0); ++during) {
++					const int was = keptValue(g, counted);
++					step(1);
++					// (Counted in a frame the line was still said after: wrong. The
++					// frame it ended in may count.)
++					counting = counting || (keptValue(g, counted) != was && (!_saying.empty() || _speechClock > 0 || _noticeClock > 0));
++				}
++				ok = ok && check(during > 1 && !counting && keptValue(g, counted) >= 10 && !keptValue(g, stepped), "its clock counted while a line was said");
++				_kept[g * 65536 + counted] = 0;
++			}
++			int frames = 0;
++			bool told = false, lateSoon = false, againSaid = false, savedSaying = false;
++			for (; ok && frames < 30000 && _room == ck->room && !cockpitLate(); ++frames) {
++				const int before = keptValue(g, stepped), wasSaid = keptValue(g, saidV);
++				step(1);
++				if (before == 0 && !wasSaid && keptValue(g, saidV) == 1) told = !_speech.empty() || !_notice.empty();
++				// (A save made while the second wait's lines are said: after its
++				// load they are said again, that wait not passed meanwhile.)
++				if (before == 1 && !wasSaid && keptValue(g, saidV) == 1 && !savedSaying) {
++					savedSaying = true;
++					ok = ok && check(saved() && keptValue(g, stepped) == 1 && keptValue(g, saidV) == 1 && _saying.empty(), "a save made while a wait's lines were said: its step or its lines' mark not kept");
++					step(1);
++					againSaid = (!_speech.empty() || !_notice.empty()) && keptValue(g, stepped) == 1;
++					ok = ok && check(againSaid, "a save made while a wait's lines were said: its lines not said again after its load");
++				}
++			}
++			lateSoon = frames < worldCockpitLateTicks(*ck);
++			ok = ok && check(_room == ck->room && cockpitLate() && told && !lateSoon && keptValue(g, stepped) == ck->late,
++				"its clock: not late, or late before its first four waits, or its first wait's lines not said");
++			ok = ok && check(savedSaying && againSaid && !keptValue(g, saidV), "its second wait's lines not saved and said again, or late before the fourth wait's lines were said");
++			// (A load in the place itself: entered with its values, kept.)
++			{
++				const int stepAt = keptValue(g, stepped);
++				ok = ok && check(saved() && enter(g, ck->room, 0, problem) && keptValue(g, stepped) == stepAt && cockpitLate(), "a load into its place: its clock's values not kept");
++			}
++			const int stepNow = keptValue(g, stepped), countedNow = keptValue(g, counted);
++			ok = ok && check(saved() && keptValue(g, stepped) == stepNow && keptValue(g, counted) == countedNow && keptValue(g, once) == 1, "its clock not kept through a save and a load made there");
++			ok = ok && check(exitBy(ck->exits[0]) && _game == g && _room == ck->boardRoom && !keptValue(g, stepped) && !keptValue(g, counted) && keptValue(g, once) == 1,
++				"551 walked once late: not boarded (room 39), or its clock's values kept");
++			ok = ok && check(aboard() && exitBy(ck->exits[0]) && _game == g && _room == ck->boardFrom && !keptValue(g, stepped),
++				"551 walked at once: not back in room 36, or its clock's values kept");
++			// (Left part way, not late: back in room 36, every one of its values let go.)
++			ok = ok && check(aboard(), "537 walked: not in room 37 (part way)");
++			for (int t = 0; ok && t < 30000 && _room == ck->room && (keptValue(g, stepped) < 2 || keptValue(g, saidV)); ++t) step(1);
++			ok = ok && check(_room == ck->room && keptValue(g, stepped) == 2 && !cockpitLate() && exitBy(ck->exits[1]) && _room == ck->boardFrom &&
++				!keptValue(g, stepped) && !keptValue(g, counted) && !keptValue(g, saidV), "552 walked part way: not back in room 36, or its clock's values kept");
++			{
++				const int at = thingIn(ck->from);
++				if (at >= 0) useOn(kWorldVerbWalk, -1, at);
++				for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || _going.room); ++t) step(1);
++				ok = ok && check(at >= 0 && _room == ck->boardFrom && keptValue(g, once) == 1, "537 walked again: not only its line (room 36 left)");
++			}
++			ok = ok && check(aboard(), "537 walked: not in room 37 again");
++			for (int t = 0; ok && t < 40000 && _room == ck->room; ++t) step(1);
++			ok = ok && check(_game == g && _room == ck->boardRoom && !keptValue(g, stepped), "its clock let run out: not boarded (room 39)");
++			_kept.erase(g * 65536 + once); _kept.erase(g * 65536 + stepped); _kept.erase(g * 65536 + counted); _kept.erase(g * 65536 + saidV);
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 		// (From 0440 the road's car and checkpoints (kWorldRoadCars), on an
+ 		// export with them: room 71's 793 opened (its picture 1, global 26)
+ 		// and walked to with 6 planes left, the
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 6fd70d86..ca9185f2 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; } // (common/scummverse_world_catalog.h; from 0551 WorldSessionNear; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading)
++namespace WorldCatalog { struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0574 WorldCockpitClock)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -772,6 +772,18 @@ private:
+ 	Common::HashMap<int, bool> _flightUnread;
+ 	bool flightLoad(int game);
+ 	bool flightBegin(int id, int kind);
++	// (From 0574 a cockpit, kWorldCockpits: its clock's file, its clock, late or
++	// not, its exits once late, the boarding.)
++	Common::Array<byte> _cockpitData; // (its file, as read: worldCockpitParse)
++	int _cockpitGame = -1;
++	Common::HashMap<int, bool> _cockpitUnread;
++	bool _cockpitSaying = false; // (a wait's lines queued here, not kept: a load says them again)
++	bool cockpitLoad(int game);
++	bool cockpitClock(WorldCatalog::WorldCockpitClock &out) const;
++	void cockpitStep(int ticks);
++	bool cockpitLate() const;
++	bool cockpitExit(int id, int kind);
++	void cockpitBoard();
+ 	bool carBegin(int target, int id, int kind); // (from 0440 kWorldRoadCars)
+ 	void flightList();
+ 	void flightChoose(int index);
