@@ -11,6 +11,7 @@ Usage: tools/export_worlds.py game-data/mm-dos monkey2=game-data/monkey2-vga ...
 import argparse
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -24,7 +25,7 @@ def main():
     p.add_argument('games', nargs='+', help='folder=path pairs, e.g. monkey2=game-data/monkey2-vga')
     p.add_argument('--binary', type=Path, default=ROOT/'build/null/scummvm')
     p.add_argument('--out', type=Path, default=ROOT/'build/worlds')
-    p.add_argument('--timeout', type=int, default=3600, help='seconds before giving up')
+    p.add_argument('--timeout', type=int, default=14400, help='seconds before giving up (from 0687: 4 h; a full export passed 1 h)')
     a = p.parse_args()
     with tempfile.TemporaryDirectory(prefix='scummverse-documents-', dir=ROOT/'build') as tmp:
         docs = Path(tmp)
@@ -40,9 +41,13 @@ def main():
         lines = []
         started = time.time()
         deadline = started + a.timeout
+        timed_out = False
         for line in proc.stdout:
             lines.append(line)
-            if "target 'maniac'" in line or time.time() > deadline:
+            if "target 'maniac'" in line:
+                break
+            if time.time() > deadline:
+                timed_out = True
                 break
         proc.terminate()
         try:
@@ -50,6 +55,11 @@ def main():
         except subprocess.TimeoutExpired:
             proc.kill()
         log = ''.join(lines)
+        if timed_out:
+            # (From 0687: said, not only seen later as missing files.)
+            print(f'ERROR: the export was stopped after --timeout {a.timeout} s before it finished; '
+                  'the games after the last one written are missing. Give a larger --timeout.', file=sys.stderr)
+            return 1
         (ROOT/'build/export-worlds.log').write_text(log)
         cache = docs/'worlds'
         exported = sorted(f.name for f in cache.glob('*.svw')) if cache.exists() else []

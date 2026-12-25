@@ -88,6 +88,9 @@ jobs:
       - name: Test the story differential's worlds check (from 0685; no game data)
         if: matrix.backend == 'null'
         run: python3 tools/test_story_differential_worlds.py
+      - name: Test the export's timeout report (from 0687; no game data)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_export_worlds_timeout.py
       - name: Test the camera (from 0684; ASan/UBSan)
         if: matrix.backend == 'null'
         run: |

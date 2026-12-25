@@ -67,6 +67,9 @@ It needs a full export of THIS tree in --worlds (default build/worlds: each comp
 "<game>-v<N>.svx" at the version the build's catalog gives it), or our build exports at launch, a
 spurious difference; from 0685 it stops at once without one (exit 2, nothing compared; checked without
 data by `python3 tools/test_story_differential_worlds.py`).
+A full export of every game now takes over an hour: tools/export_worlds.py's --timeout defaults to
+14400 s (from 0687), and an export it stops is an ERROR with exit 1, not missing files found later
+(checked without data by `python3 tools/test_export_worlds_timeout.py`).
 RESTORE POINT: tools/test_restore.cpp with engine/common/scummverse_restore.cpp (-std=c++11,
 ASan/UBSan); the mansion's use of it is in test_startup and the sandbox suite's switch.
 SWORD FIGHTING: tools/test_duel.cpp with engine/common/scummverse_duel.cpp (-lpthread; ASan/UBSan, TSan).
