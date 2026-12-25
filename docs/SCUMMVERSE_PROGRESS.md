@@ -49162,3 +49162,21 @@ Not tested on an iPhone.
 - Stacked in stack19 on 0638: its own count of a run already going is 0497's
   countRuns in the stack (kept); 0639's seedsKept, seedsOf and seedsBack
   wrap it. Not tested on an iPhone.
+
+### 0640 to 0643 regenerated (stack19)
+
+Landed 0640 to 0643 come after patches new in this stack (file order), so
+they are regenerated against the tree up to 0639. Each keeps its own
+change; context, catalog positions and export-version notes differ. zak 18
+to 21 as landed. 0642: its watched branch after 0634's dial pad; its
+picture-values clause and given-froms size (7) with the stack's. 0643:
+given-froms 8; its owner row after 0635's. zak 18 to 21 as landed. 0642:
+its watched branch after 0634's dial pad; its picture-values clause and
+given-froms size (7) with the stack's. 0643: given-froms 8; its owner row
+after 0635's. zak 18 to 21 as landed. 0642: its watched branch after
+0634's dial pad; its picture-values clause and given-froms size (7) with
+the stack's. 0643: given-froms 8; its owner row after 0635's. zak 18 to 21
+as landed. 0642: its watched branch after 0634's dial pad; its
+picture-values clause and given-froms size (7) with the stack's. 0643:
+given-froms 8; its owner row after 0635's. The patches bootstrap to the
+stacked tree. Not tested on an iPhone.
