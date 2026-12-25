@@ -48997,3 +48997,14 @@ Not tested on an iPhone.
   worldUnhurried with 0488's clock exception. export_worlds: its goes-on
   check with the stack's. test_panel: its room 65 exception with the stack's
   Loom filters. Not tested on an iPhone.
+
+### 0638 regenerated (stack19)
+
+Landed 0638 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0635. Each keeps its own change;
+context, catalog positions and export-version notes differ. ft 26 to 28 as
+landed. 0631's minefield at + 320 to + 322 and 0633's door at + 323, each
+a row of no game before; module.mk: mines after the end scenes; the
+sandbox's _minesSeeds after _blinkDraws. 0638's rows compared by their
+fields on the stack's 374 lines. The patches bootstrap to the stacked
+tree. Not tested on an iPhone.

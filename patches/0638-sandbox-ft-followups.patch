@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 5f13d36d..1b2dbfbf 100644
+index cd01950f..aac47397 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -7733,7 +7733,7 @@ inline const WorldRowScene *worldRowScene(int game, int room, int var) {
+@@ -8136,7 +8136,7 @@ inline const WorldRowScene *worldRowScene(int game, int room, int var) {
  	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var && !w.until) return &w;
  	return nullptr;
  }
@@ -11,7 +11,7 @@ index 5f13d36d..1b2dbfbf 100644
  	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && also && w.var == also && w.until && value == 1) return &w;
  	return nullptr;
  }
-@@ -8553,7 +8553,7 @@ struct WorldRcDrive {
+@@ -9031,7 +9031,7 @@ struct WorldRcDrive {
  static const WorldRcDrive kWorldRcDrives[] = {{7, 54, 293, 39, 287, 482,
  	0x8000 + 116, 0x8000 + 197, 0x8000 + 194, 0x8000 + 118, 0x8000 + 115,
  	199, 285, 55, 15, 8, 9, 461, 4, {21, 22}, {{54, 13, 23, 1, 12, 24, 12}, {55, 8, 15, 1, 7, 0, 0}}, {287, 284}}};
@@ -20,7 +20,7 @@ index 5f13d36d..1b2dbfbf 100644
  	for (const WorldRcDrive &d : kWorldRcDrives) if (d.game == game && (d.room == room || d.toRoom == room)) return &d;
  	return nullptr;
  }
-@@ -8585,11 +8585,11 @@ struct WorldMines {
+@@ -9063,11 +9063,11 @@ struct WorldMines {
  static const WorldMines kWorldMines[] = {{7, 95, 468, 467, 482, 469, 288, 471, 10, 323, 11, 10,
  	{0x8000 + 195, 0x8000 + 196, 0x8000 + 200, 0x8000 + 302, 0x8000 + 110}, 0x8000 + 290, 0x8000 + 300,
  	kWorldClassValue + 320, kWorldClassValue + 321, kWorldClassValue + 322}};
@@ -34,7 +34,7 @@ index 5f13d36d..1b2dbfbf 100644
  	for (const WorldMines &m : kWorldMines) if (m.game == game) return &m;
  	return nullptr;
  }
-@@ -8640,27 +8640,27 @@ static const WorldBlinkWindow kWorldBlinkWindows[] = {{7, 61, 2000, {499, 500, 5
+@@ -9118,27 +9118,27 @@ static const WorldBlinkWindow kWorldBlinkWindows[] = {{7, 61, 2000, {499, 500, 5
  	34, 115, 40, 6, 2, 3,
  	2001, 322, 327, kWorldVerbPush, {234, 235}, -23, 17, 52, 61, 7, 0x8000 + 17, {{328, 1}, {329, 11}},
  	321, kWorldClassValue + 323, 0x8000 + 304, 191, 62, 337}};
@@ -67,7 +67,7 @@ index 5f13d36d..1b2dbfbf 100644
  	int d = step;
  	for (int n = k; n < 3; ++n) d /= 3;
  	return b.values[d % 3];
-@@ -10554,7 +10554,7 @@ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
+@@ -11215,7 +11215,7 @@ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
  // lines were not its record's.
  struct WorldIdleLines { short game, room, script; };
  static const WorldIdleLines kWorldIdleLines[] = {{7, 54, 2019}};
@@ -77,10 +77,10 @@ index 5f13d36d..1b2dbfbf 100644
  	return false;
  }
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index cafcd7e8..a8037b00 100644
+index e3388815..0f08d52e 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -39305,7 +39305,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -40928,7 +40928,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// it, someone not on the stage there. Once, the thing held let go by a
  	// right click, by a tap on the floor (walking there), by the box opened
  	// and by another place.
@@ -89,7 +89,7 @@ index cafcd7e8..a8037b00 100644
  		int offStage = 0, overThem = 0; // (from 0270)
  		int started = 0, startedSeen = 0, startedTried = 0; }; // (from 0306; from 0335 those tried, not away there)
  	auto heldReplay = [&](int g, HeldRecords &c) {
-@@ -39525,7 +39525,13 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -41158,7 +41158,13 @@ Common::Error SandboxEngine::verbsTest() {
  			// mood ring (286), the retriever's answer's, given to Shuv-Oohl in
  			// room 39: played by its own case, samnmaxThingsPlayed.)
  			if (first >= 0 && !carryable.contains(first) && lateCarried(first)) { ++c.away; ++c.noPicture; continue; }
@@ -104,7 +104,7 @@ index cafcd7e8..a8037b00 100644
  			if (!aRoom) { flags &= ~8; after = from; c.heldUsual += 1; }
  			// (From 0631 one used on Full Throttle's minefield (468), whose
  			// session plays it, kWorldMines: from outside its field, as its
-@@ -39689,6 +39695,11 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -41322,6 +41328,11 @@ Common::Error SandboxEngine::verbsTest() {
  			if (_room == room && (brought || count || (!person && (after != from || (flags & 1))))) enter(g, room, 0, problem);
  		}
  		if (c.pairs && (c.seen + c.away != c.pairs || !c.seen)) fail("its two things through its own controls not tried", g);
