@@ -36666,3 +36666,114 @@ the audit at a3accff. No export version changes: no exported byte changes.
   being diagnostics only); the data suite, 50 of 50 (test_sandbox_engine,
   the story play and the stock story differential among them);
   test_bootstrap. Not tested on an iPhone.
+
+## Patch 0504 — Sam & Max's vortex mirror no door again: its pick up plays on into the magnets' room as its answer, its own answers filed (samnmax export version 45)
+
+Written on the live tree at 0483 (8591b97) with 0496 (the mood ring,
+samnmax export version 44). Plan: S/snm10/design.md, D0. Checked against the
+original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 37 (the vortex's hall): the mirror (349) answers its event 3 by
+    starting local script 218, a cut-scene (Max called, his answer waited
+    for: bits 2 and 3) that ends by loading room 38 (the magnets) at 355.
+    Its event 4 starts local 217, lines only. In Sam & Max event 3 is verb
+    3, the new engine's pick up (the hand, as the magnets' levers are
+    tapped); event 4 is verb 4, look.
+  - 0470 made the mirror a hand door (tools/world_maps.py's HAND_DOORS and a
+    link in scummverse_world_maps.inc). A door has no answers of its own in
+    the export, so all its records were dropped.
+- The design's "no new row type is needed" was wrong. Taking the mirror out
+  of the doors was not enough. Sam & Max's one-thing export (the `run`
+  lambda of scummverseExportThings) had no way to file an answer that goes:
+  an answer that left the room was counted "leaving the place" and dropped
+  (11 became 13). 0449's freezer goes because it is a kWorldValueReaders row,
+  played through useHeld, which plays on and files "goes". The mirror reads
+  no value, so a reader row would not be faithful. The smallest fix reuses
+  kWorldGoesOn, which the other games' exports already have for this case:
+  - {6, 37, 349, 0} added to kWorldGoesOn.
+  - In Sam & Max's `run`, an answer of a kWorldGoesOn thing that leaves for
+    an exported room, with the one played still the ego, is played on until
+    it settles, the same loop useHeld uses: cut-scenes skipped as a player
+    skips them, the hold back, no sentence, ten still frames, at most 600.
+    Where it leaves them (room, x, y, facing) is appended as the usual goes
+    parts (kScummverseGoes, kScummverseGoesY). The ask/wanted loop skips the
+    goes parts. Nothing else is listed for such an answer.
+  - Result: 349's pick up from pictures 0 and 1 goes to room 38 at 131,75,
+    facing 2.
+- Catalog (common/scummverse_world_catalog.h, scummverse_world_maps.inc).
+  - Link {37, 349, 38, 355} removed. The samnmax link count goes from 93 to
+    92. Room 38's 355 back to 349 stays a door.
+  - kWorldGoesOn gets {6, 37, 349, 0}.
+  - samnmax 19 -> 20 (export version 45), with its version note.
+  - kWorldVortexRows' comment updated; its `mirror` field is unchanged.
+- tools/world_maps.py: the HAND_DOORS entry is replaced by NOT_DOORS
+  {('samnmax', 37, 349)}, with a note.
+- New engine (engines/scummverse/sandbox.cpp): the Mystery Vortex self-test
+  no longer goes through the mirror as a door. It checks:
+  - the mirror is no link;
+  - its pick up answer from the picture it is in goes to the magnets' room;
+  - tapped with the hand, the one played is on their way there, then there.
+  The rest of the case is unchanged.
+- Root.
+  - tools/test_panel.cpp:
+    - 0470 case: the mirror link is asked for only before version +20, and
+      its absence from then on. The back link 355 -> 349 is still asked for.
+    - 0496 case: its version check is now "at least".
+    - New 0504 case: no link 37/349; 349 in kWorldGoesOn alone (with 0, not
+      with Max); 355 back to 349; the vortex row; no 37 -> 38 link; the map's
+      92 links; version 45.
+  - tools/test_sandbox_engine.py: the vortex line's gate is now samnmax-v45.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    new 0504 PASS line.
+  - Sam & Max-only export (debug level 2), compared with 0496's binary:
+    only samnmax-things.svo differs, plus the marker (v44 -> v45). The
+    export log says "349's verb 3 from 0 (and from 1) goes to 38".
+  - Record counts in the verbs self-test:
+    - one thing: 1566 of 1576 records of 202 things -> 1574 of 1584 of 203.
+      The design expected 1578 and 203: its 6 records (3 verbs x 2
+      pictures), plus the 2 pick ups that now go, which were left out
+      before.
+    - two things: 648 of 654 -> 650 of 656 (469 usual answers, was 467).
+      These are the mirror's answers with things held, which a door never
+      had.
+  - Verbs self-test: the Mystery Vortex case played 1 of 1, 1 kept, 0
+    failed. A first build that tapped the mirror with Use failed it: the
+    going answer is filed under pick up, since event 3 is verb 3. The
+    "goes" line (answers that take the one played elsewhere) went from 0 of
+    0 to 2 of 2: the mirror from pictures 0 and 1, with Max brought along.
+    All other lines are the same as 0496's apart from the counts above. The
+    run exits 17 with both binaries, from the same two lines that were
+    already failing before (Fate of Atlantis's fist fight, 3 failed, and the
+    verbs summary, 1 failed).
+  - Doors self-test: 166 tried / 165 through -> 165 / 164 (the mirror is no
+    door). "Doors with no way on": 3 -> 4 (room 38 entered from its door
+    back). Frames checked 5 -> 6. 0 failed in both.
+  - Tour self-test: 82 stops in both, 0 failed. 77 on foot and 5 warped
+    became 76 and 6: the tour's way from the hall to the magnets' room used
+    the mirror's link, which is gone, so that stop is now warped to.
+  - Mutations, each caught by test_panel:
+    - the link put back: assertion in the 0470 case;
+    - the count back to 93: test_panel stops with an ASan
+      global-buffer-overflow in worldLinkFrom (a crash, not an assertion);
+    - the kWorldGoesOn row moved to 348: assertion in the 0504 case;
+    - the version back to 19: assertion.
+  - Two full exports of all games (tools/export_worlds.py with the 0504
+    binary): byte for byte the same as each other. Against 0496's full
+    export (S/snmr/f1), only samnmax-things.svo differs, plus the marker
+    (samnmax-v44.svx -> samnmax-v45.svx). 1273 files in each. The full
+    export's samnmax-things.svo is the same as the Sam & Max-only export's.
+    The final binary differs from the one that made the full exports only
+    in the sandbox's tap verb; the export code is the same, and a Sam &
+    Max-only export with the final binary is the same as before.
+  - The patches apply (git apply --cached) on the 0483+0496 trees and give
+    the tested trees exactly.
+- Not modelled.
+  - Bits 2 and 3 (Max's call and answer) are not kept. The export plays the
+    cut-scene through, as the game does.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0503: version line and maps line merged (samnmax 20;
+  S&M links 93->92 on stack16's ft/dig counts).

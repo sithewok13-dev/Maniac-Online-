@@ -404,7 +404,14 @@ NOT_DOORS |= {('samnmax', 56, 529)}
 # as the hall's doors (345 to 348) are to room 39 (see the catalog's
 # kWorldVortexRows). engine/common/scummverse_world_maps.inc was edited by
 # hand to match (build/foreign is gone).
-HAND_DOORS |= {('samnmax', 37, 349): (38, 355)}
+# From 0504 the mirror no door again: its pick up (verb 3, the hand) plays
+# local 218, a cut-scene (Max's call and answer, bits 2 and 3) that ends by
+# loading room 38 at 355, an answer the new engine plays as such: the things
+# file's "goes" (the catalog's kWorldGoesOn). As a door its answers were
+# dropped. Room 38's 355 back to the hall stays a door.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('samnmax', 37, 349)}
 # From 0473 doors the analysis sent the wrong way: Monkey Island's high
 # street (room 34). Its alley (441), archway (442), jail doorway (443) and
 # store door (446, Walk to once open) each load their own room (32, 35, 31,

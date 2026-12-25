@@ -3426,9 +3426,11 @@ if __name__ == '__main__':
         # its colour; out: the doors open by their codes, the wrong one turning
         # them round, the drawn one still shut; through a save and a load; its
         # code set, the drawn door on into room 39. Before, each door went to
-        # room 39 as the hall began and the mirror went nowhere.)
+        # room 39 as the hall began and the mirror went nowhere. From 0504
+        # where its export is 0504's (samnmax-v45): the mirror no door, tapped
+        # with the hand, its answer going on to the magnets' room.)
         svortex = re.search(r"selftest Sam & Max's Mystery Vortex: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
-        vortexCases = 1 if fishCases and exported_since(worlds, 'samnmax', 43) and all((worlds/f'samnmax-{room}.svw').exists() for room in (37, 38, 39)) else 0
+        vortexCases = 1 if fishCases and exported_since(worlds, 'samnmax', 45) and all((worlds/f'samnmax-{room}.svw').exists() for room in (37, 38, 39)) else 0
         if (vortexCases and not svortex) or (svortex and (svortex.group(4) != '0' or svortex.group(1) != svortex.group(2) or int(svortex.group(2)) < vortexCases or
                 (vortexCases and int(svortex.group(3)) < 1))):
             raise SystemExit('FAIL: Sam & Max\'s Mystery Vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])

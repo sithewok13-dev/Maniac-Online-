@@ -3241,7 +3241,8 @@ int main() {
 		for (int k = 0; k < 3; ++k) assert(v->levers[k] == 359 + k && worldVortexLever(*v, 359 + k) == k);
 		assert(worldVortexDoor(*v, 349) < 0 && worldVortexDoor(*v, 344) < 0 && worldVortexLever(*v, 362) < 0);
 		const WorldLink *mirror = worldLinkFrom(snm, 37, 349), *back = worldLinkFrom(snm, 38, 355);
-		assert(mirror && mirror->target == 38 && mirror->arrival == 355 && back && back->target == 37 && back->arrival == 349);
+		assert(back && back->target == 37 && back->arrival == 349);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 20 ? !mirror : mirror && mirror->target == 38 && mirror->arrival == 355); // (from 0504 no door: its answer goes, see its own case)
 		// (The code: the first lever's state, twice the second's, four times
 		// the third's; a picture other than 1 counts as 0.)
 		const int none[3] = {0, 0, 0}, first[3] = {1, 0, 0}, last[3] = {0, 0, 1}, all[3] = {1, 1, 1}, odd[3] = {2, 1, 0};
@@ -3302,9 +3303,32 @@ int main() {
 		assert(presets == 1);
 		const WorldLink *back = worldLinkFrom(snm, 39, 365);
 		assert(back && back->target == 37 && !back->arrival);
-		assert(worldExportVersion("samnmax") == kWorldExportVersion + 19);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 19); // (from 0504 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0496 Sam & Max's mood ring, given by the ball of twine and to Shuv-Oohl, back into the vortex's hall, in the catalog (export version 44)");
+	// (From 0504) Sam & Max's vortex mirror (room 37, 349) no door again: no
+	// link of the hall to room 38, its answers filed as any thing's, its pick
+	// up (verb 3) played on into room 38 at 355 (kWorldGoesOn, alone only); room 38's 355
+	// still a door back to 349; the vortex row's mirror the same; the
+	// version, 45.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		assert(!worldLinkFrom(snm, 37, 349) && worldGoesOn(snm, 37, 349, 0) && !worldGoesOn(snm, 37, 349, 35) && worldGoesOnAny(snm, 37, 349));
+		const WorldLink *back = worldLinkFrom(snm, 38, 355);
+		assert(back && back->target == 37 && back->arrival == 349);
+		const WorldVortex *v = worldVortexHall(snm, 37);
+		assert(v && v->mirror == 349 && v->magnets == 38);
+		int toMagnets = 0;
+		const WorldMap *map = worldMap(snm);
+		assert(map);
+		for (int i = 0; i < map->linkCount; ++i) if (map->links[i].room == 37 && map->links[i].target == 38) ++toMagnets;
+		assert(toMagnets == 0 && map->linkCount == 92);
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 20);
+	}
+	std::puts("PASS: from 0504 Sam & Max's vortex mirror no door, its answer going on to room 38, in the catalog (export version 45)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game
