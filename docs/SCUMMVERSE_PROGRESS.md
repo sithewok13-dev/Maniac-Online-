@@ -49879,3 +49879,191 @@ The tree is live + FINAL 0484/0491/0507/0508/0509 + 0660 + 0661, then 0528, then
   Past pictures, shut doors: its rows with the stack's; the export's door
   picture with the stack's also-touch; check_crate before the stack's
   valued_answers. Not tested on an iPhone.
+
+## Patch 0663 (was 0529) — Monkey Island 2's LeChuck's fortress: the bones' room's passes and the song's order, the doggie door opened by the huge door (monkey2 export version 63)
+
+Written on 0528 (mi2a; live 8591b97 + mi2r's 0484 + 0528); item B2 of S/mi12s/design.md with the mi2t trace (S/mi12s/decisions-mi2t.md).
+
+Read with descumm from the user's copy; nothing copied (numbers only).
+
+### What its game does (rooms 71 to 74)
+
+- Room 72 is the template of three instances (130, 131, 132; global script 1's PseudoRoom). Instance 132 is the bones' room you reach from room 71 by 721. Its entry runs local script 201 (which bones are drawn) and then 200 (draws them): coming from room 71 (Var[102] 71) it draws 741, 742 and 743. Otherwise it draws one to three of the eight bones (741–748) at random. While the passes count (Var[457]) is 1 and bit 365 is clear, it always includes the next bone of the song.
+- A bone pushed or pulled lies down (picture 2). Walking to a lying bone runs local script 205. If it is the song's bone at step Var[459] (0, 3, 6, 9: the order in string 46, set by global script 88's draw Var[100] 1..8), 459 goes up by 3 and 457 goes to 1, and the room is redrawn with the one played at one of the bones drawn. After the fourth bone, bit 365 is set and you are in room 73 by 749. A wrong bone sends you back to room 71 by 721. With bit 365 set you go straight to room 73.
+- The two archways (731, 732; local script 202): the one you came in by has class 6 set, the other has it clear. Walking back through it leads to room 71, or to room 73 if you came from there; from a pass it keeps the same layout and brings you out of the other archway. The other archway is a pass: 457 goes up by one (past 9, back to room 71), the room is redrawn, and you come out of the other archway. Room 71's entry clears 457 and 459. Room 73's 749 sets 457 to 9 and enters 132 at 731.
+- Room 73: the huge door's (750) Open, Push or Use, with the doggie door (752) shut, runs local script 200. That opens 752 (global 25) and clears its class 32 (untouchable). Walking through 750 or 752 with 752 open goes to room 74 by 753. 752 also opens (2), closes (3) and toggles (7) itself.
+
+### What this patch does
+
+- `kWorldPresetInstances` `{1, 72, 132}` and `kWorldPresetInstanceVars` `{1, 72, 102, 71}`: room 72 is exported as its instance 132 come into from room 71 (its first three bones).
+- `kWorldPresetPlaces`: each of 741–748 at its own place of a three-bone draw (x8 10, 17, 24; y8 4). Simplification: the game puts bones at 11/23 for a draw of two and at 17 for one; here each bone always stands at its own slot, so a draw is one to three of those slots.
+- New mechanism `kWorldRoomSequences` (catalog; one row: room 72, draw script 88, draw 1, step 459 stride 3 × 4 steps, count 457 most 9, done bit 365, back 71/721, on 73/749 with count 9, ways 731/732, things 741–748, first 741–743, and from mibuild the song's draws: `draws` 8, `drawValue` kWorldSongDrawValue, `orders` the eight orders, draw 1 being 741, 742, 746, 744) with `worldRoomSequence` and `worldRoomSequenceThing`.
+- New engine module in the sandbox (sandbox.cpp, `sequenceEntered/Draw/Verb/Door/Place/Back`, its own `RandomSource` "scummverse-sequence"):
+  - Arriving by a way of the game (entryValues): from `back`, the first three. From `on`, `count` is set to `onCount` and the room is drawn anew. The way you came in by is the archway nearest the one played.
+  - Push/Pull on a standing bone lays it down (act()).
+  - reachDoor, before the map's way: a lying bone runs the song's logic as local 205 does (next step; the last one goes to room 73 with bit 365 kept; a wrong one goes back to room 71; a standing bone does nothing). An archway: the way back as 202 has it (to room 73, a pass's same layout, or the map's way to room 71). The other archway is a pass: one more count, past 9 the map's way. The tour's way is unchanged, since it uses the map's links.
+  - New and generic, `walkRefused` (reachDoor): a door whose own Walk reads another thing's picture (a `kWorldValueReaders` Walk row by a `kWorldPictureValues` value) and whose things file answers that walk only at another value, or only from its other picture, goes nowhere as it is now. Its game's walk does nothing then, and the export files nothing for it. That is the huge door with the doggie door shut, and the doggie door shut. Before, the map's way was taken whatever the picture. Only rows by a picture value are affected; the only ones are 0529's two. On the tour's way, gone through.
+  - Saved and loaded: `step`, `count` and `done` are kept in the sandbox's state within their most (`worldRoomSequenceValue`), so a save and a load in the middle of the song keeps its step and the bones drawn.
+  - The doors self-test prelude: for a sequence room, `count` at `most` so that a pass leads by its map's way, and a tested bone laid down at a step where it is wrong. New and generic: a door whose own Walk reads a thing's picture (`kWorldPictureValues`) is first put into the picture its walk goes with, as a player would; for 0529 that is the doggie door opened, for itself and the huge door.
+- Room 71's entry clearing 457 and 459 is played by the sandbox (sequenceEntered: coming into `back` lets `step` and `count` go). An earlier draft used `kWorldEntryValues` rows; they were removed because kWorldEntryValues needs kept values and 457/459 are not kept (test_talks failed with them).
+- The doggie door: `kWorldPictureValues` `{1, 73, 752}`, kept as `0x7000 + 752`. `kWorldValueReaders` for 750's Open, Push, Use and Walk and for 752's Open, Close, Use and Walk, all reading 752's picture. `kWorldValueRevealeds` `{1, 73, 752}`. Its class kept at slot +183: `kWorldKeptClasses[183]` = `{1, 752, -32}`, both kept values.
+- Kept-class slots: rows +60..+182 are padding `{-1, 0, 0}` (123 rows), and +183 is the doggie door, 184 rows in all. test_panel skips the padding (the approach of S/snma/out/0505-root.patch) and asserts 184 where it asserted 60.
+- Export check (scummverse_world_export.inc, after kWorldClimbs) for each kWorldRoomSequences row, played through the game's own scripts. Global 88 is seeded until it draws each draw in turn (from mibuild: all eight). The one played is put at the door they walk to on arriving (arriving leaves their actor where it was, as for kWorldClimbs). A pass is the archway with class 6 clear. Then: come into the room from 71 by 721 (first three standing at their places and touchable, no other, 457 and 459 at 0); a wrong first bone → room 71; a pass → 457 1 with the song's first bone drawn; at 9, a pass → room 71; the song's four bones each pushed and walked to, step by step, the last into room 73 with bit 365; from 73, 749 → the room with 457 at 9. Any difference warns "its passes not as its scripts play them (kWorldRoomSequences: …)", naming the step that went wrong. Everything is put back afterwards.
+- tools/export_worlds.py: that warning fails the export (new check after the climbs' one: "FAIL: a place's passes not as its scripts play them").
+- `worldExportVersion("monkey2")` 62 → 63.
+- Story mode is unchanged.
+
+### Choices and simplifications (questions)
+
+1. (Settled; see below: the song is drawn at random, 1 to 8, and kept.) mi2a's version fixed the song's draw at global 88's draw 1 (first bone 741, so the first layout shows it). The game draws 1..8 at random during a dream (room 60's local 212, not shown in Explore: kWorldClimbs). Most faithful alternative: keep a random draw as a new kept value, which needs a pseudo-value. Not added (no new pseudo-values without reporting). Question: keep draw 1, or allow a kept draw?
+2. (Settled: -32, accepted by the coordinator; reasoning below.) The doggie door's kept class is `-32`, while the slot table says `{.., 752, 32}`. The game starts 752 untouchable (class 32 set), so by the 0305 convention (`{5,121,-32}`, `{7,234,-32}`) it is kept 1 while it is without class 32, i.e. once opened. The slot is the same (+183).
+3. Not modelled: instances 130 and 131 (their own ways: 731 → 71 by 720 or 730; 131's 732 → room 75 by 756 belongs to B3). All bones' rooms are treated as 132 from room 71. Also not modelled: the dream and the archways' looks.
+4. Room 74's 755 Pick up (global 76, a talk ending in room 79, not exported) is left to B3.
+5. The design's Q4 (B15a's room-85 part before B3) is not touched.
+
+### Files
+
+- engine/common/scummverse_world_catalog.h, engine/engines/scumm/scummverse_world_export.inc, engine/engines/scummverse/sandbox.cpp, sandbox.h, tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py (`check_fortress`, `largo63`).
+
+### Tests
+
+All runs went through S/fix/heavy.sh, on live 8591b97 + 0484 + 0528, with this patch applied.
+
+- Build: ok.
+- Unit tests: 21 passed, 0 failed. test_talks failed while the room 71 entry rows were there; they were removed.
+- Monkey Island 2-only export (monkey2-v63): exit 0, with no kWorldRoomSequences warning.
+  - Earlier runs failed this check in three ways, now fixed:
+    - the one played was not put at room 71's 721;
+    - the pass was taken by the archway with class 6 set;
+    - after that, the check ran on.
+- Self-tests on that export:
+  - verbs: Largo's things 8 of 8, 0 failed, including "from 0529 … 1 times". Earlier runs failed on the song's step through a save and a load, then on the huge door walked to while the doggie door was shut; both are fixed.
+  - doors: exit 0. tour: exit 0.
+  - Every other self-test line is identical to 0484's.
+- Two full exports (the 0529 binary): byte-identical, 1273 files each.
+  - Against the 0528 full export, only monkey2-72.svw, monkey2-things.svo and the version file (v62 → v63) differ.
+  - The warnings (1609) are the same.
+- Self-tests on the full export:
+  - Largo's things 8 of 8. doors exit 0 (PASS). tour exit 0 (PASS).
+  - verbs exits 17, identically to the 0484 binary on its own full export (pre-existing; see 0528).
+- tools/test_sandbox_engine.py on this full export:
+  - `check_crate` PASS (10 answers), `check_fortress` PASS (3 answers). 44 PASS lines in all.
+  - Only FAIL: "sandbox verbs", the pre-existing verbs exit 17.
+  - `check_fortress` was corrected to read the doggie door's own walk only from the picture its value names. The export also files it from picture 1 with the value at 0, a combination the game never reaches.
+- Catalog mutations, each caught by test_panel at its own assertion (the unmutated test passes):
+  - the song's order 746→745;
+  - the kept class -32→32;
+  - 742's place x8 17→18;
+  - a padding row not inert;
+  - the doggie door's reader Walk→Look;
+  - the instance's Var[102] 71→73;
+  - the archways swapped;
+  - passes most 9→8;
+  - the crate's shut-door row removed (in this tree).
+- Engine/catalog mutations, rebuilt, exported and self-tested:
+  - the first draw from `back` not drawn: Largo 7 of 8;
+  - the song order 746→745: the export's kWorldRoomSequences check fails;
+  - the redraw after a step without the song's bone: 7 of 8;
+  - walkRefused off: 7 of 8, the huge door with the doggie door shut;
+  - the export check's placing of the one played removed: the export check fails;
+  - the sequence values not kept by a load: 7 of 8, step through a save.
+- The B2 build rebuilt after the mutations: make ok, with sources identical to the patch. The binary is not byte-identical to the one kept, from the build's own stamps.
+- Patch chain: 0528 then 0529 (engine with --directory=engine, root) apply with git apply --cached on live + 0484, and reproduce the working files exactly.
+
+
+### Rebased by mibuild (on 0661)
+
+The tree is live + FINAL 0484/0491/0507/0508/0509 + 0660 + 0661, then 0528, then 0529. 0528 and 0529 here are regenerated against it: engine relative to engine/, root relative to the project root. The test results under "Tests" above are mi2a's, on its own base. The runs below are mibuild's, on this stack, with the binary of the final 0529 (0528's own changes are included in it).
+
+#### Merge
+
+- Version line: monkey2 38 (37 from 0528, 38 from 0529): monkey2-v63.
+- Kept classes: 0491's rows are at +60..+63 on this stack, so 0529's padding is +64..+182 (119 rows `{-1, 0, 0}`) and the doggie door stays at +183 (184 rows in all). `kWorldKeptValues` gains 0529's `{1, 0x7000 + 752}` and `{1, kWorldClassValue + 183}` after the rows already there.
+- The pictured table: 0507's `{0, 30, 401}` and `{7, 131, 573}`, then 0529's `{1, 73, 752}`. test_panel's PictureValues allow-list has both 401 and 752.
+- sandbox.h: the forward declaration `struct WorldRoomSequence` added next to the others.
+- test_panel:
+  - The kept-class totals 0529 changed are written `>= 184` (the shared table; no exact count).
+  - 0529's loop asserting that rows +60..+182 are all padding was removed: rows +60..+63 are 0491's. A filler-range assert on a shared table is one of the bug classes to avoid.
+  - In its place, the existing padding skip asserts that a padding row is empty: `if (c.game < 0) { assert(c.game == -1 && !c.object && !c.cls); continue; }`. The coordinator approved this.
+
+#### The doggie door's class: -32
+
+Room 73's local script 200 (the huge door's Open, Push or Use with 752 shut) opens 752 and runs setClass(752, [32]). ScummVM's o5_setClass does `putClass(obj, cls, (cls & 0x80) != 0)`. A class number without 0x80 therefore clears the class: 32 here, not 0xA0. So the doggie door starts with class 32 (untouchable) and loses it when the huge door opens it. By the convention of 0305's `{5, 121, -32}` and `{7, 234, -32}`, a negative kept class reads 1 while the thing is without it. Here that is 0 at the game's start (as 0433's start check needs) and 1 once the huge door has opened it. The slot table's `{.., 752, 32}` was a sign slip. The coordinator accepted -32.
+
+#### The song, drawn as its game draws it
+
+Global script 88 (bit 530, once) sets Var[100] = getRandomNr(7) + 1, uniform 1 to 8, and puts that draw's string into string 46. Each of bones 741–748 has its own code. Read with descumm and matched by numbers only, the eight orders are:
+
+- draw 1: 741, 742, 746, 744
+- draw 2: 742, 747, 741, 744
+- draw 3: 743, 748, 747, 745
+- draw 4: 744, 747, 745, 743
+- draw 5: 745, 744, 747, 745 (745 twice)
+- draw 6: 746, 741, 744, 747
+- draw 7: 747, 746, 741, 744
+- draw 8: 748, 747, 746, 741
+
+The first bone of draw d is 740 + d.
+
+- Catalog:
+  - `kWorldSongDrawValue = 0x5F00`, the coordinator's allocation, one value used, with `static_assert(kWorldSongDrawValue > 0x5000 && kWorldSongDrawValue + 1 <= 0x6000)` to keep it below kWorldCarriedNeed's 0x6000.
+  - `WorldRoomSequence` has `draws` (8) and `drawValue` in place of `draw`, and `orders[8][4]` in place of `order[4]`.
+  - New `static inline worldRoomSequenceOrder(r, draw)`; any draw outside 1 to 8 gives draw 1's order.
+  - `worldRoomSequenceValue` accepts `drawValue` 1 to `draws` and nothing else, so a load lets an out-of-range draw go.
+- Sandbox:
+  - New `sequenceSong(r)`: if no valid draw is kept, it draws `1 + getRandomNumber(draws - 1)` from the sequence's own RandomSource ("scummverse-sequence", apart from `_random`). It keeps the draw in `_kept` and returns it. It is called from `sequenceEntered`, so the first arrival draws, and also wherever the order is read: sequenceDraw's guaranteed bone, the lying bone's step check in reachDoor, and the link warp's wrong bone.
+  - The draw goes into the sandbox's state like `step`, `count` and `done`, and loadState keeps it through `worldRoomSequenceValue`.
+  - Story mode is unaffected (Explore only).
+- Export check: it runs once per draw, 1 to 8. Global 88 is seeded until Var[100] equals the draw, then the whole check runs: arrival from 71 by 721, a wrong first bone back to 71, again, the song's order to room 73 with bit 365. A failure names its draw.
+  - New for draws 4 to 8, whose first bone is not among the first three (741–743): a pass first, as a player must, after which the first bone must be drawn.
+  - The first version of the 8-draw loop failed at draw 4, which is how that step was found.
+- Self-test (verbs, Monkey Island 2's Largo's things, the fortress case):
+  - The existing case sets draw 1 explicitly after `fresh()`.
+  - New case: a state with draw 5 (its first bone 745 is not among the first three; 745 comes again at the end), saved and loaded. The draw is kept, then: into the bones' room from 71 (its first three drawn); a pass, which draws 745; each of 745, 744, 747, 745 laid down and walked to, each the next step; room 73 with bit 365, the draw still 5.
+  - Then afresh, a first arrival must draw one of 1 to 8 and keep it through a save and a load. Under the self-test's seed (random_seed 4242) it drew 5. Determinism follows from the seed: the run is repeatable, and the value itself is not asserted.
+  - The new line, "selftest Monkey Island 2's song: draw 5 of 8 played through a save and a load (4 steps, its first bone after a pass), a first arrival drawn N and kept", is checked by test_sandbox_engine.py (`largo63`: draw 5, of 8, N in 1 to 8, not FAILED). It prints "PASS: Monkey Island 2's song drawn as global script 88 draws it ... (from 0529)".
+- test_panel:
+  - `draws == 8` and `drawValue == kWorldSongDrawValue == 0x5F00`.
+  - Draw 1's order is the song asserted before.
+  - Each draw's first bone is 740 + draw, every bone is one of the eight things, and no bone follows itself.
+  - Draw 5 begins and ends with 745, and draws 0 and 9 give draw 1's order.
+  - `worldRoomSequenceValue` takes the draw value 1 and 8, and refuses 0, 9 and another game.
+  - The old assert that the song's four bones are distinct was removed, because draw 5 repeats 745.
+
+#### Tests (mibuild, on this stack)
+
+- Build (build/null, make -j3): rc 0.
+- Unit tests (CI build.yml's list): test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world (with engine/common/scummverse_world.cpp), test_talk_runtime; and AGENTS.md's extras test_camera, test_tour (ASan, TSan), test_stage, test_panel, test_custom_characters, test_wander (ASan, TSan), test_package_ipa, test_restore, test_duel (ASan/UBSan, TSan), test_fists (ASan/UBSan, TSan), test_talks (ASan/UBSan, TSan): 27 runs, 27 passed, 0 failed.
+- Monkey Island 2-only export (monkey2-v63): exit 0, no kWorldRoomSequences warning, all eight draws checked: 247 s.
+- Two full exports in separate trees (t4 and a source copy): exit 0, 1273 files each, byte-identical (`diff -r` empty).
+  - Against 0661's full export, only monkey2-72.svw, monkey2-things.svo and the version file (monkey2-v61.svx → monkey2-v63.svx) differ.
+  - The warnings are the same count (1609).
+  - Each run took about 3770–3840 s. export_worlds.py's default `--timeout` is 3600 s, so these runs used `--timeout 7200`.
+- Self-tests on the full export (random_seed 4242, 1280x720), each exit 0:
+  - verbs: Largo's things 8 of 8, and the song line above with draw 5 and a first arrival of 5.
+  - doors: exit 0.
+  - tour: exit 0.
+- tools/test_sandbox_engine.py on the full export: exit 0, 225 PASS lines, against 222 on 0661's export. The three new ones are `check_crate` (10 answers, from 0528), `check_fortress` (3 answers, from 0529) and the song.
+- Story differential (`tools/test_story_differential.py game-data/mm-dos --stock <stock 2.9.1 build> --worlds <this full export>`): exit 0, with the line "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed".
+- Mutations, each caught; the unmutated runs pass:
+  - Ma, draw 3's order with 747 and 748 swapped: the Monkey Island 2-only export fails its kWorldRoomSequences check, naming "draw 3", and export_worlds.py fails ("a place's passes not as its scripts play them"). This shows the check reaches past draw 1.
+  - Mb, `worldRoomSequenceValue` no longer accepting the draw value: the verbs self-test fails ("a wrong bone laid down and walked to: not back in room 71", Largo 7 of 8, exit 17). Without a valid kept draw, the draw is not kept.
+  - Mc, draw 5's last bone 745 → 744: test_panel aborts at its draw-5 assertion.
+- Patch chain: on base + 0661, `git apply --cached` of 0528-engine then 0529-engine reproduces the engine working tree exactly (equal tree hashes). 0528-root then 0529-root reproduces tools/test_panel.cpp, tools/test_sandbox_engine.py and tools/export_worlds.py byte for byte.
+
+#### Not run, and notes
+
+- When export_worlds.py reaches its deadline, it stops reading the engine's output and still exits 0 with a partial cache. On this machine the two full exports, run at once with the default 3600 s, came out with 1081 files, with Maniac's, Zak's and part of The Curse of Monkey Island's files missing. 0661's full export already took 3523 s. This patch's eight-draw check adds to that; how much was not measured on its own. The Monkey Island 2-only export now takes 247 s, and no timing of it before the check was kept. The cut-off predates this patch and is not changed here. A follow-up could make a timed-out export fail, or raise the default.
+- tools/test_story_engine.py (Story play, tens of minutes) was not run for this patch. The story differential was.
+
+- Not tested on an iPhone.
+
+- Stacked in stack19 on 0662: monkey2 38 (v63). Kept class + 183, a row of
+  no game here as in its builder's table: filled as written. Preset
+  instances: its room 72 row with the stack's (0562r) list. Sandbox: its
+  sequence functions after 0630's car; _sequenceDraws; forgetThings clears
+  its sequence too; the load filter's `sequenced`. 0x5F00 checked against
+  the 0x5000 family (class values 0x5000 to 0x5175, session 0x5800, drafts
+  0x5900, bits 0x5A00, end taps 0x5C00, count sets 0x5D00): free. 0562r's
+  test_panel count of kWorldPresetInstances reads 2 with its row (stacker
+  fix). Not tested on an iPhone.

@@ -1,0 +1,879 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 65e21f74..196eb650 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -955,7 +955,11 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueReaders): "monkey2-v61"; from 0528 again (Part III begun: the
+ // swamp's crate shown by Wally gone, bit 259, room 20's entry; used, the
+ // voyage of global script 50 to LeChuck's fortress, room 70:
+-// kWorldValueArrivals): "monkey2-v62".
++// kWorldValueArrivals): "monkey2-v62"; from 0529 again (LeChuck's
++// fortress: the bones' room, 72, exported as its instance 132 entered
++// from room 71, the song's order of its bones, kWorldRoomSequences; the
++// doggie door, 752, opened by the huge door's answers, its class kept):
++// "monkey2-v63".
+ // From 0408 Day of the Tentacle's again (the Chron-o-John's plug read by
+ // bits 22, 9 and 40 at once, kWorldValueBits' second row: with the battery
+ // and the diamond done too, global script 9 starts its ending, global script
+@@ -1213,7 +1217,7 @@ static const int kWorldExportVersion = 25;
+ // "tentacle-v71" (provisional: the stacker renumbers).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 24 : same(gameid, "monkey2") ? 37 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484, 37 from 0528; monkey 21 from 0507, 22 from 0508, 23 from 0509, 24 from 0660; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 24 : same(gameid, "monkey2") ? 38 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484, 37 from 0528, 38 from 0529; monkey 21 from 0507, 22 from 0508, 23 from 0509, 24 from 0660; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+ 		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 25 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644, 23 from 0645, 24 from 0646, 25 from 0647)
+ 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+@@ -1650,7 +1654,13 @@ static const WorldPresetState kWorldPresetStates[] = {
+ 	{11, 139, 402, 0}, {11, 140, 402, 0},
+ };
+ struct WorldPresetPlace { short game, room, object, x8, y8; };
+-static const WorldPresetPlace kWorldPresetPlaces[] = {{1, 93, 874, 27, 6}};
++// (From 0529 Monkey Island 2's bones (room 72, 741 to 748), each where
++// room 72's local script 200 draws the first, second or third of three
++// (at 10, 17 and 24, row 4): their pictures there. Its game draws any of
++// them at any of the three; the new engine shows each at its own, the
++// first three as its game draws them from room 71: kWorldRoomSequences.)
++static const WorldPresetPlace kWorldPresetPlaces[] = {{1, 93, 874, 27, 6},
++	{1, 72, 741, 10, 4}, {1, 72, 742, 17, 4}, {1, 72, 743, 24, 4}, {1, 72, 744, 10, 4}, {1, 72, 745, 17, 4}, {1, 72, 746, 24, 4}, {1, 72, 747, 10, 4}, {1, 72, 748, 17, 4}};
+ // Walk boxes a look switches off (flags 0x80) or on (0): the pit room (14)
+ // with its pit open, as its entry script sets them when the pit is.
+ struct WorldPresetBox { short game, room, box, flags; };
+@@ -1688,13 +1698,18 @@ static const WorldPresetHeight kWorldPresetHeights[] = {{4, 94, 144}};
+ // 0562 every cell is a place of its own, kWorldMaps' pseudo rooms of a v5
+ // game, worldMapPseudo.)
+ struct WorldPresetInstance { short game, room, instance; };
+-static const WorldPresetInstance kWorldPresetInstances[] = {{4, 20, 138}};
++// From 0529 Monkey Island 2's bones' room (room 72, its instances 130,
++// 131 and 132, global script 1's PseudoRoom) as 132 entered from room 71 by
++// its door 721 (Var[102], the room left, 71: room 72's local script 201
++// draws its first bones then, 741 to 743, touchable; see kWorldRoomSequences).
++static const WorldPresetInstance kWorldPresetInstances[] = {{4, 20, 138}, {1, 72, 132}};
+ // (Keyed by the template for an instance, by the pseudo room itself for a
+ // v5 game's pseudo room (worldMapPseudo, from 0562): 178 as arrived at from
+ // 179, Var 224 (room 72's local 200 puts the one played at 974 then).)
+ struct WorldPresetInstanceVar { short game, room; int var, value; };
+ static const WorldPresetInstanceVar kWorldPresetInstanceVars[] = {
+ 	{4, 20, 250, 138}, {4, 20, 238, 2}, {4, 20, 0x8000 + 360, 1}, {4, 178, 224, 179},
++	{1, 72, 102, 71}, // (from 0529 the room left, global script 7's Var[102])
+ };
+ // (169: a head on the shelf 641 so its gate's walk box is on.)
+ static const WorldPresetRoomClass kWorldPresetInstanceClassesOn[] = {{4, 169, 641, 19}};
+@@ -3924,7 +3939,15 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+-	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (From 0529 Monkey Island 2's doggie door (room 73, 752; read with
++	// descumm, nothing copied), which its game starts untouchable (class
++	// 32): the huge door's (750) Open, Push or Use while 752 is in its
++	// picture 0 plays room 73's local script 200, a cut-scene that opens it
++	// (global script 25: its picture 1) and takes its class 32 (touchable).
++	// Kept as its negative, 1 while touchable: kWorldClassValue + 183. See
++	// kWorldValueReaders.)
++	{1, 752, -32},
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0505 Sam & Max's dunk booth's hatch (room 26, 270; read with
+@@ -4687,7 +4710,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// (its class 6, kWorldClassValue + 133): see kWorldMoneys.)
+ 	{3, 0x8000 + 1492, {1, 0, 0, 0}}, {3, 0x8000 + 1507, {1, 0, 0, 0}}, {3, kWorldClassValue + 133, {1, 0, 0, 0}},
+ 	{8, kWorldClassValue + 280, {1, 0, 0, 0}}, {8, 0x7000 + 909, {1, 0, 0, 0}}, {8, 0x7000 + 910, {1, 0, 0, 0}}, // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+-	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}}; // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
++	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}, // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
++	{1, 0x7000 + 752, {1, 0, 0, 0}}, {1, kWorldClassValue + 183, {1, 0, 0, 0}}}; // (from 0529 Monkey Island 2's doggie door open, and touchable: see kWorldValueReaders)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -5294,7 +5318,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	// by local 2006: see kWorldValueReaders.)
+ 	{9, 16, 447}, {9, 16, 448},
+ 	{9, 15, 410}, // (from 0603 The Curse's 410, made touchable by global script 142's reveal: see kWorldValueReaders)
+-	{11, 133, 642}}; // (from 0642 Stonehenge's switch, made touchable by global script 76, the sentry given 46: see kWorldValueReaders)
++	{11, 133, 642}, // (from 0642 Stonehenge's switch, made touchable by global script 76, the sentry given 46: see kWorldValueReaders)
++	{1, 73, 752}}; // (from 0529 Monkey Island 2's doggie door, made touchable by the huge door's answers (750), room 73's local script 200: see kWorldValueReaders)
+ inline bool worldValueRevealed(int game, int room, int object) {
+ 	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
+ 	return false;
+@@ -6955,6 +6980,18 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// global script 50: the voyage (rooms 67 and 68, not shown) to LeChuck's
+ 	// fortress, room 70, at 161,136.)
+ 	{1, 20, 210, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 259, 0, 0, 0}, {1, 20, 210, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 259, 0, 0, 0}, {1, 20, 210, kWorldVerbClose, 0, 0, 0, 0, 0x8000 + 259, 0, 0, 0},
++	// (From 0529 LeChuck's fortress's huge door and doggie door (room 73, 750
++	// and 752; read with descumm, nothing copied), by the doggie door's
++	// picture (kWorldPictureValues): 750's Open, Push or Use with 752 in its
++	// picture 0 plays room 73's local script 200 (752 opened, global script
++	// 25, and touchable: kWorldKeptClasses' + 183, kWorldValueRevealeds), in
++	// 1 nothing; its walk (its door to room 74) only with 752 in its picture
++	// 1, by 753; 752's Open in 0 opens it, its Close in 1 shuts it (global
++	// script 26), its Use does either, its walk only open, to room 74 by 753.)
++	{1, 73, 750, kWorldVerbOpen, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0}, {1, 73, 750, kWorldVerbPush, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0}, {1, 73, 750, kWorldVerbUse, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0},
++	{1, 73, 750, kWorldVerbWalk, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0},
++	{1, 73, 752, kWorldVerbOpen, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0}, {1, 73, 752, kWorldVerbClose, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0}, {1, 73, 752, kWorldVerbUse, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0},
++	{1, 73, 752, kWorldVerbWalk, 0, 0, 0, 0, 0x7000 + 752, 0, 0, 0},
+ 	{1, 40, 424, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 532, 0, 0, 0}, {1, 55, 613, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 532, 0, 0, 0},
+ 	{1, 48, 519, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 532, 0, 0, 0}, {1, 62, 700, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, 532, 0, 0, 0},
+ 	// (From 0456 room 27's ways out to rooms 26 and 22 (257, 262 and 264,
+@@ -8569,7 +8606,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+ 	{7, 66, 366}, // (from 0634 Full Throttle's switch 366 in room 66, read by 364's hand at the end of its clock: kWorldTimedChecks)
+ 	{11, 134, 647}, {11, 134, 653}, // (from 0646 read by the scroll read there)
+ 	{11, 134, 645}, {11, 134, 646}, // (from 0645 Stonehenge's altar's shards, which the other shard put on it reads)
+-	{11, 133, 642}}; // (from 0642 Stonehenge's switch: its picture 1 the power off, which the fence's Use with the wire cutters reads)
++	{11, 133, 642}, // (from 0642 Stonehenge's switch: its picture 1 the power off, which the fence's Use with the wire cutters reads)
++	{1, 73, 752}}; // (from 0529 Monkey Island 2's doggie door open (picture 1), which the huge door's answers and its own read: see kWorldValueReaders)
+ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ 	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
+ 	return nullptr;
+@@ -14648,6 +14686,81 @@ inline const WorldClimb *worldClimb(int game, int room) {
+ 	for (const WorldClimb &c : kWorldClimbs) if (c.game == game && c.room == room) return &c;
+ 	return nullptr;
+ }
++// From 0529 a place its game draws anew at each pass, its way on the
++// song's order of its things (read with descumm, nothing copied): Monkey
++// Island 2's bones' room (room 72; its instances 130 to 132, kWorldPresetInstances).
++// Its bones (`things`, 741 to 748): Push or Pull lays one down (its picture
++// 2: their events 5 and 6, bit 351); a walk to one laid down (event 11,
++// local script 205) is right when the bone's code (its event 0x13) is the
++// song's at `step` (Var[459]: string 46, which global script 88, `drawScript`,
++// draws as one of eight, its `draw` here, as the fall from the great tree's
++// dream, room 60's local script 212, begins it there): `step` `stride` (3)
++// on, `count` (Var[457], the passes) 1, the room drawn again (room 72's
++// local script 201: its bones by its own draws, the right one among them
++// while `count` is 1); the last of `steps` (4) right sets `done` (bit 365)
++// and leads `on` (room 73, by its 749, `onAt`); with `done` any bone laid
++// down leads there; a wrong one leads `back` (room 71, by its 721,
++// `backAt`), whose entry clears `count` and `step` (the new engine does so
++// itself on coming into `back`: neither is a value kept of kWorldKeptValues).
++// Its archways (`ways`, 731 and 732): the one come in by leads back where
++// the one played came from (71, or 73, which leaves `count` at `onCount`,
++// 9: its 749), or, come in from a pass, draws it again as it was (room 72's
++// local script 202); the other is a pass: `count` one more, past `most`
++// (9) back to `back`, else the room drawn again, come in by the other.
++// Its `first` three are the bones its local script 201 draws come into
++// from room 71 (its scene so); the new engine draws each bone where its
++// row of kWorldPresetPlaces puts it, of as many places (1 to 3) as its
++// game draws, the right one among them while `count` is 1, as 201 has it.
++// The export plays it so through the game's own scripts (`drawScript` run
++// to its `draw`, the room come into from `back` by `backAt`'s door: the
++// first three touchable, the song's bones laid down and walked to, each
++// the next step and the next one drawn, the last `on` with `done`; a wrong
++// one `back`; a pass `count` 1; a pass at `most` `back`; come into from
++// `on` by its `onAt`: `count` at `onCount`) and tells one not so
++// (tools/export_worlds.py fails). Before, every way of room 72 led back to
++// room 71 and its bones were untouchable: LeChuck's fortress (room 73) was
++// reached only by travel. Not here: the bones' places as its game draws
++// them (each at its own), its dream (not shown: the tree's fall,
++// kWorldClimbs), room 130's and 131's own ways (all three come into from 71
++// are drawn alike), the archways' looks.
++// The song's draw (`draws`, 8; `orders`, each draw's bones in turn, read
++// with descumm from global script 88's eight strings and each bone's own
++// code, nothing copied): its game draws one of them at random, once (bit
++// 530), getRandomNr(7) + 1. The new engine draws it so, once, on coming
++// into the place the first time (its own draws, `_sequenceDraws`), and
++// keeps it as `drawValue` (kWorldSongDrawValue, 1 to 8, in its state
++// through a save); the export plays each of the eight. Draw 5 lays 745
++// down twice, at its first and its last.
++static const int kWorldSongDrawValue = 0x5F00; // (from 0529, mibuild: the coordinator's 0x5F00, one value)
++static_assert(kWorldSongDrawValue > 0x5000 && kWorldSongDrawValue + 1 <= 0x6000, "kWorldSongDrawValue below kWorldCarriedNeed's 0x6000");
++struct WorldRoomSequence { short game, room, drawScript, draws; int drawValue; int step; short stride, steps; int count; short most; int done; short back; int backAt; short on; int onAt; short onCount; int ways[2]; int things[8]; int first[3]; int orders[8][4]; };
++static const WorldRoomSequence kWorldRoomSequences[] = {{1, 72, 88, 8, kWorldSongDrawValue, 459, 3, 4, 457, 9, 0x8000 + 365, 71, 721, 73, 749, 9, {731, 732}, {741, 742, 743, 744, 745, 746, 747, 748}, {741, 742, 743}, {{741, 742, 746, 744}, {742, 747, 741, 744}, {743, 748, 747, 745}, {744, 747, 745, 743}, {745, 744, 747, 745}, {746, 741, 744, 747}, {747, 746, 741, 744}, {748, 747, 746, 741}}}};
++inline const WorldRoomSequence *worldRoomSequence(int game, int room) {
++	for (const WorldRoomSequence &r : kWorldRoomSequences) if (r.game == game && r.room == room) return &r;
++	return nullptr;
++}
++// (A draw's order: `orders` of 1 to `draws`; any other, the first.)
++static inline const int *worldRoomSequenceOrder(const WorldRoomSequence &r, int draw) {
++	return r.orders[(draw >= 1 && draw <= r.draws ? draw : 1) - 1];
++}
++inline int worldRoomSequenceThing(const WorldRoomSequence &r, int id) {
++	for (int k = 0; k < 8; ++k) if (r.things[k] && r.things[k] == id) return k;
++	return -1;
++}
++// (A row's `step`, `count` and `done` as a saved state keeps them, within
++// their most: `step` a multiple of `stride` to `stride` * `steps`, `count`
++// 0 to `most`, `done` 0 or 1, `drawValue` 1 to `draws`; -1 for one of no
++// row, or out of them, let go.)
++inline int worldRoomSequenceValue(int game, int var, int value) {
++	for (const WorldRoomSequence &r : kWorldRoomSequences) {
++		if (r.game != game) continue;
++		if (var == r.step) return value >= 0 && value <= r.stride * r.steps && value % r.stride == 0 ? value : -1;
++		if (var == r.count) return value >= 0 && value <= r.most ? value : -1;
++		if (var == r.done) return value == 0 || value == 1 ? value : -1;
++		if (var == r.drawValue) return value >= 1 && value <= r.draws ? value : -1;
++	}
++	return -1;
++}
+ // From 0483 a thing its place's own script makes untouchable in runs while
+ // a value kept is set, as a player finds it: a clock of turns. The Curse of
+ // Monkey Island's banjo player in the clearing (room 22's 590, `thing`;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index ebf05e70..87c3c333 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -18181,6 +18181,139 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		else ++climbsSo;
+ 	}
+ 	if (climbsSo) debug(1, "SCUMMVERSE world things: %s %d climbs as their scripts play them (kWorldClimbs)", kWorldGames[gameIndex].gameid, climbsSo);
++	// (From 0529 each row of kWorldRoomSequences played as a player plays its
++	// place, through the game's own scripts, a sentence at a time, each
++	// played on (its cut-scenes skipped as a player skips them) until the one
++	// played stands in control again: its `drawScript` run, the seed tried
++	// from 1 until it draws `draw`; the place come into from `back` by
++	// `backAt` (its instance of kWorldPresetInstances): its `first` three
++	// standing (state 1), touchable, where kWorldPresetPlaces puts them, no
++	// other touchable, `step` and `count` 0; a `first` not the song's first
++	// laid down (Push) and walked to: `back`; again, a pass (the archway its
++	// door did not come in by): still there, `count` 1, the song's first
++	// drawn; at `most`, a pass: `back`; again, the song's `order` each laid
++	// down and walked to: still there, `step` `stride` on, `count` 1, the
++	// next drawn, the last `on` with `done` set; `on`'s `onAt` walked to:
++	// the place, `count` at `onCount`. Else told (kWorldRoomSequences:
++	// tools/export_worlds.py fails). Put back after, with the seed and steps
++	// as they were: nothing exported changes.)
++	int sequencesSo = 0;
++	for (const WorldRoomSequence &r : kWorldRoomSequences) {
++		int pushVerb = 0;
++		for (uint q = 0; q < kinds.size(); ++q) if (kinds[q] == kWorldVerbPush) pushVerb = verbs[q];
++		const int instance = worldPresetInstance(gameIndex, r.room);
++		if (old || r.game != gameIndex || !pushVerb || !ownWalk || VAR_EGO == 0xFF || _game.version < 5 || instance < 0x80) continue;
++		const uint32 seed = _rnd.getSeed();
++		const char *stage = "";
++		const int32 budget = _scummverseStepBudget;
++		Common::Array<int> idle;
++		auto slotKey = [&](uint sl) { return (int)vm.slot[sl].where << 16 | vm.slot[sl].number; };
++		auto standing = [&]() {
++			idle.clear();
++			for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status != ssDead) idle.push_back(slotKey(sl));
++		};
++		auto played = [&](int verb, int a, int b) {
++			doSentence(verb, a, b);
++			int room = _currentRoom, still = 0, calm = 0;
++			for (int f = 0; f < 6000 && still < 8 && calm < 60 && !shouldQuit(); ++f) {
++				playOn(1, 0, 0);
++				if (_currentRoom != room) { room = _currentRoom; playOn(120, 0, 0); standing(); still = calm = 0; continue; }
++				const Actor *e = _actors[VAR(VAR_EGO)];
++				bool busy = _sentenceNum || vm.cutSceneStackPointer || e->_moving, more = false;
++				calm = busy ? 0 : calm + 1;
++				for (uint sl = 0; !busy && !more && sl < NUM_SCRIPT_SLOT; ++sl)
++					more = vm.slot[sl].status != ssDead && Common::find(idle.begin(), idle.end(), slotKey(sl)) == idle.end();
++				still = busy || more ? 0 : still + 1;
++			}
++			if (calm >= 60) standing();
++			return still >= 8 || calm >= 60;
++		};
++		auto present = [&](int o) { return getObjectIndex(o) > 0; };
++		// (The game as it starts, the song drawn, the one played in `back`, or
++		// in `on`, at the door they walk to there: arriving leaves their actor
++		// where it was, as kWorldClimbs' arrival has it.)
++		int draw = 1; // (from 0529, mibuild: each of its `draws` in turn)
++		auto begin = [&](int room, int door) {
++			putBack(); quiet(); _scummverseStepBudget = -1;
++			bool drawn = false;
++			for (uint32 seedTried = 1; seedTried <= 256 && !drawn; ++seedTried) {
++				_rnd.setSeed(seedTried);
++				runScript(r.drawScript, false, false, nullptr);
++				quiet();
++				drawn = readVar(100) == draw;
++			}
++			if (!drawn) { stage = "global script 88 not drawing `draw` (seeds 1 to 256)"; return false; }
++			_rnd.setSeed(0x5C0BE + r.room);
++			_resourceMapper[instance & 0x7F] = r.room;
++			if (!arrive(room, 0) || _currentRoom != room) { stage = "not arrived at"; return false; }
++			if (!present(door)) { stage = "its door not there"; return false; }
++			int x = 0, y = 0, dir = 0;
++			getObjectXYPos(door, x, y, dir);
++			Actor *e = _actors[VAR(VAR_EGO)];
++			const AdjustBoxResult spot = e->adjustXYToBeInBox(x, y);
++			e->putActor(spot.x, spot.y, _currentRoom);
++			playOn(30, 0, 0);
++			standing();
++			return true;
++		};
++		auto drawnSo = [&](int o) { return present(o) && getState(o) == 1 && !untouchable(o); };
++		Common::String why;
++		const int *order = r.orders[0];
++		auto into = [&]() {
++			if (!begin(r.back, r.backAt)) { why = Common::String::format("`back` (room %d): %s", r.back, stage); return false; }
++			const bool walked = played(ownWalk, r.backAt, 0);
++			if (!walked || _currentRoom != instance) { why = Common::String::format("`backAt` (%d) walked to%s: in room %d, not %d", r.backAt, walked ? "" : " (not played out)", _currentRoom, instance); return false; }
++			return true;
++		};
++		const char *wrong = nullptr;
++		for (draw = 1; draw <= r.draws && !wrong; ++draw) {
++		order = worldRoomSequenceOrder(r, draw);
++		if (!into()) wrong = "the place not come into from `back` by `backAt`";
++		else {
++			int shown = 0, others = 0;
++			for (int t : r.things) {
++				bool first = false;
++				for (int f : r.first) first = first || f == t;
++				if (first) {
++					bool placed = false;
++					for (const WorldPresetPlace &p : kWorldPresetPlaces)
++						if (p.game == gameIndex && p.room == r.room && p.object == t && present(t)) placed = _objs[getObjectIndex(t)].x_pos == p.x8 * 8 && _objs[getObjectIndex(t)].y_pos == p.y8 * 8;
++					shown += drawnSo(t) && placed;
++				} else others += present(t) && !untouchable(t);
++			}
++			if (shown != 3 || others || keptRead(r.step) || keptRead(r.count)) wrong = "its first three not standing, touchable and placed alone, or its step or passes not 0";
++		}
++		const int otherFirst = r.first[0] == order[0] ? r.first[1] : r.first[0];
++		if (!wrong && (!played(pushVerb, otherFirst, 0) || getState(otherFirst) != 2 || !played(ownWalk, otherFirst, 0) || _currentRoom != r.back)) wrong = "a wrong one laid down and walked to: not `back`";
++		// (A pass: the archway not come in by. The one come in by has class 6
++		// set (local script 202 takes that one back); the pass has it clear.)
++		auto pass = [&]() {
++			int way = 0;
++			for (int w : r.ways) if (present(w) && !getClass(w, 6)) way = w;
++			return way && played(ownWalk, way, 0);
++		};
++		if (!wrong && (!into() || !pass() || _currentRoom != instance || keptRead(r.count) != 1 || !drawnSo(order[0]))) wrong = "a pass: not still there, its passes 1, the song's first drawn";
++		if (!wrong) { keptWrite(r.count, r.most); if (!pass() || _currentRoom != r.back) wrong = "a pass at `most`: not `back`"; }
++		if (!wrong && !into()) wrong = "the place not come into again";
++		// (A draw whose first bone is not among the first three (4 to 8): a
++		// pass first, as a player must, its first bone drawn then.)
++		bool firstAmong = false;
++		for (int f : r.first) firstAmong = firstAmong || f == order[0];
++		if (!wrong && !firstAmong && (!pass() || _currentRoom != instance || keptRead(r.count) != 1 || !drawnSo(order[0]))) wrong = "a draw's first bone not among the first three: a pass not drawing it";
++		for (int k = 0; k < r.steps && !wrong; ++k) {
++			const int bone = order[k];
++			if (!drawnSo(bone) || !played(pushVerb, bone, 0) || getState(bone) != 2 || !played(ownWalk, bone, 0)) wrong = "one of the song's not standing, not laid down, or not walked to";
++			else if (k + 1 < r.steps && (_currentRoom != instance || keptRead(r.step) != (k + 1) * r.stride || keptRead(r.count) != 1 || !drawnSo(order[k + 1]))) wrong = "one of the song's walked to: not still there, its step on, its passes 1, the next drawn";
++			else if (k + 1 == r.steps && (_currentRoom != r.on || keptRead(r.done) != 1)) wrong = "the song's last walked to: not `on`, `done` not set";
++		}
++		if (!wrong && (!begin(r.on, r.onAt) || !played(ownWalk, r.onAt, 0) || _currentRoom != instance || keptRead(r.count) != r.onCount)) wrong = "`on`'s `onAt` walked to: not the place, its passes not `onCount`";
++		if (wrong && why.empty()) why = Common::String::format("draw %d, then in room %d, step %d, passes %d, done %d", draw, _currentRoom, keptRead(r.step), keptRead(r.count), keptRead(r.done));
++		}
++		quiet(); putBack(); _rnd.setSeed(seed); _scummverseStepBudget = budget;
++		if (wrong) warning("SCUMMVERSE world things: %s room %d: its passes not as its scripts play them (kWorldRoomSequences: %s%s%s)", kWorldGames[gameIndex].gameid, r.room, wrong, why.empty() ? "" : "; ", why.c_str());
++		else ++sequencesSo;
++	}
++	if (sequencesSo) debug(1, "SCUMMVERSE world things: %s %d places' passes as their scripts play them (kWorldRoomSequences)", kWorldGames[gameIndex].gameid, sequencesSo);
+ 	// (From 0420 a row of kWorldAnswerShows checked as its game shows its
+ 	// person by each thing of its `by`, which the record below cannot: there
+ 	// the place is arrived at directly, so its game's choice of the thing is
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 81cddebe..7b6b9e2e 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -171,7 +171,7 @@ static bool keptBool(const char *key, bool otherwise) {
+ 	return ConfMan.hasKey(key) && Common::parseBool(ConfMan.get(key), value) ? value : otherwise;
+ }
+ 
+-SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance"), _marksDraws("scummverse-marks"), _runDraws("scummverse-runs"), _blinkDraws("scummverse-blinks"), _minesSeeds("scummverse-mines") {
++SandboxEngine::SandboxEngine(OSystem *syst, const ADGameDescription *desc) : Engine(syst), _desc(desc), _random("scummverse"), _draws("scummverse_draws"), _chance("scummverse-chance"), _marksDraws("scummverse-marks"), _runDraws("scummverse-runs"), _blinkDraws("scummverse-blinks"), _minesSeeds("scummverse-mines"), _sequenceDraws("scummverse-sequence") {
+ 	_phone = {scummverseTalkAppearance, scummverseTalkVisitor, scummverseTalkScene, scummverseTalkPicking, scummverseTalkPick, scummverseTravelScene,
+ 		scummverseCastGame, scummverseCastMember, scummverseCastShow, scummversePlacesBegin, scummversePlacesItem, scummversePlacesCancel, scummversePlacesShow, scummversePlacesHide,
+ 		scummverseAIRemark, scummverseAIPoll};
+@@ -2423,6 +2423,40 @@ bool SandboxEngine::walkGoes(int target) const {
+ 	return from >= 0 && valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key) && PanelBridge::answerGoes(_game, _room, id, kWorldVerbWalk, from, 0, place, px, py, facing, key);
+ }
+ 
++// From 0529 a door whose own walk reads another thing's picture
++// (kWorldValueReaders' rows of Walk by a value of kWorldPictureValues) and
++// whose things file answers that walk at another of its values or from its
++// other picture, but not as it is now: its game's walk goes nowhere then (nothing
++// filed: nothing said, nothing changed). Monkey Island 2's huge door (room
++// 73, 750) while the doggie door (752) is shut, and the doggie door itself
++// shut (its walk answered from its picture 1 only). Before, the map's way was
++// taken whatever the picture. Only rows by a picture value: those of other
++// values are as before.
++bool SandboxEngine::walkRefused(int id) const {
++	if (_game < 0 || _game >= worldGameCount() || !ownSentences(_game)) return false;
++	int from = -1;
++	for (int o = 0; o < StageBridge::objectCount() && from < 0; ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == id) from = pictureNow(o, id);
++	}
++	int key[2];
++	if (from < 0 || valueReader(_game, _room, id, kWorldVerbWalk, from, 0, key)) return false;
++	for (const WorldValueReader &v : kWorldValueReaders) {
++		if (v.game != _game || v.room != _room || v.object != id || v.kind != kWorldVerbWalk || v.with || v.marks || worldValueAlso(v) || !worldPictureValue(_game, v.reads)) continue;
++		const int now = valueNow(_game, v.reads) & 0xFF;
++		for (const WorldKeptValue &k : kWorldKeptValues) {
++			if (k.game != _game || k.var != v.reads) continue;
++			for (int x = -1; x < (int)(sizeof(k.values) / sizeof(k.values[0])); ++x) {
++				const int value = x < 0 ? 0 : k.values[x];
++				if (x >= 0 && !value) continue;
++				for (int at = 0; at < 2; ++at)
++					if (!(at == from && (value & 0xFF) == now) && PanelBridge::valueAnswered(_game, _room, id, kWorldVerbWalk, at, 0, worldValueNeed(v), value & 0xFF)) return true;
++			}
++		}
++	}
++	return false;
++}
++
+ void SandboxEngine::walkToDoor(int link, double x, double y) {
+ 	StageBridge::walkTo(_player, x, y);
+ 	// (No way there worked out: no end to go through from.)
+@@ -4172,6 +4206,189 @@ void SandboxEngine::blinkStep(int ticks) {
+ 	if (answered && !_testing) saveState();
+ }
+ 
++// From 0529 a place of kWorldRoomSequences come into by a way of its
++// game (entryValues): from `back`, its first things drawn (its game's own
++// draw from there, the export's scene), from `on` drawn anew with `count`
++// at `onCount` (its door's), each time; the way come in by the archway
++// nearest to the one played, the way back to where they came from.
++void SandboxEngine::sequenceEntered(int game, int room, int from) {
++	// (Its `back` come into: `step` and `count` let go, as room 71's entry
++	// clears them. Not kept values of kWorldKeptValues (no answer exported
++	// reads or leaves them): the new engine's own, kept in its state.)
++	for (const WorldRoomSequence &b : kWorldRoomSequences)
++		if (b.game == game && b.back == room && !_touring.on) { _kept.erase(game * 65536 + b.step); _kept.erase(game * 65536 + b.count); }
++	const WorldRoomSequence *r = game >= 0 && !_touring.on ? worldRoomSequence(game, room) : nullptr;
++	if (!r || game != _game || room != _room) return;
++	_sequence = Sequence();
++	_sequence.game = game; _sequence.room = room; _sequence.prev = from;
++	_sequence.back = sequenceBack(*r);
++	sequenceSong(*r); // (its song drawn the first time, as global script 88 draws it)
++	if (from == r->on) _kept[game * 65536 + r->count] = r->onCount;
++	if (from == r->back) sequenceDraw(*r, true, false);
++	else if (from == r->on) sequenceDraw(*r, false, false);
++}
++
++// (Its song's draw, `drawValue`: one of `draws` at random the first time
++// (global script 88's getRandomNr(7) + 1, drawn once), by the new engine's
++// own draws, then kept, in its state through a save.)
++int SandboxEngine::sequenceSong(const WorldRoomSequence &r) {
++	const int key = r.game * 65536 + r.drawValue;
++	if (!_kept.contains(key) || worldRoomSequenceValue(r.game, r.drawValue, _kept[key]) < 0) _kept[key] = 1 + (int)_sequenceDraws.getRandomNumber(r.draws - 1);
++	return _kept[key];
++}
++
++// (The archway of its `ways` nearest to the one played: the way come in by.)
++int SandboxEngine::sequenceBack(const WorldRoomSequence &r) {
++	double px = 0, py = 0, best = -1;
++	int way = r.ways[0];
++	if (_player >= 0) StageBridge::position(_player, px, py);
++	for (int w : r.ways)
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int id, ox, oy, ow, oh, wx, wy, state;
++			double x, y;
++			if (!StageBridge::object(o, id, ox, oy, ow, oh, wx, wy, state) || id != w || !doorPoint(o, x, y)) continue;
++			const double d = (x - px) * (x - px) + (y - py) * (y - py);
++			if (best < 0 || d < best) { best = d; way = w; }
++		}
++	return way;
++}
++
++// (Its things drawn as its game draws them (room 72's local scripts 201 and
++// 200): `first`, its first three; else one to three of the places its rows
++// of kWorldPresetPlaces give them, a thing at each, by the new engine's own
++// draws, the song's at `step` among them with `guarantee` (`count` 1, not
++// `done`), as 201 puts it in for one drawn. Each drawn standing (picture
++// 1) and touchable, the others not.)
++void SandboxEngine::sequenceDraw(const WorldRoomSequence &r, bool first, bool guarantee) {
++	int at[8], places[8], placeCount = 0;
++	for (int k = 0; k < 8; ++k) {
++		at[k] = -1;
++		for (const WorldPresetPlace &p : kWorldPresetPlaces)
++			if (p.game == r.game && p.room == r.room && p.object == r.things[k]) at[k] = p.x8 * 256 + p.y8;
++		bool known = false;
++		for (int n = 0; n < placeCount; ++n) known = known || places[n] == at[k];
++		if (!known) places[placeCount++] = at[k];
++	}
++	bool shown[8] = {false};
++	if (first) {
++		for (int k = 0; k < 8; ++k) for (int f : r.first) shown[k] = shown[k] || r.things[k] == f;
++	} else {
++		// (How many: one to three, as 201's Var[370]; which places, then a thing
++		// at each, one of those placed there.)
++		const int count = MIN(placeCount, 1 + (int)_sequenceDraws.getRandomNumber(2));
++		bool taken[8] = {false};
++		for (int n = 0; n < count; ++n) {
++			int pick = (int)_sequenceDraws.getRandomNumber(placeCount - 1 - n);
++			for (int q = 0; q < placeCount; ++q) if (!taken[q] && pick-- == 0) { taken[q] = true; break; }
++		}
++		const int step = keptValue(r.game, r.step) / MAX(1, (int)r.stride);
++		const int right = guarantee && step < r.steps && !keptValue(r.game, r.done) ? worldRoomSequenceThing(r, worldRoomSequenceOrder(r, sequenceSong(r))[step]) : -1;
++		if (right >= 0) {
++			bool there = false;
++			for (int q = 0; q < placeCount; ++q) there = there || (taken[q] && places[q] == at[right]);
++			// (Not among them: in place of one of them, as 201 puts it.)
++			if (!there) {
++				int pick = (int)_sequenceDraws.getRandomNumber(count - 1);
++				for (int q = 0; q < placeCount; ++q) if (taken[q] && pick-- == 0) { taken[q] = false; break; }
++				for (int q = 0; q < placeCount; ++q) if (places[q] == at[right]) taken[q] = true;
++			}
++		}
++		for (int q = 0; q < placeCount; ++q) {
++			if (!taken[q]) continue;
++			int there[8], thereCount = 0;
++			for (int k = 0; k < 8; ++k) if (r.things[k] && at[k] == places[q]) there[thereCount++] = k;
++			if (!thereCount) continue;
++			int k = there[_sequenceDraws.getRandomNumber(thereCount - 1)];
++			if (right >= 0 && at[right] == places[q]) k = right;
++			shown[k] = true;
++		}
++	}
++	for (int k = 0; k < 8; ++k) {
++		if (!r.things[k]) continue;
++		setPicture(r.room, r.things[k], shown[k] ? 1 : 0);
++		_touched[thingKey(r.game, r.room, r.things[k])] = shown[k] ? kTouchedTouchable : kTouchedUntouchable;
++	}
++	layInside();
++	_dirty = true;
++}
++
++// (The one played put at a thing there: its walk-to point.)
++void SandboxEngine::sequencePlace(int id) {
++	for (int o = 0; o < StageBridge::objectCount() && _player >= 0; ++o) {
++		int oid, ox, oy, ow, oh, wx, wy, state;
++		double x, y;
++		if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id && doorPoint(o, x, y)) { StageBridge::place(_player, x, y); return; }
++	}
++}
++
++// From 0529 a verb on a thing of a place of kWorldRoomSequences: Push or
++// Pull lays it down (its picture 2, as its events 5 and 6), standing or
++// down. False: not it.
++bool SandboxEngine::sequenceVerb(int id, int kind) {
++	const WorldRoomSequence *r = _game >= 0 && !_touring.on ? worldRoomSequence(_game, _room) : nullptr;
++	if (!r || worldRoomSequenceThing(*r, id) < 0 || (kind != kWorldVerbPush && kind != kWorldVerbPull) || touchOf(_game, _room, id) == kTouchedUntouchable) return false;
++	if (pictureIn(_game, _room, id) == 1) setPicture(_room, id, 2);
++	if (!_testing) saveState();
++	return true;
++}
++
++// From 0529 a door of a place of kWorldRoomSequences reached (reachDoor):
++// one of its things, a walk to it: laid down (picture 2), the song's way
++// (room 72's local script 205): with `done` on; the right one at `step`
++// `stride` on, the last `done` and on, else `count` 1 and drawn again (the
++// one played at one of those drawn); a wrong one back; standing, nothing.
++// One of its `ways`: the way come in by back where it leads (`on`: there;
++// a pass: drawn as it is, come in by the other), else its map's way; the
++// other a pass, `count` one more: past `most` its map's way (`back`), else
++// drawn again, come in by the other (room 72's local script 202). False:
++// not it (its map's way then).
++bool SandboxEngine::sequenceDoor(int id) {
++	const WorldRoomSequence *r = _game >= 0 && !_touring.on ? worldRoomSequence(_game, _room) : nullptr;
++	if (!r) return false;
++	if (_sequence.game != _game || _sequence.room != _room) { _sequence = Sequence(); _sequence.game = _game; _sequence.room = _room; _sequence.back = sequenceBack(*r); }
++	auto goTo = [&](int room, int at) {
++		if (_holding.kind || _pairing.kind) letGo();
++		_going = Going();
++		_going.game = _game; _going.from = _room; _going.id = id; _going.room = room; _going.at = at;
++		_dirty = true;
++	};
++	const int k = worldRoomSequenceThing(*r, id);
++	if (k >= 0) {
++		if (pictureIn(_game, _room, id) != 2) return true;
++		const int step = keptValue(_game, r->step);
++		if (keptValue(_game, r->done)) { goTo(r->on, r->onAt); return true; }
++		if (step / MAX(1, (int)r->stride) >= r->steps || worldRoomSequenceOrder(*r, sequenceSong(*r))[step / MAX(1, (int)r->stride)] != id) { goTo(r->back, r->backAt); return true; }
++		_kept[_game * 65536 + r->step] = step + r->stride;
++		if ((step + r->stride) / MAX(1, (int)r->stride) >= r->steps) { _kept[_game * 65536 + r->done] = 1; goTo(r->on, r->onAt); return true; }
++		_kept[_game * 65536 + r->count] = 1;
++		sequenceDraw(*r, false, true);
++		int drawn[8], count = 0;
++		for (int t : r->things) if (t && pictureIn(_game, _room, t) == 1) drawn[count++] = t;
++		if (count) sequencePlace(drawn[_sequenceDraws.getRandomNumber(count - 1)]);
++		_sequence.prev = _room;
++		if (!_testing) saveState();
++		return true;
++	}
++	if (id != r->ways[0] && id != r->ways[1]) return false;
++	const int other = id == r->ways[0] ? r->ways[1] : r->ways[0];
++	if (id == _sequence.back) {
++		if (_sequence.prev == r->on) { goTo(r->on, r->onAt); return true; }
++		if (_sequence.prev != _room) return false;
++		sequencePlace(other);
++		_sequence.back = other;
++		if (!_testing) saveState();
++		return true;
++	}
++	const int count = keptValue(_game, r->count) + 1;
++	if (count > r->most) return false;
++	_kept[_game * 65536 + r->count] = count;
++	sequenceDraw(*r, false, count == 1);
++	sequencePlace(other);
++	_sequence.back = other; _sequence.prev = _room;
++	if (!_testing) saveState();
++	return true;
++}
++
+ // From 0418 things gathered (kWorldGatherings: The Dig's map plates): as
+ // a tap takes the last of them, the others carried or shown where they are
+ // set (global script 223), 260's bits set: the holders refuse them, and the
+@@ -6725,6 +6942,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && rcAct(target, sid, kind)) return; } // (from 0630: kWorldRcDrives)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && padAct(sid, kind)) return; } // (from 0634: kWorldDialPads)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && switchesAct(sid, kind)) return; } // (from 0634: kWorldTimedChecks)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && sequenceVerb(sid, kind)) { sentence(waitingLine()); return; } } // (from 0529: kWorldRoomSequences)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -11016,6 +11234,7 @@ void SandboxEngine::entryValues(int game, int room, int from) {
+ 			if (e.value) _kept[game * 65536 + e.var] = e.value;
+ 			else _kept.erase(game * 65536 + e.var);
+ 		}
++	sequenceEntered(game, room, from); // (from 0529 kWorldRoomSequences)
+ 	// (From 0484 one made touchable on entering, as its arrival's talk leaves
+ 	// it, kWorldEntryTouches: Monkey Island 2's grog mug on the bar.)
+ 	for (const WorldEntryTouch &t : kWorldEntryTouches)
+@@ -12000,6 +12219,14 @@ void SandboxEngine::reachDoor() {
+ 	// (From 0470 a vortex's door, kWorldVortexRows: through only open and the
+ 	// one drawn; on the tour's way, gone through.)
+ 	if (!_touring.on && vortexStops(link.object)) { _door = -1; return; }
++	// (From 0529 a door of a place of kWorldRoomSequences: its things, its
++	// archways, as its game's scripts lead them; on the tour's way, gone
++	// through.)
++	if (!_touring.on && sequenceDoor(link.object)) { _door = -1; sentence(waitingLine()); return; }
++	// (From 0529 a door whose own walk its game answers by another thing's
++	// picture only (walkRefused): nowhere then; on the tour's way, gone
++	// through.)
++	if (!_touring.on && walkRefused(link.object)) { _door = -1; sentence(waitingLine()); return; }
+ 	// (Shut: seen opening a moment first, as the game shows it open; not a
+ 	// door to somewhere not installed.)
+ 	if (installed(_game, link.target) && openDoor(link.object)) { thingSets(link.object, kWorldVerbOpen); _opening = kDoorOpening; return; }
+@@ -14816,7 +15043,10 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 				if (var >= kWorldPlayerHeld ? worldSwitchOfActor(g, value) != nullptr : (var - kWorldPlayerAt) % 3 ? value >= 0 : value > 0 && installed(g, value)) keptNow[g * 65536 + var] = value;
+ 				continue;
+ 			}
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
++			// (From 0529 a place's passes, kWorldRoomSequences: its step, passes
++			// and done bit within their most; else let go.)
++			const bool sequenced = g >= 0 && g < worldGameCount() && worldRoomSequenceValue(g, var, value) >= 0;
++			if (g >= 0 && g < worldGameCount() && (sequenced || worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 		}
+ 		Common::Array<Later> later;
+@@ -33986,6 +34216,127 @@ SandboxEngine::Mi2Largo SandboxEngine::mi2LargoPlayed() {
+ 			ok = ok && check(crateDo(kWorldVerbUse) && _game == g && _room == 70 && keptValue(g, bag) == 1, "the crate used: the one played not in LeChuck's fortress (room 70)");
+ 			if (ok) ++c.crate;
+ 		}
++		// (From 0529 LeChuck's fortress (rooms 71 to 74; kWorldRoomSequences'
++		// row of room 72, the huge door's and the doggie door's rows of
++		// kWorldValueReaders), afresh: into the bones' room from room 71 by 721,
++		// its first three standing and touchable, no other; a wrong one laid
++		// down and walked to: back in room 71, the song's step 0; the passes:
++		// the first draws the song's first bone, ten lead back to room 71, the
++		// passes let go there; the song's order laid down and walked to, each
++		// the next step, the next one drawn, through a save and a load at the
++		// third (its step kept, its bones as they were); the fourth into room
++		// 73 with bit 365, by 749; there the huge door walked to with the
++		// doggie door shut: still there; opened (the doggie door open and
++		// touchable, its class kept, + 183); the huge door walked to: room 74;
++		// back, the doggie door shut and walked to: still there; opened and
++		// walked to: room 74.)
++		const WorldRoomSequence *bones = worldRoomSequence(g, 72);
++		if (ok && bones && installed(g, 71) && installed(g, 72) && installed(g, 73) && installed(g, 74) && worldPresetInstance(g, 72) && worldValueRevealed(g, 73, 752)) {
++			what = "LeChuck's fortress: the bones' order and the doggie door (rooms 71 to 74)";
++			fresh();
++			auto doorAt = [&](int id) {
++				const WorldMap *fortressMap = worldMap(g);
++				int l = -1;
++				for (int n = 0; fortressMap && n < fortressMap->linkCount && l < 0; ++n) if (fortressMap->links[n].room == _room && fortressMap->links[n].object == id) l = n;
++				const int o = thingIn(id);
++				double x = 0, y = 0;
++				if (l < 0 || o < 0 || !isDoor(o) || !doorPoint(o, x, y)) return false;
++				_holding = Pair(); _pairing = Pair();
++				_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++				_door = l; _doorTapX = x; _doorTapY = y;
++				walkToDoor(l, x, y);
++				for (int t = 0; t < 20000 && (_door >= 0 || StageBridge::moving(_player) || _going.room || _action); ++t) step(1);
++				settle();
++				return true;
++			};
++			auto verbAt = [&](int kind, int id) {
++				const int o = thingIn(id);
++				if (o < 0) return false;
++				_holding = Pair(); _pairing = Pair();
++				_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++				useOn(kind, -1, o);
++				settle();
++				return true;
++			};
++			auto standing = [&](int id) { const int o = thingIn(id); return o >= 0 && isDoor(o) && pictureIn(g, 72, id) == 1; };
++			auto firstDrawn = [&]() {
++				int drawn = 0, others = 0;
++				for (int t : bones->things) {
++					bool first = false;
++					for (int f : bones->first) first = first || f == t;
++					if (first) drawn += standing(t); else others += touchOf(g, 72, t) != kTouchedUntouchable;
++				}
++				return drawn == 3 && !others;
++			};
++			auto into = [&]() { return enter(g, 71, 0, problem) && doorAt(bones->backAt) && _game == g && _room == 72; };
++			auto layWalk = [&](int id) { return standing(id) && verbAt(kWorldVerbPush, id) && pictureIn(g, 72, id) == 2 && doorAt(id); };
++			const int stepVar = bones->step, passes = bones->count, other = bones->first[1];
++			// (Its song's draw 1 for this, as before: from 0529, mibuild, drawn.)
++			_kept[g * 65536 + bones->drawValue] = 1;
++			const int *song1 = worldRoomSequenceOrder(*bones, 1);
++			ok = check(into() && firstDrawn() && !keptValue(g, stepVar) && !keptValue(g, passes), "into the bones' room from room 71 by 721: not its first three standing and touchable alone, its step and passes 0");
++			ok = ok && check(other != song1[0] && layWalk(other) && _room == bones->back && !keptValue(g, stepVar), "a wrong bone laid down and walked to: not back in room 71, the song's step 0");
++			// (The passes: the archway not come in by.)
++			ok = ok && check(into(), "into the bones' room again: not there");
++			const int back = _sequence.back, on = back == bones->ways[0] ? bones->ways[1] : bones->ways[0];
++			ok = ok && check(back == bones->ways[1] && doorAt(on) && _room == 72 && keptValue(g, passes) == 1 && standing(song1[0]) && _sequence.back == back,
++				"a pass from the first draw: not still the bones' room, its passes 1, the song's first bone drawn, come out of the other archway (the way back still)");
++			for (int n = 2; ok && n <= bones->most; ++n) ok = check(doorAt(on) && _room == 72 && keptValue(g, passes) == n, "a pass: not still the bones' room, its passes one more");
++			ok = ok && check(doorAt(on) && _room == bones->back && !keptValue(g, passes), "a pass past 9: not back in room 71, its passes let go");
++			// (The song's order.)
++			ok = ok && check(into(), "into the bones' room a third time: not there");
++			for (int k = 0; ok && k < bones->steps; ++k) {
++				const int bone = song1[k];
++				ok = check(layWalk(bone), "a bone of the song not standing, not laid down, or not walked to");
++				if (!ok) break;
++				if (k + 1 < bones->steps) {
++					ok = check(_room == 72 && keptValue(g, stepVar) == (k + 1) * bones->stride && keptValue(g, passes) == 1 && standing(song1[k + 1]),
++						"a bone of the song walked to: not still the bones' room, its step on, its passes 1, the next bone drawn");
++					if (ok && k == 1) {
++						bool drawnWas[8];
++						for (int t = 0; t < 8; ++t) drawnWas[t] = standing(bones->things[t]);
++						ok = check(saved() && enter(g, 72, 0, problem) && keptValue(g, stepVar) == 2 * bones->stride, "the song's step not kept through a save and a load");
++						for (int t = 0; ok && t < 8; ++t) ok = check(standing(bones->things[t]) == drawnWas[t], "the bones drawn not as they were through a save and a load");
++					}
++				} else ok = check(_game == g && _room == bones->on && keptValue(g, bones->done) == 1, "the song's last bone walked to: not in LeChuck's fortress (room 73), bit 365 kept");
++			}
++			// (The doggie door.)
++			const int doggie = 752, huge = 750, opened = kWorldClassValue + 183;
++			auto inFortress = [&]() { return _game == g && _room == 73; };
++			ok = ok && check(inFortress() && touchOf(g, 73, doggie) != kTouchedTouchable && !keptValue(g, opened) && doorAt(huge) && inFortress(), "the huge door walked to with the doggie door shut: not still in room 73");
++			ok = ok && check(verbAt(kWorldVerbOpen, huge) && inFortress() && pictureIn(g, 73, doggie) == 1 && touchOf(g, 73, doggie) == kTouchedTouchable && keptValue(g, opened) == 1,
++				"the huge door opened: the doggie door not open and touchable, its class not kept (+ 183)");
++			ok = ok && check(doorAt(huge) && _game == g && _room == 74, "the huge door walked to with the doggie door open: not in room 74");
++			ok = ok && check(enter(g, 73, 0, problem) && verbAt(kWorldVerbClose, doggie) && pictureIn(g, 73, doggie) == 0 && doorAt(doggie) && inFortress(), "the doggie door shut and walked to: not still in room 73");
++			ok = ok && check(verbAt(kWorldVerbOpen, doggie) && pictureIn(g, 73, doggie) == 1 && doorAt(doggie) && _game == g && _room == 74, "the doggie door opened and walked to: not in room 74");
++			// (From 0529, mibuild, the song as its game draws it, one of eight: a
++			// save with draw 5 loaded (its first bone, 745, not among the first
++			// three; 745 again at its last), its draw kept; into the bones' room
++			// from room 71: its first three; a pass: 745 drawn; its order laid
++			// down and walked to, each the next step: room 73, bit 365, the draw
++			// still 5. Then afresh, a first arrival: one of 1 to 8 drawn and kept.)
++			const int five = 5, *song5 = worldRoomSequenceOrder(*bones, five);
++			int firstDraw = 0;
++			if (ok) {
++				fresh();
++				_kept[g * 65536 + bones->drawValue] = five;
++				ok = check(enter(g, 71, 0, problem) && saved() && keptValue(g, bones->drawValue) == five, "the song's draw 5 not kept through a save and a load");
++				ok = ok && check(into() && firstDrawn() && keptValue(g, bones->drawValue) == five, "draw 5: into the bones' room: not its first three, or its draw not 5");
++				const int back5 = _sequence.back, pass5 = back5 == bones->ways[0] ? bones->ways[1] : bones->ways[0];
++				ok = ok && check(doorAt(pass5) && _room == 72 && keptValue(g, passes) == 1 && standing(song5[0]), "draw 5: a pass: not still the bones' room, its passes 1, its first bone (745) drawn");
++				for (int k = 0; ok && k < bones->steps; ++k) {
++					ok = check(layWalk(song5[k]), "draw 5: a bone of its song not standing, not laid down, or not walked to");
++					if (ok && k + 1 < bones->steps) ok = check(_room == 72 && keptValue(g, stepVar) == (k + 1) * bones->stride && keptValue(g, passes) == 1 && standing(song5[k + 1]), "draw 5: a bone of its song walked to: not its step on, its next bone drawn");
++				}
++				ok = ok && check(_game == g && _room == bones->on && keptValue(g, bones->done) == 1 && keptValue(g, bones->drawValue) == five, "draw 5: its last bone walked to: not in room 73 with bit 365, or its draw not kept");
++				fresh();
++				ok = ok && check(into() && keptValue(g, bones->drawValue) >= 1 && keptValue(g, bones->drawValue) <= bones->draws, "a first arrival: the song not drawn, one of 1 to 8");
++				firstDraw = keptValue(g, bones->drawValue);
++				ok = ok && check(saved() && keptValue(g, bones->drawValue) == firstDraw, "a first arrival's draw not kept through a save and a load");
++				warning("SCUMMVERSE sandbox selftest Monkey Island 2's song: draw %d of %d played through a save and a load (%d steps, its first bone after a pass), a first arrival drawn %d and kept%s", five, (int)bones->draws, (int)bones->steps, firstDraw, ok ? "" : "; FAILED");
++			}
++			if (ok) ++c.fortress;
++		}
+ 		// (From 0363 the dog's piece the one given, afresh: the four carried by
+ 		// their names, 700 given to Wally, as its row of kWorldValueReaders.)
+ 		if (ok && since0359) {
+@@ -45314,8 +45665,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0320) Monkey Island 2's Largo's things as a player gets them:
+ 	// see mi2LargoPlayed.
+ 	const Mi2Largo largo = mi2LargoPlayed();
+-	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times; from 0479 the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, %d times; from 0484 the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, %d times; the pieces of the map counted, their Use carried by the count, %d times; from 0528 Part III begun, the swamp's crate shown once Wally is taken, opened, closed and used, the voyage to LeChuck's fortress, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
+-		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.tree, largo.stool, largo.pieces, largo.crate, largo.choices, largo.kept, largo.failed);
++	warning("SCUMMVERSE sandbox selftest Monkey Island 2's Largo's things: %d of %d played as a player plays them (his bra got: the bucket of mud over his door, his laundry left, its claim ticket found behind his door shut and given to Mad Marty; Mad Marty talked to, each question asked once; his spit shown by his business asked about and taken on the cartographer's paper; his grandfather's bone dug up; from 0330 his business kept, the bra by Mad Marty's talk with the ticket carried, the voodoo doll made from the four; from 0342 Part I's end, the pins on the doll in his room, the voodoo lady's talk after it; from 0347 Part II's end, the four pieces of the map given to Wally, her love potion, the juju bag, her talk after it; from 0359 the antique dealer's piece for the figurehead, the dog's by room 62's maps; from 0363 the dog got past the gardener; from 0380 Elaine's piece blown out of the garden and taken by the bird, %d times; from 0381 her talk played to it, %d times; from 0382 the fishing contest won, %d times; the pole used on Elaine's piece in the tree, %d times; a coffin looked into, %d times; from 0383 out of Rapp Scallion's coffin, his talk played to his piece, %d times; from 0384 the Ashes-2-Go got by the voodoo lady's talk by her jar, %d times; from 0406 a book checked out by the librarian's talk, %d times; from 0407 a card written down at the card catalog, %d times; from 0419 Rapp Scallion's ghost shown beside his coffin, his talk after it, %d times; from 0420 the book her talk after the pins gives kept as Big Whoop's, %d times; from 0436 Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, %d times; the skeleton's brick lit by the statue and pushed, %d times; from 0437 the mirror bought, the bar's drinking contest won, %d times; the bricks pulled, the skeleton's piece picked up, %d times; from 0456 the near-grog got by the leaflet on the poster, the postman and the vanilla envelope in the jail, %d times; from 0468 the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for, %d times; from 0479 the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again, %d times; from 0484 the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, %d times; the pieces of the map counted, their Use carried by the count, %d times; from 0528 Part III begun, the swamp's crate shown once Wally is taken, opened, closed and used, the voyage to LeChuck's fortress, %d times; from 0529 the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door, %d times), %d choices tapped, %d kept through saves and loads; %d failed",
++		largo.played, largo.cases, largo.blown, largo.elaine, largo.contest, largo.pole, largo.coffin, largo.rapp, largo.ashes, largo.book, largo.card, largo.ghost, largo.bigWhoop, largo.phatt, largo.brick, largo.bar, largo.skeleton, largo.postman, largo.bigHat, largo.tree, largo.stool, largo.pieces, largo.crate, largo.fortress, largo.choices, largo.kept, largo.failed);
+ 	failed += largo.failed;
+ 	// (From 0303) Day of the Tentacle's kids' own things from its start, what
+ 	// they show, and the vinegar of its time capsule, as a player plays them
+@@ -48905,6 +49256,39 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 					_kept[g * 65536 + kWorldVortexValue] = worldVortexDoor(*v, link.object) + 1;
+ 					_kept[g * 65536 + kWorldVortexValue + 3] = 1 << worldVortexDoor(*v, link.object);
+ 				}
++				// (From 0529 a place of kWorldRoomSequences: its passes at `most`, so
++				// that a pass leads back by its map's way; one of its things laid
++				// down at a step it is not the song's, so that its walk leads back
++				// so too, as a player's wrong one.)
++				if (const WorldRoomSequence *r = worldRoomSequence(g, link.room)) {
++					_sequence = Sequence();
++					_kept[g * 65536 + r->count] = r->most;
++					if (worldRoomSequenceThing(*r, link.object) >= 0 && touchOf(g, link.room, link.object) != kTouchedUntouchable) {
++						int wrong = 0;
++						const int *song = worldRoomSequenceOrder(*r, sequenceSong(*r));
++						while (wrong < r->steps && song[wrong] == link.object) ++wrong;
++						_kept[g * 65536 + r->step] = wrong * r->stride;
++						_kept.erase(g * 65536 + r->done);
++						setPicture(link.room, link.object, 2);
++					}
++				}
++				// (From 0529 a door whose own walk reads a thing's picture (its rows
++				// of Walk of kWorldValueReaders, kWorldPictureValues), going nowhere
++				// with it as it is: that thing put in the picture its walk goes
++				// with, as a player leaves it first. Monkey Island 2's doggie door
++				// opened, for it and the huge door.)
++				for (const WorldValueReader &v : kWorldValueReaders) {
++					const WorldPictureValue *pv = v.game == g && v.room == link.room && v.object == link.object && v.kind == kWorldVerbWalk && !v.with ? worldPictureValue(g, v.reads) : nullptr;
++					if (!pv || pv->room != link.room) continue;
++					for (int p = 0; p < 4; ++p) {
++						int place, gx, gy, facing, key[2] = {worldValueNeed(v), p};
++						const int from = pv->object == link.object ? p : pictureIn(g, link.room, link.object);
++						if (!PanelBridge::answerGoes(g, link.room, link.object, kWorldVerbWalk, from, 0, place, gx, gy, facing, key)) continue;
++						if (pictureIn(g, pv->room, pv->object) != p) setPicture(pv->room, pv->object, p);
++						if (worldValueRevealed(g, pv->room, pv->object)) _touched[thingKey(g, pv->room, pv->object)] = kTouchedTouchable;
++						break;
++					}
++				}
+ 				// (From 0280 one its game starts untouchable until the answer there
+ 				// that opens it (startShut): that answer given first, below.)
+ 				const bool shutAtStart = !_touched.contains(thingKey(g, link.room, link.object)) && startShut(g, link.room, link.object);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index b5e93201..016d3faa 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldBlink; struct WorldRcDrive; struct WorldDialPad; struct WorldTimedCheck; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0630 WorldRcDrive; from 0634 WorldDialPad, WorldTimedCheck)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldBlink; struct WorldRcDrive; struct WorldDialPad; struct WorldTimedCheck; struct WorldRoomSequence; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0630 WorldRcDrive; from 0634 WorldDialPad, WorldTimedCheck; from 0529 WorldRoomSequence)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -477,6 +477,20 @@ private:
+ 	bool climbUsed(const Pair &p);
+ 	bool climbTapped(int id, int kind);
+ 	void climbUp(int row, int id);
++	// (From 0529 kWorldRoomSequences: a place drawn anew at each pass, its
++	// way on the song's order of its things. `back`, its way come in by (0:
++	// not known), `prev` the place that leads to (0: as its door; its own
++	// room: a pass, drawn again as it is).)
++	struct Sequence { int game = -1, room = 0, back = 0, prev = 0; };
++	Sequence _sequence;
++	void sequenceEntered(int game, int room, int from);
++	bool sequenceVerb(int id, int kind);
++	bool sequenceDoor(int id);
++	bool walkRefused(int id) const; // (from 0529: a door's own walk by a picture value, answered by another value only)
++	void sequenceDraw(const WorldCatalog::WorldRoomSequence &r, bool first, bool guarantee);
++	int sequenceSong(const WorldCatalog::WorldRoomSequence &r); // (from 0529, mibuild: its draw, drawn once and kept)
++	void sequencePlace(int id);
++	int sequenceBack(const WorldCatalog::WorldRoomSequence &r);
+ 	struct Gather { int game = -1; bool all = false; };
+ 	Gather _gather;
+ 	void completionStep();
+@@ -1391,7 +1405,7 @@ private:
+ 	// (shown by his business asked about, taken on the cartographer's paper).
+ 	// Counted (the choices tapped too); `failed` where one is not as its
+ 	// things file or its talks file has it.)
+-	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0, tree = 0, stool = 0, pieces = 0, crate = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for; from 0479 `tree`: the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again; from 0484 `stool`: the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, `pieces`: the pieces of the map counted, their Use carried by the count; from 0528 `crate`: Part III begun, the swamp's crate shown by Wally gone, used to the fortress)
++	struct Mi2Largo { int cases = 0, played = 0, kept = 0, failed = 0, choices = 0, blown = 0, elaine = 0, contest = 0, pole = 0, coffin = 0, rapp = 0, ashes = 0, book = 0, card = 0, ghost = 0, bigWhoop = 0, phatt = 0, brick = 0, bar = 0, skeleton = 0, postman = 0, bigHat = 0, tree = 0, stool = 0, pieces = 0, crate = 0, fortress = 0; }; // (from 0380 `blown`: Elaine's piece blown away and taken by the bird as a player plays it; from 0381 `elaine`: her talk played to bit 40; from 0382 `contest`: the fishing contest won, `pole`: its pole used on her piece, `coffin`: room 18's coffin looked into, room 19; from 0383 `rapp`: out of his coffin, Rapp Scallion's talk played to his piece; from 0384 `ashes`: the Ashes-2-Go got by the voodoo lady's talk; from 0406 `book`: a book checked out by the librarian's talk; from 0407 `card`: a card written down at the card catalog; from 0419 `ghost`: Rapp Scallion's ghost shown beside his coffin before his talk; from 0420 `bigWhoop`: the book her talk after the pins gives, kept numbered as Big Whoop's; from 0436 `phatt`: Governor Phatt's book swapped and read, Rapp Scallion's coffin opened by it, `brick`: the skeleton's brick lit by the statue and pushed; from 0437 `bar`: the mirror bought, the bar's drinking contest won, `skeleton`: the bricks pulled, the skeleton's piece picked up; from 0456 `postman`: the near-grog got by the leaflet on the poster, the postman and the envelope in the jail; from 0468 `bigHat`: the leaflet got by the woman in the big hat's talk, her menu naming the money carried, her voyage paid for; from 0479 `tree`: the oar given way in the great tree, the woodsmith's reinforced oar, the tree climbed to the telescope and climbed again; from 0484 `stool`: the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, `pieces`: the pieces of the map counted, their Use carried by the count; from 0528 `crate`: Part III begun, the swamp's crate shown by Wally gone, used to the fortress; from 0529 `fortress`: the bones' room's passes and the song's order into LeChuck's fortress, its doggie door opened by the huge door)
+ 	Mi2Largo mi2LargoPlayed();
+ 	// (From 0303 the "verbs" check's: Day of the Tentacle's things as a
+ 	// player plays them: the kids' own things from its start carried (then
+@@ -1778,7 +1792,7 @@ private:
+ 	// (The selftests': a thing as its game starts it again, its picture and
+ 	// touch; every thing so.)
+ 	void forgetThing(int key) { _pictures.erase(key); _touched.erase(key); }
+-	void forgetThings() { _pictures.clear(); _touched.clear(); _kept.clear(); _later.clear(); _stepsAway.clear(); _stepAway = StepAway(); forgetAside(); } // (from 0282 the values kept and later steps too; from 0292 the keepers sent away; from 0640 what a game's players hold put aside, whose holders were kept values)
++	void forgetThings() { _pictures.clear(); _touched.clear(); _kept.clear(); _later.clear(); _stepsAway.clear(); _stepAway = StepAway(); _sequence = Sequence(); forgetAside(); } // (from 0282 the values kept and later steps too; from 0292 the keepers sent away; from 0640 what a game's players hold put aside, whose holders were kept values; from 0529 a sequence's way come in by)
+ 	void forgetAside();
+ 	struct Press { bool down = false, held = false, moved = false; int x = 0, y = 0, object = -1, item = -1, person = -1, under = -1; uint32 at = 0; };
+ 	int coinPart(int screenX, int screenY) const; // the coin's part there, not the one it opened under till moved
+@@ -1817,6 +1831,7 @@ private:
+ 	Seeds seedsKept() const;
+ 	void seedsBack(const Seeds &k);
+ 	void seedsOf(int g);
++	Common::RandomSource _sequenceDraws; // (from 0529 a place's draws at each pass, kWorldRoomSequences: apart from _random likewise)
+ };
+ 
+ } // End of namespace Scummverse

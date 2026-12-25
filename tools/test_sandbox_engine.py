@@ -1535,6 +1535,22 @@ def check_crate(worlds):
     return len(crate)
 
 
+def check_fortress(worlds):
+    # (From 0529) Monkey Island 2's LeChuck's fortress (room 73), wherever its
+    # export is 0529's (monkey2-v63), as its scripts have it: the huge door's
+    # (750) and the doggie door's (752) walks read by the doggie door's
+    # picture (0x7000 + 752), open (1) the way to room 74, shut nowhere. (The
+    # doggie door's own walk reads its own picture: only from that picture.)
+    things = worlds/'monkey2-things.svo'
+    if not exported_since(worlds, 'monkey2', 63) or not things.exists():
+        return 0
+    walks = [a for a in valued_answers(things) if a[0] == 73 and a[1] in (750, 752) and a[2] == 1 and not a[4] and (a[1] != 752 or a[3] == a[5])]
+    open_ = [a for a in walks if a[5] == 1]
+    if {a[1] for a in open_} != {750, 752} or any(a[6] != 74 for a in open_) or any(a[6] == 74 for a in walks if a[5] == 0):
+        raise SystemExit(f'FAIL: Monkey Island 2\'s fortress doors not walked through as room 73\'s scripts play them ({sorted((a[1], a[3], a[5], a[6]) for a in walks)}) (export monkey2 again: tools/export_worlds.py)')
+    return len(walks)
+
+
 def valued_answers(path, takes=False, marks=None, others=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
@@ -2970,6 +2986,9 @@ if __name__ == '__main__':
         crates = check_crate(worlds)
         if crates:
             print(f'PASS: Monkey Island 2\'s swamp\'s crate used by Wally taken, the voyage to LeChuck\'s fortress, as room 20 has it: {crates} answers (from 0528)')
+        doors = check_fortress(worlds)
+        if doors:
+            print(f'PASS: Monkey Island 2\'s fortress\'s huge door and doggie door walked through by the doggie door open, as room 73 has them: {doors} answers (from 0529)')
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
@@ -3663,6 +3682,21 @@ if __name__ == '__main__':
         crate = re.search(r"selftest Monkey Island 2's Largo's things: .*?the voyage to LeChuck's fortress, (\d+) times[;)]", output)
         if largo62 and (not crate or int(crate.group(1)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s swamp\'s crate not used as a player uses it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0529) where it is 0529's (monkey2-v63): the bones' room's
+        # passes and the song's order into LeChuck's fortress, its doggie
+        # door opened by the huge door, at least once.
+        largo63 = largo62 and exported_since(worlds, 'monkey2', 63)
+        bones = re.search(r"selftest Monkey Island 2's Largo's things: .*?its doggie door opened by the huge door, (\d+) times[;)]", output)
+        if largo63 and (not bones or int(bones.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s bones\' room or fortress not played as a player plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0529, mibuild) its song drawn as global script 88 draws it, one
+        # of 8: draw 5 played through a save and a load, a first arrival's draw
+        # one of 1 to 8, kept.
+        song = re.search(r"selftest Monkey Island 2's song: draw (\d+) of (\d+) played through a save and a load \((\d+) steps, its first bone after a pass\), a first arrival drawn (\d+) and kept(; FAILED)?!", output)
+        if largo63 and (not song or song.group(5) or song.group(1) != '5' or song.group(2) != '8' or not 1 <= int(song.group(4)) <= 8):
+            raise SystemExit('FAIL: Monkey Island 2\'s song not drawn as global script 88 draws it, or draw 5 not played (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        if song:
+            print(f'PASS: Monkey Island 2\'s song drawn as global script 88 draws it, one of {song.group(2)}: draw {song.group(1)} played through a save and a load, a first arrival drawn {song.group(4)} and kept (from 0529)')
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
