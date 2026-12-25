@@ -53069,3 +53069,99 @@ Not tested on an iPhone.
   held starts, its export lines merged 3-way with 0571's held start (m3.py).
   From here zak is one past stack19's numbers (0648 comes before stack19's
   later Zak patches, if any). Not tested on an iPhone.
+
+## Patch 0650 — Sam & Max's "answers whole" check: tally only the records it tries (fix; no export change)
+
+Written on 0540 (samnmax export version 53), with 0537 and 0539 merged in
+by hand. This patch changes only the self-test in
+engines/scummverse/sandbox.cpp. No catalog, export, version or root
+change.
+
+The coordinator asked for this fix: in the full tools/test_sandbox_engine.py
+the check "Sam & Max's answers whole" came up short by 2 of 154 answers of
+several lines and by 6 of 321 lines by someone else. It was already short
+at 0521.
+
+### Cause, traced
+- The whole loop (samnmaxTalksPlayed's own-records pass) counted what each
+  plain record of one thing "wants" (pictures past the second, answers of
+  several lines, lines by someone else, things given by their pictures)
+  before checking whether the record can be tried. A record whose thing is
+  not a thing of its place as shown is counted as `away` and skipped, but
+  its wants were already added. So the "of N" side was larger than the
+  "said" side.
+- In this export only the snow globe (room 26, 272) has such records with
+  more than one line: its Use from pictures 0 and 1, 6 lines each. Since
+  0505 the export plays the globe as touchable, because the dunk booth's
+  hatch reveals it (kWorldValueRevealeds {6, 26, 272}). In its place as
+  first shown it is untouchable, so the whole loop finds it away.
+- The other away records found (rooms 20 and 25, and the globe's other
+  verbs) are one line each. They did not change the several-line count.
+  Some of them did change the lines-by-someone-else count.
+- How it was found: a debug(1) line now logs each away record, and a
+  debug-level verbs run listed 16 away records. Only 272 in room 26 has
+  answers of 6 lines (verb 8, from 0 and 1).
+
+### Which version (the coordinator's question)
+This is the weak version: records that are never tried are left out of
+the tallies. The strong version, which tries the snow globe's records
+revealed so they are played, is patch 0656, on top of this one (see
+doc-0656). Keep both; with them, stack17's 0505 exclusion is not needed.
+
+### Now
+- The wants are tallied in a `wanted()` lambda, called only for a record
+  that is tried, and also where its place cannot be shown, which still
+  fails as before.
+- A record whose picture its place has not still counts its
+  past-the-second picture, as before.
+- An away record logs at debug level 1: its thing, room, verb, picture and
+  line count.
+- The check itself is unchanged. The summary line and the
+  test_sandbox_engine.py gate are the same, and it still fails if any
+  record that is tried is not said whole.
+
+### Tests
+- Build rc 0 (0540m + this patch).
+- Verbs self-test on 0540m's Sam & Max-only export:
+  - "Sam & Max whole": 152 of 152 of several lines said in turn, 315 of
+    315 lines by someone else, 27 of 27 past the second.
+  - The summary's failures are the same 3 as at the base, and the exit
+    status is 17 as before.
+- Before the fix, on the same tree with D11's work, the check read 153 of
+  155 and 317 of 323. That is the coordinator's shortfall; 0540 and D11
+  change the totals.
+- Mutation: the base itself, wants tallied before the away check. It
+  comes short as above.
+- git apply --cached on 0540m: applies; 0651 applies on top (chain
+  check).
+- Unit tests, doors, tour and the full test_sandbox_engine.py: run on the
+  final tree (0652) and reported there. This patch changes only the
+  self-test.
+
+### For the stacker
+- engines/scummverse/sandbox.cpp only: one hunk in the Sam & Max whole
+  loop.
+- No shared table, index, version or pseudo-value is touched.
+- No root patch.
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0648: the same gap as the stack's 0505 stacked fix
+  (records of things away left out of the wanted totals). Kept both: the
+  stack's away tally and its check (only the snow globe), and 0650's rule
+  for the rest: wanted only for a record tried, a place not shown, or
+  past-the-second for an unshown picture; its tallies take the stack's
+  per-record counts (wantedOthers, wantedIcons); its away debug line after
+  the stack's ++ownAway. No version change. Not tested on an iPhone.
