@@ -3896,6 +3896,15 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s hot tub as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if tubCases:
             print(f'PASS: {stub.group(1)} of Sam & Max\'s hot tub played as a player plays it (the globe and the pillow given, the totems), {stub.group(3)} lines said, {stub.group(4)} kept')
+        # (From 0540, where its export is 0540's (samnmax-v53): the patrol's
+        # panel.)
+        spatrol = re.search(r"selftest Sam & Max's patrol's panel: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        patrolCases = 1 if exported_since(worlds, 'samnmax', 53) and all((worlds/f'samnmax-{room}.svw').exists() for room in (43, 45, 50)) else 0
+        if (patrolCases and not spatrol) or (spatrol and (spatrol.group(5) != '0' or spatrol.group(1) != spatrol.group(2) or int(spatrol.group(2)) < patrolCases or
+                (patrolCases and int(spatrol.group(4)) < 1))):
+            raise SystemExit('FAIL: Sam & Max\'s patrol\'s panel as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if patrolCases:
+            print(f'PASS: {spatrol.group(1)} of Sam & Max\'s patrol\'s panel played as a player plays it (the ball given to the droid, jack 0 pulled out, its alarm), {spatrol.group(3)} lines said, {spatrol.group(4)} kept')
         # (From 0539, where its export is 0539's (samnmax-v52): the hand freed
         # and the bowling ball.)
         sball = re.search(r"selftest Sam & Max's bowling ball: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)

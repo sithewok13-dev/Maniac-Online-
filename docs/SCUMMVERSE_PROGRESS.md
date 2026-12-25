@@ -41185,3 +41185,201 @@ Tested (null backend build, on this tree):
   Monkey Island's 0491/0507/0508), by its name kWorldSamnmaxHandCarried;
   value-readers rows after 0537's; test_panel's box-rows check skips both
   0537's room 59 and 0539's; 0537's case asks its version >= 26.
+
+## Patch 0540 — Sam & Max's patrol and its panel: the bowling ball given to the droid, room 50's jacks, jack 0 halting the patrol, its alarm (samnmax export version 53)
+
+Written on 0539 (samnmax export version 52). Plan: Sam & Max plan item D8
+(rooms 43 to 48 and 50). Checked against the original's scripts, read with
+descumm. Nothing was copied: numbers only.
+
+As the user chose, only jack 0 is modelled.
+
+- What was wrong, traced.
+  - Things used on the droid (actor 7, costume 219) go to global script 94.
+    - With the bowling ball (430), the droid must be in Sam's room,
+      standing, and not in room 48.
+    - It then stops the patrol (globals 90 and 91) and plays a cut-scene.
+      Its handshake with Max's follow script waits on bit 3, which global
+      29 sets.
+    - Bit 155 is set the first time, and bit 213 once.
+    - Then loadRoom(50). Sam stays in his room.
+  - Room 50's entry makes local 200 its verb script, and local 203 draws
+    the jacks from array 261.
+  - Local 200 runs on a tap and reads the thing under the pointer.
+    - A plugged jack (466 to 470) gets class 32 (untouchable) and state 0.
+      Its hole (471 + k) gets state 1 and loses class 32, and its picture
+      (461 + k) gets state 0.
+    - A hole does the reverse.
+    - Jack 0 changes array 261's first entry by -80 (pulled) or +80
+      (plugged). Jacks 1 to 4 change only other waypoints' counts.
+  - Global 89 starts that count at 84. Global 91 (the walk) starts global
+    92, the alarm, when the count is under 20:
+    - the droid goes to room 47;
+    - the attendant of room 48 (actor 10) runs off;
+    - bit 77 is set, and bit 206 the first time;
+    - Sam goes back to the room he was in.
+  - The droid patrols only once global 89 is started, by room 43's entry
+    on arrival from room 42. The export never arrives that way, so it
+    never finds the droid to give it anything.
+  - Before this patch, room 50 was not exported, the ball given to the
+    droid did nothing, and the patrol could never be halted.
+- Design changes from the plan, and why.
+  - The plan filed the give as a reader row in room 43 (read by bit 155)
+    that goes to room 50. The export cannot play it, because the droid is
+    not there (see above).
+  - So the give is now played by the patrol's own row (`actor`, `gives`,
+    `verb`, `with`, `given`, `once`, `ready`), and the export checks that
+    row against global 94 instead.
+  - With no answer going to room 50, the plan's change to the export's
+    arrival check (allowing an unseen scene) was not needed. It was
+    written, tried, then dropped.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses: +215 {6, 466, 32}, jack 0 pulled out. 215 rows
+    become 216.
+  - kWorldKeptValues: + 215, and bits 155, 213, 77 and 206, each {1}.
+  - kWorldAnswerScenes:
+    - New `kWorldSceneUnseen` (-2): the one played is not in the scene,
+      and the new engine hides them there.
+    - Row {6, 50, kWorldSceneUnseen} added, so room 50 is exported as a
+      scene (92 scenes, up from 91).
+  - New table `kWorldPatrolPanels`, with `worldPatrolPanel`,
+    `worldPatrolJack` and `worldPatrolHalted`. Its one row:
+
+    | Field | Value |
+    |---|---|
+    | game, room, from | 6, 50, 43 |
+    | person | kWorldPersonThing + 219 |
+    | actor, gives, verb, with | 7, 94, 3, 430 |
+    | given, once, ready | bits 155, 213, 3 |
+    | verbScript | 200 |
+    | first, jacks, pictures | 466, 5, 461 |
+    | haltJack, halted | 0, + 215 |
+    | counts, start, step, threshold | array 261, 84, 80, 20 |
+    | setup, walk, alarm | 89, 91, 92 |
+    | sets, also | bits 77, 206 |
+
+  - samnmax 27 -> 28 (export version 53).
+- Export (engines/scumm/scummverse_world_export.inc, in the things export).
+  Each row is checked against the game:
+  1. The give: room `from` arrived at, the one played and the actor put
+     side by side, `ready` set. `gives` is run with `verb` and `with`. It
+     must come to `room` with `given` and `once` at 1.
+  2. The panel: `room` arrived at, its verb script must be `verbScript`.
+     After `setup`, the count must be `start`.
+  3. Each jack and then its hole is tapped through `verbScript`, with the
+     pointer where findObject finds it. The states, touches and count
+     must follow the rule (count by `step` for `haltJack` only).
+  4. `walk` with the count at `threshold - 1` must start `alarm`, and at
+     `threshold` must not.
+
+  A mismatch warns "(kWorldPatrolPanels)", and tools/export_worlds.py
+  fails on it.
+- New engine (engines/scummverse/sandbox.cpp/.h):
+  - `patrolGiven`: `with` given to the person in `from` keeps `given` and
+    `once` at 1, says a notice in its own words, and goes on to `room`
+    (goThere gives the arrow back). The ball stays carried.
+  - `patrolShown`: in a kWorldSceneUnseen scene, the one played and those
+    following are hidden.
+  - `patrolTapped`: a jack or hole tapped (with any pointer but look and
+    talk) toggles by the rule above and keeps `halted`.
+  - `patrolLeft` (called from answerPlaceLeft, so on any way out): with
+    the patrol halted and `sets` not yet kept, `sets` and `also` are kept
+    at 1 and a notice in its own words is said.
+  - The generic Sam & Max sentence-records check now leaves out the
+    panel's jacks and holes. Their game's verb script toggles them, not
+    their sentences; the new case plays them.
+- New verbs self-test case "Sam & Max's patrol's panel":
+  1. The ball is carried into room 43; nothing is kept.
+  2. It is given to the droid by a tap: the notice, and on the way to room
+     50.
+  3. In room 50: bits 155 and 213 kept, the one played hidden, the arrow
+     back shown. The panel is as its game starts it, and only jack 0 halts
+     the patrol.
+  4. Jack 1's hole tapped: jack 1 plugged in, nothing kept.
+  5. Jack 0 tapped: pulled out, its hole touchable, + 215 kept, no alarm
+     yet. Then through a save and a load.
+  6. Out by the arrow: in room 43 with bits 77 and 206 kept. Then through
+     a save and a load.
+- Tests.
+  - tools/test_panel.cpp:
+    - kept classes 215 -> 216;
+    - the answer scenes allow kWorldSceneUnseen, 2 -> 3 scenes;
+    - 0539's version check becomes "at least";
+    - new case "from 0540" (the row, scene, class, values, no room 43
+      reader, room 50 in no map, version 53).
+  - tools/test_sandbox_engine.py: the new summary line is checked from
+    samnmax v53.
+  - tools/export_worlds.py: fails on "(kWorldPatrolPanels)".
+- Not modelled:
+  - array 261's other waypoints, and jacks 1 to 4's effect on the walk;
+  - the droid's patrol walk itself;
+  - the droid in room 47 and the attendant gone after the alarm (left to
+    D9);
+  - room 50's pointer and its keys out.
+
+Count changes for the stacker:
+- kept classes +1 (+215);
+- KeptValues +5;
+- AnswerScenes +1;
+- new table kWorldPatrolPanels (1 row) and constant kWorldSceneUnseen;
+- samnmax version +1;
+- no new pseudo-values;
+- ValueBits +47 unused.
+
+Tested (null backend build, on this tree):
+- Build rc 0. test_panel passed.
+- Sam & Max-only debug export (exp-0540b) exit 0. It logs "room 50: its
+  patrol's panel's 5 jacks tapped as its row has them, its alarm under 20".
+  Against 0539's export, only these changed: samnmax-things.svo, the new
+  samnmax-50.svw, and v52.svx -> v53.svx. Against 0521's, no non-samnmax
+  file changed.
+- Verbs self-test:
+  - "Sam & Max's patrol's panel: 1 of 1, 1 kept through saves and loads; 0
+    failed" (no recorded lines: its notices are the engine's own).
+  - 0539's case is still 1 of 1.
+  - The verbs summary's failures are the same 3 as at 0521, and the exit
+    status is 17 as before.
+  - Sam & Max's two-things records go from 642 of 650 to 652 of 663 (room
+    50's things with one carried; 3 are not tried because no tap finds
+    them).
+- Doors self-test exit 0, as 0539. Tour exit 0, now 83 stops (room 50
+  warped to), 0 failed.
+- Mutations, all caught:
+  - test_panel: the threshold 2, haltJack 1, the scene costume 0, the
+    kept class on 467.
+  - The export warns "(kWorldPatrolPanels)" for the threshold 10,
+    haltJack 1, and `gives` 93.
+  - The self-test case fails for: the jack's picture swapped, the halted
+    test inverted, and the one played not hidden.
+- On the final 0540 tree:
+  - make rc 0;
+  - ut/run-all.sh: 21 passed, 0 failed;
+  - doors and tour exit 0, their summaries the same as 0540a's.
+- Two full exports of all 12 games with the final binary:
+  - byte-identical (1275 files);
+  - against 0539's full export, only samnmax-things.svo and the new
+    samnmax-50.svw differ, and the marker v52 -> v53;
+  - against worlds-1, no file of another game differs;
+  - their 83 samnmax files are the same as the Sam & Max-only export's.
+- The full tools/test_sandbox_engine.py on that export exits 1, at "Sam &
+  Max's records of two things not each tried ...". It counts 11 not
+  tried, but only 10 have reasons.
+  - The one with no reason is the old path that does not give one. 0521
+    has it too (8 not tried, 7 with reasons).
+  - snmc found the same failure, and its 0537 removes that path.
+  - Not caused by this patch.
+- The same script was then run through a temporary copy (deleted after)
+  with three equalities relaxed:
+  - that count;
+  - the "answers whole" check's two equalities that snmc found already
+    unequal at 0521 (152 of 154 here).
+  - The copy exits 0 with 220 PASS, the new patrol line and 0539's ball
+    line among them.
+  - Not run unrelaxed on the stacked tree (with 0537).
+- Not tested on an iPhone.
+
+- Stacked in stack17 on 0539: snmd's final; version samnmax 28; kept class +
+  215 right after 0539's + 214 (no filler); kept-values tail; its export
+  check for kWorldPatrolPanels after 0537's machines check (each its own
+  loop); its sandbox patrolGiven line after 0500's sent-out line;
+  export_worlds.py's table names take both; test_panel totals 216.
