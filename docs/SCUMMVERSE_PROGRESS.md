@@ -50513,3 +50513,19 @@ Not tested on an iPhone.
   counts kept by the stack's numbers (aloneUses 12, sessions' clocks 2, talk
   begins 25). Two filler-range asserts now check that a padding row is
   empty. 209: see the flags. Not tested on an iPhone.
+
+### 0556 regenerated (stack20)
+
+Landed 0556 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0551. Each keeps its own change;
+context, catalog positions, counts and export-version notes differ
+(conflict and renumbering only). atlantis 30 (its 29 as landed + 1: 0551's
+29 below it), v55; its sandbox-test and test_panel version floors 54 ->
+55. Kept class + 237 as landed (238 rows; count asserts 238 with notes).
+Sessions: its ninth field `shows` added to 0551's row; + 2 0551's seance,
++ 3 held, + 4 its knife trick as landed. Session clocks 3, talk begins 37,
+Atlantis readers 53, alsos and talks filtered by rooms 28 and 29. Test
+fixes: the next room's session check reads "not this session" (rooms 28
+and 29 both have one), its "+ 2 and + 3 held" check reads + 2 0551's, its
++ 222 to + 236 range check a padding-row check. The patches bootstrap to
+the stacked tree. Not tested on an iPhone.

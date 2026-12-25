@@ -1,11 +1,11 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 285e8780..4d3a1511 100644
+index ebfca260..3e06f18b 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -763,6 +763,12 @@ static const int kWorldExportVersion = 25;
- // by the path, 286 given on the fists' and the wits' paths, the team's
- // seance set up, the wits' 926 asked of; kWorldCastGones by bit 225 but
- // with 926 carried): "atlantis-v53" (provisional: the stacker renumbers).
+@@ -768,6 +768,12 @@ static const int kWorldExportVersion = 25;
+ // session, kWorldSessions, the lights, the sheet, the flashlight and the
+ // mask worn, the ghost and the Sunstone given, the medium's nearness,
+ // kWorldSessionNears): "atlantis-v54" (provisional: the stacker renumbers).
 +// From 0556 Fate of Atlantis's again (Algiers' market, room 29, by the
 +// path: its people touchable and there by it, their five talks, the
 +// trader's wish drawn by the new engine (kWorldTalkNumbers), 309 given to
@@ -15,37 +15,29 @@ index 285e8780..4d3a1511 100644
  // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
  // through its first cut-scene, its loose end taken by Max and on to the ball
  // of twine; the psychic repairman's and the bouncer's talks, their icons
-@@ -1091,7 +1097,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1096,7 +1102,7 @@ inline int worldExportVersion(const char *gameid) {
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
  		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
--		same(gameid, "atlantis") ? 28 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550)
-+		same(gameid, "atlantis") ? 29 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556)
+-		same(gameid, "atlantis") ? 29 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551)
++		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556)
  		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
-@@ -3723,8 +3729,19 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
- 	// 917 used with 1011, given back by 924 picked up). Each started without
- 	// it: 0.)
- 	{4, 924, 12},
--	{4, 929, -6}};
-+	{4, 929, -6},
-+	// (From 0556 Fate of Atlantis's 863 without class 6 (kWorldClassValue +
-+	// 237, kWorldAtlantisClass863: its game starts it with the class, room
-+	// 64's naming of it, its local 201, clears it): the trader's talk (global
-+	// 95) offers it for his trade only so, else as a thing he does not want.
-+	// Read with descumm, nothing copied.)
-+	// (From 0556 + 222 to + 236 held for other patches' rows, as written: its
-+	// 863 at + 237.)
-+	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
-+	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
-+	{4, 863, -6}};
+@@ -3747,8 +3753,12 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	{4, 296, 17},
+ 	{4, 863, 17},
+ 	{4, 294, -6},
++	{4, 863, -6},
++	// (+ 231 to + 236: rows other patches fill; none yet, a row of no game.)
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	{4, 863, -6}};
  static const int kWorldClassValue = 0x5000;
 +static const int kWorldAtlantisClass863 = kWorldClassValue + 237; // (from 0556, provisional: the stacker renumbers it through this name)
  // From 0331 a script session: a place one of its game's local scripts
  // (`script`) holds the one played in while it runs, its verbs and sentences
  // that script's own (VAR_VERB_SCRIPT its `verbs`): kept as the value
-@@ -3747,7 +3764,7 @@ static const int kWorldClassValue = 0x5000;
+@@ -3771,7 +3781,7 @@ static const int kWorldClassValue = 0x5000;
  // (157 at 1), and 201 sends the kite up only then. (Its talk after a while
  // too long, the kite let go, is not played: no clock runs here; from 0332
  // it is, kWorldSessionClocks.)
@@ -54,11 +46,12 @@ index 285e8780..4d3a1511 100644
  // From 0519 a session whose verbs are its game's own (`verbs` 0: its verb
  // script left as it is, read as the place's script running alone), Sam &
  // Max's mini-vortex booth (room 40; read with descumm, nothing copied):
-@@ -3756,8 +3773,22 @@ struct WorldSession { short game, room, script, verbs, clock; int late, lateVar;
- // so that no sentence walks him to it) and starts 203 (the vortex, which
- // runs a while, then puts him back and stops 204) and 204 (Sam walked back
- // whenever he is moved). See kWorldSessionHolds.
--static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1}, {6, 40, 204, 0, 0, 0, 0, 0}};
+@@ -3788,12 +3798,26 @@ struct WorldSession { short game, room, script, verbs, clock; int late, lateVar;
+ // then holds it still in the runs played in it), its end begun by 212 at 7,
+ // as the medium's count of what disturbed him ends it: + 2 (+ 1 Sam & Max's,
+ // from 0519, as stacked).
+-static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1}, {6, 40, 204, 0, 0, 0, 0, 0},
+-	{4, 28, 205, 4, 205, 0, 212, 7}};
 +// From 0556 `shows` (0: none): a thing of its place touchable only while it
 +// is on, as its script makes it touchable as it starts and untouchable as
 +// it ends; and `verbs` may be its game's own verb script (its sentences
@@ -69,34 +62,38 @@ index 285e8780..4d3a1511 100644
 +// booth's curtain, 308, touchable while it runs, the one played by it; 308
 +// pushed, local 208, the trick; read with descumm, nothing copied), kept as
 +// kWorldSessionValue + 4 (+ 1 0519's as stacked, held for it as written;
-+// + 2 and + 3 for another chain's).
++// + 2 0551's and + 3 held, of no game, as stacked).
 +static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1, 0}, {6, 40, 204, 0, 0, 0, 0, 0, 0},
-+	{-1, 0, 0, 0, 0, 0, 0, 0, 0}, {-1, 0, 0, 0, 0, 0, 0, 0, 0}, // (from 0556 + 2 and + 3 held for another chain's rows)
++	{4, 28, 205, 4, 205, 0, 212, 7, 0}, // (from 0551 + 2, Fate of Atlantis's seance: see above)
++	{-1, 0, 0, 0, 0, 0, 0, 0, 0}, // (+ 3 held for another patch's row, of no game)
 +	{4, 29, 207, 4, 0, 0, 0, 0, 308}}; // (from 0556 + 4, Fate of Atlantis's knife trick: see above)
  static const int kWorldSessionValue = 0x5800;
+ // (From 0551 Fate of Atlantis's seance by name, provisional: the stacker
+ // renumbers it through this name only.)
+ static const int kWorldAtlantisSeance = kWorldSessionValue + 2;
 +static const int kWorldAtlantisSession29 = kWorldSessionValue + 4; // (from 0556, provisional: the stacker renumbers it through this name)
  inline const WorldSession *worldSession(int game, int var) {
  	const int k = var - kWorldSessionValue;
  	if (k < 0 || k >= (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0]))) return nullptr;
-@@ -3808,7 +3839,11 @@ inline const WorldSessionHold *worldSessionHold(int game, int var) {
- // off; see kWorldTalkBegins). (His calls while it runs are not said: no
- // answer or talk says them.)
- struct WorldSessionClock { short game, session; int late, over, waited, overVar; };
--static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}};
+@@ -3853,7 +3877,11 @@ struct WorldSessionClock { short game, session; int late, over, waited, overVar;
+ // local 205, Indy away from the medium, the lights on, the default text
+ // speed; frames of 6 ticks, global script 1) at 3366 to 5448 ticks, 4152
+ // on average, which this keeps.
+-static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}, {4, 2, 0, 4152, 0, 0}};
 +// From 0556 one of `late` 0 (and `waited` and `overVar` 0): no talk, just
 +// ended as its `over` runs out, as its script ends by itself then. Fate of
 +// Atlantis's knife trick: local 207 waits 61 frames of 6 ticks after its
 +// line (VAR_TIMER_NEXT 6, global 1), then makes 308 untouchable again.
-+static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}, {4, 4, 0, 61 * 6, 0, 0}};
++static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}, {4, 2, 0, 4152, 0, 0}, {4, 4, 0, 61 * 6, 0, 0}};
  inline const WorldSessionClock *worldSessionClock(int game, int var) {
  	for (const WorldSessionClock &c : kWorldSessionClocks) if (c.game == game && kWorldSessionValue + c.session == var) return &c;
  	return nullptr;
-@@ -4210,7 +4245,28 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
- 	{4, 0x8000 + 236, {1, 0, 0, 0}}, {4, 0x8000 + 237, {1, 0, 0, 0}}, {4, 0x8000 + 238, {1, 0, 0, 0}}, {4, 0x8000 + 239, {1, 0, 0, 0}},
- 	{4, 0x8000 + 240, {1, 0, 0, 0}}, {4, 0x8000 + 241, {1, 0, 0, 0}}, {4, 0x8000 + 242, {1, 0, 0, 0}}, {4, 0x8000 + 254, {1, 0, 0, 0}},
- 	{4, 0x8000 + 255, {1, 0, 0, 0}}, {4, 0x8000 + 263, {1, 0, 0, 0}}, {4, 0x8000 + 264, {1, 0, 0, 0}},
--	{4, 381, {1, 2, 3, 4, 0, 0, 0, 0}}, {4, 382, {1, 2, 3, 4, 0, 0, 0, 0}}, {4, 383, {1, 2, 3, 4, 0, 0, 0, 0}}};
-+	{4, 381, {1, 2, 3, 4, 0, 0, 0, 0}}, {4, 382, {1, 2, 3, 4, 0, 0, 0, 0}}, {4, 383, {1, 2, 3, 4, 0, 0, 0, 0}},
+@@ -4293,7 +4321,28 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{4, 0x8000 + 247, {1, 0, 0, 0}}, {4, 0x8000 + 248, {1, 0, 0, 0}}, {4, 0x8000 + 249, {1, 0, 0, 0}}, {4, 0x8000 + 250, {1, 0, 0, 0}},
+ 	{4, 0x8000 + 251, {1, 0, 0, 0}}, {4, 0x8000 + 252, {1, 0, 0, 0}}, {4, 0x8000 + 257, {1, 0, 0, 0}}, {4, 0x8000 + 258, {1, 0, 0, 0}},
+ 	{4, 0x8000 + 259, {1, 0, 0, 0}}, {4, 0x8000 + 265, {1, 0, 0, 0}},
+-	{4, 215, {1, 2, 3, 4, 5, 6, 0, 0}}, {4, 213, {1, 2, 3, 0, 0, 0, 0, 0}}};
++	{4, 215, {1, 2, 3, 4, 5, 6, 0, 0}}, {4, 213, {1, 2, 3, 0, 0, 0, 0, 0}},
 +	// (From 0556 Fate of Atlantis's Algiers market (room 29; global scripts 95
 +	// and 96, its local scripts 205 to 208 and 211; read with descumm,
 +	// nothing copied): bits 285 and 286 (the trader's hints), 289 to 300
@@ -121,7 +118,7 @@ index 285e8780..4d3a1511 100644
  
  inline bool worldKeptValue(int game, int var) {
  	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
-@@ -4707,6 +4763,11 @@ static const int kWorldCarriedValue = 0x6800, kWorldCarriedMost = 4; // (not kWo
+@@ -4805,6 +4854,11 @@ static const int kWorldCarriedValue = 0x6800, kWorldCarriedMost = 4; // (not kWo
  // (From 0550 Fate of Atlantis's rows of kWorldCarriedValues by name,
  // provisional: the stacker renumbers them.)
  static const int kWorldAtlantisCarried926 = kWorldCarriedValue + 18, kWorldAtlantisCarried934 = kWorldCarriedValue + 19; // (renumbered + 18 and + 19 as stacked, after 0539's hand, + 17)
@@ -133,12 +130,12 @@ index 285e8780..4d3a1511 100644
  struct WorldValueReader { short game, room; int object; short kind, with; int need; short bare, powered; int reads; short later, kids, marks; }; // (from 0296 `reads` an int, as kWorldKeptValues' `var`)
  inline int worldValueKey(int read, int also) { return (read & 0xFF) | (also & 0xFF) << 8; }
  // From 0397 a row's thing its place starts untouchable that another's
-@@ -6397,7 +6458,14 @@ static const WorldValueReader kWorldValueReaders[] = {
- 	// Push, read with descumm, nothing copied): the storekeeper's line while
- 	// he is in; away, a step of its turn lock, the last its safe opened and
- 	// the note given, or a line once had: kWorldTurnLocks.)
--	{0, 30, 404, kWorldVerbPull, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0}, {0, 30, 404, kWorldVerbPush, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0}};
-+	{0, 30, 404, kWorldVerbPull, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0}, {0, 30, 404, kWorldVerbPush, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0},
+@@ -6516,7 +6570,14 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// or shut in it as anywhere (their pictures; the switch and the
+ 	// flashlight inside them shown only so), not an end of it.
+ 	{4, 28, 297, kWorldVerbPush, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 297, kWorldVerbPull, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 297, kWorldVerbUse, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 295, kWorldVerbUse, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 296, kWorldVerbUse, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 863, kWorldVerbUse, 0, kWorldCarriedNeed, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 298, kWorldVerbOpen, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 298, kWorldVerbClose, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 293, kWorldVerbOpen, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0}, {4, 28, 293, kWorldVerbClose, 0, 0, 0, 0, kWorldAtlantisSeance, 0, 0, 0},
+-	{4, 28, 294, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 229, 0, 0, 0}};
++	{4, 28, 294, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 229, 0, 0, 0},
 +	// (From 0556 Fate of Atlantis's Algiers market (room 29; read with
 +	// descumm, nothing copied): 309 given to 307's man (307, local 222) by
 +	// the path (310 his on the team's, its entry's: 310 given then); the
@@ -149,17 +146,17 @@ index 285e8780..4d3a1511 100644
  #undef SCUMMVERSE_INDY3_CELL
  #undef SCUMMVERSE_LOOM_CORPSE
  #undef SCUMMVERSE_LOOM_707
-@@ -6511,7 +6579,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
- 	{2, 47, 697, kWorldVerbLook, 0, kWorldClassValue + 127, 0x8000 + 3525}, {2, 47, 703, kWorldVerbWalk, 0, kWorldBitsValue + 20, kWorldClassValue + 69}, // (from 0523 Loom's room 47: see kWorldValueReaders)
- 	{4, 73, 1006, kWorldVerbPickUp, 0, 0x8000 + 650, 244}, // (from 0531 the Sunstone taken back from its pedestal: bit 650 and the sun's dial cleared, kWorldStoneLocks)
+@@ -6632,7 +6693,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	{4, 67, 924, kWorldVerbPickUp, 0, 0x7000 + 929, kWorldClassValue + 221},
--	{4, 67, 924, kWorldVerbUse, 1013, kWorldClassValue + 82, 0x7000 + 929}}; // (from 0542 the desert dig's hatch: see kWorldValueReaders)
-+	{4, 67, 924, kWorldVerbUse, 1013, kWorldClassValue + 82, 0x7000 + 929}, // (from 0542 the desert dig's hatch: see kWorldValueReaders)
+ 	{4, 67, 924, kWorldVerbUse, 1013, kWorldClassValue + 82, 0x7000 + 929}, // (from 0542 the desert dig's hatch: see kWorldValueReaders)
+ 	{4, 28, 297, kWorldVerbPush, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 297, kWorldVerbPull, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 297, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 295, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 296, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 50}, {4, 28, 863, kWorldVerbUse, 0, kWorldAtlantisSeance, kWorldBitsValue + 51}, // (from 0551 the seance's: see kWorldValueReaders)
+-	{4, 28, 294, kWorldVerbPickUp, 0, kWorldClassValue + 229, kWorldAtlantisSeance}};
++	{4, 28, 294, kWorldVerbPickUp, 0, kWorldClassValue + 229, kWorldAtlantisSeance},
 +	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}}; // (from 0556 the knife trick by the path too: see kWorldValueReaders)
  #undef SCUMMVERSE_LOOM_CORPSE_TOO
  // From 0396 a value kept while which its game's script stands one of its
  // cast at a thing (`at`, at its walk-to point), so that what its things'
-@@ -7334,6 +7403,13 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+@@ -7456,6 +7518,13 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
  	// copied): the Worldstone's 703 (and 701) at picture 1, untouchable. On
  	// the others its pick up gives the Worldstone (936, kWorldGivenFroms).)
  	{4, 52, 238, 2, 2, 0, 0, 0, 0, 0, 0},
@@ -173,7 +170,7 @@ index 285e8780..4d3a1511 100644
  	// (From 0481 the cathedral freed, its local script 202 by bit 3510, Cob's
  	// scene seen: 639 and 640 touchable, 650 and 641 not. With bit 218.3 too
  	// its 202 makes 642 untouchable: no row of its own, as the answers of the
-@@ -7515,6 +7591,13 @@ static const WorldValueClass kWorldValueClasses[] = {
+@@ -7637,6 +7706,13 @@ static const WorldValueClass kWorldValueClasses[] = {
  // scripts 200 and 208, read with descumm, nothing copied): 632 given class
  // 3 as the Bishop first walks in (208), 631 at its scene's end (200 at 18);
  // with both its entry idles the two (local 209). See kWorldArrivalVars.
@@ -187,7 +184,7 @@ index 285e8780..4d3a1511 100644
  struct WorldArrivalClass { short game, room; int var; short value; int object; short cls; };
  static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24}, {2, 28, 202, 1, 472, 24},
  	{2, 41, 0, 0, 632, 3}, {2, 41, 0, 0, 631, 3}, // (from 0464)
-@@ -7535,7 +7618,8 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+@@ -7657,7 +7733,8 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
  	// (kWorldValueArrivals). The intro skipped (local 216) leaves it
  	// touchable, its actor out; played (local 201), untouchable: so here, as
  	// 0510 had 118.)
@@ -197,7 +194,7 @@ index 285e8780..4d3a1511 100644
  // From 0319 the variables of its game that the script setting a value kept
  // from `from` to `value` sets with it (`also` to `alsoValue`), which no
  // answer reads alone (kWorldValueClasses' kind, for variables): the export's
-@@ -8113,7 +8197,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+@@ -8235,7 +8312,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
  	// slot (kWorldClassValue + 60) and Maggie (18) once dead in the lab (+ 70):
  	// gone, as their game puts them away then, following no more.)
  	{8, 15, kWorldClassValue + 60, 0}, {8, 18, kWorldClassValue + 70, 0},
@@ -211,7 +208,7 @@ index 285e8780..4d3a1511 100644
  // From 0550 a row of kWorldCastGones (by its game, costume and room) not
  // so while `when` is (a value kept or things carried, kWorldCarriedValues)
  // and `butNot` (0: none) is not: they back there then.
-@@ -8123,7 +8212,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+@@ -8245,7 +8327,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
  // 225 then (926 is had only on that path; read with descumm, nothing
  // copied).
  struct WorldCastGoneBack { short game, costume, room; int when, butNot; };
@@ -225,7 +222,7 @@ index 285e8780..4d3a1511 100644
  // From 0313 one of a game's cast drawn in another animation of its own
  // costume while a value kept is set, as its place's entry draws them then:
  // the export writes them so beside their costume ("<gameid>-c<costume>-p<pose>.svc",
-@@ -9040,7 +9134,15 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+@@ -9162,7 +9249,15 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
  	// 208), and his coming back on the wits' path (its entry, 926 carried
  	// and 934 not: kWorldCastGones). Provisional rows: the stacker renumbers
  	// them, through kWorldAtlantisCarried926 and kWorldAtlantisCarried934.)
@@ -242,20 +239,20 @@ index 285e8780..4d3a1511 100644
  // (From 0539 its row above, Sam & Max's hand carried: one name for its
  // index, renumbered + 17 as stacked, after 0508's pot, + 16.)
  static const int kWorldSamnmaxHandCarried = kWorldCarriedValue + 17;
-@@ -9139,6 +9241,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
- 	{3, 82, 7, 0x8000 + 1504, 0}, {3, 82, 6, 0x8000 + 1504, 0}, {3, 82, 84, 0x8000 + 1504, 0}, {3, 82, 12, 0x8000 + 1504, 0x8000 + 1497}, // (from 0482 the Last Crusade's room 82 once the right cup is chosen (bit 1504), as local 201 puts them in: Henry, Marcus, the knight and Elsa, she until she falls (1497), kWorldEndings; Marcus and Elsa in the cast's costumes, 6 and 12, not the 15 and 19 room 82 dresses them in, which no place exports)
+@@ -9262,6 +9357,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
  	{8, 105, 15, 0x8000 + 131, kWorldClassValue + 60}, // (from 0515 The Dig's Brink in the crystal cave once sent there (bit 131: global script 256 puts him there, his class 8 cleared, following no more), until dead at its slot (+ 60))
  	{8, 78, 15, kWorldEndTapValue + 8, 0}, {8, 78, 18, kWorldEndTapValue + 8, 0}, // (from 0514 The Dig's Brink and Maggie (the cast's costumes, 15 and 18, not the 215 and 18 global 237 dresses them in there) in room 78 once it has ended, as 237 puts them in, though dead: kWorldCastGones yield to them there, kWorldEndTaps)
+ 	{4, 28, 46, kWorldAtlantisSeance, 0}, // (from 0551 Trottier in the seance room in Indy's seance, room 28's local 205: kWorldSessionNears)
 +	{4, 29, 12, 0, 238}, // (from 0556 Sophia in Algiers, room 29, on the team's path only (238 kept 0), as its entry puts her actor beside Indy then)
  	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
  inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
  	const int k = var - kWorldCarriedValue;
-@@ -9753,7 +9856,28 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
- 	// exported: kWorldTalkVoyages). By 926 carried, 228, 226 (met), 264 (926
- 	// shown) and 227 (286 given); the Sunstone's owner it reads only for a
- 	// line of its own not shown.)
--	{4, 27, kWorldPersonThing + 46, kWorldVerbTalk, 46, 238, 286, {kWorldAtlantisCarried926, 0x8000 + 228, 0x8000 + 226, 0x8000 + 264, 0x8000 + 227}}};
-+	{4, 27, kWorldPersonThing + 46, kWorldVerbTalk, 46, 238, 286, {kWorldAtlantisCarried926, 0x8000 + 228, 0x8000 + 226, 0x8000 + 264, 0x8000 + 227}},
+@@ -9892,7 +9988,28 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// its class 6, 215 at 4, he gone), the lights back and nothing worn,
+ 	// then local 204's menus again.)
+ 	{4, 28, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 228, 0, {kWorldAtlantisCarried934, 0x8000 + 229, 0x8000 + 225, 0x8000 + 244}},
+-	{4, 28, kWorldAtlantisSeance, kWorldVerbWalk, 0, 211, 0, {kWorldClassValue + 226, kWorldClassValue + 227, kWorldClassValue + 228, 0x8000 + 229}}};
++	{4, 28, kWorldAtlantisSeance, kWorldVerbWalk, 0, 211, 0, {kWorldClassValue + 226, kWorldClassValue + 227, kWorldClassValue + 228, 0x8000 + 229}},
 +	// (From 0556 Fate of Atlantis's Algiers market (room 29; read with
 +	// descumm, nothing copied), its five talks: the trader's (305, costume
 +	// 67, global 95, the team's path), by 863 carried, his wish (372, 373:
@@ -280,7 +277,7 @@ index 285e8780..4d3a1511 100644
  // From 0400 values of a game its script sets one of by chance, each as
  // likely, the others cleared: a talk's step that leaves any of them set has
  // the new engine set one of them so (its own pick, each as likely), the
-@@ -9772,6 +9896,20 @@ inline const WorldTalkChance *worldTalkChance(int game, int var) {
+@@ -9911,6 +10028,20 @@ inline const WorldTalkChance *worldTalkChance(int game, int var) {
  		for (int v : c.vars) if (c.game == game && v && v == var) return &c;
  	return nullptr;
  }
@@ -301,7 +298,7 @@ index 285e8780..4d3a1511 100644
  // From 0320 a talk's own values its game sets as a choice is taken, each
  // read only to set that choice aside from then on (a question asked once):
  // menus are told apart without them (where they alone differ, one menu),
-@@ -10080,6 +10218,19 @@ inline bool worldTalkCursor(int game, int room) {
+@@ -10234,6 +10365,19 @@ inline bool worldTalkCursor(int game, int room) {
  	for (const WorldTalkCursor &c : kWorldTalkCursors) if (c.game == game && c.room == room) return true;
  	return false;
  }
@@ -321,12 +318,12 @@ index 285e8780..4d3a1511 100644
  // From 0332 a talk its place's script begins only with a value of its game
  // so (`var` at `value`, written so by the export: no way there leaves it
  // otherwise) and once the one played has walked to a spot (`x`, `y`: put
-@@ -10130,7 +10281,24 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
- 	// without it the team's arrival there first plays local 211, Indy's and
- 	// Sophia's own menu, not yet a talk of the new engine's, before local
- 	// 205 brings him in. Read with descumm, nothing copied.)
--	{4, 27, kWorldPersonThing + 46, kWorldAtlantisCarried934, 1, 0, 0}};
-+	{4, 27, kWorldPersonThing + 46, kWorldAtlantisCarried934, 1, 0, 0},
+@@ -10291,7 +10435,24 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+ 	// local 208 seat Indy without its menus (local 204), which are the
+ 	// arrival's talk, the seance under way already (kWorldSessionNears' cast
+ 	// seated). Read with descumm, nothing copied.)
+-	{4, 28, kWorldAtlantisSeance, kWorldAtlantisCarried934, 1, 0, 0}};
++	{4, 28, kWorldAtlantisSeance, kWorldAtlantisCarried934, 1, 0, 0},
 +	// (From 0556 Fate of Atlantis's Algiers market (room 29's entry and local
 +	// 220; read with descumm, nothing copied), written so by the export (224,
 +	// where one comes from, and bit 17, Sophia with Indy, are not kept): the
@@ -347,7 +344,7 @@ index 285e8780..4d3a1511 100644
  // From 0406 a value a talk reads that its game writes as it names a thing by
  // it (`object`, a thing of room `from`, held by `owner` and named by its
  // game's global script `script` played with the thing and the value): the
-@@ -11972,7 +12140,8 @@ template<typename Next> inline void worldVortexDraw(Next next, int *codes) {
+@@ -12165,7 +12326,8 @@ template<typename Next> inline void worldVortexDraw(Next next, int *codes) {
  struct WorldPlayerArrival { short game, room; };
  static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}, {8, 31}, // (from 0361 the MU spire's, room 31: its strange device's tap walks them to it)
  	{8, 90}, // (from 0417 the alcove's: its plates' script (global 262, kWorldCompletions) has the camera follow the one played, actorFollowCamera, which took the export back to the room it began in, 2)
@@ -358,7 +355,7 @@ index 285e8780..4d3a1511 100644
  	for (const WorldPlayerArrival &w : kWorldPlayerArrivals) if (w.game == game && w.room == room) return true;
  	return false;
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index cee9c1f4..f2eb0c36 100644
+index e8efeab0..e233ae67 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
 @@ -655,7 +655,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
@@ -453,10 +450,10 @@ index cee9c1f4..f2eb0c36 100644
  		// (From 0346 every row of it so: Dr. Fred's two.)
 -		for (const WorldTalkBegin &tb : kWorldTalkBegins) if (!snap && tb.game == gameIndex && tb.room == t.room && tb.object == t.object) keptWrite(tb.var, tb.value);
 +		for (const WorldTalkBegin &tb : kWorldTalkBegins) if (!snap && tb.game == gameIndex && tb.room == t.room && tb.object == t.object && !(t.reads && tb.var == t.reads)) keptWrite(tb.var, tb.value); // (from 0556 not one of its own `reads`: its way of beginning's, written above; 307's man's path)
- 		// (From 0332 a session's own talk, kWorldSessionClocks: begun by its
- 		// end, in it.)
- 		const WorldSession *ends = worldSession(gameIndex, t.object);
-@@ -11460,7 +11498,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// (From 0551 what its game draws once that it reads, kWorldTalkPicks:
+ 		// written so, one draw. Fate of Atlantis's seance answers.)
+ 		for (const WorldTalkPick &tp : kWorldTalkPicks) if (!snap && tp.game == gameIndex && tp.room == t.room && tp.object == t.object) writeVar(tp.var, tp.value);
+@@ -11511,7 +11549,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			tookHold = tookHold || _userPut <= 0 || vm.cutSceneStackPointer > 0 || VAR(VAR_VERB_SCRIPT) != verbScript;
  			const bool heldNow = held && _currentRoom == held->room && isScriptRunning(held->script) && VAR(VAR_VERB_SCRIPT) == held->verbs;
  			heldOff = heldOff || !heldNow;
@@ -466,7 +463,7 @@ index cee9c1f4..f2eb0c36 100644
  				(!worldTalkCursor(gameIndex, t.room) || _cursor.state > 0); // (from 0332 or to its session; from 0399 the cursor shown, kWorldTalkCursors)
  			// (From 0316 an arrival's with the player's hold still taken under
  			// way, its own script freeze-resistant or not: Meathook's talk,
-@@ -12553,6 +12592,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12605,6 +12644,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  	debug(1, "SCUMMVERSE world talks: %s %d talks, %d menus, %d choices, %d told apart by money, %d runs, %d bytes; %d doors' and %d entries' values as their scripts leave them; %d ways by values kept as their scripts take them; "
  		"%d menus come back to with own values set, choices set aside as their scripts do, %d choices taken on from them as their scripts play them; %d menus come to again past a phase's forgotten values; %d runs gone on from a saved state", gameid, filed, menus, choices, banded, runs, size, doors, entries, valuedWays, cameBack, wentOn, forgotten, resumed);
  	if (icons) debug(1, "SCUMMVERSE world talks: %s %d icons", gameid, iconed); // (from 0318)
@@ -474,7 +471,7 @@ index cee9c1f4..f2eb0c36 100644
  	return true;
  }
  
-@@ -12908,7 +12948,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -13003,7 +13043,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		if (const WorldValueArrival *va = valueSet.var || valueSet.also ? worldValueArrival(gameIndex, room) : nullptr)
  			if ((valueSet.var == va->var && valueSet.value == va->first) || (valueSet.also == va->var && valueSet.alsoValue == va->first) ||
  				(va->also && va->alsoValue && valueSet.var == va->also && valueSet.value == va->alsoValue)) // (from 0423 its `also` at its value: the lab's 233 by bit 36, its row by 223 with it)
@@ -493,7 +490,7 @@ index cee9c1f4..f2eb0c36 100644
  		// (From 0316 where the one played came from, as that value says, before
  		// the entry reads it: kWorldEntriesFrom, Meathook's island's far side.)
  		for (const WorldEntryFrom &f : kWorldEntriesFrom)
-@@ -12922,7 +12972,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -13017,7 +13067,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		// From 0464 one of `var` 0 on every arrival: Loom's room 41's scene
  		// ended.)
  		for (const WorldArrivalClass &c : kWorldArrivalClasses)
@@ -503,10 +500,10 @@ index cee9c1f4..f2eb0c36 100644
  		// kWorldValuesWith: Day of the Tentacle's bit 11 with 216 at 4, and
  		// with bit 135 at 5.)
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index c2ca6bdb..2151cd30 100644
+index 76002d68..5f7a1f6f 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -1028,6 +1028,12 @@ int SandboxEngine::touchOf(int game, int room, int id) const {
+@@ -1029,6 +1029,12 @@ int SandboxEngine::touchOf(int game, int room, int id) const {
  			if (id == f.opens) return so ? kTouchedTouchable : kTouchedUntouchable;
  			if (so) return kTouchedUntouchable;
  		}
@@ -519,7 +516,7 @@ index c2ca6bdb..2151cd30 100644
  	const Common::HashMap<int, int>::const_iterator touched = _touched.find(thingKey(game, room, id));
  	if (touched != _touched.end()) return touched->_value;
  	// (From 0280 one startShut has, as its game starts it: untouchable.)
-@@ -5472,7 +5478,9 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
+@@ -5478,7 +5484,9 @@ bool SandboxEngine::carry(int game, int room, int id, const Common::String &name
  // reading it answers, as its verb script ends it then. From 0332 where it has
  // a clock (kWorldSessionClocks) so too one on its `late` thing before the
  // clock's `late` (or one of kWorldSessionLates), as its script ends it then; ended in its own talk
@@ -530,7 +527,7 @@ index c2ca6bdb..2151cd30 100644
  // From 0519 one that holds the one played (kWorldSessionHolds): such a verb
  // on a thing or person of the place refused, the session going on, as its
  // script walks them back; one on a thing carried (`carried`) played as any,
-@@ -5491,8 +5499,9 @@ bool SandboxEngine::sessionVerb(int id, int kind, int with, bool carried) {
+@@ -5497,8 +5505,9 @@ bool SandboxEngine::sessionVerb(int id, int kind, int with, bool carried) {
  		_dirty = true;
  		return true;
  	}
@@ -541,7 +538,7 @@ index c2ca6bdb..2151cd30 100644
  	return false;
  }
  
-@@ -7879,14 +7888,31 @@ bool SandboxEngine::dialogBegin(int id, int kind, int person, int thing) {
+@@ -7937,14 +7946,31 @@ bool SandboxEngine::dialogBegin(int id, int kind, int person, int thing) {
  	// Island 2's voodoo lady's by her jar (room 21, 219) once she has been
  	// met, bit 62, as her arrival's talk sets it. Not one whose value is not
  	// kept, which no way there leaves otherwise: Dr. Fred's.)
@@ -574,7 +571,7 @@ index c2ca6bdb..2151cd30 100644
  	// (From 0304 by each further value it reads too: Monkey Island 2's
  	// bartender by the rat in the soup, the cook fired and the job taken.)
  	// (From 0330 one that is things carried, kWorldCarriedValues: 1 while each
-@@ -25651,6 +25677,294 @@ bool SandboxEngine::readingShow(int item) {
+@@ -25709,6 +25735,294 @@ bool SandboxEngine::readingShow(int item) {
  	readingPage(*rd, 1);
  	return true;
  }
@@ -869,10 +866,10 @@ index c2ca6bdb..2151cd30 100644
  
  // A tap on its screen, as its verb script finds the thing tapped: the
  // first of its things whose rectangle holds it; none, back (false); one in
-@@ -40937,6 +41251,11 @@ Common::Error SandboxEngine::verbsTest() {
- 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's Monte Carlo: %d of %d played as a player plays them (Trottier's talk by the path: 286 given on the fists' and the wits' paths, he gone; back with 926 on the wits', 926 asked of; the seance set up on the team's, into room 28 and back), %d given, %d asked, %d set up, %d kept through saves and loads; %d failed",
- 		monte.played, monte.cases, monte.gave, monte.asked, monte.setUp, monte.kept, monte.failed);
- 	failed += monte.failed;
+@@ -41220,6 +41534,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's seance: %d of %d played as a player plays them (room 28's arrival talk on the team's path: Sophia's questions answered right, the stand given up and the Sunstone given; answered wrong three times, the stand put away, set up again from Monte Carlo; Indy's seance a session: the switch's and the flashlight's boxes opened, the lights off, the sheet, the mask and the flashlight worn, the ghost and the Sunstone; two worn, its clock run out, lost; Trottier come near seven times, lost), %d quizzes, %d seances, %d ghosts, %d lost, %d near, %d kept through saves and loads; %d failed",
+ 		seanced.played, seanced.cases, seanced.quiz, seanced.seance, seanced.ghost, seanced.lost, seanced.near, seanced.kept, seanced.failed);
+ 	failed += seanced.failed;
 +	// (From 0556) Its Algiers market: see atlantisAlgiersPlayed.
 +	const AtlantisAlgiers algiers = atlantisAlgiersPlayed();
 +	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's market: %d of %d played as a player plays them (Algiers, room 29, by the path: its people touchable and there by it; the trader's wish drawn and his trade, 309 for 863; 309 given to 307's man for 310; Sophia's distraction, the knife trick's session and 311; actor 11's 865 on the wits'), %d touched by path, %d traded, %d given, %d tricks, %d kept through saves and loads; %d failed",
@@ -882,13 +879,13 @@ index c2ca6bdb..2151cd30 100644
  	// loomIslandPlayed.
  	const LoomIsland island = loomIslandPlayed();
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 10358c73..b4b544bb 100644
+index 75ba35f3..420aa593 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -1390,6 +1390,8 @@ private:
- 	AtlantisStoneLock atlantisStoneLockPlayed();
- 	struct AtlantisMonteCarlo { int cases = 0, played = 0, gave = 0, asked = 0, setUp = 0, kept = 0, failed = 0; }; // (from 0550)
+@@ -1392,6 +1392,8 @@ private:
  	AtlantisMonteCarlo atlantisMonteCarloPlayed();
+ 	struct AtlantisSeance { int cases = 0, played = 0, quiz = 0, seance = 0, ghost = 0, lost = 0, near = 0, kept = 0, failed = 0; }; // (from 0551)
+ 	AtlantisSeance atlantisSeancePlayed();
 +	struct AtlantisAlgiers { int cases = 0, played = 0, touched = 0, traded = 0, given = 0, trick = 0, kept = 0, failed = 0; }; // (from 0556)
 +	AtlantisAlgiers atlantisAlgiersPlayed();
  	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
