@@ -314,10 +314,10 @@ index 00000000..46c8a629
 +
 +#endif
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 40a5edcb..e46a6dcd 100644
+index a266b18f..67c51864 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -712,7 +712,9 @@ static const int kWorldExportVersion = 25;
+@@ -718,7 +718,9 @@ static const int kWorldExportVersion = 25;
  // "loom-v56"; from 0626 again (room 4's owls flown kept, 177's view, room
  // 64 an answer's scene, kWorldAnswerScenes): "loom-v57"; from 0627 again
  // (room 47's first walk-in, local script 205, its arrival talk: Loom's
@@ -328,16 +328,16 @@ index 40a5edcb..e46a6dcd 100644
  // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
  // Monkey's figurehead carried, his map piece given; the dog used on room
  // 62's maps by bit 43, its piece; those two pieces given to Wally):
-@@ -1182,7 +1184,7 @@ inline int worldExportVersion(const char *gameid) {
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -1223,7 +1225,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
 -		same(gameid, "loom") ? 33 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627)
 +		same(gameid, "loom") ? 34 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
  // that started; after this many without a finished marker it is skipped.
-@@ -12146,6 +12148,22 @@ static inline const WorldGameEnd *worldGameEnd(int game, int room, int object, i
+@@ -12764,6 +12766,22 @@ static inline const WorldGameEnd *worldGameEnd(int game, int room, int object, i
  	for (const WorldGameEnd &e : kWorldGameEnds) if (e.game == game && e.room == room && e.object == object && e.kind == kind) return &e;
  	return nullptr;
  }
@@ -361,7 +361,7 @@ index 40a5edcb..e46a6dcd 100644
  	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.room == room) return &e;
  	return nullptr;
 diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
-index d2c42cf8..c570aed3 100644
+index ecf686b3..ae654214 100644
 --- a/engines/scumm/scumm.h
 +++ b/engines/scumm/scumm.h
 @@ -29,6 +29,7 @@
@@ -372,7 +372,7 @@ index d2c42cf8..c570aed3 100644
  
  #include "common/endian.h"
  #include "common/events.h"
-@@ -1680,6 +1681,8 @@ protected:
+@@ -1682,6 +1683,8 @@ protected:
  	int _scummverseRideGame = -1;
  	// (From 0302 a game's conversations, kWorldTalks: "<game>-talks.svq".)
  	bool scummverseExportTalks(int game, const Common::Path &file, Common::String &problem);
@@ -382,10 +382,10 @@ index d2c42cf8..c570aed3 100644
  	// answer: each answer, from a picture, its line, picture after, taken,
  	// and others (room, object, picture; 2: given). From 0256 Zak's too, and
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index b783d3d0..7dab8a59 100644
+index 672180c0..b9ce899c 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -2365,6 +2365,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+@@ -2374,6 +2374,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
  				if (scummverseExportEcho(gameIndex, echo, problem)) warning("SCUMMVERSE_WORLD_DUEL %s echo", game->gameid);
  				else { warning("SCUMMVERSE world export: %s banjo challenge skipped (%s)", game->gameid, problem.c_str()); empty(echo); }
  			}
@@ -399,7 +399,7 @@ index b783d3d0..7dab8a59 100644
  			// (From 0389 its road ridden, kWorldRoadRides, from the same start,
  			// last: "<game>-ride.svd".)
  			const Common::Path ride = dir.appendComponent(Common::String::format("%s-ride.svd", game->gameid));
-@@ -2377,6 +2384,179 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+@@ -2386,6 +2393,179 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
  	return written;
  }
  
@@ -580,7 +580,7 @@ index b783d3d0..7dab8a59 100644
  // engine's step 2d): from the game's own start (after its verb panel),
  // each room set up again and its entry script run, as on arriving; the
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 0fee308e..b088387f 100644
+index 355f38b3..753b6a32 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
 @@ -36,6 +36,7 @@
@@ -591,7 +591,7 @@ index 0fee308e..b088387f 100644
  #include "common/scummverse_stage_engine.h"
  #include "common/scummverse_story.h"
  #include "common/scummverse_tour.h"
-@@ -30335,6 +30336,27 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+@@ -32171,6 +32172,27 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
  		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, theEnd->ends}) _kept.erase(g * 65536 + v);
  		if (ok) { ++c.played; ++c.kept; }
  	}

@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index c2f1613e..1a0a475c 100644
+index f16334e9..e8ee7133 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -709,7 +709,8 @@ static const int kWorldExportVersion = 25;
+@@ -715,7 +715,8 @@ static const int kWorldExportVersion = 25;
  // "loom-v54"; from 0624 again (Transcendence on room 66's 833, global
  // script 106 played to its end's lines, kWorldGameEnds): "loom-v55"; from
  // 0625 again (room 31's way across kept, 525's vision, global script 111):
@@ -12,16 +12,16 @@ index c2f1613e..1a0a475c 100644
  // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
  // Monkey's figurehead carried, his map piece given; the dog used on room
  // 62's maps by bit 43, its piece; those two pieces given to Wally):
-@@ -1179,7 +1180,7 @@ inline int worldExportVersion(const char *gameid) {
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -1220,7 +1221,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
 -		same(gameid, "loom") ? 31 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625)
 +		same(gameid, "loom") ? 32 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
  // that started; after this many without a finished marker it is skipped.
-@@ -3885,7 +3886,12 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+@@ -3984,7 +3985,12 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
  	// lines the first time, which sets it: kWorldClassValue + 310, read by
  	// 275's drafts.)
  	{2, 275, 3},
@@ -35,7 +35,7 @@ index c2f1613e..1a0a475c 100644
  	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
  	// 413, given class 32 by global script 142's reveal (its menu's 501
  	// with 412 carried): + 370, 1 once given; 410, which its game starts
-@@ -4341,6 +4347,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4497,6 +4503,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	// script 105, 274's tap); 275's class 3: see kWorldKeptClasses.)
  	{2, 0x8000 + 3502, {1, 0, 0, 0}}, {2, 0x8000 + 3503, {1, 0, 0, 0}}, {2, 0x8000 + 3531, {1, 0, 0, 0}},
  	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
@@ -43,7 +43,7 @@ index c2f1613e..1a0a475c 100644
  	{2, 0x8000 + 3506, {1, 0, 0, 0}}, // (from 0625 room 31's way across, bit 219.2, set by Emptying on 523, local script 201, cleared by 202: see kWorldValueArrivals)
  	{2, 0x8000 + 3442, {1, 0, 0, 0}}, // (from 0624 the end: bit 215.2 as global script 106 leaves it, kWorldGameEnds)
  	{2, 0x8000 + 3537, {1, 0, 0, 0}}, // (from 0622 Unmaking on the sanctuary's 272, global script 104, bit 221.1, on to room 51: see kWorldComesBacks)
-@@ -5401,6 +5408,17 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5696,6 +5703,17 @@ static const WorldValueReader kWorldValueReaders[] = {
  	// through room 86 and back by Var[198], as the sphere's: see
  	// kWorldValueAlsos.)
  	{2, 31, 525, kWorldVerbLook, 0, 0, 0, 0, 198, 0, 0, 0},
@@ -61,7 +61,7 @@ index c2f1613e..1a0a475c 100644
  	// (And Emptying on 523 and backwards on 524, local script 203, by bit
  	// 219.2, which it toggles (201 sets it, 202 clears it), as the chalice's.)
  	{2, 31, 523, 38, 0, 0, 0, 0, 0x8000 + 3506, 0, 0, 0}, {2, 31, 524, 54, 0, 0, 0, 0, 0x8000 + 3506, 0, 0, 0}, // (38 and 54: Emptying, and backwards)
-@@ -6896,6 +6914,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+@@ -7249,6 +7267,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	// (From 0625 room 31's 525 likewise by bit 219.2, which shows it: global
  	// script 111's vision, as the sphere's 65.)
  	{2, 31, 525, kWorldVerbLook, 0, 198, 0x8000 + 3506},
@@ -70,7 +70,7 @@ index c2f1613e..1a0a475c 100644
  	// (From 0396 Zak's cabin's bins by how many were opened, and its oxygen
  	// tank by the stewardess at the galley: see kWorldValueReaders.)
  	{11, 11, 249, kWorldVerbOpen, 0, 248, 101}, {11, 11, 250, kWorldVerbOpen, 0, 248, 101}, {11, 11, 251, kWorldVerbOpen, 0, 248, 101},
-@@ -7685,6 +7705,11 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+@@ -8048,6 +8068,11 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
  	// untouchable, 524 and 525 touchable, 530 to 533 drawn (`drawn`), box 7
  	// open.)
  	{2, 31, 0x8000 + 3506, 1, 1, 0, 0, 1, 0, 0, 0},
@@ -82,7 +82,7 @@ index c2f1613e..1a0a475c 100644
  	{3, 61, 118, 2, 2, 0, 0, 1, 0, 0, 0}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
  	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
  	{2, 18, 113, 369, 369, 0, 0, 0, 0, 0, 0}, // (from 0353 its upper hall, first: see kWorldEntriesFrom)
-@@ -8070,7 +8095,10 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+@@ -8447,7 +8472,10 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
  	{2, 9, 0x8000 + 3503, 1, 274, -24}, {2, 9, 0x8000 + 3531, 1, 274, 24},
  	// (From 0623 room 51's 743 untouchable by bit 220.11, as global script
  	// 105 leaves it, room 9's or room 51's: its entry reads 743's class.)
@@ -94,24 +94,24 @@ index c2f1613e..1a0a475c 100644
  // From 0319 the variables of its game that the script setting a value kept
  // from `from` to `value` sets with it (`also` to `alsoValue`), which no
  // answer reads alone (kWorldValueClasses' kind, for variables): the export's
-@@ -14488,7 +14516,11 @@ struct WorldAnswerScene { short game, room, costume; };
- // hidden (no answer of its export goes there: kWorldPatrolPanels' row does). Sam & Max's patrol's panel (room
- // 50: see kWorldPatrolPanels).
- static const int kWorldSceneUnseen = -2;
--static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}};
+@@ -15136,7 +15164,11 @@ static const int kWorldSceneUnseen = -2;
+ // and Henry seen close up, the one played unseen), entered only by room
+ // 36's 537 (kWorldValueReaders), left by its 551 and 552 (local 200).
+ // Not a story place: worldNoWayBackInto(3, 36) stays false.
+-static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}, {3, 37, 0}}; // (from 0574 + 3, the Last Crusade's cockpit; from 0540 + 2)
 +// From 0626 Loom's room 64, the view from room 4's 177 tapped twice once the
 +// owls have flown (bit 216.5): loadRoomWithEgo puts Bobbin (costume 1) at
 +// 825's spot, off its right edge (x 357 of 320), unseen there; filed at its
 +// edge. Left by 825's answer (loadRoomWithEgo back to room 4 at 168).
-+static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}, {2, 64, 1}};
++static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}, {3, 37, 0}, {2, 64, 1}}; // (from 0626 + 4, Loom's room 64; from 0574 + 3, the Last Crusade's cockpit; from 0540 + 2)
  inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
  	for (const WorldAnswerScene &a : kWorldAnswerScenes) if (a.game == game && a.room == room) return &a;
  	return nullptr;
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 9fbe463c..d18e47ec 100644
+index 6b17cdd1..79f530d9 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -30335,6 +30335,37 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+@@ -32171,6 +32171,37 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
  		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, theEnd->ends}) _kept.erase(g * 65536 + v);
  		if (ok) { ++c.played; ++c.kept; }
  	}
@@ -149,7 +149,7 @@ index 9fbe463c..d18e47ec 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
-@@ -41496,6 +41527,14 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43337,6 +43368,14 @@ Common::Error SandboxEngine::verbsTest() {
  				if (StageBridge::objectPictures(n) > 1) showPicture(n, p->object, found);
  				else _pictures[thingKey(g, room, p->object)] = found;
  			}
@@ -164,7 +164,7 @@ index 9fbe463c..d18e47ec 100644
  			// (From 0261 one Fate of Atlantis or the Last Crusade starts
  			// untouchable, answered once another's answer shows it: in the
  			// picture it is answered from first, a thing then (else away). From
-@@ -43021,7 +43060,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44887,7 +44926,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
  	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
  	const LoomIsland levels = loomLevelsPlayed();

@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 4a5473a1..d1e0580d 100644
+index a418d4e0..1b5dd3cd 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -706,7 +706,8 @@ static const int kWorldExportVersion = 25;
+@@ -712,7 +712,8 @@ static const int kWorldExportVersion = 25;
  // room 51, a place now, bit 221.1 kept, the eighth note): "loom-v53"; from
  // 0623 again (room 51 arrived at, 743 and global script 105, 742's
  // drafts, 741 and global script 102 on to room 66, a place now):
@@ -12,16 +12,16 @@ index 4a5473a1..d1e0580d 100644
  // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
  // Monkey's figurehead carried, his map piece given; the dog used on room
  // 62's maps by bit 43, its piece; those two pieces given to Wally):
-@@ -1176,7 +1177,7 @@ inline int worldExportVersion(const char *gameid) {
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -1217,7 +1218,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
 -		same(gameid, "loom") ? 29 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623)
 +		same(gameid, "loom") ? 30 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
  // that started; after this many without a finished marker it is skipped.
-@@ -4338,6 +4339,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4494,6 +4495,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	// script 105, 274's tap); 275's class 3: see kWorldKeptClasses.)
  	{2, 0x8000 + 3502, {1, 0, 0, 0}}, {2, 0x8000 + 3503, {1, 0, 0, 0}}, {2, 0x8000 + 3531, {1, 0, 0, 0}},
  	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
@@ -29,7 +29,7 @@ index 4a5473a1..d1e0580d 100644
  	{2, 0x8000 + 3537, {1, 0, 0, 0}}, // (from 0622 Unmaking on the sanctuary's 272, global script 104, bit 221.1, on to room 51: see kWorldComesBacks)
  	{2, kWorldClassValue + 127, {1, 0, 0, 0}}, {2, kWorldClassValue + 128, {1, 0, 0, 0}}, // (from 0523 room 47's vision seen, 697's class 3, and 703 touchable: see kWorldKeptClasses)
  	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
-@@ -12055,6 +12057,25 @@ struct WorldEnding { short game, room; int on, thing; short near, keeper, taker,
+@@ -12673,6 +12675,25 @@ struct WorldEnding { short game, room; int on, thing; short near, keeper, taker,
  	short down, downX, downY; int ledge, with, up; short lines, credits; }; // (from 0494 `down` to `credits`)
  static const int kWorldEndGiven = 1, kWorldEndCarried = 2, kWorldEndWatched = 3, kWorldEndWithout = 4;
  static const WorldEnding kWorldEndings[] = {{3, 82, 0x8000 + 1504, 873, 50, 84, 12, 863, 872, 864, 0x8000 + 1497, 300, 99, 93, 136, 101, 945, 202, 944, 65, 94}};
@@ -56,10 +56,10 @@ index 4a5473a1..d1e0580d 100644
  	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.room == room) return &e;
  	return nullptr;
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index e4b50fd3..4443c1b7 100644
+index 97a7649e..097593e0 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -14197,6 +14197,40 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -15034,6 +15034,40 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		for (const WorldKeptValue &k : kWorldKeptValues) if (distaff && valueSet.var && (kinds[v] < kWorldVerbDraft || worldDraftHeard(k.var) != ((kinds[v] - kWorldVerbDraft) & 15)) && k.game == gameIndex && worldDraftHeard(k.var) >= 0) keptWrite(k.var, 0); // (from 0356 a tap's only: a draft spun needs to be in the book)
  		const Common::Array<int> keptBefore = (distaff || worldArrivalLeave(gameIndex, room, obj)) && valueSet.var ? keptNow() : Common::Array<int>(); // (from 0334: see arrivalLeaves; from 0423 one of kWorldArrivalLeaves)
  		const int usedBefore = draftsUsed(); // (from 0339: see draftUsesSeen)
@@ -100,7 +100,7 @@ index e4b50fd3..4443c1b7 100644
  		Common::Array<int> set;
  		_scummverseStatesSet = &set;
  		_charsetBuffer[0] = 0;
-@@ -14236,6 +14270,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -15073,6 +15107,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  				if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
  			scummverseDropAnimCommands(); dropTexts();
  		}
@@ -119,10 +119,10 @@ index e4b50fd3..4443c1b7 100644
  		// on it that leaves the place in a cut-scene, skipped as a player skips
  		// it (its override) and played on until it settles back in the place,
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 640eb0ae..5c5c22cc 100644
+index 829389c0..a6168ec4 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -6109,7 +6109,7 @@ void SandboxEngine::act() {
+@@ -6232,7 +6232,7 @@ void SandboxEngine::act() {
  		// Mandible and Master Crucible stand in front of them.)
  		const bool asNear = kind == kWorldVerbWalk && worldValueTap(_game, _room, id) && !StageBridge::moving(_player);
  		if (!near && !asNear) { if (kind != kWorldVerbWalk) say("I can't reach that."); return; }
@@ -131,7 +131,7 @@ index 640eb0ae..5c5c22cc 100644
  		if (kind != kWorldVerbWalk) say("Nothing happens.");
  		return;
  	}
-@@ -8818,6 +8818,19 @@ bool SandboxEngine::trialChose(const Pair &p) {
+@@ -8955,6 +8955,19 @@ bool SandboxEngine::trialChose(const Pair &p) {
  	return true;
  }
  
@@ -151,7 +151,7 @@ index 640eb0ae..5c5c22cc 100644
  // ---- An ending (from 0482; kWorldEndings) ----
  
  // The ending of the place here while its `on` is kept and none has ended
-@@ -11392,6 +11405,7 @@ void SandboxEngine::step(int ticks) {
+@@ -11822,6 +11835,7 @@ void SandboxEngine::step(int ticks) {
  	if (_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) goThere(); // (from 0283, its lines said)
  	if (_talkAfter.person >= 0 && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) talkAfterBegin(); // (from 0491)
  	if (_noteToTell && !_going.room && _saying.empty() && _speechClock <= 0 && _noticeClock <= 0) { tellNote(_noteToTell); _noteToTell = 0; } // (from 0348: after the lines of the answer that taught it)
@@ -159,7 +159,7 @@ index 640eb0ae..5c5c22cc 100644
  	if (!_touring.on) timedStep(ticks);
  	if (!_touring.on) laterStep(ticks); // (from 0282)
  	if (!_touring.on) holderStep(ticks); // (from 0297)
-@@ -30245,6 +30259,46 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+@@ -32081,6 +32095,46 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
  		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone}) _kept.erase(g * 65536 + v);
  		if (ok) { ++c.played; ++c.kept; }
  	}
@@ -206,7 +206,7 @@ index 640eb0ae..5c5c22cc 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
-@@ -42931,7 +42985,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44797,7 +44851,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
  	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
  	const LoomIsland levels = loomLevelsPlayed();
@@ -216,7 +216,7 @@ index 640eb0ae..5c5c22cc 100644
  	failed += levels.failed;
  	// (From 0283) Each answer of one thing that takes the one played to
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 267e999c..41d8119f 100644
+index c88e99c3..f2980412 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
 @@ -223,6 +223,7 @@ private:
@@ -227,7 +227,7 @@ index 267e999c..41d8119f 100644
  	bool ownAnswer(int id, int kind, int target, bool onlyFound = false, const int *keyed = nullptr); // (Sam & Max's, from 0247: as its game's own sentence answers it; done. From 0312 `onlyFound`: whether it has one, nothing done. From 0379 `keyed`: the answer filed under that key, {need, value}, instead)
  	int pictureNow(int object, int id) const; // the picture it is in now (stage, kept, else where its game puts it)
  	bool walkGoes(int target) const; // (from 0382: a thing whose own walk goes elsewhere, see tap)
-@@ -1676,6 +1677,7 @@ private:
+@@ -1722,6 +1723,7 @@ private:
  	int _chosen = -1, _noteClock = 0;       // (Loom's: the thing chosen; a note lit so long)
  	int _noteGap = 0;                       // (ticks till a note begins a draft again)
  	int _noteToTell = 0;                    // (from 0339: notes known its answer taught, told once there where it goes)

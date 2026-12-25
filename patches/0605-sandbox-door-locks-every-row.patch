@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 78430e20..5f105cb8 100644
+index 2d2c9e8c..0eb310c3 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -11491,6 +11491,12 @@ inline const WorldDoorLock *worldDoorLockAfter(int game, int room, int door, con
+@@ -12109,6 +12109,12 @@ inline const WorldDoorLock *worldDoorLockAfter(int game, int room, int door, con
  	}
  	return nullptr;
  }

@@ -52363,3 +52363,27 @@ Not tested on an iPhone.
   case (stage 1's), which comes with 0605: left out here. test_panel not run
   at its commit: the stack's kept counts are stale there from 0603 on, as in
   stack19, until 0621. Not tested on an iPhone.
+
+### 0605 to 0628b regenerated (stack20)
+
+Landed 0605, 0610, 0611, 0612, 0613, 0614, 0620, 0621, 0622, 0623, 0624,
+0625, 0626, 0627, 0628a, 0628b come after patches new in this stack (file
+order), so they are regenerated against the tree up to 0604. Each keeps
+its own change; context, catalog positions, counts and export-version
+notes differ (conflict and renumbering only). its door-lock case after
+0604's (adjacent additions). tentacle 43 as landed; its value arrival
+after 0604's, its owners' rows after 0571's, its arrival exception added
+to 0557's assert (adjacent additions). its game-end lines before the
+keptNow test, which carries 0574's cockpit values (adjacent changes). its
+carried-in rows after 0551's (10: counts with notes), its cast rows after
+0564's; its sandbox line, any game's use alone where its row is, replaces
+0551's narrower usedThere test (0551's lines dropped: 0614's covers the
+mask); its alone-uses count 13 (0551's and its own), its cast exception
+after 0564's. its kept counts (374 as landed) read 377 with 0604's three,
+notes on each; its value-reader rows after 0604's; its arrivals exception
+(room 9) merged into the stack's assert after 0557's. 0565's held-row
+total is recounted once at the end of the replay (rows of no game shift
+with each table patch from 0603 on). loom 32 as landed; its answer scene
+after 0574's (five rows: its count 5). loom 33 as landed; its debug line
+after 0564's. The patches bootstrap to the stacked tree. Not tested on an
+iPhone.

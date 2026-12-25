@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 7e581410..109ab18b 100644
+index 23826212..60b45be8 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1144,9 +1144,12 @@ static const int kWorldExportVersion = 25;
+@@ -1185,9 +1185,12 @@ static const int kWorldExportVersion = 25;
  // the 15 s grow-back by local script 203; the guard gone with the ball
  // taken, bit 357; the export's runs with room 31's entry live): "tentacle-v68"
  // (provisional: the stacker renumbers).
@@ -14,9 +14,9 @@ index 7e581410..109ab18b 100644
 -	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 43 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610) */
 +	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 44 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
- 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
-@@ -5679,6 +5682,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5974,6 +5977,12 @@ static const WorldValueReader kWorldValueReaders[] = {
  	{5, 31, 262, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 262, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
  	{5, 31, 262, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 261, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
  	{5, 31, 264, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 264, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
@@ -30,10 +30,10 @@ index 7e581410..109ab18b 100644
  	// scripts 203, 204 and 205 and global script 27, read with descumm,
  	// nothing copied). 160 starts untouchable; 158 used with bit 49 clear
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index e1cef7b7..0494c136 100644
+index 407ae152..24ef9991 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -17201,6 +17201,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -17638,6 +17638,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  				"the lobby's guard gone not kept through a save and a load");
  			if (ok) { ++c.played; ++c.kept; }
  		}

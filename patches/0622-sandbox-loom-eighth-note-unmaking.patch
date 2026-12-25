@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index ccf41fda..bd33444e 100644
+index 9f27916f..132cec57 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -701,7 +701,9 @@ static const int kWorldExportVersion = 25;
+@@ -707,7 +707,9 @@ static const int kWorldExportVersion = 25;
  // stages: Silence backwards on 273 at 218.13, Shaping heard, 218.14;
  // Shaping backwards at 218.14, Unmaking heard, 218.15, 274 touchable; 274
  // tapped, global script 105, bit 220.11 kept, 274 untouchable; 275's drafts
@@ -13,16 +13,16 @@ index ccf41fda..bd33444e 100644
  // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
  // Monkey's figurehead carried, his map piece given; the dog used on room
  // 62's maps by bit 43, its piece; those two pieces given to Wally):
-@@ -1171,7 +1173,7 @@ inline int worldExportVersion(const char *gameid) {
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -1212,7 +1214,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
 -		same(gameid, "loom") ? 27 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621)
 +		same(gameid, "loom") ? 28 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
  // that started; after this many without a finished marker it is skipped.
-@@ -4332,6 +4334,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4488,6 +4490,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	// script 105, 274's tap); 275's class 3: see kWorldKeptClasses.)
  	{2, 0x8000 + 3502, {1, 0, 0, 0}}, {2, 0x8000 + 3503, {1, 0, 0, 0}}, {2, 0x8000 + 3531, {1, 0, 0, 0}},
  	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
@@ -30,7 +30,7 @@ index ccf41fda..bd33444e 100644
  	{2, kWorldClassValue + 127, {1, 0, 0, 0}}, {2, kWorldClassValue + 128, {1, 0, 0, 0}}, // (from 0523 room 47's vision seen, 697's class 3, and 703 touchable: see kWorldKeptClasses)
  	{2, kWorldClassValue + 40, {1, 0, 0, 0}}, // (from 0414 the dark path's 828 given class 24 by Night Vision, global script 78: see kWorldValueWays)
  	{6, kWorldClassValue + 51, {1, 0, 0, 0}}, {6, kWorldClassValue + 52, {1, 0, 0, 0}}, // (from 0449 Sam & Max's freezer used, room 55's person come: kWorldKeptClasses)
-@@ -5489,6 +5492,10 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5784,6 +5787,10 @@ static const WorldValueReader kWorldValueReaders[] = {
  	// start global script 101 while bit 218.12 is clear, with bit 215.11 set
  	// (kWorldValueAlsos), as its entry leaves both touchable then too.)
  	{2, 9, 272, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 3500, 0, 0, 0}, {2, 9, 268, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 3500, 0, 0, 0},
@@ -41,7 +41,7 @@ index ccf41fda..bd33444e 100644
  	// (From 0621 275's drafts, local script 221, by its class 3 (kept, + 310):
  	// its line the first time, then the usual one; its tap a plain answer.)
  	SCUMMVERSE_LOOM_275(32), SCUMMVERSE_LOOM_275(33), SCUMMVERSE_LOOM_275(34), SCUMMVERSE_LOOM_275(35), SCUMMVERSE_LOOM_275(36), SCUMMVERSE_LOOM_275(37), SCUMMVERSE_LOOM_275(38), SCUMMVERSE_LOOM_275(39), SCUMMVERSE_LOOM_275(40), SCUMMVERSE_LOOM_275(41), SCUMMVERSE_LOOM_275(42), SCUMMVERSE_LOOM_275(43), SCUMMVERSE_LOOM_275(44), SCUMMVERSE_LOOM_275(45), SCUMMVERSE_LOOM_275(46), SCUMMVERSE_LOOM_275(47), SCUMMVERSE_LOOM_275(48), SCUMMVERSE_LOOM_275(49), SCUMMVERSE_LOOM_275(50), SCUMMVERSE_LOOM_275(52), SCUMMVERSE_LOOM_275(53), SCUMMVERSE_LOOM_275(54), SCUMMVERSE_LOOM_275(55), SCUMMVERSE_LOOM_275(57), SCUMMVERSE_LOOM_275(60), SCUMMVERSE_LOOM_275(61), SCUMMVERSE_LOOM_275(62),
-@@ -8516,6 +8523,7 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+@@ -8941,6 +8948,7 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
  	{2, 98, 0x8000 + 3527, 1, 0, 0, 0, 0}, // (from 0429 Rusty's vision by his corpse: global script 98, its walk-onto, through room 57 and back to the Forge, 34)
  	{2, 93, 0x8000 + 3510, 1, 0, 0, 0, 0}, // (from 0481 Cob's scene: global script 93, room 43's 650's tap, through rooms 87 and 44 and back to the cathedral, 43)
  	{2, 95, 0x8000 + 3491, 1, 45, 0, 0, 0}, // (from 0481 the Bishop's ritual: global script 95, room 44's 653 tapped twice, through rooms 42 and 44, on to room 45)
@@ -49,7 +49,7 @@ index ccf41fda..bd33444e 100644
  	{2, 101, 0x8000 + 3500, 1, 0, 0, 0, 0}, // (from 0620 the sanctuary at the end: global script 101, 268's walk-up or 272 tapped twice, through room 59 and back to room 9, bit 218.12 set)
  	{2, 89, 0x8000 + 3523, 1, 7, 0, 0, 0}, // (from 0524 room 50's 721 tapped the first time: global script 89, bit 220.3 set, through room 11, on to room 7 at 251)
  	{2, 100, kWorldClassValue + 127, 1, 0, 0, 0, 0}, // (from 0523 room 47's 697 tapped twice the first time: global script 100, the vision, through room 61 and back to room 47, its class 3 set)
-@@ -8759,7 +8767,7 @@ struct WorldStoryPlace { short game, room, from; };
+@@ -9195,7 +9203,7 @@ struct WorldStoryPlace { short game, room, from; };
  // From 0522 Loom's room 49, from room 46: its 682 tapped twice (global
  // script 110) takes Bobbin there (kWorldValueReaders), no door of its map
  // leading in; its own way out, 704, back to room 46 at 682.
@@ -58,7 +58,7 @@ index ccf41fda..bd33444e 100644
  // From 0333 places only an answer takes the one played to, no door of its
  // map leading in (from 0338 out, only one its own script answers: the pit's
  // hole, tools/world_maps.py's ANSWER_DOORS): kept by tools/world_maps.py (its
-@@ -14306,9 +14314,9 @@ static const int kWorldVerbDraft = 32;
+@@ -14950,9 +14958,9 @@ static const int kWorldVerbDraft = 32;
  // are all sealed (its 29 with seven), the last one's Closing or Healing
  // with the other three sealed (kWorldValueBits' seventeenth to twentieth
  // rows: 7 for 685, 15 for 683 and 684, their class 3 too; from 0522 682's
@@ -71,7 +71,7 @@ index ccf41fda..bd33444e 100644
  struct WorldNotesLearned { short game, notes, drafts, room; int object; short kind; int var; short value; };
  static const WorldNotesLearned kWorldNotesLearned[] = {
  	{2, 3, 0, 0, 0, 0, 0, 0}, {2, 4, 1 << 0 | 1 << 1 | 1 << 2, 0, 0, 0, 0, 0}, {2, 5, 0, 13, 323, kWorldVerbWalk, kWorldClassValue + 23, 1},
-@@ -14316,7 +14324,8 @@ static const WorldNotesLearned kWorldNotesLearned[] = {
+@@ -14960,7 +14968,8 @@ static const WorldNotesLearned kWorldNotesLearned[] = {
  	{2, 7, 0, 46, 682, kWorldVerbDraft + 0 + 16, kWorldBitsValue + 16, 15}, {2, 7, 0, 46, 682, kWorldVerbDraft + 11, kWorldBitsValue + 16, 15}, // (from 0493; from 0522 682's at 15, its class 3 too)
  	{2, 7, 0, 46, 683, kWorldVerbDraft + 0 + 16, kWorldBitsValue + 17, 15}, {2, 7, 0, 46, 683, kWorldVerbDraft + 11, kWorldBitsValue + 17, 15},
  	{2, 7, 0, 46, 684, kWorldVerbDraft + 0 + 16, kWorldBitsValue + 18, 15}, {2, 7, 0, 46, 684, kWorldVerbDraft + 11, kWorldBitsValue + 18, 15},
@@ -104,10 +104,10 @@ index bfa6230f..c01ea06b 100644
  	{kWorldMap_atlantisRooms, 107, kWorldMap_atlantisLinks, 333, kWorldMap_atlantisAreas, 3},
  	{kWorldMap_tentacleRooms, 51, kWorldMap_tentacleLinks, 117, nullptr, 0},
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index ea747a06..e4b50fd3 100644
+index c375c939..97a7649e 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -14085,8 +14085,21 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -14922,8 +14922,21 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  	// of one): its game's notes known, every one at its start here, left at
  	// fewer by the global script 29 it calls; each so a row's, else told.)
  	Common::HashMap<uint, bool> notesRowsSeen;
@@ -130,7 +130,7 @@ index ea747a06..e4b50fd3 100644
  		bool listed = false;
  		for (uint n = 0; n < ARRAYSIZE(kWorldNotesLearned); ++n) {
  			const WorldNotesLearned &r = kWorldNotesLearned[n];
-@@ -14107,6 +14120,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -14944,6 +14957,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		// plane's cabin, worldRidePlayed.)
  		if (worldRideScene(gameIndex, room) && !worldRidePlayed(gameIndex, room)) return;
  		putBack();
@@ -138,7 +138,7 @@ index ea747a06..e4b50fd3 100644
  		// (As the one played there, from 0253.)
  		const int played = worldPlayedIn(gameIndex, room);
  		ego = played > 0 && played < _numActors ? played : startEgo;
-@@ -18389,6 +18403,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -19238,6 +19252,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  						return session && session->clock && vm.slot[slot].where == WIO_LOCAL && vm.slot[slot].number == session->clock && _currentRoom == session->room;
  					};
  					Common::Array<int> varsWere;
@@ -147,10 +147,10 @@ index ea747a06..e4b50fd3 100644
  					// in its book, but the one it reads, as for an arrival's runs:
  					// Terror in the sphere's first vision. Not a draft's, which its
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 0af52e3c..651c30c7 100644
+index 4c1a6365..5d42b19f 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -30183,6 +30183,29 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+@@ -32019,6 +32019,29 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
  		for (int v : {pastCastle, sanctuaryFirst, sanctuaryStage, sanctuaryLast, figureGone}) _kept.erase(g * 65536 + v);
  		if (ok) { ++c.played; ++c.kept; }
  	}
@@ -180,7 +180,7 @@ index 0af52e3c..651c30c7 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
-@@ -42869,7 +42892,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44735,7 +44758,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
  	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
  	const LoomIsland levels = loomLevelsPlayed();

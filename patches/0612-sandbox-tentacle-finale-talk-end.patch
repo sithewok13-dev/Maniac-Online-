@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 109ab18b..9a413ba7 100644
+index 60b45be8..7d6277e1 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1147,9 +1147,13 @@ static const int kWorldExportVersion = 25;
+@@ -1188,9 +1188,13 @@ static const int kWorldExportVersion = 25;
  // From 0611 Day of the Tentacle's (the finale's doors and stairs refused
  // while Bernard is small, bit 185: 31's 263 and 260, 41's 415 and 32's
  // 273): "tentacle-v69" (provisional: the stacker renumbers).
@@ -15,9 +15,9 @@ index 109ab18b..9a413ba7 100644
 -	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 44 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611) */
 +	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 45 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
- 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
-@@ -4318,6 +4322,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4474,6 +4478,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{5, 217, {2, 0, 0, 0}}, {5, 218, {2, 3, 0, 0}}, // (from 0535 the yard's fence (room 49's 506) opened, and where the cat is, 2 by the fence and 3 caught: see kWorldValueReaders)
  	{5, 0x8000 + 81, {1, 0, 0, 0}}, {5, 0x8000 + 82, {1, 0, 0, 0}}, {5, 0x8000 + 83, {1, 0, 0, 0}}, {5, 0x8000 + 143, {1, 0, 0, 0}}, {5, 0x8000 + 144, {1, 0, 0, 0}}, {5, 0x8000 + 145, {1, 0, 0, 0}},
  	{5, 0x8000 + 154, {1, 0, 0, 0}}, {5, 0x8000 + 196, {1, 0, 0, 0}}, // (from 0536 the human show's judging: each of its three won and asked, all won, and the mummy back from the show: see kWorldTalks)
@@ -25,16 +25,16 @@ index 109ab18b..9a413ba7 100644
  	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
  	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
  	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
-@@ -4984,7 +4989,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
- 	{4, 73, 1003}, {4, 73, 1006}, // (from 0531 the Thera dig's pedestal, made touchable by 998 used with 1000; the Sunstone in it, by 1003 used with 934)
+@@ -5235,7 +5240,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
  	{4, 67, 917}, {4, 67, 924}, // (from 0542 the desert dig's 917 and 924, made touchable by 929 opened: see kWorldValueReaders)
+ 	{4, 178, 990}, {4, 178, 992}, // (from 0563 room 72's 990, made touchable by 988 opened with the stone lock solved; the pedestal 992, by 988 closed)
  	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
 -	{5, 39, 377}, {5, 39, 381},
 +	{5, 39, 377}, {5, 39, 381}, {5, 29, 241}, // (from 0612 the Purple Tentacle, made touchable by global script 35)
  	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
  	{2, 34, 586}, // (from 0429 Rusty dead in the Forge, made touchable by room 38's cut-scene, global script 87)
  	{2, 47, 703}, // (from 0523 Loom's room 47's 703, made touchable by global script 100, 697's vision: see kWorldValueReaders)
-@@ -9791,11 +9796,36 @@ inline bool worldTalkCamera(int game, int room, int object) {
+@@ -10278,11 +10283,36 @@ inline bool worldTalkCamera(int game, int room, int object) {
  	for (const WorldTalkCamera &c : kWorldTalkCameras) if (c.game == game && c.room == room && c.object == object) return true;
  	return false;
  }
@@ -72,7 +72,7 @@ index 109ab18b..9a413ba7 100644
  struct WorldTalk { short game, room; int object; short kind, costume; int reads, gives; int also[kWorldTalkAlso]; };
  static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540, {}},
  	{1, 14, 124, kWorldVerbPickUp, 0, 0, 124, {}}, {1, 14, 124, kWorldVerbUse, 0, 0, 124, {}},
-@@ -9919,6 +9949,10 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+@@ -10406,6 +10436,10 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
  	// 201; with his contract carried, until he has given his word (bit 37),
  	// 202; else 203.)
  	{5, 29, 222, kWorldVerbTalk, 0, 0x8000 + 198, 0, {kWorldCarriedValue + 3, 0x8000 + 37, 0}},
@@ -84,10 +84,10 @@ index 109ab18b..9a413ba7 100644
  	// (her verb 10) start her local script 2003, which sets its verb script
  	// to 12 and has global 3 [5] set its verbs 120 to 128 up, each of her
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 9e3cb709..ad1c412c 100644
+index 41161c25..89590d89 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -11374,6 +11374,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12049,6 +12049,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			if (gameEnd && taken && isScriptRunning(gameEnd->script)) {
  				after(b, t.room, s);
  				s.pictures.clear(); s.touches.clear();
@@ -99,10 +99,10 @@ index 9e3cb709..ad1c412c 100644
  				r.ended = true;
  				break;
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 0494c136..f096b9f6 100644
+index 24ef9991..0cd36ba1 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -8169,9 +8169,17 @@ void SandboxEngine::dialogDoes() {
+@@ -8300,9 +8300,17 @@ void SandboxEngine::dialogDoes() {
  			const int var = k < kWorldCountMost ? kWorldCounts[n].counted[k] : kWorldCounts[n].sets[k - kWorldCountMost];
  			countWere[n][k] = var ? keptValue(g, var) : 0;
  		}
@@ -120,7 +120,7 @@ index 0494c136..f096b9f6 100644
  		if (_catch.game == g && _catch.ends && var == _catch.ends) _catch.ended = value; // (from 0352 a guard's catch's end, kept or not)
  		// (From 0426 one its script reads by a threshold, kWorldCatchEnds: at
  		// it or above talked past, below a fight. The ticket taker's.)
-@@ -8395,10 +8403,13 @@ void SandboxEngine::dialogChoose(int index) {
+@@ -8526,10 +8534,13 @@ void SandboxEngine::dialogChoose(int index) {
  // away; kept.
  void SandboxEngine::dialogEnd(bool keep) {
  	if (!keep) _handOff = HandOff(); // (from 0507)
@@ -134,7 +134,7 @@ index 0494c136..f096b9f6 100644
  	// (From 0352 a guard's catch's talk over: the catch over, as its end
  	// has it; let go, nothing.)
  	if (_catch.game >= 0) {
-@@ -8409,6 +8420,31 @@ void SandboxEngine::dialogEnd(bool keep) {
+@@ -8540,6 +8551,31 @@ void SandboxEngine::dialogEnd(bool keep) {
  	if (keep && !_testing) saveState();
  }
  
@@ -166,7 +166,7 @@ index 0494c136..f096b9f6 100644
  // From 0352 a talk begun by a script (kWorldScriptTalks): its things to show
  // (its show menu's, kWorldTalkShows) not carried now, not among its choices;
  // any other talk's choices all.
-@@ -14034,7 +14070,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+@@ -14471,7 +14507,12 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
  			// index among those its game draws from, a drawing 24 bits.)
  			const bool marked = g >= 0 && g < worldGameCount() && worldMarksValue(g, var) && value >= 0 &&
  				(var < kWorldMarksValue + 3 ? value <= worldMarkings(g)->patterns : value <= 0xFFFFFF);
@@ -177,10 +177,10 @@ index 0494c136..f096b9f6 100644
 +			for (const WorldTalkFinal &f : kWorldTalkFinals) ended = ended || (f.game == g && f.ends == var);
 +			if (ended && value != 1) continue;
 +			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
- 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")) || (worldCockpitValue(g, var) && value >= 0 && value <= 0xFFFF))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings'; from 0574 a cockpit's)
  		}
  		Common::Array<Later> later;
-@@ -17088,6 +17129,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -17525,6 +17566,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  		// scripts 31 and 32 shrink him (bit 185, by global script 113).
  		// Through a save and a load.)
  		const int finaleOn = 0x8000 + 186, small = 0x8000 + 185, taken = 0x8000 + 357, filmed = 0x8000 + 204;
@@ -188,7 +188,7 @@ index 0494c136..f096b9f6 100644
  		const bool ball = ok && orders && installed(g, 41) && installed(g, 29) && PanelBridge::valueAnswered(g, 41, 423, kWorldVerbPickUp, 0, 0, 0, worldValueKey(1, 0));
  		if (ball) {
  			++c.cases;
-@@ -17099,7 +17141,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -17536,7 +17578,7 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  			ok = ok && check(keptValue(g, small) == 1, "Bernard not shrunk at the end of global script 35 (global scripts 31, 32 and 113: bit 185)");
  			ok = ok && check(saved() && keptValue(g, taken) == 1 && keptValue(g, filmed) == 1 && keptValue(g, small) == 1 && !carriedCount(41, 423) && enter(g, 29, 0, problem) && shown(241) && !shown(240),
  				"the bowling ball's answers not kept through a save and a load");
@@ -197,7 +197,7 @@ index 0494c136..f096b9f6 100644
  		}
  		// (From 0488, where its export has them, "tentacle-v62": Bernard
  		// growing back and the mouse holes, a case more (kWorldValueClocks;
-@@ -17261,6 +17303,55 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -17698,6 +17740,55 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  			ok = ok && check((smallNow(false), walkDoor(31, 260)) && _room == 34, "the lobby's stairs (260) not climbed big to room 34");
  			if (ok) { ++c.played; ++c.kept; }
  		}
@@ -254,10 +254,10 @@ index 0494c136..f096b9f6 100644
  	// (From 0477, where its export has them, "tentacle-v60": Laverne's
  	// disguise and the lobby's guards as a player plays them, a case more.
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index a26f9aef..267e999c 100644
+index 83e1ca4d..c88e99c3 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -657,7 +657,7 @@ private:
+@@ -662,7 +662,7 @@ private:
  	// (kWorldMoneys) is a value kept, its thing carried while there is any,
  	// named by its count; a door's and an entry's values (kWorldDoorValues,
  	// kWorldEntryValues) as their scripts leave them.
@@ -266,7 +266,7 @@ index a26f9aef..267e999c 100644
  	DialogPlay _dialog;
  	// (From 0507 a talk of kWorldTalkHandOffs whose step set its value: its
  	// thing and verb, gone on with by the new engine's own rules once the
-@@ -671,6 +671,7 @@ private:
+@@ -676,6 +676,7 @@ private:
  	bool dialogTapWhile(int screenX, int screenY);
  	void dialogStep(int ticks);
  	void dialogChoose(int index);

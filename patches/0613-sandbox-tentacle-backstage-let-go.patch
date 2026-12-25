@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 9a413ba7..62c16e04 100644
+index 7d6277e1..5eb3a827 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -7831,7 +7831,11 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+@@ -8208,7 +8208,11 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
  // 222 at 0), as at the start. A row by bit 154 would be filed as without it
  // (the start's arrival the same), so none.
  struct WorldArrivalLetGo { short game, room; };
@@ -16,10 +16,10 @@ index 9a413ba7..62c16e04 100644
  	for (const WorldArrivalLetGo &l : kWorldArrivalLetGos) if (l.game == game && l.room == room) return true;
  	return false;
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index f096b9f6..eee252e5 100644
+index 0cd36ba1..3b034f6f 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -17612,6 +17612,22 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -18049,6 +18049,22 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  		ok = ok && check(shown(457) && tap(kWorldVerbPush, 457) && keptValue(g, mummyAt) == 0 && _room == 45, "the mummy on skates after the judging not as its game has it (457 there, pushed: a line, bit 196)");
  		ok = ok && check(saved() && keptValue(g, won) == 1 && keptValue(g, back) == 1 && !keptValue(g, mummyAt) && carriedCount(55, 577) == 1 && carriedCount(55, 576) == 1 &&
  			enter(g, 55, 0, problem) && !shown(579) && !shown(580), "the judging won not kept through a save and a load (the judges gone)");
