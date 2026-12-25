@@ -37736,3 +37736,123 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0509: arrival-class tail merged (Loom 682 row then
   Atlantis 118); test_panel Loom golds loop and arrival loop keep both
   exceptions (Loom room 46 and Atlantis room 7).
+
+## Patch 0511 — Fate of Atlantis's Thera dig: its lights follow the generator (atlantis export version 47)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 47 ("atlantis-v47", catalog `? 22`). Incremental on 0510. Item 2
+of S/atl13/design.md. Room 73's entry and local scripts 202 and 204 were
+re-read with descumm; nothing copied, numbers only.
+
+### What the original does
+
+- Room 73's entry runs local 202 while 1002 lacks class 12 (the generator
+  stopped), else local 204 with [1].
+- 202: bit 354 = 0 and RoomIntensity(25) on colours 16-116, 144-148 and
+  192-255 (darkenPalette: each of red, green and blue times 25 / 255, at
+  most 252).
+- 204 [1]: RoomIntensity(255) on 16-116, bit 354 = 1 (lit). Pushed from the
+  generator (204 without [1]) it ramps up from the dark's level, 9 a frame:
+  the three ranges to 178, then 16-116 on to 255.
+- 1010's Push gives or takes class 12 (0499's `kWorldClassValue + 72`) and
+  chains 204 or 202.
+- In the dark, 202 starts local 203, which raises the three ranges from 25
+  to 50, one step about every 40 frames (eyes getting used to the dark).
+- Lit, 204 starts locals 212 to 215, which set colours 192-207 and a few
+  between 209 and 253 by how far Indy (and Sophia, when she is there) stand
+  from two lamp spots. So after an in-room start 144-148 and 192-255 stay
+  at 178; arriving with it running, they are the room's own palette.
+
+Polarity, as the coordinator's note and 0499 have it: class 12 set = running
+and lit = +72 at 1; the room is dimmed while +72 is 0.
+
+### Why the new engine did not show it
+
+The scene file is drawn at one intensity, whatever the generator. Its
+palette is the lit one (room 73's svw colour 20 is (80,72,68); there are no
+colour cycles in it), so the dimming has to be the new engine's.
+
+### What changes
+
+- **Catalog.** New table `kWorldLitPlaces { game, room; int var; short scale,
+  count; short ranges[4][2]; }`, appended at the end of the catalog:
+  `{4, 73, kWorldClassValue + 72, 25, 3, {{16, 116}, {144, 148}, {192, 255},
+  {0, 0}}}`, and `worldLitPlace(game, room)`. Dimmed while the kept value
+  reads 0. Version `? 22`, header "atlantis-v47". (The design's
+  `litWithout` flag is not needed: the one row is dim at 0, and a row the
+  other way round would be a second table entry, not a flag nobody uses.)
+- **Stage (common/scummverse_stage.cpp, .h, _engine.h).** `Scene::setDim(scale,
+  ranges, count)`, `dimScale()`, `color(c)`: the colours as cycled are kept in
+  `_cycled`; `_colors`, which the draw uses and the redraw compares, is
+  `_cycled` dimmed in the ranges (darkenPalette's arithmetic). Colour cycles
+  turn `_cycled` and then re-dim. A new place loads lit. StageBridge
+  `setDim`, `dimScale`, `color`.
+- **Sandbox.** `placeDim()`: on every entry (beside setDark) and every step
+  (beside the main-power check), the place's row's scale while its value
+  reads 0, else 255; redrawn when it changes. So 1010's answer, which 0499
+  files as leaving +72, relights or dims the dig at once.
+- **Export.** In the things listing, for a place of `kWorldLitPlaces`: after
+  its entry ran with the value at 0 (as the export starts it), each colour
+  of the ranges must be exactly min(palette * scale / 255, 252); then
+  `putBack`, every script slot stopped (a fresh arrival: else the first
+  run's 203 goes on), the class kept given (or taken, as its row has it),
+  the entry run again, and no colour of the ranges may be left at its
+  dimmed value where dimming changes it. Else a warning "(kWorldLitPlaces)"
+  with the colour, its value and the room's, and tools/export_worlds.py
+  fails on it. This checks the row against the game's own 202 and 204, not
+  against their operands only. (A first version required the lit colours
+  within 3 of the room's: 192-207 failed, at about 97/255, which is the
+  lamp scripts 212-215 at work, so the lit check is "not dimmed".)
+- **Not modelled** (drawn as the room's palette while lit, at 25 while
+  dark): 203's slow rise to 50 in the dark, 204's 178 for 144-148 and
+  192-255 after an in-room start, and the lamps of 212-215.
+- **Sandbox self-test** `atlantisLightsPlayed`, 4 cases (below).
+- **Tools.** test_stage (dimming, cycles under it, 255 lit, 0 black, a new
+  place lit), test_panel 0511 case, test_sandbox_engine.py `check_lit73` and
+  the lights verbs line (4 cases from v47), export_worlds.py's
+  kWorldLitPlaces failure.
+
+### Tests
+
+All runs through S/fix/heavy.sh, make -j2, on 0510's tree.
+
+- Build rc 0. ut/run-all.sh 21/21 PASS (on the first run test_stage failed
+  its own new case: the cycle clocks after the long wait were reset as if
+  they had started at 0; fixed in the test, then PASS). test_panel 197 PASS.
+- Atlantis-only export rc 0, no kWorldLitPlaces warning (on the first run
+  the lit check, then "within 3 of the room's", failed on colour 192: see
+  Export above). Python: check_statues 4, check_stones 27, check_fists 15,
+  check_lit73 1, PASS, on it and on the full export.
+- Two full exports byte-identical (diff -rq: 0 lines). Against 0510's:
+  only the v46 marker replaced by v47; no scene, things or other game's
+  file changed (the scene is drawn lit, as before; only the engine dims
+  it).
+- Self-tests on the full export, against 0510's binary's: doors and tour
+  PASS, their lines identical. verbs PASS, identical but for the new line:
+  "4 of 4 ..., 1 dimmed, 1 lit, 1 kept through saves and loads; 0 failed"
+  (the regex in test_sandbox_engine.py checked against it by hand). The
+  first build's verbs failed the self-test's own first case (it read the
+  scale after the dig was lit); fixed in the self-test, rebuilt, its
+  Atlantis export byte-identical to the first build's.
+- Mutations, each caught:
+  - test_panel (each aborts after 174 PASS): scale 25 -> 60; range 16-116
+    -> 16-100; the value +72 -> +71; version left at 21.
+  - test_stage: dimming a no-op (every colour as cycled): aborts.
+  - Engine, sandbox: the per-step dim removed: verbs lights "2 of 4 ...;
+    2 failed" (1010 pushed, the dig not lit; after the load not as lit
+    before), verbs FAIL.
+  - Engine, export: the check's dimmed value at scale + 5: Atlantis export
+    fails (colour 16 "not dimmed to 25 ... (kWorldLitPlaces)").
+- Not run: the story differential (no story path changed: the stage's dim
+  is 255 unless the sandbox sets it, and the export check only reads),
+  test_all_data.py.
+
+### Counts the stacker must fix
+
+- New table `kWorldLitPlaces` (1 row). No kept class or value; no new
+  pseudo-value.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0510: applied as written (each game's version line
+  on the stack's).

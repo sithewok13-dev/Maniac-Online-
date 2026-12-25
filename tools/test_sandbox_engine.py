@@ -802,6 +802,23 @@ def check_stones(worlds):
     return len(rows) + 1
 
 
+def check_lit73(worlds):
+    # (From 0511) Fate of Atlantis's Thera dig (room 73), wherever its export
+    # is 0511's (atlantis-v47): its scene's palette as lit (its colour 20 not
+    # near black: drawn as the generator running leaves it), which the new
+    # engine dims while the generator is stopped (kWorldLitPlaces).
+    scene = worlds/'atlantis-73.svw'
+    if not exported_since(worlds, 'atlantis', 47) or not scene.exists():
+        return 0
+    data = scene.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] != b'SVW5' or max(data[12 + 20 * 3:12 + 21 * 3]) < 40:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig\'s scene not drawn lit: colour 20 {tuple(data[12 + 60:12 + 63])} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return 1
+
+
 def answer_effects(path):
     """(From 0510) A things file's answers ("SVO9" and on) as
     {(room, object, verb kind, the picture played from, the thing with it):
@@ -2389,6 +2406,9 @@ if __name__ == '__main__':
         stones = check_stones(worlds)
         if stones:
             print(f'PASS: Fate of Atlantis\'s Thera dig answered by its path and generator, the Sunstone under 1005, room 52\'s Worldstone: {stones} answers (from 0499)')
+        lit73 = check_lit73(worlds)
+        if lit73:
+            print('PASS: Fate of Atlantis\'s Thera dig\'s scene drawn lit, dimmed by the new engine while its generator is stopped (from 0511)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4278,6 +4298,17 @@ if __name__ == '__main__':
         suCases = 3 if exported_since(worlds, 'atlantis', 46) and (worlds/'atlantis-7.svw').exists() else 0
         if suCases and (not su or su.group(5) != '0' or su.group(1) != su.group(2) or int(su.group(2)) < suCases or int(su.group(3)) < 3 or int(su.group(4)) < 1):
             raise SystemExit('FAIL: Fate of Atlantis\'s statues (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0511) Fate of Atlantis's Thera dig's lights, where its export
+        # is 0511's (atlantis-v47): dimmed with the generator stopped, lit
+        # with it running, through a save and a load, off the fists path
+        # dimmed still, another place not.
+        li = re.search(r"selftest Fate of Atlantis's lights: (\d+) of (\d+) played as a player plays them .*?, (\d+) dimmed, (\d+) lit, (\d+) kept through saves and loads; (\d+) failed", output)
+        liCases = 4 if exported_since(worlds, 'atlantis', 47) and (worlds/'atlantis-73.svw').exists() else 0
+        if liCases and (not li or li.group(6) != '0' or li.group(1) != li.group(2) or int(li.group(2)) < liCases or int(li.group(3)) < 1 or int(li.group(4)) < 1 or int(li.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s lights (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if li:
+            print(f'PASS: {li.group(1)} of Fate of Atlantis\'s lights played as a player plays them (the Thera dig dimmed by its generator stopped, lit running), '
+                  f'{li.group(3)} dimmed, {li.group(4)} lit, {li.group(5)} kept')
         if su:
             print(f'PASS: {su.group(1)} of Fate of Atlantis\'s statues played as a player plays them (room 7\'s figurines drawn, the trap\'s never, 119 gone once the wax cat is taken), '
                   f'{su.group(3)} drawn, {su.group(4)} kept')

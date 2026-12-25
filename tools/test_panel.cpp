@@ -10132,6 +10132,29 @@ int main() {
 		assert(entry == 2);
 	}
 	std::puts("PASS: from 0510 Fate of Atlantis's room 7's cat figurines drawn as actors (116, 117 and 119; the trap's, 118, never), in the catalog");
+	// (From 0511) Fate of Atlantis's Thera dig dimmed by its generator
+	// (kWorldLitPlaces): room 73 at 25 on 16 to 116, 144 to 148 and 192 to
+	// 255 while 1002's class 12 (kWorldKeptClasses' +72) reads 0, a value
+	// kept; no other place; version 47 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4, running = kWorldClassValue + 72;
+		assert(worldExportVersion("atlantis") >= 47);
+		const WorldLitPlace *lit = worldLitPlace(atlantis, 73);
+		assert(lit && lit->var == running && lit->scale == 25 && lit->count == 3);
+		const short ranges[3][2] = {{16, 116}, {144, 148}, {192, 255}};
+		for (int k = 0; k < 3; ++k) assert(lit->ranges[k][0] == ranges[k][0] && lit->ranges[k][1] == ranges[k][1]);
+		const WorldKeptClass *generator = worldKeptClass(atlantis, running);
+		assert(generator && generator->object == 1002 && generator->cls == 12 && worldKeptValueAs(atlantis, running, 1) == 1);
+		int places = 0;
+		for (const WorldLitPlace &l : kWorldLitPlaces) {
+			assert(l.game >= 0 && l.game < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])) && l.scale >= 0 && l.scale < 255 && l.count > 0 && l.count <= 4 && worldLitPlace(l.game, l.room) == &l);
+			for (int k = 0; k < l.count; ++k) assert(l.ranges[k][0] >= 0 && l.ranges[k][0] <= l.ranges[k][1] && l.ranges[k][1] <= 255);
+			++places;
+		}
+		assert(places == 1 && !worldLitPlace(atlantis, 72) && !worldLitPlace(atlantis + 1, 73));
+	}
+	std::puts("PASS: from 0511 Fate of Atlantis's Thera dig dimmed while its generator is stopped (room 73, kWorldLitPlaces), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.

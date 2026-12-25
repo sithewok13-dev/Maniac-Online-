@@ -301,6 +301,12 @@ def main():
         if ponds:
             print('\n'.join(ponds) + '\nFAIL: a pond of gators not as its scripts start it (common/scummverse_world_catalog.h, kWorldGatorsRows)')
             return 1
+        # (From 0511 a place's colours not dimmed or lit as its entry leaves
+        # them by a value kept, kWorldLitPlaces.)
+        dims = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldLitPlaces)' in line]
+        if dims:
+            print('\n'.join(dims) + '\nFAIL: a place\'s colours not dimmed or lit as its entry leaves them (common/scummverse_world_catalog.h, kWorldLitPlaces)')
+            return 1
         # (From 0470 a vortex's doors or levers not as its game starts them, kWorldVortexRows.)
         vortices = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldVortexRows)' in line]
         if vortices:
