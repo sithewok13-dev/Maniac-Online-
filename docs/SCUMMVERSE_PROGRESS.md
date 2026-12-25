@@ -42141,3 +42141,159 @@ to 0542 are regenerated here against the tree 0532 to 0534 leave. Each
 keeps its own change; only context, catalog positions and the mansion's
 version note differ (maniac 30 to 32 come from 0532 to 0534). The patches
 bootstrap to the stacked tree. Not tested on an iPhone.
+
+## Patch 0550 — Fate of Atlantis's Monte Carlo: Trottier's talk by the path, 286 given, 926 asked of, the seance set up (atlantis export version 53)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the export's talk pass and the sandbox engine only). Fate of
+Atlantis's export goes to version 53 ("atlantis-v53", catalog `? 28`),
+provisional: the stacker renumbers. Incremental on 0530 (base live 8591b97 +
+0485, 0486, 0499, 0510-0512, 0530). Item 9a of wip/dec22/atl15/design.md.
+Room 27's entry and locals 201, 205, 206, 208, 211 and 212, room 28's
+local 200 and the global scripts they call were re-read with descumm.
+Nothing was copied: numbers only.
+
+### What the original does
+
+- **Room 27's entry** (Monte Carlo). From 28 on the team's path (game
+  Var 238 = 3, kept 0): Indy at 126,106 and **Bit 228 = 0**. From 70: 282,
+  283 and 285 lose class 6. On the wits' path with 926 owned by Indy and
+  934 not: Bit 225 = 0. With Bit 225 clear, local 205 waits (1 in 9 of its
+  loops) and local 201 walks actor 8 (costume 46, Trottier) to one of the
+  spots 282-285.
+- **Local 206** (VAR 164 = 206) dispatches actor 8's talk to **local 208**.
+  It reads Var 238, Var 214, Var 210, the owners of 934 and 926, Bits
+  225-229, 231-242, 254, 255, 263, 264 and Vars 381-383 (local 212 draws
+  1..4 each when 381 is 0).
+  - Fists and wits: a choice sets Bit 227, then pickupObject(286, 0) with
+    class 17, Bit 225 = 1 and actor 8 out.
+  - Team: his answers mark Bits 236-238 and 241; the set-up choice gives
+    points and **Bit 228 = 1**; the talk ends with loadRoom(28).
+  - Wits with 926 owned: Bit 264; choice 120 → setOwnerOf(926, 8) and Bit
+    233 (and 263); 121 → Bit 234; 122 → Bit 235. With 233 and 234 both set:
+    a cut-scene and loadRoom(70) (the chase; room 70 is not exported).
+  - On the team's path without 934, the arrival first plays local 211 (Indy
+    and Sophia's own menu) before local 205 brings him in.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldTalks`: `{4, 27, kWorldPersonThing + 46, kWorldVerbTalk, 46,
+    238, 286, {C926, 0x8000 + 228, 0x8000 + 226, 0x8000 + 264, 0x8000 +
+    227}}` (96 openings, 95 menus, 339 choices in the talks file).
+  - `kWorldKeptValues`: bits 225, 226, 227, 228, 231, 233-242, 254, 255,
+    263, 264 (`{1}`) and Vars 381, 382, 383 (`{1, 2, 3, 4}`): 22 rows.
+  - `kWorldCarriedValues`: 2 rows, 926 (room 67) and 934 (room 68), by the
+    named constants `kWorldAtlantisCarried926 = kWorldCarriedValue + 12`
+    and `kWorldAtlantisCarried934 = kWorldCarriedValue + 13` (provisional:
+    the stacker renumbers them through those two names only).
+  - `kWorldTalkVoyages`: `{4, 27, kWorldPersonThing + 46, 70}`: the chase
+    step (room 70) set aside, the rest of the talk exported.
+  - `kWorldTalkBegins`: `{4, 27, kWorldPersonThing + 46, C934, 1, 0, 0}`:
+    the export begins his talk with the Sunstone carried, so local 211 does
+    not hold the team's arrival (local 208 reads 934 only for a line of its
+    own that is never shown).
+  - `kWorldCastGones`: `{4, 46, 0x8000 + 225, 27}` (gone from room 27 once
+    Bit 225 is set).
+  - New table **`kWorldCastBacks {game, costume, room; int when, butNot}`**,
+    row `{4, 46, 27, C926, C934}`: a row of kWorldCastGones not so while
+    `when` is and `butNot` is not (Trottier back with 926 carried and 934
+    not, as the entry clears 225 then).
+  - New table **`kWorldTalkComings {game, room, costume, frames}`**, row
+    `{4, 27, 46, 600}`, with `worldTalkComing()`: a person the entry brings
+    in only after a while; the export plays the place on (up to 600 frames)
+    until he is there, for his talk.
+  - `kWorldDoorValues`: `{4, 28, 292, 0x8000 + 228, 1, 238, 0}`: leaving
+    28 by 292 with Bit 228 set clears it (its `sets` the path as it is,
+    238 kept 0: 228 is set on no other path). The export checks this
+    against room 27's own entry.
+  - Version `? 28`, header "atlantis-v53 (provisional)".
+  - Kept classes: none (+226..+259 untouched). ValueBits: none. Session
+    values: none. No new pseudo-value.
+- **Export** (`panToCast`): with a kWorldTalkComings row and the person not
+  there, the place is played on frame by frame (paused scripts resumed,
+  cut-scenes skipped, texts and sounds dropped) until they are.
+- **Sandbox.** `castGone()` skips a row while a kWorldCastBacks row has
+  them back (`valueNow`, so a carried value works). New verbs self-test
+  `atlantisMonteCarloPlayed()` (4 cases, below).
+
+### Not as the design had it
+
+- The design's cast rule (kWorldCastWhiles plus a kWorldValueArrivals row
+  on 238) could not remove him: the cast file places him and a CastWhile
+  only adds. kWorldCastGones plus the new kWorldCastBacks do the same thing.
+- The talk's `also` differs from the design's: C934 left out (with it,
+  3 x 2^6 openings exceed the 128 a file holds) and set by kWorldTalkBegins
+  instead; 225 left out (his talk is only offered while he is there); 227
+  added (286 given, which the talk reads).
+- The chase step is set aside with a voyage to room 70 (not exported). 9c
+  will turn it into room 71.
+- Vars 381-383 are drawn by the export's seed (the same in every new game)
+  until kWorldTalkNumbers lands with 10a.
+- Not modelled: Sophia's own menu on the team's arrival in 27 (local 211);
+  the points; Var 214 (a count of his talks); Var 212 (shared scratch,
+  written 0 by the team step, as the room 28 entry does).
+
+### Tests
+
+- Build (`make -C build/null`): rc 0.
+- `bin/run-all.sh` (the portable unit tests AGENTS.md names, sanitizers):
+  21 passed, 0 failed.
+- `tools/test_panel.cpp`: 200 PASS, including the new 0550 case (rows,
+  kept values, carried rows, CastGone/CastBack, TalkComing, door value,
+  version).
+- Atlantis-only export: rc 0; versus 0530's, only atlantis-talks.svq,
+  atlantis-things.svo and the version file differ.
+- Verbs self-test "Fate of Atlantis's Monte Carlo": 4 of 4, 2 given,
+  1 asked, 1 set up, 4 kept through saves and loads, 0 failed:
+  1. Fists: talk → 286 carried, 225 and 227 kept; save and load; he is gone.
+  2. Wits: the same.
+  3. Wits with 926 carried, 225, 226, 227 set: he is there; choice 120 →
+     926 his, Bit 233; save and load.
+  4. Team: the set-up → Bit 228, room 28; save and load; 292 back → room
+     27, 228 cleared; talk again (from the opening the first talk left) →
+     228 set again.
+- Mutations:
+  - CastGone's bit 225 → 228: cases 1, 2 (he is still there) and 4 fail;
+    test_panel fails.
+  - CastBack's `when` C926 → C934: case 3 fails; test_panel fails.
+  - DoorValue's value 1 → 2: case 4 fails; test_panel fails.
+  - Talk's gives 286 → 0: **not** caught by the self-test (`gives` is only
+    an export assertion; 286 is given by the talk's own steps); caught by
+    test_panel. 286 → 287: the Atlantis export fails ("a talk's thing given
+    by none of its steps", rc 1); test_panel fails.
+- Full exports (all 12 game folders): two of 0550, byte-identical (833
+  scenes, 387 characters, 12 verb panels); versus 0530's full export only
+  atlantis-talks.svq, atlantis-things.svo and the version file differ.
+- Verbs, doors and tour self-tests on the full export: all three pass.
+- `tools/test_sandbox_engine.py game-data/mm-dos` on the final full export:
+  exit 0, 226 PASS lines, the new Monte Carlo line among them. (Its binary
+  was rebuilt from the same sources after the mutation runs; the file is
+  not byte-equal to the export's binary, the sources are.)
+- Chain check: 0550-engine.patch applied with `git apply --cached` on
+  0530's index gives the working tree's write-tree exactly; the root patch
+  applies to 0530's root.
+- Not run: the story differential against stock 2.9.1 (no stock build here;
+  no Story-mode code changed), tools/test_story_engine.py,
+  test_playthrough_*, test_startup, test_bootstrap.
+
+### Counts for the stacker
+
+Catalog rows: kWorldTalks +1, kWorldKeptValues +22, kWorldCarriedValues +2
+(carried +12, +13 through two named constants), kWorldTalkVoyages +1,
+kWorldTalkBegins +1, kWorldCastGones +1, kWorldDoorValues +1; new tables
+kWorldCastBacks (1 row) and kWorldTalkComings (1 row). Kept classes 0,
+ValueBits 0, sessions 0, new pseudo-values 0. Atlantis version 53
+(`? 28`), provisional. Engine diff: 4 files, about 225 lines added.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0542: atlantis 28 (v53); its two carried rows
+  renumbered + 18 and + 19 (after 0539's hand, + 17:
+  kWorldAtlantisCarried926/934); its WorldCastBack/kWorldCastBacks
+  (Trottier's way back) renamed WorldCastGoneBack/kWorldCastGoneBacks, as
+  0509's storekeeper's WorldCastBack has the name; castGone's test: 0514's
+  castWhileHere and 0550's castBack both; rows appended to kWorldKeptValues,
+  kWorldCastGones, kWorldCarriedValues and kWorldTalks; kWorldTalkBegins ==
+  24 (the stack's 23 + Trottier's); sandbox's self-test: 0531's stone lock,
+  then 0550's Monte Carlo.

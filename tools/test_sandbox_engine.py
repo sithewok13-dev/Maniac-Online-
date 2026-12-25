@@ -4762,6 +4762,15 @@ if __name__ == '__main__':
         if sl:
             print(f'PASS: {sl.group(1)} of Fate of Atlantis\'s stone lock played as a player plays them (the Sunstone on the pedestal, room 81 shown lit, a piece turned, 997 opened on the target only), '
                   f'{sl.group(3)} shown, {sl.group(4)} opened, {sl.group(5)} kept')
+        # (From 0550) Fate of Atlantis's Monte Carlo, where its export is
+        # 0550's (atlantis-v53, provisional): Trottier's talk by the path.
+        mc = re.search(r"selftest Fate of Atlantis's Monte Carlo: (\d+) of (\d+) played as a player plays them .*?, (\d+) given, (\d+) asked, (\d+) set up, (\d+) kept through saves and loads; (\d+) failed", output)
+        mcCases = 4 if exported_since(worlds, 'atlantis', 53) and (worlds/'atlantis-27.svw').exists() else 0
+        if mcCases and (not mc or mc.group(7) != '0' or mc.group(1) != mc.group(2) or int(mc.group(2)) < mcCases or int(mc.group(3)) < 2 or int(mc.group(4)) < 1 or int(mc.group(5)) < 1 or int(mc.group(6)) < 4):
+            raise SystemExit('FAIL: Fate of Atlantis\'s Monte Carlo (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if mc:
+            print(f'PASS: {mc.group(1)} of Fate of Atlantis\'s Monte Carlo played as a player plays them (Trottier\'s talk: 286 given on the fists\' and the wits\' paths, 926 asked of, the seance set up into room 28 and back), '
+                  f'{mc.group(3)} given, {mc.group(4)} asked, {mc.group(5)} set up, {mc.group(6)} kept')
         if rb:
             print(f'PASS: {rb.group(1)} of Fate of Atlantis\'s reading played as a player plays them (937 looked at: room 83, its picks drawn, pages 1 and 3 as filed, back; refused in the dig unlit), '
                   f'{rb.group(3)} pages, {rb.group(4)} kept, {rb.group(5)} dark')
