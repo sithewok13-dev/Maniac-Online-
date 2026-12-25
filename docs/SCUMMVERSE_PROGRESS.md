@@ -51828,3 +51828,326 @@ Not tested on an iPhone.
   (0551's, 0513's, 0540's). Its kept-row count check (134 as written) reads
   258; its + 74 to + 132 checks keep the stack's "none the Last Crusade's"
   form; the held total reads 147 + 27 + 1. Not tested on an iPhone.
+
+# Patch 0575 (I3b): the Last Crusade's cockpit's controls, its start and the flight from it
+
+Base (stacked): the engine is a3accff + 0570 + 0572 + 0571 + 0574 (index idx/a3-70-72-71-74);
+the root is a3accff + 0570 + 0571 + 0573 + 0574. The engine patch is incremental and adds no
+new files; the root patch is against 0574's root (tools only). The Last Crusade's export
+becomes indy3-v63 (v62 after 0574). Explore mode only. Story mode is untouched: the export's
+new checks run only while exporting, and every other engine change is in engines/scummverse.
+No new shared index: 0574's 17 cockpit values (0x5B00 to 0x5B10) now all have a use.
+
+## What the original does (read with descumm; numbers only, nothing copied)
+
+Room 37's things all answer any verb (their event FF):
+
+- **Toggles:** 560, 564, 565, 566, 567, 568, 569 and 570 each flip between pictures 0 and 1.
+  All but 564 do it by starting 564's code, which flips the caller; 564 flips itself.
+- **The gauge:**
+  - 566 on starts 557's code: wait 30 ticks, raise Var[102] (held at 30), draw
+    557 + Var[102] / 10 - 1 when that is 557 or more; repeat until 30.
+  - 566 off starts 558's code: a breakHere (one frame), lower Var[102] (floor 0), the same
+    draw; repeat until 0.
+  - Each stops the other.
+  - A frame is 6 ticks: the boot script sets VAR_TIMER_NEXT to 6.
+  - So 557 shows below 20, 558 below 30, and 559 only at 30. drawObject clears the others in
+    the same rectangle.
+- **The lamps:**
+  - 569 on runs 570's code 250. 569 off sets 572 and 571 to 0.
+  - 570 tapped runs 570's code 250 only while 569 is on.
+  - 570's code 250: 570 on gives 572 = 1 and 571 = 0; 570 off gives 572 = 0 and 571 = 1.
+  - So 572 = 569 and 570; 571 = 569 and not 570.
+- **The primer, 553:**
+  - In picture 1: to picture 0, Var[99] up one (held at 556), and that pump picture drawn
+    (554 to 556).
+  - In picture 0: to picture 1, by 564's code.
+  - So a pump is two taps. The room's entry sets Var[99] = 553.
+- **The throttle, 574:**
+  - While Var[103] is 1, Var[100] goes up to 563, and Var[103] becomes 0 at 563.
+  - Otherwise it goes down to 561, and Var[103] becomes 1 at 561.
+  - Var[100] is drawn after each tap. The entry sets Var[100] = 561 and Var[103] = 1, and
+    draws 561 and 557.
+- **The starter, 573:** in picture 0, starts global 49. Global 49:
+  1. Sets 573 to picture 1 and starts 571's code 250, which waits 120 ticks and sets 573
+     back to 0.
+  2. With 573 at class 6 (dead for good): only a line.
+  3. Otherwise, with 565 off: nothing more.
+  4. With 565 on: two frames, then a 180-tick crank. Only then does it read 560, 559, 563
+     and 572, each at 1, in this order. The gauge keeps running meanwhile.
+  5. All on, after a 120-tick wait, with Var[99] not 556: a 300-tick sputter, then 573 gets
+     class 6 (dead for good).
+  6. All on, with Var[99] at 556: a line, the clock (local 201) stopped, points, Var[117] = 18,
+     room 70 loaded (the flight).
+  - It never writes room 41's bit 1499.
+
+## Why Explore could not
+
+The controls' answers were filed from the room as entered, so the switches, the gauge, the
+lamps, the primer, the throttle and the starter were not played. The flight began only from
+room 41's 601. That path sets 1499, and flightEnd set 1499 whatever had begun the flight.
+
+## What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- **New struct and table:** WorldCockpitControls / kWorldCockpitControls, 1 row: room 37.
+  - toggles {560, 564, 565, 566, 567, 568, 569, 570}, helper 564;
+  - gauge 566 shown by 557, 558 and 559; variable 102; a step every 30 ticks, top 30, a
+    picture every 10 steps; a frame 6 ticks;
+  - lamps 569 and 570, 572 lit with both on, 571 with 569 alone;
+  - primer 553, variable 99, full at 556;
+  - throttle 574, variable 100, from 561 to 563;
+  - starter 573, by global 49; needs {565, 560, 559, 563, 572}; the starter's wait 120; the
+    crank 180; the sputter 120 and 300;
+  - the flight: room 70, planes variable 117 at 18.
+- **Value indexes inside 0574's range:** 0 the pumps, 1 the throttle's turn, 2 the
+  starter's wait, 3 the gauge (its level times 30 plus the ticks toward its next step),
+  4 the engine (0, 1 dead, 2 started), 8 to 15 the toggles, 16 the primer's picture.
+  0574 has 5 to 7 (the clock). A static_assert keeps them apart.
+- **Helpers (all `static inline`):** worldCockpitControls, worldCockpitThrottleAt,
+  worldCockpitGaugeAt, worldCockpitStart (5 outcomes), worldCockpitNeedsAt (192),
+  worldCockpitStartTicks (crank 192, sputter 612, flight 312), worldCockpitStartWaits
+  (180, 600, 300) and worldCockpitGaugeRun. The throttle and gauge helpers guard against
+  dividing by zero.
+- **The clock's file:** "SVK2" = "SVK1", then u8 2 and the start's two lines: the dead line
+  and the flight's line, both the one played's. worldCockpitParse reads SVK1 and SVK2, and
+  WorldCockpitClock gains `starts` and `start[2]`.
+- **indy3 version:** 38 (v63).
+- kWorldFlights is unchanged: still one row, room 41's.
+
+Export (engines/scumm/scummverse_world_export.inc, scummverseExportCockpit, after the clock):
+- **Byte checks:** every number above is checked against the bytes of the scripts:
+  - each toggle starts 564's code, and 564 sets its own picture each way;
+  - 566 starts 557's and 558's code 250;
+  - the climb has the 30-tick delay, the raise and the top; the fall has no delay and a
+    lower;
+  - 569's and 570's lamp rules;
+  - the primer's raise and cap;
+  - the throttle's two bounds;
+  - 573 starts 49 (any startScript form);
+  - 49 sets 573 and starts 571's 250, whose wait is 120 and which sets 573 to 0;
+  - the needs in order, the crank's wait between the first need and the second, and the
+    sputter's two waits after the last;
+  - the pump compare, 117 = 18, the load of room 70, and no write of the flight's bit;
+  - VAR_TIMER_NEXT equal to the row's frame;
+  - the flight row's room and planes variable equal to the cockpit's.
+- **The plays:** global 49 is then played 8 ways, each from room 37 entered afresh with
+  everything else stopped:
+  - flown, run first;
+  - dead;
+  - each need off in turn;
+  - the pump short.
+  Each must match worldCockpitStart on four things: flown, dead after and a line said; its
+  own waits' total (worldCockpitStartWaits); the planes when flown; the flight's bit, which
+  must stay 0. Its two lines go into the file.
+- **A mismatch:** logged as "world cockpit ... not as its scripts have it", and
+  tools/export_worlds.py fails, as from 0574.
+
+Sandbox (engines/scummverse/sandbox.cpp/.h):
+- **cockpitTap** (in act(), after cockpitExit): any verb on a control does what its script
+  does.
+  - **The starter:**
+    - It reads 565 at once.
+    - If 565 is on and the engine is not dead, it runs the gauge forward by the crank's time
+      (192 ticks), then reads the other four needs.
+    - The outcome's time goes on Henry's clock (the crank's 192 or the sputter's 612; past a
+      wait's end it carries on into the next).
+    - The starter's wait is what the outcome's own time leaves of 120.
+    - The dead start says its line.
+    - The flown start says its line, then begins the flight with 18 planes and no bit.
+- **cockpitState** gives each control's state from its values; **cockpitShow** shows them on
+  the stage only (nothing kept in the picture map past the place).
+- **cockpitStep:**
+  - It runs the gauge (worldCockpitGaugeRun: up a tick at a time; down a step every 6 ticks)
+    and the starter's wait whatever else is under way.
+  - It does nothing while a flight is under way.
+  - It resets "started" to 0 once no flight is under way: after a load, or after a landing
+    that is not installed.
+- **The flight:** flightBeginAt(planes, setsBit) is factored out of flightBegin. FlightPlay
+  gains `bitSet`, and flightEnd writes the bit only when it was set at the start. Room 41's
+  flight is unchanged.
+- **Henry's clock (0574's):** time past a wait's end now carries into the next wait. With a
+  tick at a time this is the same as 0574's behaviour.
+- **Self-test:** a new verbs case (below).
+
+Root:
+- **tools/test_panel.cpp:** the 0575 block covers:
+  - the row's numbers;
+  - that its values stay apart from the clock's;
+  - the throttle's turns and the gauge's pictures;
+  - the five outcomes and their times;
+  - the gauge run, including 30 steps in 180 ticks, one every 6;
+  - the flight row as it was, and the road's car starting at 186 after the cockpit's flight;
+  - the SVK2 parse round trip, its rejects, and SVK1 still read.
+- **tools/test_sandbox_engine.py:** check_cockpit(worlds, controls) takes "SVK2" and the two
+  start lines from v63. The controls case is counted, and failing it fails the suite.
+
+## Self-test case (verbs: "the cockpit's controls (room 37: ...)")
+
+1. **Aboard:** every switch off; 561 and 557 shown.
+2. **The starter with nothing on:** it shows picture 1 for its wait; a second tap doesn't
+   start it again; then it is back to picture 0.
+3. **565 on:** a crank, with 192 ticks on the clock.
+4. **560 and 566 on:** the gauge is at 15 after 15 × 30 ticks, then at its top (559 shown,
+   557 not).
+5. **The throttle:** up to 563, back down to 561, up to 563 again.
+6. **The lamps:**
+   - 570 with 569 off lights neither;
+   - 569 lights 571 alone; then 570 lights 572 and puts 571 out;
+   - 569 off puts both out; 569 on again lights 572.
+7. **The primer:** four taps make two pumps (555).
+8. **A save and a load:** every value kept and shown again.
+9. **The sputter:** the engine dead for good, with 612 ticks on the clock.
+10. **A full pump, then the starter:** the dead line, not the flight's line, and no flight.
+11. **566 off:** the gauge falls to 0 in about 180 ticks (557).
+12. **Everything on, three pumps:**
+    - the flight's line (not the dead line), the flight with 18 planes, 117 at 18, and 1499
+      not set;
+    - the clock does not move during the flight;
+    - flown until over: the planes left and those shot make 18, 1499 still not set, and it
+      goes on to room 71.
+13. **The gauge at 25 and climbing when started:** flown, because 559 is shown by the time
+    the needs are read.
+14. **The gauge at 30 just switched off:** a crank, because the gauge is at 0 by then.
+15. **Begun and let go by entering a place:** 117 at 18, no bit, the values erased.
+
+## Mutations (each applied, rebuilt, checked, restored byte for byte)
+
+All 11 ran on the tree after the review's fixes. Each was applied, built, exported (the Last
+Crusade alone), self-tested (verbs) and checked by check_cockpit and test_panel, then
+restored. The final build after them gives rc 0, and every file compares equal to its copy.
+
+1. **planesAt 18 as 9 (catalog):**
+   - test_panel aborts at 10385;
+   - the export exits 1 ("its start's flight 9 (70)");
+   - check_cockpit fails: nothing exported.
+2. **primerLast 556 as 555 (catalog):**
+   - test_panel aborts at 10383;
+   - the export exits 1 ("its primer", "its start's flight");
+   - check_cockpit fails.
+3. **Need 563 as 564 (catalog):**
+   - test_panel aborts at 10381;
+   - the export exits 1 ("a need of its start, in order 3 (564)");
+   - check_cockpit fails.
+4. **flightEnd setting the bit always:** the self-test plays 37 of 38 ("the flight from the
+   cockpit flown: ... or 1499 set").
+5. **The cockpit's flight begun with the bit:** 37 of 38 ("everything on and pumped full,
+   started: ... or room 41's 1499 set").
+6. **The gauge falling a tick at a time (catalog):**
+   - test_panel aborts at 10412;
+   - 37 of 38 ("the gauge off: not down a step a frame (6 ticks)").
+7. **571 and 572's rule swapped:** 37 of 38 ("569 on: 571 not lit alone ...").
+8. **The starter's wait not checked:** 37 of 38 ("the starter tapped again while it waits:
+   begun again").
+9. **The start's lines not written (export):** the export exits 1 ("its file"); check_cockpit
+   fails.
+10. **The needs read at the tap, not after the crank:** 37 of 38 ("started with the gauge at
+    25 and climbing: not flown").
+11. **The frame as 5 ticks (catalog):**
+    - test_panel aborts at 10382;
+    - the export exits 1 ("its frame's ticks 6 (5)");
+    - check_cockpit fails.
+
+All caught. Where the export fails, the indy3-only self-test still exits 17 as always and
+plays 36 of 36: without the cockpit file, both cockpit cases are skipped. The data suite's
+check_cockpit is the one that fails for those.
+
+## Review (adversarial, before the mutations) and what came of it
+
+Fixed:
+1. **The needs read at the tap:** the original reads all but 565 after the crank, with the
+   gauge still running. Now the gauge runs forward 192 ticks first. Two steps test it: the
+   gauge climbing from 25 flies; the gauge at 30 just switched off cranks.
+2. **The fall rate:** it was one step per sandbox frame. It is now one step per game frame,
+   6 ticks (VAR_TIMER_NEXT, checked by the export), and the test asserts about 180 ticks.
+3. **Time lost on the clock:** the start's time was cut off at the wait's end, and dropped
+   while lines were said. It now carries into the next wait.
+4. **The export's plays:** they now check each outcome's own waits (this also tells "none"
+   from "crank") and that the flight's bit stays 0.
+5. **The export left in room 70:** the flown play now runs first. The starter's check takes
+   every startScript form.
+6. **A save during the cockpit's flight:** it loaded with "started" set and no flight,
+   leaving the starter dead until the player left. "Started" is now reset to 0 whenever no
+   flight is under way.
+7. **The starter's wait:** it lasted 120 ticks after a crank or sputter, when in the
+   original it has passed by then. It is now what the start's time leaves of 120.
+8. **Test gaps:** now tested: 570 with 569 off, 569 off, the throttle's way back, the line
+   each outcome says, and a second starter tap strictly not starting it again.
+9. **Division by zero:** guarded in the throttle and gauge helpers.
+
+Found by the first full check run (the full export's "verbs"; the indy3-only run always exits
+17, which hides it), and fixed:
+- **The generic checks played the controls' filed records:** the "records ... as its own
+  sentences answer" check and the "never played there, the plain rules" check did this.
+  The sandbox now plays those 10 things itself, so all 180 of their records mismatched, and
+  the totals check (seen + away + unshown = all) failed.
+- **The fix:** a catalog helper, worldCockpitControl, now skips them in both checks, and the
+  totals no longer count them. They are played by the controls case instead.
+- **The result:** the Last Crusade's line reads 5953 of 6776 records (before: 6133 of 6956).
+  The full verbs run passes.
+- **The mutations:** they ran before this fix. It touches only those two checks' skip lists,
+  none of the code a mutation changes.
+
+Noted, not changed:
+- **Leaving the room:** the values are erased, so a flooded engine can be tried again if the
+  player boards again. In the original, room 37 is entered only once (537's class 6), and
+  object states and the class would persist. This follows the brief's "erased on leaving";
+  0574 also erases on leaving.
+- **The flown start's time:** its 312 ticks are not put on Henry's clock, since the clock
+  stops (stopScript 201). In the original the clock runs through those ticks first, so in
+  the last 312 ticks of Henry's clock the original may board instead of flying.
+- **Byte checks that fail closed:** single-byte searches (0x2E in the fall, two 0x87 in the
+  helper) could refuse an export by chance; they never pass a wrong one.
+
+## Final checks
+
+On the tree after every fix (the second full.sh run):
+
+- **Build:** `make -C build/null -j3` rc 0.
+- **indy3-only export:** exit 0. Every byte check passes, and all eight plays of global 49
+  end as the catalog has them. "verbs" on it: the Last Crusade's things 38 of 38 (exit 17,
+  the usual result of an indy3-only export).
+- **Two full exports:** exit 0, 1282 files each, byte-identical. Against 0574's full export
+  only indy3-cockpit.svd (SVK1 to SVK2) and the marker (v62 to v63) differ; the things file
+  is unchanged.
+- **On the full export:**
+  - "verbs", "doors" and "tour" exit 0 with PASS;
+  - the Last Crusade's things play 38 of 38, all 38 kept through saves and loads, 0 failed;
+  - its records line reads 5953 of 6776 (the controls' 180 left to their own case).
+- **Data suite tools/test_sandbox_engine.py:** exit 0 with 226 PASS lines, including "PASS:
+  the Last Crusade's cockpit (... ; its start's two lines)".
+- **CI's build.yml list:** test_startup, test_portrait, test_mobile_layout, test_seats,
+  test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world and
+  test_talk_runtime all PASS. This tree's copied llama cache was moved aside first, so
+  test_talk_runtime ran with a fresh one.
+- **test_panel (ASan/UBSan, -Werror):** run=0.
+- **git apply --cached:**
+  - the engine chain a3accff + 0570 + 0572 + 0571 + 0574 + 0575 applies, and the result
+    equals this tree's engine;
+  - the root chain a3accff + 0570 + 0571 + 0573 + 0574 + 0575 applies. The result equals this
+    tree plus 0573's own files (tools/world_maps.py, tools/test_world_maps.py, a build.yml
+    line). This tree was copied from a root without 0573, which touches none of 0575's files.
+- **Story differential:** `tools/test_story_differential.py game-data/mm-dos --worlds <this
+  tree's full export>`, against stock 2.9.1, gives "PASS: story differential". All 12 games
+  are identical frame by frame, and again from their saves. Copy protection is answered in
+  both builds, as intended: Monkey Island 2 12 times, Sam & Max 2 times.
+- **test_bootstrap** with 0570, 0571, 0572, 0574 and 0575 in patches/: PASS ("clean source, every patch prefix, idempotence and preservation of local/conflicting edits"); the patches then removed.
+
+## Counts for the stacker
+
+- New table kWorldCockpitControls (1 row). The cockpit values' indexes 0 to 4, 8 to 16 are
+  used inside 0574's allocated 0x5B00 to 0x5B10.
+- No new kept classes, kept values, readers, ValueBits or session values.
+- indy3 version 38 (v63). The cockpit file goes from SVK1 to SVK2.
+
+## Not run
+
+- The data suite beyond tools/test_sandbox_engine.py.
+- test_world_setup, test_world_visit, and the story and playthrough suites.
+- The keep and resume self-tests.
+- The points ([41, 10], global 125) are left to I7, as the design has it.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0574: applied clean, indy3 38. Not tested on an
+  iPhone.
