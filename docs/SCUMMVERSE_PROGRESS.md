@@ -47474,3 +47474,66 @@ From its builder's state notes ("Story differential, literal results"): the stac
   belongs to 0603 (its builder's table had 293 rows; the stack's has 374),
   made here because 0621's rows are where the stacked test_panel first ran
   them. Not tested on an iPhone.
+
+## Patch 0622 — Loom: the eighth note, Unmaking on the sanctuary's 272, global script 104 on to room 51 (loom export version 53)
+
+What the original does (Loom EGA, read with descumm, nothing copied): 272's Unmaking (its event 0x52) always starts global script 104;
+Unmaking is in the book only after local 224 (bit 218.15), so in practice it is spun then. 104 is a cut-scene with an override, through
+rooms 14, 51, 59 and 61, ending in room 51 (actor 4 at 40,130, Bobbin at 290,134, actor 3 at 160,69). It sets bit 221.1 on both paths,
+starts room 51's local 203, and ends with global 29 with 8: the eighth note.
+
+What changed (Explore only; Story mode untouched):
+- Catalog: bit 221.1 kept (0 or 1); global 104 a comes-back of 221.1 on to room 51; room 51 a story place from room 9 (kWorldStoryPlaces)
+  and a room of the map with no door (tools/world_maps.py HAND_ROOMS and STORY_PLACES, scummverse_world_maps.inc to match); the eighth
+  note, kWorldNotesLearned {8, room 9, 272, Unmaking}, after the seventh's rows, the table's comment updated; a value reader of 272's
+  Unmaking by 221.1 (104 is a comes-back of a value, played only in a reader's run, as 0524's room 50 721). loom-v53.
+- Export: the run of a thing's answer that a kWorldNotesLearned row says teaches the eighth note starts with seven notes known (as a
+  player has them then). The export sets every note known before it lists things, so from eight no run could be seen teaching one, and
+  the row was reported as taught by no answer.
+- Sandbox: verbs case "the eighth note": at 218.14 Unmaking unknown and seven notes; at 218.15 Unmaking known; Unmaking on 272 plays 104
+  on to room 51, Bobbin near 290,134, 221.1 kept, eight notes known; through a save and a load in room 51.
+- Tests: test_panel 0622 case (221.1 kept, 104's row, the story place, room 51 in the map with no door, the note row after the seventh's,
+  272's reader by 221.1, the version); 0620's reader check skips 272's Unmaking; the map's counts (room 51) as at least.
+  test_sandbox_engine.py levelCases 23 at loom-v53 with loom-51.svw.
+
+Deviations from loom16's design: the reader row and the export's seven-notes start (both needed; see the mutations). The design's
+"Transcendence's notes now playable" is covered by eight notes known, not by spinning Transcendence (L7).
+
+For the stacker: kept values +1 (3537), comes-backs +1 (valued), story places +1, notes learned +1, readers +1, map rooms +1 (Loom 43).
+No kept classes, ValueBits, session values, CarriedValues or format bumps. Loom export version 28 (loom-v53), provisional.
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1275 files).
+  - Against 0621's full export only Loom's files changed: loom-things.svo, loom-v53.svx and a new loom-51.svw.
+  - Full verbs, doors and tour self-tests PASS (Loom's tower and workers 23 of 23).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+  - The fin binary and snapshot were built before the 0680 static-inline change. Their behaviour is the same: those changes were comments, a rename and `static`. The tree as frozen compiled and passed in the later patches' checks.
+- Final trees: e0622 bc6d10d3, r0622 72cc35c7. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0621: loom 28 (v53); door map: Loom's rooms 43 (its
+  row on the stack's counts; each count checked against its array). Not
+  tested on an iPhone.
