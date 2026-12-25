@@ -50067,3 +50067,33 @@ The first bone of draw d is 740 + d.
   0x5900, bits 0x5A00, end taps 0x5C00, count sets 0x5D00): free. 0562r's
   test_panel count of kWorldPresetInstances reads 2 with its row (stacker
   fix). Not tested on an iPhone.
+
+### 0680 regenerated over 0594 to 0663 (stack19)
+
+As in stack17 and stack18, 0680 stays the last of its numbers, so it is
+regenerated against the tree 0594 to 0663 leave (0594, 0600 to 0605, 0610
+to 0614, 0620 to 0628b, 0630 to 0647, 0660 to 0663), keeping its intent:
+- Every helper of the catalog, the story header and the door-map header is
+  `static inline`, including those 0594 to 0663 add: 441 lines, among them
+  three templates, worldKeptDrawn, worldVortexDraw and worldReadingPick,
+  written `template<...> static inline` as 0680 writes them. (Three fewer
+  than stack18's 444: their helpers come in already `static inline`.)
+- Its index helpers (worldGameIndex, worldLinkIndex,
+  worldValueClockIndex) are kept, each defined once, and so is
+  kWorldEndTapValue.
+- Every line the landed 0680 adds to the engine is in the regenerated
+  tree, and none it deletes is left.
+
+Cross-check: tools/regen_0680.py --check engine on the stacked engine
+exits 0. It finds no plain inline helper in the catalog, story or door-map
+headers, and all 13 of the address lines it lists are its known same-unit
+ones.
+
+Root: its test_panel door-index case stays at main's end, and
+tools/test_catalog_units{.cpp,_b.cpp,.h} are unchanged. In
+.github/workflows/build.yml, 0681's catalog-units step follows 0628a's
+end-scene step.
+
+Checked on the stacked tree: test_panel 294 PASS; tools/test_catalog_units,
+built -O0 -fno-inline and -O2 (ASan/UBSan), as CI builds it. The patches
+bootstrap to the stacked tree. Not tested on an iPhone.
