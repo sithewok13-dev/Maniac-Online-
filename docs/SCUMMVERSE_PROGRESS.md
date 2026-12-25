@@ -53497,3 +53497,81 @@ Not tested on an iPhone.
   0514 one kept, the same 0x5C00, as its note asks); its trial-value note
   and test merged with 0514's; export_worlds.py list merged 3-way. Not
   tested on an iPhone.
+
+## Patch 0653 — fix: Sam & Max's records of two things that only a valued answer gives a thing for were skipped with no reason (an untallied skip)
+
+Written on 0652. A fix in my range (no design item). Engine only; no root
+change, no export change (the export of 0653's binary is byte-identical to
+0652's).
+
+### What was wrong
+- The verbs self-test of records of two things builds the set of things it
+  can carry from these sources:
+  - plain records;
+  - kWorldStartThings;
+  - answers of two;
+  - kWorldTalks' gives;
+  - kWorldValueReaders' answers, but only for games with kWorldNamedAs
+    rows (Full Throttle).
+- Two Sam & Max records are of things that only a valued answer gives:
+  - a person given 286 in room 39 (the mood ring, from 0496's reader on
+    285);
+  - a person given 571 in room 54 (the dinosaur's tooth, from 0537's
+    reader on 570, which goes on).
+- Neither thing was in the set. Both records were counted as "not tried"
+  with no reason. tools/test_sandbox_engine.py's gate requires the not-tried
+  count to equal the sum of its reasons, so it failed: "Sam & Max's records
+  of two things not each tried with what they hold carried as its export
+  carries it".
+- This was already so at the 0540m base: 9 not tried, 7 with a reason.
+  From 0650 it was 12 not tried, 10 with a reason. Found by the full
+  tools/test_sandbox_engine.py run on 0652's final export.
+
+### Now
+- engines/scummverse/sandbox.cpp: the kWorldValueReaders source is used for
+  every game. Each reader's answers at values 0 to 2, from pictures 0 and 1,
+  add what they give, on the same terms as the other sources (startUsed:
+  where its records use it). The named-as rule for Full Throttle is kept as
+  it was.
+
+### Tests
+- Build rc 0.
+- Verbs self-test on 0652's export, Sam & Max: "652 of 662 … (10 not tried:
+  0 …, 7 away there, 3 where no tap finds it, 0 nobody there"; 10 = 7 + 3.
+  - Both records are now tried and answer as recorded.
+  - Every other game's two-things line is unchanged (diffed against 0652's
+    run).
+  - The summary's failures are the same as at the base: Fate of Atlantis's
+    fist fight, which is not of this range. Exit status 17 as before.
+- Mutation: 0652's binary is 0653 with the fix reverted. Its run shows
+  12 not tried with 10 accounted for, and test_sandbox_engine.py fails on
+  the gate above.
+- Export with 0653's binary (Sam & Max): byte-identical to 0652's.
+- git apply --cached chain check: 0650 to 0653 on 0540m give this tree.
+- Full tools/test_sandbox_engine.py: see the report.
+
+### For the stacker
+- One loop in the two-things self-test changed. No catalog, no versions,
+  no counts.
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0652: its carry pass widened from the named games to
+  startUsed's things; the stack's pass there is 0489's and 0527's
+  (late-carried rows, kept-value keys), which 0653's base had not: the
+  stack's pass kept as it is (named games), 0653's as a second pass after it
+  for startUsed's things at values 0 to 2 in every game (its comment kept, a
+  stacker note added). The sandbox gate must confirm the Sam & Max records
+  of two (mood ring 286, tooth 571). Not tested on an iPhone.
