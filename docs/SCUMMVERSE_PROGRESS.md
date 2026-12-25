@@ -49792,3 +49792,14 @@ Not tested on an iPhone.
 
 - Stacked in stack19 on 0646: zak 25 (v50); applied without conflict. Not
   tested on an iPhone.
+
+### 0660 to 0661 regenerated (stack19)
+
+Landed 0660 to 0661 come after patches new in this stack (file order), so
+they are regenerated against the tree up to 0647. Each keeps its own
+change; context, catalog positions and export-version notes differ. monkey
+24 as landed. 0660's talk runs after 0602's depth helper. 0661's counted
+and scened lines keep 0634's timed-starter skip. monkey 24 as landed.
+0660's talk runs after 0602's depth helper. 0661's counted and scened
+lines keep 0634's timed-starter skip. The patches bootstrap to the stacked
+tree. Not tested on an iPhone.
