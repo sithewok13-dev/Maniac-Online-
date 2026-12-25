@@ -48318,3 +48318,455 @@ lines. ft 26 to 28 as landed. 0631's minefield at + 320 to + 322 and
 the end scenes; the sandbox's _minesSeeds after _blinkDraws. 0638's rows
 compared by their fields on the stack's 374 lines. The patches bootstrap
 to the stacked tree. Not tested on an iPhone.
+
+# 0634: Full Throttle's Corley Motors offices, the safe and the switches (P7b, part; ft v54, provisional)
+
+Base: R5 = 0525, 0526, 0527, 0630, 0631, 0633 and 0638 applied (ft v53 before).
+Built in (the builder's scratch) (no git); nothing committed. Story mode is untouched:
+every change is in the catalog, the world maps .inc and tools/world_maps.py, the
+world export (export mode only), the scummverse sandbox (Explore) and tools/.
+
+This is a smaller coherent subset of P7b: the safe (rooms 62/63) and room 66's
+switches. Rooms 64 and 65's readers, the remaining map corrections and
+g199 -> g239 are not done (see "Not done / not run").
+
+## What the original does (read with descumm and the scripts' bytes, nothing copied; numbers only)
+
+The safe (room 62, object 339):
+- 339's verbs 8 and 9 load room 63. Room 63's entry starts local script 2000
+  and sets VAR_VERB_SCRIPT to 2003.
+- 2000 dresses actors 5 to 10 in costumes 232 to 237 at (160, 100), then
+  jumps to 2001.
+- 2001 draws each dial by its element of array 458 (elements 1 to 6). Global
+  script 1 starts them at 6. For FT, animateActor(a, v) with v < 1000 is
+  startAnimActor(v), so a dial's pose is its value, 6 to 15.
+- 2003 steps the dials by walk box. Boxes 1, 3, 5, 7, 9 and 11 are up, and
+  boxes 2, 4, 6, 8, 10 and 12 are down. Each step wraps round within 6 to 15.
+- Box 13 is the enter box. It acts only while 345 is at state 0 (the gate).
+  It starts local 2002.
+- 2002 compares the dials with two codes, which the export reads from its
+  bytes. It sets var 213 to 1 or 2 (0 for neither).
+  - 213 at 1: global 194 runs. It picks up 340 and 344, sets states and the
+    classes of 343 and 339, puts Ben at 343, shuts room 62's box 4 and
+    loads room 62.
+  - 213 at 2: global 195 runs a scene in room 62 and goes back to room 63.
+- 346, 347 and 348 lead back to room 62.
+
+The switches (room 66, objects 364 and 366):
+- Each switch's hand (event 9) steps its own state: 2 to 1, 1 to 3, anything
+  else to 2. It then starts 202, and also starts 207 unless 207 is already
+  running. A later press only steps.
+- 207 waits delaySeconds(8), which is 81 frames at 6 ticks a frame (80 + the
+  frame it resumes in). It then checks the states:
+  - 366 at 1, 364 at 3 and bit 58 clear: 203 runs. It sets 58 (the fan off)
+    and goes to room 64.
+  - Anything else: 207 jumps to 206. With both switches at 2 (or with 58
+    set), 206 does nothing. Otherwise it adds 1 to var 465 (caught), puts
+    both switches back to 2 and goes to room 64.
+- Room 65's local 2007 checks whether 207 is running. If so, it settles the
+  clock at once (203 or 206).
+
+## What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- Version: ft 29, "ft-v54" (provisional). The version comment and the history
+  comment now read "28 from 0633, 29 from 0634".
+- New `kWorldDialPads` (struct `WorldDialPad`), one row:
+  - {7, 62, 339, screen 63, 6 dials, array 458, values 6..15, first actor 5};
+  - costumes 232..237 at (160, 100); up boxes {1,3,5,7,9,11}, down boxes
+    {2,..,12}, enter box 13; gate 345 at 0;
+  - scripts 2003/2001/2002/2000; leaves 346..348; outcome 213; rights
+    {194, 195};
+  - lock 343 with class +324, panel class +325, lock box 4, carries 340 and 344.
+  - Helpers, all `static inline`: worldDialPad, worldDialPadScreen,
+    worldDialPadPanel, worldDialPadOutcome, worldDialPadBox, worldDialPadStep,
+    worldDialPadMatch.
+- New `kWorldTimedChecks` (struct `WorldTimedCheck`), one row:
+  - {7, 66, starters {364, 366}, cycle {2, 3, 1, 2}};
+  - script 207, delaySeconds 8, frames 81, frameTicks 6;
+  - checked {366, 364} at states {1, 3}, notBit 58; right 203, wrong 206,
+    reset 2, count 465, settle room 65.
+  - Helpers, all `static inline`: worldTimedCheck, worldTimedStarter,
+    worldTimedSettle, worldTimedStep, worldTimedBefore, worldTimedOutcome.
+- Kept classes: +324 {7, 343, -32} and +325 {7, 339, 32}. +326 to +329 are
+  free.
+- Rows added to shared tables:
+  - kWorldKeptArrays: FT's row {7, 458, 1..6, start 6, 6..15} (index 4).
+  - kWorldKeptValues: class +324, class +325, 213 {1, 2}, bit 58, bit 220,
+    465 {1..4} and 0x7000 + 366 {1, 2, 3}.
+  - kWorldKeptCounts: {7, 465}.
+  - kWorldPictureValues: {7, 66, 366}.
+  - kWorldValueReaders: 63:345 hand by 213, and 66:364 hand by 366's picture.
+  - kWorldGoesOn and kWorldGoesSettleds: 63:345 and 66:364.
+  - kWorldPastPictures: 66:364 at 2 and at 3, so that its records are played
+    from all four states.
+- No ValueBits and no session values were used.
+
+Map (engine/common/scummverse_world_maps.inc, tools/world_maps.py):
+- Removed the link 62:339 -> 63 and the room 63 entry. Room 63 is now a
+  screen of 339, not a place.
+- FT's map now has 50 rooms (was 51) and 102 links (was 103).
+- tools/world_maps.py adds `NOT_DOORS |= {('ft', 62, 339)}` with its note.
+
+Export (engine/engines/scumm/scummverse_world_export.inc, export mode only):
+- Byte checks warn "SCUMMVERSE world dial pad: ... not as its scripts have it"
+  and "SCUMMVERSE world timed check: ... not as its scripts have it".
+  - The safe's checks:
+    - 339's verbs load room 63;
+    - room 63's entry and its verb script;
+    - 2000's costumes and spot, and its jump to 2001;
+    - 2001's draws, and global 1's start at 6;
+    - 2003's boxes and steps, its enter case and its gate;
+    - 2002's codes and outcomes;
+    - 194's pickups, states, classes, box and room; 195's rooms;
+    - room 62's entry box; the classes at the start; the array.
+  - The switches' checks:
+    - each starter's state steps and its start of 207;
+    - 207's wait, its frames (8 * 60 / 6 + 1 = 81) and its test of the
+      states and of bit 58, with its start of 203 and jump to 206;
+    - 203's bit and room 64;
+    - 206's reset test, its count and both put back;
+    - room 65's 2007 check of 207.
+- Room 63's poses for costumes 232..237 at values 6..15 are exported (60 .svc
+  files), and the safe's records are played:
+  - box 13 is pressed with each outcome;
+  - the codes are filed as leaves read from 2002, never written in source;
+  - outcome 1 goes to room 62 carrying 340 and 344.
+- Room 66: 364's hand is recorded from each of its four pictures, against
+  each of 366's pictures 0 to 3, played on through the end of 207's clock
+  without skipping:
+  - each record keeps the other switch's picture and the count added to 465;
+  - 14 ends were filed going on (to room 64);
+  - the export warns if fewer than two are.
+- tools/export_worlds.py and R5-bin/exportd.py fail on both new phrases.
+
+Sandbox (engine/engines/scummverse/sandbox.{h,cpp}, Explore only):
+- The safe: 339's look or hand shows room 63 as a close-up.
+  - A tap on a box steps its dial. The enter box is answered by outcome:
+    213 is set, the gate's reader record is used, and 213 is erased.
+  - The right code goes back to room 62 by the door, with 340 and 344
+    carried, the safe open, 339 untouchable and box 4 shut.
+  - 346..348 lead back. A tap on nothing does nothing.
+  - The dials are kept in the array values, through saves and loads.
+- The switches (`switchesAct`, `switchesStep`, `switchesEnd`,
+  `switchesEnter`): a hand on 364 or 366 steps its picture. The first press
+  starts a clock of 81 x 6 ticks, counted in FT wherever Ben is, but not
+  while touring.
+  - At the clock's end the states are compared as 207 compares them. Right
+    or wrong, the record filed under 364's hand (from its picture before the
+    step, by 366's picture) is played: its pictures, values (465 counted on),
+    touches and lines.
+  - A right end always goes to room 64. A wrong end goes to room 64 only if
+    Ben is in room 66; elsewhere he stays where he is.
+  - Both at 2, or bit 58 set: nothing happens.
+  - Coming into room 65 while the clock runs ends it at once.
+  - The clock itself is not kept through a save. After a load none is
+    running, and the next press starts it again. The switches' pictures,
+    465 and 58 are kept.
+
+## A fix to 0630's export found while packaging (by ftbuild)
+
+Two full exports of this patch differed from 0638's in one file outside its
+rooms: ft-c199.svc, 0630's RC car costume. The difference was only in its
+768-byte palette; the frames were identical. scummverseExportGuest draws a
+guest "in the room exported last" unless a palette room is named. So the
+car took whichever palette was current:
+- room 174's in 0638's export;
+- the safe's screen's (room 63) once 0634 drew its dials.
+
+Both were wrong: the car is driven in room 54. It is now exported in room
+54's palette (set before, put back after, as the guest's own palette-room
+mechanism does). A new check in tools/test_sandbox_engine.py (from ft v54)
+fails if ft-c199.svc's palette is not ft-54.svw's. On the earlier 0634
+export the car's palette differs from room 54's in 505 bytes (568 in
+0638's), so the check fails there. Only ft-c199.svc changes, in its
+palette bytes (57 to 728); the FT-only self-tests are unchanged.
+
+## Two more fixes by ftbuild, found by the full test
+
+The agent's checks ran on FT-only exports. On a full export the sandbox
+failed to start ("sandbox selftest failed") and tools/test_sandbox_engine.py
+failed twice:
+
+1. The FT records' tally (verbsTest). The new skip of a timed check's
+   starter's hand (`++_corleyLeft[0]; continue;`) came after the loop that
+   counts the records (`c->all`). FT's seen + away + unshown then fell 3
+   short of its all, and the verbs selftest's end condition failed. A
+   temporary print of each clause found it: clause 23 of 31, ownFt's.
+   (Restored and rebuilt after.) The count now leaves those hands out the
+   same way: 1262 of 1314. On FT-only exports the verbs selftest fails for
+   another reason, in 0638 as well (below), which hid this.
+2. The "goes" line's parser. 0634 added "; %d a clock's end, played by its
+   own selftest (from 0634)" before "; %d failed". The regex in
+   test_sandbox_engine.py then matched nothing ("FAIL: an answer taking the
+   one played to another place"). The parser now takes that clause out
+   before matching. Those 2 are summed on the Corley line, which the test
+   already checks.
+
+The Curse of Monkey Island's two-things line also changed: 834 of 910 (was
+838). The 4 extra are counted under "where no tap finds it": room 21's
+thing 578 with two carried things, each from pictures 0 and 1. A temporary
+print (restored after) showed why: guest costume 111 stood over all 81 of
+its tap points (x 263; x 475 in 0638). Where the guests stand follows
+_random. With random_seed 4243, both 0638 and 0634 give 838 and the guest
+is at x 475. With 4242, 0634's extra FT records (1314 vs 1309, before
+COMI's test) leave _random elsewhere. That is a counted skip that depends
+on the seed, not a change to COMI. Pinning each game's seed in the verbs
+selftest, as ftRidePlayed now does, would remove the coupling. That is
+left as a suggestion: it would change every later game's random history.
+
+## Final checks (ftbuild, on the final tree: engine c1510c24, root bccc8819)
+
+- Build `make -C build/null -j3`: rc 0. warnset against 0638's make.log: no
+  new warnings.
+- Unit tests, CI's build.yml list (bin/ci.sh on the final binary):
+  - PASS: test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan),
+    test_world, test_talk_runtime, test_mines (ASan/UBSan and TSan).
+  - NOT RUN: test_bootstrap. This tree has no engine git, and it tests the
+    root patches/ stack.
+- run-all (test_panel and the other portable modules): 21 passed, 0 failed.
+- Two full exports (bin/full.sh, all 12 games, run at the same time):
+  identical, 1336 files each, exit 0. Against the export before the RC car
+  fix only ft-c199.svc differs, in its palette bytes (57 to 728). The new
+  palette check catches the earlier export (FAIL) and 0638's (FAIL), and
+  passes this one.
+- Full tools/test_sandbox_engine.py on that export: rc 0, 215 PASS lines,
+  974 s. Against 0638's run (213):
+  - new: the Corley cases and the RC car's colours;
+  - FT records 1262 of 1314 of 166 things (was 1257 of 1309 of 165);
+  - objects named 6836 of 10448 (was 6837 of 10452: room 63 is no longer
+    a place);
+  - arrivals with no way back 75 (was 76: 62:339's link gone);
+  - the tour 795 stops, 650 on foot (was 796 and 651: the tour's list of
+    close-ups now has ft-63 from ft v54);
+  - the random wander's "never two of anyone" 212 places (was 208; it
+    checks only for more than 0);
+  - COMI's two things 834 of 910 (the seed, above).
+- Apply chain: git apply --cached on the 0638 trees gives exactly the final
+  engine and root trees.
+- Story differential: `tools/test_story_differential.py game-data/mm-dos
+  --stock <stock 2.9.1 build> --ours build/null --worlds <0634's full
+  export>`: rc 0, 84 s, "PASS: story differential: every game in Story mode
+  as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound,
+  variables, objects, actors, scripts), the same inputs and seed". Every
+  game folder is identical, and identical again going on from its save.
+
+## Tests
+
+Build:
+- `make -C build/null -j3`: rc 0 (final logs make-final.log and
+  make-final2.log).
+- warnset (R3-bin/warnset.py against R/build/make.log, over every incremental
+  log): base 96, now 96, no new warnings.
+
+FT-only export (R5-bin/e0.sh, R5-bin/exportd.py):
+- exit 0; 0 lines "not as its scripts have it".
+- "safe 339 as its scripts have it (12 comparisons)"; "room 66's switches as
+  their scripts have them"; "14 ends of its switches' clocks filed going on".
+- "3 presses of its safes' enter boxes, each as its outcome; 3 with its gate
+  shut, nothing compared". The in-export press check ran only with the gate
+  shut. The outcome records come from the reader loop, which sets 213 for
+  each outcome.
+- 97 scenes, 93 characters, 2 verb panels.
+
+Sandbox selftests (R5-bin/st.sh, random_seed 4242, against st-p38):
+- verbs:
+  - "Full Throttle's Corley Motors: 9 of 9 played ..., 4 kept through saves
+    and loads, 0 skipped; 0 failed" (new line).
+  - "... left to its own cases: 3 records of its switches' hands, 1 of its
+    safe's front and 2 of its switches unanswered by the plain rules, 2 of
+    its switches' ends going on; 8 in all" (new line, the skips counted and
+    summed).
+  - The verbs "failed" tally is 3, the same as st-p38. On an FT-only
+    export the verbs selftest fails in 0638 too ("maniac: two things not as
+    the mansion's own scripts answer", twice; checked by ftbuild on 0638's
+    own FT-only export), so it is judged only on full exports below.
+  - The FT opening played 19 of 19, 0 failed.
+  - The other differences against st-p38:
+    - ride: "1 met, 7 won, 10 lost, 3 kept; 0 failed" (was 2 won, 1 lost).
+      Making room 63 a close-up changed the earlier _random history, and
+      the ride's first cases failed 2 before the fix. ftRidePlayed now starts
+      from a pinned seed (753962791) and gives _random back. 6 of 6 played
+      before and after.
+    - "Full Throttle: 1262 of 1314 records of 166 things" (was 1257 of 1309
+      of 165; 1317 before ftbuild's fix below).
+      - Room 63's records were added (+4 played, +4 records, +1 thing).
+      - 364's records from its pictures 2 and 3 were added
+        (kWorldPastPictures).
+      - The 364/366 hand records were taken out to the Corley cases and
+        counted: 3 by the new skip, the rest by the existing goesValued skip.
+      - "27 pictures changed" became 25: two of those taken-out hand
+        records were the ones that changed pictures.
+      - "13 from or to a picture past the second" became 14: one of 364's
+        new records from 2 or 3.
+      - Totals (checked by ftbuild): 1314 = 1262 played + 52 away (as
+        before). The 3 switch-hand records are counted on the new "left to
+        its own cases" line and no longer in the 1314 (see the fix below). By verb, played: verb 2 +1, verb 6 +3, verb 10 +3,
+        verb 21 -2, which is the 5 more played.
+    - goes: "0 of 0", plus the new count "2 a clock's end, played by its own
+      selftest".
+    - unanswered FT:
+      - "10 of 10 of them whose plain rules change nothing" became 6 of 6.
+        339 and the two switches are taken out (counted as 3 things in the
+        new line). The loop counts verb-and-picture pairs. ftbuild listed
+        each counted FT pair with a temporary print, in 0638's and 0634's
+        builds (both restored and rebuilt after). The 4 gone are verb 21 on
+        366 and on 364, each from pictures 1 and 2; 339 contributed none.
+        Those 4 pairs are not covered by the Corley cases either, which press
+        the switches with the hand: a coverage loss, listed under Not done.
+      - "2 of 166 records ..." became "2 of 169".
+- doors: PASS.
+  - "175 tried, 171 through" (was 176 / 172): the 62:339 door is gone.
+  - "doors with no way on: 18 arrived at (7 of 7 from a place further in)"
+    (was 19, 6 of 6). Room 63 is no longer an arrival. The test tries
+    every second such door from a place further in (`stuck & 1`), so with one
+    fewer before them, the alternation moves for those after it: one more is
+    tried that way, and all 7 pass.
+  - "doors held: 2" (ft-61 321, ft-95 467), the same as st-p38.
+- tour: PASS. "87 stops (70 on foot)" (was 88 / 71), because room 63 is no
+  longer a place.
+
+Doors test change (tools/test_sandbox_engine.py, coordinator's addition):
+- The "doors held" cap is now per game. The warnings "SCUMMVERSE sandbox door
+  <gameid>-<room> object <n>: held as its game holds it then" are counted by
+  game id:
+  - FT may have at most 2 (from ft v53: 61's 321 and 95's 467; 0634's map
+    changes add none);
+  - every other game must have none;
+  - the per-game sum must equal the "doors held: N" line;
+  - the total is still used in the 99% rule.
+- Checked on the real doors log with R5-bin/chk.py, which runs the block from
+  the file: no FAIL.
+- New Corley check, gated by exported_since(worlds, 'ft', 54) and
+  ft-62..66.svw existing. It requires 9 or more cases, all played, 0 skipped,
+  0 failed, at least 4 kept, and the "left" counts summing to their total.
+  On the final verbs log it prints "PASS: from 0634 9 of 9 cases ..., 4 kept
+  ...; 8 left to them by the other checks, each counted".
+
+Unit and CI tests:
+- bin/ci.sh R5 build/null/scummvm, all PASS: test_startup, test_portrait,
+  test_mobile_layout, test_seats, test_conversation, test_text, test_net,
+  test_net_tsan, test_world, test_talk_runtime (build/llama-src copied from
+  R), test_mines, test_mines_tsan.
+- test_bootstrap was NOT RUN (no engine git).
+- bin/run-all.sh, REPO=R5: 21 passed, 0 failed (portrait, mobile_layout,
+  seats, conversation, camera, tour, tour-tsan, stage, panel, world, wander,
+  wander-tsan, net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan,
+  talks, talks-tsan).
+- test_panel has a new 0634 block (its PASS line printed once).
+  - It uses >= on shared tables and finds rows by their fields. The safe's
+    match is tested with made-up codes. It requires version >=
+    kWorldExportVersion + 29.
+  - Existing asserts relaxed:
+    - kWorldKeptArrayCount == 4 became >= 4, with comi's loop over its four
+      rows;
+    - FT map rooms >= 51 and links >= 103 became >= 50 and >= 102, in two
+      places;
+    - FT's "others" reader exclusion now also leaves out rooms 63 and 66;
+    - the kWorldPictureValues game list now allows ft 66:366.
+
+## Mutations (each restored; the final rebuild matches the source)
+
+1. Dial high 14 for 15 (kWorldDialPads):
+   - the export warned "boxes' steps of their dials, round within low to
+     high (local script 2003) not as its scripts have it"
+     (scummverse_world_export.inc:2429), along with 2002's codes and the
+     presses;
+   - exportd.py exited 1;
+   - test_panel failed at tools/test_panel.cpp:9405.
+2. Clock 82 frames for 81:
+   - the export warned "clock's wait and its frames (global script 207) not
+     as its scripts have it" (scummverse_world_export.inc:2550);
+   - exportd.py exited 1;
+   - test_panel failed at tools/test_panel.cpp:9455.
+3. 366's right state 3 for 1:
+   - the export warned "clock's test of the switches and of the bit, its
+     right and wrong (global script 207) not as its scripts have it"
+     (scummverse_world_export.inc:2554);
+   - exportd.py exited 1;
+   - test_panel failed at tools/test_panel.cpp:9456.
+4. The 359-hand reader's 358-state need dropped: NOT RUN. Room 65's readers
+   are not implemented.
+5. The 64:350 target back to 65: NOT RUN. That map correction is not
+   implemented.
+6. Doors-held cap of 1 for FT (coordinator's), and two more:
+   - cap 1: FAIL "{'ft': 2} (caps {'ft': 1}) ... over its cap: ft";
+   - a monkey held door added to the log: FAIL "over its cap: monkey";
+   - the line's total set to 3: FAIL "2 warned of, 3 on its line".
+
+## Counts for the stacker
+
+- Patch 0634. ft +29, "ft-v54" (provisional).
+- Kept classes: +324 {7, 343, -32} and +325 {7, 339, 32}. +326 to +329 are
+  unused.
+- New tables: kWorldDialPads (1 row) and kWorldTimedChecks (1 row).
+- Rows in shared tables:
+  - kWorldKeptArrays: +1 (FT, index 4, vars 0x4900 + 1..6);
+  - kWorldKeptValues: +7;
+  - kWorldKeptCounts: +1;
+  - kWorldPictureValues: +1;
+  - kWorldValueReaders: +2;
+  - kWorldGoesOn: +2;
+  - kWorldGoesSettleds: +2;
+  - kWorldPastPictures: +2.
+- ValueBits +68 and +69 and session values +21 and +22 were not used. There
+  are no new pseudo-value blocks.
+- Map: FT rooms 51 -> 50 (63 gone), links 103 -> 102 (62:339 gone);
+  world_maps.py NOT_DOORS ft 62:339.
+- Size: about 1260 lines added in the engine (catalog, export, sandbox),
+  about 150 in tools.
+
+## Decisions and deviations
+
+- The faithful default was taken throughout:
+  - the safe is a dial-pad screen;
+  - the switches are a timed check filed as reader rows on 364's hand by
+    366's picture;
+  - the clock's end uses 207's comparison;
+  - an early end comes in room 65.
+- ftRidePlayed's pinned first seed is a deviation in an existing test, made
+  to keep its cases independent of earlier selftests.
+- The switches' clock is not saved, and a load starts with none running.
+- The goes line gained a count, and verbsTest gained the "left to its own
+  cases" line, so every skip is counted.
+- Rows were compared by fields, never by address. Every new catalog helper is
+  `static inline`; I grepped the diff and found no plain `inline` and no
+  `&kWorld` comparisons.
+
+## Not done / not run
+
+- Verb 21 on room 66's switches (364 and 366, from pictures 1 and 2): no
+  longer checked by the unanswered test, and not by the Corley cases (see
+  Tests).
+
+Not done:
+- Room 64: 344 used on 353 (bit 308, 353 at 1) and 350's walk by 308 (to
+  room 66) or 58. Room 64 has no recorded answers for these in the things
+  file; new export work is needed.
+- Room 65:
+  - thrown out without bit 58 (g201 to room 62 at 337, var463 + 1);
+  - 359's hand reader (58, 358 at state 0, 358 carried);
+  - 340 on 357 giving up both (311, 312), g199 -> g239 -> room 70.
+- The map corrections beyond 62:339: 64:350 -> 66:363 by 308, removing
+  64:353, and 65's 357, 359 and 360.
+
+Not run:
+- Mutations 4 and 5 (not applicable, per the agent).
+- test_bootstrap (needs the engine's git: run in the stacked tree).
+- tools/test_world_visit.py, the playthroughs and the story suite.
+
+Local NPC tests are not multiplayer tests. Native compilation is not iOS device
+acceptance.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0633: ft 29 (v54). Kept classes + 324 and + 325
+  filled. Door map: Full Throttle's links 102. sandbox.h: WorldDialPad and
+  WorldTimedCheck declared with the others. Its safe's screen with the
+  stack's close-up screens; padTap after dialsTap; its timed-starter skip
+  with 0484's sceneValued. Export: a dial pad's outcome skipped on 0633's
+  blink line; its pads and timed checks after 0600's left-sets case.
+  kWorldKeptCounts (looked up by game and value, not by position), past
+  pictures and picture values: its rows appended. test_sandbox_engine: ft-63
+  with the stack's insides. Not tested on an iPhone.

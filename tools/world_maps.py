@@ -244,6 +244,16 @@ HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 95, 467): (51, 278), ('ft', 53, 281): (51, 278), ('ft', 90, 452): (51, 278)}
+# From 0634 Corley Motors' safe (room 62, 339; its look and hand, room 63's
+# entry and verb script, local 2003, read with descumm, nothing copied):
+# 339 shows the safe's screen, room 63, as a close-up of the new engine's
+# (the catalog's kWorldDialPads), the one played nowhere in it, and its
+# leaves (346 to 348) put the camera back on them in room 62: not a door,
+# and room 63 no place (no door leads there then). Before, the one played
+# was put into room 63 and walked on its buttons.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('ft', 62, 339)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,

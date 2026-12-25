@@ -3036,10 +3036,22 @@ if __name__ == '__main__':
         # (From 0633 doors held as their games hold them then, on their own
         # line: Corley Motors' 321 before the kick, the minefield's way back
         # where a mine stops the walk; two at most, none before ft v53.)
+        # (From 0634 per game, so that another game's held door cannot use
+        # Full Throttle's allowance: each held door's own warning counted by
+        # its game; Full Throttle's at most its cap (2 from ft v53: 61's 321
+        # and 95's 467; 0634's map changes add none), every other game's none,
+        # and the count the same as the line's total, which the 99% rule
+        # keeps using.)
         dh = re.search(r'selftest doors held: (\d+) of them held', output)
         held = int(dh.group(1)) if dh else 0
-        if held > (2 if exported_since(worlds, 'ft', 53) else 0):
-            raise SystemExit(f'FAIL: {held} doors held as their games hold them, more than Corley Motors\' 321 and the minefield\'s way back\n' + output[-2000:])
+        heldBy = {}
+        for gid in re.findall(r'SCUMMVERSE sandbox door ([a-z0-9]+)-\d+ object \d+: held as its game holds it then', output):
+            heldBy[gid] = heldBy.get(gid, 0) + 1
+        heldCaps = {'ft': 2 if exported_since(worlds, 'ft', 53) else 0}
+        overHeld = sorted(gid for gid, n in heldBy.items() if n > heldCaps.get(gid, 0))
+        if overHeld or sum(heldBy.values()) != held:
+            raise SystemExit(f'FAIL: doors held as their games hold them: {heldBy} (caps {heldCaps}, every other game none), '
+                             f'{sum(heldBy.values())} warned of, {held} on its line' + (f'; over its cap: {", ".join(overHeld)}' if overHeld else '') + '\n' + output[-2000:])
         if not d or (int(d.group(2)) + int(d.group(3)) + held) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
                 or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])
@@ -4687,6 +4699,19 @@ if __name__ == '__main__':
         # ended by its limit (bit 194), a drive saved ended as loaded.)
         if ftCases == 16 and exported_since(worlds, 'ft', 51):
             ftCases = 18
+        # (From 0634 the RC car's costume, ft-c199.svc, in its own place's
+        # colours: room 54's palette, as its scene has it, not those of the room
+        # exported last.)
+        car, lot = worlds/'ft-c199.svc', worlds/'ft-54.svw'
+        if exported_since(worlds, 'ft', 54) and car.exists() and lot.exists():
+            scene = lot.read_bytes()
+            try:
+                scene = gzip.decompress(scene)
+            except OSError:
+                pass
+            if car.read_bytes()[8:8 + 768] != scene[12:12 + 768]:
+                raise SystemExit("FAIL: the RC car's costume (ft-c199.svc) not in room 54's colours")
+            print("PASS: the RC car's costume in room 54's colours (from 0634)")
         # (From 0633, where its export is 0633's (ft-v53, provisional) and has
         # rooms 61 and 62, a nineteenth: Corley Motors' lobby's counter's blink
         # and the kick timed by it (bit 17, 321 an exit), 321 into room 62 by
@@ -4704,6 +4729,20 @@ if __name__ == '__main__':
             if not fm or fm.group(4) != '0' or int(fm.group(2)) < 7 or int(fm.group(1)) + int(fm.group(3)) != int(fm.group(2)) or int(fm.group(1)) < 6:
                 raise SystemExit('FAIL: Full Throttle\'s minefield not played by its file (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
             print(f'PASS: from 0631 {fm.group(1)} of {fm.group(2)} cases of Full Throttle\'s minefield played by its file ({fm.group(3)} skipped)')
+        # (From 0634 Full Throttle's Corley Motors offices, as a player plays
+        # them, run by sandbox steps: the safe's screen (room 63) and its dials,
+        # its codes as the export read them, the safe opened; the switches of
+        # room 66 by their clock of 81 frames, wrong, right, ended by room 65,
+        # both at 2; every case played, none failed, none skipped where rooms
+        # 62 to 66 are exported, at least four kept through saves and loads;
+        # what the other selftests leave to it counted and summed.)
+        if exported_since(worlds, 'ft', 54) and all((worlds/f'ft-{r}.svw').exists() for r in (62, 63, 64, 65, 66)):
+            fc = re.search(r"selftest Full Throttle's Corley Motors: (\d+) of (\d+) played as a player plays them, run by sandbox steps .*?\), (\d+) kept through saves and loads, (\d+) skipped; (\d+) failed", output)
+            fl = re.search(r"selftest Full Throttle's Corley Motors left to its own cases: (\d+) records of its switches' hands, (\d+) of its safe's front and (\d+) of its switches unanswered by the plain rules, (\d+) of its switches' ends going on; (\d+) in all", output)
+            if not fc or fc.group(5) != '0' or fc.group(4) != '0' or fc.group(1) != fc.group(2) or int(fc.group(2)) < 9 or int(fc.group(3)) < 4 \
+                    or not fl or sum(int(fl.group(k)) for k in range(1, 5)) != int(fl.group(5)):
+                raise SystemExit('FAIL: Full Throttle\'s Corley Motors (the safe and the switches) not played as a player plays them (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+            print(f'PASS: from 0634 {fc.group(1)} of {fc.group(2)} cases of Full Throttle\'s Corley Motors played (the safe\'s dials and codes, the switches\' clock), {fc.group(3)} kept through saves and loads; {fl.group(5)} left to them by the other checks, each counted')
         ft_things = re.search(r"selftest Full Throttle: (\d+) of (\d+) records of (\d+) things", output)
         if ftCars and (not ft_things or int(ft_things.group(3)) < 155 or 'the dog put in car 11 by the meat' not in output):
             raise SystemExit('FAIL: Full Throttle\'s cars not things of the yard, or the dog not put in a car by the meat (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
@@ -5446,7 +5485,10 @@ if __name__ == '__main__':
         # are installed; Day of the Tentacle's once its export is of this
         # version (tentacle-v32).
         gs = re.search(r'selftest goes: (\d+) of (\d+) answers .*?, (\d+) let go by another way taken first; (\d+) of (\d+) its export records from 0283 so; '
-                       r'(\d+) not playable here; (\d+) failed', output)
+                       r'(\d+) not playable here; (\d+) failed', re.sub(r"; \d+ a clock's end, played by its own selftest \(from 0634\)", '', output))
+        # (From 0634 a timed check's starter's answers, a clock's end, are told
+        # apart and left to Full Throttle's Corley Motors' own cases, where
+        # they are summed with what else is left to it, above.)
         if not gs or gs.group(7) != '0' or int(gs.group(1)) + int(gs.group(6)) != int(gs.group(2)) or gs.group(3) != gs.group(1) or gs.group(4) != gs.group(5) or \
                 ((worlds/'tentacle-v32.svx').exists() and (worlds/'tentacle-23.svw').exists() and (worlds/'tentacle-21.svw').exists() and (gs.group(1) == '0' or gs.group(5) == '0')):
             raise SystemExit('FAIL: an answer taking the one played to another place\n' + output[-2000:])
@@ -6682,9 +6724,10 @@ if __name__ == '__main__':
         # close-up its tap shows (counted here from 0515); from 0530 Fate of
         # Atlantis's book's pages, room 83, the screen its Look shows carried,
         # no place; from 0531 its stone lock, room 81, the screen the Thera
-        # dig's stone shows lit, no place.)
+        # dig's stone shows lit, no place; from 0634 Full Throttle's safe's screen,
+        # room 63, the close-up its panel's tap shows (kWorldDialPads), no place.)
         insides = {'atlantis-81.svw', 'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
-                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw', 'dig-40.svw', 'dig-98.svw', 'dig-99.svw'}
+                   'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw', 'dig-40.svw', 'dig-98.svw', 'dig-99.svw'} | ({'ft-63.svw'} if exported_since(worlds, 'ft', 54) else set())
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:
             raise SystemExit(f'FAIL: tour: {stops} stops of {svw} places, {foot} on foot')
