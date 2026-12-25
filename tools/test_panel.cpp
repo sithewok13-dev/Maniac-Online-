@@ -5206,7 +5206,7 @@ int main() {
 			assert(reads(r.room, r.object, r.kind, 0, captures) == 1 && r.game == indy3);
 			rowVars += (r.var == 133 && r.value == 180) || (r.var == 119 && r.value == 253) || (r.var == 0x8000 + 1495 && !r.value);
 		}
-		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3 + 18 + 6); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road)
+		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) == 3 + 18 + 7); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road; from 0525 that way with the cave's lever pulled)
 		int ledges = 0;
 		for (const WorldLedge &l : kWorldLedges) {
 			ledges += l.game == indy3 && l.room == 13 && l.object == 164 && l.kind == kWorldVerbUse && l.with == 202;
@@ -10184,9 +10184,43 @@ int main() {
 		assert(worldNoWayBackInto(ft, 46) && !worldNoWayBackInto(ft, 45) && sizeof(kWorldLeftForGoods) / sizeof(kWorldLeftForGoods[0]) == 1);
 		const WorldValueBits *three = worldValueBits(ft, kWorldBitsValue + 15);
 		assert(three && three->vars[0] == 0x8000 + 276 && three->vars[1] == 0x8000 + 141 && three->vars[2] == 0x8000 + 142);
-		assert(worldExportVersion("ft") == kWorldExportVersion + 22);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 22); // (from 0525 a later version)
 	}
 	std::puts("PASS: from 0501 Full Throttle's room 46, its plaque and bit 193, the fender fitted as its script fits it, in the catalog, at version 47");
+	// (From 0525) Full Throttle's cave's lever: room 50's 265 by the hand
+	// read by bit 239, kept, not at the start; room 49's 255 and 261 by
+	// var439 with 239 as their `also`; 254 by var439 and the cave ramp,
+	// ridden with 239 set (a second row variable beside 56 = 2000); the
+	// cave's way out (264) read by var439 alone; version 48.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0);
+		const int lever = 0x8000 + 239;
+		assert(worldKeptValue(ft, lever) && worldKeptValueAs(ft, lever, 1) == 1 && worldKeptValueAs(ft, lever, 2) < 0 && !worldKeptStart(ft, lever));
+		int pulled = 0, into = 0, out = 0, alsos = 0, set = 0, sentence = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft) continue;
+			pulled += v.room == 50 && v.object == 265 && v.kind == kWorldVerbHand && !v.with && v.reads == lever && !v.need && !worldValueAlso(v);
+			into += v.room == 49 && (v.object == 255 || v.object == 261) && v.kind == kWorldVerbWalk && !v.with && v.reads == 439 && worldValueAlso(v) == lever && !v.need;
+			out += v.room == 50 && v.object == 264 && v.kind == kWorldVerbWalk && v.reads == 439 && !worldValueAlso(v);
+			assert(!(v.reads == lever || worldValueAlso(v) == lever) || (v.room == 50 && v.object == 265) || (v.room == 49 && (v.object == 255 || v.object == 261)));
+		}
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == ft && a.also == lever;
+		for (const WorldRowVar &r : kWorldRowVars) {
+			if (r.game != ft || r.room != 49 || r.object != 254 || r.kind != kWorldVerbWalk) continue;
+			set += r.var == lever && r.value == 1;
+			sentence += r.var == 56 && r.value == 2000;
+		}
+		int other = 0;
+		for (const WorldRowVar &r : kWorldRowVars) other += r.game == ft && r.var == lever && !(r.room == 49 && r.object == 254);
+		assert(pulled == 1 && into == 2 && out == 1 && alsos == 2 && set == 1 && sentence == 1 && !other);
+		assert(worldLinkFrom(ft, 49, 255) && worldLinkFrom(ft, 49, 255)->target == 50 && worldLinkFrom(ft, 49, 261) && worldLinkFrom(ft, 49, 254)->target == 48);
+		assert(worldExportVersion("ft") == kWorldExportVersion + 23);
+	}
+	std::puts("PASS: from 0525 Full Throttle's cave's lever (bit 239) read by room 49's ways into the cave and cleared by its way to the mine road, in the catalog, at version 48");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

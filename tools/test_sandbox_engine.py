@@ -4138,6 +4138,11 @@ if __name__ == '__main__':
         # and with the three the fender fitted first, the gorge jumped.)
         if ftCases == 12 and exported_since(worlds, 'ft', 47) and (worlds/'ft-46.svw').exists():
             ftCases = 13
+        # (From 0525, where its export is 0525's (ft-v48), a fourteenth: the
+        # cave's lever (room 50's 265) pulled, bit 239 kept, and the cave left
+        # without the ramp: room 49's 255 and 261 refused, 254 putting it back.)
+        if ftCases == 13 and exported_since(worlds, 'ft', 48):
+            ftCases = 14
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

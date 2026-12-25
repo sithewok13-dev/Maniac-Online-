@@ -1,0 +1,104 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5424ad4c..5a324764 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -968,6 +968,11 @@ static const int kWorldExportVersion = 25;
+ // kWorldGoesSettled; a fender carried fitted first as their script fits
+ // it, kWorldScriptUses; no way back into room 46 once left so,
+ // kWorldLeftForGoods): "ft-v47".
++// From 0525 Full Throttle's again (the cave's lever, room 50's 265 by the
++// hand, local script 2008: bit 239, kept; room 49's 255 and 261 ridden by
++// var439 with 239 as their `also`, as its sentence script 2000 refuses them
++// by either; its 254 ridden with 239 set, kWorldRowVars, which local script
++// 2009 (or 2013, or global 140) clears with the cave put back): "ft-v48".
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -998,7 +1003,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
+-		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 23 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+@@ -3854,6 +3859,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, 439, {1, 0, 0, 0}}, // (from 0489 the ramp on the bike, room 50's 267 by the hand: local script 2005)
+ 	{7, 0x8000 + 111, {1, 0, 0, 0}}, // (from 0490 the Mink Ranch's alarm set off once: room 131's 569 and 572)
+ 	{7, 0x8000 + 193, {1, 0, 0, 0}}, // (from 0501 room 46's plaque read: global script 126)
++	{7, 0x8000 + 239, {1, 0, 0, 0}}, // (from 0525 the cave's lever pulled, room 50's 265 by the hand: local script 2008)
+ 	{7, 0x7000 + 648, {2, 0, 0, 0}}, {7, kWorldThingOwned + 648, {1, 0, 0, 0}}, // (from 0489 the fender got (room 144, 648 at 2) and given up, put on the bike)
+ 	{7, 0x8000 + 307, {1, 0, 0, 0}}, {7, kWorldThingOwned + 99, {1, 0, 0, 0}}, {7, kWorldThingOwned + 100, {1, 0, 0, 0}}, // (from 0489 the gorge jumped, global script 125:
+ 	{7, kWorldThingOwned + 101, {1, 0, 0, 0}}, {7, kWorldThingOwned + 553, {1, 0, 0, 0}}, // bit 307, three weapons and the fertilizer given up)
+@@ -5474,6 +5480,11 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// the ramp lost, room 48 (var439 and bit 239 cleared, 265 touchable
+ 	// again): also by the cave ramp (kWorldValueAlsos), which 2008 shuts.)
+ 	{7, 49, 254, kWorldVerbWalk, 0, 0, 0, 0, 439, 0, 0, 0},
++	// (From 0525 the cave's lever, room 50's 265 by the hand (local script
++	// 2008: 267 touchable, 265 not, bit 239 set; read with descumm, nothing
++	// copied), by bit 239, kept: room 49's 255 and 261 refuse the cave with
++	// it set, as with var439 (kWorldValueAlsos), and 254 clears it.)
++	{7, 50, 265, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 239, 0, 0, 0},
+ 	// (From 0501 room 46's plaque (245) by the look, global script 126 (read
+ 	// with descumm, nothing copied): out to the gorge (room 45, by 232); bit
+ 	// 193 set; with it set already, or with the ramp there, the nitro and
+@@ -6014,6 +6025,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{7, 76, 400, kWorldVerbTalk, 0, 0x8000 + 72, 0x8000 + 73}, // (from 0365 the siphon by the forks and the torch brought)
+ 	{7, 25, 167, kWorldVerbHand, 0, 0x8000 + 71, 0x8000 + 72}, // (from 0365 the torch by the gas and the forks brought: the third part, the bike fixed, global 87)
+ 	{7, 49, 254, kWorldVerbWalk, 0, 439, kWorldClassValue + 61}, // (from 0490 room 49's 254 ridden by the ramp on the bike and the cave ramp: see kWorldValueReaders)
++	{7, 49, 255, kWorldVerbWalk, 0, 439, 0x8000 + 239}, {7, 49, 261, kWorldVerbWalk, 0, 439, 0x8000 + 239}, // (from 0525 room 49's ways into the cave by the ramp on the bike and the cave's lever: see kWorldValueReaders)
+ 	{7, 46, 245, kWorldVerbLook, 0, kWorldBitsValue + 15, 0x8000 + 193}, // (from 0501 the plaque, the gorge's look and walk, by the three and bit 193: see kWorldValueReaders)
+ 	{7, 45, 236, kWorldVerbLook, 0, kWorldBitsValue + 15, 0x8000 + 193}, {7, 45, 236, kWorldVerbWalk, 0, kWorldBitsValue + 15, 0x8000 + 193},
+ 	{9, 9, 289, kWorldVerbHand, 0, kWorldClassValue + 32, 0x8000 + 159}, // (from 0370 The Curse's cannon by its rope and its four hit)
+@@ -6240,7 +6252,8 @@ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 18
+ 	// sentence script's, local 2000 (VAR_SENTENCE_SCRIPT, 56), as getting on
+ 	// the bike there leaves it.)
+ 	{7, 49, 255, kWorldVerbWalk, 56, 2000}, {7, 49, 261, kWorldVerbWalk, 56, 2000}, {7, 50, 264, kWorldVerbWalk, 56, 2000},
+-	{7, 49, 254, kWorldVerbWalk, 56, 2000}}; // (from 0490 room 49's way to the mine road, likewise)
++	{7, 49, 254, kWorldVerbWalk, 56, 2000}, // (from 0490 room 49's way to the mine road, likewise)
++	{7, 49, 254, kWorldVerbWalk, 0x8000 + 239, 1}}; // (from 0525 with the cave's lever pulled: local script 2009 (or 2013) puts the cave back and clears bit 239, as global 140 does with the ramp on the bike; at 0 nothing else it does differs)
+ #undef SCUMMVERSE_INDY3_PASSED
+ // From 0377 the things carried by the one played as a row of
+ // kWorldValueReaders is played (as kWorldRowVars sets values): what it
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5fc9caf9..a009c3bf 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -19242,6 +19242,27 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 		ok = ok && check(saved() && keptValue(g, fender) == 1 && keptValue(g, 0x8000 + 307) == 1, "the jump from room 46 not kept through a save and a load");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0525 the cave's lever: room 49's 255 ridden into the cave (room
++	// 50); 265 by the hand: bit 239 kept; out by 264 without the ramp: room
++	// 49, 239 still set, var439 clear; 255 and 261 ridden: refused (its
++	// sentence script 2000), through a save and a load; 254 ridden: room 48,
++	// 239 cleared (local script 2009); back in room 49, 255 into the cave
++	// again.)
++	const int lever = 0x8000 + 239;
++	if (installed(g, 49) && installed(g, 50) && installed(g, 48) && doorOf(49, 255) >= 0 && doorOf(49, 261) >= 0 && doorOf(50, 264) >= 0 && doorOf(49, 254) >= 0 &&
++		PanelBridge::valueAnswered(g, 50, 265, kWorldVerbHand, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, 49, 255, kWorldVerbWalk, 0, 0, 0, worldValueKey(0, 1))) {
++		what = "the cave's lever pulled and left without the ramp (rooms 49, 50 and 48)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 49, 0, problem) && travel(doorOf(49, 255)) && at(50) && there(265) && !keptValue(g, lever), "room 49's 255 ridden: not into the cave (room 50) with the lever touchable");
++		ok = ok && check(coinOn(kWorldVerbHand, 265) && at(50) && keptValue(g, lever) == 1 && there(267), "265 by the hand: bit 239 not kept, or 267 not touchable (local script 2008)");
++		ok = ok && check(travel(doorOf(50, 264)) && at(49) && keptValue(g, lever) == 1 && !keptValue(g, onBike), "the cave's way out (264) without the ramp: not room 49 with 239 still set and var439 clear");
++		ok = ok && check(!travel(doorOf(49, 255)) && at(49) && !travel(doorOf(49, 261)) && at(49), "room 49's 255 or 261 with the lever pulled: ridden into the cave (its sentence script 2000 refuses it)");
++		ok = ok && check(saved() && keptValue(g, lever) == 1 && enter(g, 49, 0, problem) && !travel(doorOf(49, 255)) && at(49), "the lever pulled not kept through a save and a load");
++		ok = ok && check(travel(doorOf(49, 254)) && at(48) && !keptValue(g, lever), "room 49's 254 ridden with the lever pulled: not room 48 with bit 239 cleared (local script 2009)");
++		ok = ok && check(enter(g, 49, 0, problem) && travel(doorOf(49, 255)) && at(50), "room 49's 255 after 254 put the cave back: not into the cave");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -38915,7 +38936,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see

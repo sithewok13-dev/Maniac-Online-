@@ -39603,3 +39603,99 @@ nothing copied).
 
 - Stacked in stack17 on 0523: maps: Loom links 87->86 on stack16's
   Indy3/Atlantis counts.
+
+## Patch 0525 — Full Throttle: the cave's lever (bit 239), what was left before the gorge
+
+Explore mode only; story mode is unchanged. Full Throttle's export goes to
+version 48 ("ft-v48", catalog `+ 23`). Base: 0501 (ft v47; live 8591b97 +
+ftr's 0489, 0490, 0501). Plan: S/ft13/design.md P0, checked against 0501
+with descumm (numbers only, nothing from the game's scripts copied).
+
+### Checked against 0501 first
+
+- Global script 125 (the jump) giving up 99, 100, 101 and 553 and setting
+  bit 307: already done by 0489 (kWorldThingOwners, kept owned values).
+  Nothing left.
+- The nitro carried (282) fitted by room 45's local 2004 (doSentence 36 on
+  234): not reachable in play. 282 is picked up only by the chapter jumper,
+  global script 54 (a debug script). In play the nitro reaches the bike as
+  bit 141, which the ride sets (global 82 copies bit 180 into 141). No row
+  added.
+- Left: bit 239, the cave's lever. Room 50's 265 by the hand (local 2008)
+  sets it. Room 49's sentence script 2000 refuses 255 and 261 (local 2012, a
+  line) while var439 **or** bit 239 is set. 254 clears it, with the cave put
+  back (local 2009 or 2013 with 239 set; global 140 with the ramp on the
+  bike). Before this patch 239 was not kept. A player who pulled the lever
+  and left the cave without the ramp was let back into the cave, which the
+  original refuses until 254 has been ridden.
+
+### What changes
+
+- kWorldKeptValues: bit 239.
+- kWorldValueReaders: room 50's 265 by the hand, read by 239.
+- kWorldValueAlsos: room 49's 255 and 261 (read by var439) get 239 as their
+  `also`.
+- kWorldRowVars: room 49's 254 is played with 239 = 1 (a second row beside
+  56 = 2000). That way the export records 254 leaving 239 at 0. In play,
+  var439 = 1 implies 239 = 1. At 239 = 0 the cave is already as 2009 puts
+  it back.
+- Sandbox: a fourteenth opening case. 255 into the cave, 265 pulled (239
+  kept), 264 out without the ramp, 255 and 261 refused, through a save and
+  a load, 254 to room 48 clearing 239, then 255 into the cave again.
+  After the load only 255 is checked again (refused). 261 is not
+  re-tested after the load.
+- tools/test_panel.cpp: a new 0525 block. The row-variable count is now
+  3 + 18 + 7. The 0501 block's version check is relaxed to a minimum.
+- tools/test_sandbox_engine.py: expects 14 opening cases from ft-v48.
+- No new engine mechanism. No new pseudo-value. No kept class. No
+  kWorldValueBits row.
+
+### What was tested
+
+Build p0 (this patch on 0501, null backend, configured with the absolute
+path):
+- Unit tests (S/ut/run-all.sh): 21 passed, 0 failed.
+- Full Throttle-only export (with the mansion): exit 0, 98 scenes.
+- Verbs self-test: Full Throttle's opening 14 of 14 (0501: 13 of 13), 29
+  lines said in turn, 14 kept. Records 1257 of 1309, as on 0501. Every
+  other selftest line is the same as 0501's (S/ftr/w-n5-verbs.log), except
+  the ride line: still 6 of 6, but two of its counters differ (7 won and
+  11 lost on 0501, 1 and 1 here). See the note below. Exit 17, the same as
+  0501 on an FT-only folder (mansion lines).
+- Doors self-test: PASS, same lines as 0501 (175 tried, 173 through, 1
+  elsewhere, 1 short). Tour self-test: PASS, same lines as 0501.
+- Records checked by hand (numbers only): 255 at 439/239 = 0/0 goes to
+  room 50; at 0/1, 1/0 and 1/1 it is a line in place. 265 at 239 = 0
+  leaves 239 = 1. 254 at every value goes to room 48 and leaves 239 = 0.
+- Ride counters: the two ride counters that changed are not part of the
+  ride's pass/fail. The ride case reseeds itself (0501), so the most
+  likely cause is the new opening case running before it and using up
+  random draws in the part of the ride that is not reseeded. I have not
+  confirmed this.
+- Mutations: NOT RUN YET. 0525's catalog mutations (A1: 239 not the
+  `also` of 255; A2: 254 played with 239 at 0; A3: 265 read by bit 240; A4:
+  the 239 kept row dropped) and its sandbox mutation (A2 in the one
+  combined sandbox mutation build) are queued in mut.sh, which runs on the
+  stacked 0527 tree after 0526 and 0527 pass. Their results go in
+  doc-0527.md once that run has happened.
+- Two full exports (all twelve games, binary bin-p0): exit 0, 1274 files
+  each, byte-identical to each other. Against 0501's full export only Full
+  Throttle's files differ: ft-things.svo, and ft-v47.svx replaced by
+  ft-v48.svx.
+
+### Notes for the stacker (pre-stack review, rev/CONFIRMED.md)
+
+- test_panel's kWorldRowVars total (3 + 18 + 7 here; 3 + 18 + 11 after
+  0526) clashes with Maniac's 0532 (fmt2), which adds one row. Stacked with
+  0532 the totals are 3 + 18 + 8 (with 0525) and 3 + 18 + 12 (with 0526).
+  The table's last line clashes as text too.
+- The worldExportVersion line is shared with every game: merge it by hand.
+- 0532's new kWorldRowVars consumer skips bit variables (r.var > 0 &&
+  r.var < _numVariables). 0525's row {7, 49, 254, walk, 0x8000 + 239, 1}
+  is a bit. Today that path is not used for Full Throttle, but a merged
+  consumer must handle bits the way writeVar does.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0524: applied as written (each game's version line
+  on the stack's).
