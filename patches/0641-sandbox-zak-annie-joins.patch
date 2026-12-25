@@ -1,17 +1,17 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 035715a8..d52e1f16 100644
+index 2d1e5fcd..7ca713a6 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1207,7 +1207,7 @@ static const int kWorldExportVersion = 25;
+@@ -1260,7 +1260,7 @@ static const int kWorldExportVersion = 25;
  inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
--		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 18 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640)
-+		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 19 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641)
- 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+-		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 18 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640)
++		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 19 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
-@@ -1655,6 +1655,10 @@ static const WorldPresetBox kWorldPresetBoxes[] = {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -1708,6 +1708,10 @@ static const WorldPresetBox kWorldPresetBoxes[] = {
  	// entry switches it off, a match on (global script 28); exported on,
  	// kWorldDoorBoxes switching it by 400.)
  	{11, 139, 2, 0}, {11, 140, 2, 0},
@@ -22,7 +22,7 @@ index 035715a8..d52e1f16 100644
  };
  // A class a look clears (the Sahara's dig site, untouchable on that screen
  // in its script, a place there here).
-@@ -1811,7 +1815,10 @@ inline bool worldRidePlayed(int game, int room) {
+@@ -1864,7 +1868,10 @@ inline bool worldRidePlayed(int game, int room) {
  // 28 sets the box's flags 0 then; the entry 0x80 till then). Before, the
  // box was never walkable.
  struct WorldDoorBox { short game, room, box, door; };
@@ -34,15 +34,15 @@ index 035715a8..d52e1f16 100644
  	{4, 73, 10, 997}, {4, 73, 11, 997}}; // (from 0531 the Thera dig's way down (room 73; 1003 pulled or picked up locks them and shuts 997, the stone lock's arrival, local 211, opens both: kWorldStoneLocks)
  inline bool worldDoorBoxes(int game, int room) {
  	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == game && d.room == room) return true;
-@@ -4549,6 +4556,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4738,6 +4745,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{11, 0x8000 + 1456, {1, 0, 0, 0}}, {11, 193, {1, 2, 0, 0}}, {11, 194, {1, 2, 0, 0}}, // (from 0460 the crystals' map seen and drawn: see kWorldValueReaders)
  	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
  	{11, kWorldThingCharged + 169, {1, 0, 0, 0}}, // (from 0640 the mail box locked, Annie joined: kWorldSwitchGates)
 +	{11, kWorldThingCharged + 162, {1, 0, 0, 0}}, // (from 0641 the Society's door unlocked, kept 1: locked at Zak's start, kWorldKeptStarts)
  	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
  	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
- 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
-@@ -4700,7 +4708,8 @@ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180
+ 	{3, kWorldClassValue + 130, {1, 0, 0, 0}}, {3, kWorldThingOwned + 402, {1, 0, 0, 0}}, // (from 0571 the kitchen's 402 ready, and given to room 34's dog: see kWorldTimed and kWorldThingOwners)
+@@ -4926,7 +4934,8 @@ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180
  	// first walk-in (86), the only way in, clears it, the door shut; Opening
  	// on it (617, 203) sets it again and Closing (on 616) clears it. Kept 1
  	// shut.)
@@ -52,7 +52,7 @@ index 035715a8..d52e1f16 100644
  inline int worldKeptStart(int game, int var) {
  	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
  	return 0;
-@@ -6979,6 +6988,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -7350,6 +7359,20 @@ static const WorldValueReader kWorldValueReaders[] = {
  	{11, 6, 179, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
  	{11, 6, 179, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
  	{11, 6, 179, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 2, 0}, {11, 6, 179, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 | 1 << 4, 0},
@@ -73,7 +73,7 @@ index 035715a8..d52e1f16 100644
  	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
  	// its things' code and global script 35, read with descumm, nothing
  	// copied), by 153 (kept): its fireplace (273) used with one of the room's
-@@ -8525,7 +8548,7 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
+@@ -9010,7 +9033,7 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
  // the shaman (global script 45 sets it), which its trips need (global
  // script 60, kWorldTripThings). Read with descumm, nothing copied.
  struct WorldThingState { short game; int object; };
@@ -82,7 +82,7 @@ index 035715a8..d52e1f16 100644
  inline const WorldThingState *worldThingState(int game, int var) {
  	for (const WorldThingState &t : kWorldThingStates) if (t.game == game && var == kWorldThingCharged + t.object) return &t;
  	return nullptr;
-@@ -8867,7 +8890,13 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+@@ -9352,7 +9375,13 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
  	{5, 27, 0x8000 + 49, 1, 0, 0, 0, 0}, // (from 0516 the past's room 23: 160 used with 159, global script 27, through room 22 and back to 23, bit 49: see kWorldValueReaders)
  	{5, 67, 222, 47, 0, 0, 0, 0}, {5, 70, 0x8000 + 103, 1, 0, 0, 0, 0}, // (from 0517 the mummy pushed: global script 67, through the lobby, room 47, and back, 222 at 47; on, or the tag on the lobby's mummy: global 70, through room 54 and back, bit 103)
  	{5, 44, 0, 0, 11, 0, 0, 3}, // (from 0424 the opening's end: global script 44, room 29's 218 picked up, ending in room 11 with Hoagie played, 223 at 29: see kWorldValueReaders)
@@ -98,10 +98,10 @@ index 035715a8..d52e1f16 100644
  	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
  	return nullptr;
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index fa6f3939..5e430588 100644
+index 36f05171..aa96b6be 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -6605,7 +6605,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6833,7 +6833,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  				return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
  			}
  			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
@@ -110,7 +110,7 @@ index fa6f3939..5e430588 100644
  			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
  			int slot = 0;
  			if (!k && scummverseDraftVar(gameIndex, var, slot)) return (scummverseVar(slot) & 0x2000) ? 1 : 0; // (from 0334)
-@@ -6643,7 +6643,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6872,7 +6872,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  			}
  			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
  			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
@@ -119,7 +119,7 @@ index fa6f3939..5e430588 100644
  			int slot = 0;
  			if (const WorldKeptClass *k = worldKeptClass(gameIndex, var)) putClass(k->object, worldKeptClassNumber(*k), worldKeptClassHas(*k, value));
  			else if (scummverseDraftVar(gameIndex, var, slot)) scummverseVar(slot) = value ? scummverseVar(slot) | 0x2000 : scummverseVar(slot) & ~0x2000; // (from 0334)
-@@ -10837,7 +10837,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -11574,7 +11574,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
  		}
  		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
@@ -128,7 +128,7 @@ index fa6f3939..5e430588 100644
  		if (const WorldSession *k = worldSession(gameIndex, var))
  			return _currentRoom == k->room && isScriptRunning(k->script) && VAR(VAR_VERB_SCRIPT) == k->verbs ? 1 : 0;
  		// (From 0536 one of several bits at once, kWorldValueBits, as the
-@@ -10881,7 +10881,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -11619,7 +11619,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO));
  			return;
  		} // (from 0410: 0 the one played's)
@@ -137,7 +137,7 @@ index fa6f3939..5e430588 100644
  		int slot = 0;
  		if (worldSession(gameIndex, var)) return;
  		// (From 0536 one of several bits at once, kWorldValueBits: written to
-@@ -13908,7 +13908,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -14795,7 +14795,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  			return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
  		}
  		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
@@ -146,7 +146,7 @@ index fa6f3939..5e430588 100644
  		int bitSlot = 0, bitAt = 0;
  		if (oldBit(var, bitSlot, bitAt)) return (_scummVars[bitSlot] >> bitAt) & 1; // (from 0396)
  		if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
-@@ -13944,7 +13944,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -14832,7 +14832,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		}
  		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
  		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
@@ -155,11 +155,11 @@ index fa6f3939..5e430588 100644
  		int slot = 0, bitAt = 0;
  		if (oldBit(var, slot, bitAt)) { if (value) _scummVars[slot] |= 1 << bitAt; else _scummVars[slot] &= ~(1 << bitAt); return; } // (from 0396)
  		if (const WorldValueBits *b = worldValueBits(gameIndex, var)) {
-@@ -18949,7 +18949,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
- 			// its room, one of it had (its variable at 1), as a player has it to
- 			// use. Fate of Atlantis's beads used on Iceland's ice.)
- 			const bool moneyWith = moneyOf && v.with && v.with == moneyOf->object && !lying && !carryable.contains(v.with);
--			if (!verb || (v.with && !lying && !carryable.contains(v.with) && !moneyWith) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
+@@ -19922,7 +19922,15 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// places (its room): carried from there, as the money's thing. Fate of
+ 			// Atlantis's 931, given by the stone lock's arrival, filed after.)
+ 			const int carriedFrom = v.with && !lying && !moneyWith && !carryable.contains(v.with) ? worldCarriedRoom(gameIndex, v.with) : 0;
+-			if (!verb || (v.with && !lying && !carryable.contains(v.with) && !moneyWith && !carriedFrom) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
 +			// (From 0641 an oldest game's thing used with it that only another of
 +			// its rows picks up (its Pick up's row, kWorldValueReaders): carried
 +			// from that row's place, as its game has it once taken there, and in
@@ -168,20 +168,19 @@ index fa6f3939..5e430588 100644
 +			int takenIn = 0;
 +			for (const WorldValueReader &r : kWorldValueReaders)
 +				if (!takenIn && old && v.with && !lying && !carryable.contains(v.with) && !moneyWith && r.game == gameIndex && r.object == v.with && r.kind == kWorldVerbPickUp && r.room > 0) takenIn = r.room;
-+			if (!verb || (v.with && !lying && !carryable.contains(v.with) && !moneyWith && !takenIn) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
++			if (!verb || (v.with && !lying && !carryable.contains(v.with) && !moneyWith && !carriedFrom && !takenIn) || (carriedThing && !carryable.contains(v.object) && !worldPairCarried(gameIndex, v.object)) || (alsoCarried && !carryable.contains(alsoCarried))) {
  				warning("SCUMMVERSE world things: %s room %d: %d's verb %d with %d not played with a value kept (no such verb, or %d never carried)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with,
  					carriedThing ? v.object : alsoCarried && !carryable.contains(alsoCarried) ? alsoCarried : v.with);
  				continue;
-@@ -19083,6 +19091,8 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
- 					if (moneyWith) {
+@@ -20059,6 +20067,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  						carryable[v.with] = moneyOf->room; carry(v.with, ego); carryable.erase(v.with);
  						writeVar(moneyOf->var, 1);
-+					} else if (takenIn) {
-+						carryable[v.with] = takenIn; carry(v.with, ego); carryable.erase(v.with); // (from 0641)
- 					} else if (v.with && !lying) carry(v.with, ego);
+ 					} else if (carriedFrom) { carryable[v.with] = carriedFrom; carry(v.with, ego); carryable.erase(v.with); } // (from 0565)
++					else if (takenIn) { carryable[v.with] = takenIn; carry(v.with, ego); carryable.erase(v.with); } // (from 0641)
+ 					else if (v.with && !lying) carry(v.with, ego);
  					// (From 0319 a thing it needs carried too, kWorldAlsoCarried: carried
  					// so, as its script reads who has it.)
-@@ -19442,6 +19452,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -20452,6 +20461,14 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  					// lair (room 28) through room 27 and back, the straw burnt.)
  					const WorldComesBack *back = _currentRoom != shownRoom && cutSlot >= 0 && cutSlot < NUM_SCRIPT_SLOT && vm.slot[cutSlot].status != ssDead &&
  						vm.slot[cutSlot].where == WIO_GLOBAL ? worldComesBack(gameIndex, vm.slot[cutSlot].number) : nullptr;
@@ -196,7 +195,7 @@ index fa6f3939..5e430588 100644
  					// (From 0331 one leaving for a room of a row's `via` (outside any
  					// cut-scene: what that room's entry starts may be one).)
  					if (!back && !controls && _currentRoom != shownRoom) back = worldComesBackVia(gameIndex, _currentRoom);
-@@ -19472,6 +19490,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -20482,6 +20499,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  							if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
  							_talkDelay = 0; _drawObjectQueNr = 0;
  							runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
@@ -205,10 +204,10 @@ index fa6f3939..5e430588 100644
  								if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
  							scummverseDropAnimCommands(); dropTexts();
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 9bcc4296..0ec834d0 100644
+index c7812f0d..d09c99dd 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -3220,7 +3220,10 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+@@ -3254,7 +3254,10 @@ bool SandboxEngine::pairOwn(const Pair &p) {
  		// (From 0354 so too one of kWorldGoesOn, by its plain record: The
  		// Dig's canyon's small hole dug with the shovel, into the nexus.)
  		const bool goesOn = !reader && game == _game && worldGoesOn(game, room, id, with);
@@ -220,7 +219,7 @@ index 9bcc4296..0ec834d0 100644
  			_going = Going(); // (from 0333)
  			_going.game = _game; _going.from = _room; _going.id = id; _going.room = goPlace;
  			_going.x = goX; _going.y = goY; _going.facing = goFacing;
-@@ -41924,7 +41927,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44398,7 +44401,7 @@ Common::Error SandboxEngine::verbsTest() {
  		return false;
  	};
  	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
@@ -229,7 +228,7 @@ index 9bcc4296..0ec834d0 100644
  	Common::HashMap<int, bool> zakThings;
  	int zak = -1;
  	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
-@@ -42028,6 +42031,12 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44502,6 +44505,12 @@ Common::Error SandboxEngine::verbsTest() {
  			for (uint a = 0; first < 0 && a < carriedOnes.size(); ++a)
  				if (carriedOnes[a] != id && PanelBridge::pairEffect(zak, room, id, kind, from, carriedOnes[a], after, others, count, 1, said, sizeof(said), flags) && !(flags & 8)) first = carriedOnes[a];
  			const bool carried = carryable.contains(id);
@@ -242,7 +241,7 @@ index 9bcc4296..0ec834d0 100644
  			if (first < 0 || !carryable.contains(first) || isCarried(zak, carryable[first], first) || (carried && isCarried(zak, room, id)) ||
  				!PanelBridge::pairEffect(zak, room, id, kind, from, first, after, others, count, 64, said, sizeof(said), flags)) { ++zakPairsAway; continue; }
  			if ((_game != zak || _room != room) && !enter(zak, room, 0, problem)) { fail("a place of Zak's not shown", zak); continue; }
-@@ -42735,6 +42744,74 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45209,6 +45218,74 @@ Common::Error SandboxEngine::verbsTest() {
  					forget(); playersForget();
  				}
  			}
@@ -317,7 +316,7 @@ index 9bcc4296..0ec834d0 100644
  		}
  		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
  		// its gate, the flight under way, the toilet paper (room 11, 47)
-@@ -42936,8 +43013,8 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45410,8 +45487,8 @@ Common::Error SandboxEngine::verbsTest() {
  	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
  		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
  		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "

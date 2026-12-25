@@ -1,17 +1,17 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index ca765573..a104e97f 100644
+index 34a5ef3e..713f27c9 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1207,7 +1207,7 @@ static const int kWorldExportVersion = 25;
+@@ -1260,7 +1260,7 @@ static const int kWorldExportVersion = 25;
  inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
--		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 20 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642)
-+		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 21 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643)
- 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+-		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 20 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642)
++		same(gameid, "ft") ? 31 : same(gameid, "zak") ? 21 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635, 31 from 0636; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
-@@ -4584,6 +4584,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -4773,6 +4773,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{11, 0x8000 + 1456, {1, 0, 0, 0}}, {11, 193, {1, 2, 0, 0}}, {11, 194, {1, 2, 0, 0}}, // (from 0460 the crystals' map seen and drawn: see kWorldValueReaders)
  	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
  	{11, kWorldThingCharged + 169, {1, 0, 0, 0}}, // (from 0640 the mail box locked, Annie joined: kWorldSwitchGates)
@@ -19,7 +19,7 @@ index ca765573..a104e97f 100644
  	{11, 0x7000 + 642, {1, 0, 0, 0}}, // (from 0642 Stonehenge's switch off: 0x7000 is kWorldThingPicture, kWorldPictureValues below)
  	{11, kWorldThingCharged + 162, {1, 0, 0, 0}}, // (from 0641 the Society's door unlocked, kept 1: locked at Zak's start, kWorldKeptStarts)
  	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
-@@ -7046,6 +7047,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -7417,6 +7418,15 @@ static const WorldValueReader kWorldValueReaders[] = {
  	{11, 133, 642, kWorldVerbOpen, 0, 0, 0, 0, 0, 0, 0, 0}, {11, 133, 642, kWorldVerbClose, 0, 0, 0, 0, 0, 0, 0, 0}, {11, 133, 642, kWorldVerbTurnOn, 0, 0, 0, 0, 0, 0, 0, 0},
  	{11, 133, 642, kWorldVerbTurnOff, 0, 0, 0, 0, 0, 0, 0, 0}, {11, 133, 642, kWorldVerbPush, 0, 0, 0, 0, 0, 0, 0, 0}, {11, 133, 642, kWorldVerbPull, 0, 0, 0, 0, 0, 0, 0, 0},
  	{11, 133, 642, kWorldVerbUse, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -35,21 +35,21 @@ index ca765573..a104e97f 100644
  	{11, 133, 643, kWorldVerbUse, 38, 0, 0, 0, 0x7000 + 642, 0, 0, 0}, // (0x7000: kWorldThingPicture, below)
  	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
  	// its things' code and global script 35, read with descumm, nothing
-@@ -8506,9 +8516,12 @@ struct WorldThingOwner { short game; int object; short owner; };
- // From 0489 its fender (648) put on the bike (bit 142, any bike's verb 37),
- // and the three weapons (99 to 101) and the fertilizer (553) the gorge's
- // jump gives up (global script 125), owner 0 each.
+@@ -8954,9 +8964,12 @@ struct WorldThingOwner { short game; int object; short owner, to; };
+ // by room 34's arrival (kWorldCastSpots, kWorldCastPoses) and its bar
+ // (kWorldWalkClamps). The new engine keeps it at 1 once 402 is given to
+ // him (his answer of two takes it). Read with descumm, nothing copied.
 +// From 0643 (provisional number) Zak's golf club (44) given to the shaman,
 +// owner 0 (global script 70, room 151): his, 1, which the yellow crystal's
 +// Give to him reads.
- static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7, 648, 0}, {7, 99, 0}, {7, 100, 0}, {7, 101, 0}, {7, 553, 0},
- 	{7, 482, 0}, // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
--	{7, 344, 0}, {7, 340, 0}, {7, 358, 0}}; // (from 0635 344 used on room 64's 353, local script 2003; 340 and 358 at the meeting, room 65's local scripts 2002 and 2001)
-+	{7, 344, 0}, {7, 340, 0}, {7, 358, 0}, {11, 44, 0}}; // (from 0635 344 used on room 64's 353, local script 2003; 340 and 358 at the meeting, room 65's local scripts 2002 and 2001)
- // From 0610 a value kept that its game sets only as it takes a thing from
- // `owner` (a place's own, 15): the export, writing it at 1 (as a row's value
- // or one of kWorldValueBits'), gives the thing to the one played, and at 0
-@@ -8942,7 +8955,12 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77},
+ 	{7, 482, 0, 0}, // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
+-	{7, 344, 0, 0}, {7, 340, 0, 0}, {7, 358, 0, 0}}; // (from 0635 344 used on room 64's 353, local script 2003; 340 and 358 at the meeting, room 65's local scripts 2002 and 2001)
++	{7, 344, 0, 0}, {7, 340, 0, 0}, {7, 358, 0, 0}, {11, 44, 0, 0}}; // (from 0635 344 used on room 64's 353, local script 2003; 340 and 358 at the meeting, room 65's local scripts 2002 and 2001)
+ // From 0571 where one of a game's cast stands in a place while a value kept
+ // is `value` (the first row so), as its entry's script puts their actor
+ // there (`actor`): the new engine stands them there (else they are spread
+@@ -9427,7 +9440,12 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
  	// leaves its place only well after its sentence: played on from there;
  	// what it leaves of room 6's things listed too (`keeps`: the way back, 172,
  	// opened with 162).)
@@ -63,19 +63,19 @@ index ca765573..a104e97f 100644
  inline const WorldComesBack *worldComesBackVia(int game, int via) {
  	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && !c.script && c.via && c.via == via) return &c;
  	return nullptr;
-@@ -10341,6 +10359,7 @@ struct WorldGivenFrom { short game, room; int thing; };
+@@ -10880,6 +10898,7 @@ struct WorldGivenFrom { short game, room; int thing; };
  // labyrinth's 703 (room 52).
  static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}, {4, 68, 934}, {4, 68, 935}, {4, 68, 936},
  	{7, 62, 340}, {7, 62, 344}, // (from 0635 Full Throttle's safe's two, room 62's, which its scene lists not (global script 194 gives them, kWorldDialPads): used at Corley Motors, rooms 64 and 65, kWorldLateCarried)
 +	{11, 134, 81}, // (from 0643 the yellow crystal, which Stonehenge's altar gives (room 134, LFL 44), given to the shaman: as 46 below)
  	{11, 143, 46}}; // (from 0642 Zak's 46 in the bum's room, LFL 8: named from there as the Indy's 937; carried into the rows of kWorldValueReaders given to a watched one, kWorldGiveWatchers)
- // From 0499 a thing its game's start leaves owned by a room no place
- // exports, its code there (OF_OWNER_ROOM), that the export starts owned by
+ // From 0557 a thing a talk's script picks up from a room of its own and
+ // names as it gives it (not loaded here): of its kWorldCarriedValues room,
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index d23dcfd2..1ff1b106 100644
+index 07980a11..6c717500 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -14710,6 +14710,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -15675,6 +15675,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		const WorldRiderPlace *r = worldRiderPlace(gameIndex, _currentRoom);
  		return r && a->_room != _currentRoom && r->actor > 0 && r->actor < _numActors && _actors[r->actor]->isInCurrentRoom() && _actors[r->actor]->_costume;
  	};
@@ -87,7 +87,7 @@ index d23dcfd2..1ff1b106 100644
  	auto whyNot = [&](int room, const Actor *a) {
  		const int place = _currentRoom;
  		const Common::Point at = feet(a);
-@@ -14721,7 +14726,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -15686,7 +15691,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		const WorldAnswerScene *dressed = worldAnswerScene(gameIndex, place);
  		const bool allowed = dressed && dressed->costume >= 0 && a->_costume == dressed->costume;
  		if (VAR(VAR_EGO) != ego || a->_room != place || place == here(room) || (!allowed && (!a->_visible || !a->_costume || at.x < 0 || at.y < 0 || at.x >= _roomWidth || at.y >= _roomHeight))) return 1;
@@ -96,7 +96,7 @@ index d23dcfd2..1ff1b106 100644
  			worldPlayedIn(gameIndex, place) != (handedTo ? handedTo : worldPlayedIn(gameIndex, room))) return 3;
  		return 0;
  	};
-@@ -19509,9 +19514,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -20518,9 +20523,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  					// leaves it, its cut-scene begun or not yet: played on as one that has
  					// gone. Zak's global script 62, Annie's coming, from room 5 to room 6,
  					// which waits a while before its cut-scene.)
@@ -110,7 +110,7 @@ index d23dcfd2..1ff1b106 100644
  					// (From 0331 one leaving for a room of a row's `via` (outside any
  					// cut-scene: what that room's entry starts may be one).)
  					if (!back && !controls && _currentRoom != shownRoom) back = worldComesBackVia(gameIndex, _currentRoom);
-@@ -19647,6 +19654,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -20656,6 +20663,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  					// until it settles.)
  					const bool gone = _currentRoom != shownRoom || a->_room != shownRoom;
  					if (_currentRoom != shownRoom && !keptWere.empty()) talkEntered(keptWere); // (from 0316)
@@ -118,8 +118,8 @@ index d23dcfd2..1ff1b106 100644
  					const int why = gone && !spent ? whyNot(v.room, a) : -1;
  					// (From 0348 Loom's too where the room it arrives in walks the one
  					// played in from off its edge: room 18's 368, into room 22.)
-@@ -20911,6 +20919,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
- 				warning("SCUMMVERSE world things: %s room %d: %d's draft (verb kind %d) uses none, as no answer of it does (kWorldDraftUses)", kWorldGames[gameIndex].gameid, u.room, u.object, u.kind);
+@@ -21963,6 +21971,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
  		valuedTouch = changedTouch;
  		changedTouch = touchBefore;
 +		cameTo = 0; // (from 0643: see whyNot)
@@ -127,10 +127,10 @@ index d23dcfd2..1ff1b106 100644
  			debug(1, "SCUMMVERSE world things: %s %d answers with a value kept (%d runs; %d not arrived at, %d leaving the place or running on, %d saying, changing and leaving nothing); %d places arrived at with one, %d answers of their things so",
  				kWorldGames[gameIndex].gameid, (int)valuedOut.size() - arrivedSo - arrivedAnswers, valuedRuns, valuedMissed, valuedLeft, valuedSilent, arrivedSo, arrivedAnswers);
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 9acc9e53..719746af 100644
+index 19b95ee0..60c04a04 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -41927,7 +41927,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44401,7 +44401,7 @@ Common::Error SandboxEngine::verbsTest() {
  		return false;
  	};
  	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
@@ -139,7 +139,7 @@ index 9acc9e53..719746af 100644
  	Common::HashMap<int, bool> zakThings;
  	int zak = -1;
  	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
-@@ -42886,6 +42886,75 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45360,6 +45360,75 @@ Common::Error SandboxEngine::verbsTest() {
  				_playerKey = keyWas;
  				forget(); hengeForget();
  			}
@@ -215,7 +215,7 @@ index 9acc9e53..719746af 100644
  		}
  		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
  		// its gate, the flight under way, the toilet paper (room 11, 47)
-@@ -43087,8 +43156,8 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45561,8 +45630,8 @@ Common::Error SandboxEngine::verbsTest() {
  	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
  		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
  		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "

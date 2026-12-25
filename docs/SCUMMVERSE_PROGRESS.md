@@ -52809,3 +52809,23 @@ is what ships. All three were already there at 0639:
 Not tested on an iPhone.
 
 - Stacked in stack20 on 0636: As written. Not tested on an iPhone.
+
+### 0638 to 0647 regenerated (stack20)
+
+Landed 0638, 0639, 0640, 0641, 0642, 0643, 0644, 0645, 0646, 0647 come after
+patches new in this stack (file order), so they are regenerated against
+the tree up to 0637. Each keeps its own change; context, catalog
+positions, counts and export-version notes differ (conflict and
+renumbering only). conflicts of kept counts (377 with 0604's three) and
+version lines only, resolved by auto20.py. its playersPlaced after 0571's
+castSpotsPlace; its give to another player after 0557's talk gives;
+version as stack19 with the offsets. its takenIn after 0565's carriedFrom
+(both in the test: carriedFrom, then takenIn, then carried). its touchable
+row after 0604's, its given-from row after 0635's; its export lines merged
+3-way with the stack's (0604's value sums, 0571's owner test, 0565's
+carriedFrom); version as stack19 with the offsets. its owner row {11, 44,
+0, 0} (four fields) after 0635's; both owner counts 13. its carried-in row
+after 0614's (11: count with notes); its test lines merged 3-way. its
+carried-in row after 0614's (11: count with notes); its test lines merged
+3-way (m3.py). The patches bootstrap to the stacked tree. Not tested on an
+iPhone.

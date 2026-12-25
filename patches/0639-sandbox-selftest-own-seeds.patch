@@ -1,8 +1,8 @@
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 0f08d52e..01f14435 100644
+index 8cd20f56..f417f01f 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -20079,8 +20079,39 @@ SandboxEngine::FtRoad SandboxEngine::ftRoadPlayed() {
+@@ -21136,8 +21136,39 @@ SandboxEngine::FtRoad SandboxEngine::ftRoadPlayed() {
  // listed: there, at its recorded place, the weapon carried, every meeting
  // counted; all kept through a save and a load.
  // (From 0501 the seed the goggles' ride case plays from: see below.)
@@ -42,7 +42,7 @@ index 0f08d52e..01f14435 100644
  SandboxEngine::FtRide SandboxEngine::ftRidePlayed() {
  	FtRide c;
  	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
-@@ -24753,7 +24784,12 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+@@ -26094,7 +26125,12 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
  		// first step's tick from it), so neither is a whole run's length. Each
  		// is made so here, as a full export's earlier cases left it: two runs
  		// counted from a tick inside a run, two from a clock begun afresh whose
@@ -56,7 +56,7 @@ index 0f08d52e..01f14435 100644
  		int seen = 0, bad = 0;
  		auto countRuns = [&](int want) {
  			int length = 0;
-@@ -24774,6 +24810,7 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+@@ -26115,6 +26151,7 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
  		if (ok && _runIn) { step(1); countRuns(2); }
  		for (int k = 0; ok && k < 64; ++k) { _runTicks = -1; step(1); if (_runIn) break; }
  		if (ok && _runIn) countRuns(4);
@@ -64,7 +64,7 @@ index 0f08d52e..01f14435 100644
  		ok = ok && check(seen == 4 && !bad, "the banjo's runs: fewer than four runs in two minutes, or a run not a sum of its run turns");
  		ok = ok && check(coinOn(kWorldVerbHand, wayToField) && _closeUp.index >= 0 && _closeUp.screen == field, "the way to the field's hand: the duelling field (room 24) not shown");
  		bool taken = false;
-@@ -41668,7 +41705,10 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44142,7 +44179,10 @@ Common::Error SandboxEngine::verbsTest() {
  		if (snm >= 0 && hasCharacter(maxKey) && hasCharacter(samKey)) {
  			_playerKey = samKey;
  			follow(maxKey, true);
@@ -75,7 +75,7 @@ index 0f08d52e..01f14435 100644
  			follow(maxKey, false);
  			_playerKey = keyWas;
  		}
-@@ -42738,12 +42778,24 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45212,12 +45252,24 @@ Common::Error SandboxEngine::verbsTest() {
  	// draft's notes on the distaff (backwards too); what the first tap
  	// answers put back after, as the record's own is.)
  	OwnRecords ownDig, ownFt, ownDott, ownMonkey, ownMonkey2, ownAtlantis, ownIndy3, ownComi, ownLoom;
@@ -100,7 +100,7 @@ index 0f08d52e..01f14435 100644
  		const bool distaffed = c == &ownLoom;
  		loadThings(g);
  		c->game = g; c->count = PanelBridge::effectCount(g);
-@@ -43473,6 +43525,10 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45952,6 +46004,10 @@ Common::Error SandboxEngine::verbsTest() {
  			warning("SCUMMVERSE sandbox selftest %s touches: %d of %d made touchable or untouchable by its answers kept so; %d of %d made touchable things then, %d of %d made untouchable not things then; %d records of things it starts untouchable answered once made touchable",
  				title, c->touchesKept, c->touchesAll, c->made, c->madeAll, c->unmade, c->unmadeAll, c->later);
  	}
@@ -112,10 +112,10 @@ index 0f08d52e..01f14435 100644
  	// things files say ("SVOA"): of Sam & Max, Zak and the mansion (the
  	// games above are tried with their records), each record of one thing
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 707671a1..abbf17b9 100644
+index 19c83fb8..47f73d84 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -1796,6 +1796,12 @@ private:
+@@ -1882,6 +1882,12 @@ private:
  	Common::RandomSource _runDraws; // (from 0483 the turns of a thing's runs, kWorldTouchRuns: apart from _random, whose draws others' checks follow)
  	Common::RandomSource _blinkDraws; // (from 0600 the passes of a thing touchable now and then, kWorldBlinks: likewise apart)
  	Common::RandomSource _minesSeeds; // (from 0631 the minefield's seeds, kWorldMines: apart from _random)
