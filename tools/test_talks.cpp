@@ -1251,12 +1251,17 @@ int main() {
 			assert(!worldKeptValue(m.game, m.var) && !worldKeptCount(m.game, m.var) && !worldDuelValue(m.game, m.var));
 		}
 		for (const WorldDoorValue &v : kWorldDoorValues) {
-			assert(v.game >= 0 && v.game < games && worldKeptValue(v.game, v.var) && worldKeptValue(v.game, v.sets) && v.value && v.var != v.sets);
+			assert(v.game >= 0 && v.game < games && worldKeptValue(v.game, v.var) && worldKeptValue(v.game, v.sets) && v.value && (v.var != v.sets || !v.to)); // (from 0601b one clearing its own value: `to` 0)
 			const WorldLink *link = worldLinkFrom(v.game, v.room, v.door);
 			assert(link);
 		}
 		// (From 0590 or a count, kWorldMoneys': The Dig's life crystals'.)
 		for (const WorldEntryValue &v : kWorldEntryValues) assert(v.game >= 0 && v.game < games && (worldKeptValue(v.game, v.var) || (worldMoney(v.game) && !worldMoney(v.game)->names && worldMoney(v.game)->var == v.var)));
+		// (From 0601b a door's walk by its own verb: only where kWorldVerbs names none.)
+		for (const WorldDoorWalk &w : kWorldDoorWalks) {
+			assert(w.game >= 0 && w.game < games && w.verb > 0);
+			for (const WorldVerb &v : kWorldVerbs) assert(!(v.game == w.game && v.kind == kWorldVerbWalk));
+		}
 		// (From 0320 one an entry turns into another: both kept, neither the
 		// other, its value one it can hold; a talk's own values: of a later
 		// game with a talk, kept, each once, none a talk reads or its money.)

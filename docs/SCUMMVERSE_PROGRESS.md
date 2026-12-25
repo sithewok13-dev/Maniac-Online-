@@ -46592,3 +46592,182 @@ Not tested on an iPhone.
   function before them, each without a closing brace: the export's blinks
   case, now after the clocks loop's close, and the sandbox's blinks helpers,
   now after machineBegin's `return false; }`. Not tested on an iPhone.
+
+## Patch 0601 — The Curse of Monkey Island: the crew count (global script 180) in Explore mode, and bit 157 cleared by the exit doors as the game clears it
+
+Written on the live tree at 8591b97 plus 0497, 0503, 0538 (FINAL) and 0600, as an increment on 0600. The comi export version is 23 ("comi-v48", provisional).
+
+Every number was read with descumm from the user's copy, and the export checks each one again at run time. Nothing was copied.
+
+Story mode is untouched: everything here runs in the export or in the Explore sandbox.
+
+### Decided by the coordinator
+- The barber's talk keeps its four `also` values. Instead, the counting is done by the kWorldCounts rule, which the coordinator accepted (see "Deviation" below).
+- Bit 157 is shared, so the game's own clears (globals 115 and 127) must win, and the places that read it must see the game's value (see "Bit 157" below).
+- Global 71 (the debug warp) is ignored.
+
+### Trace (descumm -8, numbers only)
+- Global 180: `if (!bit45)`; counts +1 for each of 553, 551, 556 where `ifClassOfIs(obj,[6])` is true.
+  In o6_ifClassOfIs a class without 0x80 means "has NOT", so it counts objects WITHOUT class 6 (as the design says).
+  Then a cut-scene (actor 1 turns), then on the count: 1 -> a line; 2 -> a line; 3 -> a line, bit45 = 1, bit157 = 1.
+- Callers (all globals 1..460 and rooms 1..95 scanned for `startScript(.,180,`): only global 199 (setClass(551,[6]),
+  i.e. 551 loses class 6, then 180), global 196 (setClass(556,[6]) at its common end, then 180), room 21 local 2019
+  (setClass(553,[6]), then 180). Matches the design.
+- Room 22 590 verb 5 with 649 -> verb 19 -> 196 while bit 44 clear (the existing 590 row reads bit 59).
+- Kept classes in the catalog: +50 = {9,551,-6}, +73 = {9,556,-6}, +290 = C0 = {9,553,-6}. Matches the design.
+- Not in the design: bit 157 is not only 180's. Global 115 and 127 clear it, globals 116, 387, 401 also set it, and
+  it is read in rooms 19, 21, 22, 28, 35, 70, 75. Bit 45 is also set by global 71 (the debug warp). Nothing in the
+  barber's talk (room 21 local 2020) reads 45, 157 or the three classes (it reads 553's class 13; it jumps to 197).
+
+### What changed
+- Catalog: kept bits 45, 157; ValueBits +63 = V1 = {+50, +290} values {1,2,3}; +64..+77 padded
+  `{-1, {0..}, {0..}}`; +78 = V1' = {+50, +73} values {1,2,3}; (+79 not used, not added).
+  kWorldValueAlsos: {9,22,590,Use,649, reads bit 59, also +63}, {9,21,553,Use,398, reads +290, also +78}.
+  New kWorldCounts {9, room 21, script 180, counted {+290,+50,+73}, at 3, sets {45,157}} with worldCountWants /
+  worldCountSo (pure inline). comi export version 22 -> 23 (comi-v48, provisional). No kept classes allocated.
+- Export: kWorldCounts check (a) script 180 run in room 21 with the three classes at all 8 combinations, plus all-3
+  with 45 already set (9 runs): 45/157 set only at all three with 45 clear; (b) every reader answer and every
+  talk step that turns a counted class 0->1 is checked against worldCountWants, by the values it leaves; (c) at the
+  end of the game, each counted class must have been turned by a reader answer with the other two at all 4
+  combinations, or by a talk step (then the new engine counts, see below). Mismatches warn "(kWorldCounts)" and
+  tools/export_worlds.py fails on them. Also one debug-1 line per talk (runs, menus, ways); no file changes from it.
+- Sandbox: after a talk step's leaves are applied, for each kWorldCounts row, if the step turned a counted value and
+  worldCountWants says 1, the sets (45, 157) are kept set. Self-test case "the crew count" in comiThingsPlayed
+  after the 0600 case: all 6 orders of {398 on 553, the barber's toss won, the banjo duel won (pistol on 590
+  outside a run)}, each from a fresh start; 45 and 157 must be 0 after the first and second recruit and 1 after
+  the third; a save and load after the second (first two kept, third not, 45/157 clear) and after the third.
+- test_panel: 0601 case (rows, padding not asserted empty, count asserts >=, the rule at all combinations);
+  0497's 590 assert relaxed to allow its also +63. test_sandbox_engine.py: comiCrew case expected from comi v48.
+
+
+### Bit 45
+- Set: global 180 (the crew count; only `if (!bit45)`, at count 3, with 157); global 71 (debug warp, 3 places).
+- Cleared: by no script (globals 1..460 and rooms 1..94 scanned; globals 72..85 and 458..460 and room 95 did not extract).
+- Read: global 180 (its guard); global 115 (`bit28 && bit45 && owner of 686 is 1`: the end-of-part block).
+- Sandbox: kept, values {1}. Set only by kWorldCounts at the count (a talk step turning a counted class 0 -> 1
+  with the other two 1 and 45 clear), or by the exported leaves of the two reader answers that finish the count
+  (room 22 590 Use 649, room 21 553 Use 398). Never cleared; never set again (worldCountWants needs 45 clear before).
+
+### Bit 157
+- Set: global 180 (with 45, at count 3); global 116 (room 19 495, verb 7; it then starts 115, which clears it);
+  global 387 (room 65 local 2002, from 1039); global 401 (from global 413, from room 80 local 2028); room 28 local
+  2008 (from 686, verb 7, while 44 clear and 180 set).
+- Cleared: global 115 (its second instruction) and global 127 (its second instruction).
+  Each also counts its own film (vars 469 and 457) and sets 701.
+- Read (all Walk, verb 9, exit doors; set: start 115 or 127, the one played put where the door leads, the same
+  place as when clear): room 19 492 (115); 21 544 (115); 22 582, 583 (115); 28 687, 689 (115); 35 782 (115,
+  only while bit 461 is 1, else a line and no way), 790 (115); 70 1168 (127, only while 1168 is without class 6),
+  1169 (127); 75 1221, 1222, 1226, 1228 (127).
+- Who starts 115: those doors and global 116. Who starts 127: rooms 70 and 75's doors only.
+- None of the scripts the crew count plays (globals 196, 197, 199, room 21 locals 2019, 2020) starts 115, 127,
+  116, 387 or 401, or touches 157 other than through 180.
+
+### What the sandbox does (0601 + 0601b)
+- Before 0601: 157 and 45 not kept (always 0 in Explore).
+- 0601: kept {1}; set at the count only (kWorldCounts, dialogDoes; the two reader answers' exported leaves).
+  No catalog or export row read 157; the doors are walked by the map (kWorldMap_comiLinks), their scripts not
+  played, so 115 and 127 never ran: 157 stayed 1 for good after the count.
+- 0601b: kWorldDoorValues rows {9, room, door, 157, 1, 157, 0} for 12 doors (492, 544, 582, 583, 687, 689, 790,
+  1169, 1221, 1222, 1226, 1228): going through one with 157 set clears it (doorValues), as 115/127 do.
+  Clear, nothing changes. 45 untouched. These rows are the only rows that read 157. The export checks each
+  with the door's own script (verb 9, kWorldDoorWalks {9, 9}: comi has no walk verb in kWorldVerbs), at 157 1
+  and 0: 24 of 24 as the scripts leave them. Not room 35's 782 nor room 70's 1168: their scripts reach 115/127
+  only while bit 461 is 1 / while 1168 is without class 6 (global 388; neither kept), else refuse the way; at
+  the export's start they do not leave (1168 measured: both values "not as its script leaves it"). In Explore
+  those two links still go through without clearing 157 (open).
+- Globals 116, 387, 401 and room 28 local 2008 are not played by any catalog row, talk or door in Explore,
+  so their sets do not happen there (as before 0601).
+- Value 0 is recorded: worldKeptValueAs(g, v, 0) is 0 for any kept row; doorValues erases the key (0).
+
+### Deviation from the design (the talk's `also`): accepted by the coordinator
+The design's verified fix and the task asked for +73 and C0 added to the barber's (551) talk `also` (6 of 6).
+I implemented and ran it; it cannot be exported:
+- First try (6 also): the barber's talk exceeded the export's run cap (kMostRuns 72000): "no end to its menus".
+- Second try: also added +73, +290, 45, 157 to the barber's kWorldTalkPhases forgets and raised kMostRuns x4:
+  the talk exceeded the talks file's menu limit (kMostMenus 16384, "more menus or choices than a file holds"),
+  and the comi-only export took 60 min instead of ~20.
+- Measured without the change: the barber's talk alone is 40736 runs, 8663 menus, 32 ways (comi total 65589 runs,
+  13762 menus). The two extra also values multiply its pre-toss menus by 4 (> 16384).
+So instead: the talk is unchanged (4 also), the toss step is exported with the other two at 0 (as its talk
+begins), and the new engine applies kWorldCounts after a talk step (a deterministic rule; the export checks the
+script itself at every combination and every finishing step). The two reader rows use the ValueBits as designed.
+The coordinator accepted the rule, so kMostMenus and kMostRuns are unchanged.
+
+### Deviation: doors 782 and 1168 left out (accepted by the coordinator)
+- Doors 782 (room 35) and 1168 (room 70) clear 157 only while bit 461 is 1, or while 1168 lacks class 6. Neither is kept. In Explore these two links still go through without clearing 157.
+- The reason this is acceptable: 157's only readers are door scripts that clear it themselves. A clear missed at one of these two doors is made at the next such door.
+### The scripts that would not extract (none exists)
+- Globals 72 to 85: their DSCR entries are room 0, offset 0, an empty slot like global 0.
+- Globals 458 to 460: past the end of DSCR, which has 458 entries (0 to 457).
+- Room 95: past the end of DROO (95 entries, 0 to 94). No disk's LOFF lists it.
+- Raw byte scan of both disks: opcodes 0x6d, 0x6e and 0x6f with bit 45 or bit 157 (as 0x80000000 + n). Every SCRP block maps to a DSCR global, and disk 2's 122 extra blocks are byte-identical copies.
+- There are 16 matches, all 0x6d. They are only the writers listed above: global 71 (45, 3 places), 180 (45 and 157), 115, 116, 127, 387 and 401 (157), and room 28 local 2008 (157). There is no other write.
+
+### Tests
+These are the results for the patches in this folder. The tree was 8591b97 + 0497 + 0503 + 0538 (FINAL) + 0600 (rebased) + 0601 (the agent's 0601 replayed, plus the bit 157 fix, s601b). 0605 is not under it.
+
+- **Build:** make 0.
+- **CI's build.yml list, with CI's flags:**
+  - PASS: test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan), test_net-tsan, test_world (with scummverse_world.cpp), test_talk_runtime.
+  - test_bootstrap: not applicable in a work tree whose engine HEAD is a local commit.
+- **Further unit tests**, all PASS: portrait, mobile_layout, seats, conversation, camera, tour (+tsan), stage, panel (with the 0601 block), world, wander (+tsan), net (+tsan), restore, duel (+tsan), fists (+tsan), echo (+tsan), talks (+tsan; with kWorldDoorWalks' check).
+- **Full exports, all 12 games:**
+  - f1 and f2 both exit 0, with 1274 files each, and are byte-identical.
+  - Against 0538 + 0600's export, only comi-things.svo and comi-v47.svx → comi-v48.svx differ. comi-talks.svq is unchanged.
+  - No warning lines.
+- **The export's checks:**
+  - "script 180 counts as named: 9 combinations (kWorldCounts)".
+  - The reader answers and talk steps count as named.
+  - "24 doors' values as their scripts leave them": 12 doors, each at 157 = 1 and 0.
+- **Self-tests:** verbs, doors and tour exit 0. The Curse's things: 24 of 24, the crew count included (6 orders; 157 cleared through 544; the 12 doors; saves and loads).
+- **Data suite:** `tools/test_sandbox_engine.py game-data/mm-dos --worlds <the export>` exits 0, with 213 PASS lines.
+- **Story differential:** `tools/test_story_differential.py game-data/mm-dos --ours build/null --stock <stock 2.9.1 built from the pin> --worlds <the export>` gives "PASS: story differential". All 12 games are identical to stock frame by frame, and so are the 12 continue-from-save runs.
+- **Mutations, all caught:**
+  - "count 2 sets 45": caught by the self-test and the export.
+  - "V1 without +73": caught by the self-test and the export.
+  - "the doors' clear lost": caught by the self-test.
+  - "157 set again by a talk step": caught by the self-test.
+  - The last two were built on the 13-row intermediate (with 1168). The code they mutate is the same in the final version.
+- **git apply --cached --check:** both patches apply on "0600".
+
+### Earlier results (the agent's tree on 0600 before the rebase; superseded by the results above)
+1. Build: `make -C build/null -j2` rc 0 (after the coordinator's .d-file fix: touching the catalog rebuilt
+   scumm.o, sandbox.o, main.o, the only objects whose .d lists it). Final binary (the builder's scratch)
+   run-all.sh (REPO=repo-d3, (the builder's scratch)): 23 passed, 0 failed. test_panel: PASS, 196 PASS lines
+   including "PASS: from 0601 The Curse's crew count in the catalog ...".
+2. Comi-only export (e0.sh, bin-a7 = same engine sources as bin-601 except one sandbox condition): exit 0,
+   21.5 min. "comi script 180 counts as named: 9 combinations ... (kWorldCounts)"; "comi script 180's answers
+   count as named: 578 played, 2 of 3 turned with the others at each of their values, 1 by a talk's step (counted
+   by the new engine), 4 finishing it". 590 and 553 each played at V1/V1' = 0..3 from pictures 0 and 1: count
+   1/2 -> 45, 157 untouched; 3 -> both set. Talk steps: 562 at count 1, none wrong. talks totals identical to the
+   base export (13762 menus, 65589 runs). NOTE: e0.sh used (the builder's scratch) as generated before
+   my export_worlds.py change (full.sh regenerated it at 02:46); its log has 0 lines the new filter matches.
+3. Verbs self-test (st.sh verbs on that export, bin-a8 and final bin-601): "The Curse of Monkey Island's things:
+   23 of 23 played ... 23 kept through saves and loads; 0 failed" (the crew count included). The verbs run as a
+   whole exits 17 because the other games are missing from a comi-only export (as in 0600's STATE).
+4. Full exports: see "Full exports" below.
+5. Mutations (each built as its own binary, the tree restored after):
+   - M1 "count 2 sets 45" (kWorldCounts `at` 3 -> 2): self-test CAUGHT (22 of 23, "order 1, recruit 2 (the
+     barber's toss won): bit 45 or 157 kept before the third"). Export check CAUGHT: "script 180: 3 of 9
+     combinations not as named", "8 of 578 not as it counts" (10 failing warnings).
+   - M2 "V1 without +73" (V1' = +78 reduced to {+50}; the design's single V1 is split, +73 is only in V1'):
+     self-test CAUGHT (22 of 23, "order 4 (barber, banjo, salty), recruit 3: the third, bits 45 and 157 not
+     kept"). Export check CAUGHT: "1 of 3 counted neither by a talk nor turned with the others at each of their
+     values".
+   - The first mutant exports exited 0 only because e0.sh ran the stale exportd.py (without the new filter).
+     Re-run with the regenerated exportd.py: M1 exit 1 and M2 exit 1, both with "FAIL: ... kWorldCounts"
+     (exp/e-m1b, exp/e-m2b). So both are caught by the export and by the self-test.
+
+- fb: base binary bin-base2 (rebuilt from the pristine "0600 wip" sources after the .d fix): exit 0, 1274 files.
+- f1, f2: bin-601: exit 0, 1274 files each; `diff -r -q f1 f2`: 0 lines (byte-identical).
+- fb vs f1: 3 lines, all comi: comi-things.svo differs, comi-v47.svx -> comi-v48.svx. comi-talks.svq unchanged.
+- st.sh on f1 (bin-601s): doors exit 0 (1 PASS), tour exit 0 (1 PASS); verbs exit 17 with comi "23 of 23
+  played, 0 failed". verbs exits 17 on the base too (bin-base2 on fb: exit 17, comi 22 of 22, 0 failed), so the
+  17 is not from 0601. I did not find its cause.
+
+The verbs exit of 17 seen there came from the pre-rebase 0600 base, which predates 0600's final verbs fix (s600k). On the rebased tree verbs exits 0 (above).
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0600: comi 23 (v48). kWorldValueBits + 63 and + 78
+  (0610's lobby row is + 64). Not tested on an iPhone.

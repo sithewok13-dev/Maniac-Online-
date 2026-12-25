@@ -350,9 +350,9 @@ def main():
         # it: its open spans, the closed ones between, its passes, its frame's
         # ticks, kWorldBlinks; and a value a place's exit turns not so turned,
         # kWorldLeftSets.)
-        blinks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and ('(kWorldBlinks)' in line or '(kWorldLeftSets' in line)]
+        blinks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and ('(kWorldBlinks)' in line or '(kWorldLeftSets' in line or '(kWorldCounts)' in line)] # (from 0601 a count not as its script counts, kWorldCounts)
         if blinks:
-            print('\n'.join(blinks) + '\nFAIL: a thing touchable now and then, or a value a place\'s exit turns, not as its scripts play it (common/scummverse_world_catalog.h, kWorldBlinks, kWorldLeftSets)')
+            print('\n'.join(blinks) + '\nFAIL: a thing touchable now and then, a value a place\'s exit turns, or a count, not as its scripts play it (common/scummverse_world_catalog.h, kWorldBlinks, kWorldLeftSets, kWorldCounts)')
             return 1
         # (From 0434 an own tap where it is tapped not played or not recorded:
         # The Dig's device at the ramp's clearing, the Pen Ultimate and the
