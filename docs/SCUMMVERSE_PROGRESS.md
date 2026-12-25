@@ -46771,3 +46771,145 @@ Not tested on an iPhone.
 
 - Stacked in stack19 on 0600: comi 23 (v48). kWorldValueBits + 63 and + 78
   (0610's lobby row is + 64). Not tested on an iPhone.
+
+## Patch 0602 — The Curse of Monkey Island: the Voodoo Lady's later talk (room 30, 711's hand, local script 2006) in Explore mode, filed two menus deep down to bit 285 (kWorldTalkDepths; comi export version 24, "comi-v49", provisional)
+
+Rebased onto 0538 + 0600 + 0601 + 0605 (root "0605 root (on 0601)", engine "0605 engine (on 0601)"), so it applies in number order after stack18. It was first written on 0600 alone; the edits replayed cleanly. Every number below comes from the plan's descumm reading or from this patch's own export, and the export checks the parts that matter again at run time. Nothing was copied.
+
+Story mode is untouched. Everything here runs in the export or in the Explore sandbox.
+
+### What the scripts do (numbers only)
+- The hand on 711 starts R30.2004. At 0DCD that script goes on into 2013 (her first talk) while bit 27 is clear, and into 2006 once 27 is set. 2013's only end sets 27 (and 279).
+- 2006 is 0xD220 bytes long, with 10 menu loops. Its topics' bits (284 to 303, and 491) and variable 516 tell some 10^5 to 10^6 menus apart. That is more than a talks file holds (16384 menus per talk; the format's own ceiling is 65535), so no global limit can be raised to cover it.
+- With 27 set, the opening (the cut-scene sets 292, 284 is set) ends at the first sub-menu M0, which offers 500 to 503.
+  - 500 and 502 set bit 285 and go on to menu M3.
+  - 501 sets 289 and comes back to M0, now without 501.
+  - 503 goes to the main menu MM.
+- MM's 501 sets 285 while 284 is set and 285 is clear. Bit 285 is the value the cabana boy's talk reads (room 26, 670).
+
+### What this patch adds
+- **Catalog** (engine/common/scummverse_world_catalog.h):
+  - 711's kWorldTalks row now reads bit 27 (`0x8000 + 27`). Its comment is rewritten.
+  - Bit 27 is now a kept value: `{9, 0x8000 + 27, {1, 0, 0, 0}}`, next to 285's row, which is unchanged.
+  - A new table, `kWorldTalkDepths {game, room, object, kind, value, depth, must}`, with one row: `{9, 30, 711, kWorldVerbHand, 1, 2, 0x8000 + 285}`. Its lookup is `static inline worldTalkDepth(...)`, which matches by fields.
+  - The comi version goes 22 → 24 ("24 from 0602 (provisional)"), with a header note for "comi-v49".
+  - There is no preset for 27 or 285.
+- **Export** (scummverseExportTalks):
+  - `Menu` gains a `cut` array, and `sameGraph` compares it.
+  - `place()` takes `add`. When `add` is clear, a menu that is not filed already is not added, and the run is cut there.
+  - In a way that has a depth row, a choice whose step reaches a menu at path length >= depth that is not already filed is filed as the talk's end (`next = kEnd`). The step is filed as played: its lines, the values kept it leaves, its things and pictures. A step that reaches a menu already filed is linked to it, as before.
+  - Choices cut this way and then reached again through the Back (kWorldTalkOnces) or Forgot (kWorldTalkPhases) checks are checked as their step, with the talk not ended there.
+  - New mismatches, each of which fails export_worlds:
+    - "a talk's depth row of no talk or no value it reads";
+    - "a talk cut at its depth that cuts nothing";
+    - "a menu filed past its depth";
+    - "a talk cut at its depth before it leaves its value" (no filed step of that way leaves `must`).
+  - A debug-1 summary line for each way that has a depth row.
+  - The talks file format is unchanged. comi's file stays "SVQ4". There is no change to the talks module, Play or TalksBridge.
+- **Sandbox** (engines/scummverse/sandbox.cpp, comiThingsPlayed). There is no change to the engine logic.
+  - The 0445 case now also expects bit 27 kept after her first talk, when the export reads 27. Its "again" now begins 2006 and is left by its last choices.
+  - The new case is "the Voodoo Lady's later talk to bit 285 (room 30, 711, local 2006)". It runs only when the export's 711 talk reads 27. It covers:
+    - her first talk (27 set, 285 not), through a save and a load;
+    - M0 offering exactly {500, 501, 502, 503};
+    - 500 leaving 285, through a save and a load;
+    - 501 bringing M0 back as {500, 502, 503}, and its 503 cut with 285 still 0;
+    - 502 leaving 285;
+    - 503 then MM's 501 leaving 285, with the talk still choosing after it (M3 is linked, not cut), through a save and a load;
+    - the cabana boy's talk beginning differently with 285 at 1 than at 0 (its heard lines, compared in-process and never printed).
+  - The summary string is extended.
+- **Tests**:
+  - tools/test_panel.cpp: the 0445 block now expects 711 to read 27, and 27 to be kept. A new 0602 block covers 711's row, the kept rows for 27 and 285, no preset, each depth row's invariants (one talk; its value read; depth 1..8; `must` kept; comi only), the lookups, and version >= +24.
+  - tools/test_talks.cpp: a new 0602 block. A cut talk is an ordinary file: the same version letter ('2') as without its leaves, parse(write(d)) gives d, a cut step ends Play (`menu() == nullptr`), and setAside works on cut steps.
+  - tools/test_sandbox_engine.py: `comiLady` (comi-v49 or later, with room 30 and comi-talks.svq present) counts the new case and adds to the PASS text.
+
+### What the export files (the comi-only debug export, and both full exports)
+- `comi room 30: 711's verb 21 at 1: 4 menus, 15 choices, 10 cut at its depth 2; 33053 left set` (33053 is 0x8000 + 285).
+  - M0 (4 choices): 500 and 502 leave 285 and go to M3; 501 goes to M0 with 289 set; 503 goes to MM. None is cut.
+  - M3 (4 choices): all cut.
+  - M0 with 289 set (500, 502, 503): all cut; 500 and 502 leave 285.
+  - MM shows **501, 502, 503 and 504** (4 choices). 501 leaves 285 and is linked to M3, not cut. 502 to 504 are cut.
+- The first talk (27 = 0) is filed exactly as before: menus 0 to 34 are identical in a structural dump of 0600's and 0602's comi-talks.svq. The only difference is that its 48 end steps now also leave 27 = 1. Every other comi talk is identical in the same dump.
+- **Why the first talk's 48 end steps now leave 27 = 1: this is the game's own behaviour.** I checked it with descumm (numbers only).
+  - R30.2013 has 3 menu loops. Every one of its ends jumps to 41C1: there are 5 `jump 41c1` sites.
+  - From 41C1 the script runs straight, with no branch, to 4236 (`bitvar27 = 1`) and 4240 (`bitvar279 = 1`). It then calls startScriptQuick(109) and jumpToScript G226 at 425F. 4236 is the script's only write of bit 27.
+  - R30.2004 at 0DCD reads bit 27: clear goes to 2013, set goes to 2006. R30.2006 at 0000 and 0550 reads it too.
+  - In 0600, the 48 ends played the same way, but the export files only kept values (kWorldKeptValues) in a step's leaves. Bit 27 was not one of them.
+  - 0602 makes 27 kept, so the same 48 steps now record it. Those 48 are exactly the steps of the 27 = 0 way whose next is the end. No other step of that way leaves 27, and none of 2006's menus do.
+  - It is not a side effect of the depth row. The row applies only at value 1, and the 27 = 0 way has no cut step: its menus' choices and next menus are identical to 0600's.
+- comi-talks.svq is 568541 → 569907 bytes compressed. comi-things.svo is byte-identical.
+- The comi totals go from 13762 menus, 64379 choices and 65589 runs to 13766, 64394 and 65605.
+
+### Results on 0538 + 0600 + 0601 + 0605 (the base it ships on; gate (the builder's scratch), base binary bin-601b)
+- **Build**: make -j3 rc 0.
+- **Unit tests** (run-all.sh): 23 passed, 0 failed.
+- **CI list** (bin/ci.sh): PASS for test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net, test_net-tsan, test_world and test_talk_runtime. test_bootstrap fails by design in a work tree whose engine HEAD is not the pin, so it is n/a.
+- **Full exports**: f1 and f2 each exit 0 with 1274 files, byte-identical to each other.
+  - Against the base's export (bin-601b, which is 0601 without 0605; 0605 changes no export), only comi-talks.svq differs, and comi-v48.svx becomes comi-v49.svx.
+  - No warning lines in f1.
+- **Self-tests on f1**: verbs exit 0, doors exit 0, tour exit 0. The comi line reads 25 of 25 played. That count takes in 0601's crew case and this patch's later talk with the Voodoo Lady, each through a save and a load.
+- **Data suite**: tools/test_sandbox_engine.py game-data/mm-dos exit 0, 225 PASS lines.
+- **Story differential**: "PASS: story differential", exit 0. It was run with --ours build/null --stock stock-2.9.1 (built from the pin) --worlds exp/f1-602.
+- **Mutations**, re-run on this base by test_panel, each caught (abort): depth 2 → 1, the row's value 1 → 0, depth 0, and 285's kept row dropped. The clean run passes.
+- **git apply --cached**: 0602-engine.patch applies to "0605 engine (on 0601)", and 0602-root.patch to "0605 root (on 0601)".
+- **Merge**: one ordering choice only. In test_sandbox_engine.py the comiLady case (0602) comes after comiCrew (0601) (edits/y602o.py). The version line goes 23 → 24, as ruled.
+- **Not run**: test_story_engine, test_playthrough_* and test_world_visit. Story mode is untouched, and the differential covers it.
+
+### Earlier results (on 0600 alone, before the rebase)
+- **Build**: make rc 0, with no new warnings in the patch's lines.
+- **Unit tests** ((the builder's scratch)), all pass, after the final `static inline` change too: portrait, mobile_layout, seats, conversation, camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan, echo, echo-tsan, talks, talks-tsan.
+- **CI list** ((the builder's scratch), final binary):
+  - PASS: test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net, test_net-tsan, test_world, test_talk_runtime.
+  - test_bootstrap: not applicable. It fails in a copied work tree by design (patch 0001 does not apply to an engine HEAD that is not the pinned source).
+- **tools/test_startup.py** build/null/scummvm: exit 0 (OK).
+- **Comi-only export**: exit 0 (the summary line above).
+  - Run with bin-a1 (before the sandbox case) and again with the final binary (bin-a4). The two exports are identical, file for file.
+- **Verbs self-test on the comi-only export**: The Curse's things 23 of 23, 23 kept, 0 failed. That includes the new case through its saves and loads.
+  - The run's own exit is 17. That comes from maniac warnings ("the one played is not installed", "two things not as the mansion's own scripts answer"). The same warnings appear on 0601's comi-only run ((the builder's scratch)).
+  - No comi warning.
+- **Full exports**: two runs of all 12 games, each exit 0 with 1274 files. They are byte-identical to each other.
+  - Against (the builder's scratch), only comi-talks.svq differs, and comi-v47.svx becomes comi-v49.svx. Everything else is identical, comi-things.svo included.
+  - Both full exports were made with bin-a3. The final bin-a4 differs only by `static` on worldTalkDepth. Its comi-only export is identical to bin-a1's.
+- **Self-tests on the full export** (final binary bin-a4):
+  - verbs exit 0, The Curse's things 23 of 23, 0 failed;
+  - doors exit 0;
+  - tour exit 0.
+- **Data suite**: tools/test_sandbox_engine.py game-data/mm-dos --worlds (the builder's scratch), run from repo-p602: exit 0, 213 PASS lines (0600's run had 213); its comi line counts 23 played, the Voodoo Lady's later talk to bit 285 included.
+- **Mutations**, each confirmed caught:
+  - In the catalog, by test_panel:
+    - 711 reads back to 0;
+    - 27's kept row dropped;
+    - 285's kept row dropped;
+    - depth 2 → 1;
+    - the row's value 1 → 0;
+    - depth 0;
+    - a kWorldPresetVars `{9, 0x8000 + 285, 1}` added.
+  - In the talks module: Play keeping its menu after a kEnd step makes test_talks fail. An older assertion (line 373) fails first.
+  - Built in a copy of the tree ((the builder's scratch), with its own configure) and exported comi-only:
+    - The row's value 1 → 0: export_worlds FAIL, "a talk cut at its depth before it leaves its value" (2013's way: 5 menus, 14 cut, 285 never left).
+    - `deep` off by one (`>` for `>=`): export_worlds FAIL, 7 × "a menu filed past its depth" (11 menus, 26 cut).
+    - The cut applied to steps that reach an existing menu: the export passes (11 cut), but the verbs self-test fails "its 503 then the main menu's 501 … not on to the menu after its first's 500" (22 of 23).
+    - Depth 2 → 1: the export passes (1 menu, 4 cut), but the verbs self-test fails "its 501 not its first menu again without 501" (22 of 23).
+- **git apply --cached --check**: 0602-engine.patch applies to "0600 engine", and 0602-root.patch to "0600 root".
+- **Edits replayed**: (the builder's scratch),e,s,p,t,y}602.py replayed onto the 0600 files give the tree's files exactly.
+- **No row-address compares and no pointer differences** into kWorld* tables: worldTalkDepth matches by fields. The new helper is `static inline`.
+- **Not run**: the Story differential, test_story_engine and test_playthrough_*. They cover Story mode, which is untouched. test_world_visit was also not run.
+
+### Known differences
+- Explore files the later talk only two menus deep. A choice that leads further ends the talk there, after its own lines and values. In the game it goes on (into M3's topics, the main menu's others, and so on).
+- Bits 284 and 289 are not kept, so every later talk with her begins at 2006's first-visit opening. The original plays that only once.
+- The main menu as the export captures it shows 501 to 504. 500 (gated) and 505 (her goodbye, past the menu's 6-line page) are not offered, so the main menu is left only by a cut choice. Story mode is unaffected.
+- The plan expected about 22 choices with 18 cut. The export files 15, with 10 cut, because the main menu shows 4 choices, not 6.
+
+### Contradictions to the plan
+- The plan's "MM's 505 is the end" and "the 0445 again left by M0's 503, then MM's 505": the main menu filed shows no 505. The 0445 "again" is left by M0's 503, then MM's 504, which is cut. It still ends in room 30.
+- The plan's route D read "choose(503), choose(501), then the talk is over". In fact MM's 501 links to M3, which is already filed, so the talk is still choosing. The test now asserts that, and that is what catches the "cut applied to existing menus" mutation. The plan put that catch on step 5, which cannot see it.
+- The depth-1 caveat did not apply: MM's 501 is present, so depth 2 is kept.
+- The version: the plan said 23 / v48. The coordinator ruled 24 / v49 (provisional).
+- No progress-doc entry or patches/0602-*.patch was written. As with 0600, the root commit carries only tools/, and the stacker writes those.
+
+### For the stacker
+- Already rebased: apply after 0605 on 0601. The edit scripts are in (the builder's scratch), and y602o.py orders the sandbox case.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0601: comi 24 (v49). Not tested on an iPhone.

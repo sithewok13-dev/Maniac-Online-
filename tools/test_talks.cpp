@@ -1672,6 +1672,53 @@ int main() {
 	}
 	std::puts("PASS: from 0570 a step taking all or half of the money carried, its lines naming what is offered (written \"SVQ7\" only so, read back the same, refused damaged, played by the bridge) and the catalog's Last Crusade marks' counts (the ticket taker's 225, the road guards' bribes by shares)");
 	std::puts("PASS: from 0468 a choice naming the money carried (three ways of beginning by it, the count put in by the bridge as the talk goes on, written and read as is) and the catalog's woman in the big hat (her values, her questions asked once, her money's counts, her voyage set aside)");
+	// ---- From 0602 a talk cut at its depth (kWorldTalkDepths; the export
+	// files a choice whose step comes to a menu past it as the talk's end):
+	// an ordinary file, its version as the same talk's without the values its
+	// cut steps leave, read as written; played, a cut step the talk's end, its
+	// value left; set aside by it as any step leaving it. Made-up texts. ----
+	{
+		using namespace Scummverse::WorldCatalog;
+		const int bit27 = 0x8000 + 27, bit285 = 0x8000 + 285;
+		Talk lady;
+		lady.room = 30; lady.object = 711; lady.kind = 7; lady.reads = bit27;
+		Opening first, later;
+		first.value = 0; first.step.next = kEnd;
+		later.value = 1; later.step.next = 0;
+		lady.openings.push_back(first); lady.openings.push_back(later);
+		Menu m0, m1, m2;
+		m0.choices.push_back(choice(500, "One.", kEnd)); m0.choices.push_back(choice(501, "Two.", 1));
+		m0.choices.push_back(choice(502, "Three.", kEnd)); m0.choices.push_back(choice(503, "Four.", 2));
+		m1.choices.push_back(choice(500, "Five.", kEnd)); m1.choices.push_back(choice(503, "Six.", kEnd));
+		m2.choices.push_back(choice(500, "Seven.", kEnd)); m2.choices.push_back(choice(501, "Eight.", kEnd));
+		lady.menus.push_back(m0); lady.menus.push_back(m1); lady.menus.push_back(m2);
+		Data bare;
+		bare.talks.push_back(lady);
+		Data cut = bare;
+		Talk &lt = cut.talks[0];
+		lt.menus[0].choices[0].step.leaves.push_back(std::make_pair(bit285, 1));
+		lt.menus[0].choices[2].step.leaves.push_back(std::make_pair(bit285, 1));
+		lt.menus[2].choices[1].step.leaves.push_back(std::make_pair(bit285, 1));
+		const std::vector<uint8_t> cutBytes = write(cut), bareBytes = write(bare);
+		Data cutBack;
+		assert(cutBytes.size() > 4 && bareBytes.size() > 4 && cutBytes[3] == bareBytes[3] && cutBytes[3] == '2' && cutBytes[3] <= '6');
+		assert(parse(cutBytes.data(), cutBytes.size(), cutBack, error) && same(cut, cutBack) && cutBack.talks.size() == 1 && cutBack.talks[0].menus.size() == 3);
+		const Talk &lb = cutBack.talks[0];
+		Play lp;
+		assert(lp.begin(lb, 1, 0) && lp.menu() && lp.menuIndex() == 0 && lp.menu()->choices.size() == 4);
+		assert(lp.choose(0) && lp.step() && lp.step()->leaves.size() == 1 && lp.step()->leaves[0].first == bit285 && lp.step()->leaves[0].second == 1 && lp.menu() == nullptr && !lp.choose(0));
+		assert(lp.begin(lb, 1, 0) && lp.choose(1) && lp.step()->leaves.empty() && lp.menuIndex() == 1 && lp.choose(1) && lp.step()->leaves.empty() && lp.menu() == nullptr); // (501 to 289's menu, its 503 cut: nothing left)
+		assert(lp.begin(lb, 1, 0) && lp.choose(2) && lp.step()->leaves.size() == 1 && lp.menu() == nullptr);
+		assert(lp.begin(lb, 1, 0) && lp.choose(3) && lp.menuIndex() == 2 && lp.choose(1) && lp.step()->leaves.size() == 1 && lp.menu() == nullptr);
+		assert(lp.begin(lb, 0, 0) && lp.menu() == nullptr && lp.step()->leaves.empty());
+		const std::vector<int> unset, set285(1, bit285);
+		assert(setAside(lb, 0, 0, set285) && setAside(lb, 0, 2, set285) && !setAside(lb, 0, 1, set285) && !setAside(lb, 0, 0, unset) && !setAside(lb, 0, 2, unset));
+		assert(!setAside(lb, 0, 3, set285) && setAside(lb, 2, 1, set285) && !setAside(lb, 2, 0, set285));
+		// (The catalog's: her row by 27, one depth row by 27 at 1.)
+		const WorldTalkDepth *depthRow = worldTalkDepth(9, 30, 711, kWorldVerbHand, 1);
+		assert(depthRow && depthRow->depth == 2 && depthRow->must == bit285 && !worldTalkDepth(9, 30, 711, kWorldVerbHand, 0) && worldKeptValue(9, bit27) && worldKeptValue(9, bit285));
+	}
+	std::puts("PASS: from 0602 a talk cut at its depth (its cut steps the talk's end, the value they leave left and set aside by, its file's version as without them, read as written)");
 	std::puts("PASS: the catalog's talks, money, doors' and entries' values (Monkey Island 2's sale of the saw, its bucket, its antique dealer, from 0304 its bartender by three values, its pieces of eight, its peg leg sawn and its way out; from 0318 Sam & Max's menus of icons, its nine talks; from 0320 Mad Marty's talk, its own values, the laundry's entry turning Largo under the mud into his laundry left)");
 	return 0;
 }
