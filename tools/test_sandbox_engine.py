@@ -6036,6 +6036,22 @@ if __name__ == '__main__':
                     raise SystemExit('FAIL: the film not developed, given to Weird Ed, or the Purple Tentacle not led away by him in the new engine as their scripts keep them\n' +
                                      '\n'.join(re.findall(r"selftest film:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
                 print('PASS: the film developed in the darkroom\'s tray (every pair), given to Weird Ed, and the Purple Tentacle led away by him, as their scripts keep them')
+            # (From 0682) The film opened carried (script 76, kWorldLitWaits):
+            # its things file plays it lit, at 0 exposed (155 at 1) with two
+            # lines, the second the one the new engine holds until its holder
+            # is in a lit place with the main power on; at 1 its one line,
+            # at 2 and 3 none (developed or ruined: nothing), nothing left;
+            # and the self-test's line.
+            if mansion >= 57 and there(1, 23, 26):
+                answers = valued_answers(worlds/'maniac-things.svo', takes=True)
+                opened = {value: (leaves, lines) for r, o, k, frm, w, value, goes, leaves, taken, need, lines in answers if (r, o, k, w) == (1, 56, OPEN, 0)}
+                if sorted(opened) != [0, 1, 2, 3] or opened[0] != ({155: 1}, 2) or opened[1] != ({}, 1) or any(opened[v] != ({}, 0) for v in (2, 3)):
+                    raise SystemExit(f'FAIL: the film opened not recorded as script 76 has it: {sorted(opened.items())}')
+                dark = re.search(r"selftest film in the dark: (\d+) \((\d+) of 7 steps", output)
+                if not dark or dark.groups() != ('1', '7'):
+                    raise SystemExit('FAIL: the film opened in the dark exposed, or not once its holder is in a lit place, in the new engine as script 76 keeps it\n' +
+                                     '\n'.join(re.findall(r"selftest film in the dark:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+                print('PASS: the film opened in the dark (the darkroom\'s light off, or the main power) not exposed until its holder is in a lit place, as script 76 keeps it')
             # (From 0500) Room 12 as his scripts 51 and 161 keep it: Bernard near
             # him says his own line and is walked out by 456 to room 13, nothing
             # given; the way down to the darkroom (458) barred till he is fed

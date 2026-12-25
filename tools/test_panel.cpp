@@ -12432,6 +12432,42 @@ int main() {
 		assert(alsos == 1);
 	}
 	std::puts("PASS: from 0534 the film opened, read, developed by Michael in the darkroom's tray and given to Weird Ed by what it is, in the catalog");
+	// (From 0682) The film opened waits for a lit place (kWorldLitWaits):
+	// its one row, the film's Open, its value 155 at 1 (a value kept of
+	// its), every 900 ticks, its last line held; its value read by a row of
+	// kWorldValueReaders of that verb; the waits' values (kWorldLitWaitValue
+	// plus a row's index) none of another's, and within their most.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(worldLitWaitCount() == 1 && worldLitWaitCount() <= kWorldLitWaitsMost);
+		const WorldLitWait &w = kWorldLitWaits[0];
+		assert(w.game == maniac && w.room == 1 && w.object == 56 && w.kind == kWorldVerbOpen && w.var == 155 && w.value == 1 && w.every == 900 && w.held == 1);
+		assert(worldLitWaitIndex(maniac, 1, 56, kWorldVerbOpen) == 0 && worldLitWaitIndex(maniac, 1, 56, kWorldVerbRead) == -1 && worldLitWaitIndex(maniac, 23, 56, kWorldVerbOpen) == -1 && worldLitWaitIndex(11, 1, 56, kWorldVerbOpen) == -1);
+		assert(worldLitWaitValue(maniac, kWorldLitWaitValue) && !worldLitWaitValue(maniac, kWorldLitWaitValue + 1) && !worldLitWaitValue(maniac, kWorldLitWaitValue - 1) && !worldLitWaitValue(11, kWorldLitWaitValue));
+		assert(kWorldLitWaitValue > kWorldStartGivenRows && kWorldLitWaitValue + kWorldLitWaitsMost <= kWorldArrayValue && kWorldLitWaitValue != kWorldKidsNeed);
+		// (As stacked: the waits' range, 0x4010 to 0x401F, apart from each of the
+		// kept values about 0x4000, kWorldHeld, kWorldHeldFor, kWorldStartGiven,
+		// kWorldStartGivenRows, kWorldPlayerAt's 16, kWorldPlayerHeld's 0x400 and
+		// kWorldArrayValue's rows.)
+		{
+			const int lo = kWorldLitWaitValue, hi = kWorldLitWaitValue + kWorldLitWaitsMost;
+			const int ones[] = {kWorldHeld, kWorldHeldFor, kWorldStartGiven, kWorldStartGivenRows};
+			for (int v : ones) assert(v < lo || v >= hi);
+			const int ranges[][2] = {{kWorldPlayerAt, kWorldPlayerAt + 16}, {kWorldPlayerHeld, kWorldPlayerHeld + 0x400}, {kWorldArrayValue, kWorldArrayValue + kWorldArrayMost * kWorldArrayRows}};
+			for (const auto &r : ranges) assert(hi <= r[0] || lo >= r[1]);
+		}
+		for (int k = 0; k < worldLitWaitCount(); ++k) {
+			const WorldLitWait &r = kWorldLitWaits[k];
+			assert(r.every > 0 && r.held > 0 && worldKeptValueAs(r.game, r.var, r.value) == r.value);
+			int readers = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == r.game && v.room == r.room && v.object == r.object && v.kind == r.kind && !v.with) { assert(v.reads == r.var && !v.powered && !v.later && !v.marks); ++readers; }
+			assert(readers == 1);
+			for (const WorldKeptValue &v : kWorldKeptValues) assert(v.var < kWorldLitWaitValue || v.var >= kWorldLitWaitValue + kWorldLitWaitsMost);
+		}
+	}
+	std::puts("PASS: from 0682 the film opened in the dark waits for its holder in a lit place, in the catalog");
 	// (From 0473) Monkey Island's poodles and high street: the meat's class
 	// 6 kept as kWorldClassValue + 56 (the last of kWorldKeptClasses), set by
 	// the petal either way and read by the poodles' Give and Use (with bit

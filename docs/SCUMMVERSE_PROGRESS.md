@@ -45982,3 +45982,127 @@ Checked on the stacked tree: test_panel 268 PASS (269 with 0682).
 tools/test_catalog_units, built -O0 -fno-inline and -O2 (ASan/UBSan),
 passes, as it does after 0682. The patches bootstrap to the stacked tree.
 Not tested on an iPhone.
+
+## Patch 0682 — Maniac Mansion: the film opened in the dark is exposed only once its holder is in a lit place (Explore; kWorldLitWaits)
+
+On top of 0534 (fmt2's 0532 + 0533 + 0534, on 8591b97 + 0492 + 0500 + 0502). Story mode unchanged.
+
+### What the original does (script 76, read with descumm; nothing copied)
+- The film (room 1, object 56): its Open starts global script 76 unless it is already running (then
+  nothing at all happens). Script 76 at 155 == 1 says its "already" line; at 2 or 3 nothing; at 155 == 0 it says its
+  opened line, waits for it, then loops:
+  - holder = the film's owner (var 109); owner 0: the script stops;
+  - room = that actor's room (var 110);
+  - exposed only if bit variable 2816 + room is 0 (that room's light on) and object 157's state bit 8
+    is clear (the main power on): 155 set to 1, and its second line said only if the room shown is
+    the holder's;
+  - delay 900 ticks, and again while 155 is 0.
+- Bits 2816 + room are 1 (dark) at the game's start for rooms 5, 8, 9, 15, 22 and 23 (global script
+  0's start; rooms' light switches set them 0/1: room 23's 420 among them).
+- Script 77 (the darkroom's tray, room 23, 391) sets 155 to 2 or 3 when it develops the film, which
+  ends script 76's loop: developed before being in a lit place, the film is never exposed.
+- So: opened in the darkroom with its light off (or anywhere with the main power off) the film is not
+  exposed; it is at the first 900-tick look after its holder is in a lit room with the power on.
+
+### What changed
+**common/scummverse_world_catalog.h**
+- New table `kWorldLitWaits` (struct `WorldLitWait {game, room, object, kind, var, value, every, held}`),
+  1 row: `{10, 1, 56, kWorldVerbOpen, 155, 1, 900, 1}`.
+- `kWorldLitWaitValue = 0x4010`, `kWorldLitWaitsMost = 16` (0x4010..0x401F, a value kept by the new
+  engine alone: the ticks to the wait's next look).
+- `static inline` helpers `worldLitWaitCount`, `worldLitWaitIndex` (by game, room, object, kind; returns
+  the row index), `worldLitWaitValue` (by index arithmetic on the value, no pointers).
+- 0534's film-row comment points at the table. No change to kWorldValueReaders, kWorldKeptValues or any
+  export version: the export already records the lit answer (155 at 1, two lines) the new engine needs.
+
+**engines/scummverse/sandbox.cpp / sandbox.h**
+- `valueCarried` (the mansion's carried thing's valued answer): for a kWorldLitWaits row, while its
+  wait is kept, nothing (script 76 still running); with its value still 0 and the one played not lit
+  (`litForWait`), its lines but the last `held`, the value left unset, the wait kept at `every` (900).
+- `litForWait(game)`: the one played's place not turned dark (`_dark`, the open world's lights) and
+  the game's main power on (kWorldMainPowers' picture), whatever the room — as script 76 reads them.
+- `litWaitStep(ticks)` (called each tick beside holderStep, not while touring): a wait ends once the
+  value is set otherwise or the film is no longer carried; at each look (every 900 ticks) lit: value set
+  (155 at 1, keptThingAfter), its held last line said; else waits on.
+- `sayAnswer` gains `first` (default 0): the answer's lines from that one.
+- `loadState`: a wait's value (0x4010 + row) accepted, 1..`every`; else let go.
+- Self-test (6g) "film in the dark", 7 steps (in verbs), after 0534's (6f): opened in the darkroom lit, exposed at once;
+  its light turned off (420), opened: one line, not exposed, waiting (900); opened again: nothing, and
+  1800 ticks later still not; kept through a save and a load; in a lit place (room 26), exposed at its
+  next look, its line said; opened in the dark again and developed there by Michael (155 at 3): the
+  wait over, never exposed after 1800 ticks lit; opened lit with the main power off: waiting, not after
+  1800 ticks, exposed at the next look once the power is on again (in room 26, lit; the breakers'
+  room's own light may have been turned off by earlier steps).
+
+**tools/test_panel.cpp** — a 0682 case: the row, the helpers, the value range (above kWorldStartGiven's
+0x4002/0x4003, below kWorldArrayValue 0x4800, no kWorldKeptValues var in it), one matching
+kWorldValueReaders row reading 155.
+
+**tools/test_sandbox_engine.py** — a 0682 block: the export's film Open answers (155 at 0: leaves
+{155: 1} with 2 lines; at 1: nothing left, 1 line; at 2 and 3: nothing left, no line) and the self-test line 1 of 7.
+
+### Deviations, and why
+- The room's light: the new engine's own (`_dark`, lights turned off by the player), not bit 2816 at
+  the game's start: the open world starts every mansion room lit (as the roaming engine's
+  scummverseLightsOn does), so the darkroom must have its light turned off first.
+- The film opened while it lies in its place (not carried) is left as 0534 has it (exposed at once):
+  the script reads the owner's actor room, which a thing lying in a room has none of here.
+- The held line is the answer's last (its things file records lines in the order said).
+
+### Counts for the stacker
+- Export versions: none changed (maniac stays 57).
+- New catalog table kWorldLitWaits (1 row), new pseudo-value range 0x4010..0x401F (1 used).
+- kWorldKeptValues, kWorldValueReaders, kWorldValueAlsos: +0. ValueBits: none. No kept classes.
+- Save format: no revision change (the wait is an "SVS9" value kept).
+
+### Tested
+One build tree, 0534 (fmt2's 0532 + 0533 + 0534 on 8591b97 + 0492 + 0500 + 0502) then + 0682.
+- `git apply --cached` chain: engine 0532, 0533, 0534, 0682 in order on fmt2's base index (b0502); root
+  0532, 0533, 0534, 0682 on root commit a4eeb96. Both apply.
+- Build (null backend): rc 0; no warning in the lines 0682 adds (75 in sandbox.cpp, all older).
+- CI build.yml tests, each by name: test_bootstrap (tools/test_bootstrap.py, run in the live checkout
+  8591b97: it checks the repo's own patches/ stack, which 0682 is not in yet) PASS; test_startup
+  (build/null/scummvm, 0682 binary) OK; test_portrait, test_mobile_layout, test_seats,
+  test_conversation PASS (ASan/UBSan); test_text PASS; test_net PASS under ASan/UBSan and under TSan;
+  test_world (with engine/common/scummverse_world.cpp) PASS; test_talk_runtime (tools/test_talk_runtime.py,
+  pinned llama.cpp built here, scripted provider) PASS.
+- S/ut/run-all.sh, 21 of 21 PASS: portrait, mobile_layout, seats, conversation, camera, tour, tour-tsan,
+  stage, panel, world, wander, wander-tsan, net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan,
+  talks, talks-tsan.
+- test_panel: 198 PASS lines (0534: 197), the new one 0682's.
+- Full exports (12 games, 1273 files each), exit 0, 0 "things file limits" warnings: F0534 (0534's
+  binary), F1 and F2 (0682 before the last self-test fix), F3 and F4 (the final sources; F4 by the
+  delivered build). F1 == F2 == F3 == F4 byte for byte, and each == F0534: no file differs at all (the
+  export code is unchanged, maniac's included; maniac stays at version 57).
+- Export check (py/chk0682.py, numbers only, and the same in tools/test_sandbox_engine.py): the film's
+  Open, played carried: at 155 = 0 leaves {155: 1} with 2 lines; at 1, nothing left, 1 line; at 2 and
+  3, nothing, no line — script 76's branches. OK on F0534, F1 and F4.
+- Self-tests of the final build on F4, and of 0534's on F0534: verbs, doors, tour each exit 0 with its
+  PASS line. verbs: 158 summary lines (0534: 157), the new one "film in the dark: 1 (7 of 7 steps)";
+  "film: 1 (7 of 7)" as before. doors and tour summaries identical to 0534's. The other verbs lines that
+  differ (Atlantis's fist fight frames, Full Throttle's ride, Monkey Island's fights, the Curse's
+  two-thing counts) differ between runs of one build too (as fmt2 recorded).
+- tools/test_sandbox_engine.py (full) on F4 with the final build: 219 PASS (0534: 218), 0 FAIL, exit 0;
+  the new PASS is 0682's (the export's Open answers and the self-test's 7 of 7).
+- Story differential (tools/test_story_differential.py, --ours the build tree) against stock 2.9.1, all
+  12 games: 1 PASS, 0 FAIL, exit 0; every game identical for 3001 frames and 2001 frames on from its save.
+- Mutations, 8 of 8 caught: catalog c1 (every 900 → 600), c2 (held 1 → 0), c3 (kWorldLitWaitValue on
+  kWorldStartGiven's 0x4002) each fail test_panel's 0682 case (170 PASS lines before it). Engine, each
+  rebuilt and its verbs self-test run on F3: s1 (litForWait ignoring the place's lights) 1 of 7;
+  s2 (loadState dropping the wait) 3 of 7; s3 (no "nothing while it waits") 2 of 7; s4 (the wait not
+  ended by 155 set otherwise: developed, then exposed) 5 of 7; s5 (the main power ignored) 6 of 7 —
+  each with its fail line, verbs exit 17. Restored: sources equal the delivered tree.
+- Not run: the full data suite (test_all_data.py); test_bootstrap with 0682 in a patches/ stack.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0681: its helpers already static inline; its
+  loadState wait check after 0612's game end and 0640's players,
+  `litWaiting` in the stack's condition; sandbox.h's litForWait after
+  placeDim. Its range 0x4010 to 0x401F checked against the stacked 0x4000
+  family (kWorldHeld 0x4000, kWorldHeldFor 0x4001, kWorldStartGiven 0x4002,
+  kWorldStartGivenRows 0x4003, kWorldPlayerAt 0x4300-0x430F,
+  kWorldPlayerHeld 0x4400-0x47FF, kWorldArrayValue 0x4800-0x4FFF): disjoint;
+  0644 is not in this stack, so test_panel's 0682 case asserts the waits'
+  range apart from each (kWorldKidsNeed and kScummverseGoes are not kept
+  values). regen --check rc 0 after it; units PASS; test_panel 269 PASS.
