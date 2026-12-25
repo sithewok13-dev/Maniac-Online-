@@ -54196,3 +54196,21 @@ Not tested on an iPhone.
   costume, actor, var, value, x, y). 0571 comes first and keeps its name;
   0657's lines renamed WorldCastStand, kWorldCastStands, worldCastStand (15
   lines it adds; nothing else). Not tested on an iPhone.
+
+### 0660 to 0663 regenerated (stack20)
+
+Landed 0660, 0661, 0662, 0663 come after patches new in this stack (file
+order), so they are regenerated against the tree up to 0657. Each keeps
+its own change; context, catalog positions, counts and export-version
+notes differ (conflict and renumbering only). its talk and begin rows
+after 0564's and 0557's; its talk-begin count 45 (the stack's 43 + its 2).
+its WorldTalkRuns, kWorldTalkRuns and worldTalkRunTimes were defined
+already by 0551 (built on a tree with 0660, its note saying "one table
+once stacked"): one table, 0551's, with 0660's row {0, 59,
+kWorldArrivalAnswer, 4} and 0670's {1, 9, 73, 4}; 0660's and 0670's
+definitions dropped, their notes kept with a stacker line. its
+counted/scened split and skip tally, with 0575's cockpit-control exclusion
+kept in counted, in the skip, and out of its scened tally. its value and
+touchable rows after 0655's and 0642's; its sequence functions and tests
+merged 3-way (its notes added to the stack's 377 count lines). The patches
+bootstrap to the stacked tree. Not tested on an iPhone.
