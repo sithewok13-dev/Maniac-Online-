@@ -51006,3 +51006,197 @@ Not tested on an iPhone.
   (== 56) at the stack's generator index (+ 21). Its side of one conflict
   still had Full Throttle's {7, 49, 258} revealed row, which the stack
   removed: not revived. Not tested on an iPhone.
+
+## Patch 0564 — Fate of Atlantis's Thera dock: the port official's talk, 944 and 990 handed over, 594 and 591 freed (atlantis export version 67, provisional)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the export's talk pass and the sandbox engine's self-test
+only). Fate of Atlantis's export goes to version 67 ("atlantis-v67",
+catalog `? 42`), provisional: the stacker renumbers. Incremental on 0550 +
+0562 (T1) + 0531 + 0563 (T2), alternate index e-0563. Item T3 of
+wip/dec22/atl16/design.md. Read again with descumm (extracted into the
+private folder only): room 49's entry, local scripts 200 to 205 and 217,
+the verbs of 591 and 594, and room 69's 944. Nothing was copied: numbers
+only.
+
+### What the original does
+
+- Room 49's local 200, off the fists' path (Var 238 not 1): actor 10 in
+  costume 45 put in the room on every arrival (classes 141 and 133, gives
+  to him go to local 217 by Var 163); then local 201 started. Local 201
+  first takes him out of the room (putActorInRoom 10, 0) when 594's and
+  591's class 6 are both clear; else he walks about.
+- Talk (local 204 by Var 176 = 10) starts local 205. Its greeting, then:
+  with bit 402 clear a line and its first menu (120 and 121 questions, 122
+  sets 402 and, only with bit 406, goes on to the second menu, else the
+  talk ends; 123/124 end it). With 402 set its second menu: 120 while bit
+  400 is set and 594 has class 6; 125 while 409 is set and 591 has class
+  6 (its text by 990's owner and bit 404); 122, 126/128, 123 (only with
+  406), 124/127; none offered: a line and the end.
+- 120: with 944 owned by Indy, 594's class 6 cleared, 944's owner 0; with
+  591's class 6 already clear he walks out (class 13, out of the room).
+  Without 944: lines only. 125: with 990 owned, 990's owner 0, 591's class
+  6 cleared; with 594's already clear he walks out. Without: lines, 404 set.
+- Gives (local 217): 944 or 990 chains 205 with the thing: 400+402 or
+  409+402 set, the second menu shown. Anything else: a refusal.
+- 591 Pick up: class 6 clear → picked up (points); else local 202: lines,
+  bits 403 and 409, then 205 with 591 (409 and 402 set, the second menu).
+  594 Open/Close: class 6 set → refused (local 203 on path 2, global 3
+  otherwise); clear → its state toggled. 594's Look and 944's Look (room
+  69) set bit 400; 591's Look sets 409 only with 406.
+- Bit 406 is set only by room 49's local 213 (run on arriving with bit
+  418, after room 179's 984) and the fists' path's talk (local 208).
+
+### What changes
+
+- **Catalog** (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses + 255 {4, 591, -6} (591 free), + 256 {4, 594, -6}
+    (594 free); kWorldKeptValues for both and bits 400, 402, 409 at {1}.
+  - kWorldCarriedValues + 14 to + 27 held (rows of no game, provisional);
+    + 28 {69: 944}, + 29 {178: 990}, by the named constants
+    kWorldAtlantisCarried944 and kWorldAtlantisCarried990.
+  - kWorldTalks {4, 49, kWorldPersonThing + 45, kWorldVerbTalk, 45,
+    + 256, 0, {+ 255, bit 400, bit 409, C944, C990, bit 402}} (128 ways
+    by its values, 96 played: see the export).
+  - kWorldValueReaders (6): 591 Pick up by + 255; 594 Open and Close by
+    + 256; 944's Look (room 69, lying and carried, kWorldCarriedNeed) and
+    594's Look by bit 400.
+  - kWorldCastGones {4, 45, + 256, 49} with kWorldCastBacks {4, 45, 49,
+    + 256, + 255}: gone from 49 once both are free (at once as the talk's
+    step leaves it, and on every arrival after, as local 201 does).
+  - Version `? 42`, header "atlantis-v67 (provisional)".
+- **Export** (engines/scumm/scummverse_world_export.inc, the talk pass):
+  a person's way of beginning at values its catalog has them gone by from
+  that place (kWorldCastGones, not while a kWorldCastBacks row has them
+  back; values the way does not read taken as 0) is not played and counted
+  (a debug line), as nobody is there to talk to. Before, such a way failed
+  the export ("a talk's place or thing not there"): the official's 32 ways
+  with both free (his local 201 takes him out).
+- **Sandbox** (engines/scummverse/sandbox.cpp, .h): new verbs self-test
+  "Fate of Atlantis's dock talk" (four cases, below). No other engine
+  change.
+- **Tools**: test_panel case for 0564 and the counts it changes;
+  test_sandbox_engine.py check_dock (the filed talk and answers) and the
+  self-test's summary; test_talks lets a kWorldCarriedValues row be held
+  (game -1, empty, found by no game), as + 14 to + 27 are.
+  (Coordinator ruling 4: that no lookup or helper matches a game -1 row is
+  asserted from 0565: `game >= 0` guards in worldKeptClass, worldValueBits,
+  worldCarriedValue and worldCarriedRoom, and the loop over g = -1..games in
+  tools/test_panel.cpp's 0565 case; see doc-0565.)
+
+### Deviations from the design
+
+- Slots: + 255 (591) and + 256 (594), allocated, in place of the design's
+  + 145 and + 146; carried + 28 and + 29.
+- The talk's `also`: bit 402 in place of bit 406. Without 402 a later Talk
+  would always begin at the first menu, and the second (120, 125) would be
+  reachable only with 406, which nothing in Explore sets (local 213 and the
+  fists' talk are not played): read as clear, as on the team's path in the
+  original. 406 is not kept.
+- The talk's own question bits (401, 404, 405, 407, 408, 410 to 414) are
+  not kept: each talk begins from its way by the values read, its
+  questions offered again. 404 changes only the text of 125's line.
+- Actor 10 is gone for good once both are free (kWorldCastGones +
+  kWorldCastBacks), not "back on the next arrival" as the verifier's fix
+  has it: the verifier read local 200 only, which puts him in on every
+  arrival, but local 201, started right after on every arrival, takes him
+  out at its start while 594's and 591's class 6 are both clear. Faithful
+  to the original.
+- The gives (944, 990) stay plain answers (his lines, nothing kept, the
+  thing kept): the export's things pass of a later game plays no
+  value-reader row of a give to one of the cast (only through
+  kWorldGivenAs), so the bits local 217's chain sets are not recorded, and
+  kWorldTalkUses begins only a script's talk. Per the design's builder
+  check, no kWorldTalkUses rows: the Talk verb offers the same choices
+  once 400 (944's or 594's Look) and 402 (the first menu's 122, or 591's
+  refused Pick up) are set.
+- 594's refused Open/Close on the wits' path (local 203, which enters the
+  talk) is filed as the plain export plays it (team's path: global 3's
+  lines). 591's refused Pick up is filed with what local 202 and 205 leave
+  (bits 402 and 409), not the talk's menu itself.
+- No kWorldValueArrivals row (local 200 changes nothing of 591 or 594 off
+  the fists' path).
+
+### Tests
+
+- Build (make -C build/null): compiled, 118 warnings as before.
+- Verbs self-test "Fate of Atlantis's dock talk": 4 of 4, 2 handed over,
+  2 freed, 1 gone, 2 kept through saves and loads, 0 failed (on the full
+  export and the Atlantis-only one). The cases: (1) 944 carried and looked
+  at, room 49, the official there, 594 refused; Talk: 125 not offered,
+  122 ends it, bit 402 kept; Talk: 120 takes 944, 594 free, he stays, 594
+  opens. (2) Then 990 carried, 591 refused (402 and 409 kept); Talk: 125
+  takes 990, 591 free, he gone at once; 591 picked up and carried; saved
+  and loaded, back into 49: he is not there. (3) Fresh, 944 carried and
+  given: his lines, 944 kept, 594 not free. (4) Fresh, 400 and 402 kept;
+  Talk: 120 without 944 ends it, nothing taken, 594 not free, he there;
+  402 through a save and load.
+- T2's self-tests on the same runs: room 72 5 of 5, stone lock 4 of 4,
+  template places 6 of 6, each 0 failed; the verbs self-test MODE PASS
+  (its summary 0 failed).
+- test_panel (pq): 204 PASS, among them the 0564 case (classes, kept
+  values, carried rows and pads, the talk row by fields, the 6 readers,
+  gone and back, no talk uses or arrivals in 49, version >= 67).
+- run-all.sh: 21 of 21 (portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan): 21 passed, 0 failed (the first run, before test_talks
+  allowed held rows: talks and talks-tsan failed on the pad rows; fixed).
+- ci-unit.sh: 19 of 19 PASS (bootstrap, startup, portrait-build,
+  portrait, mobile_layout-build, mobile_layout, seats-build, seats,
+  conversation-build, conversation, text-build, text, net-build, net,
+  net-tsan-build, net-tsan, world-build, world, talk_runtime).
+- Atlantis-only export: EXPORT 0, 155 scenes, 79 characters, 2 panels;
+  the official's talk 96 ways of beginning (32 not played, he gone), 48
+  menus; its atlantis files equal to the full export's.
+- Two full exports: exit 0, 868 scenes, 419 characters, 12 panels, 1341
+  files each, byte-identical; against the 0563 export only
+  atlantis-talks.svq, atlantis-things.svo and atlantis-v66.svx ->
+  atlantis-v67.svx differ.
+- test_sandbox_engine.py --worlds (the full export): PASS, 234 PASS
+  lines; check_dock 283 steps and rows; the dock talk 4 of 4.
+- Story differential (once, slot 2, --worlds the full export): PASS,
+  12 games identical frame by frame (Maniac's 5 actor slots and Monkey
+  Island 2's copy protection as before, deliberate).
+  Literal result line (`--stock (the builder's scratch) --worlds (the builder's scratch)`, the full export of 0564):
+
+  ```
+  PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:
+  ```
+
+- Mutations, each caught:
+  - 594's class row on another thing (120 leaves nothing of 594, it
+    stays refused): test_panel assert; the export FAIL (that class kept
+    at 1 at its game's start); check_dock FAIL (120 takes 944, leaves
+    nothing).
+  - 591's reader at 594's value (591 by the wrong value): test_panel
+    assert; check_dock FAIL (591 refused with 591 free); self-test 3 of 4
+    (591 picked up free: not carried).
+  - bit 402 dropped from the talk's values: test_panel assert.
+  - the back row's butNot 0 (he never gone): test_panel assert.
+  - the export's goneAt skip removed: the export FAIL, 64 mismatches (his
+    32 ways with both free: not there).
+- Chain check: 0564-engine.patch applied to e-0563 gives the working
+  tree's write-tree exactly (6846f1af).
+
+### Counts for the stacker
+
+- kWorldKeptClasses 255 -> 257 (+ 255, + 256); kWorldKeptValues + 5.
+- kWorldCarriedValues 14 -> 30 (+ 14 to + 27 held, + 28 944, + 29 990;
+  two named constants).
+- kWorldTalks + 1; kWorldValueReaders + 6; kWorldCastGones + 1;
+  kWorldCastBacks + 1. ValueBits none, sessions none, no new pseudo-value.
+- Version: atlantis v66 -> v67, catalog `? 41` -> `? 42`.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0563: atlantis 34 (v59; v67 as written): its floors
+  and notes read 59. Kept + 255 and + 256 and carried + 28 and + 29 at their
+  indices as written (257 and 30 rows; carried + 27 a row of no game between
+  the stack's + 26, 0557's, and its + 28). Its kWorldCastBacks row (the port
+  official) goes in the stack's kWorldCastGoneBacks, and its test uses that
+  name; its kWorldCastGones row after 0557's. Its carried held-range check
+  (+ 14 to + 27) reads "a padding row is empty". test_talks.cpp: its generic
+  held-row check replaces 0556's + 14 to + 19 one. Merged counts: kept 257
+  (notes on each), readers 73, carried-need 7, cast-gone-backs 4; the
+  Atlantis talks count filters room 49 too. Not tested on an iPhone.

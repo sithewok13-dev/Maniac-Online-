@@ -1363,7 +1363,11 @@ int main() {
 		const int rows = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
 		for (int k = 0; k < rows; ++k) {
 			const WorldCarriedValue &w = kWorldCarriedValues[k];
-			if (w.game == -1) { assert(k >= 14 && k < 20 && !w.things[0] && !w.rooms[0] && !worldCarriedValue(4, kWorldCarriedValue + k)); continue; } // (from 0556 held for others' rows)
+			if (w.game == -1) { // (from 0564 a row held: no game's, nothing in it)
+				for (int j = 0; j < kWorldCarriedMost; ++j) assert(!w.things[j] && !w.rooms[j]);
+				for (int g = 0; g < games; ++g) assert(!worldCarriedValue(g, kWorldCarriedValue + k));
+				continue;
+			}
 			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && worldCarriedValue(w.game, kWorldCarriedValue + k) == &w && !worldKeptValue(w.game, kWorldCarriedValue + k) && w.things[0] > 0);
 			for (int j = 0; j < kWorldCarriedMost; ++j) {
 				assert((w.things[j] > 0) == (w.rooms[j] > 0) && (!j || w.things[j - 1] || !w.things[j]));
