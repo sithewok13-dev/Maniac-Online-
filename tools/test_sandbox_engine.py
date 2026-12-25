@@ -366,6 +366,7 @@ def answer_keys(path):
 
 
 PUSH = 6
+WALK, USE = 1, 8  # (from 0531)
 
 
 def check_dig_revival(output):
@@ -954,6 +955,59 @@ def check_reading(worlds):
     if wrong:
         raise SystemExit(f'FAIL: Fate of Atlantis\'s book\'s pages not filed as room 83\'s scripts show them: {wrong} (export atlantis again: tools/export_worlds.py)')
     return total
+
+
+def check_stone_lock(worlds):
+    """(From 0531) Fate of Atlantis's stone lock (kWorldStoneLocks), wherever
+    its export is 0531's (atlantis-v50): room 81 exported, each piece of the
+    sun (costumes 119 to 122) in its eight poses; its grid (room 81's local
+    204, Look, from 0, `with` each row 1 to 17) thirteen cells a row, each
+    (81, its column + 1, a code 0 to 8), some of the middle (4); its targets
+    (local 201, `with` 73) for each of the 32 picks of 241 to 243 the book
+    draws, each leaving 218 to 220, the sun's by 241 alone (3, 4, 1, 2 to 1,
+    3, 5, 7) and the others 0; room 73's arrival from it (local 211, Walk,
+    `with` 81) on each path, opened and not, the opened one setting 997 at
+    picture 1, touchable, the other not; the pedestal (1003) used with the
+    Sunstone (934) leaving bit 650 and 244 at 2; 1006 pushed lit going to 81.
+    The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 50) or not path.exists():
+        return 0
+    if not (worlds/'atlantis-81.svw').exists():
+        raise SystemExit('FAIL: Fate of Atlantis\'s stone lock\'s screen (room 81) not exported (export atlantis again: tools/export_worlds.py)')
+    missing = [f'c{c}-p{p}' for c in range(119, 123) for p in range(1, 9) if not (worlds/f'atlantis-c{c}-p{p}.svc').exists()]
+    rows = valued_answers(path, takes=True, others=True)
+    wrong = [('poses', missing)] if missing else []
+    grid = sorted((a for a in rows if a[0] == 81 and a[1] == 204 and a[2] == LOOK and a[3] == 0), key=lambda a: a[4])
+    cells = [o for a in grid for o in a[11]]
+    if [a[4] for a in grid] != list(range(1, 18)) or any(sorted(o[1] for o in a[11]) != list(range(1, 14)) or any(o[0] != 81 or o[2] > 8 for o in a[11]) for a in grid) or not any(o[2] == 4 for o in cells):
+        wrong.append(('grid', [a[4] for a in grid], len(cells)))
+    aims = [a for a in rows if a[0] == 81 and a[1] == 201 and a[2] == LOOK and a[3] == 0 and a[4] == 73]
+    sun = {3: 1, 4: 3, 1: 5, 2: 7}
+    # (worldReadingKey of 241 to 243 (mask 0x1C): 241's index, then 242's
+    # by 4, 243's by 16.)
+    want = {(a - 1) + 4 * (b - 1) + 16 * (2 * b - 2 + e): {218: sun[a], 219: 0, 220: 0} for a in range(1, 5) for b in range(1, 5) for e in range(2)}
+    got = {a[5]: a[7] for a in aims}
+    if len(aims) != 32 or got != want:
+        wrong.append(('targets', len(aims), sorted(k for k in want if got.get(k) != want[k])[:8]))
+    arrivals = {a[5]: a for a in rows if a[0] == 73 and a[1] == 211 and a[2] == WALK and a[3] == 0 and a[4] == 81}
+    for kept in (0, 1, 2):
+        opened, shut = arrivals.get(kept | 1 << 8), arrivals.get(kept)
+        if not opened or not shut:
+            wrong.append(('arrival', kept, bool(opened), bool(shut)))
+            continue
+        door = [o for o in opened[11] if o[0] == 73 and o[1] == 997]
+        if len(door) != 1 or door[0][2] != 1 or not door[0][3] & 2 or any(o[1] == 997 for o in shut[11]):
+            wrong.append(('door', kept, door))
+    used = [a for a in rows if a[0] == 73 and a[1] == 1003 and a[2] == USE and a[4] == 934]
+    if not used or any(a[7].get(0x8000 + 650) != 1 or a[7].get(244) != 2 for a in used):
+        wrong.append(('pedestal', [(a[5], a[7]) for a in used]))
+    pushed = [a for a in rows if a[0] == 73 and a[1] == 1006 and a[2] == PUSH]
+    if sorted({(a[5], a[6]) for a in pushed}) != [(0, 0), (1, 81)]:
+        wrong.append(('pushed', sorted((a[3], a[5], a[6]) for a in pushed)))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s stone lock not filed as room 81\'s scripts play it: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return len(grid) + len(aims) + len(arrivals) + len(used) + len(pushed)
 
 
 def answer_effects(path):
@@ -2557,6 +2611,9 @@ if __name__ == '__main__':
         reading = check_reading(worlds)
         if reading:
             print(f'PASS: Fate of Atlantis\'s book read on its own screen: its taps, five pages, their prints by the picks 98 draws: {reading} rows (from 0530)')
+        lock = check_stone_lock(worlds)
+        if lock:
+            print(f'PASS: Fate of Atlantis\'s stone lock: room 81\'s grid, its targets by the picks, room 73\'s arrival from it on each path, the pedestal and the stone: {lock} rows (from 0531)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4536,6 +4593,15 @@ if __name__ == '__main__':
         rbCases = 4 if exported_since(worlds, 'atlantis', 49) and (worlds/'atlantis-83.svw').exists() else 0
         if rbCases and (not rb or rb.group(6) != '0' or rb.group(1) != rb.group(2) or int(rb.group(2)) < rbCases or int(rb.group(3)) < 2 or int(rb.group(4)) < 1 or int(rb.group(5)) < 1):
             raise SystemExit('FAIL: Fate of Atlantis\'s reading (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0531) Fate of Atlantis's stone lock, where its export is
+        # 0531's (atlantis-v50).
+        sl = re.search(r"selftest Fate of Atlantis's stone lock: (\d+) of (\d+) played as a player plays them .*?, (\d+) shown, (\d+) opened, (\d+) kept through saves and loads; (\d+) failed", output)
+        slCases = 4 if exported_since(worlds, 'atlantis', 50) and (worlds/'atlantis-81.svw').exists() else 0
+        if slCases and (not sl or sl.group(6) != '0' or sl.group(1) != sl.group(2) or int(sl.group(2)) < slCases or any(int(sl.group(k)) < 1 for k in (3, 4, 5))):
+            raise SystemExit('FAIL: Fate of Atlantis\'s stone lock (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if sl:
+            print(f'PASS: {sl.group(1)} of Fate of Atlantis\'s stone lock played as a player plays them (the Sunstone on the pedestal, room 81 shown lit, a piece turned, 997 opened on the target only), '
+                  f'{sl.group(3)} shown, {sl.group(4)} opened, {sl.group(5)} kept')
         if rb:
             print(f'PASS: {rb.group(1)} of Fate of Atlantis\'s reading played as a player plays them (937 looked at: room 83, its picks drawn, pages 1 and 3 as filed, back; refused in the dig unlit), '
                   f'{rb.group(3)} pages, {rb.group(4)} kept, {rb.group(5)} dark')
@@ -5926,8 +5992,9 @@ if __name__ == '__main__':
         # no place; from 0487 The Dig's lab's panel's close-up, room 74, the
         # close-up its tap shows (counted here from 0515); from 0530 Fate of
         # Atlantis's book's pages, room 83, the screen its Look shows carried,
-        # no place.)
-        insides = {'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # no place; from 0531 its stone lock, room 81, the screen the Thera
+        # dig's stone shows lit, no place.)
+        insides = {'atlantis-81.svw', 'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

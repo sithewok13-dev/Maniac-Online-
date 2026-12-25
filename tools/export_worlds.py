@@ -326,6 +326,12 @@ def main():
         if readings:
             print('\n'.join(readings) + '\nFAIL: a book\'s pages not as its scripts show them (common/scummverse_world_catalog.h, kWorldReadings)')
             return 1
+        # (From 0531 a lock of stone dials not as its scripts turn and check
+        # it, or its pieces not exported, kWorldStoneLocks.)
+        stones = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldStoneLocks)' in line]
+        if stones:
+            print('\n'.join(stones) + '\nFAIL: a lock of stone dials not as its scripts play it (common/scummverse_world_catalog.h, kWorldStoneLocks)')
+            return 1
         # (From 0470 a vortex's doors or levers not as its game starts them, kWorldVortexRows.)
         vortices = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldVortexRows)' in line]
         if vortices:

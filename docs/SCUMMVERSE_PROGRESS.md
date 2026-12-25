@@ -40198,3 +40198,203 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0527: its reading export after 0502's value-bytes
   check in export.inc; the tour's close-up list keeps stack16's dig-74 with
   0530's atlantis-83.
+
+## Patch 0531 — Fate of Atlantis's stone lock: the Sunstone in the Thera dig's pedestal, room 81's sun dial on its own screen, the way down opened (atlantis export version 50)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 50 ("atlantis-v50", catalog `? 25`). Incremental on 0530. Item 5
+(D3a) of S/atl13/design.md, room 73's path only. Room 81 (its entry and
+locals 200 to 208), room 73 (1003, 1006, its entry and local 211) and room
+72's pedestal were re-read with descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **The pedestal (room 73's 1003).** Use with the Sunstone (934) sets bit
+  650 and Var 244 (the sun dial) to 2. It shows 1006 (the stone in it:
+  state 1, touchable) and takes the stone (owner 0). Pull and Pick up shut
+  997 and lock walk boxes 10 and 11.
+- **The stone in it (1006).** Push, Pull, Use and Look with the dig lit
+  (bit 354, kept as kWorldClassValue + 72) load room 81. Unlit, they say a
+  line. Pick up gives 934 back, clears bits 650 and 653 and Var 244, and
+  puts 1006 at state 0, untouchable.
+- **Room 81, the close-up (bit 69 set).** Var 224 holds the room left.
+  - Local 200 draws the dials. The sun is actors 5 to 8 in costumes 119 to
+    122. Local 202 puts piece k at value v at spot (v - 1 + 2k) mod 8 of an
+    eight-spot ring, in that spot's pose.
+  - Local 201 sets the targets 218 to 220 from the book's picks 241 to 243.
+    For room 73 only 218 is set, from 241: 3, 4, 1, 2 give 1, 3, 5, 7.
+  - Local 204 reads the pointer's region from string 35. The string is a
+    grid 13 cells wide of 16 by 10 pixels from (53, 21), with codes '0' to
+    '8'. The moon's and the world's regions fall back to the sun's when
+    those stones are not in.
+  - Local 205 handles a tap. A piece or the sun's region turns the sun one
+    back (206 wraps it to 1 to 8). The middle (region '4') runs 207 [1].
+    Anything else runs 207 [0].
+  - Local 207 [1] sets bit 653 when 244 equals 218 (room 73 checks the sun
+    alone), then loads the room left. 207 [0] loads it without checking.
+- **Room 73's arrival from 81 (local 211, Var 224 = 81, bit 653).** It
+  clears 653. If 997 is shut, it opens 997 (state 1, touchable) and unlocks
+  boxes 10 and 11. It then says its path's lines (Var 238: 1 fists, 2 wits,
+  3 team).
+
+### What changes
+
+- **Catalog.** A new table kWorldStoneLocks has 1 row: room 73, pedestal
+  1003, stone 1006, screen 81, the three stones, bits and dials, the
+  targets, bit 653, the actors, costumes, hole, way back, grid geometry and
+  the locals. There are helpers worldStoneSeat, worldStoneTurn,
+  worldStoneRegion, worldStoneTargets, worldStoneChecks and
+  worldStoneOpens, plus the ring kWorldStoneRing. New rows:
+  - kWorldDoorBoxes: 2 (boxes 10 and 11 with 997);
+  - kWorldKeptValues: 2 (bit 650 {1}; 244 {1..8});
+  - kWorldValueRevealeds: 2 (1003, 1006);
+  - kWorldValueReaders: 6 (1003 Use with 934; 1006 Pick up by bit 650;
+    1006 Push, Pull, Use and Look by the lit class +72);
+  - kWorldValueAways: 4 (those four to 81);
+  - kWorldValueAlsos: 1 (1006's Pick up also clears 244).
+- **Export (scummverseExportStoneLocks).** It sets up room 81 as its entry
+  leaves it for room 73, then checks each of the following against the
+  catalog and files it as valued answers ("SVOB"):
+  - 200's hole and the grid string;
+  - 202's seats at each value;
+  - 204's region in every cell for each moon/world combination;
+  - 205's turns and its middle/elsewhere taps;
+  - 201's targets for all 32 picks;
+  - 207 through room 73's loading and its arrival (211) on each path,
+    opened and not.
+
+  It also exports screen 81 and the sun's 32 poses (costumes 119 to 122,
+  poses 1 to 8). The things export files 1003's and 1006's answers. A
+  mismatch makes tools/export_worlds.py fail.
+- **Sandbox.** 1006's answer going to 81 shows the stone lock's screen
+  (stoneShow), with the four pieces at the kept dial. A tap on a piece or
+  the sun's region turns the dial (stoneTurn). The way back leaves. The
+  middle checks against the filed targets for the kept picks (drawn first
+  if the book was never read) and leaves (stoneLeave). Back in room 73, the
+  filed arrival for the kept path, opened or not, is played: 997's picture
+  and touch, and the lines.
+
+### Fixes made while finishing (atlc2)
+
+- **The export's arrival landed in room 10.** 211 ends by following the
+  player with the camera, and the export's saved state had the player
+  actor in room 10, so the camera loaded room 10. The export now puts the
+  player actor in room 73 when it sets up the screen, as the stone's answer
+  leaves them.
+- **The sandbox self-test said the screen was not shown when it was.** Its
+  `shown` check compared catalog row addresses. The catalog's tables are
+  `static const` in a header, so each compilation unit has its own copy,
+  and two inline helpers can return rows from different copies. It now
+  compares the rows' game, room and screen.
+- **test_panel compared row addresses too.** Its 0531 case asserted that
+  worldStoneLock and worldStoneScreen return the same row by comparing the
+  pointers. It now compares the rows' room and pedestal (no catalog row
+  address is compared, and no pointer difference into a kWorld table is
+  taken, anywhere in the patch).
+
+### Tests
+
+All on this machine, in /home/user/chains/c531 (0530 + this patch). The
+binary that made the exports (r3) is the tree's first full build of this
+state; a clean rebuild (make clean, make) was checked against it too.
+
+- Build (make -C build/null -j3): exit 0. Clean rebuild: exit 0; its
+  binary differs from r3's only by the build date and by object files that
+  r3's build directory had compiled from another checkout's path (the
+  `__FILE__` strings of unchanged upstream files): same size (23004400
+  bytes). Its Atlantis-only export: exit 0, byte-identical to r3's (diff -rq: 0 lines). Its verbs self-test on
+  the full export: exit 0, 55 lines all "0 failed", the stone lock 4 of 4.
+- tools/test_panel.cpp (-std=c++11, ASan/UBSan): 200 PASS, exit 0, with
+  the 0531 case (also after the row-address fix below).
+- The 21 portable unit tests (run-all.sh, sanitizers as AGENTS.md names
+  them): 21 passed, 0 failed.
+- Atlantis-only export: exit 0, 121 scenes, 79 characters; against 0530's:
+  36 entries differ, all atlantis (atlantis-things.svo changed; v49.svx
+  gone, v50.svx, atlantis-81.svw and the 32 poses atlantis-c119..c122-p1..p8
+  new).
+- Two full exports of every game: both exit 0 (834 scenes, 419 characters,
+  12 verb panels, 1627 s for the first); byte-identical with each other
+  (diff -rq: 0 lines). Against the full export of 0530 (833 scenes, 387
+  characters): the same 36 entries, 0 outside atlantis. No kWorldStoneLocks
+  warning in the export log.
+- Python checks on the full export: check_stone_lock 61 rows, check_reading
+  215, check_statues 4, check_stones 51, check_fists 15, check_lit73 1,
+  check_dig_wits 20, check_whole_vars 580: all PASS. Atlantis's valued
+  answers (SVOB): 430 -> 539.
+- Sandbox self-tests on the full export: verbs exit 0 (55 summary lines,
+  every one "0 failed"); the stone lock line: 4 of 4 played, 1 shown,
+  1 opened, 1 kept through saves and loads, 0 failed; Atlantis's reading
+  still 4 of 4. Doors exit 0 (1873 tried, 1861 through, 0 failed; opening
+  49 of 49). Tour exit 0 (796 stops: 648 on foot, 148 warped, 0 not shown,
+  0 doors not reached, 0 failed).
+- Full `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <the first full export>`: exit 0, 227 PASS lines, among them the
+  stone lock's 61 rows and its 4 played cases.
+- Mutations, 19, each applied to the tree once and restored (all three
+  files byte-identical to before afterwards):
+  - catalog, caught by test_panel's 0531 case (abort, exit 134, at its
+    asserts): m1 the pedestal 1003 -> 1004; m2 the starts {2, 2, 1} ->
+    {3, 2, 1}; m3 the sun's costumes 119 -> 120; m4 kWorldStoneRing's first spot;
+    m5 worldStoneTurn's step for the third dial; m6 worldStoneRegion's
+    moon fallback; m7 worldStoneTargets' first value for 241 = 3; m8
+    worldStoneChecks without room 73; m9 the second door box 11 -> 12; m10
+    the away of 1006's Push 81 -> 82; m11 the version `? 25` -> `? 24`
+    (the version assert); m12 the dial's values 1..8 -> 1..7.
+  - export: x1 (the player actor not put in room 73) fails the export
+    itself (exit 1, the arrival landing in room 10) and check_stone_lock;
+    x2 (the grid's columns filed one off), x3 (the opened and unopened
+    arrivals filed swapped), x4 (the targets filed with the screen, not the
+    room) each export exit 0 but fail check_stone_lock (grid, door and
+    targets rows respectively).
+  - sandbox, caught by the verbs self-test (exit 1, the stone lock line
+    failed): s1 the dial kept unturned (2 of 4: "the middle tapped at 1"
+    case); s2 the middle opening without the check (2 of 3: "the middle
+    tapped at 2" opened); s3 the screen never shown (2 of 3: "1006 pushed
+    lit").
+- Chain: `GIT_INDEX_FILE=<copy of 0530's engine index> git apply --cached
+  0531-engine.patch` gives tree aa9cddf8be5cbb9c0831e66eb84ec4f25ac50b88,
+  the working tree's (5 files, no new ones). 0531-root.patch (3 files)
+  applies on 0530's tools and gives this tree's.
+- Not run (at delivery; test_startup since run, below): the other data suites (story, playthroughs,
+  differential), the Apple build. Not tested on a device.
+
+### Design changes and questions (most faithful default taken)
+
+- Only room 73's path is done. Room 72's pedestal 992 (labyrinth instance
+  178, not exported) and the moon's and world's dials (bits 651 and 652,
+  the other stones) are follow-ups (coordinator decision). The catalog's
+  helpers already cover rooms 33, 48, 59 and 178, and the test_panel case
+  checks them.
+- Room 81's palette by the room left (local 208) is not exported. The
+  screen is exported in room 81's own colours.
+- Bit 653 is never kept: the arrival clears it, as in the original.
+
+### Counts the stacker must fix
+
+- test_panel: 199 -> 200 PASS lines (the 0531 case, after 0530's). Its
+  kWorldValueReaders count for atlantis room 73 goes 31 -> 37, dig
+  9 -> 15, alsos 3 -> 4. Zak's kWorldDoorBoxes loop now skips game 4.
+- New table kWorldStoneLocks (1 row) and its helpers. No new kept classes
+  (it reads 0512's +72, the generator), no ValueBits rows, no new
+  pseudo-values. Slots +83 to +89 and ValueBits +22 to +25 are still unused.
+- kWorldKeptValues +2, kWorldDoorBoxes +2, kWorldValueRevealeds +2,
+  kWorldValueReaders +6, kWorldValueAways +4, kWorldValueAlsos +1 (all
+  Fate of Atlantis).
+- Atlantis export `? 25` ("atlantis-v50").
+- Atlantis's valued answers ("SVOB") 430 -> 539. New files atlantis-81.svw
+  and atlantis-c119..c122-p1..p8.svc (32).
+- test_sandbox_engine.py: check_stone_lock, the stone lock verbs line
+  (4 cases, gated on v50 and atlantis-81.svw), and atlantis-81.svw among
+  the tour's insides.
+
+- `tools/test_startup.py build/null/scummvm` (the clean rebuild), run on request after delivery: 37 tests, OK.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0530: atlbuild's final; version atlantis 25 (0541's
+  26 after it, as planned); door boxes: Zak's 0495 rows kept with its two,
+  test_panel's door-box check takes both (Zak's three, Atlantis's by its
+  case); its touchable-things row without the 0478 Full Throttle 258 row
+  (stack16's 0489 keeps it as kept class + 61); value-readers tail with
+  1010's row at + 21 (0512 as stacked); the tour's close-up list takes
+  atlantis-81 with the stack's dig-74.

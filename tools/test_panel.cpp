@@ -4794,7 +4794,7 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const int zak = 11;
 		int boxes = 0, stands = 0, starts = 0, readers = 0, bins = 0;
-		for (const WorldDoorBox &d : kWorldDoorBoxes) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400))); } // (from 0495 the Sphinx's legs' too)
+		for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game != 4) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400))); } // (from 0495 the Sphinx's legs' too) (from 0531 Fate of Atlantis's two: see its case)
 		assert(boxes == 3 && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
 		for (const WorldValueStand &w : kWorldValueStands) { ++stands; assert(w.game == zak && w.room == 11 && w.var == 0x8000 + 1575 && w.value == 1 && w.actor == 9 && w.at == 262); }
 		assert(stands == 1 && worldValueStand(zak, 11, 0x8000 + 1575, 1) && !worldValueStand(zak, 11, 0x8000 + 1575, 0) && !worldValueStand(zak, 11, 248, 1));
@@ -6547,7 +6547,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 31 /* (from 0512 the Thera dig off the fists path, six; from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 37 /* (from 0531 the stone lock's pedestal and stone, six; from 0512 the Thera dig off the fists path, six; from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -10711,7 +10711,7 @@ int main() {
 			pick += v.object == 1005 && v.kind == kWorldVerbPickUp && !v.with && !v.need && !v.reads && !worldValueAlso(v);
 		}
 		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == atlantis;
-		assert(push == 2 && pick == 1 && dig == 9 /* (from 0512 nine: see its case) */ && alsos == 3 /* (from 0512 the tank's too) */ && worldValueRevealed(atlantis, 73, 1005) && !worldValueRevealed(atlantis, 73, 1004));
+		assert(push == 2 && pick == 1 && dig == 15 /* (from 0512 nine; from 0531 fifteen: see their cases) */ && alsos == 4 /* (from 0512 the tank's too; from 0531 1006's) */ && worldValueRevealed(atlantis, 73, 1005) && !worldValueRevealed(atlantis, 73, 1004));
 		const WorldValueArrival *w = worldValueArrival(atlantis, 52);
 		assert(w && w->var == 238 && w->first == 2 && w->last == 2 && !w->need && !w->also && worldKeptStart(atlantis, 238) == 3 && (1 ^ worldKeptStart(atlantis, 238)) == w->first);
 		int arrivals = 0;
@@ -10870,6 +10870,94 @@ int main() {
 		assert(worldReadingKey(1 | 4, mid) == 5 + 12 * 2 && worldReadingKey(8 | 16, mid) == 0 + 4 * 1 && worldReadingPicked(mid) && worldReadingPicked(one) && worldReadingPicked(last));
 	}
 	std::puts("PASS: from 0530 Fate of Atlantis's book read on its own screen (937, room 83, its picks by 98 into 239 to 243, kWorldReadings), in the catalog");
+	// (From 0531) Fate of Atlantis's stone lock (kWorldStoneLocks): room 73's
+	// pedestal 1003 and stone 1006, its screen room 81, the Sunstone (934)
+	// setting bit 650 and 244 at 2; the pieces' spots and poses as 202 puts
+	// them (actors 5 to 8, costumes 119 to 122); the turns as 205 and 206
+	// make them; the regions as 204 remaps them; the targets as 201 sets them
+	// by 241 to 243 for each room it names, room 73's by 241 alone; the check
+	// as 207 makes it (room 73's the sun alone, room 23's none of these); the
+	// rows of kWorldValueReaders, kWorldValueAways, kWorldValueAlsos,
+	// kWorldValueRevealeds, kWorldKeptValues and kWorldDoorBoxes it needs; no
+	// second lock; version 50 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(worldExportVersion("atlantis") >= 50);
+		const WorldStoneLock *l = worldStoneLock(atlantis, 73);
+		assert(l && worldStoneScreen(atlantis, 81) && worldStoneScreen(atlantis, 81)->room == l->room && worldStoneScreen(atlantis, 81)->pedestal == l->pedestal && !worldStoneLock(atlantis, 72) && !worldStoneScreen(atlantis, 83) && !worldStoneLock(atlantis + 1, 73) && sizeof(kWorldStoneLocks) / sizeof(kWorldStoneLocks[0]) == 1);
+		assert(l->pedestal == 1003 && l->stone == 1006 && l->screen == 81 && l->stones[0] == 934 && l->stones[1] == 935 && l->stones[2] == 936);
+		assert(l->bits[0] == 0x8000 + 650 && l->bits[1] == 0x8000 + 651 && l->bits[2] == 0x8000 + 652 && l->dials[0] == 244 && l->dials[1] == 245 && l->dials[2] == 246 && l->starts[0] == 2);
+		assert(l->targets[0] == 218 && l->targets[1] == 219 && l->targets[2] == 220 && l->opened == 0x8000 + 653 && l->firstSun == 5 && l->costumes[0] == 119 && l->hole == 1093 && l->back == 1094 && l->holeState == 1 && l->backState == 2);
+		assert(l->code == 35 && l->gridLeft == 53 && l->gridTop == 21 && l->cellW == 16 && l->cellH == 10 && l->gridWide == 13 && l->gridLeft + l->gridWide * l->cellW == 261);
+		assert(l->lit == kWorldClassValue + 72 && l->left == 224 && l->draw == 200 && l->aim == 201 && l->seat == 202 && l->pointer == 204 && l->taps == 205 && l->check == 207 && l->arrival == 211 && l->path == 238 && l->door == 997);
+		const WorldKeptClass *generator = worldKeptClass(atlantis, l->lit);
+		assert(generator && generator->object == 1002 && generator->cls == 12);
+		// (202's spots: at 1 the pieces at spots 1, 3, 5 and 7, each one on.)
+		const int at1[4][3] = {{161, 172, 1}, {247, 103, 3}, {158, 35, 5}, {68, 100, 7}}, at2[4][3] = {{225, 151, 2}, {222, 57, 4}, {103, 51, 6}, {92, 150, 8}};
+		for (int k = 0; k < kWorldStonePieces; ++k) {
+			int x, y, pose;
+			worldStoneSeat(k, 1, x, y, pose);
+			assert(x == at1[k][0] && y == at1[k][1] && pose == at1[k][2]);
+			worldStoneSeat(k, 2, x, y, pose);
+			assert(x == at2[k][0] && y == at2[k][1] && pose == at2[k][2]);
+			worldStoneSeat(k, 8, x, y, pose);
+			assert(pose == (7 + 2 * k) % 8 + 1);
+			worldStoneSeat(k, 9, x, y, pose);
+			int x1, y1, p1;
+			worldStoneSeat(k, 1, x1, y1, p1);
+			assert(x == x1 && y == y1 && pose == p1);
+		}
+		for (int v = 1; v <= 8; ++v) assert(worldStoneTurn(0, v) == (v == 1 ? 8 : v - 1) && worldStoneTurn(1, v) == worldStoneTurn(0, v) && worldStoneTurn(2, v) == (v <= 2 ? v + 6 : v - 2));
+		assert(worldStoneRegion('1', false, false) == '1' && worldStoneRegion('2', false, false) == '1' && worldStoneRegion('2', true, false) == '2' && worldStoneRegion('3', false, false) == '1' && worldStoneRegion('3', true, false) == '2' && worldStoneRegion('3', true, true) == '3');
+		for (int c = '5'; c <= '8'; ++c) assert(worldStoneRegion(c, false, false) == '1' && worldStoneRegion(c, true, false) == '2' && worldStoneRegion(c, false, true) == '3');
+		assert(worldStoneRegion('4', false, false) == '4' && worldStoneRegion('0', true, true) == '0');
+		// (201: 241 3, 4, 1, 2 the sun's 1, 3, 5, 7, room 73's nothing more.)
+		const int sun[5] = {0, 5, 7, 1, 3};
+		for (int a = 1; a <= 4; ++a)
+			for (int b = 1; b <= 4; ++b)
+				for (int e = 1; e <= 8; ++e) {
+					int t[kWorldStoneDials];
+					worldStoneTargets(73, a, b, e, t);
+					assert(t[0] == sun[a] && !t[1] && !t[2]);
+					worldStoneTargets(178, a, b, e, t);
+					assert(t[0] == sun[a] && !t[1] && !t[2]);
+					worldStoneTargets(33, a, b, e, t);
+					assert(t[0] == sun[a] && t[1] >= 1 && t[1] <= 8 && t[2] == sun[a] - 1);
+					worldStoneTargets(48, a, b, e, t);
+					assert(t[0] == (sun[a] + 4 - 1) % 8 + 1);
+				}
+		int t[kWorldStoneDials];
+		worldStoneTargets(59, 3, 1, 4, t);
+		assert(t[0] == 1 && t[1] == 5 && t[2] == 7);
+		worldStoneTargets(59, 2, 1, 8, t);
+		assert(t[0] == 7 && t[1] == 1 && t[2] == 7);
+		worldStoneTargets(33, 1, 3, 1, t);
+		assert(t[0] == 5 && t[1] == 3 && t[2] == 4);
+		const int d[3] = {5, 1, 1}, a[3] = {5, 2, 3}, b[3] = {4, 1, 1};
+		assert(worldStoneOpens(73, d, a) && !worldStoneOpens(73, b, a) && !worldStoneOpens(33, d, a) && worldStoneOpens(59, d, d) && !worldStoneOpens(23, d, d) && worldStoneChecks(73) == 1 && worldStoneChecks(33) == 2 && worldStoneChecks(48) == 3);
+		// (Its rows elsewhere.)
+		int readers = 0, aways = 0, alsos = 0, kept650 = 0, kept244 = 0, boxes = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == atlantis && v.room == 73 && (v.object == 1003 || v.object == 1006)) {
+				++readers;
+				assert(!v.need && !v.bare && !v.later && !v.kids && !v.marks);
+				if (v.object == 1003) assert(v.kind == kWorldVerbUse && v.with == 934 && !v.reads);
+				else if (v.kind == kWorldVerbPickUp) assert(!v.with && v.reads == l->bits[0] && worldValueAlso(v) == 244);
+				else assert((v.kind == kWorldVerbPush || v.kind == kWorldVerbPull || v.kind == kWorldVerbUse || v.kind == kWorldVerbLook) && !v.with && v.reads == l->lit);
+			}
+		for (const WorldValueAway &w : kWorldValueAways) if (w.game == atlantis) { ++aways; assert(w.room == 73 && w.object == 1006 && w.to == 81); }
+		for (const WorldValueAlso &w : kWorldValueAlsos) alsos += w.game == atlantis && w.object == 1006;
+		for (const WorldKeptValue &k : kWorldKeptValues) {
+			if (k.game == atlantis && k.var == l->bits[0]) { ++kept650; assert(k.values[0] == 1 && !k.values[1]); }
+			if (k.game == atlantis && k.var == 244) { ++kept244; for (int v = 0; v < 8; ++v) assert(k.values[v] == v + 1); }
+			assert(k.game != atlantis || k.var != l->opened);
+		}
+		for (const WorldDoorBox &w : kWorldDoorBoxes) if (w.game == atlantis) { ++boxes; assert(w.room == 73 && (w.box == 10 || w.box == 11) && w.door == 997); }
+		assert(readers == 6 && aways == 4 && alsos == 1 && kept650 == 1 && kept244 == 1 && boxes == 2 && worldDoorBoxes(atlantis, 73) && !worldDoorBoxes(atlantis, 72));
+		assert(worldValueRevealed(atlantis, 73, 1003) && worldValueRevealed(atlantis, 73, 1006) && !worldValueRevealed(atlantis, 73, 997));
+	}
+	std::puts("PASS: from 0531 Fate of Atlantis's stone lock (room 73's 1003 and 1006, its screen room 81: its pieces, turns, regions, targets and check as its scripts make them, kWorldStoneLocks), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
