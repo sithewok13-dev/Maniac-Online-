@@ -54331,3 +54331,18 @@ Not tested on an iPhone.
   kWorldCarriedLibraryCard, so the constant and its note are all that
   change. The carried-row counts read 32 (0565's two checks, notes added).
   Not tested on an iPhone.
+
+### 0680 to 0682 regenerated (stack20)
+
+Landed 0680, 0682 come after patches new in this stack (file order), so they
+are regenerated against the tree up to 0670. Each keeps its own change;
+context, catalog positions, counts and export-version notes differ
+(conflict and renumbering only). again regenerated, over 0551 to 0670 as
+stacked here: its 17 catalog regions ours (each ours has every row stack20
+adds; theirs only its static inline and stack19's older rows), then
+tools/regen_0680.py engine (the stack19 method). --check exits 0; one
+definition each of worldGameIndex, worldValueClockIndex, worldLinkIndex
+and kWorldEndTapValue; the 13 address lines it lists are its known
+same-unit ones, as in stack19. its load line merged 3-way with 0574's
+cockpit-value clause. The patches bootstrap to the stacked tree. Not
+tested on an iPhone.

@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index bd6e141f..c92e9ef7 100644
+index 8fab4630..4a9fc808 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -5427,7 +5427,8 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5808,7 +5808,8 @@ static const WorldValueReader kWorldValueReaders[] = {
  	// and 93 keep it (read with descumm, nothing copied), by 155: opened, it
  	// starts 76, which exposes it (1) while its holder is in a lit place
  	// with the main power on (the export plays it where it lies; in the
@@ -12,7 +12,7 @@ index bd6e141f..c92e9ef7 100644
  	// line by 155; used with the darkroom's tray (room 23, 391; script 77)
  	// by Michael alone (the kids' mask, 1 << 4), with the main power on: the
  	// tray's developer (171 at 3 or 4) develops it, ruined (2) if it was
-@@ -7613,6 +7614,41 @@ static inline int worldValueAlso(const WorldValueReader &v) {
+@@ -8186,6 +8187,41 @@ static inline int worldValueAlso(const WorldValueReader &v) {
  		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
  	return 0;
  }
@@ -55,10 +55,10 @@ index bd6e141f..c92e9ef7 100644
  // `marks`, `powered` or `later`): the export plays each as it plays an answer
  // of two (or of one, no `with`) with the value it reads at each it can hold,
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index bb5bb9fb..366e2126 100644
+index 73a7824c..05e89092 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -1775,9 +1775,17 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+@@ -1792,9 +1792,17 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
  	if (dead) return true;
  	if (!reader || !PanelBridge::thingAnswer(c.game, room, c.id, kind, from, 0, after, flags, four, count, 64, lines, valued)) return false;
  	for (int k = 0; k < count; ++k) { three[3 * k] = four[4 * k]; three[3 * k + 1] = four[4 * k + 1]; three[3 * k + 2] = four[4 * k + 3] ? 2 : four[4 * k + 2]; }
@@ -77,7 +77,7 @@ index bb5bb9fb..366e2126 100644
  	othersAfter(c.game, three, count, room, c.id);
  	// (From 0457 one its answer uses up alone (owned by none after, its
  	// record's firstGone): gone, as one used with another carried is. Day of
-@@ -1788,6 +1796,10 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
+@@ -1805,6 +1813,10 @@ bool SandboxEngine::valueCarried(int item, int kind, int from, int usedIn) {
  			if (_carried[n].game == c.game && _carried[n].room == c.room && _carried[n].id == c.id) { useUp((int)n); break; }
  	touchesAfter(c.game, room, c.id, kind, from, 0, valued);
  	valuesAfter(c.game, *reader, from, valued);
@@ -88,7 +88,7 @@ index bb5bb9fb..366e2126 100644
  	int hands[3 * 8];
  	if (PanelBridge::answerHands(c.game, room, c.id, kind, from, 0, hands, 8, valued)) handsAfter(c.game, room, c.id, kind, from, 0, valued);
  	return true;
-@@ -2132,6 +2144,42 @@ bool SandboxEngine::placeDark(int game, int room) const {
+@@ -2149,6 +2161,42 @@ bool SandboxEngine::placeDark(int game, int room) const {
  	return PanelBridge::mainPower(game, powerRoom, powerId, off) && PanelBridge::unpowered(game, room) && game == _game && pictureOf(powerRoom, powerId) == off;
  }
  
@@ -131,7 +131,7 @@ index bb5bb9fb..366e2126 100644
  // The mansion's flashlight, carried and turned on: in a dark place its
  // beam where the pointer last was (as the original's follows the cursor),
  // else round the one played.
-@@ -5899,9 +5947,9 @@ void SandboxEngine::speak(int actor, const Common::String &line, int color) {
+@@ -6062,9 +6110,9 @@ void SandboxEngine::speak(int actor, const Common::String &line, int color) {
  // one of someone not here told over the place (speakerHere), as no one's
  // are: before, said by the one played in their colour, as if theirs (Full
  // Throttle's room 54, its bartender's 172 lines Ben's).
@@ -143,7 +143,7 @@ index bb5bb9fb..366e2126 100644
  		int speaker, costume, color;
  		char text[256];
  		if (!PanelBridge::answerLine(game, room, id, kind, from, with, k, speaker, costume, color, text, sizeof(text), valued) || !*text) continue;
-@@ -12354,6 +12402,7 @@ void SandboxEngine::step(int ticks) {
+@@ -13170,6 +13218,7 @@ void SandboxEngine::step(int ticks) {
  	if (!_touring.on) timedStep(ticks);
  	if (!_touring.on) laterStep(ticks); // (from 0282)
  	if (!_touring.on) holderStep(ticks); // (from 0297)
@@ -151,7 +151,7 @@ index bb5bb9fb..366e2126 100644
  	duelStep(ticks); // (from 0298)
  	dialogStep(ticks); // (from 0302)
  	showingStep(ticks); // (from 0419)
-@@ -15043,6 +15092,10 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+@@ -15879,6 +15928,10 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
  			bool ended = false;
  			for (const WorldTalkFinal &f : kWorldTalkFinals) ended = ended || (f.game == g && f.ends == var);
  			if (ended && value != 1) continue;
@@ -162,16 +162,16 @@ index bb5bb9fb..366e2126 100644
  			// (From 0640 its players', a game whose switch lists them: who holds
  			// a thing one of them; a place left a room installed, x and y not
  			// below 0; else let go.)
-@@ -15053,7 +15106,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+@@ -15889,7 +15942,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
  			// (From 0529 a place's passes, kWorldRoomSequences: its step, passes
  			// and done bit within their most; else let go.)
  			const bool sequenced = g >= 0 && g < worldGameCount() && worldRoomSequenceValue(g, var, value) >= 0;
 -			if (g >= 0 && g < worldGameCount() && (sequenced || worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended ||
 +			if (g >= 0 && g < worldGameCount() && (sequenced || worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn || ended || litWaiting ||
- 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")) || (worldCockpitValue(g, var) && value >= 0 && value <= 0xFFFF))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings'; from 0574 a cockpit's)
  		}
  		Common::Array<Later> later;
-@@ -37223,6 +37276,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -40273,6 +40326,7 @@ Common::Error SandboxEngine::verbsTest() {
  	int jarContents = 0, jarContentsSteps = 0; // (from 0532)
  	int plantGrown = 0, plantSteps = 0; // (from 0533)
  	int filmDeveloped = 0, filmSteps = 0; // (from 0534)
@@ -179,7 +179,7 @@ index bb5bb9fb..366e2126 100644
  	int greenRoom = 0, greenRoomSteps = 0; // (from 0500)
  	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
  	Common::String walkedStuck[2][3];
-@@ -40069,6 +40123,51 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43119,6 +43173,51 @@ Common::Error SandboxEngine::verbsTest() {
  				if (ok) ++filmDeveloped;
  				else fail("the film not developed, ruined or given to Weird Ed, or the Purple Tentacle not led away, as scripts 77, 93 and 49 keep them", maniac);
  			}
@@ -231,7 +231,7 @@ index bb5bb9fb..366e2126 100644
  			// (6d) From 0500 room 12 as his scripts 51 and 161 keep it: Bernard
  			// at the way up tried, his own line, walked out by 456 to room 13;
  			// at the way down to the darkroom (458), the same; giving him the
-@@ -45137,6 +45236,9 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -48305,6 +48404,9 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0534 the film.)
  	warning("SCUMMVERSE sandbox selftest film: %d (%d of 7 steps: Dave at the tray, nothing; Michael at the empty tray, his line; developed; ruined, heated or exposed; "
  		"given to Weird Ed exposed, refused, then developed, his; the Purple Tentacle led away by him; kept through a save)", filmDeveloped, filmSteps);
@@ -242,10 +242,10 @@ index bb5bb9fb..366e2126 100644
  	warning("SCUMMVERSE sandbox selftest plant: %d (%d of 6 steps: the climb barred; the tap's water, nothing; the pool's, grown, still barred; the Pepsi given, drunk, "
  		"up and back down; the developer killing it, its line; the pool's water growing it again, kept through a save)", plantGrown, plantSteps);
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 016d3faa..11686e8a 100644
+index 2b70dd6c..39d2844e 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -265,7 +265,7 @@ private:
+@@ -281,7 +281,7 @@ private:
  	struct Said { int actor = -1, color = -1; Common::String text; };
  	Common::Array<Said> _saying;
  	int _speechColor = -1, _noticeColor = -1; // (the line said now, told now)
@@ -254,7 +254,7 @@ index 016d3faa..11686e8a 100644
  	int speakerHere(int game, int speaker, int costume) const; // a stage actor; -1: no one's, or someone not here (the place's notice)
  	bool speakerRight(int game, int speaker, int costume, int here) const; // (from 0270, the self-tests': whether `here` is who says it)
  	void speak(int actor, const Common::String &line, int color);
-@@ -334,6 +334,7 @@ private:
+@@ -367,6 +367,7 @@ private:
  	// mansion's circuit breakers) where its own scripts leave it dark then.
  	bool placeDark(int game, int room) const;
  	bool placeDim(); // (from 0511)
@@ -262,7 +262,7 @@ index 016d3faa..11686e8a 100644
  	void lightsSave(bool flush) const;      // (into the settings)
  	bool flashlightLit() const;             // the mansion's flashlight carried, on, in the dark
  	// Followers (the chat's Follow): those asked along walk after the one
-@@ -701,6 +702,7 @@ private:
+@@ -741,6 +742,7 @@ private:
  	bool holderKey(int game, int room, int id, int kind, int from, int with, int *key) const;
  	void holderAfter(int game, int room, int id, int kind, int from, int with, const int *key);
  	void holderStep(int ticks);
