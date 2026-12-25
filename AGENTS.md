@@ -19,6 +19,8 @@ be committed together to the project repository on a non-main branch.
 ## Validation
 
 Build: `make -C build/null -j3`. Startup: `python3 tools/test_startup.py build/null/scummvm`.
+CI's build.yml (null backend) runs every portable unit test below as its own step, with the flags given here
+(from 0684); a new unit test gets its build.yml step too.
 Portable contracts: compile tools/test_{portrait,mobile_layout,seats,conversation}.cpp
 with -Iengine and sanitizers, then run. CAMERA: tools/test_camera.cpp with
 engine/common/scummverse_camera.cpp (sanitizers); through the engine,

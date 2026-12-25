@@ -41811,3 +41811,63 @@ Story mode or the engine (patches/ and the IPA stamp stay at 0680/0681's).
   suite was not rerun for this root-only change.
 - build.yml parses as YAML. CI has not run it (not pushed to
   Maniac-Online-). Not tested on an iPhone.
+
+## Patch 0684 — CI runs every portable unit test: camera, tour, stage, panel, wanderers, restore point, sword and fist fights, the banjo challenge, conversations (TSan too where AGENTS.md says), custom characters, the IPA stamp
+
+A root-only patch on cd3f79f (claude/gameplay-fixes): no engine patch, no
+change to the engine or Story mode.
+
+- Before: CI's build.yml (null backend) ran 9 of the portable unit steps
+  (portrait, mobile_layout, seats, conversation, text, net and its TSan
+  build, world, talk_runtime), plus 0681's catalog-units and 0683's
+  stock-skip steps. The rest of AGENTS.md's unit list ran only by hand, so
+  a conversations (test_talks) regression in Loom got through CI.
+- Now 12 more steps, each `if: matrix.backend == 'null'`, one per area so a
+  failure names its test, and each with AGENTS.md's sources and flags
+  (`-Wall -Wextra -Werror`, ASan/UBSan, TSan where AGENTS.md says;
+  -std=c++11; -lpthread for the threaded ones):
+  - camera;
+  - tour (+TSan);
+  - stage (with scummverse_world.cpp);
+  - panel (with scummverse_panel.cpp and scummverse_world.cpp);
+  - wander (+TSan);
+  - restore;
+  - duel (+TSan);
+  - fists (+TSan);
+  - echo (+TSan; the banjo challenge, from 0503: on AGENTS.md's list,
+    not on the brief's, and included);
+  - talks (+TSan);
+  - test_custom_characters.py;
+  - test_package_ipa.py (AGENTS.md's IPA stamp test; not on the brief's
+    list either; included).
+- Skipped: none. None of these needs game data. Each needs only the
+  bootstrapped engine/ that CI's job already prepares (its bootstrap step
+  runs before them).
+- AGENTS.md (Validation): CI runs every portable unit test as its own step,
+  and a new unit test gets its build.yml step too.
+
+### Tested
+- On a bootstrapped tree at cd3f79f, each new step's `run` was read back
+  from the edited build.yml and run with `bash -e`, as CI runs it. All 12
+  passed. Times (4 cores, local):
+
+  | Step | Time |
+  |---|---|
+  | camera | 1.7 s |
+  | tour, both builds | 1.4 s |
+  | stage | 32.3 s |
+  | panel | 42.9 s |
+  | wander, both builds | 4.9 s |
+  | restore | 1.4 s |
+  | duel, both builds | 18.0 s |
+  | fists, both builds | 5.1 s |
+  | echo, both builds | 2.5 s |
+  | talks, both builds | 114.1 s |
+  | custom characters | 2.4 s |
+  | IPA stamp | 0.1 s |
+  | **Total** | **227 s, about 4 minutes** |
+
+  Expect somewhat more on CI's 2-core runner, mostly the talks and panel
+  compiles.
+- build.yml parses as YAML (28 steps in its job).
+- Not run in CI (not pushed to Maniac-Online-). Not tested on an iPhone.
