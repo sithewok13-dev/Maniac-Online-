@@ -1,8 +1,8 @@
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index f2eb61e7..4cfea143 100644
+index 45d1df7a..8f2d7f69 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -18890,19 +18890,19 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+@@ -19060,19 +19060,19 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
  			return _room == 82;
  		};
  		// (The end at `value`'s lines being said, with Elsa there or gone.)
@@ -30,7 +30,7 @@ index f2eb61e7..4cfea143 100644
  					if (same) return true;
  				}
  			}
-@@ -18914,9 +18914,9 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+@@ -19084,9 +19084,9 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
  			"the end's lines not filed for each end with Elsa there and gone, as its ends have her");
  		ok = ok && check(into() && (tap(kWorldVerbLook, end->crack), _room == 82), "the crack looked into without Elsa's fall: down into room 93");
  		ok = ok && check(into() && tap(kWorldVerbPickUp, end->thing) && (_saying.clear(), _speech.clear(), _notice.clear(), walkTo(end->leftX - 50, font->toY), true) &&
@@ -42,7 +42,7 @@ index f2eb61e7..4cfea143 100644
  		ok = ok && check(fall() && tap(kWorldVerbLook, end->crack) && _room == end->down && near(end->downX, end->downY) && !keptValue(g, ends), "the crack looked into once Elsa has fallen with the Grail: not down into room 93 at its entry's spot, or an end");
  		ok = ok && check(thingIn(end->ledge) >= 0 && thingIn(end->up) >= 0, "room 93 without its Grail on the ledge (945) or its way up (944)");
  		ok = ok && check(upTapped() && _room == 82 && carriedAt(82, end->thing) < 0 && keptValue(g, end->fell) == 1 && !keptValue(g, ends) && thingIn(end->crack) >= 0 &&
-@@ -18926,10 +18926,10 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+@@ -19096,10 +19096,10 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
  		ok = ok && check(tap(kWorldVerbLook, end->crack) && _room == 82, "the crack looked into with the Grail carried: down into room 93 again");
  		_saying.clear(); _speech.clear(); _notice.clear();
  		walkTo(end->leftX - 50, font->toY);

@@ -51600,3 +51600,11 @@ Not tested on an iPhone.
   stack's list after 0563's. Its + 74 to + 132 padding checks read "none the
   Last Crusade's" (other games' rows there as stacked). Not tested on an
   iPhone.
+
+### 0572 regenerated (stack20)
+
+Landed 0572 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0571. Each keeps its own change;
+context, catalog positions, counts and export-version notes differ
+(conflict and renumbering only). applied clean. The patches bootstrap to
+the stacked tree. Not tested on an iPhone.
