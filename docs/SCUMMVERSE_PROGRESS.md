@@ -52176,3 +52176,190 @@ after 0551/0660's talk runs; its test case after 0574's and 0575's
 (adjacent additions). applied clean (kept + 370 to + 373, 374 rows; its
 count checks stale until 0621, as in stack19). The patches bootstrap to
 the stacked tree. Not tested on an iPhone.
+
+## Patch 0604 — The Curse of Monkey Island: the cabana (room 26) in Explore mode. 442 on 670 gets through local 2007's menu; 675's hand reads the sum of 340 and 341, capped at 3 (the new kWorldSumValue); 666 on 668, 667 on 670 and 669's hand follow (comi export version 26, provisional)
+
+Re-cut onto 0538 + 0600 + 0601 + 0605 + 0602 + 0603 (root "0603 root" 4a75e90, engine "0603 engine" ea20fde0, whose trees are identical to the 0603 delivered), so it applies in number order after 0603. The earlier cut on 0602 (comibuild 9c7a36c) is replaced by this one. It was first written on the final 0600 tree. Design: the "Plan: 0603 (D4b ...)" section of agents/d4/TRACE.md, with the coordinator's rulings: patch number 0604, comi version 26, the sum pseudo-value, the kept classes +374..+376, padding +293..+373, and the 0433 sign rule.
+
+Every number was read with descumm from the user's copy, and the export checks each one again at run time. Nothing was copied. The extraction directory has been deleted.
+
+Story mode is untouched: everything here runs in the export or in the Explore sandbox.
+
+### What the scripts do (numbers only)
+- **442 on 670** (verb 29, needs 670's class 6): local 2007. 2007 shows a menu of four (verbs 500 to 503) and loops while var 255 is 0. 500 and 502 each say one line of their own; 501 and 503 say none. All four then run the same cut-scene: 188 and 189 lose class 32; at its end 670 loses class 6 and local 2000 runs.
+- **675, Hand** (verb 7). The ego-state guard applies (actor 1 in the room, costume 2, verb script 32, sentence script 40, walk box not 0).
+  - If 670 still has class 6: bits 162 and 161 set give a line. Otherwise local 2006 runs.
+  - If 670 does not have class 6: a cut-scene (bit 664 is set to 0).
+- **Local 2006.** If var 341 + var 340 < 3: var 340 goes up by 1, 666 is picked up and loses class 32. At 3 or more: a line, with a separate line at exactly 2.
+- **666 on 668** (verb 30). var 341 += var 340; var 340 = 0; 666 goes to owner 0; 667 is picked up.
+- **667 on 670** (verb 31): local 2005. 670 gets class 32 (untouchable), bit 162 = 1, local 2000, then local 2002.
+- **Local 2002.** If 670 has class 32: 669 loses class 32 (only while its owner is 255), 678, 677 and 676 become untouchable, and 674 and 673 touchable. Otherwise the reverse.
+- **Local 2000.** If 670 lacks class 32: box 6 is closed (flags 128) and boxes 7 and 8 are opened (0). If he has it: box 6 is opened, and boxes 7 and 8 follow class 6.
+- **669, Hand** (verb 7; the same guard): 669 is picked up and gets class 32. Its states are set to 0.
+- **670, Talk** (verb 8): !285 → 2010; !271 with class 6 → 2004; class 6 → 2008; otherwise 2013.
+
+### R26.2007's menu: what each choice does (the coordinator's condition, read again with descumm, numbers only)
+- **The menu, 0928 to 126A.** var 255 is set to 0 at 0928, and `while (!var255)` at 094A runs the menu. Each pass zeroes arrays 254, 329, 330 and 331 (entries 1..50), then lays out exactly four verbs, 500 + 1 − 1 to 500 + 4 − 1, that is 500 to 503.
+  - 2007 never writes array 329, 330 or 331 other than to zero them.
+  - var 255 is written nowhere else in 2007.
+- **The click.** VAR_VERB_SCRIPT is 13 during the menu. Global 13 sets var 255 to the verb clicked (0164/016E). Its only other effect, startScript 106 by array 330/331 (00F0 to 0134), runs only when array329[choice − 499] is set. 2007 keeps that at 0, so clicking any of 500..503 does nothing but set var 255.
+- **No choice returns to the menu.** The menu loop is the only loop on var 255. Once var 255 is not 0, it exits and is never re-entered.
+- **After the loop, 126F to 12A7, before the dispatch and the same for every choice:** var 603 = 0; 188 and 189 get class 32 (1280, 1297); a wait for the message.
+- **The dispatch at 12A9:**
+  - 500 (12AF): animateActor(2,30), one line, a wait.
+  - 502 (12F2): the same, with its own line.
+  - 501 and 503: no branch at all.
+  - No branch writes a value, a bit, a class or an owner, or starts or stops a script.
+- **Every choice then falls through to the same tail, 1350 to 1590.** var 603 = 0; VAR_VERB_SCRIPT = 32; var 312 = 1; globals 39 and 41 started; the cut-scene of lines (1501's override path included). Then setClass(670,[6]) at 1535, actor 2's stand frame, local 2011 if it is not running, local 2000 at 1570, and stopObjectCode. 2007 has no other ending.
+- **So (1) does not hold as worded, but in the direction that makes the tap faithful.**
+  - Choice 500 is not the only choice that changes state: all four change exactly the same state (188 and 189's class 32, 670's class 6, var 312, 2011 and 2000).
+  - No choice changes anything of its own except the line that 500 and 502 say.
+  - No choice talks and then returns to the menu, and none ends differently.
+  - Tapping 500 therefore leaves exactly the state any choice leaves.
+- **(2) does not apply.** No other choice changes a value differently or ends differently, so the tap is kept and the menu is not played as a talk. If the coordinator reads (2) literally ("any other choice changes a value"), every choice does, through the shared tail. That would call for the kWorldTalks form, but it would record the same state and four sets of lines.
+
+### What this patch adds
+- **Catalog** (common/scummverse_world_catalog.h):
+  - comi export version 26.
+  - **Kept classes:** +374 {9,670,-6} (670 starts with class 6, so by 0433 it is kept as its negative), +375 {9,670,32} and +376 {9,669,-32}. +293..+373 are padded {-1,0,0}.
+  - **Kept values:** +374, +375 and +376 at {1}; 340 and 341 at {1,2,3}; bit 162 at {1}.
+  - **kWorldKeptCounts:** 340 and 341. A count files the change an answer makes (now − before), and the sandbox adds it, clamped to the count's range. 675's answer is filed by the sum alone and played as 340 = sum, 341 = 0, so it adds +1 to 340 whatever 341 holds. That is what local 2006 does.
+  - **New kWorldSumValue = 0x5E00** with kWorldValueSums {game, {varA, varB}, cap} = {9, {340, 341}, 3}, and the `static inline` lookups worldValueSum(game, var) and worldValueSumOf(sum, a, b) = min(a + b, cap).
+    - The export's three keptRead/keptWrite pairs (held, talks, things) read it as min(sum, cap).
+    - On a write, the first var takes the value and the second takes 0. This is faithful because only the sum is ever read: 2006 tests 341 + 340, and 668 folds 340 into 341.
+    - The sandbox's keptValue reads it the same way.
+  - **Readers:**
+    - 670 Use 442 (+374);
+    - 675 Hand (+374, also the sum);
+    - 668 Use 666 (340, also 341);
+    - 670 Use 667 (no value);
+    - 669 Hand (+375; see "Contradictions with the plan").
+  - **Also:** a value arrival in room 26 by +375; 669 revealed; kWorldLateCarried 666 and 667. 670's talk row now reads +374 as its `also`.
+  - **New kWorldAnswerChoices** {game, room, object, kind, with, choice} = {9, 26, 670, Use, 442, 500}, with a `static inline` field-search lookup.
+- **Export** (engines/scumm/scummverse_world_export.inc):
+  - **The sum** is read and written in all three keptRead/keptWrite pairs. The values-reader and held runs play the sum's values 1..cap.
+  - **The menu tap.** In a value-reader run that has a kWorldAnswerChoices row, choice 500 is tapped once the menu shows it and var 255 is 0. The tap works as the talks export taps a v7+ choice: drawVerb, the pointer at the centre of the verb's rectangle, runInputScript(kVerbClickArea, 500, 1), and the pointer put back. Once the choice is made, each line is ended when it is heard, as a player's click ends it: 2007 waits on VAR_TALK_ACTOR. The export says "choice 500 taken"; if the choice is never shown or never taken, it warns "(kWorldAnswerChoices)".
+  - **A sum self-check** in the things export: every pair of the two vars' kept values is read back as min(a + b, cap), and every value 0..cap is written and read back, with the second var at 0. The vars are then restored. It prints "... (kWorldValueSums) OK" or warns.
+- **tools/export_worlds.py** fails on either new warning.
+- **Sandbox** (engines/scummverse/sandbox.cpp):
+  - **Sums:** keptValue reads a kWorldSumValue as min(sum, cap).
+  - **Counts take back as well as add.** A count's filed change is a 16-bit value, so it is now read signed, in both places that add it (holderAfter and the answer's leaves). 666 on 668 files 340's change as −3, which before 0604 was read as +65533.
+  - **The generic check skips menu rows.** verbs' generic "two things through its own controls" check now skips a row in kWorldAnswerChoices, as 0600 did for ValueBits rows. That row's plain record stands at the menu; the record answered by the value it reads is the one played, and comiThingsPlayed's own case checks it.
+  - **New self-test case "the cabana"** in comiThingsPlayed, after "the salty pirate's chain":
+    - 442 is carried from room 16; 670, 675 and 668 are there and 669 is not.
+    - 675's hand before 442 gives no 666.
+    - 442 on 670: +374 = 1, 442 kept, 670 still there.
+    - Three hands: 340 = n, sum n, one 666. A fourth hand is refused.
+    - 666 on 668: 340 = 0, 341 = 3, 666 gone, 667 carried. Another hand is refused.
+    - A save and a load.
+    - 667 on 670: +375 = 1, bit 162 set, +376 = 1, 670 gone, 669 there.
+    - 669's hand: 669 is carried and +376 goes back to 0, since its class 32 is given again.
+    - Out of room 26 and back in: 669 stays picked up and 670 stays gone.
+    - A save and a load.
+- **tools/test_panel.cpp:** a 0604 block covering:
+  - version >= +26; kept classes >= 377; the fields of +374, +375 and +376;
+  - the kept values; the counts and their clamps;
+  - the sum's fields and its min table, with lookups for other games and bases;
+  - a **no-overlap check** of the Class, Session, DraftHeard, NotesKnown, DraftUsed, Bits and Sum spans. Each lies above the arrays' span (kWorldArrayValue + rows × most) and below kWorldAlsoCarried, and Bits + 0x100 <= Sum;
+  - the five readers, the two alsos, the revealed 669, late 666 and 667, the arrival, the talk, and the answer choice (in comi's menu range, exactly one reader row per choice row).
+  - 0445's talk check and the generic alsos and reads checks now accept these values.
+- **tools/test_sandbox_engine.py:** comi's case count goes up by 1 when the export is from v51 or later and rooms 16, 26 and 27 (or 15) are exported.
+
+### Results on 0538 + 0600 + 0601 + 0605 + 0602 + 0603 (the re-cut it ships as; gate (the builder's scratch), skipbase)
+- **Replay**: the seven edit scripts (c604, e604, r604, t604, s604, p604, x604), run with R set to the tree, plus edits/y604o.py, all applied to the 0603 files without a conflict. The version line reads 26 (v51). 0603's +370..+373 are kept, and 0604's +374..+376 follow them with no padding of their own.
+- **Build**: make -j3 rc 0.
+- **Unit tests** (run-all.sh): 23 passed, 0 failed.
+- **CI list** (bin/ci.sh): PASS for test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net, test_net-tsan, test_world and test_talk_runtime. test_bootstrap is n/a in a work tree.
+- **Full exports**: f1-604c and f2-604c each exit 0 with 1274 files, byte-identical to each other. f1 has 0 warn lines.
+- **The other games' exports are byte-identical**: against 0603's full export (exp/f1-603), only comi-things.svo and comi-talks.svq differ, and comi-v50.svx becomes comi-v51.svx. The other eleven games' files are identical.
+- **Self-tests on f1**: verbs exit 0, doors exit 0, tour exit 0. The comi line reads 27 of 27 played, with 0603's room-15 case and the cabana among them.
+- **Data suite**: tools/test_sandbox_engine.py game-data/mm-dos exit 0, 225 PASS lines.
+- **Story differential**: "PASS: story differential", rc 0, run with --ours build/null, --stock (the builder's scratch) (built from the pin) and --worlds exp/f1-604c.
+- **Mutations**, re-run on this base by test_panel, each caught (abort): the sum's cap 3 → 4, the sum read as 340 alone, and +374's kept row padded. The clean run passes.
+- **git apply --cached**: 0604-engine.patch applies to "0603 engine", and 0604-root.patch to "0603 root".
+- **Not run**: test_story_engine, test_playthrough_* and test_world_visit.
+
+### Results of the earlier cut (on 0602, comibuild 9c7a36c)
+- **Replay**: the seven edit scripts (c604, e604, r604, t604, s604, p604, x604), run with R set to the tree, all applied without a conflict. The version line reads 26 (v51). One ordering edit, (the builder's scratch), puts the cabana case after 0601's and 0602's in test_sandbox_engine.py; it changes no logic.
+- **Build**: make -j3 rc 0.
+- **Unit tests** (run-all.sh): 23 passed, 0 failed.
+- **CI list** (bin/ci.sh): PASS for test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net, test_net-tsan, test_world and test_talk_runtime. test_bootstrap fails by design in a work tree whose engine HEAD is not the pin, so it is n/a.
+- **Full exports**: f1 and f2 each exit 0 with 1274 files, byte-identical to each other. f1 has 0 warn lines.
+- **The other games' exports are byte-identical**: against 0602's full export (exp/f1-602), only comi-things.svo and comi-talks.svq differ, and comi-v49.svx becomes comi-v51.svx. The other eleven games' files are identical.
+- **Self-tests on f1**: verbs exit 0, doors exit 0, tour exit 0. The comi line reads 26 of 26 played, the cabana and 0601's and 0602's cases among them.
+- **Data suite**: tools/test_sandbox_engine.py game-data/mm-dos exit 0, 225 PASS lines.
+- **Story differential**: "PASS: story differential", exit 0. It was run with --ours build/null --stock stock-2.9.1 (built from the pin) --worlds exp/f1-604. The earlier FAIL (below) came from running without --worlds: the build then made its own export at launch.
+- **Mutations**, re-run on this base by test_panel, each caught (abort): the sum's cap 3 → 4, the sum read as 340 alone, and +374's kept row padded. The clean run passes.
+- **git apply --cached**: 0604-engine.patch applies to "0602 engine (on 0605 on 0601)", and 0604-root.patch to "0602 root (on 0605 on 0601)".
+- **Not run**: test_story_engine, test_playthrough_* and test_world_visit.
+
+### Earlier results (on 0600 alone, before the rebase)
+All runs were on the 0600 tree plus this patch, with make -j2.
+- **Build**: make 0.
+- **Unit tests (run-all), 23 of 23 pass:** portrait, mobile_layout, seats, conversation, camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan, echo, echo-tsan, talks, talks-tsan.
+- **CI's build.yml list** ((the builder's scratch), with CI's flags) on the final binary. These pass:
+  - test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text;
+  - test_net (ASan/UBSan) and test_net (TSan);
+  - test_world, test_talk_runtime.
+  - test_bootstrap: not applicable. It fails in this copied work tree by design, because engine HEAD is not the pinned source (patch 0001 does not apply to it).
+- **test_panel**: passes, 196 PASS lines (195 on 0600), including the 0604 block and the no-overlap check.
+- **Comi-only debug export:**
+  - Exit 0.
+  - Every new reader is played:
+    - **670/442.** "its menu's choice 500 taken". At +374 = 0: 4 others, 1 value left changed (+374). At 1: nothing.
+    - **675's hand**, at +374 × sum 0..3. At +374 = 1 with sum 0..2: 4 others, 1 value changed (340 + 1). At sum 3, or at +374 = 0: no value changed.
+    - **668/666** at 340 0..3 × 341 0..3: 2 values changed where 340 > 0.
+    - **670/667**: 9 others, 3 values.
+    - **669's hand**: at +375 = 1, 3 others and 1 value changed. At 0, nothing.
+  - "comi sum 24064 of 340 and 341 (cap 3): 16 pairs read and 4 values written as named (kWorldValueSums) OK".
+- **Verbs self-test on the comi-only export:**
+  - The Curse's things: 23 of 23, including "the cabana: 442 on 670, 675 by the hand three times by 340 + 341 and refused, 666 on 668, 667 on 670, 669 by the hand, kept out of room 26 and back".
+  - verbs exits 17 there, as 0600's binary does on 0600's comi-only export. The failures besides the cabana are the same warnings, line for line, since that export lacks the other games. Verbs exits 0 on the full export.
+- **Full exports** (12 games):
+  - Two exports with the final binary: exit 0, 1274 files each, byte-identical to each other. Neither log has a FAIL line or a catalog (kWorld*) warning.
+  - Against (the builder's scratch), only comi files differ: comi-things.svo, comi-talks.svq (670's talk now read by +374), and comi-v47.svx becoming comi-v51.svx.
+- **Self-tests on the full export**: verbs exit 0, doors exit 0 and tour exit 0. The Curse's things: 23 of 23.
+- **The data suite**: tools/test_sandbox_engine.py game-data/mm-dos --worlds (the 0604 full export), run from repo-p604: exit 0, 213 PASS lines, among them "23 of The Curse of Monkey Island's things played".
+- **Mutations**, each built in a copy of the tree with its own build directory:
+  - **+374 dropped (padded):** caught by test_panel and by the verbs self-test ("room 26 not shown with 670, 675 and 668 touchable ..."). The export does not catch it (exit 0).
+  - **+375 kept negative:** caught by test_panel and by the export's 0433 sign check ("670's class 32 kept at 1 as its game starts it, not 0"; exit 1).
+  - **The sum's cap 3 → 4:** caught by test_panel only. The export's sum self-check uses the row's own cap, so it prints OK at cap 4 (5 values written), and the verbs self-test passes (a fourth hand is still refused, because the sum reads 3).
+  - **The sum read as var 340 alone:** caught by test_panel and by the export's sum self-check ("9 of 20 pairs and writes not as named (kWorldValueSums)"; export_worlds.py FAIL, exit 1). The verbs self-test also catches it ("666 on 668: ...").
+- **No row-address compares and no pointer differences into kWorld* tables.** Rows are found by field search. kWorldSumValue + n indexes kWorldValueSums as kWorldClassValue + n indexes kWorldKeptClasses.
+- **git apply --cached --check**: 0604-engine.patch applies to "0600 engine", and 0604-root.patch to "0600 root".
+- **The edit scripts** (c604, e604, r604, t604, s604, p604, x604, in that order) replayed onto 0600's files give the patched files byte for byte.
+- **The Story differential** (`tools/test_story_differential.py game-data/mm-dos`), with stock 2.9.1 built through its own --make-stock. A small wrapper ((the builder's scratch)) tells make_stock that the pinned commit (upstream.json, 9d9b9e93, which is in engine/'s history) is HEAD. This copied tree's engine HEAD is "0600 engine", so the script's own check refuses, for the same reason test_bootstrap is not applicable here.
+  - **Result: FAIL, exit 1**, but line for line the same as the 0600 baseline.
+  - The baseline is the same run, the same stock build and the same worlds, with the copy tree rebuilt at 0600 as --ours.
+  - Every game that starts differs from stock at frame 0. The audio hash differs, and for some games "t" too.
+  - monkey2, atlantis, samnmax and comi do not start in the Story mode build.
+  - 0604 adds no Story difference. The suite does not pass in this environment with or without 0604.
+- **Not run**: test_story_engine and test_playthrough_*.
+
+### Contradictions with the plan
+- **R26.2007 is a menu, and the plan's "make it a talk" was not followed.** Without the tap, the export's run stood at 2007's menu until its 600 frames ran out, and 670's class 6 was never taken. A probe showed var 255 at 0, 2007 waiting, and VAR_TALK_ACTOR set (open check L12: no). Instead of the heavy kWorldScriptTalks, kWorldTalks and kWorldTalkUses machinery, this patch adds the small kWorldAnswerChoices tap of choice 500. Every choice reaches the same end, so the kept state is faithful.
+- **669's hand reads +375 (670's class 32), not +376.** 669's walk box 6 opens, and 669 becomes touchable, only when 670 has class 32 (2000 and 2002). Read by +376, the ego never reached it (0 others).
+- **340 and 341 are kWorldKeptCounts.** The plan did not say so; this is needed for the sum's write rule (described above).
+- **A sandbox fix:** a count's change is read as signed 16 bits. Before, a negative change (−3) was added as 65533. No earlier test exercised a negative change; the unit tests, the self-tests and the data suite pass with the fix.
+
+### Known differences
+- The new engine shows no menu for 442 on 670. The answer's lines are those of choice 500; 502's line is never said.
+- After 668 the sandbox holds 341 = 3 and 340 = 0, as the game does. A fresh answer to 675's hand is written as 340 = sum, 341 = 0. Only the sum is read anywhere in room 26.
+- 675's line at exactly 2 (2006) is not distinguished in the record: the sum's key is the capped sum.
+
+### For the stacker
+- Re-cut on 0603: apply after 0603.
+- The edit scripts are in (the builder's scratch) (c604, e604, r604, t604, s604, p604, x604, with R set to the tree), plus (the builder's scratch)
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0603: comi 26 as written (no renumbering). Kept +
+  374 to + 376 at their indices as written (377 rows). Its kept counts after
+  0484's (Monkey Island 2's 532 first, as stacked). Its export lines placed
+  in the stack's split readers and writers (keptReadOne, keptWriteOne: its
+  value sums first) and its `alsos` line before 0520's pictures; its sandbox
+  lines with 0571's owner line after them; its value-reader assert with
+  0532's mansion form. Its side of one test conflict held 0605's door-lock
+  case (stage 1's), which comes with 0605: left out here. test_panel not run
+  at its commit: the stack's kept counts are stale there from 0603 on, as in
+  stack19, until 0621. Not tested on an iPhone.
