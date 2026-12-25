@@ -53972,3 +53972,70 @@ copied), so it can be built later if the user asks:
   tent out of the count of 2 it keeps: stacked as "not Sam & Max's" beside
   0513's "not The Dig's Eye's", the count still 2, noted on the line. Not
   tested on an iPhone.
+
+## Patch 0656 — Sam & Max's "answers whole": the snow globe's records tried revealed (fix; self-test only, no export change)
+
+On 0655. This is the strong version of 0650, as the coordinator asked.
+- 0650 stays in the chain. It tallies what each record wants only for
+  records that are tried.
+- This patch tries the records it used to skip.
+- It changes the self-test in engines/scummverse/sandbox.cpp and adds a
+  gate to tools/test_sandbox_engine.py. No catalog, export or version
+  change.
+
+### Original behaviour (in the self-test)
+- Since 0505 the export plays the snow globe (room 26, 272) as touchable,
+  because the dunk booth's hatch reveals it (kWorldValueRevealeds
+  {6, 26, 272}).
+- The whole loop meets the globe as its place is first shown, untouchable.
+  So its records counted as `away` and were never played. Since 0650 they
+  are also left out of the "wanted" totals.
+
+### Now
+- A record whose thing is not a thing of its place as shown, and is in
+  kWorldValueRevealeds for that room, is tried revealed. The thing is made
+  touchable in `_touched`, as the revealing answer leaves it (the hatch's
+  case, 0505's, sets the same kTouchedTouchable). The loop's TouchedKept
+  puts `_touched` back afterwards.
+- If such a record still can't be tried, it fails with "a thing of Sam &
+  Max's its place reveals not tried revealed (kWorldValueRevealeds)", and
+  its wants are tallied. A missing record can't pass silently.
+- A record still away must be of a thing that isn't revealed so.
+- The whole line gains a final tally: "; N records of things their places
+  reveal later tried revealed".
+- tools/test_sandbox_engine.py fails when that tally is missing or 0,
+  wherever the S&M whole check runs.
+
+### Tests
+- Build rc 0.
+- Verbs self-test on 0655's S&M-only export, against 0655:
+  - away: 16 -> 10;
+  - records seen: 1557 -> 1563 of 1573;
+  - answers of several lines said whole: 158 of 158 -> 160 of 160;
+  - lines by someone else: 333 of 333 -> 339 of 339;
+  - lines drawn: 1906 -> 1922;
+  - "6 records of things their places reveal later tried revealed".
+  - Every other line is unchanged. Exit 17, as at the base.
+- Mutation, the reveal taken out (`_touched` not set): caught by the
+  self-test, with 6 "not tried revealed" failures and a tally of 0, which
+  the new gate refuses.
+- Unit tests, exports, doors, tour, the full sandbox suite and the story
+  differential: run on the top of the stack (0657) and reported in
+  doc-0657.
+
+### For the stacker
+- engines/scummverse/sandbox.cpp: one hunk in the whole loop, plus one
+  declaration and the summary line's tail.
+- tools/test_sandbox_engine.py: one gate.
+- It overlaps stack17's 0505 stacker fix, which leaves away records out
+  of the wanted totals. With 0650 and 0656 both in, that exclusion isn't
+  needed: drop stack17's hunk, or keep only one of the two tallies.
+- No shared table, index, version or pseudo-value.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0655: its revealed try (kWorldValueRevealeds: the
+  snow globe tried touchable) before the stack's 0505 away tally, which then
+  tallies none of the globe's (its check, 0 of 0 and none of others, still
+  holds); its counter added on the stack's declaration line (3-way). No
+  version change. Not tested on an iPhone.

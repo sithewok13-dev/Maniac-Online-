@@ -1,0 +1,42 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 313df77c..6e4efc18 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -44538,7 +44538,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// passes, each in turn once the one before is done. (Not one away there,
+ 	// or not a thing on the stage.)
+ 	int ownAwayLeft = 0, ownAwayGlobe = 0, ownAwayOther = 0; // (from 0505, stacked: records of things away left untried, tallied)
+-	int ownSeen = 0, ownAway = 0, ownTaken = 0, ownGiven = 0, ownUnpictured = 0, ownPointer = 0, ownLines = 0, ownPictures = 0;
++	int ownSeen = 0, ownAway = 0, ownRevealedTried = 0, ownTaken = 0, ownGiven = 0, ownUnpictured = 0, ownPointer = 0, ownLines = 0, ownPictures = 0;
+ 	int ownIconed = 0, ownTakenLook = 0, ownDrawn = 0, ownIconKept = 0, ownLetGo = 0, ownPast = 0, ownUnshown = 0, ownSeveral = 0, ownOthersSaid = 0, ownByThem = 0, ownByNoOne = 0, ownByPlayed = 0, ownMax = 0, ownTimed = 0;
+ 	int wantPast = 0, wantSeveral = 0, wantOthers = 0, wantIcons = 0;
+ 	HeldRecords heldSnm;
+@@ -44709,7 +44709,16 @@ Common::Error SandboxEngine::verbsTest() {
+ 			// first shown.)
+ 			auto wanted = [&]() { wantPast += from > 1 || after > 1; wantSeveral += lines > 1; wantOthers += wantedOthers; wantIcons += wantedIcons; }; // (from 0650, its tallies as the stack's 0505 counts them, above)
+ 			if ((_game != snm || _room != room) && !enter(snm, room, 0, problem)) { wanted(); fail("a place of Sam & Max's not shown", snm); continue; }
+-			const int o = thingIn(id);
++			// (From 0656 one its place reveals later (kWorldValueRevealeds: the
++			// snow globe, room 26, 272, under the dunk booth's hatch) tried
++			// revealed, touchable as the answer that reveals it leaves it, so its
++			// records are played, not skipped; _touched comes back as it was
++			// after (touchedKept). One still away must be of a thing that is not
++			// revealed so: one that is fails, so a record missing stays a
++			// failure.)
++			int o = thingIn(id);
++			if ((o < 0 || !isThing(o)) && worldValueRevealed(snm, room, id)) { _touched[thingKey(snm, room, id)] = kTouchedTouchable; o = thingIn(id); ownRevealedTried += o >= 0 && isThing(o); }
++			if ((o < 0 || !isThing(o)) && worldValueRevealed(snm, room, id)) { wanted(); fail("a thing of Sam & Max's its place reveals not tried revealed (kWorldValueRevealeds)", snm); continue; }
+ 			if (o < 0 || !isThing(o)) {
+ 				++ownAway;
+ 				debug(1, "SCUMMVERSE sandbox: Sam & Max's %d in room %d, verb %d from %d: away (%d lines)", id, room, kind, from, lines); // (from 0650)
+@@ -44860,8 +44869,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 			_playerKey = keyWas;
+ 		}
+ 	}
+-	warning("SCUMMVERSE sandbox selftest Sam & Max whole: %d taken gone as things, the place as its game leaves it, their box pictures their own; %d of %d answers from or to a picture past the second (%d in a picture their places have not), %d of %d of several lines said in turn, %d of %d lines by someone else (%d by the one here its cast knows so, %d told over the place, %d told over the place in their colour as they are not here), %d of %d things given carried by their own inventory pictures (%d kept through a save and a load; %d with none, not carried); %d lines drawn in their speakers' colours; %d of Max's lines said by him as he follows, over him in his colour, %d answer of several lines played through as time passes (%d let go by a line said meanwhile and by another place)",
+-		ownTakenLook, ownPast, wantPast, ownUnshown, ownSeveral, wantSeveral, ownOthersSaid, wantOthers, ownByThem, ownByNoOne, ownByPlayed, ownIconed, wantIcons, ownIconKept, ownUnpictured, ownDrawn, ownMax, ownTimed, ownLetGo);
++	warning("SCUMMVERSE sandbox selftest Sam & Max whole: %d taken gone as things, the place as its game leaves it, their box pictures their own; %d of %d answers from or to a picture past the second (%d in a picture their places have not), %d of %d of several lines said in turn, %d of %d lines by someone else (%d by the one here its cast knows so, %d told over the place, %d told over the place in their colour as they are not here), %d of %d things given carried by their own inventory pictures (%d kept through a save and a load; %d with none, not carried); %d lines drawn in their speakers' colours; %d of Max's lines said by him as he follows, over him in his colour, %d answer of several lines played through as time passes (%d let go by a line said meanwhile and by another place); %d records of things their places reveal later tried revealed",
++		ownTakenLook, ownPast, wantPast, ownUnshown, ownSeveral, wantSeveral, ownOthersSaid, wantOthers, ownByThem, ownByNoOne, ownByPlayed, ownIconed, wantIcons, ownIconKept, ownUnpictured, ownDrawn, ownMax, ownTimed, ownLetGo, ownRevealedTried);
+ 	// Zak's things as its own sentences answer (its things file, from
+ 	// 0256), as Sam & Max's above: every record of one thing, the thing in
+ 	// the picture it starts from, as a player uses that verb on it there:
