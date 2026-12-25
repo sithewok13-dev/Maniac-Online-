@@ -54214,3 +54214,120 @@ kept in counted, in the skip, and out of its scened tally. its value and
 touchable rows after 0655's and 0642's; its sequence functions and tests
 merged 3-way (its notes added to the stack's 377 count lines). The patches
 bootstrap to the stacked tree. Not tested on an iPhone.
+
+# 0670: Monkey Island 2's straw, the bar's 85 (B15a0)
+
+On the stack19 base: final base + 0660 + 0661 + 0662 (was 0528) + 0663 (was 0529), plus 0687's
+export_worlds.py as a base commit (30d5fd7). 0687 is not part of this patch.
+Design: wip/dec22/mi13/design.md B15a0, with its verification note 7.
+
+## What the original does (room 9's local scripts 202, 214 and 220, read with descumm; nothing copied)
+- Local 202 is the bartender's talk (room 9, object 73). Its drinks menu serves 79, 80 or 78,
+  each only while the bartender (owner 15) still holds it. Each sets its bit (741, 742, 743),
+  runs local 220 to its end and picks the drink up.
+- After a drink, while 85 (the straw) is not the player's, local 202 begins local 214. That
+  cut-scene picks up 85, and on an override it picks 85 up if it is not yet carried.
+- The way to the drinks menu: the opening menu offers its drinks choice (to 102F, then the
+  drinks menu at 1322) only once Bit[79] is set. Bit[79] is set at 0A5E, reached from menu 0728's
+  choice 120. Menu 0728 offers that choice only while getObjectOwner(306) == VAR_EGO. 306 is the
+  library card (room 30), which the librarian's talk {1, 30, 296} gives.
+
+## Why the new engine didn't give it
+The bartender's talk row (0304's) filed `gives` 0, so no talk gave 85 and the straw could not be
+got in the open world.
+
+## Changes
+Engine (engine/common/scummverse_world_catalog.h, engines/scummverse/sandbox.{cpp,h}):
+- kWorldTalks: the bartender's row `gives` 0 -> 85. Its `also` gains the library card as a
+  fourth value: kWorldCarriedLibraryCard. The talk's values then follow local 202's own gate.
+- kWorldCarriedValues: a new row +17, {1, {30,0,0,0}, {306,0,0,0}} (Monkey Island 2's library
+  card carried). It is named by a provisional constant kWorldCarriedLibraryCard =
+  kWorldCarriedValue + 17. The constant is the only reference to it; the stacker renumbers.
+- kWorldTalkRuns (0660's table): a row {1, 9, 73, 4}. With the card the talk opens about 4 times
+  as many menus. Without the row the export warns "no end to its menus".
+- monkey2 world version +1 (v64 here; provisional).
+- No new kept classes, ValueBits, session values or tables.
+- Sandbox: a new verbs self-test case, "the bar's straw (room 9, the library card carried)".
+  It walks the bartender's exported talk as dialogBegin begins it (a breadth-first search over
+  its steps, at most 4096 ways). It checks that:
+  1. without the card, no way leads to 85 or a drink;
+  2. with 306 carried, the card's value is 1;
+  3. the first way to a drink gives one straw and one drink;
+  4. a second drink gives a second drink but still one straw;
+  5. after a save and a load, both are kept.
+  Largo's warning line counts it ("the bar's straw by a drink with the library card carried, N
+  times"); Mi2Largo gains `straw`.
+
+Root (tools/):
+- test_sandbox_engine.py: once monkey2 is exported at v64 or later, the straw clause must count
+  at least 1 (FAIL otherwise). It prints a PASS line for 0670.
+- test_panel.cpp: checks that
+  - the export version is at least +39;
+  - the card's CarriedValue row has these fields, read as fields (no row addresses compared
+    across units);
+  - the bartender's row gives 85 with the card in `also`;
+  - worldTalkRunTimes(1, 9, 73) > 1.
+- test_talks.cpp: its assert that the bartender's talk gives nothing becomes "gives 85, with
+  the card as also[3]". It also checks that worldTalkGives(monkey2, 85) holds and
+  worldTalkGives(maniac, 85) does not. A stray doubled comment marker was fixed.
+
+## Tests (logs in the private machine; numbers here only)
+- Build rc 0 (null build).
+- Unit tests (the runner's 27, each named as in its log), all passed:
+  - CI's build.yml list: test_bootstrap, test_startup, test_portrait, test_mobile_layout,
+    test_seats, test_conversation, test_text, test_net (ASan and TSan), test_world (with
+    engine/common/scummverse_world.cpp) and test_talk_runtime;
+  - AGENTS.md's extras: test_camera, test_tour (ASan, TSan), test_stage, test_panel,
+    test_custom_characters, test_wander (ASan, TSan), test_package_ipa, test_restore,
+    test_duel (ASan, TSan), test_fists (ASan, TSan) and test_talks (ASan, TSan).
+  27 passed, 0 failed.
+- Two full exports (H1 on the tree, H2 on a copy): each exit 0, 1273 files, byte-identical.
+  Against 0663's full export only monkey2-talks.svq, monkey2-things.svo and the version file
+  (v63 -> v64) differ. Warnings: 1609 in both, the same count as 0663's.
+- Cost:
+  - The Monkey Island 2-only export took 1497 s, against 247 s on 0663.
+  - The full export took 4411 s, against 3842 s.
+  - The bartender's talk grows to 17702 steps; monkey2-talks.svq grows from 104919 to 213677 bytes.
+- Self-tests on the full export, binary of this patch:
+  verbs exit 0, doors exit 0, tour exit 0 (one selftest PASS each). Largo's line: 9 of 9
+  played, "the bar's straw by a drink with the library card carried, 1 times", 88 choices
+  tapped, 9 kept through saves and loads, 0 failed. The new case goes through a save and a load.
+- tools/test_sandbox_engine.py with --worlds set to the full export: exit 0, 226 PASS (225 on 0663; +1 is
+  0670's straw line), no FAIL, no SKIP.
+- Story differential: exit 0 with --worlds set to the full export and --stock set to the
+  stock 2.9.1 build. The literal line: "PASS: story differential: every game in Story mode as in
+  stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors,
+  scripts), the same inputs and seed:"
+- Mutations, each caught:
+  - M1: `gives` 85 -> 84. The export exits 1 with "a talk's thing given by none of its steps
+    73 (84)".
+  - M2: kWorldTalkRuns times 4 -> 2. The export exits 1 with 22 "no end to its menus".
+  - M4: the card's thing 306 -> 305. The verbs self-test exits 17 with "the library card (306)
+    not carried"; Largo's count drops to 8 of 9.
+  - Also: the draft without the card in `also` made the export fail with "given by none".
+- Chain checks:
+  - The engine patch applies with git apply --cached on 0663's final engine index, and the
+    result equals the tree.
+  - The root patch applies on 30d5fd7.
+
+## For the stacker
+- Kept classes 0, ValueBits 0, session values 0.
+- CarriedValues +1 (row +17, kWorldCarriedLibraryCard, provisional).
+- kWorldTalkRuns +1 row.
+- monkey2 version +1.
+- Self-test cases +1 (verbs); suite PASS lines +1; test_panel +1 PASS line.
+
+## Not run
+- An iPhone or device build. The Apple CI did not run on this branch (private repo).
+- Hugging Face model probes (not relevant to this patch).
+- test_story_engine.py, the playthroughs, test_world_visit.py and test_world_setup.py were not
+  run for this patch; it touches only Explore-mode talk data.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0663: its carried row, provisional + 17 (the stack's
+  + 17 is Sam & Max's hand, kWorldSamnmaxHandCarried), renumbered to + 31,
+  the next free row (+ 27 stays held as it is); used only through
+  kWorldCarriedLibraryCard, so the constant and its note are all that
+  change. The carried-row counts read 32 (0565's two checks, notes added).
+  Not tested on an iPhone.

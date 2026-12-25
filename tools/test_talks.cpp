@@ -1297,9 +1297,10 @@ int main() {
 		// fired and the job taken, each kept; the job offered kept too.)
 		int bar = 0;
 		for (const WorldTalk &t : kWorldTalks)
-			bar += t.game == mi2 && t.room == 9 && t.kind == kWorldVerbTalk && t.costume == 17 && t.reads == 0x8000 + 74 && t.also[0] == 0x8000 + 71 && t.also[1] == 0x8000 + 77 && t.also[2] == 0x8000 + 72 && !t.gives; // (from 0330 by Largo's business, 72, too)
+			bar += t.game == mi2 && t.room == 9 && t.kind == kWorldVerbTalk && t.costume == 17 && t.reads == 0x8000 + 74 && t.also[0] == 0x8000 + 71 && t.also[1] == 0x8000 + 77 && t.also[2] == 0x8000 + 72 && t.gives == 85 && t.also[3] == kWorldCarriedLibraryCard; // (from 0670 the straw, 85, given; by the library card carried, 306)
+		// (from 0330 by Largo's business, 72, too)
 		assert(bar == 1 && worldKeptValue(mi2, 0x8000 + 94) && worldKeptValueAs(mi2, 0x8000 + 77, 1) == 1 && worldKeptValueAs(mi2, 0x8000 + 77, 2) == -1);
-		assert(worldTalkGives(mi2, 540) && worldTalkGives(mi2, 124) && !worldTalkGives(mi2, 76));
+		assert(worldTalkGives(mi2, 540) && worldTalkGives(mi2, 124) && !worldTalkGives(mi2, 76) && worldTalkGives(mi2, 85) && !worldTalkGives(0, 85)); // (from 0670 85)
 		const WorldMoney *money = worldMoney(mi2);
 		assert(money && money->var == 305 && money->object == 76 && worldMoney(0) && worldMoney(0)->var == 194); // (from 0491 Monkey Island's pieces of eight too)
 		const WorldKeptClass *leg = worldKeptClass(mi2, kWorldClassValue + 1);
