@@ -44846,3 +44846,112 @@ Not tested on an iPhone.
   0488's walk-none setup and 0633's minesStops both. replayed in stack18
   over 0550-0613: kept classes 324; its blink bit skipped beside 0556's talk
   numbers in the export.
+
+## Patch 0638 — follow-ups to 0526–0633 (tests and catalog style; no behaviour change)
+
+Base: 0633 (engine tree edbca529, root tree 49626a27). It changes no export,
+no Story mode and no Explore play: only one self-test's tally, test_panel's
+form of five asserts, and the linkage of ten catalog helpers. These are the
+coordinator's three follow-ups to 0526, 0527, 0630, 0631 and 0633.
+
+### What changed
+
+1. **The two-things self-test's skip with no reason** (pre-existing; noted in
+   doc-0527). In SandboxEngine's test of each game's records of two things
+   through its own controls, one `++c.away; continue;` counted a record as
+   not tried without saying why. It is now three skips, each with its
+   reason counted:
+   - `noneCarried`: no thing that can be carried answers with it;
+   - `stillCarried`: that thing is still carried after being put back;
+   - `unfiled`: its answer isn't found again where it is filed.
+
+   A new check makes "not tried" equal the sum of all its reasons (the four
+   reasons the line already printed, plus these three). If they differ, the
+   self-test fails with "its two things not tried not all told by their
+   reasons". When any of the three is non-zero, a new line "... two things
+   not tried, the rest: ..." prints them. The summary line is unchanged, so
+   tools/test_sandbox_engine.py's parse of it still holds.
+2. **test_panel: row addresses replaced by fields.** Five asserts compared a
+   catalog row pointer with an address:
+   - `rope == &kWorldKeptClasses[32]`, `caveRamp == &…[61]`,
+     `bike == &…[90]` and `door == &…[57]` now compare game, object and
+     class with that row's;
+   - 0630's `worldRcDrive(ft, 55) == worldRcDrive(ft, 54)` now compares room,
+     toRoom and door.
+
+   Four other row-address compares in test_panel are older than these
+   patches and not ftbuild's: the lines with `&kWorldKeptClasses[canister]`,
+   `&kWorldTalkTapsTable[0]`, `&kWorldAnswerShows[0]` and
+   `&kWorldCarriedValues[11]`. They are left to 0680, which makes them
+   correct.
+3. **`static inline`** for the catalog helpers these patches added:
+   - 0527: worldRowSceneAlso, worldIdleLines;
+   - 0630: worldRcDrive;
+   - 0631: worldMines, worldMinesOf;
+   - 0633: worldBlinkWindow, worldBlinkBit, worldBlinkKick, worldBlinkStep,
+     worldBlinkDigit.
+
+   They were plain `inline`. These are the first `static inline` in the
+   catalog at this base; the stacker regenerates 0680 last.
+
+### Tests (run here)
+
+- bin/stage.sh p38 19: build rc 0, unit suites 21 passed, 0 failed.
+  - FT-only export: exit 0, byte-identical to 0633's (diff -r of the two
+    export folders).
+  - Opening 19 of 19, 0 failed.
+  - verbs, doors and tour: their selftest lines are identical to 0633's.
+- test_panel alone: rc 0, 201 PASS lines.
+- The verbs self-test on the full 12-game export (0633's) with this binary:
+  - The Curse of Monkey Island's 72 not tried: 52 away there, and 20 that
+    had no reason before. All 20 are "no thing that can be carried
+    answering with it", with 0 still carried and 0 not found again.
+  - No game prints "not all told". Sam & Max (5), The Dig (38) and Full
+    Throttle (0) were already fully told.
+- Full checks:
+  - two full 12-game exports: exit 0, 1276 files each, identical byte for
+    byte to each other and to 0633's (no export change).
+  - the full tools/test_sandbox_engine.py on that export: rc 0, 213 PASS
+    lines, 1020 s. Its scumm.cpp and binary were restored.
+  - CI's build.yml list on the 0638 tree with its binary: test_bootstrap,
+    test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan),
+    test_world, test_talk_runtime and test_mines (ASan/UBSan and TSan): all
+    PASS.
+  - git apply --cached: 0633's trees + 0638 give exactly the packaged trees
+    (engine c891ba3a, root 62ddc161).
+
+### Mutations
+
+| Mutation | Caught by |
+|---|---|
+| test_panel's bike compare pointed at row 89 | test_panel.cpp:9178, the assert |
+| `++c.noneCarried` dropped | verbs on the full export: "comi: its two things not tried not all told by their reasons" |
+
+Sources were restored and compared byte for byte, then rebuilt.
+
+### Also checked for 0630 (reported earlier, a check, not patch content)
+
+0630's two sandbox mutations on its rebased tree:
+- the goal box 14 for 15: the export warns "not as its script has it";
+- 285 without the battery: the opening plays 17 of 18.
+
+Both are caught.
+
+### Counts for the stacker
+
+- Patch 0638. No export version change, no new rows, no tables, no files.
+
+### Not done / not run
+
+- The data suite and the story differential weren't rerun. Nothing either
+  uses changed.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0633: no version change; the two-things self-test's
+  skip: 0496's late-carried skip kept, then 0638's three skips by reason;
+  test_panel: the stack's exact counts (324) kept, 0638's field compares in
+  place of the three row addresses (rope, caveRamp, door), and the stack's
+  +60 line (The Dig's Brink, as stacked) kept. replayed in stack18 over
+  0550-0613: its by-fields comparison on the stack's count line.
