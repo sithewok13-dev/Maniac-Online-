@@ -142,6 +142,9 @@ NOT_DOORS |= {('loom', 46, 683), ('loom', 46, 684)}
 # From 0522 its 682 likewise: tapped twice, global script 110 gives it
 # class 3 and takes Bobbin to room 49 (a story place above). No door.
 NOT_DOORS |= {('loom', 46, 682)}
+# From 0524 room 50's way on (721): tapped, global script 89 the first time
+# (bit 220.3, a value kept's answer), then room 7 at 251. No door.
+NOT_DOORS |= {('loom', 50, 721)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
@@ -255,6 +258,9 @@ VALUED_WAYS = {('monkey', 35, 458, 83), ('monkey', 38, 494, 83), ('monkey', 85, 
 VALUED_WAYS |= {('loom', 43, 639, 45)}
 # From 0481 to room 46 too, with bit 218.3 set (the Bishop's ritual seen).
 VALUED_WAYS |= {('loom', 43, 639, 46)}
+# From 0524 room 7's 251 to room 50 and 252 to room 9 once bit 215.11 is set
+# (their links to rooms 5 and 8 stay).
+VALUED_WAYS |= {('loom', 7, 251, 50), ('loom', 7, 252, 9)}
 # From 0300 no door out of the thing a game's sentence gives to by its own
 # entry (catalog kWorldGivesThrough: 80, its people's objects among them):
 # the analysis's link from that entry is where giving one thing takes the

@@ -6845,9 +6845,9 @@ int main() {
 		// 46 and 47 set; from 0522 room 49's too.)
 		const int past = 0x8000 + 3451;
 		int entries = 0, ways = 0;
-		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == loom) { assert(e.var == past && e.value == 1 && (e.room == 26 || e.room == 45 || e.room == 46 || e.room == 47 || e.room == 49)); ++entries; }
-		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom && w.room != 25 && w.room != 28 && w.to != 46) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; } // (from 0379 room 25's apart; from 0414 room 28's; from 0481 its way on to room 46, see its case)
-		assert(entries == 5 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
+		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == loom) { assert(e.var == past && e.value == 1 && (e.room == 26 || e.room == 45 || e.room == 46 || e.room == 47 || e.room == 49 || e.room == 50)); ++entries; } // (from 0524 room 50's too)
+		for (const WorldValueWay &w : kWorldValueWays) if (w.game == loom && w.room != 25 && w.room != 28 && w.room != 7 && w.to != 46) { assert(w.room == 43 && w.door == 639 && w.to == 45 && w.arrival == 655 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]); ++ways; } // (from 0379 room 25's apart; from 0414 room 28's; from 0481 its way on to room 46, see its case)
+		assert(entries == 6 && ways == 1 && worldKeptValue(loom, past) && worldValueWayDoor(loom, 43, 639) && worldLinkFrom(loom, 43, 639) && worldLinkFrom(loom, 43, 639)->target == 44);
 	}
 	// (From 0366) Loom's shepherds in the catalog: 422's and 419's class 24
 	// kept as their touch; room 23 arrived at with the meadow's way open
@@ -7456,7 +7456,7 @@ int main() {
 		const WorldMap *map = worldMap(loom);
 		int place = 0;
 		for (int i = 0; map && i < map->roomCount; ++i) place += map->rooms[i].room == 49 && map->rooms[i].resource == 49 && map->rooms[i].kind == 0;
-		assert(map && place == 1 && map->roomCount == 42 && map->linkCount == 87);
+		assert(map && place == 1 && map->roomCount == 42 && map->linkCount == 86); // (from 0524 86: room 50's 721 no door)
 		assert(!worldLinkFrom(loom, 46, 682) && worldLinkFrom(loom, 49, 704) && worldLinkFrom(loom, 49, 704)->target == 46 && worldLinkFrom(loom, 49, 704)->arrival == 682);
 		for (int i = 0; i < map->linkCount; ++i) assert(map->links[i].target != 49);
 		int story = 0;
@@ -7523,6 +7523,39 @@ int main() {
 		assert(worldExportVersion("loom") >= 49);
 	}
 	std::puts("PASS: Loom's room 47 in the catalog (697 touchable from the start, Var[211] at 1 on every arrival, 697's class 3 and 703's touch kept at + 127 and + 128, 697 tapped twice by its class 3, bit 220.5 too, 703's tap by the twenty-first bits row and 685's seal, global script 100 back to room 47, room 47 arrived at by 220.5 and then by 703's touch, its way on shut until 220.5; the version)");
+	// (From 0524) Loom's room 50 and the way home in the catalog: bit 220.3
+	// kept (0 or 1, no start of its own); 721 no door, tapped by it; global
+	// script 89 on to room 7 by it at 1; room 7's 251 to room 50 at 721 and
+	// 252 to room 9 at 267 with bit 215.11, their links to rooms 5 and 8
+	// otherwise; room 50's entry's 215.11; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int seen = 0x8000 + 3523, past = 0x8000 + 3451;
+		assert(worldKeptValueAs(loom, seen, 1) == 1 && worldKeptValueAs(loom, seen, 2) == -1 && !worldKeptStart(loom, seen));
+		int taps = 0;
+		for (const WorldValueReader &r : kWorldValueReaders)
+			if (r.game == loom && r.room == 50) { assert(r.object == 721 && r.kind == kWorldVerbWalk && r.reads == seen && !r.with && !r.need && !worldValueAlso(r)); ++taps; }
+		assert(taps == 1 && !worldLinkFrom(loom, 50, 721) && worldLinkFrom(loom, 50, 722) && worldLinkFrom(loom, 50, 722)->target == 47);
+		const WorldComesBack *scene = worldComesBack(loom, 89);
+		assert(scene && scene->var == seen && scene->value == 1 && scene->to == 7 && !scene->via && !scene->keeps && !scene->plays);
+		int ways = 0;
+		for (const WorldValueWay &w : kWorldValueWays) {
+			if (w.game != loom || w.room != 7) continue;
+			assert((w.door == 251 && w.to == 50 && w.arrival == 721) || (w.door == 252 && w.to == 9 && w.arrival == 267));
+			assert(w.var == past && w.value == 1 && w.needs[0] == past && w.at[0] == 1 && !w.needs[1]);
+			++ways;
+		}
+		assert(ways == 2 && worldValueWayDoor(loom, 7, 251) && worldValueWayDoor(loom, 7, 252));
+		assert(worldLinkFrom(loom, 7, 251) && worldLinkFrom(loom, 7, 251)->target == 5 && worldLinkFrom(loom, 7, 252) && worldLinkFrom(loom, 7, 252)->target == 8);
+		int entered = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) entered += e.game == loom && e.room == 50 && e.var == past && e.value == 1 && !e.unless;
+		assert(entered == 1 && worldExportVersion("loom") >= 50);
+	}
+	std::puts("PASS: Loom's room 50 and the way home in the catalog (bit 220.3 kept, 721 tapped by it, no door, global script 89 on to room 7 by it, room 7's 251 to room 50 and 252 to room 9 by bit 215.11, room 50's entry's 215.11; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
@@ -7655,7 +7688,9 @@ int main() {
 			assert(w.game >= 0 && w.game < games && (!worldHome(w.game) || (sameId(kWorldGames[w.game].gameid, "maniac") && w.to == 52)) && linkOf(w.game, w.room, w.door) && worldValueWayDoor(w.game, w.room, w.door) && (w.game != mi || worldNoWayBackInto(w.game, w.to))); // (from 0349 the Last Crusade's, a game of talks now too; from 0356 Loom's castle's to a place of its map)
 			// (From 0493 Loom's way to room 46 arriving at 684, no door since: the
 			// one played put there all the same.)
-			const bool holeArrival = sameId(kWorldGames[w.game].gameid, "loom") && w.to == 46 && w.arrival == 684 && !linkOf(w.game, w.to, w.arrival);
+			// (From 0524 likewise its way back to room 50 arriving at 721, no door
+			// since: global script 89's, a value reader.)
+			const bool holeArrival = sameId(kWorldGames[w.game].gameid, "loom") && ((w.to == 46 && w.arrival == 684) || (w.to == 50 && w.arrival == 721)) && !linkOf(w.game, w.to, w.arrival);
 			assert((linkOf(w.game, w.to, w.arrival) || holeArrival) && worldKeptValue(w.game, w.var) && worldKeptValueAs(w.game, w.var, w.value) == w.value);
 			bool ended = false;
 			for (int k = 0; k < kWorldValueWayNeeds; ++k) {

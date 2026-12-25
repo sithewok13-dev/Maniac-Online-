@@ -39525,3 +39525,81 @@ copied).
   row +20 placed into rows of no game; value alsos/arrivals tails merged;
   test_panel's Loom "always" arrival loops keep both exclusions (Atlantis
   0510's game filter and room 47).
+
+## Patch 0524 — Loom's room 50 and the way home (721 the first time global script 89 by bit 220.3, on to room 7; room 7's 251 and 252 by bit 215.11) in the new engine (loom export version 50)
+
+Incremental on 0523 (this folder's 0523-engine.patch and 0523-root.patch).
+
+Checked against the original's scripts (room 50's entry and object
+scripts, room 7's 251 and 252, global script 89; read with descumm,
+nothing copied).
+- What the original does.
+  - Room 50's entry sets bit 215.11 (3451), as rooms 26, 45, 46, 47, 49
+    and 66 do (cleared by global script 95 and room 9's local 211).
+  - 721 tapped: while bit 220.3 (3523) is clear, global script 89: 220.3
+    set, a cut-scene through room 11, then room 7 at 251. With it set,
+    straight to room 7 at 251.
+  - 722 goes back to room 47 at 695.
+  - Room 7's 251: with 215.11 to room 50 at 721, else room 5 at 201. 252:
+    with 215.11 to room 9 at 267, else room 8 at 253.
+- What was wrong (0523).
+  - 721 was a plain door of the map to room 7 (no scene, 220.3 not kept);
+    room 7's 251 and 252 went to rooms 5 and 8 whatever 215.11 was.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: bit 220.3. kWorldValueReaders: 721 tapped
+    (kWorldVerbWalk; 721 has no name: worldValueTap) by it.
+  - kWorldComesBacks: global script 89 on to room 7 by 220.3 at 1.
+  - kWorldValueWays: room 7's 251 to room 50 at 721, and 252 to room 9 at
+    267, with 215.11 set (else their doors of the map, rooms 5 and 8).
+  - kWorldEntryValues: room 50's entry sets 215.11.
+  - The version is "loom-v50".
+- The map (common/scummverse_world_maps.inc, by hand to match
+  tools/world_maps.py): room 50's link 721 to room 7 dropped (86 links).
+  tools/world_maps.py: NOT_DOORS ('loom', 50, 721); VALUED_WAYS ('loom',
+  7, 251, 50) and ('loom', 7, 252, 9).
+- The design (li3s/design.md L3) left 252 to the trace: it is 215.11's
+  other way, so it has a row too.
+- The export is unchanged.
+- Tests.
+  - tools/test_panel.cpp: a new case for 0524's rows; link count 86; room
+    50's entry value; the value ways' arrival check takes 721 (no door
+    since, as 0493's 684).
+  - The verbs self-test (loomLevelsPlayed): a new case "room 50 and the way
+    home". tools/test_sandbox_engine.py: 20 level cases for loom-v50.
+- Results.
+  - Loom's things file: 721 tapped answered at bit 220.3 clear (global
+    script 89, on to room 7) and set (straight to room 7), 4 answers with a
+    value kept more (1730 to 1734); every other record as 0523's.
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0523's full export only loom-things.svo and the version marker
+    (loom-v49 to loom-v50) differ.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21.
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 20 of
+    20 (the new case: room 50 with 721 no door; tapped the first time on to
+    room 7 by global script 89, bit 220.3 kept; room 7's 251 with 215.11
+    back to room 50; 721 again straight to room 7; through a save and a
+    load; without 215.11, 251 to room 5).
+  - On the full export: verbs, doors and tour exit 0. Against 0523's logs
+    only loomLevelsPlayed (20 of 20) and the doors (1874 tried, 78 with no
+    way on, 80 frames: 721 no door) differ.
+  - tools/test_sandbox_engine.py game-data/mm-dos on the full export: exit
+    0 (212 passes; Loom's levels 20 of 20, 20 kept).
+  - Mutations (each on its own, test_panel built and run): bit 220.3 not
+    kept, 721 by another bit, global script 89 back to room 50, 251 back
+    at another door, 252 by another bit, room 50's entry not setting
+    215.11, 251's way by its value dropped: each fails test_panel. The
+    last end to end: rebuilt, Loom exported, the verbs self-test plays 19
+    of 19 (the new case not set up without its way), which
+    tools/test_sandbox_engine.py refuses (it wants 20 for loom-v50; read
+    from its check, not run on the mutant). Rebuilt
+    back, the binary differs only in a few bytes (the build's date and
+    time and its build ID, as 0522's run checked byte by byte).
+  - After the review fixes (comments, a sandbox variable renamed,
+    test_panel's padding checks; see 0522): rebuilt, Loom's export byte
+    for byte as before, verbs 20 of 20, unit tests 21 of 21.
+- Not run: the data suite's other tools. Not tested on an iPhone.
+
+- Stacked in stack17 on 0523: maps: Loom links 87->86 on stack16's
+  Indy3/Atlantis counts.
