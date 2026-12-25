@@ -42297,3 +42297,227 @@ Not tested on an iPhone.
   kWorldCastGones, kWorldCarriedValues and kWorldTalks; kWorldTalkBegins ==
   24 (the stack's 23 + Trottier's); sandbox's self-test: 0531's stone lock,
   then 0550's Monte Carlo.
+
+## Patch 0556 — Fate of Atlantis's Algiers market by the path: its people, the trader's wish and trade, 307's man's Give, the knife trick, actor 11's 865 (atlantis export version 54)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the export's talk and things passes and the sandbox engine
+only). Fate of Atlantis's export goes to version 59 ("atlantis-v59",
+catalog `? 34`), provisional: the stacker renumbers. Incremental on 0550.
+Item 10a of wip/dec22/atl15/design.md, from plan-10a.md. Room 29's entry,
+objects 305-308 and locals 205-208, 211, 212, 219, 220 and 222, room 78's
+local 207 and global scripts 95, 96 and 136 were re-read with descumm.
+Nothing was copied: numbers only.
+
+### What the original does
+
+- **Room 29's entry** (the market). On the team's path (Var 238 = 3, kept 0)
+  the trader (305, costume 67), 306's performer (306, 68), 307's man
+  (307, 69) and Sophia (12) are there; on the wits' (kept 1) and the fists'
+  (kept 2) only 307's man. From room 78 with Bit 320 (room 78's local 207
+  sets it), actor 11 (costume 97) is put in at 161,131 and 320 cleared.
+- **The trader** (global 95 by way of local 222 with 863 owned; else 96's
+  menus). While Bit 295 is clear his first menu draws his wish anew each
+  time it is built (Vars 372 and 373, 0 to 3 each). Choice 122 sets 293 and
+  295. His trade (@1602) needs 863 owned with class 6 clear and both halves
+  matching: 309 for 863; one half matching, his hint (Bit 286 for 372's
+  half, 285 for 373's). The comparison is against Var 374, which 10a does
+  not model (below).
+- **306's performer** (local 205): choice 121 sets Bit 289 and 378 = 0.
+- **307's man** (local 222 for Give): 309 is always taken; 310 is given
+  only while actor 10 owns it (the team's path).
+- **Sophia** (global 96's second menu, choice 122 then 120): Local[0] = 1
+  starts local 207, the knife trick: 308 (the booth's curtain) is shown
+  ([32]) and hidden again ([160]) after at most 61 frames; its Push (event
+  6 → local 208) gives 311.
+- **Actor 11** (local 211): its first cut-scene ends, then global 136 walks
+  Indy up to him outside a cut-scene (hold handed back); after 865 is given
+  (setOwnerOf at @0EC0) he walks off, is put in room 0 and Bit 318 is set.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldTalks` +5 (room 29): 305 (costume 67) reads C863 (carried),
+    gives 309, also 372, 373, Bit 295 and kWorldAtlantisClass863 (128
+    openings, the most a file holds); 306 (68) reads Bit 289, also C311,
+    Bits 291, 336; 307 (69) reads 238, also C865, Bits 335, 298-300;
+    PersonThing + 12 (Sophia) reads 378, also Bit 289, C311, C309, Bit 296;
+    PersonThing + 97 (actor 11) reads Bit 318, gives 865, also Bit 730.
+  - `kWorldKeptValues` +41: Bits 285, 286, 289-300, 318, 320, 325-336, 340,
+    347-351, 730 (`{1}`); 372, 373, 378 (`{1, 2, 3}`); 377 (`{1, 2}`); the
+    session value and the kept class (`{1}`).
+  - New table **`kWorldTalkNumbers {game; int var; short lo, hi; int
+    unless}`**, rows `{4, 372, 0, 3, Bit 295}`, `{4, 373, 0, 3, Bit 295}`,
+    `worldTalkNumber()`: values a talk draws as it begins while `unless` is
+    clear.
+  - `WorldSession` gains `int shows` (a thing touchable only while the
+    session is on). Session rows +4 (`kWorldSessionValue + 1..+4`): +1..+3
+    are pads of no game (-1): **+1 belongs to another patch, +2 and +3 to
+    chain 9**; +4 is `kWorldAtlantisSession29` = `{4, 29, 207, 4, 0, 0, 0,
+    0, 308}` (script 207, verbs the game's own global 4, `late` 0, shows
+    308). `kWorldSessionClocks` +1: `{4, 4, 0, 61 * 6, 0, 0}`.
+  - `kWorldCarriedValues`: pads +14..+19 (game -1) and 5 rows through
+    named provisional constants: `kWorldAtlantisCarried863` = +20 (room
+    64), `...309` = +21 (29), `...310` = +22 (29), `...311` = +23 (29),
+    `...865` = +24 (64). +25..+27 unused.
+  - `kWorldKeptClasses`: pads +83..+236 (game -1) and **+237 =
+    `kWorldAtlantisClass863` = `{4, 863, -6}`** (863's class 6, which the
+    trade reads clear). No other kept class; no ValueBits.
+  - `kWorldTalkBegins` +12 (each talk by its arrival 224 and the path;
+    actor 11's at 191,131, from room 78 with Bit 320; 307's 238 = 0 row for
+    the export's start only).
+  - `kWorldCastGones` +3 (67 and 68 gone off the team's path; 97 gone from
+    29 except while `kWorldCastBacks` +1 `{4, 97, 29, Bit 320, Bit 318}`
+    has him back); `kWorldCastWhiles` +1 (Sophia there unless 238).
+  - `kWorldArrivalClasses` +4: 305, 306, 307 class 32 cleared at every
+    arrival (a negative `cls`: cleared); 306's set again with 238 at 1.
+  - `kWorldValueArrivals` +1: 238 1..2, at 324 (the wits' and fists' path's
+    arrival). `kWorldPlayerArrivals` +1 (room 29: its entry's end has the
+    camera follow the one played).
+  - `kWorldValueReaders` +2: 307's Give of 309 by 238; 308's Push by the
+    session; `kWorldValueAlsos` +1 (308's Push by 238 too).
+  - New table **`kWorldTalkWalkUps {game, room, script, talk}`**, row
+    `{4, 29, 136, 211}`, `worldTalkWalkUp()`: a step not over while the
+    walk-up script or the talk's own script runs.
+  - Version `? 34`, header "atlantis-v59 (provisional)".
+- **Export.**
+  - Arrival classes: a negative `cls` clears the class (both sites).
+  - Talks: kWorldTalkNumbers' values drawn in a step (their `unless`
+    clear before it) are written back to their value before the step and
+    not filed as leaves; a value outside lo..hi is a mismatch.
+  - Talks: a per-run TalkBegins row of the talk's own `reads` is skipped
+    (only the export's start writes it); a value arrival's TalkBegins rows
+    of a thing are skipped where any disagrees with the arrival's values.
+  - `panToCast`: a camera position variable left stale at the room's right
+    edge no longer starts the pan from there.
+  - The step's "handed back" waits while a kWorldTalkWalkUps script runs.
+  - A thing a talk gives that is not here and not named here (not loaded)
+    is of its kWorldCarriedValues room (in any game; only 865 so here); a
+    kWorldTalks `gives` of a carried row that its place's scene lists not is
+    filed as an unlisted named icon in the things file (865).
+- **Sandbox.** `touchOf` honours a session's `shows`; a session of `late` 0
+  is ended by any other verb (`sessionVerb`); `dialogBegin` draws
+  kWorldTalkNumbers by `_chance` while `unless` is clear, and its
+  TalkBegins gate skips a row of the talk's own `reads`. New verbs
+  self-test `atlantisAlgiersPlayed()` (13 cases, below).
+
+### Not as the design or plan had it
+
+- **Var 374 is not modelled** (coordinator ruling): the trade is reached
+  only with both halves of his wish at 0. **10b needs a derived match value**
+  for 374 against 372/373 (ruling in COORDINATOR-NOTES.md); the trader's
+  talk is at 128 openings, so 10b must put that value in place of one of its
+  values (e.g. Bit 295's).
+- 863's class 6 is a kept class (+237), not in the plan: its start has it set.
+- The value arrival needs `at` 324; actor 11's TalkBegins carries 191,131.
+- Export changes not in the plan: the TalkBegins rules, the stale camera in
+  panToCast, kWorldTalkWalkUps, the talk-given room and the unlisted icon
+  for 865, the player arrival row.
+- Actor 11 goes by kWorldCastGones plus kWorldCastBacks (back while 320 and
+  not 318). In the sandbox he is hidden once his talk's step leaves 318.
+- The self-test has 13 cases, not the plan's 6.
+- Not modelled: points; actor 11 following from room 78 (10a only sets 320
+  in the test); 307's man's other answers.
+
+### Tests
+
+- Build (`make -C build/null`): rc 0 (final sources).
+- `bin/run-all.sh` (AGENTS.md's portable tests, sanitizers): 21 passed, 0
+  failed: portrait, mobile_layout, seats, conversation, camera, tour,
+  tour-tsan, stage, panel, world, wander, wander-tsan, net, net-tsan,
+  restore, duel, duel-tsan, fists, fists-tsan, talks, talks-tsan.
+- CI's list (`ci-unit.sh`, CI's flags): bootstrap, startup, portrait,
+  mobile_layout, seats, conversation, text, net (ASan/UBSan), net (TSan),
+  world, talk_runtime: all PASS.
+- `tools/test_panel.cpp`: 201 PASS, the new 0556 case among them (rows,
+  ways of beginning ≤ 128 and the trader's at 128, 372/373 kept 0..3 and
+  refusing 4, kWorldTalkNumbers, the session and its clock, readers and
+  also, the arrival at 324, arrival classes, the kept class, the cast,
+  TalkBegins, carried rows and pads, kWorldTalkWalkUps, version 59).
+  Widened: kept-class pads and count 83 → 238, Atlantis readers 31 → 33,
+  CastGones rooms, arrival classes and the value arrival of room 29,
+  sessions of no game and of the game's own verbs, clocks of `late` 0,
+  TalkBegins 21 → 33 and clocks 1 → 2, room 29 kept out of the Sternhart
+  and Thera-dig counts, kWorldCastBacks 1 → 2. `tools/test_talks.cpp`: its
+  carried-row loop skips the pad rows (+14..+19).
+- Atlantis-only export: rc 0, no warnings; versus 0550's only
+  atlantis-talks.svq, atlantis-things.svo and the version file differ.
+  Room 29's talks: the trader 128 openings / 276 menus, 306's 16 / 28,
+  307's 96 / 472, Sophia's 64 / 210, actor 11's 4 / 32. Every other
+  Atlantis talk dumps the same as 0550's.
+- Verbs self-test "Fate of Atlantis's market": 13 of 13, 3 touched by
+  path, 1 traded, 2 given, 1 tricks, 7 kept through saves and loads, 0
+  failed: (1) team's path: everyone there, 306's choice 121 (Bit 289), 307's
+  talk ended, save/load; (2, 3) wits' and fists': only 307; (3a) trade with
+  his wish 0/0: 309 for 863, save/load; (3b) 0/1: hint 286, nothing traded,
+  save/load; (3c) wish drawn 0..3 in 40 talks, kept with 295 set; (3d) drawn,
+  then 122, 124, 125, 121, 123: hint or trade as drawn, three times; (4) 309
+  to 307's man: 310, not twice, save/load; (4b) wits' path: 309 taken,
+  nothing given, save/load; (5) Sophia's 122, 120: the session, 308
+  touchable; pushed: 311, session over, save/load; clock run out: 308 gone;
+  another verb: session over; (6) actor 11 with Bit 320 on the wits' path:
+  choices 124, 122, 120, 122, 120, 120: 865 (room 64's), Bit 318, he gone;
+  save/load, not there again.
+- Mutations (each applied alone, built, Atlantis exported, self-tested):
+  - M1 307's Give reader reads 0: self-test case 4b fails (310 given off the
+    team's path); test_panel fails.
+  - M2 the export's TalkNumbers write-back swaps 372 and 373: self-test
+    case 3d fails (the other hint); test_panel passes (an export rule).
+  - M3 308's reader reads 0 and its ValueAlso dropped: **caught by
+    test_panel only**; the self-test still passes (the curtain is touchable
+    only in the session either way, and its Push filed at the default value
+    gives 311 the same).
+  - M4 the session's `shows` 0: all three case-5 runs fail (the session's
+    curtain not touchable); test_panel fails.
+  - M5 307's -32 arrival-class row dropped: cases 1, 4 and 5's
+    another-verb run fail; test_panel fails.
+  (M4 and M5 ran before case 4b's expectation was corrected to the
+  original's (309 taken off the team's path); their 4b failures are not
+  counted above.)
+  (M1-M5 ran with binaries from sources before the final cosmetic changes:
+  `static inline` on the two new helpers, renamed comments, and the
+  things-export rule's exclusion of kWorldTalkTouches games; Atlantis's
+  export bytes are the same before and after them.)
+- Full exports (all 12 game folders, final binary): two, byte-identical
+  (833 scenes, 387 characters, 12 verb panels); versus 0550's full export
+  only atlantis-talks.svq, atlantis-things.svo and the version
+  file differ. (A first full export showed monkey2-things.svo changed by
+  the new unlisted-icon rule; the rule now skips kWorldTalkTouches games
+  and that difference is gone.)
+- Verbs, doors and tour self-tests on the full export: all three PASS.
+- `tools/test_sandbox_engine.py game-data/mm-dos --worlds <final full
+  export>`: exit 0, 227 PASS lines, the new market line among them.
+- Chain check: 0556-engine.patch applied with `git apply --cached` on
+  0550's index gives the working tree's write-tree exactly (no new files).
+- No catalog row address compares or pointer differences in the added
+  lines; the two new helpers are `static inline`.
+- Not run: the story differential against stock 2.9.1, test_story_engine,
+  test_playthrough_*, test_world_visit, test_world_setup (no Story-mode
+  code changed).
+
+### Counts for the stacker
+
+Catalog rows: kWorldTalks +5, kWorldKeptValues +41, kWorldCarriedValues +11
+(+14..+19 pads, +20..+24 through five named constants), kWorldSessions +4
+(+1..+3 pads, +4 kWorldAtlantisSession29), kWorldSessionClocks +1,
+kWorldKeptClasses +155 (+83..+236 pads, +237 kWorldAtlantisClass863),
+kWorldTalkBegins +12, kWorldCastGones +3, kWorldCastBacks +1,
+kWorldCastWhiles +1, kWorldArrivalClasses +4, kWorldValueArrivals +1,
+kWorldPlayerArrivals +1, kWorldValueReaders +2, kWorldValueAlsos +1; new
+tables kWorldTalkNumbers (2 rows) and kWorldTalkWalkUps (1 row); new field
+WorldSession::shows. ValueBits 0. New pseudo-values 0. Atlantis version 59
+(`? 34`), provisional. Engine diff: 4 files, 580 lines added, 25 removed.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0550: atlantis 29 (v54 as stacked: v59 as written,
+  after 0550's v53; its test_panel and sandbox-suite version gates moved to
+  54); its numbers kept as written, as 0590's and FT's are: kept class 863
+  at + 237 with + 222 to + 236 held (rows of no game; kept classes 238,
+  every count assert 222 -> 238), its session at + 4 with + 2 and + 3 held
+  (+ 1 is 0519's here; the struct's new `shows` 0 on the stack's rows), its
+  carried rows at + 20 to + 24 (after 0550's + 18 and + 19; + 14 to + 17 are
+  other games' here, so its six held rows are not kept); actor 11's row in
+  kWorldCastGoneBacks (0550's, renamed); talk begins 36, rows 53;
+  sessionVerb keeps 0519's `carried` and hold, with 0556's `late` end;
+  0541's figurine checks leave room 29's arrival classes out.
