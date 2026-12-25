@@ -5344,7 +5344,7 @@ int main() {
 			assert(reads(r.room, r.object, r.kind, 0, captures) == 1 && r.game == indy3);
 			rowVars += (r.var == 133 && r.value == 180) || (r.var == 119 && r.value == 253) || (r.var == 0x8000 + 1495 && !r.value);
 		}
-		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) >= 3 + 18 + 11); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road; from 0525 that way with the cave's lever pulled; from 0526 room 51's road out and the three ways back)
+		assert(rowVars == 3 && (int)(sizeof(kWorldRowVars) / sizeof(kWorldRowVars[0])) >= 3 + 18 + 11 + 1); // (from 0374 six a cell; from 0478 Full Throttle's gorge's path and cave ramp; from 0489 its ways into and out of the cave; from 0490 its way to the mine road; from 0525 that way with the cave's lever pulled; from 0526 room 51's road out and the three ways back; from 0532 the mansion's microwave)
 		int ledges = 0;
 		for (const WorldLedge &l : kWorldLedges) {
 			ledges += l.game == indy3 && l.room == 13 && l.object == 164 && l.kind == kWorldVerbUse && l.with == 202;
@@ -8002,7 +8002,7 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			const int also = worldValueAlso(v);
 			if (!also) continue;
-			assert((!worldHome(v.game) || v.game == 11) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond; from 0436 `reads` several at once, kWorldValueBits, Monkey Island 2's statue and coffins)
+			assert((!worldHome(v.game) || v.game == 11 || v.game == 10) && !v.marks && !v.kids && v.reads && also != v.reads && (worldKeptValue(v.game, v.reads) || worldValueBits(v.game, v.reads)) && (worldKeptValue(v.game, also) || worldValueBits(v.game, also))); // (from 0396 Zak's cabin's too, an oldest game's: not the mansion's; from 0408 several bits at once, Day of the Tentacle's plug; from 0409 an `also` so too, its battery and diamond; from 0436 `reads` several at once, kWorldValueBits, Monkey Island 2's statue and coffins; from 0532 the mansion's, its export playing them)
 			alsoRows += v.game == dott || v.game == 3 || sameId(kWorldGames[v.game].gameid, "loom"); // (from 0338 the Last Crusade's torch's too; from 0356 Loom's too)
 		}
 		int alsoTable = 0;
@@ -11335,8 +11335,8 @@ int main() {
 		assert(sameId(kWorldGames[maniac].gameid, "maniac") && worldExportVersion("maniac") >= 54);
 		int jar = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == maniac && v.with == 132 && v.object == kWorldPersonThing + 14) { assert(v.room == 20 && v.kind == kWorldVerbGive && v.reads == 98 && v.marks == kManiacMarkWater); ++jar; }
-		assert(jar == 1 && worldVarMark(maniac, 166, 1) == 7 && (1 << worldVarMark(maniac, 166, 1)) == kManiacMarkWater);
+			if (v.game == maniac && v.with == 132 && v.object == kWorldPersonThing + 14) { assert(v.room == 20 && v.kind == kWorldVerbGive && v.reads == 98 && !v.marks && worldValueAlso(v) == 166); ++jar; } // (from 0532 by 166 kept, its second value)
+		assert(jar == 1 && worldVarMark(maniac, 166, 1) < 0); // (from 0532 no longer a mark)
 		int his = 0, own = 0;
 		for (const WorldPostLine &p : kWorldPostLines) {
 			assert(p.game == maniac && p.room == 12 && p.door == 457 && p.costume == 14 && p.script == 51 && p.also == 161);
@@ -11346,6 +11346,48 @@ int main() {
 		assert(his == 1 && own == 1);
 	}
 	std::puts("PASS: from 0492 the glass jar given to the Green Tentacle by its water, and his lines at his post, in the catalog");
+	// (From 0532) The jar's, the sponge's and the darkroom tray's contents
+	// kept (166, 168 and 171 at 1 to 4), the jar no longer a mark (seven, its
+	// old index kManiacOldWaterMark); the rows that fill, soak, swap and heat
+	// them (the tray's by its own and theirs, kWorldValueAlsos; the
+	// microwave's Turn on with the jar in alone, its count at 4,
+	// kWorldRowVars), the old marks' readers of the jar gone; the version.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(worldExportVersion("maniac") >= 55);
+		int marks = 0;
+		for (const WorldMark &m : kWorldMarks) if (m.game == maniac) { assert(m.bit || m.var != 166); ++marks; }
+		assert(marks == 7 && kManiacOldWaterMark == 7);
+		const int vars[] = {166, 168, 171};
+		for (int var : vars) {
+			assert(worldKeptValue(maniac, var));
+			for (int n = 1; n <= 4; ++n) assert(worldKeptValueAs(maniac, var, n) == n);
+			assert(worldKeptValueAs(maniac, var, 5) == -1);
+		}
+		for (const WorldMarkReader &r : kWorldMarkReaders) assert(r.game != maniac || r.with != 132 || r.object != 85 || r.kind != kWorldVerbUse);
+		assert(!worldMarkReader(maniac, 7, 88, kWorldVerbUse, 132) && !worldMarkReader(maniac, 7, 85, kWorldVerbUse, 132) && worldMarkReader(maniac, 7, 85, kWorldVerbTurnOn, 0));
+		// (room, object, kind, with, need, bare, powered, reads, second)
+		static const int rows[][9] = {{7, 88, kWorldVerbUse, 132, 0, 0, 0, 0, 0}, {7, 88, kWorldVerbUse, 123, 0, 0, 0, 0, 0},
+			{24, 253, kWorldVerbUse, 132, 0, 0, 0, 0, 0}, {24, 253, kWorldVerbUse, 123, 0, 0, 0, 0, 0}, {24, 233, kWorldVerbUse, 132, 0, 0, 0, 0, 0}, {24, 233, kWorldVerbUse, 123, 0, 0, 0, 0, 0},
+			{6, 139, kWorldVerbUse, 132, 0, 0, 0, 0, 0}, {6, 139, kWorldVerbUse, 123, 0, 0, 0, 0, 0}, {29, 65, kWorldVerbUse, 123, 0, 0, 0, 0, 0},
+			{24, 123, kWorldVerbUse, 132, 0, 0, 0, 166, 0}, {23, 391, kWorldVerbUse, 132, 0, 0, 0, 171, 166}, {23, 391, kWorldVerbUse, 123, 0, 0, 0, 171, 168},
+			{7, 85, kWorldVerbUse, 132, 0, 0, 0, 166, 0}, {7, 85, kWorldVerbTurnOn, 0, 83, 31, 1, 166, 0}};
+		for (const int (&w)[9] : rows) {
+			int found = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == maniac && v.room == w[0] && v.object == w[1] && v.kind == w[2] && v.with == w[3]) {
+					assert(v.need == w[4] && v.bare == w[5] && v.powered == w[6] && v.reads == w[7] && worldValueAlso(v) == w[8] && !v.marks && !v.kids && !v.later);
+					++found;
+				}
+			assert(found == 1);
+		}
+		int alsos = 0, rowVars = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac;
+		for (const WorldRowVar &r : kWorldRowVars) if (r.game == maniac) { assert(r.room == 7 && r.object == 85 && r.kind == kWorldVerbTurnOn && r.var == 85 && r.value == 4); ++rowVars; }
+		assert(alsos == 3 && rowVars == 1);
+	}
+	std::puts("PASS: from 0532 the glass jar's, the sponge's and the darkroom tray's contents kept, filled, soaked up, swapped and heated, in the catalog");
 	// (From 0473) Monkey Island's poodles and high street: the meat's class
 	// 6 kept as kWorldClassValue + 56 (the last of kWorldKeptClasses), set by
 	// the petal either way and read by the poodles' Give and Use (with bit

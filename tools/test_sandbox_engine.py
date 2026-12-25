@@ -480,6 +480,7 @@ def check_arrivals(worlds):
 
 
 GIVE = 9
+USE, TURN_ON = 8, 11  # (from 0532: kWorldVerbUse, kWorldVerbTurnOn)
 
 
 def check_given_through(worlds):
@@ -5587,8 +5588,17 @@ if __name__ == '__main__':
                 want = {(0x8000 + 14, v): 1 for v in range(8)}
                 want[(0x4000 + (1 << 5), 0)] = 1
                 fed = jar.get(7 | 0x80 << 8, {})
-                if posts != want or len(jar) != 16 or fed.get(99) != 1 or fed.get(166) != 0 or jar.get(0x80 << 8, {}).get(166) != 0 or 99 in jar.get(0x80 << 8, {}) or \
-                        any(jar[v] for v in jar if not v & 0x8000):
+                wrong = len(jar) != 16 or fed.get(99) != 1 or fed.get(166) != 0 or jar.get(0x80 << 8, {}).get(166) != 0 or 99 in jar.get(0x80 << 8, {}) or \
+                    any(jar[v] for v in jar if not v & 0x8000)
+                if mansion >= 55:
+                    # (From 0532 by 98 and by what the jar holds, 166 kept, its
+                    # second value in the key's high byte: 8 by 5 answers; any
+                    # of 1 to 4 drunk (166 left at 0), 99 at 1 too at 98 = 7;
+                    # an empty one given nothing.)
+                    held = [v for v in jar if v >> 8]
+                    wrong = len(jar) != 40 or len(held) != 32 or any(v >> 8 > 4 for v in jar) or any(jar[v].get(166) != 0 for v in held) or \
+                        any((jar[v].get(99) == 1) != (v & 0xFF == 7) for v in held) or any(jar[v] for v in jar if not v >> 8)
+                if posts != want or wrong:
                     raise SystemExit(f'FAIL: the Green Tentacle\'s lines at his post or the glass jar given to him not recorded as room 12\'s script 51 and his script 104 have them '
                                      f'(posts {sorted(posts.items())}, jar {sorted(jar.items())})')
             jars = re.search(r"selftest green jar: the glass jar given as a drink (\d+) \((\d+) of 5 steps", output)
@@ -5598,6 +5608,49 @@ if __name__ == '__main__':
                                  '\n'.join(re.findall(r"selftest green (?:jar|lines):.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
             if jars and jars.groups() == ('1', '5') and lines and lines.group(1) == '1':
                 print("PASS: the glass jar given to the Green Tentacle as a drink (empty, not given; of water, drunk and kept), and his lines at his post as room 12's script 51 has them")
+            # (From 0532) The jar's, the sponge's and the darkroom tray's
+            # contents (166, 168 and 171 kept; the mansion's export version
+            # 55), as their scripts keep them, recorded: filled at the
+            # kitchen's running tap (1), at the pool (2), the sponge with
+            # developer (3); the sponge soaking up the jar; the tray with the
+            # jar and with the sponge, every pair of what each holds (5 by 5),
+            # swapped as room 23's 391 has it (empty, it takes theirs; else
+            # the jar, empty, takes its, and both full, its line, nothing
+            # moved; the sponge soaks it up whatever it holds); the
+            # microwave turned on with the jar alone heating developer (4);
+            # and the self-test's line.
+            if mansion >= 55 and there(6, 7, 23, 24, 29):
+                answers = valued_answers(worlds/'maniac-things.svo', takes=True)
+                by = lambda room, obj, kind, with_: {(frm, value): (leaves, lines) for r, o, k, frm, w, value, goes, leaves, taken, need, lines in answers if (r, o, k, w) == (room, obj, kind, with_)}
+                problems = []
+                for (room, obj, with_, var, fill) in ((7, 88, 132, 166, 1), (7, 88, 123, 168, 1), (24, 253, 132, 166, 1), (24, 253, 123, 168, 1), (6, 139, 132, 166, 2), (6, 139, 123, 168, 2), (29, 65, 123, 168, 3)):
+                    got = by(room, obj, USE, with_)
+                    if not any(leaves.get(var) == fill for leaves, lines in got.values()):
+                        problems.append(f'{room}/{obj} with {with_}: no {var} at {fill} ({sorted(got.items())})')
+                for with_, var in ((132, 166), (123, 168)):
+                    got = by(23, 391, USE, with_)
+                    for tray in range(5):
+                        for held in range(5):
+                            want = {171: held, var: 0} if not tray and held else {var: tray, 171: 0} if tray and (not held or with_ == 123) else {}
+                            if tray and held == tray:
+                                want.pop(var, None)
+                            rows = [got.get((frm, tray | held << 8)) for frm in (0, 1)]
+                            if not any(rows) or any(r and (r[0] != want or (tray and held and with_ == 132 and not r[1])) for r in rows):
+                                problems.append(f'tray {tray} with {with_} at {held}: {rows}, want {want}')
+                soak = by(24, 123, USE, 132)
+                if sorted(soak) != [(0, v) for v in range(5)] or any(soak[(0, v)][0] != ({168: v, 166: 0} if v else {}) for v in range(5)):
+                    problems.append(f'the sponge with the jar: {sorted(soak.items())}')
+                heat = by(7, 85, TURN_ON, 0)
+                heated = {value: leaves for (frm, value), (leaves, lines) in heat.items()}
+                if heated.get(3, {}).get(166) != 4 or any(heated[v].get(166) for v in heated if v != 3):
+                    problems.append(f'the microwave turned on with the jar: {sorted(heat.items())}')
+                if problems:
+                    raise SystemExit('FAIL: the jar\'s, the sponge\'s or the darkroom tray\'s contents not recorded as their scripts keep them:\n' + '\n'.join(problems))
+                contents = re.search(r"selftest jar contents: (\d+) \((\d+) of 8 steps", output)
+                if not contents or contents.groups() != ('1', '8'):
+                    raise SystemExit('FAIL: the jar\'s, the sponge\'s or the tray\'s contents not kept as their scripts keep them in the new engine\n' +
+                                     '\n'.join(re.findall(r"selftest jar contents:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+                print('PASS: the jar\'s, the sponge\'s and the darkroom tray\'s contents as their scripts keep them (filled, soaked up, the tray\'s 25 pairs each swapped, heated), kept in the new engine')
             # (From 0500) Room 12 as his scripts 51 and 161 keep it: Bernard near
             # him says his own line and is walked out by 456 to room 13, nothing
             # given; the way down to the darkroom (458) barred till he is fed

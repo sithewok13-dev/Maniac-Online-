@@ -41773,3 +41773,163 @@ stamp stay at 0680).
   - The workflow parses as YAML.
   - Not run in CI yet. test_bootstrap was not rerun: no patch and no
     bootstrap file changed. Not tested on an iPhone.
+
+## Patch 0532 — Maniac Mansion: the glass jar, the sponge and the darkroom tray hold what their scripts say (kept values 166, 168, 171; the mansion's export plays second values; maniac export 54 → 55)
+
+Step P2 of the things-file format design (S/fmt1/design.md). Written on the live tree at 8591b97
+(patches through 0483) plus 0492 and 0500 (S/mmr/out) and 0502 (S/fmt1b/out), applied in that
+order. Only the mansion's exported files change.
+
+### What was wrong
+- **The jar's contents were one mark** (mark 7: 166 at 1, the jar holding water). The game's own
+  scripts keep five states in 166 (0 empty, 1 water, 2 pool water, 3 developer, 4 heated
+  developer), and the same five in 168 (the sponge, room 24, 123) and 171 (the darkroom's tray,
+  room 23, 391). The sandbox knew only water or no water, so the pool, the developer, the tray
+  and the microwave all answered as at the game's start.
+- **The mansion's export never played a second value** (kWorldValueAlsos). The later games' path
+  did; the Maniac block filed every answer by one value and the marks.
+- **A thing's answer that reads a counter another answer leaves** (the microwave's count, 85) had
+  no way to be played at that count in the Maniac block.
+
+### What changed
+**common/scummverse_world_catalog.h**
+- maniac export version 55 (was 54).
+- kWorldMarks: the jar's mark (`{10, 0, 166, 1}`) removed; Maniac has 7 marks again.
+  `kManiacOldWaterMark = 7` names the old index for the save migration.
+- kWorldMarkReaders: the two rows that set it (the microwave with the jar, the kitchen tap with the
+  jar) removed: those answers are now value readers.
+- kWorldKeptValues: `{10, 166, {1, 2, 3, 4}}`, `{10, 168, {1, 2, 3, 4}}`, `{10, 171, {1, 2, 3, 4}}`.
+- kWorldValueReaders (14 new maniac rows): filling at the kitchen tap (7/88), the bathroom's tap
+  (24/253) and shower (24/233), the pool (6/139), each with the jar (132) and the sponge (123);
+  the developer bottle with the sponge (29/65); the sponge with the jar (24/123 with 132, reads
+  166); the tray with the jar and with the sponge (23/391, reads 171); the microwave with the jar
+  (7/85 Use 132, reads 166) and its Turn on (7/85, need 83, bare 31, powered, reads 166).
+  The Green Tentacle's jar row now reads 98 with 166 as its second value.
+- kWorldValueAlsos: 3 maniac rows (the Green Tentacle's jar: 98 also 166; the tray with the jar:
+  171 also 166; with the sponge: 171 also 168).
+- kWorldRowVars: `{10, 7, 85, kWorldVerbTurnOn, 85, 4}` (the microwave's count at 4: open, the
+  jar in, as its Use leaves it, so script 74 runs script 58).
+
+**engines/scumm/scummverse_world_export.inc (the Maniac block)**
+- A new loop over the second value (0 and each value its kWorldKeptValues or kWorldValueBits row
+  holds), between the value loop and the marks loop. The second value is set before the play, and
+  the answer is filed by valueKey(wide, value, second, marks). Its order key now carries the second
+  value's index (bits 16 to 23), which was a constant 0.
+- A mark reading the second's variable is skipped as "mixed", the same as for the first.
+- **The marks' limit warning (from the pre-stack review; 0502's code).** 0502 warned whenever
+  `marked.size() >= kMostMarked`, so a game with exactly 1024 answers by its marks and none left out
+  failed its export. Now a `markedDropped` counter, as the valued path's `valuedDropped`: the loop
+  plays on past the most only until one more answer would be filed, that one is counted, and the
+  warning fires only when it is not 0. Below the most nothing changes (same plays, same bytes).
+- The row's kWorldRowVars are applied before the play.
+
+**engines/scummverse/sandbox.cpp, sandbox.h**
+- `keptFromWaterMark()` (called on load after keptFromActorThings): a save from before 0532 with
+  maniac's mark 7 set (the jar of water) loads as 166 at 1, and the mark is dropped.
+- **A state revision (from the pre-stack review).** saveState now writes a uint16 `kStateRevision`
+  (1) after the whole "SVS9" body; loadState reads it only when two bytes are left (a state of
+  before 0532 ends there: revision 0; older loaders stop before it). keptFromWaterMark runs only for
+  revision 0, so a later eighth Maniac mark (index 7) in a new state is never taken for the old
+  water. A later patch that changes how an SVS9 state reads should raise kStateRevision and append
+  after it.
+  The self-tests that cut an SVS9 state down to an older one (SVS4..SVS8) cut those 2 bytes too.
+- The mail and green-jar self-tests now read 166 instead of the mark.
+- New self-test (6c) "jar contents", 8 steps: tap fills jar and sponge (1); pool (2); the Green
+  Tentacle drinks it, refilled; the sponge soaks up the jar (168 at 2, jar 0); developer (168 at 3)
+  squeezed into the tray (171 at 3); jar and tray swapped three times; the jar heated in the
+  microwave (4); kept through a save; an old save's mark migrated.
+
+**tools/test_panel.cpp** — a 0532 case for every new row and count; the 0492 case updated (the jar
+row has no marks now, its second value is 166); kWorldRowVars count `3 + 18 + 2 + 1`; the
+"rows with a second value" check also allows the mansion (game 10).
+
+**tools/test_sandbox_engine.py** — USE and TURN_ON constants; the 0492 jar check gated by version
+(v55: 40 answers, 32 holding something, 166 left 0, 99 at 1 only at 98 = 7); a 0532 block (fills,
+every tray pair for jar and sponge, the soak, the heat 3 → 4, the self-test line 1 of 8).
+
+### For the stacker: 0502 merged on 0492 (out/0502-merge-on-0492-engine.patch)
+0502 was cut against 8591b97 without 0492. On 0483+0492+0500, `git apply --reject` of
+0502-engine.patch rejects 2 hunks of engines/scumm/scummverse_world_export.inc (#10 @@3939, #13
+@@3999; `patch` with fuzz rejects 1). My base (b0502.index) has them merged by hand, together with
+three 0492 sites that no delivered patch converts:
+(a) 0492's kWorldPostLines push: `(uint64)(ARRAYSIZE(kWorldValueReaders) + pn) << 33 | (uint64)xi << 24`
+(was a uint32 `<< 20 | xi << 8`, which sorts post-lines first in a reversed export);
+(b) 0492's cleared-marks leaves loop: the silent `b.leaves.size() < 2 * kMostLeaves` cap replaced
+by `if (b.leaves.size() >= 2 * kMostLeaves) { b.cut |= 1; continue; }`, as 0502's other two loops;
+(c) the post-lines push past kMostValued counted: `++valuedDropped`.
+To redo it exactly: on 0483+0492+0500, `git apply --reject 0502-engine.patch`, delete the .rej,
+then `git apply 0502-merge-on-0492-engine.patch` (4 hunks, export.inc only; checked: the result
+is byte-identical to my base). 0532's hunks then apply.
+
+### Deviations from the design, and why
+- **The typewriter rows' 0xFE masks were left alone.** The design reads them as marks masks to be
+  narrowed to 0x7E; they are the `kids` field (kids 1 to 7), not `marks`. Nothing to change.
+- **A tray of heated developer (171 at 4) ruins prints** (script 77: 155 at 2). It is not "ideally
+  heated". This matters for 0534, not here.
+
+### Not modelled (question for the user)
+- The microwave opened with heated developer in it (its smell line) and with pool water and the
+  radioactive death (script 60, 61): deaths are not modelled in the sandbox.
+- Heating with the envelope also inside: the existing mark reader (the steamed envelope) answers.
+
+### Counts for the stacker
+- Export versions: maniac 54 → 55. No other game changes.
+- kWorldKeptValues +3 (maniac 166, 168, 171). kWorldMarks −1 (maniac). kWorldMarkReaders −2.
+- kWorldValueReaders +14 maniac (one changed). kWorldValueAlsos +3. kWorldRowVars +1 (my assert
+  reads `3 + 18 + 2 + 1` on the Maniac base; stacked with ftr 0489/0490 and ftd 0525 the total is
+  29 rows: the stacker sets the assert).
+- New: kStateRevision 1 (sandbox state, after SVS9).
+- ValueBits: none used (+42..+43 left free). No kept classes. No new pseudo-values.
+
+### Tested
+Common to 0532, 0533 and 0534 (one build tree, staged base → +0532 → +0533 → +0534, all on
+8591b97 + 0492 + 0500 + 0502):
+- `git apply --cached` chain: the three engine patches apply in order on the base index, the
+  three root patches on the base root commit.
+- Unit tests (S/ut/run-all.sh): 21/21 at each stage with its own tools (test_panel PASS lines
+  195 / 196 / 197). After the last fix (the old-state self-test's revision bytes, sandbox
+  self-test code only) the final stage was rebuilt: 21/21, test_panel 197.
+- Quick exports (Maniac + Zak) of each rebuilt stage are byte-identical to the earlier ones;
+  0 "things file limits" warnings.
+- Full exports (all 12 games, 1273 files), exit 0, 0 limits warnings each: base, a, b, c and a
+  second c. **Fc and Fc2 are byte-identical.** Stage to stage, only maniac-things.svo and the
+  maniac version file differ (base 54 → 55 → 56 → 57). Fbase differs from the shared
+  baseline worlds-1 only in the mansion's files (0492/0500/0502).
+- File checks (py/chk053x.py, numbers only): chk0532 OK on Fa, chk0533 OK on Fb, chk0534 OK on
+  Fc and Fc2.
+- Self-tests verbs, doors and tour of each stage on its own full export: all exit 0 with their
+  PASS line. Differences from stage to stage are this game's new lines (jar contents 8/8, plant
+  6/6, film 7/7, two more of the mansion's touch records), the doors count of "the game does not
+  open" 15 → 14 (the plant's climb, opened by its need from 0533), and counts that change from
+  run to run in other games (Atlantis's fist fight frames, Full Throttle's ride, Monkey Island's
+  fights, the Curse's two-thing records: they change between runs of the same stage too).
+- Story differential (tools/test_story_differential.py) of the final stage against stock
+  2.9.1, every game installed: all identical, the first 3001 frames and 2001 frames on from the
+  save (1 PASS, exit 0). Run only on the final stage: the tool relinks a probe binary from the
+  build tree's objects, which are the final stage's.
+- tools/test_sandbox_engine.py on Fc with the final build: 218 PASS, 0 FAIL, exit 0 (the jar's,
+  the plant's and the film's checks among them).
+- Mutations: catalog c01–c15 each caught by test_panel (c01–c05 0532's rows, c06–c09 0533's,
+  c10–c15 0534's and 0532's sponge row). Export e1 (no second value set) caught by chk0533 and
+  e2 (no row variables) by chk0532; c04 (the microwave's count at 3) is caught by test_panel but
+  not by the file checks. Sandbox: s1 (no rescue) fails the film self-test (5 of 7); s2 (the
+  plant's door never barred) fails plant (0 of 6); s4 (the revision gate removed) fails jar
+  contents (7 of 8). s3 (meetDoorNeed not setting the plant's values, run with s1) is not a
+  self-test failure: it shows only as one door fewer gone through and one more stopped short in
+  the doors self-test's counts. B restored: its sources equal the delivered tree; the rebuilt
+  binary is not byte-equal to the tested one (link layout), so the tests above ran on the
+  tested binary.
+- Not run: the full data suite (test_all_data.py) and test_bootstrap.
+- 0532's own: the migration of a state from before it (mark 7 → 166 at 1) and that a state of
+  revision 1 keeps its mark 7 (jar contents step 8); the old-state self-tests (SVS4..SVS8 states
+  cut from an SVS9 one) cut the 2 revision bytes too.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0531: maniac 30 (a maniac note segment started: 30
+  from 0532); kWorldRowVars: 0532's microwave row after the stack's (33 rows
+  = 3 + 18 + 11 + 1; the coordinator's 29 is without 0526's 4); test_panel
+  keeps the stack's >= form, + 1; loadState: 0532's keptFromWaterMark call
+  next to the other keptFrom calls, then 0488's clock block; the revision is
+  written after _later and read after it; all three size formulas count its
+  2 bytes.

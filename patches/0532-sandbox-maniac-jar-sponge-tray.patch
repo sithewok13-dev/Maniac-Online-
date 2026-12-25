@@ -1,0 +1,560 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ec6093d2..1f9d97be 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -912,6 +912,10 @@ static const int kWorldExportVersion = 25;
+ // Tentacle as a drink, kWorldValueReaders, its water used up; his lines at
+ // his post in room 12 and Bernard's near him, kWorldPostLines):
+ // "maniac-v54".
++// From 0532 the mansion's again (the glass jar's contents, the sponge's and
++// the darkroom tray's as their scripts keep them: 166, 168 and 171 kept, no
++// longer a mark; the jar, the sponge and the tray filled, swapped and heated
++// as kWorldValueReaders and kWorldValueAlsos have it): "maniac-v55".
+ // From 0473 Monkey Island's again (the meat drugged with the yellow petal,
+ // kWorldClassValue + 56, and the poodles asleep by it, bit 15, the mansion's
+ // door clear, kWorldValueReaders; the panel its lines are printed on not
+@@ -1026,7 +1030,7 @@ static const int kWorldExportVersion = 25;
+ // script 207 played on, bit 26): "tentacle-v65".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 30 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+@@ -3197,17 +3201,23 @@ inline int worldStandsUnder(int x, int y, int bx, int by, int w, int h) {
+ // put in (82 at 1; the cassette tape, 82 at 2, is not kept: no ninth mark),
+ // stamped (83: the stamps from the package at the front door, only once
+ // steamed) and the glass jar filled at the kitchen's running tap (166 at 1).
++// From 0532 not that last one: the jar's contents are a value kept
++// (kWorldKeptValues' 166), as its scripts hold five (see there); a state of
++// before it has the mark as the jar of water (keptFromWaterMark).
+ // The mailbox reads 104, 83 and 82 (its pickup, kWorldTimed, 104 and 83);
+ // the manuscript retyped (160) and the reply (101) are not kept (from 0286
+ // the reply, from 0288 the retyping: values kept, kWorldKeptValues).
+ struct WorldMark { short game, bit, var, value; };
+ static const WorldMark kWorldMarks[] = {{10, 2968, 0, 0}, {10, 0, 104, 1},
+-	{10, 0, 81, 1}, {10, 0, 81, 2}, {10, 0, 84, 1}, {10, 0, 82, 1}, {10, 0, 83, 1}, {10, 0, 166, 1}};
++	{10, 0, 81, 1}, {10, 0, 81, 2}, {10, 0, 84, 1}, {10, 0, 82, 1}, {10, 0, 83, 1}};
+ // (The mansion's, by their index above: bit k of an answer's marks is mark k.)
+ enum {
+ 	kManiacMarkWatched = 1 << 0, kManiacMarkAddressed = 1 << 1, kManiacMarkSteamed = 1 << 2, kManiacMarkTorn = 1 << 3,
+-	kManiacMarkOpened = 1 << 4, kManiacMarkManuscript = 1 << 5, kManiacMarkStamped = 1 << 6, kManiacMarkWater = 1 << 7
++	kManiacMarkOpened = 1 << 4, kManiacMarkManuscript = 1 << 5, kManiacMarkStamped = 1 << 6 // (from 0532 no kManiacMarkWater: 166 kept)
+ };
++// (From 0532 the mark the jar of water was, in a state of before it: its
++// index then.)
++static const int kManiacOldWaterMark = 7;
+ // An answer that reads a mark (from 0248): a verb kind on a thing of a room,
+ // with a second thing (`with`, one that can be carried; 0: none), and `need`
+ // (0: none), a thing of that room its script wants in its picture 1, put so
+@@ -3227,7 +3237,9 @@ enum {
+ // microwave (85) open takes the envelope (unless steamed or torn: their
+ // lines) and the glass jar (132, only filled: else its line), shuts over
+ // them, and turned on with both in steams the envelope open; the tap (88)
+-// running fills the jar; the envelope (31) and the jar (83) taken out again;
++// running fills the jar; the envelope (31) and the jar (83) taken out again
++// (from 0532 the jar put in and filled by kWorldValueReaders' rows instead,
++// by what it holds, 166, a value kept);
+ // the envelope opened carried (the quarter in it given; torn, unsteamed),
+ // the manuscript (210) used with it (only opened, not torn: else its line);
+ // the package (room 1, 57) opened gives its stamps (165), used with the
+@@ -3289,10 +3301,8 @@ static const WorldMarkReader kWorldMarkReaders[] = {
+ 	{10, 1, 276, kWorldVerbUse, 222, 50, 0, 0, 0, kManiacMarkAddressed | kManiacMarkStamped | kManiacMarkManuscript, 0, 0, 0, 0, 0, 0},
+ 	{10, 9, 222, kWorldVerbRead, 0, 0, 0, 0, 0, kManiacMarkAddressed, 0, 0, 0, 0, 0, 0}, {10, 1, 58, kWorldVerbRead, 0, 0, 0, 0, 0, kManiacMarkAddressed, 0, 0, 0, 0, 0, 0},
+ 	{10, 7, 85, kWorldVerbUse, 222, 0, 0, 0, 0, kManiacMarkSteamed | kManiacMarkTorn, 0, 0, 0, 0, 0, 0},
+-	{10, 7, 85, kWorldVerbUse, 132, 0, 0, 0, 0, kManiacMarkWater, 0, 0, 0, 0, 0, 0},
+ 	{10, 7, 85, kWorldVerbClose, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	{10, 7, 85, kWorldVerbTurnOn, 0, 31, 83, 85, 6, 0, 0, 0, 0, 0, 0, 0},
+-	{10, 7, 88, kWorldVerbUse, 132, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	{10, 7, 31, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 7, 83, kWorldVerbPickUp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	{10, 9, 222, kWorldVerbOpen, 0, 0, 0, 0, 0, kManiacMarkSteamed | kManiacMarkTorn | kManiacMarkOpened | kManiacMarkManuscript, 0, 0, 0, 0, 0, 0},
+ 	{10, 9, 222, kWorldVerbUse, 210, 0, 0, 0, 0, kManiacMarkTorn | kManiacMarkOpened | kManiacMarkManuscript, 0, 0, 0, 0, 0, 0},
+@@ -3772,6 +3782,7 @@ static const int kWorldEndTapValue = 0x5C00;
+ struct WorldKeptValue { short game; int var; short values[8]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219; from 0397 eight: Fate of Atlantis's 212)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
++	{10, 166, {1, 2, 3, 4}}, {10, 168, {1, 2, 3, 4}}, {10, 171, {1, 2, 3, 4}}, // (from 0532 the jar's, the sponge's and the tray's contents)
+ 	{10, 160, {1, 2, 0, 0}}, {10, 108, {2, 0, 0, 0}}, {10, 162, {1, 2, 0, 0}}, // (from 0288)
+ 	{10, 152, {1, 0, 0, 0}}, // (from 0461 the Edsel launched)
+ 	{10, 98, {1, 2, 3, 4, 5, 6, 7, 0}}, {10, 99, {1, 0, 0, 0}}, // (from 0467 the Green Tentacle fed, and let pass)
+@@ -4598,8 +4609,37 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// water in it (kWorldMarks' 166 at 1), read with descumm, nothing copied:
+ 	// its own Give hands a jar with something in it to script 104 as a
+ 	// drink, which empties it (166 at 0) and keeps the jar with the kid; an
+-	// empty one is not given.)
+-	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 132, 0, 0, 0, 98, 0, 0, kManiacMarkWater},
++	// empty one is not given. From 0532 by 98 and by what it holds, 166, its
++	// second value (kWorldValueAlsos): any of the four.)
++	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 132, 0, 0, 0, 98, 0, 0, 0},
++	// (From 0532 the jar's, the sponge's and the darkroom tray's contents,
++	// kept (166, 168 and 171: 1 water, 2 the pool's, 3 developer, 4 developer
++	// heated), as the mansion's scripts 58, 59, 74 and 77 to 83 and its
++	// things in rooms 6, 7, 23, 24 and 29 keep them (read with descumm,
++	// nothing copied). Filled with water at the kitchen's running tap (7,
++	// 88: scripts 78 and 81), the bathroom's (24, 253) and its shower's water
++	// (233), each while running; with the pool's (6, 139) while it has water;
++	// the sponge (24, 123) with developer from its bottle (29, 65; the jar
++	// cannot be). The sponge used with the jar soaks up what it holds (168
++	// from 166, the jar emptied). The tray (23, 391) used with the jar or the
++	// sponge swaps: empty, it takes theirs; else theirs empty, they take its;
++	// both full, its line, nothing moved (by 171 and their own, their second
++	// value). The microwave open (7, 85) takes the jar only with something in
++	// it (its count, 85, 4 more: else its line), and turned on with the jar
++	// in and not the envelope (83 shown, 31 not; the power on, as script 74
++	// checks; 85 at 4, kWorldRowVars) heats what is in it: developer (3) at
++	// 4. With the envelope in too it steams it as before (kWorldMarkReaders),
++	// the developer not heated then. Before, only the tap's water was kept
++	// (a mark), the rest never.)
++	{10, 7, 88, kWorldVerbUse, 132, 0, 0, 0, 0, 0, 0, 0}, {10, 7, 88, kWorldVerbUse, 123, 0, 0, 0, 0, 0, 0, 0},
++	{10, 24, 253, kWorldVerbUse, 132, 0, 0, 0, 0, 0, 0, 0}, {10, 24, 253, kWorldVerbUse, 123, 0, 0, 0, 0, 0, 0, 0},
++	{10, 24, 233, kWorldVerbUse, 132, 0, 0, 0, 0, 0, 0, 0}, {10, 24, 233, kWorldVerbUse, 123, 0, 0, 0, 0, 0, 0, 0},
++	{10, 6, 139, kWorldVerbUse, 132, 0, 0, 0, 0, 0, 0, 0}, {10, 6, 139, kWorldVerbUse, 123, 0, 0, 0, 0, 0, 0, 0},
++	{10, 29, 65, kWorldVerbUse, 123, 0, 0, 0, 0, 0, 0, 0},
++	{10, 24, 123, kWorldVerbUse, 132, 0, 0, 0, 166, 0, 0, 0},
++	{10, 23, 391, kWorldVerbUse, 132, 0, 0, 0, 171, 0, 0, 0}, {10, 23, 391, kWorldVerbUse, 123, 0, 0, 0, 171, 0, 0, 0},
++	{10, 7, 85, kWorldVerbUse, 132, 0, 0, 0, 166, 0, 0, 0},
++	{10, 7, 85, kWorldVerbTurnOn, 0, 83, 31, 1, 166, 0, 0, 0},
+ 	// (From 0467 the arcade's other machines used with the quarter, by its
+ 	// wires fixed: 0x7000 is kWorldThingPicture, kWorldPictureValues below.)
+ 	{10, 18, 438, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0}, {10, 18, 439, kWorldVerbUse, 221, 0, 0, 0, 0x7000 + 225, 0, 0, 0},
+@@ -6099,6 +6139,10 @@ inline bool worldTalkShown(int game, int room, int object) {
+ struct WorldValueAlso { short game, room; int object; short kind, with; int reads, also; };
+ #define SCUMMVERSE_LOOM_CORPSE_TOO(kind) {2, 34, 586, kind, 0, 0x8000 + 3527, 0x8000 + 3485}
+ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 98, 213, 0x8000 + 7},
++	// (From 0532 the mansion's, its export playing them too: the jar given to
++	// the Green Tentacle by 98 and what it holds; the tray used with the jar
++	// or the sponge by what each holds. See kWorldValueReaders.)
++	{10, 20, kWorldPersonThing + 14, kWorldVerbGive, 132, 98, 166}, {10, 23, 391, kWorldVerbUse, 132, 171, 166}, {10, 23, 391, kWorldVerbUse, 123, 171, 168},
+ 	{5, 16, kWorldPersonThing + 83, kWorldVerbGive, 442, 213, 0x8000 + 7}, {5, 16, kWorldPersonThing + 83, kWorldVerbGive, 82, 213, 0x8000 + 7},
+ 	{5, 17, 121, kWorldVerbUse, 105, 214, kWorldClassValue + 18}, // (from 0328 the soap used with the bucket while the maid stays away)
+ 	{7, 91, 456, kWorldVerbHand, 0, 0x8000 + 101, kWorldBitsValue + 13}, // (from 0355 the parts pile, its forks once had; from 0450 by them, the gas and the torch brought, kWorldValueBits' fourteenth row)
+@@ -6340,7 +6384,11 @@ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 18
+ 	{7, 49, 254, kWorldVerbWalk, 56, 2000}, // (from 0490 room 49's way to the mine road, likewise)
+ 	{7, 51, 271, kWorldVerbWalk, 56, 2000}, // (from 0526 room 51's road out, ridden through the bike's sentence script, local 2000, as local 2003 sets it)
+ 	{7, 95, 467, kWorldVerbWalk, 0x8000 + 54, 1}, {7, 53, 281, kWorldVerbWalk, 0x8000 + 54, 1}, {7, 90, 452, kWorldVerbWalk, 0x8000 + 54, 1}, // (from 0526 the ways back to room 51, each with the bike got on as the ride leaves it: global script 144 clears it)
+-	{7, 49, 254, kWorldVerbWalk, 0x8000 + 239, 1}}; // (from 0525 with the cave's lever pulled: local script 2009 (or 2013) puts the cave back and clears bit 239, as global 140 does with the ramp on the bike; at 0 nothing else it does differs)
++	{7, 49, 254, kWorldVerbWalk, 0x8000 + 239, 1}, // (from 0525 with the cave's lever pulled: local script 2009 (or 2013) puts the cave back and clears bit 239, as global 140 does with the ramp on the bike; at 0 nothing else it does differs)
++	// (From 0532 the mansion's microwave turned on with the jar in it alone:
++	// its count, 85, at 4, as the jar put in leaves it; the mansion's export
++	// plays these too.)
++	{10, 7, 85, kWorldVerbTurnOn, 85, 4}};
+ #undef SCUMMVERSE_INDY3_PASSED
+ // From 0377 the things carried by the one played as a row of
+ // kWorldValueReaders is played (as kWorldRowVars sets values): what it
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e09d68c5..939c0d82 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -4306,13 +4306,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			return false;
+ 		};
+ 		Common::Array<uint64> markOrder; // (from 0502 64 bits: 16 marks)
++		int markedDropped = 0; // (from 0532: those past kMostMarked, left out, counted as the valued are)
+ 		for (uint mn = 0; mn < ARRAYSIZE(kWorldMarkReaders); ++mn) {
+ 			const uint mi = scummverseRunAt(mn, ARRAYSIZE(kWorldMarkReaders), reversed);
+ 			const WorldMarkReader &m = kWorldMarkReaders[mi];
+ 			if (m.game != gameIndex || shouldQuit() || marks.empty()) continue;
+ 			const int verb = verbOf(m.kind), reads = m.reads & ((1 << marks.size()) - 1);
+ 			for (int fn = 0; fn < 2 && verb; ++fn)
+-				for (int sn = 0; sn < 1 << marks.size() && (int)marked.size() < Scummverse::PanelBridge::kMostMarked; ++sn) {
++				for (int sn = 0; sn < 1 << marks.size() && (int)marked.size() + markedDropped <= Scummverse::PanelBridge::kMostMarked; ++sn) {
+ 					const int from = scummverseRunAt(fn, 2, reversed), set = scummverseRunAt(sn, 1 << marks.size(), reversed);
+ 					if ((set & ~reads) || clashes(set)) continue;
+ 					if (booted) restore(started); else putBack();
+@@ -4403,12 +4404,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					a.sets = marksNow() & ~set;
+ 					stopTalk(); _sound->stopAllSounds();
+ 					// (One that leaves the place or the kid's hands: none.)
+-					if (_currentRoom == m.room && vm.cutSceneStackPointer == 0) { marked.push_back(a); markOrder.push_back((uint64)mi << 17 | (uint64)from << 16 | (uint64)set); }
++					if (_currentRoom == m.room && vm.cutSceneStackPointer == 0) {
++						if ((int)marked.size() < Scummverse::PanelBridge::kMostMarked) { marked.push_back(a); markOrder.push_back((uint64)mi << 17 | (uint64)from << 16 | (uint64)set); }
++						else ++markedDropped; // (from 0532: one past the most, its warning below)
++					}
+ 				}
+ 			debug(1, "SCUMMVERSE world things: %s answers of room %d object %d by its marks: %d so far", kWorldGames[gameIndex].gameid, m.room, m.object, (int)marked.size());
+ 		}
+ 		// (From 0502 the most a file has reached told: those after left out.)
+-		if ((int)marked.size() >= Scummverse::PanelBridge::kMostMarked)
++		// (From 0532 only when one was left out: at exactly the most, none.)
++		if (markedDropped)
+ 			warning("SCUMMVERSE world things: %s %d answers by the marks, the most a things file has: any more left out (kWorldMarkReaders; things file limits)", kWorldGames[gameIndex].gameid, (int)marked.size());
+ 		if (reversed) scummverseRunOrder(marked, 0, markOrder);
+ 		// (From 0282, "SVOB": each answer that reads a value kept or leaves one
+@@ -4456,6 +4461,17 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			for (const WorldKeptValue &k : kWorldKeptValues)
+ 				for (short x : k.values) if (k.game == gameIndex && k.var == v.reads && x && v.reads) values.push_back(x);
+ 			const int reads = v.marks & ((1 << marks.size()) - 1);
++			// (From 0532 its second value, kWorldValueAlsos, played too: 0 and
++			// each its rows of kWorldKeptValues (or kWorldValueBits) hold, as
++			// the later games' path plays it; filed by both, valueKey. Before,
++			// the mansion's export never played one.)
++			const int second = worldValueAlso(v);
++			Common::Array<int> seconds;
++			seconds.push_back(0);
++			for (const WorldKeptValue &k : kWorldKeptValues)
++				for (short x : k.values) if (second && k.game == gameIndex && k.var == second && x) seconds.push_back(x);
++			if (const WorldValueBits *bits = second ? worldValueBits(gameIndex, second) : nullptr)
++				for (short x : bits->values) if (x) seconds.push_back(x);
+ 			int kid = 3;
+ 			for (int k = 1; k <= 7 && v.kids; ++k) if (v.kids & 1 << k) { kid = k; break; }
+ 			const Room *here = nullptr;
+@@ -4486,13 +4502,15 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			for (const WorldLaterLine &l : kWorldLaterLines) if (l.game == gameIndex && l.room == v.room && l.object == v.object && l.script == v.later && v.later) spoken = &l;
+ 			for (int fn = 0; fn < (toPerson || carriedThing ? 1 : 2) && verb && here && (!(toPerson || worldValueNeedsPerson(v)) || person); ++fn)
+ 				for (uint xn = 0; xn < values.size(); ++xn)
++					for (uint yn = 0; yn < seconds.size(); ++yn)
+ 					for (int sn = 0; sn < 1 << marks.size(); ++sn) {
+-					const uint xi = scummverseRunAt(xn, values.size(), reversed);
+-					const int from = toPerson ? 0 : carriedThing ? carriedFrom : scummverseRunAt(fn, 2, reversed), value = values[xi];
++					const uint xi = scummverseRunAt(xn, values.size(), reversed), yi = scummverseRunAt(yn, seconds.size(), reversed);
++					const int from = toPerson ? 0 : carriedThing ? carriedFrom : scummverseRunAt(fn, 2, reversed), value = values[xi], alsoValue = seconds[yi];
+ 					const int set = scummverseRunAt(sn, 1 << marks.size(), reversed);
+ 					if ((set & ~reads) || clashes(set)) continue;
+ 					bool mixed = false;
+-					for (uint k = 0; k < marks.size(); ++k) mixed = mixed || ((set & 1 << k) && !marks[k]->bit && marks[k]->var == v.reads && value);
++					for (uint k = 0; k < marks.size(); ++k)
++						mixed = mixed || ((set & 1 << k) && !marks[k]->bit && ((marks[k]->var == v.reads && value) || (second && marks[k]->var == second && alsoValue))); // (from 0532 nor of its second's)
+ 					if (mixed) continue;
+ 					// (Played once, else, for a line its later script says, with the
+ 					// kid at each end of where it is said and just outside them: the
+@@ -4522,6 +4540,11 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					// (From 0467 one read from a thing's picture, kWorldPictureValues: that
+ 					// thing put so, wherever it lies: the mansion's arcade's wires.)
+ 					else if (const WorldPictureValue *pv = worldPictureValue(gameIndex, v.reads)) putPicture(pv->object, value);
++					// (From 0532 its second value so too; and what its script reads
++					// that others leave, kWorldRowVars: the microwave's count.)
++					if (second > 0 && second < _numVariables) scummverseVar(second) = alsoValue;
++					for (const WorldRowVar &r : kWorldRowVars)
++						if (r.game == gameIndex && r.room == v.room && r.object == v.object && r.kind == v.kind && r.var > 0 && r.var < _numVariables) scummverseVar(r.var) = r.value;
+ 					putMarks(set);
+ 					if (!toPerson) putPicture(v.object, from);
+ 					if (carriedThing) { addObjectToInventory(v.object, v.room); putOwner(v.object, ego); }
+@@ -4548,7 +4571,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					runObjectScript(ran, verb, false, false, nullptr);
+ 					Valued b;
+ 					// (From 0288 filed under its kids where it has no `need`: worldValueNeed.)
+-					b.room = v.room; b.id = v.object; b.kind = v.kind; b.from = from; b.with = v.with; b.need = worldValueNeed(v); b.value = Scummverse::PanelBridge::valueKey(wide, value, 0, set); // (from 0502 valueKey: the marks in bits 16 on in an SVOD)
++					b.room = v.room; b.id = v.object; b.kind = v.kind; b.from = from; b.with = v.with; b.need = worldValueNeed(v); b.value = Scummverse::PanelBridge::valueKey(wide, value, alsoValue, set); // (from 0502 valueKey: the marks in bits 16 on in an SVOD; from 0532 its second value too)
+ 					Effect &e = b.answer;
+ 					e.room = v.room; e.id = v.object; e.kind = v.kind; e.from = from; e.with = v.with;
+ 					// (Its lines whole: each once shown, who says it.)
+@@ -4673,15 +4696,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					if (spoken && !a.laterLines.empty()) { a.lineX0 = spoken->x0; a.lineX1 = spoken->x1; valuedLines += a.laterLines.size(); }
+ 					// (One that leaves the place or the kid's hands: none.)
+ 					// (From 0502 its order 64 bits: the row, the picture from, the
+-					// value's index, the second value's (none here yet) and the marks
+-					// set, 16 bits; one past the most a file has, or cut by its limits,
+-					// counted and told below.)
++					// value's index, the second value's (from 0532 played) and the
++					// marks set, 16 bits; one past the most a file has, or cut by its
++					// limits, counted and told below.)
+ 					if (played && (int)valued.size() >= Scummverse::PanelBridge::kMostValued) ++valuedDropped;
+ 					else if (played) {
+ 						valuedSteps += a.later.size() / 5;
+ 						if (a.cut) { valuedCut |= a.cut; ++valuedCuts; debug(1, "SCUMMVERSE world things: %s room %d object %d's verb %d from %d at %d cut by the things file's limits (%d)", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, from, value, a.cut); }
+-						const uint64 yi = 0;
+-						valued.push_back(a); valuedOrder.push_back((uint64)vi << 33 | (uint64)from << 32 | (uint64)xi << 24 | yi << 16 | (uint64)set);
++						valued.push_back(a); valuedOrder.push_back((uint64)vi << 33 | (uint64)from << 32 | (uint64)xi << 24 | (uint64)yi << 16 | (uint64)set);
+ 					}
+ 				}
+ 		}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 8a94f635..f6ad19bf 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -79,6 +79,11 @@ static const int kBackRequest = kWorldSandboxRequest + 1;
+ static const int kCastRequest = kWorldSandboxCastRequest;
+ static const int kGameRequest = kWorldSandboxGameRequest;
+ static const char *const kStateFile = "scummverse-sandbox.state";
++// (From 0532 written after all of a state's "SVS9": its revision, 0 where
++// none is (a state of before 0532). 1: from 0532, the mansion's mark 7 no
++// longer the jar of water (keptFromWaterMark only for 0). A later patch
++// that changes how an "SVS9" state reads raises it and appends after it.)
++static const int kStateRevision = 1;
+ // How long a press is held before Full Throttle's coin opens (ms; on the
+ // iPhone, after its own long press).
+ static const uint32 kCoinHold = 250;
+@@ -10141,6 +10146,24 @@ void SandboxEngine::keptFromFilms() {
+ 	}
+ }
+ 
++// From 0532 a state of before it, whose mansion's marks had the glass jar
++// of water as its mark 7 (kManiacOldWaterMark, 166 at 1; since 0532 166 is a
++// value kept, kWorldKeptValues, and the mansion has seven marks): the jar
++// holding water (166 at 1, where nothing kept says otherwise), that mark let
++// go. Before, the loader kept it as a mark past the mansion's count, never
++// read, and the jar was empty.
++// (Called only for a state of revision 0, kStateRevision: a mark 7 of the
++// mansion's in a later state is its own.)
++void SandboxEngine::keptFromWaterMark() {
++	for (int g = 0; g < worldGameCount(); ++g) {
++		if (!sameId(kWorldGames[g].gameid, "maniac") || PanelBridge::markCount(g) > kManiacOldWaterMark) continue;
++		bool water = false;
++		for (uint n = _marks.size(); n-- > 0;)
++			if (_marks[n].game == g && _marks[n].mark == kManiacOldWaterMark) { water = water || _marks[n].key == 0; _marks.remove_at(n); }
++		if (water && !_kept.contains(g * 65536 + 166)) _kept[g * 65536 + 166] = 1;
++	}
++}
++
+ // From 0308 a state of before it in which a thing its game
+ // draws as an actor (kWorldActorThings) was made touchable in its place by
+ // an answer, not carried: in its picture 1, as an answer leaves it now,
+@@ -13264,6 +13287,10 @@ void SandboxEngine::saveState() const {
+ 		out->writeSint16LE(l.game); out->writeSint16LE(l.room); out->writeUint16LE(l.id); out->writeByte(l.kind); out->writeByte(l.from);
+ 		out->writeUint16LE(l.with); out->writeUint16LE(l.need); out->writeSint32LE(l.value); out->writeByte(l.picture); out->writeUint16LE(l.script); out->writeSint32LE(l.at);
+ 	}
++	// (From 0532 the state's revision, after all of "SVS9": kStateRevision. A
++	// loader of before it stops reading before it; a state of before it has
++	// none, read as 0.)
++	out->writeUint16LE(kStateRevision);
+ 	out->finalize();
+ }
+ 
+@@ -13490,6 +13517,9 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			for (const Later &read : later) known = known && !(read.game == l.game && read.script == l.script);
+ 			if (known && l.at >= 0 && l.at <= PanelBridge::kMostLaterTicks) later.push_back(l);
+ 		}
++		// (From 0532 the state's revision, kStateRevision: 0 in one of before
++		// it, which ends here.)
++		const int revision = tag == MKTAG('S', 'V', 'S', '9') && !in->err() && !in->eos() && in->pos() + 2 <= in->size() ? in->readUint16LE() : 0;
+ 		if (!in->err() && !in->eos()) {
+ 			_pictures = pictures;
+ 			for (const Carried &c : carried) if (!carry(c.game, c.room, c.id, c.name, c.picture, false)) _carriedAway.push_back(c);
+@@ -13504,6 +13534,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			if (tag != MKTAG('S', 'V', 'S', '9')) keptFromOlder();
+ 			keptFromFilms(); // (from 0291: a state of before 0288, its tag the same)
+ 			keptFromActorThings(); // (from 0308: a state of before it, its tag the same)
++			if (revision < 1) keptFromWaterMark(); // (from 0532: a state of before it, its tag the same, its revision 0)
+ 			// (From 0488 an answer's clock with its value kept, kWorldValueClocks:
+ 			// counted again from the load, as its game would have it still
+ 			// counting; a place's begun again as it is entered.)
+@@ -31917,6 +31948,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	int edselEmpty = 0, edselEmptySteps = 0, edselShut = 0; // (from 0461)
+ 	int greenFed = 0, greenSteps = 0, arcadeOthers = 0; // (from 0467)
+ 	int greenJar = 0, greenJarSteps = 0, greenLines = 0; // (from 0492)
++	int jarContents = 0, jarContentsSteps = 0; // (from 0532)
+ 	int greenRoom = 0, greenRoomSteps = 0; // (from 0500)
+ 	int walkedPolice[2] = {0, 0}, walkedPoliceSteps[2] = {0, 0}, walkedBook[2] = {0, 0}, walkedBookSteps[2] = {0, 0}, walkedSpace[2] = {0, 0}, walkedSpaceSteps[2] = {0, 0}; // (from 0392)
+ 	Common::String walkedStuck[2][3];
+@@ -33037,7 +33069,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				// what answers made touchable or untouchable after them; from 0282
+ 				// "SVS9": the values kept and the later steps under way after those.)
+ 				const uint tail = 2 + 7 * now.size() + (file.size() > 4 && file[3] >= '6' ? 2 + 8 * _timed.size() : 0) + (file.size() > 4 && file[3] >= '7' ? 2 + 8 * _seen.size() : 0) +
+-					(file.size() > 4 && file[3] >= '8' ? 2 + 7 * _touched.size() : 0) + (file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() : 0);
++					(file.size() > 4 && file[3] >= '8' ? 2 + 7 * _touched.size() : 0) + (file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() + 2 : 0) /* (from 0532 + its revision, kStateRevision) */;
+ 				if (file.size() > tail + 4 && (file[3] == '5' || file[3] == '6' || file[3] == '7' || file[3] == '8' || file[3] == '9')) {
+ 					file.resize(file.size() - tail); file[3] = '4';
+ 					Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(kStateFile, false));
+@@ -33085,6 +33117,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				auto fresh = [&]() {
+ 					for (const int (&t)[2] : chainThings) { putBack(t[0], t[1]); forgetThing(thingKey(maniac, t[0], t[1])); }
+ 					_marks.clear(); _timed.clear();
++					_kept.erase(maniac * 65536 + 166); // (from 0532 the jar empty)
+ 				};
+ 				auto carriedAt = [&](int room, int id) {
+ 					for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == maniac && _carried[c].room == room && _carried[c].id == id) return (int)c;
+@@ -33118,7 +33151,15 @@ Common::Error SandboxEngine::verbsTest() {
+ 				};
+ 				auto stepFor = [&](int ticks) { for (; ticks > 0; ticks -= MIN(ticks, 60)) step(MIN(ticks, 60)); };
+ 				const int steamedMark = kManiacMarkSteamed, tornMark = kManiacMarkTorn, openedMark = kManiacMarkOpened, manuscriptMark = kManiacMarkManuscript,
+-					stampedMark = kManiacMarkStamped, waterMark = kManiacMarkWater, addressMark = kManiacMarkAddressed;
++					stampedMark = kManiacMarkStamped, addressMark = kManiacMarkAddressed;
++				// (From 0532 a value reader's first line, as recorded: the jar's
++				// contents, 166, a value kept, no longer a mark.)
++				auto valuedSaid = [&](int room, int id, int kind, int from, int with, int value) {
++					int speaker, wearing, color;
++					char text[256] = "";
++					const int valued[2] = {0, value};
++					return PanelBridge::answerLine(maniac, room, id, kind, from, with, 0, speaker, wearing, color, text, sizeof(text), valued) ? Common::String(text) : Common::String("(none)");
++				};
+ 				fresh();
+ 				// (The stamps (carried as if found) refused by the envelope unsteamed.)
+ 				bool chain = useItems(1, 165, 9, 222) && _speech == said(1, 165, kWorldVerbUse, 0, 222, 0) && !(marksNow(maniac) & stampedMark) && carriedAt(1, 165) >= 0;
+@@ -33128,7 +33169,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				chain = chain && go(7) && thingIn(85) >= 0 && thingIn(88) >= 0 && thingIn(31) >= 0 && thingIn(83) >= 0;
+ 				// (The kitchen: the jar refused empty, the envelope alone not steamed.)
+ 				chain = chain && doAt(kWorldVerbOpen, thingIn(85)) && pictureOf(7, 85) == 1 && !isThing(thingIn(31)) && !isThing(thingIn(83));
+-				if (chain && useOnThing(36, 132, 7, 85) && _speech == said(7, 85, kWorldVerbUse, 1, 132, 0) && carriedAt(36, 132) >= 0 && pictureOf(7, 83) == 0) ++mailRefused;
++				if (chain && useOnThing(36, 132, 7, 85) && _speech == valuedSaid(7, 85, kWorldVerbUse, 1, 132, 0) && carriedAt(36, 132) >= 0 && pictureOf(7, 83) == 0) ++mailRefused;
+ 				else { chain = false; fail("the empty jar not refused by the microwave as its script answers", maniac); }
+ 				if (chain && useOnThing(9, 222, 7, 85) && carriedAt(9, 222) < 0 && pictureOf(7, 31) == 1 && isThing(thingIn(31)) && pictureOf(7, 85) == 1) ++mailInside;
+ 				else { chain = false; fail("the envelope not put in the open microwave", maniac); }
+@@ -33136,10 +33177,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 				else { chain = false; fail("the microwave turned on with the envelope alone steamed it", maniac); }
+ 				if (chain && pictureOf(7, 85) == 0) doAt(kWorldVerbOpen, thingIn(85));
+ 				// (The tap: off, the jar not filled; running, filled.)
+-				if (chain && pictureOf(7, 88) == 1 && useOnThing(36, 132, 7, 88) && !(marksNow(maniac) & waterMark)) ++mailRefused;
++				if (chain && pictureOf(7, 88) == 1 && useOnThing(36, 132, 7, 88) && !keptValue(maniac, 166)) ++mailRefused;
+ 				else { chain = false; fail("the jar filled at the tap turned off", maniac); }
+ 				chain = chain && doAt(kWorldVerbTurnOn, thingIn(88)) && pictureOf(7, 88) == 0;
+-				if (chain && useOnThing(36, 132, 7, 88) && (marksNow(maniac) & waterMark) && marked(maniac, 7, 0) && carriedAt(36, 132) >= 0) ++mailWater;
++				if (chain && useOnThing(36, 132, 7, 88) && keptValue(maniac, 166) == 1 && carriedAt(36, 132) >= 0) ++mailWater; // (from 0532 166 kept, not a mark)
+ 				else { chain = false; fail("the jar not filled at the running tap", maniac); }
+ 				if (chain && useOnThing(36, 132, 7, 85) && carriedAt(36, 132) < 0 && pictureOf(7, 83) == 1 && isThing(thingIn(83))) ++mailInside;
+ 				else { chain = false; fail("the jar of water not put in the open microwave", maniac); }
+@@ -33290,7 +33331,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					// 0267 "SVS8": its touches after them; from 0282 "SVS9": the values
+ 					// kept and the later steps under way after those.)
+ 					const uint tail = 2 + 8 + (file.size() > 4 && file[3] >= '7' ? 2 + 8 * _seen.size() : 0) + (file.size() > 4 && file[3] >= '8' ? 2 + 7 * _touched.size() : 0) +
+-						(file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() : 0);
++						(file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() + 2 : 0) /* (from 0532 + its revision, kStateRevision) */;
+ 					if (file.size() > tail + 4 && (file[3] == '6' || file[3] == '7' || file[3] == '8' || file[3] == '9')) {
+ 						file.resize(file.size() - tail); file[3] = '5';
+ 						Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(kStateFile, false));
+@@ -33935,7 +33976,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 					// the values kept and the later steps under way after those.)
+ 					const Common::HashMap<int, int> touchedThen = _touched;
+ 					const uint tail = 2 + 8 * _seen.size() + (file.size() > 4 && file[3] >= '8' ? 2 + 7 * _touched.size() : 0) +
+-						(file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() : 0);
++						(file.size() > 4 && file[3] >= '9' ? 2 + 8 * _kept.size() + 2 + 23 * _later.size() + 2 : 0) /* (from 0532 + its revision, kStateRevision) */;
+ 					bool older = file.size() > tail + 4 && (file[3] == '7' || file[3] == '8' || file[3] == '9');
+ 					if (older) {
+ 						file.resize(file.size() - tail); file[3] = '6';
+@@ -34150,7 +34191,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 				{6, 138}, {16, 143}, {52, 108}, // (from 0461 the ways into the garage)
+ 				{14, 198}, {36, 130}, {7, 90}, {12, 457}, {38, 229}, // (from 0467 the Green Tentacle's food and drink, room 12's way up)
+ 				{36, 132}, {7, 88}, // (from 0492 the glass jar and the kitchen's tap)
+-				{12, 458}, {23, 459}, {12, 456}, {13, 194}}; // (from 0500 the darkroom's way and room 12's way out)
++				{12, 458}, {23, 459}, {12, 456}, {13, 194}, // (from 0500 the darkroom's way and room 12's way out)
++				{24, 123}, {24, 253}, {24, 233}, {29, 65}, {23, 391}, {7, 85}, {7, 83}, {7, 31}}; // (from 0532 the sponge, the bathroom's taps, the developer, the tray, the microwave)
+ 			const bool flashlightRoutes = _flashlight; // (from 0287)
+ 			const Common::Array<Carried> carriedRoutes = _carried; // (from 0287: what was carried before, the flashlight among it, carried again after, and the places as they were)
+ 			const Common::HashMap<int, int> picturesRoutes = _pictures, touchedRoutes = _touched;
+@@ -34603,23 +34645,84 @@ Common::Error SandboxEngine::verbsTest() {
+ 				auto filled = [&]() {
+ 					return go(7) && thingIn(88) >= 0 && (pictureOf(7, 88) == 0 || doAt(kWorldVerbTurnOn, thingIn(88))) && pictureOf(7, 88) == 0 && // (its picture 0 running)
+ 
+-						with(kWorldVerbUse, carriedAt(36, 132), 88) && (marksNow(maniac) & kManiacMarkWater) && carriedAt(36, 132) >= 0;
++						with(kWorldVerbUse, carriedAt(36, 132), 88) && keptValue(maniac, 166) == 1 && carriedAt(36, 132) >= 0; // (from 0532 166 kept, not a mark)
+ 				};
+ 				bool ok = upLink >= 0 && as(dave) && take(36, 132) >= 0 && go(12) && person(greenKey) >= 0;
+ 				ok = ok && giveTo(greenKey, carriedAt(36, 132)) && carriedAt(36, 132) >= 0 && !keptValue(maniac, 98) && !keptValue(maniac, 99);
+ 				greenJarSteps += ok;
+-				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && !_speech.empty() && !(marksNow(maniac) & kManiacMarkWater) &&
++				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && !_speech.empty() && !keptValue(maniac, 166) &&
+ 					carriedAt(36, 132) >= 0 && !keptValue(maniac, 99) && !doorAllowed(12, 457);
+ 				greenJarSteps += ok;
+ 				ok = ok && giveTo(greenKey, take(14, 198)) && keptValue(maniac, 98) == 7 && !doorAllowed(12, 457);
+ 				greenJarSteps += ok;
+-				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && keptValue(maniac, 99) == 1 && !(marksNow(maniac) & kManiacMarkWater) && carriedAt(36, 132) >= 0;
++				ok = ok && filled() && go(12) && giveTo(greenKey, carriedAt(36, 132)) && keptValue(maniac, 99) == 1 && !keptValue(maniac, 166) && carriedAt(36, 132) >= 0;
+ 				greenJarSteps += ok;
+ 				ok = ok && doorAllowed(12, 457) && travel(upLink) && _room == 38 && reload() && keptValue(maniac, 99) == 1;
+ 				greenJarSteps += ok;
+ 				if (ok) ++greenJar;
+ 				else fail("the glass jar not given to the Green Tentacle as a drink as its Give and his script 104 have it (empty: not given; of water: drunk, the jar kept)", maniac);
+ 			}
++			// (6c) From 0532 the jar's, the sponge's and the darkroom tray's
++			// contents (166, 168 and 171, kept) as their scripts keep them:
++			// the jar and the sponge filled at the kitchen's running tap (1);
++			// the jar at the pool (2), given to the Green Tentacle so, drunk
++			// all the same (0), filled there again; the sponge used with it,
++			// soaking it up (168 at 2, the jar empty); the sponge dipped in the
++			// developer (3), squeezed into the tray (171 at 3, the sponge
++			// empty); the empty jar used with the tray, taking it (166 at 3,
++			// the tray empty), then giving it back and taking it again; in the
++			// microwave alone, turned on: heated (4); kept through a save; and
++			// a state of before 0532 with the mark of the jar of water read as
++			// the jar holding water, the mark let go.
++			if (endingsThere && installed(maniac, 6) && installed(maniac, 7) && installed(maniac, 12) && installed(maniac, 23) && installed(maniac, 24) && installed(maniac, 29) && installed(maniac, 36)) {
++				routeStart();
++				auto both = [&](int a, int b) {
++					if (a < 0 || b < 0) return false;
++					Pair p;
++					p.kind = kWorldVerbUse; p.item = a; p.withItem = b;
++					_speech.clear();
++					pairUp(p);
++					return true;
++				};
++				auto running = [&](int room, int tap) { return go(room) && thingIn(tap) >= 0 && (pictureOf(room, tap) == 0 || doAt(kWorldVerbTurnOn, thingIn(tap))) && pictureOf(room, tap) == 0; };
++				bool ok = as(dave) && take(36, 132) >= 0 && take(24, 123) >= 0 && running(7, 88) &&
++					with(kWorldVerbUse, carriedAt(36, 132), 88) && keptValue(maniac, 166) == 1 && with(kWorldVerbUse, carriedAt(24, 123), 88) && keptValue(maniac, 168) == 1;
++				jarContentsSteps += ok;
++				ok = ok && go(6) && thingIn(139) >= 0 && with(kWorldVerbUse, carriedAt(36, 132), 139) && keptValue(maniac, 166) == 2;
++				jarContentsSteps += ok;
++				ok = ok && go(12) && person(greenKey) >= 0 && giveTo(greenKey, carriedAt(36, 132)) && !keptValue(maniac, 166) && carriedAt(36, 132) >= 0 && !keptValue(maniac, 99);
++				ok = ok && go(6) && with(kWorldVerbUse, carriedAt(36, 132), 139) && keptValue(maniac, 166) == 2;
++				jarContentsSteps += ok;
++				ok = ok && both(carriedAt(24, 123), carriedAt(36, 132)) && keptValue(maniac, 168) == 2 && !keptValue(maniac, 166) && carriedAt(36, 132) >= 0 && carriedAt(24, 123) >= 0;
++				jarContentsSteps += ok;
++				_kept[maniac * 65536 + 99] = 1; // (the Green Tentacle let by: the darkroom's way open)
++				ok = ok && go(29) && thingIn(65) >= 0 && with(kWorldVerbUse, carriedAt(24, 123), 65) && keptValue(maniac, 168) == 3 &&
++					go(23) && thingIn(391) >= 0 && with(kWorldVerbUse, carriedAt(24, 123), 391) && keptValue(maniac, 171) == 3 && !keptValue(maniac, 168);
++				jarContentsSteps += ok;
++				ok = ok && with(kWorldVerbUse, carriedAt(36, 132), 391) && keptValue(maniac, 166) == 3 && !keptValue(maniac, 171) &&
++					with(kWorldVerbUse, carriedAt(36, 132), 391) && keptValue(maniac, 171) == 3 && !keptValue(maniac, 166) &&
++					with(kWorldVerbUse, carriedAt(36, 132), 391) && keptValue(maniac, 166) == 3 && !keptValue(maniac, 171);
++				jarContentsSteps += ok;
++				ok = ok && go(7) && thingIn(85) >= 0 && (pictureOf(7, 85) == 1 || doAt(kWorldVerbOpen, thingIn(85))) && pictureOf(7, 85) == 1 &&
++					with(kWorldVerbUse, carriedAt(36, 132), 85) && carriedAt(36, 132) < 0 && pictureOf(7, 83) == 1 && pictureOf(7, 31) == 0 &&
++					doAt(kWorldVerbTurnOn, thingIn(85)) && keptValue(maniac, 166) == 4;
++				jarContentsSteps += ok;
++				ok = ok && reload() && keptValue(maniac, 166) == 4 && keptValue(maniac, 171) == 0 && keptValue(maniac, 168) == 0;
++				if (ok) {
++					Mark water;
++					water.game = maniac; water.mark = kManiacOldWaterMark; water.key = 0;
++					_marks.push_back(water);
++					_kept.erase(maniac * 65536 + 166);
++					// (A state of this revision, kStateRevision, keeps its mark 7
++					// as it is: not the old water's.)
++					ok = reload() && keptValue(maniac, 166) == 0 && marked(maniac, kManiacOldWaterMark, 0);
++					keptFromWaterMark();
++					ok = ok && keptValue(maniac, 166) == 1 && !marked(maniac, kManiacOldWaterMark, 0);
++				}
++				jarContentsSteps += ok;
++				if (ok) ++jarContents;
++				else fail("the glass jar's, the sponge's or the darkroom tray's contents not kept as their scripts keep them (filled, soaked up, swapped, heated; an older state's mark)", maniac);
++			}
+ 			// (6d) From 0500 room 12 as his scripts 51 and 161 keep it: Bernard
+ 			// at the way up tried, his own line, walked out by 456 to room 13;
+ 			// at the way down to the darkroom (458), the same; giving him the
+@@ -34790,7 +34893,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 				auto envelopeReady = [&]() {
+ 					const int jar = pickUp(36, 132);
+ 					bool ok = jar >= 0 && onThing(kWorldVerbOpen, 7, 85) && onThing(kWorldVerbTurnOn, 7, 88) && with(kWorldVerbUse, carriedAt(36, 132), 88) &&
+-						check(marksNow(maniac) & kManiacMarkWater, "the jar not filled");
++						check(keptValue(maniac, 166) == 1, "the jar not filled"); // (from 0532 166 kept, not a mark)
+ 					ok = ok && with(kWorldVerbUse, carriedAt(36, 132), 85) && with(kWorldVerbUse, carriedAt(9, 222), 85) && onThing(kWorldVerbClose, 7, 85) &&
+ 						onThing(kWorldVerbTurnOn, 7, 85) && check(marksNow(maniac) & kManiacMarkSteamed, "the envelope not steamed") && onThing(kWorldVerbOpen, 7, 85) &&
+ 						onThing(kWorldVerbPickUp, 7, 31) && check(carriedAt(9, 222) >= 0, "the envelope not taken out of the microwave");
+@@ -35893,11 +35996,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 						Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(kStateFile));
+ 						if (in) { kept.resize(in->size()); in->read(kept.data(), kept.size()); }
+ 					}
+-					// (SVS9 with no values and none under way: SVS8 and two empty counts after it.)
+-					ok = ok && kept.size() > 8 && kept[3] == '9' && kept[kept.size() - 1] == 0 && kept[kept.size() - 2] == 0 && kept[kept.size() - 3] == 0 && kept[kept.size() - 4] == 0;
++					// (SVS9 with no values and none under way: SVS8 and two empty counts after it;
++					// from 0532 its revision after those, kStateRevision, left out too.)
++					ok = ok && kept.size() > 10 && kept[3] == '9' && kept[kept.size() - 2] == (kStateRevision & 255) && kept[kept.size() - 1] == (kStateRevision >> 8) &&
++						kept[kept.size() - 3] == 0 && kept[kept.size() - 4] == 0 && kept[kept.size() - 5] == 0 && kept[kept.size() - 6] == 0;
+ 					if (ok) {
+ 						kept[3] = '8';
+-						kept.resize(kept.size() - 4);
++						kept.resize(kept.size() - 6);
+ 						Common::ScopedPtr<Common::OutSaveFile> out(g_system->getSavefileManager()->openForSaving(kStateFile, false));
+ 						ok = out && out->write(kept.data(), kept.size()) == kept.size();
+ 						if (out) out->finalize();
+@@ -39006,6 +39111,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest green jar: the glass jar given as a drink %d (%d of 5 steps: empty, nothing given, kept; filled at the running tap and given unfed, his "
+ 		"line, the water drunk, the jar kept, still barred; the wax fruit; filled again and given, let by; up, kept through a save)", greenJar, greenJarSteps);
+ 	warning("SCUMMVERSE sandbox selftest green lines: his own lines at his post %d (unfed, his line, said by him; fed, his other; Bernard there, Bernard's own)", greenLines);
++	// (From 0532 the jar's contents and the sponge's and the tray's.)
++	warning("SCUMMVERSE sandbox selftest jar contents: %d (%d of 8 steps: the jar and the sponge filled at the running tap; the jar at the pool; given to the Green Tentacle so, "
++		"drunk; the sponge soaking it up; dipped in the developer, squeezed into the tray; the jar taking it, giving it back, taking it again; heated in the microwave; kept "
++		"through a save, an older state's mark read as water)", jarContents, jarContentsSteps);
+ 	// (From 0500 room 12 as his scripts 51 and 161 keep it.)
+ 	warning("SCUMMVERSE sandbox selftest green room 12: %d (%d of 5 steps: Bernard at the way up, his own line, sent out by 456 to room 13; at the darkroom's way, the same; "
+ 		"giving him the cheese, the same, nothing given; another kid barred from the darkroom till he is fed and given a drink; then through and back)", greenRoom, greenRoomSteps);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f308408a..60b4ce99 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -857,6 +857,7 @@ private:
+ 	void keptFromOlder(); // (a state of before 0282: the record on the Victrola, as givenBack finds it)
+ 	void keptFromFilms(); // (from 0291, a state of before 0288: a value a film's end leaves, by the picture it left its thing in)
+ 	void keptFromActorThings(); // (from 0308, a state of before it: a thing drawn as an actor made touchable, in its picture 1)
++	void keptFromWaterMark(); // (from 0532, a state of before it: the mansion's mark of the jar of water, its 166 at 1 kept)
+ 	// From 0276 a thing carried an answer uses up: no longer carried, and
+ 	// untouchable where it was taken from (_touched), as its game's taking
+ 	// leaves it.
