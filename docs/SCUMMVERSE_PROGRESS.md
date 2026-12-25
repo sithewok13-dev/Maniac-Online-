@@ -50097,3 +50097,11 @@ end-scene step.
 Checked on the stacked tree: test_panel 294 PASS; tools/test_catalog_units,
 built -O0 -fno-inline and -O2 (ASan/UBSan), as CI builds it. The patches
 bootstrap to the stacked tree. Not tested on an iPhone.
+
+### 0682 regenerated (stack19)
+
+Landed 0682 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0680. Each keeps its own change;
+context, catalog positions and export-version notes differ. litWaiting in
+the load filter with 0663's `sequenced`. The patches bootstrap to the
+stacked tree. Not tested on an iPhone.
