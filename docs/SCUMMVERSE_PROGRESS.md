@@ -42849,3 +42849,52 @@ Not tested on an iPhone.
   then talk_steps with 0507's `moneys` and both versions in its docstring;
   the version checks theirs (up to SVQ_NEWEST), each with 0508's note;
   talk_steps reads its money (0507) and steps past the share (0570).
+
+## Patch 0572 — the Last Crusade's ending: the self-test's end-lines check made strict about where a way's lines start (no export version change)
+
+Stacked on a3accff (0494 landed, indy3 v59). Engine only: `engines/scummverse/sandbox.cpp`, the self-test helper `saidAs` in `indy3ThingsPlayed`. No root files change; no catalog rows; no export version change.
+
+### What the original does (numbers only)
+
+- Room 82 entered by 864 sets `Var[99]` to the end: 1 by the knight (the Grail given), 2 carried left of x 300 after Elsa's fall, 3 carried left of x 300 with Elsa there, 4 left of x 300 without the Grail after her fall; global 65 then says that end's lines. Ends 3 and 4 have two ways each (`getRandomNr(1)`).
+- In the user's data, as the indy3 export files them (ways per end, Elsa there 1 / gone 0): end 1 one way, 14 lines there and 13 gone; end 2 one way, 2 lines, the same either way; end 3 two ways, 3 and 4 lines there, 1 and 2 gone; end 4 two ways, 6 and 7 lines, the same either way.
+
+### What changed
+
+- `saidAs(value, here)` becomes `saidAs(value, here, first)`. With `first`, the line said now must be its way's first line (not any line of it), and the lines queued after it must be the rest of that way, exactly, in order. Without `first` (as before) it may be any line of the way, with the rest queued after it.
+- `first` is set at ends 2, 3 and 4 (reached by walking left of x 300, where all of the way's lines are still to be said). It is clear at end 1, reached by a give whose settling already says some of the way's lines (a strict check there fails on clean code: see the 0494 STATE, v7).
+- Why: with Elsa there or gone swapped in `endingLines`, end 3 (Elsa there) says a 1- or 2-line way of the "gone" lines. The old check could match those as the tail of a "there" way; the strict one cannot. Ends 2 and 4 have the same lines either way in this data, so the swap shows only at end 3 (and end 1).
+
+### Tests
+
+- **Build** (null backend, same configure options as the project's build/null): no warnings on the changed lines. The clean rebuild (make clean; make) also passes.
+- **indy3 export** (`export_worlds.py game-data/mm-dos indy3=game-data/indy3-vga`): exit 0, 171 scenes. Byte-identical to the export made by a3accff's own binary (built from the same tree before the edit): `diff -r` 0 lines, 216 files.
+- **"verbs"** on the indy3 export: "the Last Crusade's things: 34 of 34 played as a player plays them … 34 kept through saves and loads; 0 failed". Exit 17, as expected for an indy3-only export (the other games are absent).
+- **Full export** of all games (monkey, monkey2, loom, indy3, atlantis, tentacle, samnmax, ft, dig, comi, zak, and the mansion) with the clean-rebuilt binary: exit 0, 836 scenes, 387 characters, 12 verb panels, 1278 files, no "not as" lines. Its 216 maniac and indy3 files are byte-identical to a3accff's indy3-only export.
+- **"verbs"** on the full export: exit 0, "selftest PASS"; the Last Crusade's things 34 of 34.
+- **Unit tests** (every portable test AGENTS.md lists, with its sanitizers, as S/bin/run-all.sh runs them): 21 passed, 0 failed.
+
+- CI's build.yml unit tests with its own commands and flags, on 0572's own tree (a3accff + 0572): test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime: all PASS. On the 0570 + 0572 tree test_bootstrap passes too (both patches in patches/); on 0572's own tree (a3accff + 0572 in patches/) it passes too.
+
+### Mutation
+
+- Elsa there or gone swapped in `endingLines` (`keptValue(_game, e.fell) ? 0 : 1` to `? 1 : 0`), rebuilt, "verbs" on the indy3 export: **caught**, the Last Crusade's things 33 of 34, failing at "carried left of x 300 with Elsa there: not the end at 3, or not its lines with her there". Exit 17.
+- Control: the same swap on a3accff's code (the old check): 34 of 34, not caught (as 0494's doc reported).
+- After each mutation the file was restored and checked with `cmp`, then the tree was cleanly rebuilt for the full run.
+
+### Counts for the stacker
+
+- Engine files changed: 1 (`engines/scummverse/sandbox.cpp`, 12 lines in, 12 out). No new files. No root files. No catalog rows, no `ValueBits` rows, no export version change (indy3 stays v59; its files are unchanged).
+- Self-test counts unchanged: the Last Crusade's things 34 of 34.
+- 0494's doc "Mutations" line for the swap becomes: caught (33 of 34, at end 3) from 0572.
+
+### Not run
+
+- the data suite (`test_all_data.py` and the engine probe suites it holds), `test_world_setup`;
+- the "doors", "tour", keep and resume self-tests;
+- the swap mutation against the full export (only against the indy3 export).
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0570: engine only (the self-test helper saidAs);
+  merged clean.

@@ -1,0 +1,57 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index f2eb61e7..4cfea143 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -18890,19 +18890,19 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			return _room == 82;
+ 		};
+ 		// (The end at `value`'s lines being said, with Elsa there or gone.)
+-		auto saidAs = [&](int value, int here) {
+-			// (The line said now, and those after it, a way's in its order
+-			// to its last.)
++		auto saidAs = [&](int value, int here, bool first) {
++			// (The line said now one of its way's, its first if `first`, and
++			// those after it the rest of it in its order. Not its first where
++			// the end comes by a give, whose settling says some of it.)
+ 			const Common::String now = !_speech.empty() ? _speech : _notice;
+ 			if (now.empty()) return false;
+ 			for (int w = 0; w < 2; ++w) {
+ 				Common::Array<Common::String> way;
+ 				for (const EndLine &l : _trialGrid.endLines) if (l.room == 82 && l.end == value && l.there == here && l.way == w && !l.text.empty()) way.push_back(l.text);
+-				for (uint at = 0; at < way.size(); ++at) {
+-					if (way[at] != now) continue;
+-					const uint rest = way.size() - at - 1;
+-					bool same = _saying.size() == rest;
+-					for (uint k = 0; same && k < _saying.size() && k < rest; ++k) same = _saying[k].text == way[at + 1 + k];
++				for (uint at = 0; at < (first ? MIN<uint>(1, way.size()) : way.size()); ++at) {
++					if (way[at] != now || _saying.size() + at + 1 != way.size()) continue;
++					bool same = true;
++					for (uint k = 0; same && k < _saying.size(); ++k) same = _saying[k].text == way[at + 1 + k];
+ 					if (same) return true;
+ 				}
+ 			}
+@@ -18914,9 +18914,9 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 			"the end's lines not filed for each end with Elsa there and gone, as its ends have her");
+ 		ok = ok && check(into() && (tap(kWorldVerbLook, end->crack), _room == 82), "the crack looked into without Elsa's fall: down into room 93");
+ 		ok = ok && check(into() && tap(kWorldVerbPickUp, end->thing) && (_saying.clear(), _speech.clear(), _notice.clear(), walkTo(end->leftX - 50, font->toY), true) &&
+-			keptValue(g, ends) == kWorldEndWatched && saidAs(kWorldEndWatched, 1), "carried left of x 300 with Elsa there: not the end at 3, or not its lines with her there");
++			keptValue(g, ends) == kWorldEndWatched && saidAs(kWorldEndWatched, 1, true), "carried left of x 300 with Elsa there: not the end at 3, or not its lines with her there");
+ 		ok = ok && check(fall() && (_saying.clear(), _speech.clear(), _notice.clear(), walkTo(end->leftX - 50, font->toY), true) &&
+-			keptValue(g, ends) == kWorldEndWithout && saidAs(kWorldEndWithout, 0), "left of x 300 without the Grail after her fall: not the end at 4, or not its lines with her gone");
++			keptValue(g, ends) == kWorldEndWithout && saidAs(kWorldEndWithout, 0, true), "left of x 300 without the Grail after her fall: not the end at 4, or not its lines with her gone");
+ 		ok = ok && check(fall() && tap(kWorldVerbLook, end->crack) && _room == end->down && near(end->downX, end->downY) && !keptValue(g, ends), "the crack looked into once Elsa has fallen with the Grail: not down into room 93 at its entry's spot, or an end");
+ 		ok = ok && check(thingIn(end->ledge) >= 0 && thingIn(end->up) >= 0, "room 93 without its Grail on the ledge (945) or its way up (944)");
+ 		ok = ok && check(upTapped() && _room == 82 && carriedAt(82, end->thing) < 0 && keptValue(g, end->fell) == 1 && !keptValue(g, ends) && thingIn(end->crack) >= 0 &&
+@@ -18926,10 +18926,10 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		ok = ok && check(tap(kWorldVerbLook, end->crack) && _room == 82, "the crack looked into with the Grail carried: down into room 93 again");
+ 		_saying.clear(); _speech.clear(); _notice.clear();
+ 		walkTo(end->leftX - 50, font->toY);
+-		ok = ok && check(keptValue(g, ends) == kWorldEndCarried && saidAs(kWorldEndCarried, 0), "carried left of x 300 after the whip: not the end at 2, or its lines not said");
++		ok = ok && check(keptValue(g, ends) == kWorldEndCarried && saidAs(kWorldEndCarried, 0, true), "carried left of x 300 after the whip: not the end at 2, or its lines not said");
+ 		ok = ok && check(saved() && keptValue(g, ends) == kWorldEndCarried, "the end at 2 not kept through a save and a load");
+ 		ok = ok && check(fall() && tap(kWorldVerbLook, end->crack) && _room == end->down && carry(g, 15, end->with, "", 0, false) && useWith(carriedAt(15, end->with), end->ledge) &&
+-			(_saying.clear(), _speech.clear(), _notice.clear(), give(carriedAt(82, end->thing), end->keeper)) && keptValue(g, ends) == kWorldEndGiven && saidAs(kWorldEndGiven, 0),
++			(_saying.clear(), _speech.clear(), _notice.clear(), give(carriedAt(82, end->thing), end->keeper)) && keptValue(g, ends) == kWorldEndGiven && saidAs(kWorldEndGiven, 0, false),
+ 			"the Grail brought up by the whip and given to the knight: not the end at 1, or its lines not said");
+ 		_kept.erase(g * 65536 + ends); _kept.erase(g * 65536 + end->fell); _kept.erase(g * 65536 + end->on);
+ 		if (ok) { ++c.played; ++c.kept; }
