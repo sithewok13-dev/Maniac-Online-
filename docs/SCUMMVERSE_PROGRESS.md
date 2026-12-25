@@ -49008,3 +49008,157 @@ a row of no game before; module.mk: mines after the end scenes; the
 sandbox's _minesSeeds after _blinkDraws. 0638's rows compared by their
 fields on the stack's 374 lines. The patches bootstrap to the stacked
 tree. Not tested on an iPhone.
+
+# 0639: each game's selftest records counted from its own seeds
+
+Patch 0639 is in ftbuild's range and builds on 0634 (engine c1510c24, root
+bccc8819). It changes only Explore mode's sandbox selftests and the test
+that reads them. Story mode, the exports and play are unchanged.
+
+## Why
+
+In 0634, The Curse of Monkey Island's "two things" count was 834 of 910
+at random_seed 4242 and 838 at 4243. In 0638 it was 838 at 4242. A COMI
+guest stood over room 21's thing 578 or did not. That depended on what the
+games before COMI had drawn from `_random`, so one game's new records
+shifted another game's count. The coordinator asked for each game's own
+seed, derived from its id.
+
+What carried the coupling, found one step at a time with temporary prints
+(each removed; the final sources contain none, checked by grep and in the
+binary's strings):
+1. `_random`'s state where the game's records begin.
+2. The stroll's clock (who strolls when). It was carried over from before
+   the loop.
+3. The other random sources (`_draws`, `_marksDraws`, `_chance`,
+   `_runDraws`, `_minesSeeds`). They are seeded once, when the run starts,
+   from random_seed, and never again.
+4. What was carried. Which place the run starts in follows random_seed. At
+   seed 777 the run began in COMI's room 14, its thing 385 was picked up,
+   and the checks before kept carrying it. COMI's own records then had 6
+   more "away" (2855 of 2870, 2861 at 4242).
+5. The show-off and pee clocks. They draw from `_random` when they run
+   out, and ran on from the games before. With 1000 extra draws in Full
+   Throttle's turn (a mutation), COMI's random state diverged between two
+   taps while its stroll clock and guests' places were the same.
+
+## What changed (engines/scummverse/sandbox.{h,cpp}; tools/test_sandbox_engine.py)
+
+- `scummverseGameSeed(gameid)`: FNV-1a of the game's id, never 0, the same
+  on every platform.
+- `Seeds` holds the six random sources' seeds and the stroll, show-off and
+  pee clocks:
+  - `seedsKept()` reads them;
+  - `seedsBack()` puts them back;
+  - `seedsOf(g)` sets every source to the game's seed, each mixed with its
+    own odd constant so that no source repeats another's draws. It sets the
+    show-off and pee clocks to their starting values and draws the stroll
+    clock as entering a place does.
+- The own-records loop (each game's records of one thing and its two-things
+  replay, verbsTest), for each game:
+  - begins with `seedsOf(g)` and nothing carried;
+  - after the loop: every source and clock, what was carried, the pictures
+    and the touched state are given back as they were before it.
+- Sam & Max's two-things replay (run apart, with Max following) runs from
+  its game's seeds too, all given back after. What is carried there is left
+  as it is: that case sets up its own.
+- The Curse's banjo runs (its things case) count from COMI's seeds, which
+  are given back after. This exposed a bug that predates 0639: a run
+  already going at the case's first step was one tick short (269 ticks,
+  not 270), so it was "not a sum of its run turns". That failed at seed
+  777 in 0638 as well ("19 of 20"). A run whose start was not seen is no
+  longer counted.
+- tools/test_sandbox_engine.py:
+  - `sandbox()` takes `seed` (default 4242, as before);
+  - after the verb panels, the verbs selftest runs again with random_seed
+    4243, in a folder of its own. Every game's records counts (23 lines,
+    games and their two things) must be identical, and that run must PASS.
+    On 0634's logs the check fails, naming COMI's two things (834 vs 838)
+    and COMI's records (2861 vs 2855).
+
+## Bug found: the banjo runs' first run one tick short
+
+The Curse of Monkey Island's things case (the banjo duel, rooms 22 and 24)
+counts the banjo player's runs from the moment the clearing is entered. A
+run already going at the first step had its first tick before the count
+began, so it measured 269 ticks, not 270 (54 frames of 5 ticks). It then
+read as "not a sum of its run turns" and failed the case. This happened
+whenever the first turn drawn was a run: in 0638 at random_seed 777
+("19 of 20"), and with COMI's own seeds once 0639 set them. Since 0639 a
+run whose start was not seen is not counted. Every later run is still
+checked as before, and four runs are still needed in two minutes.
+
+## Tests (ftbuild; final trees engine 3a40114e, root ec169b12)
+
+The verbs selftest on 0634's full export (sts.sh), at random_seed 4242,
+4243, 777, 1 and 123456789:
+- every run PASS;
+- every records line (all 23) identical across the five. COMI's two things
+  is 834 of 910 in all five, COMI's records 2861 of 2870;
+- the lines that still differ are counts of chance by design, each case
+  passing:
+  - Monkey Island's fights (23 or 69);
+  - Fate of Atlantis's lines picked (378 or 210);
+  - the fist fight's turns (36 or 20);
+  - the verbs line's "carried" and "hands", from where the run begins.
+
+Mutation M1 (1000 extra draws from every source, and the stroll clock set
+to 3, at the start of Full Throttle's turn): every selftest line is the same
+as without it, and COMI's trace of its random state, stroll clock and
+guests' places at each tap is identical. Before the clocks were in `Seeds`,
+the same mutation moved COMI's two things to 834.
+
+Against 0634 at 4242 (all PASS in both):
+- the verbs line's "4 carried" is now 1: 0634's loop left 3 things
+  carried, and now they are given back;
+- Monkey Island's fights 48 → 23 and the fist fight's turns 43 → 36:
+  `_random` is now given back after the loop;
+- COMI's two things 834 (the same number; now 834 at every seed, where
+  0634 gave 834 or 838 by seed).
+
+COMI's 4 "where no tap finds it" stay: from COMI's own seed, guest costume
+111 stands over 578. That is counted, and now the same every run. I did not
+pick a seed to make it 838.
+
+Full checks on the final tree:
+- Build `make -C build/null -j3`: rc 0. warnset against 0638's make.log: no
+  new warnings.
+- Unit tests, CI's build.yml list (bin/ci.sh):
+  - PASS: test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan),
+    test_world, test_mines (ASan/UBSan and TSan).
+  - test_talk_runtime first failed: the copied tree's llama build cache
+    named the tree it was copied from. I removed that cache and reran the
+    test: PASS.
+  - NOT RUN: test_bootstrap (no engine git here).
+- run-all (test_panel and the other portable modules): 21 passed.
+- Two full exports with the final binary, run at the same time: identical,
+  1336 files each, and identical to 0634's. 0639 changes no export.
+- Full tools/test_sandbox_engine.py on that export: rc 0, 216 PASS lines,
+  1118 s. Against 0634's (215):
+  - new: "PASS: from 0639 23 games' and their two things' counts of their
+    records the same at random_seed 4242 and 4243 (each from its own
+    seeds)";
+  - changed: Monkey Island's sword fighting "48 fights" became "23 fights".
+- Story differential (`--stock <stock 2.9.1> --ours build/null --worlds
+  <the export>`): rc 0, 84 s, "PASS: story differential: every game in
+  Story mode as in stock ScummVM 2.9.1, frame by frame".
+- Apply chain: git apply --cached on 0634's trees gives exactly the final
+  engine and root trees.
+
+## Not done / not run
+
+- The other chance-driven cases (sword fights, Lost Dialogue picks, fist
+  turns) still follow random_seed. Each passes at all five seeds. They
+  could be given their games' seeds the same way.
+- test_bootstrap here (no engine git); tools/test_world_visit.py, the
+  playthroughs and the story suite.
+
+Local NPC tests are not multiplayer tests. Native compilation is not iOS device
+acceptance.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0638: its own count of a run already going is 0497's
+  countRuns in the stack (kept); 0639's seedsKept, seedsOf and seedsBack
+  wrap it. Not tested on an iPhone.

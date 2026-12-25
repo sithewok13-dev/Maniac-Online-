@@ -155,12 +155,12 @@ def frames_drawn_whole(output, what):
     return int(m.group(1))
 
 
-def sandbox(exe, worlds, mode, shots, cwd, timeout=900, wanderers=False, extra=''):
+def sandbox(exe, worlds, mode, shots, cwd, timeout=900, wanderers=False, extra='', seed=4242):
     # (Wanderers off: each place's own people, the same every run. From 0267
     # a fixed random_seed: where they stroll the same every run too.)
     config = Path(cwd)/f'sandbox-{mode}.ini'
     config.write_text(f'[scummvm]\nscummverse_selftest={mode}\nscummverse_shots={shots}\nscummverse_screen=1280x720\n'
-                      f'scummverse_wanderers={str(wanderers).lower()}\nscummverse_check_frames=true\nrandom_seed=4242\n{extra}')
+                      f'scummverse_wanderers={str(wanderers).lower()}\nscummverse_check_frames=true\nrandom_seed={seed}\n{extra}')
     result = subprocess.run([str(exe), f'--config={config}', f'--path={worlds}', f'--savepath={cwd}', 'scummverse:sandbox'], cwd=cwd,
                             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
     output = result.stdout + result.stderr
@@ -3134,6 +3134,22 @@ if __name__ == '__main__':
         if panels != exported:
             raise SystemExit(f'FAIL: {panels} verb panels shown of {exported} exported')
         print(f'PASS: {panels} games\' own verb panels: each verb chosen; look, open, close, push, pick up; kept')
+        # (From 0639) Each game's records played from its own seeds (every
+        # random source and the clocks that draw from them, from its id;
+        # nothing carried as it begins): the verbs selftest again with another
+        # random_seed, in a folder of its own, every game's counts of its
+        # records the same. Before 0639 where one game's guests stood followed
+        # the draws of the games before it (The Curse's two things 838 or 834
+        # of 910 by the seed asked for).
+        apart = Path(tmp)/'seed-4243'
+        (apart/'shots').mkdir(parents=True, exist_ok=True)
+        other = sandbox(exe, worlds, 'verbs', apart/'shots', apart, seed=4243)
+        counted = r"selftest ([^:!\n]+?): (\d+) of (\d+) records of"
+        first, second = re.findall(counted, output), re.findall(counted, other)
+        if not first or first != second or 'SCUMMVERSE sandbox selftest PASS' not in other:
+            raise SystemExit('FAIL: a game\'s records counted by the seed asked for: ' +
+                             '; '.join(f'{x[0]} {x[1]}/{x[2]} vs {y[0]} {y[1]}/{y[2]}' for x, y in zip(first, second) if x != y))
+        print(f'PASS: from 0639 {len(first)} games\' and their two things\' counts of their records the same at random_seed 4242 and 4243 (each from its own seeds)')
         # (From 0272) With a verb chosen, a door an answer made untouchable is
         # no tap on it either: the verb not used on it, not gone through.
         tv = re.search(r'selftest doors touched: .*?; (\d+) made untouchable no door then \(a tap there not on its way through it, (\d+) with a verb chosen not used on it either.*?(\d+) failed', output)

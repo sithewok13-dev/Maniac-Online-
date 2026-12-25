@@ -1,0 +1,130 @@
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0f08d52e..01f14435 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -20079,8 +20079,39 @@ SandboxEngine::FtRoad SandboxEngine::ftRoadPlayed() {
+ // listed: there, at its recorded place, the weapon carried, every meeting
+ // counted; all kept through a save and a load.
+ // (From 0501 the seed the goggles' ride case plays from: see below.)
++// (From 0639 a game's own seed for the selftests that play its records:
++// FNV-1a of its id, the same on every platform; never 0.)
++static uint32 scummverseGameSeed(const char *gameid) {
++	uint32 h = 2166136261u;
++	for (const char *p = gameid; p && *p; ++p) { h ^= (byte)*p; h *= 16777619u; }
++	return h ? h : 1;
++}
+ static const uint32 kFtRideSeed = 4500;
+ static const uint32 kFtRideFirstSeed = 753962791; // (from 0634: see below)
++SandboxEngine::Seeds SandboxEngine::seedsKept() const {
++	Seeds k;
++	k.seed[0] = _random.getSeed(); k.seed[1] = _draws.getSeed(); k.seed[2] = _marksDraws.getSeed();
++	k.seed[3] = _chance.getSeed(); k.seed[4] = _runDraws.getSeed(); k.seed[5] = _minesSeeds.getSeed();
++	k.stroll = _strollClock; k.showOff = _showOffClock; k.pee = _peeClock;
++	return k;
++}
++
++void SandboxEngine::seedsBack(const Seeds &k) {
++	_random.setSeed(k.seed[0]); _draws.setSeed(k.seed[1]); _marksDraws.setSeed(k.seed[2]);
++	_chance.setSeed(k.seed[3]); _runDraws.setSeed(k.seed[4]); _minesSeeds.setSeed(k.seed[5]);
++	_strollClock = k.stroll; _showOffClock = k.showOff; _peeClock = k.pee;
++}
++
++void SandboxEngine::seedsOf(int g) {
++	const uint32 own = scummverseGameSeed(kWorldGames[g].gameid);
++	static const uint32 mix[6] = {0u, 0x9E3779B9u, 0x85EBCA6Bu, 0xC2B2AE35u, 0x27D4EB2Fu, 0x165667B1u};
++	Seeds k;
++	for (int i = 0; i < 6; ++i) { const uint32 v = own ^ mix[i]; k.seed[i] = v ? v : 1; }
++	k.stroll = 0; k.showOff = kShowOffEvery; k.pee = kPeeEvery; // (the clocks as a run begins them)
++	seedsBack(k);
++	_strollClock = 120 + _random.getRandomNumber(240); // (as a place entered draws it)
++}
++
+ SandboxEngine::FtRide SandboxEngine::ftRidePlayed() {
+ 	FtRide c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -24753,7 +24784,12 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		// first step's tick from it), so neither is a whole run's length. Each
+ 		// is made so here, as a full export's earlier cases left it: two runs
+ 		// counted from a tick inside a run, two from a clock begun afresh whose
+-		// first turn is a run.)
++		// first turn is a run. From 0639 its turns drawn
++		// from the game's own run seed, seedsOf's, not as the run began: four
++		// in two minutes follows the draws. (0639's own count of a run already
++		// going is 0497's countRuns here.))
++		const Seeds runsKept = seedsKept();
++		seedsOf(g);
+ 		int seen = 0, bad = 0;
+ 		auto countRuns = [&](int want) {
+ 			int length = 0;
+@@ -24774,6 +24810,7 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		if (ok && _runIn) { step(1); countRuns(2); }
+ 		for (int k = 0; ok && k < 64; ++k) { _runTicks = -1; step(1); if (_runIn) break; }
+ 		if (ok && _runIn) countRuns(4);
++		seedsBack(runsKept); // (from 0639 all given back, as the case found them)
+ 		ok = ok && check(seen == 4 && !bad, "the banjo's runs: fewer than four runs in two minutes, or a run not a sum of its run turns");
+ 		ok = ok && check(coinOn(kWorldVerbHand, wayToField) && _closeUp.index >= 0 && _closeUp.screen == field, "the way to the field's hand: the duelling field (room 24) not shown");
+ 		bool taken = false;
+@@ -41668,7 +41705,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 		if (snm >= 0 && hasCharacter(maxKey) && hasCharacter(samKey)) {
+ 			_playerKey = samKey;
+ 			follow(maxKey, true);
++			const Seeds snmSeeds = seedsKept(); // (from 0639 its own seeds, as the games' records below)
++			seedsOf(snm);
+ 			heldReplay(snm, heldSnm);
++			seedsBack(snmSeeds);
+ 			follow(maxKey, false);
+ 			_playerKey = keyWas;
+ 		}
+@@ -42738,12 +42778,24 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// draft's notes on the distaff (backwards too); what the first tap
+ 	// answers put back after, as the record's own is.)
+ 	OwnRecords ownDig, ownFt, ownDott, ownMonkey, ownMonkey2, ownAtlantis, ownIndy3, ownComi, ownLoom;
++	// (From 0639 each game's records played from its own seeds (seedsOf:
++	// every random source, from scummverseGameSeed of its id), the stroll's
++	// clock drawn from them as a place entered draws it, so what they count
++	// follows neither the seed asked for nor what the games before drew;
++	// all given back after, as the checks after it found them. Nothing
++	// carried as each game's begin: what the checks before left carried,
++	// which follows where the run began (the seed asked for), given back
++	// after too.)
++	const Seeds ownSeedsBefore = seedsKept();
++	const Common::Array<Carried> ownCarriedBefore = _carried; // (from 0639: each game's records begun with nothing carried)
++	const Common::HashMap<int, int> ownPicturesBefore = _pictures, ownTouchedBefore = _touched; // (from 0639: as they were, with what was carried)
+ 	for (int g = 0; g < worldGameCount(); ++g) {
+ 		OwnRecords *c = sameId(kWorldGames[g].gameid, "dig") ? &ownDig : sameId(kWorldGames[g].gameid, "ft") ? &ownFt : sameId(kWorldGames[g].gameid, "tentacle") ? &ownDott :
+ 			sameId(kWorldGames[g].gameid, "monkey") ? &ownMonkey : sameId(kWorldGames[g].gameid, "monkey2") ? &ownMonkey2 :
+ 			sameId(kWorldGames[g].gameid, "atlantis") ? &ownAtlantis : sameId(kWorldGames[g].gameid, "indy3") ? &ownIndy3 :
+ 			sameId(kWorldGames[g].gameid, "comi") ? &ownComi : sameId(kWorldGames[g].gameid, "loom") ? &ownLoom : nullptr;
+ 		if (!c) continue;
++		seedsOf(g); _carried.clear(); PanelBridge::clearItems(); // (from 0639)
+ 		const bool distaffed = c == &ownLoom;
+ 		loadThings(g);
+ 		c->game = g; c->count = PanelBridge::effectCount(g);
+@@ -43473,6 +43525,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 			warning("SCUMMVERSE sandbox selftest %s touches: %d of %d made touchable or untouchable by its answers kept so; %d of %d made touchable things then, %d of %d made untouchable not things then; %d records of things it starts untouchable answered once made touchable",
+ 				title, c->touchesKept, c->touchesAll, c->made, c->madeAll, c->unmade, c->unmadeAll, c->later);
+ 	}
++	seedsBack(ownSeedsBefore); // (from 0639)
++	_carried.clear(); PanelBridge::clearItems();
++	for (const Carried &kept : ownCarriedBefore) carry(kept.game, kept.room, kept.id, kept.name, kept.picture, false);
++	_pictures = ownPicturesBefore; _touched = ownTouchedBefore;
+ 	// (From 0267 what answers make touchable or untouchable, as their
+ 	// things files say ("SVOA"): of Sam & Max, Zak and the mansion (the
+ 	// games above are tried with their records), each record of one thing
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 707671a1..abbf17b9 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1796,6 +1796,12 @@ private:
+ 	Common::RandomSource _runDraws; // (from 0483 the turns of a thing's runs, kWorldTouchRuns: apart from _random, whose draws others' checks follow)
+ 	Common::RandomSource _blinkDraws; // (from 0600 the passes of a thing touchable now and then, kWorldBlinks: likewise apart)
+ 	Common::RandomSource _minesSeeds; // (from 0631 the minefield's seeds, kWorldMines: apart from _random)
++	// (From 0639 every source above, the stroll's, show-off's and pee's clocks, kept and given
++	// back, or set to one game's own seeds: see verbsTest.)
++	struct Seeds { uint32 seed[6]; int stroll, showOff, pee; }; // (and the clocks that draw from _random as they run out)
++	Seeds seedsKept() const;
++	void seedsBack(const Seeds &k);
++	void seedsOf(int g);
+ };
+ 
+ } // End of namespace Scummverse
