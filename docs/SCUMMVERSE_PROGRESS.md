@@ -44350,3 +44350,245 @@ Not tested on an iPhone.
   sandbox.h forward declarations merged (WorldRcDrive). replayed in stack18
   over 0550-0613: its thing owner (the battery) after the stack's rows,
   before 0610's kWorldValueOwners.
+
+## Patch 0631 — Full Throttle's minefield, room 95 (ft export version 52)
+
+Base: 0630 (0525 + 0526 + 0527 + 0630). Design: wip/dec22/ft14/design.md P3
+and ft13 section 3, corrected by ftbuild's trace of room 95 (25 corrections;
+numbers below). Story mode is untouched: only the catalog, the export (export
+mode only), the scummverse sandbox (Explore) and a new portable module change.
+Built by two ftbuild subagents (the module, then the integration) and
+reviewed and packaged by ftbuild.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- The grid (array447) is 26 x 13 cells over x 35..285, y 95..155 (both
+  inclusive), cells 10 x 5. The player is checked on columns 0..24 and rows
+  0..11 only.
+- Laying (local script 2011, every entry):
+  - fixed mines in rows 0, 2 and 4 (even columns 0..24) and rows 1, 3 and 5
+    (odd columns 1..25);
+  - rows 6 to 10 at random: getRandomNumberRange(0, 5 - k), with a test of
+    the left and upper neighbours (column 0 skips it);
+  - rows 11 and 12 empty.
+- The player's walk (2008, every frame): cells 0, 1 and 4 stop the player
+  and put them back; only trails (2) and craters (3) are passed. After more
+  than 6 moving frames a reaction follows (getRandomNumber(7): four lines,
+  and a fifth shared by four draws). Walk box 11 runs global script 149.
+- Bunnies (2010, actors 5 to 22, 18 slots):
+  - a life of 30..125 steps when released, 5000 when placed;
+  - each step goes 1 pixel up-left, up or up-right (6 frames) or pauses (3
+    frames);
+  - they mark trails (2) and blow up on mines, craters at (3);
+  - every bunny started while bit 195 is set sets 196. The first blow-up
+    (2009) shows the battery (482) and clears 195 and 196. A catch (2006)
+    clears 196. Leaving the room with 196 set shows 482 as well.
+- The release: 288 used on 468 (verb 33) from outside the field.
+  - 2005 walks to 200,192 and acts within less than 5 of it: bit 302, box 10
+    off, 288 back to room 54 (owner 255), 469 shown.
+  - Then 2004 releases 8 bunnies from 152,184, 5 frames apart.
+- Placing: a carried bunny (471..480) on 468 (verb 32): 2015 gives it up
+  first, then takes a slot.
+- 2012 fills trails along diagonals, in place, writing as far as row 12.
+- g149, the goal: 65 set. Skipped before its hand-over, it settles in room 53.
+
+### What changed
+
+- New portable module engine/common/scummverse_mines.{h,cpp} (namespace
+  Scummverse::Mines). It has its own seeded draws, the grid, the laying,
+  2012's fill, the bunnies, the slots, the release, placing and catching,
+  2008's walk check, and the battery and exit rules. It returns events and
+  draws nothing.
+- New bridge engine/common/scummverse_mines_engine.h (MinesBridge): the file
+  and a session. common/module.mk builds the module.
+- Catalog:
+  - New struct WorldMines, table kWorldMines (1 row: room 95's field 468,
+    way back 467, battery 482, shown 469, releaser 288, carried 471 and nine
+    more, costume 323, goal box 11, box 10 off; bits 195, 196, 200, 302 and
+    110; visits 290 and 300), with worldMines() and worldMinesOf().
+  - kWorldKeptClasses: + 91 to + 319 padded with {-1, 0, 0} for other
+    patches, then three rows by the setClass byte convention:
+    - + 320 {7, 482, -32}: the battery made touchable;
+    - + 321 {7, 469, -32}: 469 made touchable;
+    - + 322 {7, 468, 32}: the field made untouchable at the goal.
+  - kWorldKeptValues: 195, 196, 200, 290, 300 and 110 (1 only), plus the
+    three class values. 302, 303, 65 and 118 were already kept.
+  - kWorldPresetVars {7, 0x8000 + 195, 1}, and a kWorldKeptStarts row for 195
+    (global script 1 sets it).
+  - Export version: ft 27 ("ft-v52", provisional).
+- Export (scummverse_world_export.inc, scummverseExportMines, declared in
+  scumm.h):
+  - It writes ft-mines.svm and the bunny costume (ft-c323.svc).
+  - It checks the module against the game's own scripts:
+    - 2011 replayed under 8 seeds;
+    - 2007 on 12 points;
+    - 2012 on 3 grids;
+    - one forced 2010 run, step by step (35 steps, 242 frames, blown);
+    - byte checks of 2004, 2005, 2007, 2008, 2010, 2013 and 2015 and 468's
+      OBCD.
+  - It records 2008's lines (by index), 468's refusal from inside and 2013's
+    two stamps.
+  - The release record is 2005 played unskipped, with 288 given to the
+    player first.
+  - The goal record is + 322, bit 65, settled in room 53 at 22,199.
+  - A mismatch warns "... not as its scripts have it"; tools/export_worlds.py
+    copies *.svm and fails on that warning.
+- Sandbox (sandbox.cpp, sandbox.h):
+  - Room 95 entered starts a seeded session. A file whose numbers disagree
+    with the catalog row is refused.
+  - The bunnies are 18 actors: seated, faced and hidden, not animated. Trail
+    and crater stamps are drawn as props.
+  - One original frame is 6 sandbox steps. The walk check runs per step:
+    stopped, put back, the reaction line said by its index.
+  - Controls:
+    - a bunny tapped is caught (walked up to first if more than 25 away);
+    - 288 on 468 is refused from inside; from outside the player walks to
+      200,192 and releases (at once if already within 5);
+    - a carried bunny on 468 is placed;
+    - the battery is taken by the hand;
+    - the goal applies g149's record, and leaving applies the exit rule.
+  - Pairs on 468 skip the usual walk to the thing, because 2005 does its own
+    walk.
+  - No one else joins the stage while the bunnies are out.
+  - A save keeps values only. On load the field is laid again with a new
+    seed, no bunnies are out and 469 is hidden again, as at a fresh entry.
+- Tools:
+  - tools/test_mines.cpp is new (ASan/UBSan and TSan);
+  - test_panel gets a 0631 block (>= on shared tables, version >= + 27, the
+    row compared by fields);
+  - test_sandbox_engine.py checks the minefield line, gated by
+    exported_since(worlds, 'ft', 52);
+  - export_worlds.py handles *.svm.
+- For the stacker, AGENTS.md's validation list gains one line (AGENTS.md is
+  not in the root patches): "MINEFIELD (Full Throttle, from 0631):
+  tools/test_mines.cpp with engine/common/scummverse_mines.cpp (-std=c++11,
+  -lpthread; ASan/UBSan, TSan)."
+
+### Tests (run here)
+
+- Build rc 0. The warning set (file and text, no line numbers) is the same
+  as 0525's full build's (96 = 96).
+- Unit suites: 23 passed, 0 failed (the 21 before, plus mines under
+  ASan/UBSan and under TSan, 15 PASS lines each). ftbuild reran test_mines'
+  module test under TSan on its own: 14 PASS, 0 warnings.
+- test_panel with the field-compare fix: rc 0, 200 PASS lines.
+- FT-only export: exit 0, 140 files, no "not as its scripts have it".
+  - "8 of 8 seeds laid alike, 35 bunny steps, 7 lines, 2 stamps, settled in
+    53". A second export with the final binary is identical.
+  - New files: ft-mines.svm, ft-c323.svc and ft-v52.svx.
+  - ft-things.svo gains two 8-byte entries (200 and 290 now kept).
+- verbs self-test:
+  - FT opening 18 of 18, 0 failed;
+  - new line "Full Throttle's minefield": 7 of 7 played, 0 skipped, 0
+    failed;
+  - the overall "failed" tally is 3, as at 0630.
+  - The cases:
+    1. a mine stops the walk and puts the player back, with its line;
+    2. the release, with 302 kept, 469 shown and 288 put down;
+    3. the battery shown and taken;
+    4. a bunny caught (471) and placed;
+    5. the far side reached (65 kept, room 53, 468 untouchable);
+    6. leaving early with the battery bunny out (482 shown);
+    7. a save and a load mid-field.
+  - It ends with a check that the draws were given back.
+- Self-test lines against 0630's:
+  - the new minefield line;
+  - a new line, "two things on its minefield: 2 ... played by the
+    minefield's session". 288 on 468 is now played by the session. Those two
+    records, made by the things export, also hold later effects (482 shown, a
+    change in room 28) that the faithful release doesn't have at that moment.
+  - Because of that, the FT two-things line's "making something touchable"
+    goes from 4 to 2.
+  - doors: 174 through and 1 short becomes 173 and 2 short. The new short
+    one is room 95's 467: the doors test's walk to the way back crosses the
+    field and a mine stops it, as 2008 does. 0 failed.
+  - tour: its lines are identical.
+- Full checks:
+  - two full 12-game exports with the 0631 binary: both exit 0, 1276
+    files, identical byte for byte. Against 0630's: only Full Throttle
+    files differ (ft-mines.svm and ft-c323.svc new, ft-things.svo,
+    ft-v51.svx to ft-v52.svx), with 0 "not as its scripts have it". The
+    first try left ft-mines.svm out: ftbuild's own export helper predated
+    0631's *.svm copy. It was redone with the patched tools/export_worlds.py.
+  - the full tools/test_sandbox_engine.py on that export: rc 0, PASS
+    ("sandbox engine"), 213 PASS lines (212 at 0630; the new one: 7 of 7
+    minefield cases, 0 skipped), 998 s. Its build tree's scumm.cpp and
+    binary were restored, as checked against 0631's tree and binary.
+- git apply --cached: 0630's trees + 0631 give exactly the packaged trees
+  (engine bf08506f, root 18b6fe6a).
+
+### CI's build.yml tests (run by ftbuild on the 0631 tree, CI's flags)
+
+- test_startup with the 0631 binary: PASS.
+- test_portrait, test_mobile_layout, test_seats and test_conversation
+  (-std=c++11, ASan/UBSan): PASS.
+- test_text: PASS.
+- test_net, under ASan/UBSan and under TSan: PASS.
+- test_world (with engine/common/scummverse_world.cpp): PASS.
+- test_talk_runtime: PASS.
+- test_bootstrap tests the root's patches/ stack (0001 to 0483 here), which
+  0631 doesn't touch. It passes at 0633's tree (same stack). It needs the
+  engine's git, which this tree lacks.
+- The new build.yml step's exact commands, run from the tree's root:
+  test_mines under ASan/UBSan PASS (15 lines), and under TSan PASS (15).
+
+### The new module built everywhere the engine is
+
+- Engine: common/module.mk gains scummverse_mines.o (in this patch). The
+  null build compiles and links it.
+- iOS: tools/generate_ios.py's create_project, run on the 0631 tree (its
+  bootstrap step skipped, the source being prepared already), writes an
+  Xcode project that lists scummverse_mines.cpp 6 times, as it lists
+  scummverse_net.cpp and scummverse_duel_fists.cpp. create_project reads
+  module.mk, so no other list exists. Not compiled for iOS here.
+- CI: .github/workflows/build.yml gains a step "Test Full Throttle's
+  minefield module (ASan/UBSan and TSan; from 0631)", like test_net's. It is
+  in 0631-root.patch, as a diff against the project's build.yml (the root
+  trees carry only tools/ and docs/).
+
+### Mutations (each caught; sources restored after, compared byte for byte)
+
+| Mutation | Caught by |
+|---|---|
+| Fixed rows' parity swapped | test_mines; the export, 9 "not as its scripts have it" |
+| The orthogonal rule dropped | test_mines |
+| Goal box 12 for 11 (catalog) | verbs: the file refused against the row, minefield 0 of 7, overall 13 failed |
+| The battery rule off | verbs: 5 of 7 (the battery case and the leaving-early case) |
+| The walk check not putting back | verbs: 6 of 7 (the mine case) |
+| The minefield's seeds not restored | verbs: "the draws given back" fails |
+
+The last was first not caught (nothing after the minefield drew), so the
+end-of-test check was added.
+
+### Counts for the stacker
+
+- Patch 0631, ft export version + 27 (v52), provisional.
+- Kept classes + 320, + 321, + 322 (of ftbuild's + 320..+ 329), with + 91 to
+  + 319 padded {-1, 0, 0}. No ValueBits, session values, CarriedValues or
+  pseudo-values.
+- New table kWorldMines (1 row). New files ft-mines.svm and ft-c323.svc.
+- FT opening cases unchanged (18). A new verbs line, "Full Throttle's
+  minefield" (7 cases).
+
+### Not done / not verified
+
+- Whether 288's own verb 9 can reach a carried 288 from the inventory (the
+  trace's open point 17) wasn't probed.
+- Bunnies aren't animated (seated and faced only).
+- Saving mid-field doesn't keep the field: it's laid again on load. The
+  original keeps the room as it was in a save.
+- No two-player or wanderer run. The data suite and the story differential
+  weren't rerun for 0631 (they passed at 0630). Nothing Story mode uses
+  changed, but that is not tested.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0630: ft 27; kept classes + 320..+ 322 placed after
+  + 222..+ 319 padded (323 rows; ftbuild's own slots kept); the stack's nine
+  count asserts 222 -> 323; kWorldPresetVars: the stack's {6, 252, 345} and
+  0631's {7, 0x8000 + 195, 1} both; scumm.h and sandbox.cpp includes both
+  (echo, mines); sandbox enter: patrolShown (0540) then minesEnter (0631).
+  New files merged as new; its build.yml step clean. replayed in stack18
+  over 0550-0613: its three kept classes stay at + 320 to + 322, now after
+  0590's + 280 with + 281 to + 319 held (kept classes 323);
+  kWorldPresetVars: 0562's Var 412, then its bit 195.

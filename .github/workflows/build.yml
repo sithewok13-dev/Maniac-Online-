@@ -56,6 +56,13 @@ jobs:
           build/test-net
           c++ -std=c++14 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_net.cpp engine/common/scummverse_net.cpp -o build/test-net-tsan -lpthread
           build/test-net-tsan
+      - name: Test Full Throttle's minefield module (ASan/UBSan and TSan; from 0631)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_mines.cpp engine/common/scummverse_mines.cpp -o build/test-mines -lpthread
+          build/test-mines
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_mines.cpp engine/common/scummverse_mines.cpp -o build/test-mines-tsan -lpthread
+          build/test-mines-tsan
       - name: Test other-worlds scene loader (synthetic scenes)
         if: matrix.backend == 'null'
         run: |

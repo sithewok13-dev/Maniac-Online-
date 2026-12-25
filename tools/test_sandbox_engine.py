@@ -4620,6 +4620,14 @@ if __name__ == '__main__':
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0631 Full Throttle's minefield played by its file, seeded and
+        # run by ticks: every case played, none failed, a skipped one only
+        # with its reason printed.)
+        if exported_since(worlds, 'ft', 52):
+            fm = re.search(r"selftest Full Throttle's minefield: (\d+) of (\d+) played by its file, seeded and run by ticks .*?, (\d+) skipped; (\d+) failed", output)
+            if not fm or fm.group(4) != '0' or int(fm.group(2)) < 7 or int(fm.group(1)) + int(fm.group(3)) != int(fm.group(2)) or int(fm.group(1)) < 6:
+                raise SystemExit('FAIL: Full Throttle\'s minefield not played by its file (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+            print(f'PASS: from 0631 {fm.group(1)} of {fm.group(2)} cases of Full Throttle\'s minefield played by its file ({fm.group(3)} skipped)')
         ft_things = re.search(r"selftest Full Throttle: (\d+) of (\d+) records of (\d+) things", output)
         if ftCars and (not ft_things or int(ft_things.group(3)) < 155 or 'the dog put in car 11 by the meat' not in output):
             raise SystemExit('FAIL: Full Throttle\'s cars not things of the yard, or the dog not put in a car by the meat (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

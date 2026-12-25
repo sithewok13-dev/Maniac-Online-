@@ -60,11 +60,12 @@ def main():
         fights = sorted(f.name for f in cache.glob('*.svd')) if cache.exists() else []  # (from 0298: kWorldDuels)
         talks = sorted(f.name for f in cache.glob('*.svq')) if cache.exists() else []  # (from 0302: kWorldTalks)
         marks = sorted(f.name for f in cache.glob('*.svk')) if cache.exists() else []  # (from 0475: kWorldMarkings)
+        mines = sorted(f.name for f in cache.glob('*.svm')) if cache.exists() else []  # (from 0631: kWorldMines)
         a.out.mkdir(parents=True, exist_ok=True)
-        for name in exported + guests + markers + panels + things + fights + talks + marks:
+        for name in exported + guests + markers + panels + things + fights + talks + marks + mines:
             shutil.copy2(docs/'worlds'/name, a.out/name)
         for line in log.splitlines():
-            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'world export' in line:
+            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'SCUMMVERSE_WORLD_MINES' in line or 'world export' in line:
                 print(line.strip())
         print(f'{len(exported)} scenes, {len(guests)} characters, {len(panels)} verb panels exported to {a.out} in {time.time() - started:.0f}s')
         # (From 0250: a timed event's first wait (kWorldTimed) not as the
@@ -161,6 +162,12 @@ def main():
         ride = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world ride' in line and 'not as its scripts have it' in line]
         if ride:
             print('\n'.join(ride) + '\nFAIL: the road ridden not as its scripts play it (common/scummverse_world_catalog.h, kWorldRoadRides, kWorldRoadResults)')
+            return 1
+        # (From 0631: a minefield (kWorldMines) not as its scripts lay and
+        # play it, told by the export.)
+        minefield = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world mines' in line and 'not as its scripts have it' in line]
+        if minefield:
+            print('\n'.join(minefield) + '\nFAIL: the minefield not as its scripts lay and play it (common/scummverse_mines.cpp, kWorldMines)')
             return 1
         # (From 0302: a conversation (kWorldTalks), its money (kWorldMoneys) or
         # a door's or an entry's value (kWorldDoorValues, kWorldEntryValues)
