@@ -239,6 +239,12 @@ def main():
         if dialled:
             print('\n'.join(dialled) + '\nFAIL: a lock of dials not as its scripts play it (common/scummverse_world_catalog.h, kWorldDialLocks)')
             return 1
+        # (From 0509 a turn lock not as its scripts play it: its code's draws,
+        # its handle's pulls and pushes, its thing once, kWorldTurnLocks.)
+        turned = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldTurnLocks)' in line]
+        if turned:
+            print('\n'.join(turned) + '\nFAIL: a turn lock not as its scripts play it (common/scummverse_world_catalog.h, kWorldTurnLocks)')
+            return 1
         # (From 0417 a probe its game moves by a program not as its scripts
         # play it: its hits, its buttons, its runs, kWorldProbes.)
         probed = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldProbes)' in line]

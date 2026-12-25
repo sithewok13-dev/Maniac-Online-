@@ -1,0 +1,753 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index a3478a6f..2730e9b2 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -881,6 +881,10 @@ static const int kWorldExportVersion = 25;
+ // and 72 and the pot carried, kWorldCarriedValues + 16, waiting for the pot
+ // given, kWorldTalkWaits, its 478 pieces of eight; bits 71, 72, 103 and 118
+ // kept; the tent shut after, by bit 103): "monkey-v47".
++// From 0509 Monkey Island's again (the shop's safe: the storekeeper sent
++// off on his errand, kWorldCastAways, back once the one played leaves,
++// kWorldCastBacks; the handle pulled and pushed while he is away by its
++// code, kWorldTurnLocks, the note of credit given once, bit 320): "monkey-v48".
+ // From 0475 Zak's again (the markings' patterns, "zak-marks.svk", and room
+ // 48, the markings' grid, a close-up: kWorldMarkings): "zak-v41".
+ // From 0477 Day of the Tentacle's again (the tentacle chart, room 50's 512,
+@@ -930,7 +934,7 @@ static const int kWorldExportVersion = 25;
+ // 130's 56, picked up by 307, kWorldValueReaders): "zak-v42".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 22 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+@@ -1013,7 +1017,7 @@ static const WorldScene kWorldZak[] = {
+ #define SCUMMVERSE_WORLD(id, title, folder, version, scenes, hero) \
+ 	{id, title, folder, version, scenes, (int)(sizeof(scenes) / sizeof(scenes[0])), hero}
+ static const WorldGame kWorldGames[] = {
+-	SCUMMVERSE_WORLD("monkey", "The Secret of Monkey Island", "monkey", 4, kWorldMonkey, 47),
++	SCUMMVERSE_WORLD("monkey", "The Secret of Monkey Island", "monkey", 4, kWorldMonkey, 48),
+ 	SCUMMVERSE_WORLD("monkey2", "Monkey Island 2", "monkey2", 5, kWorldMonkey2, 47),
+ 	SCUMMVERSE_WORLD("loom", "Loom", "loom", 3, kWorldLoom, 45),
+ 	SCUMMVERSE_WORLD("indy3", "Indiana Jones and the Last Crusade", "indy3", 3, kWorldIndy3, 45),
+@@ -3555,6 +3559,9 @@ inline int worldKeptClassValue(const WorldKeptClass &c, bool has) { return has !
+ // (From 0455 one of a game's cast away from his own place, kWorldCastAways:
+ // kWorldCastAway and his actor's number.)
+ static const int kWorldCastAway = 0x7D00; // (not kWorldThingPicture's 0x7000 and its things, nor kWorldRoadMet's 0x7E00)
++// (From 0509 a turn lock's state, kWorldTurnLocks: kWorldTurnLockValue and
++// the row's index.)
++static const int kWorldTurnLockValue = 0x7DC0; // (not kWorldCastAway's 0x7D00 to 0x7D7F, nor kWorldTrialWord's 0x7D80)
+ static const int kWorldThingOwned = 0x6400; // (not kWorldAlsoCarried's 0x6000, nor kWorldCarriedValue's 0x6800)
+ struct WorldKeptValue { short game; int var; short values[8]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219; from 0397 eight: Fate of Atlantis's 212)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+@@ -3830,6 +3837,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{0, kWorldClassValue + 62, {1, 0, 0, 0}}, {0, kWorldClassValue + 63, {1, 0, 0, 0}}, // (from 0491 Monkey Island's Otis given the mints, his cake opened: see kWorldValueReaders)
+ 	{0, 0x8000 + 98, {1, 0, 0, 0}}, {0, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0507 Monkey Island's sword and shovel paid for: see kWorldTalks)
+ 	{0, 0x8000 + 71, {1, 0, 0, 0}}, {0, 0x8000 + 72, {1, 0, 0, 0}}, {0, 0x8000 + 103, {1, 0, 0, 0}}, {0, 0x8000 + 118, {1, 0, 0, 0}}, // (from 0508 Monkey Island's circus: the brothers met and asked, the pot given, the cannon flown; see kWorldTalkWaits)
++	{0, kWorldCastAway + 11, {1, 0, 0, 0}}, {0, 0x8000 + 320, {1, 0, 0, 0}}, {0, kWorldTurnLockValue + 0, {1, 2, 3, 0}}, // (from 0509 Monkey Island's storekeeper away, the note of credit had, the safe's handle: see kWorldTurnLocks)
+ 	{0, 0x8000 + 106, {1, 0, 0, 0}}, {0, 0x8000 + 107, {1, 0, 0, 0}}, // (from 0507 Captain Smirk asked, and his fee paid: see kWorldTalkHandOffs)
+ 	{0, 0x8000 + 420, {1, 0, 0, 0}}, // (from 0491 Otis met (his Talk, or a thing given him, sets it), by which the storekeeper's talk offers the mints: see kWorldTalks)
+ 	{6, 0x8000 + 220, {1, 0, 0, 0}}, // (from 0496 Sam & Max's mood ring given by the ball of twine: see kWorldValueReaders)
+@@ -5618,7 +5626,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (From 0508 Monkey Island's circus tent (room 52, 621: its Walk, read
+ 	// with descumm, nothing copied): into the circus (room 51) while bit 103
+ 	// is clear; set (the pot given there, kWorldTalkWaits), a line, not in.)
+-	{0, 52, 621, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 103, 0, 0, 0}};
++	{0, 52, 621, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 103, 0, 0, 0},
++	// (From 0509 Monkey Island's safe's handle (room 30, 404: its Pull and
++	// Push, read with descumm, nothing copied): the storekeeper's line while
++	// he is in; away, a step of its turn lock, the last its safe opened and
++	// the note given, or a line once had: kWorldTurnLocks.)
++	{0, 30, 404, kWorldVerbPull, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0}, {0, 30, 404, kWorldVerbPush, 0, 0, 0, 0, kWorldTurnLockValue + 0, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ #undef SCUMMVERSE_LOOM_CORPSE
+ // From 0369 things a game's talk makes touchable (its talks file's touches,
+@@ -9882,7 +9895,13 @@ inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
+ // walk timed (the music's), the radio found broken on his way back (global
+ // 100), room 39's catch on his way back (Indy there), the hatch (586).
+ struct WorldCastAway { short game, actor, room, away; int talk, unless; short door, after; int raises; short to; };
+-static const WorldCastAway kWorldCastAways[] = {{3, 7, 40, 38, kWorldScriptTalk + 19, kWorldClassValue + 54, 592, 79, 116, 2}};
++// From 0509 one with no fight (`after` 0, nothing checked so). Monkey
++// Island's storekeeper (actor 11, room 30; its local script 211, read with
++// descumm, nothing copied): his errand's choice (122) walks him out by the
++// door and puts him in no room (0), his talk's object 408 untouchable;
++// global script 64 then walks him on (not played: the Sword Master's way is
++// 0298's). Back as kWorldCastBacks has it.
++static const WorldCastAway kWorldCastAways[] = {{3, 7, 40, 38, kWorldScriptTalk + 19, kWorldClassValue + 54, 592, 79, 116, 2}, {0, 11, 30, 0, 408, 0, 0, 0, 0, 0}};
+ inline const WorldCastAway *worldCastAway(int game, int var) {
+ 	for (const WorldCastAway &a : kWorldCastAways) if (a.game == game && var == kWorldCastAway + a.actor) return &a;
+ 	return nullptr;
+@@ -9891,6 +9910,81 @@ inline const WorldCastAway *worldCastAwayIn(int game, int room) {
+ 	for (const WorldCastAway &a : kWorldCastAways) if (a.game == game && a.room == room) return &a;
+ 	return nullptr;
+ }
++// From 0509 one of the cast away (kWorldCastAways, by his `actor`) back in
++// his place as the one played leaves it: his value let go, `shown` in their
++// pictures as the place has them and `untouched` touchable again, as its
++// entry has him in (Monkey Island's room 30: its local scripts 209 and 200,
++// read with descumm, nothing copied). While he is away, off its stage
++// (`costume` his) and `untouched` untouchable, as his errand leaves it.
++// Not played: his game's entry leaving him away at random (one in four) or
++// while global script 64 runs.
++struct WorldCastBack { short game, actor, costume; int shown[2], untouched; };
++static const WorldCastBack kWorldCastBacks[] = {{0, 11, 28, {412, 932}, 408}};
++inline const WorldCastBack *worldCastBack(int game, int actor) {
++	for (const WorldCastBack &b : kWorldCastBacks) if (b.game == game && b.actor == actor) return &b;
++	return nullptr;
++}
++// From 0509 a turn lock: a handle (`handle`, its pictures `handle` to
++// `handle` + 3) pulled (`pull`) and pushed (`push`) in turn, each turn that
++// many steps of its code (`code`), while one of the cast is away (`away`):
++// the fourth turn's last step opens it, `thing` given once (`once` set),
++// else a line. Its state (a turn, its steps, the last way, all right so
++// far, the picture shown) is the new engine's own, not kept: reset on
++// entering, as its game's entry runs `reset`. Monkey Island's safe (room
++// 30; its local scripts 201 to 205 and 404's Push and Pull, read with
++// descumm, nothing copied): 404's Push runs 202 with 1, its Pull with 0,
++// while the storekeeper (actor 11) is not in room 30, else his line; 202
++// steps the handle's picture (201: 224, 404 to 407 in turn), counts the
++// steps one way (226, more than 4 a reset), at a change of way checks them
++// against the turn's (220 + 225; wrong clears bit 73) and turns (225, past
++// the fourth a reset); the fourth's count right with bit 73: the safe opened
++// and shut (403, global scripts 25 and 26), the note (411) picked up the
++// first time (bit 320), then 203 (225, 226 and 227 0, bit 73 set, 224 at
++// 404). Its code (220 to 223) is drawn by 205 on the first entry, each 1 to
++// `draws`: here one draw fixed, which the export plays and checks against
++// those scripts (tools/export_worlds.py fails on a mismatch). As
++// kWorldTurnLockValue and its index, a value kept (kWorldKeptValues) of the
++// new engine's state: 0 the cast in, 1 away, 2 away with its last step next
++// (`once` clear), 3 so with it set; written by the export so (the vars as
++// 202 leaves them before that step), read so back. Not played: the
++// storekeeper's credit choice (123), his safe opened in front of the one
++// played (its pictures stepped in a talk), which shows its code.
++struct WorldTurnLock { short game, room; int handle; short pull, push, code[4]; int codeVar, turnVar, countVar, lastVar, right, shownVar; short reset, draw, draws, step; int away, thing, once; };
++static const WorldTurnLock kWorldTurnLocks[] = {{0, 30, 404, kWorldVerbPull, kWorldVerbPush, {3, 1, 4, 2}, 220, 225, 226, 227, 0x8000 + 73, 224, 203, 205, 4, 202, kWorldCastAway + 11, 411, 0x8000 + 320}};
++struct WorldTurnState { short turn = 0, count = 0, last = 0, shown = 0; bool right = true; };
++inline const WorldTurnLock *worldTurnLock(int game, int room, int object) {
++	for (const WorldTurnLock &l : kWorldTurnLocks) if (l.game == game && l.room == room && object >= l.handle && object < l.handle + 4) return &l;
++	return nullptr;
++}
++inline const WorldTurnLock *worldTurnLockOf(int game, int var) {
++	const int k = var - kWorldTurnLockValue;
++	if (k < 0 || k >= (int)(sizeof(kWorldTurnLocks) / sizeof(kWorldTurnLocks[0]))) return nullptr;
++	return kWorldTurnLocks[k].game == game ? &kWorldTurnLocks[k] : nullptr;
++}
++// A step (`dir` 1 its push, 0 its pull), as its step script plays it: 0
++// on, 1 reset, 2 opened (and reset).
++inline int worldTurnStep(const WorldTurnLock &l, WorldTurnState &s, int dir) {
++	const WorldTurnState reset;
++	s.shown = (s.shown + (dir ? 1 : 3)) % 4;
++	if (dir == s.last) {
++		if (++s.count > 4) { s = reset; return 1; }
++	} else {
++		if (s.count != l.code[s.turn]) s.right = false;
++		if (++s.turn > 3) { s = reset; return 1; }
++		s.count = 1;
++	}
++	if (s.turn == 3 && s.count == l.code[3] && s.right) { s = reset; return 2; }
++	s.last = dir;
++	return 0;
++}
++// Whether its next push opens it.
++inline bool worldTurnOpensNext(const WorldTurnLock &l, WorldTurnState s) { return worldTurnStep(l, s, 1) == 2; }
++// Its state with every step of its code taken but the last.
++inline WorldTurnState worldTurnBeforeLast(const WorldTurnLock &l) {
++	WorldTurnState s;
++	for (int t = 0; t < 4; ++t) for (int n = 0; n < l.code[t] - (t == 3); ++n) worldTurnStep(l, s, t & 1);
++	return s;
++}
+ // From 0471 a place whose own verb script (`script`, a local script its entry
+ // makes VAR_VERB_SCRIPT) plays a trial on the one played's walks there (Walk
+ // taps, its `kind`), as its game plays it:
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e87110bb..7bd88ec2 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5147,6 +5147,13 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		auto keptRead = [&](int var) {
+ 			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return _game.version <= 2 ? (getState(pv->object) & kObjectStateIntrinsic ? 1 : 0) : (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++			if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
++				const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++				WorldTurnState ts;
++				ts.turn = readVar(scummverseGameVar(_game.version, tl->turnVar)); ts.count = readVar(scummverseGameVar(_game.version, tl->countVar)); ts.last = readVar(scummverseGameVar(_game.version, tl->lastVar));
++				ts.right = readVar(scummverseGameVar(_game.version, tl->right)) != 0; ts.shown = readVar(scummverseGameVar(_game.version, tl->shownVar)) - tl->handle;
++				return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
++			}
+ 			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
+ 			if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 			const WorldKeptClass *k = worldKeptClass(gameIndex, var);
+@@ -5156,6 +5163,17 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		};
+ 		auto keptWrite = [&](int var, int value) {
+ 			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, _game.version > 2 ? value : value ? getState(pv->object) | kObjectStateIntrinsic : getState(pv->object) & ~kObjectStateIntrinsic); return; } // (from 0385; from 0467 the oldest games' bit 8)
++			if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state written: its cast in (0) or away, its vars as its step script leaves them before its last step (2 and 3, `once` so) or reset (1); its handle's pictures so)
++				const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++				if (tc && tc->actor > 0 && tc->actor < _numActors) _actors[tc->actor]->_room = value ? tc->away : tc->room;
++				const WorldTurnState ts = value >= 2 ? worldTurnBeforeLast(*tl) : WorldTurnState();
++				for (int k = 0; k < 4; ++k) writeVar(scummverseGameVar(_game.version, tl->codeVar + k), tl->code[k]);
++				writeVar(scummverseGameVar(_game.version, tl->turnVar), ts.turn); writeVar(scummverseGameVar(_game.version, tl->countVar), ts.count); writeVar(scummverseGameVar(_game.version, tl->lastVar), ts.last);
++				writeVar(scummverseGameVar(_game.version, tl->right), ts.right ? 1 : 0); writeVar(scummverseGameVar(_game.version, tl->shownVar), tl->handle + ts.shown);
++				for (int k = 0; k < 4; ++k) putState(tl->handle + k, k == ts.shown ? 1 : 0);
++				if (value >= 2) writeVar(scummverseGameVar(_game.version, tl->once), value == 3 ? 1 : 0);
++				return;
++			}
+ 			if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
+ 			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
+ 			if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+@@ -8059,7 +8077,7 @@ bool ScummEngine::scummverseExportBoxing(int gameIndex, const Common::Path &file
+ 	// `to` where below it (an "if (Var < to)", opcode 0x78, whose block sets
+ 	// it so, 0x1A). The radioman's: 67 starts 79, which raises 116 to 2.) ----
+ 	for (const WorldCastAway &a : kWorldCastAways) {
+-		if (a.game != gameIndex || shouldQuit()) continue;
++		if (a.game != gameIndex || !a.after || shouldQuit()) continue; // (from 0509 not one with no fight: Monkey Island's storekeeper)
+ 		const WorldRoadBoxer *r = worldRoadBoxer(gameIndex, a.room);
+ 		Common::Array<byte> fightCode, afterCode;
+ 		code(r ? r->script : 0, fightCode);
+@@ -8922,6 +8940,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto keptRead = [&](int var) {
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
++			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++			WorldTurnState ts;
++			ts.turn = readVar(scummverseGameVar(_game.version, tl->turnVar)); ts.count = readVar(scummverseGameVar(_game.version, tl->countVar)); ts.last = readVar(scummverseGameVar(_game.version, tl->lastVar));
++			ts.right = readVar(scummverseGameVar(_game.version, tl->right)) != 0; ts.shown = readVar(scummverseGameVar(_game.version, tl->shownVar)) - tl->handle;
++			return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
++		}
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
+ 		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 		if (const WorldSession *k = worldSession(gameIndex, var))
+@@ -8938,6 +8963,17 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
++		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state written: its cast in (0) or away, its vars as its step script leaves them before its last step (2 and 3, `once` so) or reset (1); its handle's pictures so)
++			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++			if (tc && tc->actor > 0 && tc->actor < _numActors) _actors[tc->actor]->_room = value ? tc->away : tc->room;
++			const WorldTurnState ts = value >= 2 ? worldTurnBeforeLast(*tl) : WorldTurnState();
++			for (int k = 0; k < 4; ++k) writeVar(scummverseGameVar(_game.version, tl->codeVar + k), tl->code[k]);
++			writeVar(scummverseGameVar(_game.version, tl->turnVar), ts.turn); writeVar(scummverseGameVar(_game.version, tl->countVar), ts.count); writeVar(scummverseGameVar(_game.version, tl->lastVar), ts.last);
++			writeVar(scummverseGameVar(_game.version, tl->right), ts.right ? 1 : 0); writeVar(scummverseGameVar(_game.version, tl->shownVar), tl->handle + ts.shown);
++			for (int k = 0; k < 4; ++k) putState(tl->handle + k, k == ts.shown ? 1 : 0);
++			if (value >= 2) writeVar(scummverseGameVar(_game.version, tl->once), value == 3 ? 1 : 0);
++			return;
++		}
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
+ 		// (From 0425 a talk begun with a thing given away so, kWorldTalkBegins:
+ 		// among the things carried first, as it was picked up before it was
+@@ -11663,6 +11699,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		}
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
++			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++			WorldTurnState ts;
++			ts.turn = readVar(scummverseGameVar(_game.version, tl->turnVar)); ts.count = readVar(scummverseGameVar(_game.version, tl->countVar)); ts.last = readVar(scummverseGameVar(_game.version, tl->lastVar));
++			ts.right = readVar(scummverseGameVar(_game.version, tl->right)) != 0; ts.shown = readVar(scummverseGameVar(_game.version, tl->shownVar)) - tl->handle;
++			return !tc || tc->actor <= 0 || tc->actor >= _numActors || _actors[tc->actor]->_room == tc->room ? 0 : !worldTurnOpensNext(*tl, ts) ? 1 : readVar(scummverseGameVar(_game.version, tl->once)) ? 3 : 2;
++		}
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) return ca->actor > 0 && ca->actor < _numActors && _actors[ca->actor]->_room != ca->room ? 1 : 0; // (from 0455 one of the cast away, kWorldCastAways: by the room he is in)
+ 		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
+ 		int bitSlot = 0, bitAt = 0;
+@@ -11680,6 +11723,17 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 	};
+ 	auto keptWrite = [&](int var, int value) {
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) { putState(pv->object, value); return; } // (from 0385)
++		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state written: its cast in (0) or away, its vars as its step script leaves them before its last step (2 and 3, `once` so) or reset (1); its handle's pictures so)
++			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
++			if (tc && tc->actor > 0 && tc->actor < _numActors) _actors[tc->actor]->_room = value ? tc->away : tc->room;
++			const WorldTurnState ts = value >= 2 ? worldTurnBeforeLast(*tl) : WorldTurnState();
++			for (int k = 0; k < 4; ++k) writeVar(scummverseGameVar(_game.version, tl->codeVar + k), tl->code[k]);
++			writeVar(scummverseGameVar(_game.version, tl->turnVar), ts.turn); writeVar(scummverseGameVar(_game.version, tl->countVar), ts.count); writeVar(scummverseGameVar(_game.version, tl->lastVar), ts.last);
++			writeVar(scummverseGameVar(_game.version, tl->right), ts.right ? 1 : 0); writeVar(scummverseGameVar(_game.version, tl->shownVar), tl->handle + ts.shown);
++			for (int k = 0; k < 4; ++k) putState(tl->handle + k, k == ts.shown ? 1 : 0);
++			if (value >= 2) writeVar(scummverseGameVar(_game.version, tl->once), value == 3 ? 1 : 0);
++			return;
++		}
+ 		if (const WorldCastAway *ca = worldCastAway(gameIndex, var)) { if (ca->actor > 0 && ca->actor < _numActors) _actors[ca->actor]->_room = value ? ca->away : ca->room; return; } // (from 0455 in his `away` at 1, his own place at 0)
+ 		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) { if (value) putOwner(to->object, to->owner); else if (getOwner(to->object) == to->owner) putOwner(to->object, VAR(VAR_EGO)); return; } // (from 0410: 0 the one played's)
+ 		if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
+@@ -11933,6 +11987,11 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		// started once there, as the answer that leaves it so has it running.)
+ 		for (int sv : {valueSet.var, valueSet.also})
+ 			if (worldSession(gameIndex, sv) && (sv == valueSet.var ? valueSet.value : valueSet.alsoValue) && _currentRoom == logical) keptWrite(sv, 1);
++		// (From 0509 a turn lock's state written again once there, as its
++		// place's entry draws its code, puts its cast in and resets it:
++		// kWorldTurnLocks.)
++		for (int sv : {valueSet.var, valueSet.also})
++			if (sv && worldTurnLockOf(gameIndex, sv) && _currentRoom == logical) keptWrite(sv, sv == valueSet.var ? valueSet.value : valueSet.alsoValue);
+ 		return _currentRoom == logical;
+ 	};
+ 	// (From 0285 where the place's own scripts take the one played standing
+@@ -13522,6 +13581,100 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (wrong) warning("SCUMMVERSE world things: %s room %d's lock %d: %d not as its dials' rules play it (kWorldDialLocks)", kWorldGames[gameIndex].gameid, l.room, l.door, wrong);
+ 		else debug(1, "SCUMMVERSE world things: %s room %d's lock %d dialled as named", kWorldGames[gameIndex].gameid, l.room, l.door);
+ 	}
++	// (From 0509 each turn lock against kWorldTurnLocks' rules,
++	// worldTurnStep: its code's draw (`draw` run, each of its four 1 to
++	// `draws`, the code named so too); its place entered with its cast in, a
++	// pull: nothing turned; away, its handle pulled and pushed (its game's
++	// verbs, its own script run out, its cut-scenes skipped) by its code, its
++	// code again (the thing once), a count wrong, past four one way: after
++	// each, its vars (turn, count, last way, all right, the picture shown),
++	// the handle's pictures, the thing's owner and `once` compared. Its draws
++	// on its game's own random source, put back as it was. Told where one is
++	// not as named, tools/export_worlds.py failing.)
++	for (const WorldTurnLock &l : kWorldTurnLocks) {
++		if (l.game != gameIndex || old || shouldQuit() || VAR_EGO == 0xFF) continue;
++		const WorldCastAway *ca = worldCastAway(gameIndex, l.away);
++		int wrong = 0, taps = 0, pullVerb = 0, pushVerb = 0;
++		for (const WorldVerb &w : kWorldVerbs) if (w.game == gameIndex) { if (w.kind == l.pull) pullVerb = w.verb; if (w.kind == l.push) pushVerb = w.verb; }
++		const uint32 seed = _rnd.getSeed();
++		auto gv = [&](int var) { return scummverseGameVar(_game.version, var); };
++		auto playOut = [&](int frames) {
++			_scummverseStepBudget = 8 * kRunSteps;
++			for (int frame = 0; frame < frames && _scummverseStepBudget && !shouldQuit(); ++frame) {
++				bool running = false;
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) running = running || vm.slot[k].status != ssDead;
++				if (!running && !_sentenceNum) break;
++				scummverseSkipCutscene();
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0;
++				checkAndRunSentenceScript(); runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++		};
++		putBack(); quiet();
++		if (!ca || ca->actor <= 0 || ca->actor >= _numActors || !pullVerb || !pushVerb) { warning("SCUMMVERSE world things: %s room %d's turn lock %d: its cast away or its verbs not found (kWorldTurnLocks)", kWorldGames[gameIndex].gameid, l.room, l.handle); continue; }
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_EXCD_offs = 0;
++		_actors[VAR(VAR_EGO)]->putActor(160, 150, l.room);
++		startScene(l.room, nullptr, 0); playOut(200); quiet();
++		if (_currentRoom != l.room) ++wrong;
++		// (Its code's draw.)
++		for (int k = 0; k < 4; ++k) wrong += l.code[k] < 1 || l.code[k] > l.draws;
++		for (int n = 0; n < 8 && _currentRoom == l.room; ++n) {
++			for (int k = 0; k < 4; ++k) writeVar(gv(l.codeVar + k), 0);
++			runScript(l.draw, false, false, nullptr);
++			playOut(60);
++			for (int k = 0; k < 4; ++k) wrong += readVar(gv(l.codeVar + k)) < 1 || readVar(gv(l.codeVar + k)) > l.draws;
++		}
++		for (int k = 0; k < 4; ++k) writeVar(gv(l.codeVar + k), l.code[k]);
++		const int ego = VAR(VAR_EGO);
++		WorldTurnState s;
++		auto tap = [&](int dir, bool away) {
++			if (_currentRoom != l.room) { ++wrong; return; }
++			_actors[ca->actor]->_room = away ? ca->away : ca->room;
++			const bool had = getOwner(l.thing) == ego, once = readVar(gv(l.once)) != 0;
++			runObjectScript(l.handle, dir ? pushVerb : pullVerb, false, false, nullptr);
++			playOut(600);
++			++taps;
++			const int did = away ? worldTurnStep(l, s, dir) : 0;
++			bool ok = readVar(gv(l.turnVar)) == s.turn && readVar(gv(l.countVar)) == s.count && readVar(gv(l.lastVar)) == s.last && (readVar(gv(l.right)) != 0) == s.right &&
++				readVar(gv(l.shownVar)) == l.handle + s.shown && (getOwner(l.thing) == ego) == (had || did == 2) && (readVar(gv(l.once)) != 0) == (once || did == 2) && _currentRoom == l.room;
++			ok = ok && getState(l.handle + s.shown) == 1;
++			if (!ok) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s turn lock %d's tap %d (%s, %d by the rules) not as its rules play it: turn %d count %d last %d right %d shown %d (%d %d %d %d %d by the rules), owner %d, once %d",
++					kWorldGames[gameIndex].gameid, l.handle, taps, away ? "away" : "in", did, readVar(gv(l.turnVar)), readVar(gv(l.countVar)), readVar(gv(l.lastVar)), readVar(gv(l.right)), readVar(gv(l.shownVar)),
++					s.turn, s.count, s.last, s.right ? 1 : 0, l.handle + s.shown, getOwner(l.thing), readVar(gv(l.once)));
++			}
++		};
++		auto code = [&](const short *c) { for (int t = 0; t < 4; ++t) for (int n = 0; n < c[t]; ++n) tap(t & 1, true); };
++		runScript(l.reset, false, false, nullptr); playOut(60);
++		writeVar(gv(l.once), 0);
++		const bool hadBefore = getOwner(l.thing) == ego;
++		if (hadBefore) ++wrong;
++		tap(0, false);
++		code(l.code);
++		wrong += getOwner(l.thing) != ego || !readVar(gv(l.once));
++		code(l.code);
++		short off[4] = {l.code[0], l.code[1], l.code[2], l.code[3]};
++		off[1] = off[1] < 4 ? off[1] + 1 : 3;
++		code(off);
++		for (int n = 0; n < 10 && (s.turn || s.count || !n); ++n) tap(0, true);
++		wrong += s.turn || s.count;
++		for (int n = 0; n < 5; ++n) tap(0, true);
++		wrong += s.turn || s.count;
++		debug(1, "SCUMMVERSE world things: %s turn lock %d: %d taps, %d wrong", kWorldGames[gameIndex].gameid, l.handle, taps, wrong);
++		quiet();
++		putBack();
++		_rnd.setSeed(seed);
++		if (wrong) warning("SCUMMVERSE world things: %s room %d's turn lock %d: %d not as its rules play it (kWorldTurnLocks)", kWorldGames[gameIndex].gameid, l.room, l.handle, wrong);
++		else debug(1, "SCUMMVERSE world things: %s room %d's turn lock %d turned as named", kWorldGames[gameIndex].gameid, l.room, l.handle);
++	}
+ 	// (From 0417 each probe its game moves by a program against
+ 	// kWorldProbes' rules, worldProbePress and worldProbeRun: the things its
+ 	// acts find (findObject, `rise` above each place a run can leave it, the
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 2b0e8298..91ccb832 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -547,6 +547,14 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	if (arriving && (!_touring.on || _touring.paused)) vortexLeft(); // (from 0470: kWorldVortexRows)
+ 	for (const WorldEntryPicture &e : kWorldEntryPictures)
+ 		if (arriving && e.game == game && e.room == room) _pictures.erase(thingKey(game, room, e.object));
++	// (From 0509 one of the cast away from the place left back, kWorldCastBacks;
++	// a turn lock's state let go, its handle's pictures as its place has
++	// them (its first), as its place's entry resets it: kWorldTurnLocks.)
++	if (!_enteringCloseUp) castBackLeaving(game, room);
++	if (!_enteringCloseUp) {
++		_turnHeld = TurnHeld();
++		for (const WorldTurnLock &l : kWorldTurnLocks) if (l.game == game && l.room == room) for (int k = 0; k < 4; ++k) _pictures.erase(thingKey(game, room, l.handle + k));
++	}
+ 	for (int i = 0; i < StageBridge::objectCount(); ++i) {
+ 		int id, ox, oy, w, h, wx, wy, state, picture, answers;
+ 		if (!StageBridge::object(i, id, ox, oy, w, h, wx, wy, state)) continue;
+@@ -658,7 +666,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		// (From 0263 nor one a timed event that has happened took away: the
+ 		// Purple Meteor, once the Meteor Police took it. From 0291 nor he
+ 		// anywhere but the lab while the meteor lies there: castThingAway.)
+-		if (key == _playerKey || twinOnStage(key) || followed || takenAway(key) || castThingAway(key)) continue;
++		if (key == _playerKey || twinOnStage(key) || followed || takenAway(key) || castThingAway(key) || castAwayHere(key)) continue; // (from 0509 castAwayHere)
+ 		const int n = addPerson(key);
+ 		if (n >= 0) _onStage.push_back(key);
+ 	}
+@@ -5734,6 +5742,9 @@ void SandboxEngine::act() {
+ 	if (!looking && !near && !acting) { say("I can't reach that."); return; }
+ 	// (From 0298 the trainer's door: his training, as his script gives it.)
+ 	if (duelTrain(id, kind)) return;
++	// (From 0509 a turn lock's handle while its cast is away: its step,
++	// kWorldTurnLocks.)
++	if (!door && turnLockTap(id, kind, target)) { if (!_testing) saveState(); return; }
+ 	// (From 0302 a talk its game opens with this verb on this thing: a shop's
+ 	// sale, a bucket asked for, a person's own thing talked to; kWorldTalks.)
+ 	// (From 0491 or a door's whose verb begins one, kWorldTapTalks: Monkey
+@@ -5936,7 +5947,7 @@ bool SandboxEngine::castThingGone(int key) const {
+ // beside what was left of him until the place was entered again.
+ void SandboxEngine::castThingsOff() {
+ 	for (uint n = 0; n < _onStage.size(); ++n) {
+-		if ((int)n == _player || !castThingGone(_onStage[n])) continue;
++		if ((int)n == _player || !(castThingGone(_onStage[n]) || castAwayHere(_onStage[n]))) continue; // (from 0509 castAwayHere too)
+ 		StageBridge::stop(n); StageBridge::hide(n, true);
+ 		if (following(_onStage[n])) follow(_onStage[n], false);
+ 	}
+@@ -5983,6 +5994,7 @@ void SandboxEngine::castWhilesPosted(int game, int room, Common::Array<int> &key
+ // From 0342 (as dialogBegin's from 0330) a value kept, or things carried
+ // (kWorldCarriedValues: 1 while each is carried).
+ int SandboxEngine::valueNow(int game, int var) const {
++	if (const WorldTurnLock *l = worldTurnLockOf(game, var)) return turnLockNow(*l); // (from 0509)
+ 	const WorldCarriedValue *w = worldCarriedValue(game, var);
+ 	if (!w) return keptValue(game, var);
+ 	bool all = true;
+@@ -5990,6 +6002,61 @@ int SandboxEngine::valueNow(int game, int var) const {
+ 	return all ? 1 : 0;
+ }
+ 
++// From 0509 one of the cast away from the place here (kWorldCastAways, his
++// value kept; kWorldCastBacks: his costume): not on its stage.
++bool SandboxEngine::castAwayHere(int key) const {
++	for (const WorldCastBack &b : kWorldCastBacks) {
++		const WorldCastAway *a = worldCastAway(b.game, kWorldCastAway + b.actor);
++		if (a && b.game == _game && a->room == _room && keptValue(b.game, kWorldCastAway + b.actor) && key && key == worldAppearanceKey(b.game, b.costume)) return true;
++	}
++	return false;
++}
++
++// From 0509 the one played leaving the place one of the cast is away from
++// (kWorldCastBacks, for `game` and `room`, where they go): he is back, his
++// value let go, his things' pictures and touch as his place has them.
++void SandboxEngine::castBackLeaving(int game, int room) {
++	if (_game < 0 || _game >= worldGameCount() || (game == _game && room == _room)) return;
++	for (const WorldCastBack &b : kWorldCastBacks) {
++		const WorldCastAway *a = worldCastAway(b.game, kWorldCastAway + b.actor);
++		if (!a || b.game != _game || a->room != _room || !keptValue(b.game, kWorldCastAway + b.actor)) continue;
++		_kept.erase(b.game * 65536 + kWorldCastAway + b.actor);
++		for (int s : b.shown) if (s) _pictures.erase(thingKey(b.game, a->room, s));
++		if (b.untouched) _touched.erase(thingKey(b.game, a->room, b.untouched));
++	}
++}
++
++// From 0509 a turn lock's value (kWorldTurnLockValue): 0 its cast in, 1
++// away, 2 away with its last step next, 3 so with `once` set.
++int SandboxEngine::turnLockNow(const WorldTurnLock &l) const {
++	if (!keptValue(l.game, l.away)) return 0;
++	WorldTurnState s;
++	s.turn = _turnHeld.turn; s.count = _turnHeld.count; s.last = _turnHeld.last; s.shown = _turnHeld.shown; s.right = _turnHeld.right;
++	return !(l.game == _game && l.room == _room && worldTurnOpensNext(l, s)) ? 1 : keptValue(l.game, l.once) ? 3 : 2;
++}
++
++// From 0509 a turn lock's handle (any of its pictures) pulled or pushed
++// while its cast is away (kWorldTurnLocks): its answer by its value as its
++// step finds it (the last: its safe opened, the note given or a line), then
++// the step, its handle shown in the picture it is turned to. Else, as
++// before: the storekeeper's line.
++bool SandboxEngine::turnLockTap(int id, int kind, int target) {
++	const WorldTurnLock *l = _game >= 0 && _game < worldGameCount() ? worldTurnLock(_game, _room, id) : nullptr;
++	if (!l || (kind != l->pull && kind != l->push) || !keptValue(_game, l->away)) return false;
++	int handle = target;
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == l->handle) handle = o;
++	}
++	ownAnswer(l->handle, kind, handle);
++	WorldTurnState s;
++	s.turn = _turnHeld.turn; s.count = _turnHeld.count; s.last = _turnHeld.last; s.shown = _turnHeld.shown; s.right = _turnHeld.right;
++	worldTurnStep(*l, s, kind == l->push ? 1 : 0);
++	_turnHeld.turn = s.turn; _turnHeld.count = s.count; _turnHeld.last = s.last; _turnHeld.shown = s.shown; _turnHeld.right = s.right;
++	for (int k = 0; k < 4; ++k) setPicture(_room, l->handle + k, k == _turnHeld.shown ? 1 : 0);
++	return true;
++}
++
+ bool SandboxEngine::castThingAway(int key) const {
+ 	if (!key || key == _playerKey) return false;
+ 	for (const WorldCastThing &t : kWorldCastThings)
+@@ -7698,6 +7765,14 @@ void SandboxEngine::dialogDoes() {
+ 		}
+ 		const int as = worldKeptValueAs(g, var, worldKeptCount(g, var) ? held((long long)value + keptValue(g, var)) : value);
+ 		if (as >= 0) _kept[g * 65536 + var] = as;
++		// (From 0509 one of the cast away from here by it, kWorldCastBacks:
++		// off its stage at once, his thing untouchable, as his errand leaves
++		// them: Monkey Island's storekeeper.)
++		if (const WorldCastAway *a = as > 0 ? worldCastAway(g, var) : nullptr)
++			if (const WorldCastBack *b = worldCastBack(g, a->actor)) if (g == _game && _room == a->room) {
++				if (b->untouched) _touched[thingKey(g, a->room, b->untouched)] = kTouchedUntouchable;
++				castThingsOff();
++			}
+ 	}
+ 	// (From 0400 values its game sets one of by chance, kWorldTalkChances:
+ 	// where the step leaves any of them set, one of them picked here, each as
+@@ -10501,7 +10576,7 @@ void SandboxEngine::arrivals() {
+ 		bool here = false;
+ 		for (int key : _onStage) here = here || key == found[i];
+ 		// (Nor the same person as someone here, by name: steps aside.)
+-		if (here || found[i] == _playerKey || _broken.contains(found[i]) || twinOnStage(found[i]) || takenAway(found[i]) || castThingAway(found[i])) continue; // (from 0291 castThingAway)
++		if (here || found[i] == _playerKey || _broken.contains(found[i]) || twinOnStage(found[i]) || takenAway(found[i]) || castThingAway(found[i]) || castAwayHere(found[i])) continue; // (from 0291 castThingAway; from 0509 castAwayHere)
+ 		const int n = addPerson(found[i]);
+ 		if (n < 0) continue;
+ 		_onStage.push_back(found[i]);
+@@ -28488,6 +28563,177 @@ SandboxEngine::Circus SandboxEngine::circusPlayed() {
+ 	return c;
+ }
+ 
++// From 0509 the "verbs" check's Monkey Island's safe, as a player plays it
++// (room 30; its local scripts 201 to 205 and 211, read with descumm,
++// nothing copied): the storekeeper in, the handle (404) pulled: his line,
++// nothing turned. His talk with the sword paid for (bit 98): his errand
++// (122), him off the stage, away (kWorldCastAway + 11), 408 untouchable.
++// The handle by its code (kWorldTurnLocks: pulled, pushed, pulled, pushed,
++// each its count): the note of credit (411) carried, bit 320; its pictures
++// in turn. By a wrong count: never opened. Opened again: the note once.
++// Out to the high street (room 34) and in: him back, his talk's 408
++// touchable, the handle his line again. Through a save and a load: the
++// note and bit 320 kept. Before, the safe never opened.
++SandboxEngine::Safe SandboxEngine::safePlayed() {
++	Safe c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const WayBack wayBackKept = _wayBack;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "monkey")) g = k;
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair(); _talkAfter = TalkAfter();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _wayBack = WayBack(); _noWayOn = false; _turnHeld = TurnHeld();
++	};
++	auto settle = [&]() {
++		for (int t = 0; t < 40000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _talkAfter.person >= 0 ||
++			_speechClock > 0 || _noticeClock > 0); ++t) {
++			if (_speechClock > 1) _speechClock = 1;
++			if (_noticeClock > 1) _noticeClock = 1;
++			step(1);
++		}
++	};
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox safe: %s: %s", what, how); }
++		return ok;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto personOf = [&](int costume) {
++		const int key = worldAppearanceKey(g, costume);
++		for (uint n = 0; n < _onStage.size(); ++n) if ((int)n != _player && _onStage[n] == key && !StageBridge::hidden((int)n)) return (int)n;
++		return -1;
++	};
++	auto offered = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const WorldTurnLock *l = g >= 0 ? worldTurnLock(g, 30, 404) : nullptr;
++	if (g >= 0) loadThings(g);
++	auto talkHere = [&](int room, int object, int kind) {
++		for (int t = 0; g >= 0 && t < TalksBridge::count(g); ++t) {
++			int r, o, k, cos, reads;
++			if (TalksBridge::talk(g, t, r, o, k, cos, reads) && r == room && o == object && k == kind) return true;
++		}
++		return false;
++	};
++	const bool exported = l && installed(g, 30) && installed(g, 34) && dialogLoad(g) && talkHere(30, 408, kWorldVerbTalk) &&
++		_folder.getChild(Common::String::format("%s-v%d.svx", kWorldGames[g].gameid, worldExportVersion(kWorldGames[g].gameid))).exists(); // (its export this one's: kWorldTurnLocks' value read)
++	const int note = l ? l->thing : 0, paid = 0x8000 + 98;
++	auto turn = [&](int dir) {
++		const int o = thingIn(l->handle);
++		if (o < 0) return false;
++		_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		_holding = Pair(); _pairing = Pair();
++		useOn(dir ? l->push : l->pull, -1, o);
++		settle();
++		++c.steps;
++		return true;
++	};
++	auto shownOnly = [&](int k) {
++		bool ok = true;
++		for (int j = 0; j < 4; ++j) ok = ok && pictureOf(30, l->handle + j) == (j == k ? 1 : 0);
++		return ok;
++	};
++	// (Each turn of a code: pulled, pushed, pulled, pushed, that many steps;
++	// after each the handle in the picture its rules turn it to.)
++	auto turns = [&](const short *code) {
++		bool ok = true;
++		WorldTurnState s;
++		s.turn = _turnHeld.turn; s.count = _turnHeld.count; s.last = _turnHeld.last; s.shown = _turnHeld.shown; s.right = _turnHeld.right;
++		for (int t = 0; t < 4; ++t) for (int n = 0; n < code[t]; ++n) { worldTurnStep(*l, s, t & 1); ok = ok && turn(t & 1) && shownOnly(s.shown); }
++		return ok;
++	};
++	// (Sent off on his errand: his talk, the sword paid for, its choice 122.)
++	auto errand = [&]() {
++		_kept[g * 65536 + paid] = 1;
++		bool ok = enter(g, 30, 0, problem) && personOf(28) >= 0 && dialogBegin(408, kWorldVerbTalk, -1, -1);
++		settle();
++		for (int n = 0; ok && n < 8 && _dialog.phase == kDialogChoosing && offered(122) < 0; ++n) { dialogChoose(0); ++c.choices; settle(); }
++		const int at = offered(122);
++		ok = ok && at >= 0;
++		if (ok) { dialogChoose(at); ++c.choices; settle(); }
++		for (int n = 0; ok && n < 8 && _dialog.phase == kDialogChoosing; ++n) { dialogChoose(0); ++c.choices; settle(); }
++		return ok && _dialog.phase == kDialogOff && _room == 30;
++	};
++	if (exported) {
++		what = "Monkey Island's safe's handle with the storekeeper in (room 30)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 30, 0, problem) && personOf(28) >= 0 && shownOnly(0), "the storekeeper not there, or the handle not in its first picture");
++		ok = ok && check(turn(0) && shownOnly(0) && _turnHeld.count == 0 && !isCarried(g, 30, note), "the handle turned with him in");
++		if (ok) ++c.played;
++	}
++	if (exported) {
++		what = "Monkey Island's safe opened by its code, the storekeeper away (room 30)";
++		++c.cases;
++		fresh();
++		bool ok = check(errand(), "his errand not chosen in his talk, or his talk not over");
++		ok = ok && check(keptValue(g, l->away) == 1 && personOf(28) < 0 && touchOf(g, 30, 408) == kTouchedUntouchable, "him not away, still on the stage, or 408 touchable");
++		ok = ok && check(turns(l->code) && isCarried(g, 30, note) && keptValue(g, l->once) == 1 && shownOnly(0) && _turnHeld.turn == 0, "the note not given by its code, bit 320 not set, or the handle not in the pictures its rules turn it to");
++		if (!ok) warning("SCUMMVERSE sandbox safe: away %d, note %d, bit %d, turn %d count %d shown %d, room %d", keptValue(g, l->away), isCarried(g, 30, note), keptValue(g, l->once), _turnHeld.turn, _turnHeld.count, _turnHeld.shown, _room);
++		if (ok) ++c.played;
++		what = "Monkey Island's safe opened again: the note once (room 30)";
++		++c.cases;
++		int notes = 0;
++		ok = ok && check(turns(l->code), "the handle not turned again");
++		for (const Carried &k : _carried) notes += k.game == g && k.id == note;
++		ok = ok && check(notes == 1 && keptValue(g, l->once) == 1, "the note given again");
++		if (ok) ++c.played;
++		what = "Monkey Island's note of credit through a save and a load, the storekeeper back (rooms 34 and 30)";
++		++c.cases;
++		ok = ok && check(saved() && isCarried(g, 30, note) && keptValue(g, l->once) == 1, "the note or bit 320 not kept through a save and a load");
++		ok = ok && check(enter(g, 34, 0, problem) && enter(g, 30, 0, problem) && !keptValue(g, l->away) && personOf(28) >= 0 && touchOf(g, 30, 408) != kTouchedUntouchable, "him not back once the shop is left and entered");
++		ok = ok && check(turn(1) && shownOnly(0) && _turnHeld.count == 0, "the handle turned with him back");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (exported) {
++		what = "Monkey Island's safe by a wrong code, the storekeeper away (room 30)";
++		++c.cases;
++		fresh();
++		bool ok = check(errand(), "his errand not chosen in his talk, or his talk not over");
++		short wrong[4] = {l->code[0], l->code[1], l->code[2], l->code[3]};
++		wrong[0] = wrong[0] < 4 ? wrong[0] + 1 : 3;
++		ok = ok && check(turns(wrong) && !isCarried(g, 30, note) && !keptValue(g, l->once), "opened by a wrong code, or the handle not in the pictures its rules turn it to");
++		// (Pulled on till its rules reset it (more than four one way); then
++		// its code.)
++		WorldTurnState s;
++		s.turn = _turnHeld.turn; s.count = _turnHeld.count; s.last = _turnHeld.last; s.shown = _turnHeld.shown; s.right = _turnHeld.right;
++		int pulls = 0;
++		if (ok) {
++			do { worldTurnStep(*l, s, 0); ok = ok && turn(0) && shownOnly(s.shown); } while (ok && ++pulls < 10 && (s.turn || s.count));
++			ok = check(ok && !s.turn && !s.count && _turnHeld.turn == 0 && _turnHeld.count == 0, "not reset by pulls past four");
++		}
++		ok = ok && check(turns(l->code) && isCarried(g, 30, note), "not opened by its code after");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _wayBack = wayBackKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::Leftovers SandboxEngine::leftoversPlayed() {
+ 	Leftovers c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -37861,6 +38107,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Monkey Island's circus: %d of %d played as a player plays them (the tent walked into, the brothers' talk; without the pot over at their offer; with it waiting, the pot given, the cannon, %d pieces of eight; the tent after; %d choices), %d kept through saves and loads; %d failed",
+ 		circus.played, circus.cases, circus.paid, circus.choices, circus.kept, circus.failed);
+ 	failed += circus.failed;
++	const Safe safe = safePlayed();
++	warning("SCUMMVERSE sandbox selftest Monkey Island's safe: %d of %d played as a player plays them (the handle with the storekeeper in; his errand, him away; the handle by its code, the note of credit; again; a wrong code; him back once the shop is left; %d steps, %d choices), %d kept through saves and loads; %d failed",
++		safe.played, safe.cases, safe.steps, safe.choices, safe.kept, safe.failed);
++	failed += safe.failed;
+ 	warning("SCUMMVERSE sandbox selftest verbs: %d panels, %d verbs (%d chosen), %d looked at (%d lines gone), %d opened, %d closed, %d pushed, %d taken (%d looked at carried), %d refused (doors), %d not taken (their games'), %d out of reach, %d carried, %d coins, %d hands, %d distaffs, %d lights off and %d on again (%d flashlight, %d pool, %d links), the main power off in %d places and on again, %d doors gone through with a verb chosen on the way, %d padlocked doors opened, %d failed",
+ 		panels, verbs, chosen, looked, gone, opened, closed, pushed, taken, items, refused, declined, unreached, (int)_carried.size(), coins, handed, distaffs, lightsOff, lightsOn, flashlit, pools, links, powered, onTheWay, padlocks, failed);
+ 	// (Each panel looked through; each kind of use seen at least once.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 5599f62d..23f7c31d 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -864,6 +864,16 @@ private:
+ 	void castWhilesPosted(int game, int room, Common::Array<int> &keys) const; // (from 0342: kWorldCastWhiles)
+ 	int valueNow(int game, int var) const; // (from 0342: a value kept, or things carried, kWorldCarriedValues)
+ 	bool castThingAway(int key) const;
++	// (From 0509 one of the cast away from here, kWorldCastBacks: off its
++	// stage; back as the one played leaves it, castBackLeaving.)
++	bool castAwayHere(int key) const;
++	void castBackLeaving(int game, int room);
++	// (From 0509 a turn lock's state here, kWorldTurnLocks: the new engine's
++	// own, reset on entering; its value (kWorldTurnLockValue) by it.)
++	struct TurnHeld { short turn = 0, count = 0, last = 0, shown = 0; bool right = true; };
++	TurnHeld _turnHeld;
++	int turnLockNow(const WorldCatalog::WorldTurnLock &l) const;
++	bool turnLockTap(int id, int kind, int target);
+ 	// Who can be played (installed, shown before, in the cast) and where they
+ 	// live (their place in the cast, else their game's first).
+ 	bool castHome(int key, int &room) const;
+@@ -1191,6 +1201,8 @@ private:
+ 	ShopPaid shopPaidPlayed();
+ 	struct Circus { int cases = 0, played = 0, kept = 0, failed = 0, paid = 0, choices = 0; }; // (from 0508)
+ 	Circus circusPlayed();
++	struct Safe { int cases = 0, played = 0, kept = 0, failed = 0, steps = 0, choices = 0; }; // (from 0509)
++	Safe safePlayed();
+ 	// (From 0301 the "verbs" check's: Monkey Island 2's things shown by a
+ 	// value its game keeps, as a player plays them (the skull of room 92, the
+ 	// woodsmith's hammer and nails). Counted; `failed` where one is not as

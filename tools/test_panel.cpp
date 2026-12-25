@@ -6085,7 +6085,7 @@ int main() {
 		const WorldCastAway *a = worldCastAway(indy3, away);
 		assert(a && a->actor == 7 && a->room == 40 && a->away == 38 && a->talk == kWorldScriptTalk + 19 && a->unless == beaten && a->door == 592 && a->after == 79 && a->raises == 116 && a->to == 2);
 		assert(worldCastAwayIn(indy3, 40) == a && !worldCastAwayIn(indy3, 39) && !worldCastAway(indy3, kWorldCastAway + 10) && !worldCastAway(indy3 == 0 ? 1 : 0, away));
-		assert((int)(sizeof(kWorldCastAways) / sizeof(kWorldCastAways[0])) == 1);
+		assert((int)(sizeof(kWorldCastAways) / sizeof(kWorldCastAways[0])) == 2); // (from 0509 2: Monkey Island's storekeeper too)
 		assert(worldKeptValue(indy3, away) && worldKeptValueAs(indy3, away, 1) == 1 && worldKeptValue(indy3, beaten) && worldKeptValueAs(indy3, beaten, 1) == 1);
 		assert(worldKeptClass(indy3, beaten) && worldKeptClass(indy3, beaten)->object == 593 && worldKeptClass(indy3, beaten)->cls == 6);
 		assert(away > kWorldThingPicture + 2000 && away < kWorldRoadMet && worldKeptValue(indy3, 116));
@@ -10340,7 +10340,7 @@ int main() {
 	{
 		using namespace WorldCatalog;
 		const int mi = 0;
-		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 47);
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 47); // (from 0509 48)
 		const int carried = (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]));
 		const WorldCarriedValue &pot = kWorldCarriedValues[16];
 		assert(carried >= 17 && pot.game == mi && pot.rooms[0] == 41 && pot.things[0] == 333 && !pot.things[1] && worldCarriedValue(mi, kWorldCarriedValue + 16) == &pot);
@@ -10364,6 +10364,64 @@ int main() {
 		assert(shut && shut->var == w->bit && !shut->key && shut->locked == 1);
 	}
 	std::puts("PASS: from 0508 Monkey Island's circus (the pot carried, + 16, bits 71, 72, 103 and 118, its arrival's talk, its wait for the pot given to a brother, kWorldTalkWaits, the tent shut after) in the catalog");
+	// (From 0509) Monkey Island's safe: the storekeeper (actor 11, room 30)
+	// one of the cast away (kWorldCastAway + 11: no fight, his talk's 408, to
+	// no room), back as the shop is left (kWorldCastBacks: costume 28, 412
+	// and 932 shown, 408 untouchable while away); the safe's handle (404 to
+	// 407) a turn lock (kWorldTurnLocks, its one row: Pull and Push, its code
+	// 3, 1, 4, 2 as drawn 1 to 4 by local script 205, vars 220 to 227, bit
+	// 73, 203 its reset, 202 its step, the note of credit 411 once, bit
+	// 320); its value kWorldTurnLockValue (0x7DC0) read by 404's Pull and
+	// Push, kept as 1, 2 and 3; its rules (worldTurnStep): the code opens it
+	// on its last push, a count wrong or more than four one way never; the
+	// version.
+	{
+		using namespace WorldCatalog;
+		const int mi = 0;
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 48);
+		const int away = kWorldCastAway + 11;
+		const WorldCastAway *a = worldCastAway(mi, away);
+		assert(a && a->actor == 11 && a->room == 30 && !a->away && a->talk == 408 && !a->unless && !a->door && !a->after && !a->raises && !a->to && worldCastAwayIn(mi, 30) == a);
+		assert(worldKeptValue(mi, away) && worldKeptValueAs(mi, away, 1) == 1 && worldKeptValueAs(mi, away, 2) == -1 && !worldKeptStart(mi, away));
+		const WorldCastBack *b = worldCastBack(mi, 11);
+		assert(b && b->costume == 28 && b->shown[0] == 412 && b->shown[1] == 932 && b->untouched == 408 && !worldCastBack(mi, 7) && !worldCastBack(1, 11) && sizeof(kWorldCastBacks) / sizeof(kWorldCastBacks[0]) >= 1); // (at least)
+		const WorldTurnLock *l = worldTurnLock(mi, 30, 404);
+		assert(l && worldTurnLockOf(mi, kWorldTurnLockValue + (int)(l - kWorldTurnLocks)) == l && sizeof(kWorldTurnLocks) / sizeof(kWorldTurnLocks[0]) >= 1 && worldTurnLock(mi, 30, 407) == l && !worldTurnLock(mi, 30, 408) && !worldTurnLock(mi, 30, 403) && !worldTurnLock(mi, 31, 404) && !worldTurnLock(1, 30, 404));
+		assert(l->pull == kWorldVerbPull && l->push == kWorldVerbPush && l->code[0] == 3 && l->code[1] == 1 && l->code[2] == 4 && l->code[3] == 2 && l->draws == 4);
+		assert(l->codeVar == 220 && l->turnVar == 225 && l->countVar == 226 && l->lastVar == 227 && l->right == 0x8000 + 73 && l->shownVar == 224 && l->reset == 203 && l->draw == 205 && l->step == 202);
+		assert(l->away == away && l->thing == 411 && l->once == 0x8000 + 320 && worldKeptValue(mi, l->once) && worldKeptValueAs(mi, l->once, 1) == 1);
+		const int tl = kWorldTurnLockValue + 0;
+		assert(tl == 0x7DC0 && tl > kWorldTrialWord && tl < kWorldRoadMet && worldTurnLockOf(mi, tl) == l && !worldTurnLockOf(mi, tl + 1) && !worldTurnLockOf(1, tl) && !worldTurnLockOf(mi, away));
+		assert(worldKeptValue(mi, tl) && worldKeptValueAs(mi, tl, 1) == 1 && worldKeptValueAs(mi, tl, 2) == 2 && worldKeptValueAs(mi, tl, 3) == 3 && worldKeptValueAs(mi, tl, 4) == -1 && !worldKeptStart(mi, tl));
+		int reads = 0;
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == mi && v.room == 30 && v.object >= 404 && v.object <= 408) { assert(v.object == 404 && (v.kind == kWorldVerbPull || v.kind == kWorldVerbPush) && !v.with && !v.need && v.reads == tl); ++reads; }
+		assert(reads == 2);
+		// (Its rules: the code, step by step; its last push opens it.)
+		WorldTurnState s;
+		int opened = 0, resets = 0;
+		for (int t = 0; t < 4; ++t) for (int n = 0; n < l->code[t]; ++n) {
+			const bool last = t == 3 && n == l->code[3] - 1;
+			assert(worldTurnOpensNext(*l, s) == last);
+			const int r = worldTurnStep(*l, s, t & 1);
+			opened += r == 2; resets += r == 1;
+		}
+		assert(opened == 1 && !resets && !s.turn && !s.count && !s.last && !s.shown && s.right);
+		const WorldTurnState before = worldTurnBeforeLast(*l);
+		assert(before.turn == 3 && before.count == 1 && before.last == 1 && before.right && before.shown == (3 * 3 + 1 + 3 * 4 + 1) % 4 && worldTurnOpensNext(*l, before));
+		// (A wrong count: never opened; five one way: reset.)
+		s = WorldTurnState();
+		const short wrong[4] = {2, 1, 4, 2};
+		opened = 0;
+		for (int t = 0; t < 4; ++t) for (int n = 0; n < wrong[t]; ++n) opened += worldTurnStep(*l, s, t & 1) == 2;
+		assert(!opened && !s.right && s.turn == 3);
+		s = WorldTurnState();
+		for (int n = 0; n < 4; ++n) assert(worldTurnStep(*l, s, 0) == 0);
+		assert(s.count == 4 && s.turn == 0 && worldTurnStep(*l, s, 0) == 1 && !s.count && !s.turn && !s.shown);
+		s = WorldTurnState();
+		assert(worldTurnStep(*l, s, 1) == 0 && s.turn == 1 && s.count == 1 && !s.right && s.shown == 1);
+	}
+	std::puts("PASS: from 0509 Monkey Island's safe (the storekeeper away, kWorldCastAways, back once the shop is left, kWorldCastBacks; its handle a turn lock, kWorldTurnLocks, read by its value; the note of credit once, bit 320) in the catalog");
 	{
 		using namespace Scummverse::WorldCatalog;
 		// From 0680 every door's tap index (the sandbox's _door: a door's index

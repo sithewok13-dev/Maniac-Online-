@@ -37399,3 +37399,186 @@ tested on an iPhone.
 
 - Stacked in stack17 on 0507: talk-wait hook kept after stack16's 0494
   ending hook in sandbox's use path.
+
+## Patch 0509 — Monkey Island's safe: the storekeeper sent off on his errand, the safe's handle by its code, and the note of credit (monkey export version 48)
+
+Written on 0508 (live 8591b97 + 0491 + 0507 + 0508; monkey at v47). Item
+A3 of the Monkey Island plan (S/mi12s/design.md). Checked against the
+VGA floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The shop (room 30).** The storekeeper (actor 11, costume 28) stands
+  by the safe. Pulling or pushing its handle (404) gets his line while he
+  is in the room. Once the sword is paid for (bit 98), his talk (408)
+  offers his errand (choice 122, local script 211): he walks out by the
+  door and is put in no room. Global script 64 then walks him round the
+  island.
+- While he is away, the handle's Pull and Push run local script 202 with
+  0 and 1. That script steps the handle's picture (201: var 224 over 404
+  to 407), counts the steps one way (226; more than 4 resets), and at a
+  change of way checks the count against the turn's digit (220 + 225;
+  wrong clears bit 73) and turns (225; past the fourth resets). On the
+  fourth turn's count with bit 73 still set, the safe opens and shuts
+  (403, global scripts 25 and 26). The first time (bit 320) the note of
+  credit (411) is picked up; after that, a line. Then 203 resets it all.
+  The code (220 to 223) is drawn once by 205, each digit 1 to 4.
+- In the new engine the errand was filed (0507's talk) but nothing came
+  of it. The storekeeper stayed on the stage, the handle had only his
+  line, and the note of credit could never be had.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCastAways + {0, 11, 30, away 0, talk 408, no fight}: the
+    storekeeper's errand. `after` 0 marks a row with no fight (2 rows,
+    were 1).
+  - New table kWorldCastBacks {game, actor, costume, shown[2],
+    untouched}, one row {0, 11, 28, {412, 932}, 408}. While he is away
+    his costume is off the stage and 408 is untouchable. When the player
+    leaves the shop he is back: his value is let go, and 412, 932 and 408
+    are as the shop has them.
+  - New table kWorldTurnLocks, one row: the handle 404 (pictures 404 to
+    407), Pull and Push, the code {3, 1, 4, 2}, vars 220/225/226/227/224,
+    bit 73, scripts 203 (reset), 205 (draw, 1 to 4), 202 (step), away
+    kWorldCastAway + 11, the note 411, bit 320. Helpers worldTurnStep,
+    worldTurnOpensNext and worldTurnBeforeLast play 202's rules.
+  - **New pseudo-value kWorldTurnLockValue = 0x7DC0** (+ the row's
+    index). It sits in the free space between kWorldTrialWord (0x7D80,
+    one value) and kWorldRoadMet (0x7E00). Its
+    value is 0 with him in, 1 away, 2 away with the next push opening
+    the safe (bit 320 clear), 3 the same with bit 320 set.
+  - kWorldKeptValues: kWorldCastAway + 11, bit 320, and the turn lock's
+    value (1, 2, 3).
+  - kWorldValueReaders: 404's Pull and Push read the turn lock's value.
+  - "monkey-v48".
+- Export (engines/scumm/scummverse_world_export.inc):
+  - The turn lock's value is read from and written to the game's vars:
+    actor 11's room, the code, and the state 202 leaves before the last
+    push (or a reset), the handle's states and bit 320. It is written
+    again after the shop's entry, because the entry draws the code, may
+    leave him away at random, and resets the lock.
+  - The cast-away fight check skips rows with no fight.
+  - New check per turn lock: the code's draw (205 run 8 times, each digit
+    1 to 4). With him in, a pull turns nothing. Away, the handle is
+    pulled and pushed by the code, by the code again (the note only
+    once), with a wrong count, and pulled past four. After each tap the
+    vars, the handle's state, 411's owner and bit 320 are compared with
+    worldTurnStep. The game's random seed is put back after. A mismatch
+    warns "(kWorldTurnLocks)", and tools/export_worlds.py fails on it.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - The errand's choice keeps kWorldCastAway + 11. The storekeeper goes
+    off the stage at once, and 408 becomes untouchable.
+  - While he is away, the handle's Pull and Push play the game's answer
+    for the turn lock's value, then the step (turnLockTap). The handle is
+    shown in the picture the rules turn it to.
+  - The lock's state is the engine's own and is not saved. Entering the
+    shop resets it, as the game's entry does: the handle's kept pictures
+    are let go, so it shows its first picture again. Leaving the shop brings the
+    storekeeper back (castBackLeaving).
+
+### Results
+In Explore mode, with the sword paid for, the storekeeper's talk offers
+his errand. Choose it and he is gone from the shop, and his talk's 408
+can no longer be tapped. Pull and push the safe's handle by its code
+(pull 3, push 1, pull 4, push 2). The handle turns picture by picture,
+and on the last push the safe opens: the note of credit (411) is carried
+and bit 320 is kept. Opened again, it gives no second note, only the
+game's line. A wrong count, or more than four steps one way, resets the
+handle, as the game's 202 does. While he is in, the handle has only his
+line. Leave the shop and come back, and he is back behind the counter.
+The note and bit 320 last through a save and a load.
+
+In the export only Monkey Island's files change: monkey-talks.svq,
+monkey-things.svo (404's Pull and Push by the turn lock's value) and
+monkey-v48.svx, which replaces v47. Story mode is untouched.
+
+### Tests
+Built on 0508's tree. Every heavy job went through the gate with make
+-j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21.
+  - test_panel's new "from 0509" case checks every row above. It also
+    plays worldTurnStep through the code (opens on the last push only),
+    a wrong count (never), and five pulls (reset), and checks
+    worldTurnBeforeLast.
+  - Counts this tree changes (the stacker fixes them):
+    kWorldCastAways 2 (asserted exact, as that assert was),
+    kWorldKeptValues + 3, kWorldValueReaders + 2. New tables:
+    kWorldCastBacks (1) and kWorldTurnLocks (1), whose asserts are lower
+    bounds. One new pseudo-value: kWorldTurnLockValue 0x7DC0. No
+    kept-class or ValueBits slots used.
+- Monkey-only export: exit 0, monkey-v48. Against 0508's, only
+  monkey-talks.svq and monkey-things.svo differ, and v47.svx is now
+  v48.svx. The new turn-lock check gave no warning.
+  - Mutating worldTurnStep (more than five steps one way to reset, not
+    four) makes that check warn "2 not as its rules play it
+    (kWorldTurnLocks)", and tools/export_worlds.py fails (exit 1). So
+    the check does run and does compare against the game's 202.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's safe: 5 of 5 played ... 44
+  steps, 2 choices), 1 kept through saves and loads; 0 failed". The new
+  test_sandbox_engine.py regex matches it. Every other selftest line is
+  identical to 0508's run.
+- Two full exports of every game (2334 s and 2642 s): exit 0 both, and
+  byte-identical (diff -r). Against 0508's full export, only
+  monkey-talks.svq and monkey-things.svo differ, and monkey-v47.svx is
+  now monkey-v48.svx.
+- Doors and tour self-tests on that full export: exit 0 both. Their
+  selftest lines are identical to 0508's runs (tour: 796 stops, 0
+  failed).
+  - Fixed after the first run. The first build of this patch wrote the
+    handle's four pictures into the kept pictures every time the shop was
+    entered. The tour then failed: "monkey-33 stop 796: a place left
+    changed by the tour (a door opened)", 1 failed, exit 17. mibuild saw
+    the same failure in its stack. Entering the shop now lets the
+    handle's kept pictures go instead, so the tour leaves every place as
+    it found it. Verbs, doors and tour were run again on that build, all
+    exit 0 and identical to 0508's, safe still 5 of 5. The engine
+    mutations below were run again on it too.
+- Catalog mutations, each compiled into test_panel against a mutated
+  catalog: all 10 caught (exit 134). They were: the code's last digit
+  (line 9573); bit 320 to 321 (9575); the cast away's room (9567); the
+  cast back's untouched object (9570); the turn lock's kept 3 (9578); the
+  storekeeper's kept row removed (9568); a reader on 405 (9581); the
+  reset at five (9603); the pseudo-value 0x7D90 (9577); the version
+  (9564). The unmutated control: exit 0.
+- Engine mutations, each run through the verbs self-test (exit 17 each):
+  - the handle's tap (turnLockTap) removed: "safe: 1 of 5";
+  - him not taken off the stage on his errand: "safe: 2 of 5";
+  - him not brought back on leaving the shop: "safe: 4 of 5".
+  The real build was then restored: make exit 0, and the source matches
+  (cmp).
+
+### Not done
+- The credit choice (123: bit 28, not bit 101, not bit 320) is not filed.
+  Its openings would go past the talks file's 128.
+- The code is fixed at {3, 1, 4, 2} (coordinator's Q3: the export checks
+  one draw). The game draws it at random once per playthrough; the
+  export checks that 205's draws stay in 1 to 4, and plays 202 with the
+  fixed code.
+- Not modelled: the entry leaving him away at random (one in four), or
+  while global script 64 runs; script 64's walk round the island; his
+  greeting on his return (local 200, bit 326). He is back as soon as the
+  player leaves the shop.
+- The safe opened in front of the player while he is in (which shows the
+  code) is not played.
+- Stan's use of the note of credit is not in this patch.
+
+### For the stacker
+- The version line: monkey 22 to 23 ("monkey-v48"). It merges next to
+  0484's monkey2 36 on the same line.
+- kWorldCastAways == 2 is exact, as that assert was. The new tables'
+  asserts are lower bounds. kWorldTurnLockValue + 0 is its row's index.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story
+differential and the full tools/test_sandbox_engine.py were not run
+here; the stacker runs them. Only their new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export with its new check (and that
+check's mutation), the verbs, doors and tour self-tests, two full
+exports, and catalog and engine mutations. Not tested on an iPhone.
+
+- Stacked in stack17 on 0508: mi1a's final; version monkey 23; the version
+  comment's monkey notes added (21 from 0507, 22 from 0508, 23 from 0509,
+  after monkey2's 36 from 0484; none were there before); its tables
+  (kWorldCastBacks, kWorldTurnLocks, kWorldTurnLockValue 0x7DC0) merged
+  clean; kept class + 54 only read.

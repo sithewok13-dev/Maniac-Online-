@@ -2770,6 +2770,16 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s circus not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {ci.group(1)} of Monkey Island\'s circus played as a player plays it (its wait, the pot given, {ci.group(3)} pieces of eight; '
               f'{ci.group(4)} choices), {ci.group(5)} kept')
+        # (From 0509) Monkey Island's safe, as a player plays it, where its
+        # export is 0509's (monkey-v48): the handle with the storekeeper in,
+        # his line; his errand (122), him away; the handle by its code, the
+        # note of credit (411) once; a wrong code; him back once the shop is
+        # left; through a save and a load. Before, the safe never opened.
+        sa = re.search(r"selftest Monkey Island's safe: (\d+) of (\d+) played as a player plays them .*?; (\d+) steps, (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        safe48 = 4 if exported_since(worlds, 'monkey', 48) and (worlds/'monkey-30.svw').exists() and (worlds/'monkey-34.svw').exists() else 0
+        if not sa or sa.group(6) != '0' or sa.group(1) != sa.group(2) or int(sa.group(2)) < safe48 or (safe48 and int(sa.group(5)) < 1):
+            raise SystemExit('FAIL: Monkey Island\'s safe not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {sa.group(1)} of Monkey Island\'s safe played as a player plays it ({sa.group(3)} steps, {sa.group(4)} choices), {sa.group(5)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then
