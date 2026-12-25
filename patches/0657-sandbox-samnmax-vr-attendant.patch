@@ -1,0 +1,181 @@
+diff --git a/common/scummverse_world_cast.inc b/common/scummverse_world_cast.inc
+index e064edee..68993007 100644
+--- a/common/scummverse_world_cast.inc
++++ b/common/scummverse_world_cast.inc
+@@ -608,6 +608,9 @@ static const WorldCastGuest kWorldCast[] = {
+ 	{6, 47, 1, {229, "Trixie",
+ 		"Trixie, the Giraffe-Necked Girl from the Kushman carnival who ran off with Bruno; sweet, devoted and fiercely protective of her bigfoot", 13,
+ 		{"Have you seen Bruno? Tall, hairy, dreamy?", "The neck is real, before you ask.", "I'd follow that bigfoot anywhere."}}},
++	{6, 48, 0, {245, "Dex Pallow",
++		"Dex Pallow, a bored ride attendant who recites safety rules nobody asked for and hasn't looked up from his clipboard in years", 10,
++		{"Keep your hands, feet and opinions inside the headset at all times.", "The last guy who went in there came out speaking fluent dolphin. Next!", "No refunds for existential crises. It's on the sign. There's no sign."}}},
+ 	{6, 49, 0, {248, "Virtual reality dragon",
+ 		"a blocky orange dragon from Conroy Bumpus's virtual reality game, guarding a castle and a key", 6,
+ 		{"Grr. Polygons of doom!", "Insert another quarter, knight.", "None shall pass my low-resolution lair."}}},
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index f0c087a3..9379a80f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1286,7 +1286,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+-		same(gameid, "samnmax") ? 32 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652, 31 from 0654, 32 from 0655)
++		same(gameid, "samnmax") ? 33 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652, 31 from 0654, 32 from 0655, 33 from 0657)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 35 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a, 35 from 0628b)
+ }
+@@ -4373,7 +4373,7 @@ inline const WorldSessionHold *worldSessionHold(int game, int var) {
+ // click off the dragon while 205 runs.
+ struct WorldSessionEnd { short game, session; int person; short actor, begins, script, over, patrol; int thing; };
+ static const WorldSessionEnd kWorldSessionEnds[] = {{6, 25, kWorldPersonThing + 248, 4, 204, 210, 7 * 60, 50, 459}};
+-inline const WorldSessionEnd *worldSessionEnd(int game, int var) {
++static inline const WorldSessionEnd *worldSessionEnd(int game, int var) { // (from 0657 static, per 0680)
+ 	for (const WorldSessionEnd &e : kWorldSessionEnds) if (e.game == game && kWorldSessionValue + e.session == var) return &e;
+ 	return nullptr;
+ }
+@@ -9802,7 +9802,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+ 	// menagerie (room 47) once freed: its local script 202 puts its actors 11
+ 	// and 12 away at its end, and its entry puts the caged one in only while
+ 	// the slot (436) has its class 6. Room 55's Bruno (0449's row) stays.)
+-	{6, 228, kWorldClassValue + 344, 47}, {6, 229, kWorldClassValue + 344, 47}};
++	{6, 228, kWorldClassValue + 344, 47}, {6, 229, kWorldClassValue + 344, 47},
++	// (From 0657 Sam & Max's VR attendant (costume 245, of room 48's cast
++	// from 0657: its name, personality and lines SCUMMVERSE's own) away
++	// while bit 77 is set: room 48's entry puts its actor 10 in only while
++	// bit 77 (and 218, not modelled) is clear.)
++	{6, 245, 0x8000 + 77, 48}};
+ // From 0550 a row of kWorldCastGones (by its game, costume and room) not
+ // so while `when` is (a value kept or things carried, kWorldCarriedValues)
+ // and `butNot` (0: none) is not: they back there then.
+@@ -11190,6 +11195,19 @@ inline int worldCarriedRoom(int game, int object) {
+ // by it, which clears it first.
+ struct WorldGoesWith { short game, from, to; int var; short value; };
+ static const WorldGoesWith kWorldGoesWith[] = {{1, 13, 21, 0x8000 + 535, 1}};
++// From 0657 one of a place's cast its game stands at a point of its own
++// (`x`, `y`, in its scene's pixels) where its entry puts them, not spread
++// among the others: off the boxes, or away from one its catch watches. Sam
++// & Max's VR attendant (room 48, costume 245): its entry puts actor 10 at
++// 96, 160, off every box (read with descumm, nothing copied), so the walk
++// to him ends in box 4, never in boxes 2 and 3, whose catch (local script
++// 200) turns the one played back.
++struct WorldCastStand { short game, room, costume, x, y; };
++static const WorldCastStand kWorldCastStands[] = {{6, 48, 245, 96, 160}};
++static inline const WorldCastStand *worldCastStand(int game, int room, int costume) {
++	for (const WorldCastStand &s : kWorldCastStands) if (s.game == game && s.room == room && s.costume == costume) return &s;
++	return nullptr;
++}
+ struct WorldCastWhile { short game, room, costume; int var, unless; };
+ // From 0397 `var` 0: there always (but while `unless` is set), as one who
+ // goes with the one played there in its game: Fate of Atlantis's Sophia
+@@ -11553,6 +11571,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// given) and 137 (room 57 left since) set and 136 clear; taken: 136 set,
+ 	// the gourd given (global 54).)
+ 	{6, 57, kWorldPersonThing + 296, kWorldVerbTalk, 296, 0x8000 + 137, 548, {0x8000 + 135, 0x8000 + 136}},
++	{6, 48, kWorldPersonThing + 245, kWorldVerbTalk, 245, 0, 0, {}}, // (from 0657 the VR attendant's, room 48's local script 202, read with descumm, nothing copied: a plain talk)
+ 	{5, 26, 188, kWorldVerbTalk, 110, 0x8000 + 61, 184, {0x8000 + 52, 0x8000 + 75, 0}}, // (from 0319)
+ 	{1, 14, 127, kWorldVerbTalk, 23, 0x8000 + 753, 0, {kWorldCarriedValue + 0, 0, 0}}, // (from 0320; from 0330 by the ticket carried)
+ 	{1, 53, kWorldArrivalAnswer, kWorldVerbWalk, 0, kWorldCarriedValue + 6, 0, {}}, // (from 0363 the mansion's gate with 613 carried: global script 47)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 6e4efc18..44ec319f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -6046,6 +6046,13 @@ void SandboxEngine::spreadOthers() {
+ 		StageBridge::place(n, xs[i], ys[i]);
+ 		++i;
+ 	}
++	// (From 0657 one its game stands at a point of its own, kWorldCastStands:
++	// there, whatever spot the spread gave.)
++	for (uint n = 0; _game >= 0 && n < _onStage.size(); ++n) {
++		if ((int)n == _player) continue;
++		for (const WorldCastStand &s : kWorldCastStands)
++			if (s.game == _game && s.room == _room && _onStage[n] == worldAppearanceKey(_game, s.costume)) { StageBridge::stop(n); StageBridge::place(n, s.x, s.y); }
++	}
+ }
+ 
+ // From 0571 one of the cast here with a spot by a value kept (kWorldCastSpots,
+@@ -12874,6 +12881,9 @@ void SandboxEngine::stroll(int ticks) {
+ 	// pirate of the map: they stand where they are, off its places.)
+ 	if (_duel.phase && n == _duel.opponent) return;
+ 	for (int p : _duelPirates) if (p == n) return;
++	// (From 0657 nor one its game stands at a point of its own,
++	// kWorldCastStands: the VR attendant stays at his.)
++	for (const WorldCastStand &s : kWorldCastStands) if (s.game == _game && s.room == _room && _onStage[n] == worldAppearanceKey(_game, s.costume)) return;
+ 	double xs[12], ys[12], x, y;
+ 	StageBridge::position(n, x, y);
+ 	const int spots = StageBridge::spots(12, xs, ys, StageBridge::group(x, y)); // (where they can walk to)
+@@ -25455,7 +25465,7 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		}
+ 		return ok ? lines : -1;
+ 	};
+-	const int helmet = 457, sword = 458, heart = 459, dragon = 248, attendantGone = 0x8000 + 77, fought = kWorldClassValue + 341, won = kWorldClassValue + 343, losses = 322;
++	const int helmet = 457, sword = 458, heart = 459, dragon = 248, attendantCostume = 245, attendantGone = 0x8000 + 77, fought = kWorldClassValue + 341, won = kWorldClassValue + 343, losses = 322;
+ 	const int fight = kWorldSessionValue + 25;
+ 	const WorldSessionEnd *fightEnd = worldSessionEnd(g, fight);
+ 	const WorldSession *fightRow = worldSession(g, fight);
+@@ -25493,12 +25503,42 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		};
+ 		fresh();
+ 		bool ok = vrFailed(shownAsPlayed(48) && !keptValue(g, attendantGone) && walkBox(4) && (settle(), true) && boxNow() == 4, "room 48 not shown with bit 77 clear, or box 4 not walked to");
++		// (From 0657 its attendant (costume 245) of room 48's cast where its
++		// export has him (its character file): there with bit 77 clear, gone
++		// with it set (kWorldCastGones); tallied, so an export of 0657's that
++		// leaves him out still fails.)
++		const bool attendant = hasCharacter(worldAppearanceKey(g, attendantCostume));
++		ok = ok && (!attendant || vrFailed(personHere(attendantCostume) >= 0, "bit 77 clear: the attendant (costume 245) not in room 48 (kWorldCast)"));
++		if (ok && attendant) {
++			// (Where its entry stands him, kWorldCastStands: 96, 160, off every
++			// box, so as near as the stage stands anyone, its nearest walkable
++			// point, and not in boxes 2 and 3, whose catch would turn Sam back
++			// on his way to him.)
++			const WorldCastStand *spot = worldCastStand(g, 48, attendantCostume);
++			double ax = -1, ay = -1, sx = spot ? spot->x : 0, sy = spot ? spot->y : 0;
++			StageBridge::position(personHere(attendantCostume), ax, ay);
++			StageBridge::walkable(sx, sy);
++			const bool there = spot && ax > sx - 1 && ax < sx + 1 && ay > sy - 1 && ay < sy + 1;
++			if (!there) warning("SCUMMVERSE sandbox Sam & Max's virtual reality: the attendant at %d, %d, not %d, %d", (int)ax, (int)ay, (int)sx, (int)sy);
++			ok = vrFailed(there, "the attendant not where room 48's entry stands him (kWorldCastStands)");
++			// (He stands there as its game has him, never strolling: 200 strolls
++			// due, then 1200 ticks, twice the longest a stroll waits, and he is
++			// still at his spot.)
++			const int a = personHere(attendantCostume);
++			bool still = a >= 0;
++			for (int t = 0; t < 200 && still; ++t) { _strollClock = 0; stroll(1); still = !StageBridge::moving(a); }
++			if (still) step(1200);
++			StageBridge::position(personHere(attendantCostume), ax, ay);
++			ok = ok && vrFailed(still && ax > sx - 1 && ax < sx + 1 && ay > sy - 1 && ay < sy + 1 && _room == 48, "the attendant strolled off his spot, or room 48 left while waiting (kWorldCastStands)");
++		}
+ 		const int helmetFrom = pictureIn(g, 48, helmet);
+ 		ok = ok && vrFailed(walkBox(2) && vrSaid(48, helmet, kWorldVerbWalk, helmetFrom, 0, kWorldBoxNeed + 2, 0) == catchLines, "the walk into the helmet's box: not the attendant's catch, its lines said in turn as recorded");
+ 		if (ok) settle();
+ 		ok = ok && vrFailed(_room == 48 && boxNow() == catchRow->from && !keptValue(g, attendantGone) && !carriedAny(helmet), "the catch: not walked back out to box 4, room 48 left, or the helmet taken");
+ 		ok = ok && vrFailed(tapOn(-1, helmet, kWorldVerbPickUp) && (settle(), true) && _room == 48 && !carriedAny(helmet), "the helmet picked up past the attendant");
+ 		if (ok) _kept[g * 65536 + attendantGone] = 1;
++		ok = ok && (!attendant || vrFailed(shownAsPlayed(48) && personHere(attendantCostume) < 0, "bit 77 set: the attendant still in room 48 (kWorldCastGones)"));
++		c.vrAttendant += ok && attendant;
+ 		ok = ok && vrFailed(shownAsPlayed(48) && tapOn(-1, helmet, kWorldVerbPickUp) && (settle(), true) && _game == g && _room == 49, "bit 77 set, the helmet picked up: not on to room 49");
+ 		ok = ok && intoFight();
+ 		ok = ok && vrFailed(saved() && fighting(), "the dragon's session not kept through a save and a load");
+@@ -48288,8 +48328,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 		snmTalks.headPlayed, snmTalks.headCases, snmTalks.headSaid, snmTalks.headKept, snmTalks.headFailed);
+ 	failed += snmTalks.headFailed;
+ 	// (From 0654) Sam & Max's virtual reality: see samnmaxTalksPlayed.
+-	warning("SCUMMVERSE sandbox selftest Sam & Max's virtual reality: %d of %d played as a player plays it (the attendant's catch, the helmet refused past him; on to room 49, the dragon's fight begun by its box, through a save and a load, won with the sword; lost by its clock and by a tap off him, the sword put back), %d lines said in turn, %d kept through saves and loads; %d failed",
+-		snmTalks.vrPlayed, snmTalks.vrCases, snmTalks.vrSaid, snmTalks.vrKept, snmTalks.vrFailed);
++	warning("SCUMMVERSE sandbox selftest Sam & Max's virtual reality: %d of %d played as a player plays it (the attendant's catch, the helmet refused past him; on to room 49, the dragon's fight begun by its box, through a save and a load, won with the sword; lost by its clock and by a tap off him, the sword put back), %d lines said in turn, %d kept through saves and loads; %d failed; its attendant there only while bit 77 is clear: %d",
++		snmTalks.vrPlayed, snmTalks.vrCases, snmTalks.vrSaid, snmTalks.vrKept, snmTalks.vrFailed, snmTalks.vrAttendant);
+ 	failed += snmTalks.vrFailed;
+ 	// (From 0655) Sam & Max's menagerie: see samnmaxTalksPlayed.
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's menagerie: %d of %d played as a player plays it (its way in refused during the alarm; the key on the slot, its lines, Bruno and Trixie freed and gone, the key used up; out and back; the slot alone), %d lines said in turn, %d kept through saves and loads; %d failed",
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 91964f66..1a19a720 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1500,6 +1500,7 @@ private:
+ 		int patrolCases = 0, patrolPlayed = 0, patrolSaid = 0, patrolKept = 0, patrolFailed = 0; // (from 0540: the patrol's panel)
+ 		int headCases = 0, headPlayed = 0, headSaid = 0, headKept = 0, headFailed = 0; // (from 0651: the head piece)
+ 		int vrCases = 0, vrPlayed = 0, vrSaid = 0, vrKept = 0, vrFailed = 0; // (from 0654: virtual reality)
++		int vrAttendant = 0; // (from 0657: its attendant of the cast, there only while bit 77 is clear)
+ 		int menCases = 0, menPlayed = 0, menSaid = 0, menKept = 0, menFailed = 0; // (from 0655: the menagerie)
+ 		int endCases = 0, endPlayed = 0, endSaid = 0, endKept = 0, endFailed = 0; // (from 0652: the end)
+ 		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)

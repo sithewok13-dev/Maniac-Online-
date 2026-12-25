@@ -67,6 +67,15 @@ EXTRA = {
                         'for the right portrait; earnest, fussy about resemblance, and proud of every squash',
          'lines': ['Every vegetable here is a famous face. Look closely.', 'A good likeness takes a whole growing season.',
                    'Bring me a proper portrait and we can talk gourds.']},
+        # (From 0657 room 48's VR attendant, costume 245, its talk room 48's
+        # local script 202: kWorldTalks. Name, personality and lines SCUMMVERSE's
+        # own, newly written; the user may change them.)
+        {'costume': 245, 'name': 'Dex Pallow', 'rooms': [48], 'confidence': 'high', 'talkColor': 10,
+         'personality': 'Dex Pallow, a bored ride attendant who recites safety rules nobody asked for and hasn\'t looked up from '
+                        'his clipboard in years',
+         'lines': ['Keep your hands, feet and opinions inside the headset at all times.',
+                   'The last guy who went in there came out speaking fluent dolphin. Next!',
+                   'No refunds for existential crises. It\'s on the sign. There\'s no sign.']},
     ],
     # (From 0610 Day of the Tentacle's lobby guard in the finale, costume 301,
     # room 31 (its entry dresses actor 10 so; read with descumm, nothing

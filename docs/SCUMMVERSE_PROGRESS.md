@@ -54039,3 +54039,160 @@ Not tested on an iPhone.
   tallies none of the globe's (its check, 0 of 0 and none of others, still
   holds); its counter added on the stack's declaration line (3-way). No
   version change. Not tested on an iPhone.
+
+## Patch 0657 — Sam & Max's VR attendant (D9b): of room 48's cast, gone during the alarm, his talk exported
+
+On 0656. samnmax export version 33 (v58, provisional).
+
+### Original behaviour
+Read with descumm, nothing copied.
+- Room 48's entry puts actor 10 (costume 245, talk colour 10) at 96, 160,
+  off every walk box, but only while bit 77 is clear (and bit 218, not
+  modelled: design Q3).
+- Local script 200 catches the one played in box 2 or 3 (D9's catch,
+  0654).
+- Local script 202 is his talk: a menu conversation through scripts 9, 15
+  and 14. It reads bit 83, 459's owner and 436's class, and sets 83, 81
+  and others.
+- Before this patch he was not of the cast, so he wasn't drawn and his
+  talk wasn't exported (design Q2).
+
+### Changes
+- **Cast:** a row {6, 48, 0, costume 245} in
+  common/scummverse_world_cast.inc, and the same entry in
+  tools/world_cast.py's EXTRA, for when the generator is run again (its
+  private input isn't in this container, so it was not run).
+  - Name, personality and three lines are SCUMMVERSE's own invention,
+    written by the coordinator under the user's "make up a name" choice
+    for Sam & Max. The user may change them.
+  - Name "Dex Pallow", talk colour 10.
+- **kWorldCastGones** {6, 245, 0x8000 + 77, 48}: away while bit 77 is set.
+- **kWorldTalks** {6, 48, person 245, Talk, 245, 0, 0, {}}: a plain talk.
+  The export now files it: 19 talks (was 18), 1525 menus (was 1508), 11430
+  choices (was 11330), 98 icons (was 90).
+- **New table kWorldCastSpots** {game, room, costume, x, y}, with one row
+  {6, 48, 245, 96, 160} and a static inline helper worldCastSpot. A cast
+  person in it stands where its game's entry stands them, not spread
+  among the others, and doesn't stroll.
+  - The stage keeps everyone on the walk boxes, so he stands at the
+    nearest walkable point (157, 166, box 5's edge).
+  - Why it's needed: without it, the generic spread can stand him in box 2
+    or 3. Sam's walk to him there set off the catch, so giving him anything
+    said the catch's line instead of the record's: one two-things failure,
+    found by the verbs self-test.
+  - In the original he is off-box at 96, 160, so the walk to him ends in
+    box 4, uncaught.
+- **Self-test:** the VR case (0654's) checks, where the export has his
+  character file:
+  - he is in room 48 with bit 77 clear, at his spot;
+  - he stays there: 200 strolls are forced (none may move him), then
+    1200 ticks pass, twice the longest a stroll waits, and he is still at
+    his spot (added after the first FINAL, at the coordinator's request,
+    to catch a missing stroll exemption);
+  - he is gone with bit 77 set.
+  - This is tallied as "its attendant there only while bit 77 is clear:
+    N" at the end of the VR line. test_sandbox_engine.py needs 1, and his
+    character file, from v58.
+- **test_panel:** the case "from 0657 Sam & Max's VR attendant". Two older
+  asserts were loosened:
+  - 0539's S&M plain-talk count leaves room 48 out (its own case);
+  - 0422's cast-gone room rule allows the new row.
+  - 0401's count of S&M talks in tools/test_talks.cpp leaves room 48 out
+    (its own case).
+
+### Tests (final tree: 0540m + 0650 to 0657, null backend)
+- Build rc 0.
+- **CI's build.yml list, with CI's flags:** all pass.
+  - test_portrait, test_mobile_layout, test_seats, test_conversation and
+    test_text: c++11, -Wall -Wextra -Werror, ASan/UBSan.
+  - test_net with ASan/UBSan, and with TSan.
+  - test_world, with engine/common/scummverse_world.cpp.
+  - test_talk_runtime.
+  - test_startup.
+  - test_bootstrap: covers patches/ only (through 0483), not this stack.
+- **My sanitizer list:** 22 of 22 (camera, tour and tour TSan, stage,
+  wander and wander TSan, net and net TSan, restore, duel and duel TSan,
+  fists and fists TSan, talks and talks TSan, portrait, mobile_layout,
+  seats, conversation, custom_characters, talk_runtime, package_ipa).
+  test_panel passes.
+  - The first run failed in test_talks, both builds, on 0401's exact count
+    of S&M talks. It now leaves room 48 out, and the rerun passed.
+- **S&M-only exports:** two are byte-identical. Against 0655's, these
+  change:
+  - samnmax-things.svo;
+  - samnmax-talks.svq (19 talks);
+  - the new samnmax-c245.svc;
+  - the marker, v57 -> v58.
+- **Verbs self-test:**
+  - "virtual reality: 1 of 1 played … 16 lines said in turn … 0 failed;
+    its attendant there only while bit 77 is clear: 1";
+  - two things 653 of 663 (0655: 652 of 662, so the give to Dex is the
+    one more seen);
+  - 0656's "6 records … tried revealed".
+  - Every other line is as at 0656. Exit 17, as at the base.
+- **Full exports:** two are byte-identical (833 scenes, 389 characters, 12
+  verb panels). Against 0655's, only the samnmax files above change.
+- **Doors and tour:** doors rc 0; tour rc 0 (797 stops).
+- **tools/test_sandbox_engine.py:** rc 0, 225 PASS, the same PASS lines
+  as at 0655. Only the whole check's counts rose: 160 several-line
+  answers (was 158), 339 lines by someone else (was 333). The 0656 and
+  0657 gates passed.
+- **tools/test_story_differential.py** with --worlds set to this full
+  export: rc 0, "PASS: story differential: every game in Story mode as in
+  stock ScummVM 2.9.1, frame by frame …". The stock build was made once
+  with --make-stock.
+- **Mutations:**
+  - caught by test_panel: the cast-gone's var 77 -> 78; its room 48 ->
+    49; the talk row's costume 245 -> 246; its room 48 -> 49; the spot's
+    x 96 -> 170; its room 48 -> 49; the version 33 -> 32; the cast row's
+    talk colour 10 -> 11; its room 48 -> 49;
+  - caught by the self-test: the spot not applied in spreadOthers (VR 0
+    of 1, "the attendant not where room 48's entry stands him"; two things
+    652 of 663);
+  - caught by the self-test: the stroll exemption removed ("the
+    attendant strolled off his spot, or room 48 left while waiting"; VR 0
+    of 1). This was not caught before the waiting step was added.
+  - All 11 were rerun after that step: all caught.
+- **git apply --cached chain:** 0650 to 0657 (engine) and 0651, 0652,
+  0654, 0655, 0656, 0657 (root) on 0540m give this tree.
+
+### After the waiting step (0657 re-cut)
+The re-cut is engine only (sandbox.cpp's VR case, and the catalog's
+`static`). The root patch is unchanged. These checks were rerun on the
+re-cut tree:
+- build rc 0;
+- S&M export: byte-identical to the one above;
+- verbs self-test: every line identical to the one above;
+- my unit list: 22 of 22;
+- test_panel passes; test_startup rc 0;
+- CI's build.yml list, with CI's flags: all pass (portrait,
+  mobile_layout, seats, conversation, text, net with ASan/UBSan, net with
+  TSan, world, talk_runtime);
+- tools/test_sandbox_engine.py on the same full export: rc 0, 225 PASS;
+- the git apply --cached chain, 0650 to 0657 on 0540m: the same tree
+  (engine 6411bda0, root 5d9421cb).
+- The full exports, doors, tour and story differential were not rerun.
+  The export side is unchanged (the S&M export is byte-identical), and
+  those tests don't run the VR case.
+
+### For the stacker
+- New table kWorldCastSpots and its static inline helper (catalog, just before
+  WorldCastWhile).
+- One row each in kWorldCast (.inc), tools/world_cast.py's EXTRA,
+  kWorldCastGones and kWorldTalks.
+- samnmax version +1 (33, v58, provisional).
+- sandbox.h: one counter.
+- sandbox.cpp: the spreadOthers and stroll hooks, and the VR case's
+  steps.
+- No session values, ValueBits or pseudo-values.
+- worldSessionEnd (0654's) is made `static inline` here, per 0680, so
+  0654 is not re-cut.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0656: samnmax 33 as written; its cast-gone row after
+  0655's; its cast exception merged 3-way. its WorldCastSpot (game, room,
+  costume, x, y) clashes by name with 0571's WorldCastSpot (game, room,
+  costume, actor, var, value, x, y). 0571 comes first and keeps its name;
+  0657's lines renamed WorldCastStand, kWorldCastStands, worldCastStand (15
+  lines it adds; nothing else). Not tested on an iPhone.
