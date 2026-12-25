@@ -1216,7 +1216,7 @@ SVQ_SHARES = 8
 SVQ_NEWEST = SVQ_SHARES
 
 
-def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
+def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None, goes=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too; from 0508 "SVQ7"; from 0570
     "SVQ8", a step's share after its money) talk of that place, thing and verb kind: the
@@ -1225,14 +1225,15 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     (From 0375 with `taken`, each step the things it takes too, third.)
     (From 0468 with `ways` a list: its ways of beginning's money, (from, to),
     then each choice's text (bytes), appended to it. From 0507 with `moneys` a
-    list: each step's money, appended to it, as its steps are.)"""
+    list: each step's money, appended to it, as its steps are. From 0660 with
+    `goes` a list: each step's room it goes to (0 none), likewise.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
     if data[:3] != b'SVQ' or not data[3:4].isdigit() or not 2 <= int(data[3:4]) <= SVQ_NEWEST:  # (from 0462 0421's and 0462's too; from 0508 its waits'; from 0570 up to the newest known)
         return None
     version, p = int(data[3:4]), 10
-    moneyed = []
+    moneyed, gone = [], []
 
     def text(p):
         return p + 1 + data[p]
@@ -1254,7 +1255,8 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
         took = list(struct.unpack_from(f'<{data[p]}H', data, p + 1))
         p += 1 + 2 * data[p]  # (taken)
         p += 1 + 3 * data[p]  # (pictures)
-        p += 2 + 7  # (its next menu, its way)
+        gone.append(struct.unpack_from('<H', data, p + 2)[0])
+        p += 2 + 7  # (its next menu, its way: from 0660 its room, first)
         if version >= 4:
             p += 1 + 3 * data[p]  # (touches)
         if version >= 5:
@@ -1271,6 +1273,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
         p += 3
         steps, found = [], []
         moneyed.clear()
+        gone.clear()
         for _ in range(openings):
             found.append(struct.unpack_from('<ii', data, p + 2 + 2 * also))
             p, st = step(p + 2 + 2 * also + 8)
@@ -1287,6 +1290,8 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
                 ways.extend(found)
             if moneys is not None:
                 moneys.extend(moneyed)
+            if goes is not None:
+                goes.extend(gone)
             return reads, steps
     return None
 
@@ -1344,6 +1349,32 @@ def check_circus(worlds):
         raise SystemExit(f'FAIL: Monkey Island\'s circus\'s talk not as room 51\'s local scripts 207 and 200 play it (reads {reads}, the pot given {len(given)} times, paid {sorted(set(paid))}) '
                          '(export monkey again: tools/export_worlds.py)')
     return len(steps)
+
+
+def check_stan_tour(worlds):
+    # (From 0660) Monkey Island's Stan's tour (room 59's arrival, Walk),
+    # wherever its export is 0660's (monkey-v49, provisional): read by bit 17;
+    # a step leaving bit 28 set (a ship's second question); a step giving
+    # the compass (800) and his card (683) that goes to the map (room 85),
+    # as global script 56 has them, read with descumm. Before, room 59 had
+    # no talk.
+    talks = worlds/'monkey-talks.svq'
+    if not exported_since(worlds, 'monkey', STAN_TOUR_VERSION) or not talks.exists() or not (worlds/'monkey-59.svw').exists():
+        return 0
+    goes = []
+    found = talk_steps(talks, 59, 0xFFFE, 1, goes=goes)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island\'s Stan\'s tour (room 59) not filed (export monkey again: tools/export_worlds.py)')
+    reads, steps = found
+    asked = [1 for leaves, _ in steps if dict(leaves).get(0x8000 + 28) == 1]
+    left = [room for (_, given), room in zip(steps, goes) if {800, 683} <= {o for _, o in given}]
+    if reads != 0x8000 + 17 or not asked or not left or set(left) != {85} or len(goes) != len(steps):
+        raise SystemExit(f'FAIL: Monkey Island\'s Stan\'s tour not as global script 56 plays it (reads {reads}, bit 28 left by {len(asked)} steps, '
+                         f'the compass and his card given by {len(left)}, going to {sorted(set(left))}) (export monkey again: tools/export_worlds.py)')
+    return len(steps)
+
+
+STAN_TOUR_VERSION = 49  # (from 0660; as stacked, monkey 49)
 
 
 def check_officer(worlds):
@@ -2888,6 +2919,9 @@ if __name__ == '__main__':
             print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
             print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
+        tour = check_stan_tour(worlds)
+        if tour:
+            print(f'PASS: Monkey Island\'s Stan\'s tour as global script 56 plays it: {tour} steps, bit 28 asked, the compass and his card on his leave to the map (from 0660)')
         circus = check_circus(worlds)
         if circus:
             print(f'PASS: Monkey Island\'s circus\'s talk as its local scripts 207 and 200 play it: {circus} steps, its wait for the pot, 478 paid (from 0508)')
@@ -3313,6 +3347,17 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s shop\'s sale not paid as its game has it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {sp.group(1)} of Monkey Island\'s shop\'s sale played as a player pays it (its door, the sword and the shovel; '
               f'{sp.group(3)} paid, {sp.group(4)} choices), {sp.group(5)} kept')
+        # (From 0660) Monkey Island's Stan's tour, where its export is 0660's
+        # (monkey-v49, provisional): no tour before the trials; the lot gone
+        # into from the map, a ship's second question (bit 28), his leave to
+        # the map with the compass and his card; again through a save and a
+        # load. Before, room 59 had no talk.
+        st = re.search(r"selftest Monkey Island's ship tour: (\d+) of (\d+) played as a player plays them .*?, (\d+) choices, (\d+) kept, (\d+) failed", output)
+        tourNew = 4 if exported_since(worlds, 'monkey', STAN_TOUR_VERSION) and (worlds/'monkey-59.svw').exists() and (worlds/'monkey-85.svw').exists() else 0
+        if not st or st.group(5) != '0' or st.group(1) != st.group(2) or int(st.group(2)) < tourNew or (tourNew and (int(st.group(3)) < 3 or int(st.group(4)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s Stan\'s tour not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {st.group(1)} of Monkey Island\'s Stan\'s tour played as a player plays it (no tour before the trials; bit 28 asked; his leave to the map, '
+              f'the compass and his card; {st.group(3)} choices), {st.group(4)} kept')
         # (From 0508) Monkey Island's circus, where its export is 0508's
         # (monkey-v47): without the pot over at the offer; with it waiting,
         # the pot given, 478; the tent after; through a save and a load.

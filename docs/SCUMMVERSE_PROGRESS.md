@@ -45594,3 +45594,243 @@ Not tested on an iPhone.
   yellow crystal after 0499's stones, before 0642's 46 (== 6); export.inc:
   0490's riderShown and 0643's cameTo both. replayed in stack18 over
   0550-0613: its thing owner after 0630's, before 0610's kWorldValueOwners.
+
+## Patch 0660 — Monkey Island's Stan's tour (monkey export version 49)
+
+Design: wip/dec22/mi13/design.md, A4a. Base: live 8591b97 + the FINAL 0491, 0507, 0508 and 0509
+(mi1a, persist; 0509 with its tour fix), with 0484 (mi2r) merged in. Two hand merges, both where
+0484 and the Monkey Island patches meet:
+- 0509's version line: monkey 23, over 0484's monkey2 36.
+- 0484's root patch against 0508's test_panel aloneUses assert: 0491's 7 and 0484's 10 together
+  make `>= 11`.
+
+Monkey export version **49, provisional** (0509's is 48). Three runs are recorded below:
+- run C, the delivered patch on the final base;
+- run B, on 0509's earlier version;
+- run A, without 0509, as v48.
+
+### What the original does (global script 56, read with descumm; nothing copied)
+
+Room 59's entry begins Stan's talk with the three trials done (Var[195] at 3) and his ship not
+sold (bit 51 clear). His first meeting (bit 17 clear) sets bit 17 and clears his other bits.
+- **The tour menu** (bit 26 after the first choice): 120, 121 and 122 are ships 678, 674 and 675
+  (seen bits 25, 23, 24); 123 is ship 672 (bit 22, back to the tour); 124 is leave. Each ship
+  choice's text and lines depend on whether that ship was seen. A walk to a ship already seen
+  counts Var[244] (lines at 1, 2, 3 and one above).
+- **A ship's menu** (n = ship - 672): 120 (bit 27) and 121 (bit 28) are asked once of any ship.
+  122 is the price (bit 29 + n; its text names the pieces of eight carried, or none; its lines
+  depend on Var[194] < 1 and on bit 36, the first price asked). 123 needs the mug (391) carried.
+  124 needs the note (411) carried; on 675 it begins the haggle (A4b). 125 goes back to the tour
+  with a random line. While the menu waits, its loop draws a random number every frame.
+- **Leave** gives the card 683 while Var[277] < 5 and the compass 800 if not carried, then puts
+  the one played on the island's map (room 85) at 870.
+- Room 59's entry also starts local script 205, which draws the lot's lights (693 up to 710) at
+  random each frame.
+
+### What changed (Explore mode only; Story mode is untouched)
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- kWorldTalks `{0, 59, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0x8000 + 17, 800, {}}`.
+- kWorldTalkBegins: `195 = 3` and `bit 51 = 0`.
+- kWorldKeptValues: bits 17, 22-28, 31, 32, 35 and 36 (1 each).
+- kWorldTalkOnces: bits 27 and 28.
+- kWorldTalkCounts `{0, 244, 4}`; kWorldTalkMoneyCounts `{0, 59, arrival, Walk, {1}}`.
+- kWorldTalkAnimated `{0, 59, 693, 710}`.
+- New tables, one row each: kWorldTalkMapEnds `{0, 59, arrival, 85}`, kWorldTalkReseeds
+  `{0, 59, arrival}` and kWorldTalkRuns `{0, 59, arrival, 4}`.
+- Monkey version +1.
+
+Export (engines/scumm/scummverse_world_export.inc), each change keyed by a catalog row, so other
+talks are unchanged:
+1. A step that leaves for a listed map room is the talk's end there. Before, it was "a talk that
+   leaves its place" and room 59 had no talk.
+2. A listed talk's random draws are reseeded at each tap (by room and choice), so a step's random
+   lines are the same however its menu is reached.
+3. 0468's count mark (Talks::kCountMark) is also used in a talk listed in kWorldTalkMoneyCounts.
+   Before, only games in kWorldTalkNames used it, so the price choice's spoken text differed with
+   every amount.
+4. A listed talk gets `times` kMostRuns. Stan's menus are told apart by the ships seen (16 states),
+   Var[244] counted to 4, and the three price bits. The price bits cannot be once-only values: no
+   state has them clear with bit 36 set, so no canonical menu exists (tried: a mismatch at 120).
+
+Sandbox (engines/scummverse/sandbox.cpp/.h): the verbs self-test "Monkey Island's ship tour"
+(stanTourPlayed), 4 cases.
+
+Root tools:
+- tools/test_panel.cpp: a 0660 case. The begins loop skips room 59 (two rows, met with bit 17
+  clear), as it skips 0381's. The shared kWorldTalkBegins count is now `>= 24`. 0509's version
+  assert is now `>= 48` (from 0660 49).
+- tools/test_sandbox_engine.py: check_stan_tour, talk_steps(goes=), and the self-test check, gated
+  on STAN_TOUR_VERSION = 49 (provisional).
+
+### Faithfulness notes / not done
+- **Departures from the design:**
+  - The design asked for Var[277] {1..5} and Var[244] {1..4} as kept values. Neither is: the talk
+    does not read them as a way of beginning. In run a2, with them kept (and before the
+    once-only and count rows), the talk ran past the talks file's 16384 menus, and they were
+    dropped. 244 is a kWorldTalkCounts row instead, counted to 4 inside the talk. Var[277] is not
+    modelled, so the leave's step is recorded from a start with 277 at 0: it gives the card
+    every time. The original stops after 5 (the card is put back at room 28's 329). The self-test
+    does not check Var[277] (the design's case 3 asked for 277 at 1).
+  - The design's `also` {27, 28, 391's row, 411's row} is `{}`. 27 and 28 are once-only values
+    instead. The mug (391) and the note (411) are not read, so the mug's choice (123) and the note's
+    (124) are not filed; the note's on 675 is A4b's haggle anyway.
+  - The design said "Engine: none new". Four export additions were needed (above), each keyed by a
+    catalog row for this talk alone.
+- Bit 51 is set only by the sale (A4b), so its begin row is inert until A4b lands.
+- Bit 28 is now set and kept by a player's tour. The storekeeper's credit choice that reads it is
+  still not filed (0509's "Not done": its openings would pass 128), so no Explore consumer yet.
+
+### Tests (all on this machine; Linux, native build/null; numbers from the logs)
+
+#### Run C: the delivered patch, on the final base (monkey v49)
+- Build: make exit 0. Unit tests, 27 of 27 pass, all by name:
+  - CI's build.yml list, with its flags: test_bootstrap, test_startup, test_portrait,
+    test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan),
+    test_world (with scummverse_world.cpp) and test_talk_runtime.
+  - AGENTS.md's extra tests: test_camera, test_tour (ASan, TSan), test_stage, test_panel
+    (including the 0660 case), test_custom_characters, test_wander (ASan, TSan),
+    test_package_ipa, test_restore, test_duel (ASan, TSan), test_fists (ASan, TSan) and
+    test_talks (ASan, TSan).
+- Full exports of every game, each in its own tree:
+  - F0, the base without 0660: exit 0, 1273 files.
+  - F1 and F2 with 0660: exit 0, 1273 files each, **byte-identical** (diff -rq). F2 took 3582 s.
+  - F1 against F0: only monkey-talks.svq, monkey-things.svo and monkey-v48.svx ->
+    monkey-v49.svx differ.
+  - F1 is also byte-identical to run B's 0660 export, and F0 to run B's base export (0509's tour
+    fix is in the sandbox only).
+- Self-tests on F1:
+  - Tour: **exit 0** (the final 0509 fixes run B's monkey-33 door).
+  - Doors: exit 0.
+  - Verbs: "Monkey Island's ship tour: 4 of 4 played ..., 0 failed", the 4th case through a
+    save and a load; 0509's "safe: 5 of 5", 0 failed. The verbs self-test still **exits 17**,
+    from 0484's Monkey Island 2 own-answers sum alone. 0661 fixes that: with 0661 on top, verbs
+    exits 0 on an export byte-identical to F1 (see doc-0661).
+- test_sandbox_engine.py: on 0661's export (byte-identical to F1) with 0661's build, **exit 0**,
+  222 PASS lines, check_stan_tour and the ship tour's line among them (see doc-0661). On 0660
+  alone it still stops at 0484's verbs exit 17.
+- Chain check: `git apply --cached` of 0660-engine.patch on the final base's engine index: OK
+  (and 0661's on top, which rebuilds t3c's tree exactly). `git apply --check` of 0660-root.patch
+  on the final base's root: OK.
+- Since run B, 0660's diff changes only in its three new catalog helpers, now `static inline`
+  (the 0680 rule). It has no address compares and no pointer differences into kWorld* tables.
+
+- **Story differential** (tools/test_story_differential.py, `--make-stock`, `--worlds` set to 0661's
+  full export G1, on the 0661 tree, so 0660 included): exit 0, "PASS: story differential: every game
+  in Story mode as in stock ScummVM 2.9.1, frame by frame". All 12 folders were identical:
+  - maniac, zak, monkey, monkey2, loom, indy3, atlantis, tentacle, samnmax, ft, dig and comi;
+  - 3001 frames each, then 2001 more from its save;
+  - each game's main loop left and resumed.
+
+#### Run B: on 0509's earlier version (monkey v49), before 0509's tour fix
+- Unit tests then: the AGENTS.md list, 25 of 25; test_bootstrap and test_startup not yet in my
+  runner. test_panel passes, including the 0660 case.
+- Full exports of every game:
+  - F1 with 0660: exit 0, 1273 files.
+  - F2 with 0660, run alone: exit 0, 1273 files, **byte-identical to F1** (diff -rq), 3140 s.
+  - F0, base + 0509 without 0660: exit 0, 1273 files.
+  - F1 against F0: only monkey-talks.svq, monkey-things.svo and monkey-v48.svx -> monkey-v49.svx
+    differ.
+  - A first F2, run at the same time as F1 in the same tree, came out incomplete: exit 0 but 1082
+    files, with the mansion, Zak and The Curse's marker missing. It was discarded and F2 rerun
+    alone. Two exports at once in one tree look unsafe; that is a harness matter, not this patch.
+- Verbs self-test on F1: "Monkey Island's ship tour: 4 of 4 played ..., 5 choices, 1 kept,
+  0 failed". 0509's "Monkey Island's safe: 5 of 5" still passes. Every other selftest line is
+  identical to F0's, except "Monkey Island two things": 6186 records (F0 6196), 238 "with both
+  carried" (F0 228), 753 "a usual answer" (F0 754); the compass is now a talk's thing. **Exit 17,
+  the same as F0** (see "Pre-existing failures").
+- Doors self-test on F1: exit 0, its lines identical to F0's.
+- Tour self-test on F1: **exit 17, the same as F0** and its lines identical to F0's (see below).
+- test_sandbox_engine.py on F1:
+  - Unmodified: it stops at "FAIL: sandbox verbs" (the pre-existing exit 17) after 45 PASS lines,
+    check_stan_tour among them.
+  - The throwaway tolerant copy (not delivered), on F1 and on F0: both stop at the same Monkey
+    Island 2 check. 158 PASS lines on F1, 156 on F0; the only difference is 0660's two lines.
+- Chain check: `git apply --cached` of 0660-engine.patch on base + 0509's engine index: OK.
+  `git apply --check` of 0660-root.patch on base + 0509's root: OK.
+
+#### Run A: the same edits on the base without 0509 (monkey v48), before the rebase
+The edit scripts are the same; only the version numbers differ.
+- Unit tests 25 of 25. test_panel passes.
+- Full exports E1 and E2 with 0660: exit 0, 1273 files each, byte-identical (diff -rq).
+  Against the base's own E0: only monkey files differ, as in run B.
+- Verbs: ship tour 4 of 4, the other lines as in run B, exit 17 = base. Doors and tour: exit 0
+  both, their lines identical to base.
+- test_sandbox_engine.py on E2: it stops at "FAIL: sandbox verbs", the pre-existing exit 17.
+  After 45 PASS lines, check_stan_tour among them ("32444 steps, bit 28 asked, the compass and his
+  card on his leave to the map"). A throwaway copy that tolerates exactly verbs' exit 17 (not
+  delivered) ran on E2 and on the base E0. Both stop at the same pre-existing Monkey Island 2
+  check ("Monkey Island 2's things as its own sentences answer"): 157 PASS lines on E2, 155 on E0.
+  The only difference is 0660's two new lines (check_stan_tour, and the self-test's "4 of
+  Monkey Island's Stan's tour played"). The checks after that point were not reached on either.
+- Mutations (the design's three), each caught, on run A's export:
+  - M1, bit 28 dropped from kWorldKeptValues: test_panel aborts at line 9605 (exit 134). Verbs:
+    ship tour 1 of 4, 1 failed (case 2; the design expected case 4, but it fails earlier).
+  - M2, the leave's 800 removed (data mutation: in a copy of the export, 800 rewritten to 683 in
+    room 59's talk's given things, 2168 places): check_stan_tour FAIL ("the compass and his card
+    given by 0"). Verbs: ship tour 2 of 4, 1 failed (case 3, the compass not carried).
+  - M3, the begin's Var[195] band made 2: test_panel aborts at line 9614 (exit 134). Verbs: ship
+    tour 0 of 4, 2 failed (case 1: the tour begins before the trials).
+- Each export addition was shown necessary while developing (monkey-only exports):
+  - a1: without mapend, "a talk with no way of beginning".
+  - a5: without reseeding, the random lines differed by the way to a menu.
+  - a11: with the price bits as once-only values, 2 mismatches at choice 120.
+  - a12: without kWorldTalkRuns, "no end to its menus" at 72001 runs (2508 menus).
+  - a13: without the count mark, "money not the same through a band".
+  - a14: all of them, exit 0. Only room 59's talk differs from the base export's talks; the other
+    10 monkey talks are identical, ways and moneys included.
+- The final talk: reads bit 17, 32444 steps. The talks file is 345413 bytes (base 42301).
+
+#### Pre-existing failures (not 0660's; the same on base)
+- Verbs exit 17 on every base with 0484 (fixed by 0661). Instrumenting the base found the one failing condition:
+  Monkey Island 2's own-answers sum, 6115 seen + 62 away != 6180. This is 0484's known issue: its
+  doc says "verbs: exit 17, the same as base", and its stool skip leaves 3 records counted in no
+  bucket.
+- (Run B only, fixed in the final 0509) Tour exit 17 once 0509 is in: "monkey-33 stop 796: a place left changed by the tour (a door
+  opened)". The base without 0509 passes the tour; base + 0509 fails it identically with and
+  without 0660. Reported to the coordinator.
+
+#### Not run
+- test_story_engine, test_playthrough_engine and the other data suites (the story differential was
+  run: Run C).
+  Story mode is untouched: every change is in the Explore export, its catalog and the sandbox.
+- No iOS build and no device.
+
+### Stacker counts
+- Patch 0660. Monkey export version 49, provisional. If renumbered, the test_panel case
+  (`== 49`), its `>= 48` on 0509's case and STAN_TOUR_VERSION (49) move with it; edits/a4a_roottest.py
+  derives them from the catalog.
+- Shared tables (rows appended): kWorldTalks +1, kWorldTalkBegins +2 (test_panel now `>= 24`),
+  kWorldKeptValues +12, kWorldTalkOnces +2, kWorldTalkCounts +1, kWorldTalkMoneyCounts +1,
+  kWorldTalkAnimated +1.
+- New tables, one row each: kWorldTalkMapEnds, kWorldTalkReseeds, kWorldTalkRuns.
+- **kWorldTalkRuns, the per-talk run allowance** (for atlbuild's 0551 to share; one table, rows
+  appended):
+  - Row: `struct WorldTalkRuns { short game, room; int object; short times; };`. 0660's row is
+    `{0, 59, kWorldArrivalAnswer, 4}`.
+  - `static inline int worldTalkRunTimes(int game, int room, int object)` finds the row by
+    fields, never by address, and returns `times`, or 1 for a talk without a row.
+  - The export's limit for a talk is `runs - talkRuns > kMostRuns * worldTalkRunTimes(gameIndex,
+    t.room, t.object)` (engines/scumm/scummverse_world_export.inc). kMostRuns stays 72000 for every
+    other talk.
+  - test_panel asserts only that 0660's row is there, by a field search, with times 4; no count
+    of the table's rows.
+- kWorldTalkMoneyCounts: 0660's row `{0, 59, kWorldArrivalAnswer, kWorldVerbWalk, {1, 0, 0, 0,
+  0, 0}}` uses the struct's fields as they are. With indybuild's 0570 (kWorldTalkMoneyCuts 6 -> 8,
+  a trailing `shares`), the braces fill the new cuts with 0, and the stacker appends `, 0` for
+  `shares`. test_panel finds the row by its fields, with no exact count.
+- No kept classes, ValueBits, session values, CarriedValues or format bump used. Talks stay
+  "SVQ7".
+- Export cost: Stan's talk explores up to 4 x kMostRuns. A full export with 0660, run alone, took
+  3140 s. Base + 0509's took 2789 s, but it ran alongside two others, so the two times are not
+  comparable. A monkey-only export took about 25 minutes with 0660, against about 2 without.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0643: monkey 24 (v49; STAN_TOUR_VERSION 49, its
+  comment 'as stacked'); talk onces: Stan's two bits after the stack's;
+  kWorldTalkMoneyCounts: Stan's row given shares 0 (0570's field);
+  kWorldTalkBegins == 25 (the stack's 23 + 0660's 2); talk_steps takes
+  0507's moneys and 0660's goes. replayed in stack18 over 0550-0613:
+  kWorldTalkBegins 38 (its 2 on the stack's 36, 0550's and 0556's); its
+  arrival rows after 0556's; Sam & Max's row 55 kept once.

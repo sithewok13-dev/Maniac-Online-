@@ -8641,6 +8641,7 @@ int main() {
 			if (b.object != kWorldArrivalAnswer && b.game == 1) { assert(b.room == 21 && b.object == 219 && !b.x && !b.y); continue; } // (from 0384 the voodoo lady's by her jar: see its own case)
 			if (b.object != kWorldArrivalAnswer) { assert((b.game == dott && b.room == 29 && b.object == 222) || (b.game == 4 && b.room == 76 && (b.object == kWorldPersonThing + 62 || b.object == kWorldPersonThing + 72)) || (b.game == 6 && b.room == 55 && b.object == kWorldPersonThing + 228) || (b.game == dott && b.room == 55 && b.object == 579 && b.var == 222 && b.value == 54) || (b.game == 4 && b.room == 27 && b.object == kWorldPersonThing + 46)); continue; } /* (from 0550 Trottier's: see its own case) */ // (from 0536 the human show's judges': see its own case; from 0346 Dr. Fred's: see the end; from 0397 Fate of Atlantis's Sternhart's and its parrot's; from 0462 Sam & Max's room 55's person's: see its own case)
 			if (b.game == 1 && b.room == 56) continue; // (from 0381 Elaine's, of no other room: see its own case)
+			if (b.game == 0 && b.room == 59) continue; // (from 0660 Stan's tour, two rows, met first with bit 17 clear: see its own case)
 			const WorldTalk *t = worldArrivalTalkRow(b.game, b.room);
 			const WorldTalkElsewhere *e = worldTalkElsewhere(b.game, b.room, b.object, kWorldVerbWalk);
 			if (worldTalkBoxes(b.game, b.room) && worldTalkBoxes(b.game, b.room)->aimer) { assert(t && !t->reads && !e && worldKeptValue(b.game, b.var)); continue; } // (from 0370 a cannon's: see there)
@@ -8654,7 +8655,7 @@ int main() {
 		}
 		const WorldTalkBegin *offer = worldTalkBegin(dott, 9, kWorldArrivalAnswer);
 		assert(offer && offer->var == 0x8000 + 8 && offer->value == 1 && worldArrivalTalkRow(dott, 9)->reads == 0x8000 + 76 && worldKeptValue(dott, 0x8000 + 216));
-		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 2 /* (from 0556 the knife trick's) */ && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 36 /* (from 0550 + 1, Trottier's; from 0556 + 12, the market's) */); // (from 0536 23: the human show's judges'; from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two; from 0454 19, the bowl's; from 0462 20, Sam & Max's room 55's person; from 0507 22: Monkey Island's shop's door and Captain Smirk's)
+		assert(sizeof(kWorldSessionClocks) / sizeof(kWorldSessionClocks[0]) == 2 /* (from 0556 the knife trick's) */ && sizeof(kWorldTalkBegins) / sizeof(kWorldTalkBegins[0]) == 38 /* (from 0660 + 2, Stan's tour's; from 0550 + 1, Trottier's; from 0556 + 12, the market's) */); // (from 0536 23: the human show's judges'; from 0346 3: Dr. Fred's two; from 0370 4: The Curse's cannon; from 0381 5: Elaine's; from 0383 6: Rapp Scallion's; from 0384 8: the voodoo lady's two by her jar; from 0397 11: Fate of Atlantis's three; from 0399 14, its office's three; from 0425 15, Berlin's; from 0426 16, the ticket taker's; from 0445 18: Murray's two; from 0454 19, the bowl's; from 0462 20, Sam & Max's room 55's person; from 0507 22: Monkey Island's shop's door and Captain Smirk's)
 	}
 	std::puts("PASS: from 0332 a session's clock and its talk, a talk begun only with a value so, in the catalog (Day of the Tentacle's kite: Franklin's talk, his offer)");
 	// (From 0341) Day of the Tentacle's contract and diamond in the catalog:
@@ -12656,7 +12657,7 @@ int main() {
 	{
 		using namespace WorldCatalog;
 		const int mi = 0;
-		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 48);
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") >= 48); // (from 0660 49)
 		const int away = kWorldCastAway + 11;
 		const WorldCastAway *a = worldCastAway(mi, away);
 		assert(a && a->actor == 11 && a->room == 30 && !a->away && a->talk == 408 && !a->unless && !a->door && !a->after && !a->raises && !a->to && worldCastAwayIn(mi, 30) == a);
@@ -12700,6 +12701,44 @@ int main() {
 		assert(worldTurnStep(*l, s, 1) == 0 && s.turn == 1 && s.count == 1 && !s.right && s.shown == 1);
 	}
 	std::puts("PASS: from 0509 Monkey Island's safe (the storekeeper away, kWorldCastAways, back once the shop is left, kWorldCastBacks; its handle a turn lock, kWorldTurnLocks, read by its value; the note of credit once, bit 320) in the catalog");
+	// (From 0660) Monkey Island's Stan's tour (room 59's arrival, Walk; global
+	// script 56, read with descumm, nothing copied): read by bit 17 (met),
+	// giving the compass (800); begun with the three trials done (195 at 3)
+	// and his ship not sold (bit 51 clear); bits 17, 22 to 28, 31, 32, 35 and
+	// 36 kept, 1 each; his two questions (27, 28) shown once; 244 counted to
+	// 4; his price question's money by none or any (1); the lot's lights (693
+	// to 710) drawn by its entry, not what tells menus apart; his draws seeded
+	// anew at each choice; its menus explored 4 times kMostRuns
+	// (kWorldTalkRuns); his leave to the map (room 85, by 870's way in to
+	// 59); the version.
+	{
+		using namespace WorldCatalog;
+		const int mi = 0;
+		assert(sameId(kWorldGames[mi].gameid, "monkey") && worldExportVersion("monkey") == 49); // (provisional: the stacker's)
+		const WorldTalk *tour = worldArrivalTalkRow(mi, 59);
+		assert(tour && tour->kind == kWorldVerbWalk && !tour->costume && tour->reads == 0x8000 + 17 && tour->gives == 800 && !tour->also[0]);
+		for (int bit : {17, 22, 23, 24, 25, 26, 27, 28, 31, 32, 35, 36}) assert(worldKeptValue(mi, 0x8000 + bit) && worldKeptValueAs(mi, 0x8000 + bit, 1) == 1 && worldKeptValueAs(mi, 0x8000 + bit, 2) == -1 && !worldKeptStart(mi, 0x8000 + bit));
+		for (int bit : {27, 28}) assert(worldTalkOnce(mi, 0x8000 + bit) && !worldTalkOnce(1, 0x8000 + bit));
+		for (int bit : {17, 22, 23, 24, 25, 26, 31, 32, 35, 36}) assert(!worldTalkOnce(mi, 0x8000 + bit));
+		assert(worldTalkCounted(mi, 244, 9) == 4 && worldTalkCounted(mi, 244, 4) == 4 && worldTalkCounted(mi, 244, 3) == 3 && worldTalkCounted(1, 244, 9) == 9);
+		const WorldTalkMoneyCount *price = worldTalkMoneyCount(mi, 59, kWorldArrivalAnswer, kWorldVerbWalk);
+		assert(price && price->counts[0] == 1 && !price->counts[1]);
+		int begins = 0;
+		for (const WorldTalkBegin &b : kWorldTalkBegins)
+			if (b.game == mi && b.room == 59) {
+				assert(b.object == kWorldArrivalAnswer && !b.x && !b.y && worldKeptValue(mi, b.var) && ((b.var == 195 && b.value == 3) || (b.var == 0x8000 + 51 && b.value == 0)));
+				++begins;
+			}
+		assert(begins == 2 && !worldTalkElsewhere(mi, 59, kWorldArrivalAnswer, kWorldVerbWalk));
+		assert(worldTalkAnimated(mi, 59, 693) && worldTalkAnimated(mi, 59, 710) && !worldTalkAnimated(mi, 59, 692) && !worldTalkAnimated(mi, 59, 711) && !worldTalkAnimated(1, 59, 700));
+		assert(worldTalkReseeds(mi, 59, kWorldArrivalAnswer) && !worldTalkReseeds(mi, 51, kWorldArrivalAnswer) && !worldTalkReseeds(1, 59, kWorldArrivalAnswer));
+		assert(worldTalkMapEnd(mi, 59, kWorldArrivalAnswer, 85) && !worldTalkMapEnd(mi, 59, kWorldArrivalAnswer, 59) && !worldTalkMapEnd(1, 59, kWorldArrivalAnswer, 85) && worldRoomKind(mi, 85) == kWorldMapRoom);
+		const WorldLink *lot = worldLinkFrom(mi, 85, 870);
+		assert(lot && lot->target == 59);
+		assert(!worldTalkVoyage(mi, 59, kWorldArrivalAnswer, 85));
+		assert(worldTalkRunTimes(mi, 59, kWorldArrivalAnswer) == 4 && worldTalkRunTimes(mi, 51, kWorldArrivalAnswer) == 1 && worldTalkRunTimes(1, 59, kWorldArrivalAnswer) == 1);
+	}
+	std::puts("PASS: from 0660 Monkey Island's Stan's tour (room 59's arrival by bit 17, begun with the trials done and his ship not sold; his bits kept, his two questions once, 244 counted, his price by any money; the lot's lights, his draws seeded anew, his menus explored 4 times as far, his leave to the map with the compass) in the catalog");
 	{
 		using namespace Scummverse::WorldCatalog;
 		// From 0680 every door's tap index (the sandbox's _door: a door's index
