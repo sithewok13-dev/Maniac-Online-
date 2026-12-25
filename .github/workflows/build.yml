@@ -71,6 +71,11 @@ jobs:
       - name: Test the world map tools import (from 0573)
         if: matrix.backend == 'null'
         run: python3 tools/test_world_maps.py
+      - name: Test end scene file (closing scenes, synthetic)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_endscene.cpp engine/common/scummverse_endscene.cpp -o build/test-endscene
+          build/test-endscene
       - name: Test the world catalog across translation units (from 0681)
         if: matrix.backend == 'null'
         run: |

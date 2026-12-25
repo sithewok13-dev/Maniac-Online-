@@ -75,7 +75,7 @@ def main():
         for name in exported + guests + markers + panels + things + fights + talks + marks + mines:
             shutil.copy2(docs/'worlds'/name, a.out/name)
         for line in log.splitlines():
-            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'SCUMMVERSE_WORLD_MINES' in line or 'world export' in line:
+            if 'SCUMMVERSE_WORLD_EXPORT ' in line or 'SCUMMVERSE_WORLD_GUEST' in line or 'SCUMMVERSE_WORLD_PRESET' in line or 'SCUMMVERSE_WORLD_PANEL' in line or 'SCUMMVERSE_WORLD_THINGS' in line or 'SCUMMVERSE_WORLD_DUEL' in line or 'SCUMMVERSE_WORLD_BOXING' in line or 'SCUMMVERSE_WORLD_FISTS' in line or 'SCUMMVERSE_WORLD_ROAD' in line or 'SCUMMVERSE_WORLD_RIDE' in line or 'SCUMMVERSE_WORLD_TALKS' in line or 'SCUMMVERSE_WORLD_END ' in line or 'SCUMMVERSE_WORLD_MINES' in line or 'world export' in line:
                 print(line.strip())
         print(f'{len(exported)} scenes, {len(guests)} characters, {len(panels)} verb panels exported to {a.out} in {time.time() - started:.0f}s')
         # (From 0250: a timed event's first wait (kWorldTimed) not as the
@@ -136,6 +136,12 @@ def main():
         if ends:
             print('\n'.join(ends) + '\nFAIL: an end not as its script has it (common/scummverse_world_catalog.h, kWorldGameEnds)')
             return 1
+        # (From 0628a: an end's closing scenes (kWorldEndScenes) not as its
+        # script plays them, told by the export.)
+        endScenes = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldEndScenes' in line and 'not as its script' in line]
+        if endScenes:
+            print('\n'.join(endScenes) + '\nFAIL: an end\'s closing scenes not as its script plays them (common/scummverse_world_catalog.h, kWorldEndScenes)')
+            return 1
         # (From 0374: a door's lock (kWorldDoorLocks) not as its script has
         # it, told by the export.)
         locks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldDoorLocks' in line and 'not as its script' in line]
@@ -167,10 +173,29 @@ def main():
         if blinks:
             print('\n'.join(blinks) + '\nFAIL: a counter\'s blink or its kick not as its scripts have them (common/scummverse_world_catalog.h, kWorldBlinkWindows)')
             return 1
+        # (From 0634: a safe of dials (kWorldDialPads) not as its scripts have
+        # it, its codes, its boxes or its enter box's presses, told by the
+        # export, which never tells the codes.)
+        pads = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world dial pad:' in line and 'not as its script' in line]
+        if pads:
+            print('\n'.join(pads) + '\nFAIL: a safe of dials not as its scripts have it (common/scummverse_world_catalog.h, kWorldDialPads)')
+            return 1
+        # (From 0634 too: two switches checked by a clock (kWorldTimedChecks)
+        # not as their scripts have them.)
+        timed = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world timed check:' in line and 'not as its script' in line]
+        if timed:
+            print('\n'.join(timed) + '\nFAIL: switches checked by a clock not as their scripts have them (common/scummverse_world_catalog.h, kWorldTimedChecks)')
+            return 1
         # (From 0479: a climb (kWorldClimbs) not as its scripts play it.)
         climbs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldClimbs' in line and 'not as its scripts' in line]
         if climbs:
             print('\n'.join(climbs) + '\nFAIL: a climb not as its scripts play it (common/scummverse_world_catalog.h, kWorldClimbs)')
+            return 1
+        # (From 0529: a place's passes (kWorldRoomSequences) not as its scripts
+        # play them.)
+        sequences = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldRoomSequences' in line and 'not as its scripts' in line]
+        if sequences:
+            print('\n'.join(sequences) + '\nFAIL: a place\'s passes not as its scripts play them (common/scummverse_world_catalog.h, kWorldRoomSequences)')
             return 1
         # (From 0388: a road's handler (kWorldRoads) not as INSANE's, run
         # headless by the export.)
@@ -238,17 +263,18 @@ def main():
         # their costume not written, kWorldAnswerShows; from 0433 a class
         # kept that its game's start has kept at 1, a row the wrong way
         # round, kWorldKeptClasses; from 0437 a row not played in its
-        # place's scene, kWorldRowScenes.)
+        # place's scene, kWorldRowScenes; from 0635 a row of kWorldGoesOn played
+        # by values kept never filed going on, Full Throttle's.)
         rows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
                  '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or 'kWorldAnswerShows)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
-                 '(kWorldLeftValues' in line or '(kWorldLeftSets' in line or '(kWorldSessionHolds)' in line or '(kWorldMachines)' in line or '(kWorldPatrolPanels)' in line or '(kWorldGoesOn)' in line or '(kWorldSessions)' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line or '(kWorldRowScenes)' in line)]
+                 '(kWorldLeftValues' in line or '(kWorldLeftSets' in line or '(kWorldSessionHolds)' in line or '(kWorldMachines)' in line or '(kWorldPatrolPanels)' in line or '(kWorldGoesOn)' in line or '(kWorldSessions)' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line or '(kWorldRowScenes)' in line or ('(kWorldGoesOn)' in line and 'not as its scripts have it' in line))]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
-                  'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept, a draft used, a walk into a box, a thing given from no place, a class kept or a row in its place\'s scene not as its scripts have it (common/scummverse_world_catalog.h, '
+                  'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept, a draft used, a walk into a box, a thing given from no place, a class kept, a row in its place\'s scene or a row going on not as its scripts have it (common/scummverse_world_catalog.h, '
                   'kWorldEntryPictures, kWorldValueClasses, kWorldPutBacks, kWorldStartThings, kWorldActorThings, kWorldValueArrivals, kWorldEntriesFrom, kWorldValuesWith, kWorldComesBacks, '
-                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses, kWorldNotesLearned, kWorldBoxAnswers, kWorldGivenFroms, kWorldAnswerShows, kWorldKeptClasses, kWorldRowScenes)')
+                  'kWorldChases, kWorldWaitedOns, kWorldLeftValues, kWorldValueWays, kWorldDraftUses, kWorldNotesLearned, kWorldBoxAnswers, kWorldGivenFroms, kWorldAnswerShows, kWorldKeptClasses, kWorldRowScenes, kWorldGoesOn)')
             return 1
         # (From 0317 a thing's own tap that does not show its screen
         # (kWorldOwnTaps), or a call of it not played or not recorded
