@@ -40398,3 +40398,124 @@ Not tested on an iPhone.
   (stack16's 0489 keeps it as kept class + 61); value-readers tail with
   1010's row at + 21 (0512 as stacked); the tour's close-up list takes
   atlantis-81 with the stack's dig-74.
+
+## Patch 0535 — Day of the Tentacle's fence and cat in the future's yard (room 49): 350 used with the fence while disguised, the cat chased to the fence, the squeaky toy used on it, 508 carried (tentacle export version 66)
+
+Written on 0518 (tentacle v65), which sits on live 8591b97 (0483) plus
+0488, 0516 and 0517. Built by dotte from dott16's design, section D2.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **Room 49's entry** starts local script 206. It makes 505, 507 and
+  508 untouchable. Then, only while bit 16 is set (Laverne disguised,
+  0477), by 218:
+  - at 0: the cat (actor 6) in the yard; local 201 makes 505 touchable
+    while she is outside its box 9;
+  - at 2: the cat by the fence; local 202 makes 507 touchable;
+  - at 3: the cat put out.
+  With bit 16 clear, the cat is put out.
+- **350 used with 506** (350 is a plain pick-up in room 37; its Use hands
+  the sentence to the target's verb 25). With bit 16 set and 217 not 2:
+  - local 209: 217 at 2, 506 in its picture 1;
+  - local 203, a cut-scene: the cat chased to the fence, 505
+    untouchable, 218 at 2, 202 started.
+  Otherwise a line.
+- **The squeaky toy (163, 0516) used with 507:** local 204, a cut-scene.
+  218 at 3, 507 untouchable, the cat put out, 508 picked up (carried).
+- 163 used with 505 (505's verb 13): local 205, a line only.
+
+### Before
+- Room 49's things answered with plain lines. 217 and 218 were not kept,
+  and 508 was never carried.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 49:506 Use with 350, read by bit 16, with `also` 217
+    (kWorldValueAlsos);
+  - 49:507 Use with 163, read by 218.
+- **kWorldKeptValues:** 217 (2), 218 (2 and 3). None at the start.
+- **kWorldValueRevealeds:** 49:507.
+- **kWorldLateCarried:** 508. (350 is a plain pick-up and 163 is
+  0516's late-carried; neither needed a row.)
+- **kWorldValueArrivals** (room 49, the last two rows of the table):
+  - by 218 at 2, with `also` bit 16 at 1 (the cat by the fence);
+  - by bit 16 at 1, with `also` 218 at 0, so only while 218 is clear (the
+    cat in the yard).
+  At 218's 3 neither row is so: the cat is out, as in the plain arrival.
+- **kWorldLiveEntries:** room 49. The runs start its entry's scripts again,
+  so local 201 makes the cat touchable before the chase, as in the game.
+- tentacle export version 65 to 66.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 36th. 350 (from room 37) and the toy (from room 23)
+carried.
+- Without the disguise: room 49 shows 506 and not 507; 350 used with 506
+  is a line, nothing kept, 350 still carried.
+- Disguised (bit 16): the cat (505) there, 507 not; 350 used with 506:
+  217 and 218 at 2, 505 gone, 507 there, still in room 49.
+- The toy used with 507: 218 at 3, 507 gone, 508 carried.
+- After a save and a load: all kept, and room 49 entered again shows
+  neither 505 nor 507.
+
+**Tests:**
+- tools/test_panel.cpp: a 0535 check of the two readers and the `also`
+  (and no other reader of 217 or 218, none in room 49), the kept values,
+  the revealed row, the late carried, both arrival rows and their order,
+  and the version. 0477's count of rows reading its bits, 8 to 9 (the
+  fence's row reads bit 16).
+- tools/test_sandbox_engine.py: 36 Day of the Tentacle cases from v66.
+  Room 49 was already in its list.
+
+### Design changes (please confirm)
+1. **Two arrival rows, not one.** The design had one row, by 218 at 2..3.
+   - The export files a value arrival only at its row's `first`. A 2..3
+     row showed the value-2 scene (507 touchable) at 3, which the
+     self-test caught after a save and a load. The row is now 2..2; at 3
+     no row is so, and the plain arrival is the game's (everything
+     untouchable, the cat out).
+   - The 218 row has `also` bit 16 at 1. Without it the export would
+     arrive with bit 16 clear, and local 206 would put the cat out at
+     every value.
+   - A second row, by bit 16 with `also` 218 at 0, shows the cat (505)
+     in the yard for a disguised player before the chase. The plain scene
+     has bit 16 clear and no cat.
+2. **kWorldLiveEntries row for room 49** (the design said none was
+   needed). The export's runs stop every script on arrival. So in the
+   350-on-506 runs the cat was already untouchable, and the chase's
+   change to 505 was filed "as it was" and then dropped. The self-test
+   caught it: 505 was still there after the chase. With the entry's
+   scripts running again, local 201 makes 505 touchable and local 203
+   (the chase) makes it untouchable, as in the game.
+3. test_panel's check of arrival rows whose `also` is at 0 (from 0380) lists room 49's
+   bit-16 row as an allowed exception.
+
+### What was tested
+On the 0518 tree plus this patch (build/null, make -j2), through the gate:
+- Unit tests (ut/run-all.sh): 21 of 21 pass, test_panel's 0535 check among
+  them.
+- Two full exports, each into an empty build/worlds: byte-identical
+  (1273 files). Against 0518's export, only tentacle-things.svo differs,
+  and tentacle-v65.svx is now tentacle-v66.svx.
+- Self-tests on the first export: verbs (Day of the Tentacle's things 36
+  of 36, 36 kept through saves and loads), doors and tour (796 stops, 0
+  failed). All exit 0.
+- tools/test_sandbox_engine.py on that export: exit 0.
+- Mutations, each in turn (test_panel, make, a debug tentacle-only
+  export, the verbs self-test), then put back:
+  - 218 not kept (kWorldKeptValues): test_panel fails, and the new case
+    is not played (35 of 35);
+  - the fence's reader without bit 16 (217 read instead, no `also`):
+    test_panel fails, the case not played (35 of 35);
+  - 508 not in kWorldLateCarried: test_panel fails. The self-test still
+    passes (36 of 36): it does not notice this one.
+- The patches apply in turn with git apply --cached on 0518's trees and
+  give this tree exactly (engine 120dbbfe, root 98d3f086).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0531: version tentacle 41; kWorldValueArrivals tail
+  after 0522/0523's rows; test_panel's arrivals-also assert takes both Loom
+  room 47 and Tentacle room 49 clauses.
