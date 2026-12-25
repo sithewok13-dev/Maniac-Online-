@@ -47102,3 +47102,15 @@ Not tested on an iPhone.
   for word. Its multi-row door locks duplicate 0513's (in the stack): 0513's
   loop (worldDoorLockAfter) is kept, and only 0605's `static inline
   worldDoorLockAt` helper is added. Not tested on an iPhone.
+
+### 0610 to 0613 regenerated (stack19)
+
+Landed 0610 to 0613 come after patches new in this stack (file order), so
+they are regenerated against the tree up to 0605. Each keeps its own
+change; context, catalog positions and export-version notes differ.
+tentacle 43 to 45 as landed; kWorldValueBits + 64 (0610's lobby) between
+The Curse's rows. tentacle 43 to 45 as landed; kWorldValueBits + 64
+(0610's lobby) between The Curse's rows. tentacle 43 to 45 as landed;
+kWorldValueBits + 64 (0610's lobby) between The Curse's rows. tentacle 43
+to 45 as landed; kWorldValueBits + 64 (0610's lobby) between The Curse's
+rows. The patches bootstrap to the stacked tree. Not tested on an iPhone.
