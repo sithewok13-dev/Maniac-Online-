@@ -483,6 +483,17 @@ NOT_DOORS |= {('comi', 22, 590)}
 # start gives the cat (119) giving the wax cat as it is picked up (the
 # catalog's kWorldValueReaders).
 NOT_DOORS |= {('atlantis', 7, obj) for obj in range(116, 120)}
+# From 0562 Fate of Atlantis's labyrinth and catacombs (rooms 50 and 51,
+# the templates its boot script maps cells 140 to 161 and 162 to 177 onto)
+# and room 72 (178 to 182): each cell its game's entry furnishes, and each
+# of 178 to 181, a place of its own, its resource the template (not 145
+# and 168, whose entries leave for room 2, nor 147, 159, 173 and 182, which
+# no door leads into); their doors each door's Walk by VAR_ROOM, read with
+# descumm (the trapdoor's and the hatch's left for a later patch, 171's and
+# 174's 696 shut with Var 412 at 1, 180's 971 and 181's 974 and 982 no
+# way); the doors into them retargeted. 50, 51 and 72 are no places.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone): 107 rooms, 333 links for Fate of Atlantis.
 # Travel the player starts with a tap: doors, exits, map hotspots, vehicles
 # and actions on objects (story, cutscene and debug transitions are left out).
 TRAVEL = {'door', 'exit', 'walk', 'map', 'action', 'car', 'chron-o-john'}

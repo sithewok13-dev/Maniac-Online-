@@ -453,7 +453,8 @@ def check_arrivals(worlds):
     # crew met: 260 by the cannon picked up) and catacombs (39, a cell
     # with no way on blanked and drawn again: a wall looked at); Fate of
     # Atlantis's room 35 (the one played there first, the camera on them) and
-    # its labyrinth (50, as its cell 161); Full Throttle's room 27 (its camera
+    # its labyrinth (50, as its cell 161; from 0562, atlantis-v55 as stacked (v65 as written), the cell
+    # 161 a place of its own, 50 none: an empty scene); Full Throttle's room 27 (its camera
     # on Ben), 65 (both its cut-scenes seen), and 70, 129 and 174 (each a
     # minute's wait before a death, not waited). And none of Fate of
     # Atlantis's sub (room 66, played as the sub with its own controls):
@@ -462,11 +463,12 @@ def check_arrivals(worlds):
              ('tentacle', 34, (30, 248, LOOK, 0, 0)), ('monkey', 34, (28, 332, TALK, 0, 0)), ('monkey', 34, (3, 44, LOOK, 0, 0)),
              ('zak', 32, (4, 152, OPEN, 0, 0)), ('zak', 33, (2, 121, OPEN, 0, 0)), ('zak', 33, (2, 25, PICK_UP, 0, 0)),
              ('monkey', 36, (19, 260, PICK_UP, 0, 0)), ('monkey', 36, (39, 526, LOOK, 0, 0)), ('atlantis', 32, (35, 383, LOOK, 0, 0)),
-             ('atlantis', 32, (50, 602, LOOK, 0, 0)), ('ft', 33, (27, 183, LOOK, 0, 0)), ('ft', 33, (65, 361, LOOK, 0, 0)),
+             ('atlantis', 32, (50, 602, LOOK, 0, 0)), ('atlantis', 55, (161, 602, LOOK, 0, 0)), ('ft', 33, (27, 183, LOOK, 0, 0)), ('ft', 33, (65, 361, LOOK, 0, 0)),
              ('ft', 33, (70, 379, LOOK, 0, 0)), ('ft', 33, (129, 542, LOOK, 0, 0)), ('ft', 33, (174, 666, LOOK, 0, 0)))
     checked = 0
     for game, version, key in cases:
-        if not exported_since(worlds, game, version) or not (worlds/f'{game}-{key[0]}.svw').exists():
+        scene = worlds/f'{game}-{key[0]}.svw'
+        if not exported_since(worlds, game, version) or not scene.exists() or not scene.stat().st_size:
             continue
         if key not in answer_keys(worlds/f'{game}-things.svo'):
             raise SystemExit(f'FAIL: {game} room {key[0]}: object {key[1]} not answered (verb {key[2]} from {key[3]}) with the one played there as it starts '
@@ -1067,6 +1069,31 @@ def check_stone_lock(worlds):
     if wrong:
         raise SystemExit(f'FAIL: Fate of Atlantis\'s stone lock not filed as room 81\'s scripts play it: {wrong} (export atlantis again: tools/export_worlds.py)')
     return len(grid) + len(aims) + len(arrivals) + len(used) + len(pushed)
+def check_template_places(worlds):
+    """(From 0562) Fate of Atlantis's template rooms' instances as places of
+    their own, wherever its export is 0562's (atlantis-v55 as stacked; v65 as written):
+    the labyrinth's cells (room 50's) and the catacombs' (51's) and room
+    72's 178 to 181 each its scene and its things; 50, 51 and 72 none
+    (absent or empty), nor 145, 168 (no place in their entries), 147, 159,
+    173 or 182 (no door in); 178's 985 and 988, 179's 981 and 181's 978
+    touchable; 985's Pick up in 178 answered. The number of places."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 55):
+        return 0
+    if not path.exists() or not path.stat().st_size:
+        raise SystemExit('FAIL: Fate of Atlantis\'s things not exported (export atlantis again: tools/export_worlds.py)')
+    places = [140, 141, 142, 143, 144, 146] + list(range(148, 159)) + [160, 161, 162, 163, 164, 165, 166, 167, 169, 170, 171, 172] + list(range(174, 182))
+    found = things_of(path)
+    wrong = [r for r in places if r not in found or not (worlds/f'atlantis-{r}.svw').exists() or not (worlds/f'atlantis-{r}.svw').stat().st_size]
+    wrong += [('no place', r) for r in (50, 51, 72, 145, 147, 159, 168, 173, 182)
+              if r in found or ((worlds/f'atlantis-{r}.svw').exists() and (worlds/f'atlantis-{r}.svw').stat().st_size)]
+    touchable = {(178, 985), (178, 988), (179, 981), (181, 978)}
+    wrong += [('untouchable', r, o) for r, o in sorted(touchable) if o not in found.get(r, {}) or found[r][o][1] & AWAY]
+    if not any(k[:3] == (178, 985, PICK_UP) for k in answer_keys(path)):
+        wrong.append(('no Pick up', 178, 985))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s template rooms\' instances not places of their own: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return len(places)
 
 
 def answer_effects(path):
@@ -2715,6 +2742,9 @@ if __name__ == '__main__':
         catPicks = check_cat_picks(worlds)
         if catPicks:
             print(f'PASS: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines answered by the ones the new engine draws (209 and 210): {catPicks} rows (from 0541)')
+        templates = check_template_places(worlds)
+        if templates:
+            print(f'PASS: Fate of Atlantis\'s labyrinth\'s and catacombs\' cells and room 72\'s 178 to 181 places of their own, 50, 51 and 72 none: {templates} places (from 0562)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4778,6 +4808,15 @@ if __name__ == '__main__':
         if am:
             print(f'PASS: {am.group(1)} of Fate of Atlantis\'s market played as a player plays them (Algiers by the path: its people, the trader\'s wish drawn and his trade, 309 to 307\'s man, the knife trick, actor 11\'s 865), '
                   f'{am.group(3)} touched by path, {am.group(4)} traded, {am.group(5)} given, {am.group(6)} tricks, {am.group(7)} kept')
+        # (From 0562) Fate of Atlantis's template rooms' instances as places,
+        # where its export is 0562's (atlantis-v55 as stacked; v65 as written).
+        tp = re.search(r"selftest Fate of Atlantis's template places: (\d+) of (\d+) played as a player plays them .*?, (\d+) doors, (\d+) moved, (\d+) kept through saves and loads; (\d+) failed", output)
+        tpCases = 6 if exported_since(worlds, 'atlantis', 55) and (worlds/'atlantis-178.svw').exists() else 0
+        if tpCases and (not tp or tp.group(6) != '0' or tp.group(1) != tp.group(2) or int(tp.group(2)) < tpCases or int(tp.group(3)) < 7 or int(tp.group(4)) < 2 or int(tp.group(5)) < 2):
+            raise SystemExit('FAIL: Fate of Atlantis\'s template places (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if tp:
+            print(f'PASS: {tp.group(1)} of Fate of Atlantis\'s template places played as a player plays them (cells and room 72\'s instances through their doors; saves in the old 72 and 50 loaded at 178 and 161), '
+                  f'{tp.group(3)} doors, {tp.group(4)} moved, {tp.group(5)} kept')
         if mc:
             print(f'PASS: {mc.group(1)} of Fate of Atlantis\'s Monte Carlo played as a player plays them (Trottier\'s talk: 286 given on the fists\' and the wits\' paths, 926 asked of, the seance set up into room 28 and back), '
                   f'{mc.group(3)} given, {mc.group(4)} asked, {mc.group(5)} set up, {mc.group(6)} kept')

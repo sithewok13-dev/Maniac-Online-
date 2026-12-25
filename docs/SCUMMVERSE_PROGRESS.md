@@ -42521,3 +42521,228 @@ Not tested on an iPhone.
   kWorldCastGoneBacks (0550's, renamed); talk begins 36, rows 53;
   sessionVerb keeps 0519's `carried` and hold, with 0556's `late` end;
   0541's figurine checks leave room 29's arrival classes out.
+
+## Patch 0562 — Fate of Atlantis's template rooms' instances as places: the labyrinth's and the catacombs' cells, room 72's 178 to 181 (atlantis export version 55)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the maps, the export's scene and things passes and the sandbox
+engine only). Fate of Atlantis's export goes to version 65 ("atlantis-v65",
+catalog `? 40`), provisional: the stacker renumbers. Incremental on 0550
+(base live 8591b97 + 0485, 0486, 0499, 0510-0512, 0530, 0550). Item T1 of
+wip/dec22/atl16/design.md (atl14b 13a, extended to room 72). Read again with
+descumm: rooms 50 and 51's entries and every door object's Walk (by
+VAR_ROOM), room 72's entry, local 200 and its door objects, the doors into
+them of rooms 33, 52-54, 56, 57, 59-61 and 69, and the boot script's
+pseudo-room mapping. Nothing was copied: numbers only.
+
+### What the original does
+
+- The boot script maps pseudo rooms onto templates (o5 pseudoRoom): 140-161
+  onto room 50, 162-177 onto 51, 178-182 onto 72 (its other mappings are
+  not touched here).
+- Room 50's entry draws one cell per VAR_ROOM branch (140-144, 146-161; 145
+  has none) and else loads room 2; room 51's likewise (162-167, 169-177; 168
+  none). Each cell door's Walk picks its target by VAR_ROOM (the door table
+  of atl14b 13a, re-read here: identical).
+- Room 72's entry starts local 200, which furnishes 178-182 by VAR_ROOM and
+  puts the one played by Var 224 (the room come from): in 178 at 974 unless
+  from 49 (or at 992 from 81), in 179 at 981 (from 69) or 982 (from 178), in
+  180 at 982 (from 59), in 181 at 971 (from 59, with local 201) or 983.
+- Room 72's doors by VAR_ROOM: 178's 974 to 179 (after the quake, 934
+  carried); 179's 982 to 178 (refused on path 1), 981 to 69@942, 984 a Use
+  of 985 (local 207, then 49); 180's 982 to 59@812, 987 to the map (local
+  206); 181's 983 to 33@381 (untouchable until 978's Use with 1001), 978's
+  Use with 1001 to 41. 971 has no events at all; 974 and 982 in 181 and 982
+  in 182 only say a line: no way.
+- Var 412 (1-3) is drawn on the first arrival in cell 177 and picks the
+  trapdoor's cell: 146's 610 and 157's 647/648 (1), 171's 695/696 (2),
+  174's (3).
+
+### What changes
+
+- **Catalog.**
+  - `worldMapResource(game, room)` and `worldMapPseudo(game, room)`: a v5 or
+    v6 game's (kWorldGames' version, not an edition's: Monkey Island stays
+    version 4 there, its CD edition unchanged) map row of 128 and over drawn
+    from another room's resource.
+  - `kWorldPresetInstances`: only the Sahara `{4, 20, 138}` (the cells
+    `{4, 50, 161}`, `{4, 51, 169}` dropped).
+  - `kWorldPresetInstanceClassesOn`: `{4, 51, 641, 19}` -> `{4, 169, 641,
+    19}` (keyed by the pseudo room itself).
+  - `kWorldPresetInstanceVars`: `+ {4, 178, 224, 179}` (178 as arrived at
+    from 179: local 200 puts the one played at 974).
+  - `kWorldPresetVars`: `+ {4, 412, 1}` (the trapdoor in 157, the maps
+    static); `kWorldArrivalVars`: `{4, r, 412, 1, 1}` for r = 146, 157, 171,
+    174, 177 (the things export starts from the game's start, where 412 is
+    0 until 177 draws it).
+  - New table **`kWorldPlaceMoves {game, from, to}`** (after
+    kWorldLegacyPlaces), rows `{4, 50, 161}`, `{4, 51, 169}`, `{4, 72, 178}`,
+    with `worldPlaceMoved()`.
+  - Version `? 40`, header "atlantis-v65 (provisional)".
+- **Maps** (by hand; tools/world_maps.py gets a note only): atlantis rooms
+  73 -> 107 (50, 51, 72 dropped; 33 cells and 178-181 added, resource the
+  template, in the boot script's mapping); links 260 -> 333 (16 rows of 50,
+  51 and 72 dropped, 81 cell doors and 8 of room 72's instances added, the
+  22 rows into them retargeted). Not listed: 145 and 168 (no branch), 147,
+  159, 173 and 182 (no door leads in).
+- **Export** (scummverse_world_export.inc, ~45 lines):
+  - the scene: `pseudo` also for a `worldMapPseudo` room of a v5/v6 game
+    (its resource from the mapper, checked against the map: "pseudo room not
+    mapped"), staged as an instance is (its own rows first, the game kept and
+    put back after: `keep.take`);
+  - the mapper set from the map's rows for those too;
+  - an older export's scene of a moved place emptied (as a room no longer
+    exported);
+  - the things pass: a pseudo room's own rows on every arrival, and
+    `resourceOf` (a thing carried from 178 is room 72's resource's).
+- **Sandbox.** `movedPlace()` / `placeMoved()`: a place no longer installed
+  that kWorldPlaceMoves moves, where `to` is installed. Applied to an
+  Explore save's place and to its records keyed by place (pictures,
+  carried, stains, turned, seen, touched, later steps), the wanderers' saved
+  places, the van's and the tour's places, the lights' keys, the way back,
+  and `scummverse_place`. New verbs self-test `atlantisTemplatesPlayed()`
+  (6 cases, below).
+- **Tests.** tools/test_panel.cpp: new case (catalog, maps, other games);
+  two updated lines (the 0486 case's link count, the 0510 case's arrival
+  rows). tools/test_sandbox_engine.py: `check_template_places`, the verbs
+  line's regex, and the 0293 case list's room 50 key as 161 from v65 (an
+  empty scene skipped).
+
+### Not as the design had it
+
+- Left out, no target established or not a walk in the plain export (path 3):
+  180's 971 (no events), 181's 974 and 982 (only a line), 182 (no door in),
+  171's and 174's 696 (drawn only with Var 412 at 2 / 3), 154's 652 and
+  157's 648 (the hatch and the trapdoor: T5), 159's three (159 no door in).
+  So 81 cell doors (the plan's 83 less 171/174's 696).
+- 179's 981 not `switched` (the design's 1): Explore keeps doors walkable
+  (open question 1's default), it is touchable on path 3, and switched with
+  69's 942 as its pair the doors self-test's switched-pair check expects a
+  picture the game never draws ("the switched door back left shut").
+- `worldMapPseudo` keys on kWorldGames' version (5 or 6), not on the
+  running edition's, so a v5 edition of a game the catalog has at 4 (Monkey
+  Island CD) is unchanged.
+- Room 181's arrival from 59 (local 201/202, actor 4's talk) is not
+  modelled: 59's 813 is a plain door (open question 7's default).
+
+### Mutations (each applied alone, built, checked, put back)
+
+- M1 the scene's pseudo key back to v3/v4 only: every cell and 178-181
+  skipped ("room out of range"); check_template_places fails.
+- M2 the mapper's guard back to v3/v4 only: every one skipped ("pseudo room
+  not mapped"); check_template_places fails.
+- M3 the things pass's `resourceOf` not lifted: the things pass stops in the
+  engine (an object looked for in room 149's resource), no things file and
+  no version marker: the Atlantis export is unfinished.
+- M4 178's map row resource 50: "room 178 not set up (pseudo room not
+  mapped)"; check_template_places fails (178 no place, 985/988, Pick up);
+  test_panel fails (line of the new case).
+- M5 kWorldPlaceMoves' {4, 72, 178} dropped: verbs case 5 fails ("not
+  loaded at 178"); test_panel fails.
+- M6 182 listed as a room: 182 exported; check_template_places fails;
+  test_panel fails.
+- M7 no `keep.take` for a pseudo room: other cells' scenes differ (150 on:
+  the earlier cells' entries leak into later ones), caught by the byte
+  comparison with the plain export.
+- M8 the shelf row back to `{4, 51, 641, 19}`: test_panel fails.
+- **Not caught** M9 (a pseudo room's own rows not set on the things pass's
+  arrivals): the Atlantis-only export is byte-identical to the unmutated one
+  (169's shelf and 178's Var 224 change nothing there today). Kept, so the
+  things pass arrives as the scene is staged (T2 reads 178's things).
+  **Owed (coordinator, 2026-12-25):** T2's patch must add the test that
+  catches M9 (a things-pass arrival on a pseudo row, or a test_panel check),
+  and close it in T2's doc.
+- M10 (movedPlace without its `installed(to)` guard): not run, review only
+  (every `to` is installed in these exports).
+
+### Tests
+
+- Build (`make -C build/null`): rc 0.
+- `bin/run-all.sh` (portable unit tests, sanitizers): 21 passed, 0 failed
+  (test_world's reachability over the 107 rooms included).
+- `tools/test_panel.cpp`: 201 PASS, including the new 0562 case.
+- Atlantis-only export: rc 0, 107 atlantis scenes (37 new: 140-144, 146,
+  148-158, 160-167, 169-172, 174-181; no 50, 51, 72). Against 0550's
+  (exp/a-t9) only atlantis-things.svo differs (talks, fists and every other
+  scene byte-identical). 161's scene equals 0550's atlantis-50.svw and 169's
+  equals 0550's atlantis-51.svw but for the room number (byte 4). Every
+  answer key of 0550's things file, 50 and 51 re-keyed to 161 and 169, is in
+  the new one (6650 of 10756; the new ones are the new cells' and 178-181's,
+  985 used with things elsewhere, and room 57's 800-803 by the cells').
+- Exported over a copy of 0550's export: atlantis-50/51/72.svw emptied
+  (0 bytes), every other file as a fresh export's.
+- Doors self-test (Atlantis-only): 393 tried, 393 through, 0 failed, 13 not
+  shown here (0550's: 327 tried, 6 not shown). Tour self-test: 144 stops (131
+  on foot, 13 warped), 0 doors not reached, 0 failed.
+- Verbs self-test "Fate of Atlantis's template places": 6 of 6, 7 doors, 2
+  moved, 2 kept through saves and loads, 0 failed:
+  1. 149's 613 to 169.
+  2. 141's 610 to room 52, back by 52's 704 to 141.
+  3. 179's 982 to 178, back by 178's 974 to 179.
+  4. 59's 812 to 180; 33's 381 to 181.
+  5. A save rewritten to the old room 72, 985 carried from 72 and a
+     wanderer at the old 51: loaded at 178, 985 carried from 178, the
+     wanderer at 169; placeMoved moves 72 to 178 and 50 to 161, not 49.
+  6. A save rewritten to the old room 50 with 602 in picture 1: loaded at
+     161, 602 so.
+  (On the Atlantis-only export the overall verbs line has 2 failures, both
+  the mansion's, the same as 0550's own Atlantis-only run; every Atlantis
+  line 0 failed. The full run below has none.)
+- Two full exports (fe.sh): identical to each other (diff -r, 1308 files).
+  Against 0550's full export (exp/f-0550b): all 1167 files of the other
+  games byte-identical (Monkey Island's 23 pseudo scenes included);
+  Atlantis: atlantis-things.svo differs, the 37 new scenes and the v65
+  marker added, 50/51/72 and the v53 marker absent; nothing else.
+- `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full
+  export>`: exit 0 (228 PASS; doors 1939 tried, 1927 through, 0 failed;
+  tour 830 stops, 0 doors not reached).
+- Chain check: the engine patch applied with `git apply --cached` to 0550's
+  index gives the working tree's tree (write-tree equal).
+- Not run: the story differential (no stock 2.9.1 build in this tree);
+  Story mode code is not touched.
+
+### Counts for the stacker
+
+- Atlantis export version 65 (catalog `? 40`), provisional.
+- Maps: atlantis 107 rooms (+34), 333 links (+73).
+- New table kWorldPlaceMoves (3 rows); kWorldPresetVars +1, kWorldArrivalVars
+  +5, kWorldPresetInstanceVars +1, kWorldPresetInstances -2,
+  kWorldPresetInstanceClassesOn row re-keyed.
+- Kept classes: none (+249..+259 untouched). ValueBits: none. Session
+  values: none. Carried-value rows: none. No new pseudo-value.
+
+### Row-address bug class (coordinator, 2026-12-25)
+
+0562's two new export sites take the game's index by `worldGameIndex()`
+(new, in the catalog next to `worldGame()`: by gameid, -1 none), never by
+a pointer difference into kWorldGames (a static table, one copy per
+translation unit). The landed sites that still do so are fixed separately
+by the root fix patch 0680, which adds the same helper. Re-checked after
+the change: build rc 0; ut 21/21; test_panel 201 PASS; Atlantis-only
+export identical to the previous one; template places self-test 6 of 6,
+0 failed; doors and tour PASS; a third full export identical to the first.
+
+Not tested on an iPhone.
+
+### Reissue (2026-12-25): worldGameIndex as 0680 writes it
+
+0680 (landed) adds the same helper in the same place. 0562's copy is now
+byte-identical to 0680's: `static inline int worldGameIndex(const WorldGame *g)`,
+with the same body. That is the only change from the first issue; the engine tree
+is b1bcdaa1, chain-checked against 0550's index. The stacker's regen_0680.py adds
+worldGameIndex only where it is missing, so 0562's copy is kept.
+Checks on the reissue: build rc 0. run-all.sh: portrait, mobile_layout, seats,
+conversation, camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan,
+net, net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks, talks-tsan
+all PASS. CI's build.yml list with CI's flags: test_bootstrap, test_startup,
+portrait, mobile_layout, seats, conversation, text, net (ASan/UBSan), net (TSan),
+world, test_talk_runtime all PASS. Not re-run on the reissue: the exports and the
+self-tests (only the parameter's name and its linkage changed).
+
+- Stacked in stack18 on 0556: atlantis 30 (v55 as stacked: v65 as written;
+  its test_panel and sandbox-suite version gates and the door-check tuple
+  moved to 55); written on 0550 beside 0556, its additions put after 0556's
+  at the same places (sandbox's self-test, test_panel's cases, the sandbox
+  suite's checks); kWorldPresetVars: Var 412 after the stack's rows;
+  scummverse_world_maps.inc's map rows merged row by row against 0550's
+  (Atlantis's from 0562, the other games' as stacked).

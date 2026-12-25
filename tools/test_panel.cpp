@@ -10936,7 +10936,7 @@ int main() {
 			statues += l.room == 7 && l.object >= 116 && l.object <= 119;
 			chute += l.room == 7 && l.object == 113 && l.target == 3;
 		}
-		assert(map && map->linkCount == 260 && !statues && chute == 1);
+		assert(map && map->linkCount == 260 - 16 + 81 + 8 /* (from 0562 the cells' and room 72's instances' doors: see its case) */ && !statues && chute == 1);
 	}
 	std::puts("PASS: from 0486 Fate of Atlantis's Lost Dialogue by the wax cat (room 7's cat figurines no ways down, room 3's furnace by bit 219, kWorldHandsOns) in the catalog");
 	// (From 0499) Fate of Atlantis's stones: 934 to 936 owned by none as the
@@ -11000,7 +11000,7 @@ int main() {
 		// (Room 7's entry's scratch values on every arrival: the cat's figurine
 		// 210 at 119, its actor 213 at 8, 119 less 116 plus 5.)
 		int entry = 0;
-		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.game == atlantis) { assert(a.room == 7 && a.always && ((a.var == 210 && a.value == 119) || (a.var == 213 && a.value == 119 - 116 + 5))); ++entry; }
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.game == atlantis && a.var != 412 /* (from 0562 the trapdoor's: see its case) */) { assert(a.room == 7 && a.always && ((a.var == 210 && a.value == 119) || (a.var == 213 && a.value == 119 - 116 + 5))); ++entry; }
 		assert(entry == 2);
 	}
 	std::puts("PASS: from 0510 Fate of Atlantis's room 7's cat figurines drawn as actors (116, 117 and 119; the trap's, 118, never), in the catalog");
@@ -11462,6 +11462,84 @@ int main() {
 		assert(walk && walk->script == 136 && walk->talk == 211 && !worldTalkWalkUp(atlantis, 27) && sizeof(kWorldTalkWalkUps) / sizeof(kWorldTalkWalkUps[0]) == 1);
 	}
 	std::puts("PASS: from 0556 Fate of Atlantis's Algiers market (its five talks by the path, the trader's wish drawn and his trade, 307's man's Give, Sophia's distraction and the knife trick's session, actor 11's 865), in the catalog");
+	// (From 0562) Fate of Atlantis's template rooms' instances as places of
+	// their own (worldMapPseudo): the labyrinth's cells (resource 50: 140 to
+	// 144, 146, 148 to 158, 160, 161), the catacombs' (51: 162 to 167, 169 to
+	// 172, 174 to 177) and room 72's 178 to 181; no 50, 51, 72, nor 145, 168
+	// (no place in their entries), 147, 159, 173, 182 (no door in); only the
+	// Sahara an instance still; 169's shelf by itself, 178 arrived at as from
+	// 179; Var 412 at 1 (the trapdoor in 157) preset and on every arrival in
+	// the cells that read it; 50, 51 and 72 moved (kWorldPlaceMoves); no
+	// other game's map row a later pseudo room; version 65 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 55); // (v55 as stacked: v65 as written)
+		assert(!worldPresetInstance(atlantis, 50) && !worldPresetInstance(atlantis, 51) && worldPresetInstance(atlantis, 20) == 138);
+		assert(sizeof(kWorldPresetInstances) / sizeof(kWorldPresetInstances[0]) == 1);
+		assert(sizeof(kWorldPresetInstanceClassesOn) / sizeof(kWorldPresetInstanceClassesOn[0]) == 1 && kWorldPresetInstanceClassesOn[0].game == atlantis &&
+			kWorldPresetInstanceClassesOn[0].room == 169 && kWorldPresetInstanceClassesOn[0].object == 641 && kWorldPresetInstanceClassesOn[0].cls == 19);
+		int instanceVars = 0;
+		for (const WorldPresetInstanceVar &v : kWorldPresetInstanceVars) if (v.room == 178) { assert(v.game == atlantis && v.var == 224 && v.value == 179); ++instanceVars; }
+		assert(instanceVars == 1);
+		int presets = 0, arrivals = 0;
+		for (const WorldPresetVar &v : kWorldPresetVars) if (v.game == atlantis) { assert(v.var == 412 && v.value == 1); ++presets; }
+		for (const WorldArrivalVar &a : kWorldArrivalVars)
+			if (a.game == atlantis && a.var == 412) { assert(a.value == 1 && a.always && (a.room == 146 || a.room == 157 || a.room == 171 || a.room == 174 || a.room == 177)); ++arrivals; }
+		assert(presets == 1 && arrivals == 5);
+		assert(sizeof(kWorldPlaceMoves) / sizeof(kWorldPlaceMoves[0]) == 3);
+		for (const WorldPlaceMove &m : kWorldPlaceMoves) assert(m.game == atlantis);
+		assert(worldPlaceMoved(atlantis, 50) == 161 && worldPlaceMoved(atlantis, 51) == 169 && worldPlaceMoved(atlantis, 72) == 178 && worldPlaceMoved(atlantis, 49) == 49 && worldPlaceMoved(0, 50) == 50);
+		const WorldMap *map = worldMap(atlantis);
+		assert(map && map->roomCount == 73 - 3 + 33 + 4 && map->linkCount == 333);
+		const int cells50[] = {140, 141, 142, 143, 144, 146, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 160, 161};
+		const int cells51[] = {162, 163, 164, 165, 166, 167, 169, 170, 171, 172, 174, 175, 176, 177};
+		for (int r : cells50) assert(worldMapResource(atlantis, r) == 50 && worldMapPseudo(atlantis, r));
+		for (int r : cells51) assert(worldMapResource(atlantis, r) == 51 && worldMapPseudo(atlantis, r));
+		for (int r = 178; r <= 181; ++r) assert(worldMapResource(atlantis, r) == 72 && worldMapPseudo(atlantis, r));
+		for (int r : {50, 51, 72, 145, 147, 159, 168, 173, 182}) assert(!worldMapResource(atlantis, r) && !worldMapPseudo(atlantis, r));
+		assert(!worldMapPseudo(atlantis, 49) && !worldMapPseudo(atlantis, 20));
+		int pseudo = 0;
+		for (int i = 0; i < map->roomCount; ++i) pseudo += map->rooms[i].room >= 0x80;
+		assert(pseudo == 33 + 4);
+		// (Every link's room and target a listed room; none into or out of
+		// the old rooms nor the cells no door leads into; 142's 610 and 613
+		// drawn on the fists' path only, switched; room 72's instances'.)
+		auto listed = [&](int room) { for (int i = 0; i < map->roomCount; ++i) if (map->rooms[i].room == room) return true; return false; };
+		int cellDoors = 0, doors72 = 0, into = 0;
+		for (int i = 0; i < map->linkCount; ++i) {
+			const WorldLink &l = map->links[i];
+			assert(listed(l.room) && listed(l.target));
+			for (int r : {50, 51, 72, 145, 147, 159, 168, 173, 182}) assert(l.room != r && l.target != r);
+			cellDoors += l.room >= 140 && l.room <= 177;
+			doors72 += l.room >= 178 && l.room <= 181;
+			into += l.room < 128 && l.target >= 140 && l.target <= 181;
+			if (l.room == 142 && (l.object == 610 || l.object == 613)) assert(l.switched);
+			if (l.room == 142 && l.object == 612) assert(!l.switched);
+		}
+		assert(cellDoors == 81 && doors72 == 8 && into == 22);
+		const WorldLink *l = worldLinkFrom(atlantis, 149, 613);
+		assert(l && l->target == 169 && l->arrival == 679);
+		assert((l = worldLinkFrom(atlantis, 52, 704)) && l->target == 141 && l->arrival == 610);
+		assert((l = worldLinkFrom(atlantis, 179, 982)) && l->target == 178 && l->arrival == 974 && l->switched);
+		assert((l = worldLinkFrom(atlantis, 69, 942)) && l->target == 179 && l->arrival == 981 && l->switched);
+		assert((l = worldLinkFrom(atlantis, 59, 812)) && l->target == 180 && l->arrival == 982 && !l->switched);
+		assert((l = worldLinkFrom(atlantis, 33, 381)) && l->target == 181 && l->arrival == 983);
+		assert(!worldLinkFrom(atlantis, 180, 971) && !worldLinkFrom(atlantis, 181, 974) && !worldLinkFrom(atlantis, 181, 982)); // (no Walk there: walls)
+		assert(!worldLinkFrom(atlantis, 154, 652) && !worldLinkFrom(atlantis, 157, 648) && !worldLinkFrom(atlantis, 171, 696) && !worldLinkFrom(atlantis, 174, 696)); // (the hatch's and the trapdoor's, later)
+		// (No other game's map row a later game's pseudo room; Monkey Island's
+		// still its version's: 130 to 132 resource 1, 201 to 220 resource 58.)
+		for (int g = 0; g < worldGameCount(); ++g) {
+			const WorldMap *m = worldMap(g);
+			for (int i = 0; m && g != atlantis && i < m->roomCount; ++i) assert(!worldMapPseudo(g, m->rooms[i].room));
+		}
+		int monkey = 0;
+		const WorldMap *mi = worldMap(0);
+		for (int i = 0; mi && i < mi->roomCount; ++i)
+			if (mi->rooms[i].room >= 0x80) { assert(mi->rooms[i].resource == (mi->rooms[i].room <= 132 ? 1 : 58)); ++monkey; }
+		assert(monkey == 23 && kWorldGames[0].version == 4);
+	}
+	std::puts("PASS: from 0562 Fate of Atlantis's template rooms' instances as places (the labyrinth's and the catacombs' cells, room 72's 178 to 181; kWorldPlaceMoves; Var 412 at 1), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
