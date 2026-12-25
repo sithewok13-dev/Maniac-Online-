@@ -49803,3 +49803,79 @@ and scened lines keep 0634's timed-starter skip. monkey 24 as landed.
 0660's talk runs after 0602's depth helper. 0661's counted and scened
 lines keep 0634's timed-starter skip. The patches bootstrap to the stacked
 tree. Not tested on an iPhone.
+
+## Patch 0662 (was 0528) — Monkey Island 2's Part III begun: the swamp's crate shown once Wally is taken, opened, closed and used, the voyage to LeChuck's fortress (monkey2 export version 62)
+
+Written on the live tree through 0483 (8591b97) plus mi2r's 0484 (S/mi2r/out/0484-engine.patch, 0484-root.patch); mi2a, item B1 of S/mi12s/design.md.
+
+Read with descumm from the user's copy; nothing copied (numbers only).
+
+### What it does
+
+- Room 20 (the swamp): its entry shows the crate (210) in picture 1 and touchable only while bit 259 is set (Wally taken by LeChuck once the juju bag is given, 0347). Before this patch the crate was never touchable, so Part III could not be begun in Explore.
+  - `kWorldValueArrivals` `{1, 20, 0x8000 + 259, 1, 1, …}`: the arrival with 259 at 1.
+  - `kWorldShutDoors` `{1, 20, 210, 0, 0, 0, 0, 0x8000 + 259, 1}`: the crate is a maps link (20 → 70), and the arrival export skips doors unless a shut-door row's `opens` names the arrival. Without this row the export said "arrived at with 259 at 1 as without it" and the self-test failed (see Tests). The crate's entry has no opener thing of its own, so `thing` and `kind` are 0 (the first row with no opener thing; nothing reads them for a row with `opens`).
+  - `kWorldDoorVerbs` `{1, 20, 210, kWorldVerbUse}`: the crate's way is its Use. Its verb-7 script opens it if shut, puts the one played in it, then global script 50 sails (rooms 67 and 68, not shown) to LeChuck's fortress, room 70.
+  - `kWorldPastPictures` `{1, 20, 210, 2}`: the crate's readers are played from its picture 2 (opened) too, so its Close from 2 is filed. Without it the export filed answers from pictures 0 and 1 only, and the self-test's Close did nothing (see Tests).
+- `kWorldValueReaders`: 210's Use, Open and Close read 259, so their answers are filed next to the arrival's. In the export, Use goes to room 70 with 259 at 0 and at 1 (the crate's own script does not read 259: what gates it is the entry, i.e. touchability); Open from picture 1 gives picture 2.
+- Export (scummverse_world_export.inc): an arrival used to file a door's touch alone (touch-only). From 0528 a shut door of no opener thing of its own (`kWorldShutDoors` `thing` 0) that the arrival opens also has its picture filed, where the entry changes it. Without this the crate was filed touchable but in picture 0, and the self-test failed. Other doors are filed as before. No other game has such a row, so no other game's files change.
+- Sandbox (sandbox.cpp, act()): a door whose answer reads a value kept was asked from its picture 1 alone (0 or 1, its shown bit). From 0528 a door with a `kWorldPastPictures` row that is in that picture is also asked from it, as ownAnswer answers it. That is the crate opened (picture 2), closed. Only the crate is a door with such a row, so no other game's play changes.
+- `worldExportVersion("monkey2")` 61 → 62.
+- Story mode is unchanged: only the catalog and the Explore sandbox read these rows.
+
+### Files
+
+- engine/common/scummverse_world_catalog.h — the rows above, the version.
+- engine/engines/scumm/scummverse_world_export.inc — the crate's picture filed by its arrival (above).
+- engine/engines/scummverse/sandbox.cpp — the door asked from its past picture (above).
+- engine/engines/scummverse/sandbox.cpp, sandbox.h — the Monkey Island 2 "Largo's things" self-test: crate untouchable before 259; with 259 touchable in picture 1, opened (2), closed (1), kept through a save and a load, used → room 70 (`Mi2Largo::crate`, reported in its summary line).
+- tools/test_panel.cpp — the 0528 catalog case.
+- tools/test_sandbox_engine.py — `check_crate` (the exported answers) and the self-test line check (`largo62`).
+
+### Tests
+
+All runs went through S/fix/heavy.sh, on live 8591b97 + 0484, with this patch applied.
+
+- Build (build/null, make -j2): ok.
+- Unit tests (S/ut/run-all.sh): 21 passed, 0 failed.
+- Monkey Island 2-only export (monkey2-v62): exit 0. Its warnings are the same as 0484's apart from the version file's name.
+- Self-tests on that export:
+  - verbs: Largo's things 8 of 8, 0 failed (before this patch's fixes: 7 of 8, the crate's Close).
+  - doors: exit 0. tour: exit 0.
+  - Every other self-test line is identical to 0484's run. Verbs exits 17 there and on 0484 alike, from games not in a one-game export.
+- Two full exports (every game, the 0528 binary): byte-identical, 1273 files each.
+  - Against the full export of the 0484 binary, only monkey2-things.svo and the version file (v61 → v62) differ.
+  - That 0484 export differs from S/worlds-1 (8591b97) only in 0484's own monkey2 files.
+  - The warnings (1609) are the same.
+- Self-tests on the full export (0528 binary):
+  - Largo's things 8 of 8. doors exit 0. tour exit 0.
+  - verbs exits 17, as the 0484 binary does on its own full export. Their self-test lines are identical apart from Largo's line, which adds the crate, and the random counts of the Full Throttle ride and the Atlantis fist fight. So the failure is pre-existing, not this patch's.
+- tools/test_sandbox_engine.py on the final (0529) full export: `check_crate` PASS ("10 answers"). Its only FAIL is "sandbox verbs", the same pre-existing verbs exit 17 as above.
+- Catalog mutations, each caught by test_panel (abort at its own assertion; the unmutated test passes):
+  - the shut door's openValue 1→2;
+  - the crate's door verb Use→Open;
+  - the past picture 2→3;
+  - the arrival bit 259→258.
+- Engine/catalog mutations, rebuilt, exported and self-tested:
+  - the shut-door row removed: an arrival warning, and Largo 7 of 8 (the crate touchable before 259);
+  - the past-picture row removed: Largo 7 of 8 (the crate's Close).
+- Patch chain: git apply --cached of 0528-engine (with --directory=engine) and 0528-root applies on live + 0484, and reproduces the working files exactly.
+
+
+### Rebased by mibuild (on 0661)
+
+The tree is live + FINAL 0484/0491/0507/0508/0509 + 0660 + 0661, then 0528, then 0529. 0528 and 0529 here are regenerated against it: engine relative to engine/, root relative to the project root. The test results under "Tests" above are mi2a's, on its own base. The runs below are mibuild's, on this stack, with the binary of the final 0529 (0528's own changes are included in it).
+
+- Merge: one conflict, the version line in `worldExportVersion` (0661 had monkey2 36): taken as 37, monkey2-v62. Nothing else changed.
+- The pre-existing verbs exit 17 noted above (0484's sum, 6115+62 != 6180) is gone: 0661 fixed it. On this stack verbs exits 0 (see 0529's runs).
+- The swamp's crate on the final stack's full export: `check_crate` PASS ("10 answers (from 0528)"), and the Largo's things line has the crate (8 of 8).
+- Patch chain: on base + 0661, `git apply --cached` of 0528-engine (engine index) and 0528-root, then 0529's, reproduces the working tree exactly (engine tree hash equal; root files equal).
+
+- Not tested on an iPhone.
+
+- Stacked in stack19 on 0661: monkey2 37 (v62) as written. Numbered 0662:
+  bootstrap applies patches in file-name order, and 0528 sorts below landed
+  patches that its change comes after; its code and doc still name it 0528.
+  Past pictures, shut doors: its rows with the stack's; the export's door
+  picture with the stack's also-touch; check_crate before the stack's
+  valued_answers. Not tested on an iPhone.

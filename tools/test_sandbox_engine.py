@@ -1516,6 +1516,25 @@ def check_bar_stool(worlds):
     return len(stool) + len(held) + len(picked) + len(used)
 
 
+def check_crate(worlds):
+    # (From 0528) Monkey Island 2's swamp (room 20), wherever its export is
+    # 0528's (monkey2-v62), as its scripts have it: the crate's (210) Use,
+    # with bit 259 (Wally taken: the crate shown) as without it, the voyage
+    # to LeChuck's fortress (room 70), from its picture 1 (shut) and 0; its
+    # Open from 1 and its Close from 2 (opened) filed with the value too
+    # (going nowhere).
+    things = worlds/'monkey2-things.svo'
+    if not exported_since(worlds, 'monkey2', 62) or not things.exists():
+        return 0
+    crate = [a for a in valued_answers(things) if a[:2] == (20, 210) and not a[4]]
+    used = {(a[3], a[5]): a[6] for a in crate if a[2] == 8}
+    opened = [a for a in crate if a[2] == 4 and a[3] == 1]
+    closed = [a for a in crate if a[2] == 5 and a[3] == 2]
+    if used.get((1, 1)) != 70 or any(goes != 70 for goes in used.values()) or not opened or any(a[6] for a in opened) or not closed or any(a[6] for a in closed):
+        raise SystemExit(f'FAIL: Monkey Island 2\'s swamp\'s crate not used as room 20\'s scripts play it ({sorted(used.items())}, {len(opened)} opened, {len(closed)} closed) (export monkey2 again: tools/export_worlds.py)')
+    return len(crate)
+
+
 def valued_answers(path, takes=False, marks=None, others=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
@@ -2948,6 +2967,9 @@ if __name__ == '__main__':
         stools = check_bar_stool(worlds)
         if stools:
             print(f'PASS: Monkey Island 2\'s bar stool by what the mug holds and its pieces of the map counted, as rooms 39 and 40 and global 109 have them: {stools} answers (from 0484)')
+        crates = check_crate(worlds)
+        if crates:
+            print(f'PASS: Monkey Island 2\'s swamp\'s crate used by Wally taken, the voyage to LeChuck\'s fortress, as room 20 has it: {crates} answers (from 0528)')
         henry = check_henry(worlds)
         if henry:
             print(f'PASS: the Last Crusade\'s cells as their scripts lock and leave them, of {henry} answers with a value kept: the key, Henry found, the guards\' passes let go (from 0374)')
@@ -3635,6 +3657,12 @@ if __name__ == '__main__':
         stool = re.search(r"selftest Monkey Island 2's Largo's things: .*?the bar's stool used while its bartender waits, the contest lost to the beach and his grog poured again, (\d+) times; the pieces of the map counted, their Use carried by the count, (\d+) times[;)]", output)
         if largo61 and (not stool or int(stool.group(1)) < 1 or int(stool.group(2)) < 1):
             raise SystemExit('FAIL: Monkey Island 2\'s bar stool not used as a player uses it, or its pieces of the map not counted (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0528) where it is 0528's (monkey2-v62): the swamp's crate
+        # shown, opened, closed and used to LeChuck's fortress, at least once.
+        largo62 = largo61 and exported_since(worlds, 'monkey2', 62)
+        crate = re.search(r"selftest Monkey Island 2's Largo's things: .*?the voyage to LeChuck's fortress, (\d+) times[;)]", output)
+        if largo62 and (not crate or int(crate.group(1)) < 1):
+            raise SystemExit('FAIL: Monkey Island 2\'s swamp\'s crate not used as a player uses it (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
         if largo41 and (not ml or ml.group(5) != '0' or ml.group(1) != ml.group(2) or ml.group(4) != ml.group(1) or int(ml.group(2)) < largoCases or
                         (largoCases == 4 and int(ml.group(3)) < 15) or (largoCases >= 6 and int(ml.group(3)) < 25) or (largo45 and int(ml.group(3)) < 31) or (largo46 and int(ml.group(3)) < 33)):
             raise SystemExit('FAIL: Monkey Island 2\'s things of Largo\'s not as its game plays them (export Monkey Island 2 again: tools/export_worlds.py)\n' + output[-2000:])
