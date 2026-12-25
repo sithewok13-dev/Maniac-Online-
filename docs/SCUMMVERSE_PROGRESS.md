@@ -51200,3 +51200,187 @@ Not tested on an iPhone.
   held-row check replaces 0556's + 14 to + 19 one. Merged counts: kept 257
   (notes on each), readers 73, carried-need 7, cast-gone-backs 4; the
   Atlantis talks count filters room 49 too. Not tested on an iPhone.
+
+## Patch 0565 — Fate of Atlantis's desert dig: 931 on the team's path, given in the Thera dig, used with 917; 929 opened by it (atlantis export version 68, provisional)
+
+### Design followed (numbers only)
+
+- Team's path (238 kept 0): room 73's arrival from the stone lock's screen
+  (81), opened, gives 931 (its place room 67) besides 1012.
+- 917 used with 931: 931 owned by none (used up), 931 without class 12
+  (kept class + 257 at 1); 929 from 1 to 2, else to 4.
+- 929 Open from 0 reads + 221 and + 257 (its `also`): 1, 3 (1011 in), 2
+  (931 placed), 4 (both). Close as 0542 (+ 221 only).
+- Kept class + 257 = {4, 931, -12}; carried + 30 = {4, {67}, {931}}
+  (kWorldAtlantisCarried931). No ValueBits, no session value, no other
+  pseudo-value.
+- Wits and fists paths: 0542's behaviour kept (room 67's wits entry that
+  clears 931's class 12 is not played; + 257 stays 0 there; 931 is given
+  only on the team's path).
+
+Explore mode only; Story mode is unchanged (catalog, export pass, sandbox
+self-test and tools only). Fate of Atlantis's export goes to version 68
+("atlantis-v68", catalog `? 43`), provisional. Incremental on 0550 + 0562
++ 0531 + 0563 + 0564 + 0541 + 0542 (alternate index e-0564+0541+0542).
+Read with descumm (extracted into the private folder only): room 67's
+entry, its local 201, objects 917, 929 and 931; room 73's locals 207 and
+211; global 11. Nothing was copied: numbers only.
+
+### What the original does
+
+- **931** starts with class 12 (not in place). 931's own Use hands on to the
+  other thing (doSentence 8): 931 used with 917 is 917's Use with 931.
+- **Room 73's local 211** (arrival from 81 with bit 653): on the team's path
+  (game value 3), with actor 2 not in room 73, chains local 207, which
+  picks up 931 (pickupObject 931, 67), owner actor 2, then global 11 [931,
+  2, 1] sets its owner to actor 1 (the one played); 1012 likewise.
+- **917's Use with 931**: 931 loses class 12, owner 0; 929 from 1 to 2,
+  else 4; points.
+- **929's Open from 0**: 917 and 924 touchable; with 931 without class 12:
+  4 without 929's class 6, else 2; with 931's class 12: 3 without 929's
+  class 6, else 1. (classOfIs with a class below 128 tests that the class
+  is clear.)
+- **Room 67's entry** on the wits path (game value 2) clears 931's class 12
+  on every arrival (so the hatch opens at 2 or 4 there).
+- Room 67's local 201 (920's Use: the flight) reads 931's class 12 on the
+  team's path; 920 is a door in Explore (0542), not played.
+
+### What changes
+
+- **Catalog** (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses + 257 {4, 931, -12}; kWorldKeptValues + 257 {1}.
+  - kWorldCarriedValues + 30 {4, {67}, {931}}, named
+    kWorldAtlantisCarried931 (provisional).
+  - kWorldValueReaders + 1: {4, 67, 917, Use, 931} by 929's picture.
+  - kWorldValueAlsos + 1: 929's Open (reads + 221) also + 257.
+  - worldKeptClass, worldValueBits, worldCarriedValue and worldCarriedRoom
+    return nothing for a game below 0 (a held row, game -1, is found by no
+    lookup, even one by game -1: the coordinator's 0564 ruling 4).
+  - Version `? 43`, header note "atlantis-v68" (provisional).
+- **Export** (engines/scumm/scummverse_world_export.inc).
+  - The stone lock's arrival (both of its filing loops) also files a thing
+    of another place that the arrival gives (owned by the one played after
+    the opened arrival, not after the other), for things a row of
+    kWorldCarriedValues of the game places elsewhere, at that row's place:
+    room 73's team arrival now gives (67, 931) besides (73, 1012).
+  - The value-reader pass carries a row's `with` from the place a row of
+    kWorldCarriedValues names when no answer of the place gives it (as the
+    money's thing, 0465): 917's Use with 931 is played. In the merged base's
+    full export no reader row of any game was skipped as "never carried", so
+    no other game's file changes (checked: only atlantis files differ).
+- **Sandbox** (engines/scummverse/sandbox.cpp, .h): new verbs self-test
+  "Fate of Atlantis's desert dig's 931" (atlantisPlacedPlayed), three cases:
+  1. Team's path: 1006 shown, the dig lit, bit 650, the dial at 1, picks as
+     0531's case; 1006 pushed: the screen; the middle tapped: back in 73,
+     997 open, 931 and 1012 carried. Room 67: 929 opened 1; 931 used on 917:
+     not carried, + 257 at 1, 929 at 2; through a save and a load: + 257
+     kept, 929 at 2, 931 not carried; shut and opened: 2; 1011 on 917: 4,
+     + 221 at 1; 924 picked up: 1011 carried, + 221 at 0, 929 at 2.
+  2. Fresh, team's path: opened 1; 1011 in: 3; 931 (carried from room 67)
+     on 917: 4, + 257 at 1; shut and opened: 4.
+  3. Wits path (238 kept 1): + 257 at 0, opened at 1 (0542's behaviour).
+- **Tools**: test_panel 0565 case (+ the counts it changes); test_sandbox_
+  engine.py check_desert_dig from v68 (929 opened with + 257 at 2 and 4;
+  917 with 931 from 1 to 2 and 3 to 4, + 257 at 1; the team's opened arrival
+  alone gives (67, 931)) and the self-test's summary regex (3 cases, ≥ 1
+  given, ≥ 2 placed, ≥ 1 kept, 0 failed).
+
+### Merge of 0541 and 0542 (base, "local: merge 0541 0542 (not for push)")
+
+See the report; summary: engine by `git apply --3way` (0541 3 catalog
+conflicts, 0542 9 catalog conflicts; export, sandbox and sandbox.h clean),
+root by `git apply --3way` (0541: test_panel 3, test_sandbox_engine.py 1;
+0542: test_panel 9, test_sandbox_engine.py 1). Resolved additively, older
+patch's rows first; this chain's version `? 42` (v67) kept with "26 from
+0541 (merged), 27 from 0542 (merged)" in its list. 0542's kept classes
++ 220 and + 221 went into this chain's held slots + 220 and + 221 (0563's
+held run + 83 .. + 248 split: + 83 .. + 219 held, + 220, + 221, + 222 ..
++ 248 held), so + 249 .. + 256 keep their numbers; test_panel's held-range
+checks updated so. 0541's test_panel `trap < cat` (a row-address compare)
+replaced by an index search.
+
+### Deviations
+
+- 931's given is filed by the stone lock's arrival through the new export
+  rule, not by 0531's own filing (which filed room 73's things only, so
+  931 was not given before this patch).
+- Wits path: room 67's entry clearing 931's class 12 is still not played
+  (0542's reason: that arrival is not exported); + 257 stays 0 there.
+- 917's Use with 931 at 929's picture 2 or 4 (931 already in) is filed
+  as the game plays it (4), though unreachable (one 931).
+- The dock talk's question bits (coordinator ruling 5): not kept. Needs talks
+  openings above 128: the dock talk reads 7 two-way values, 2^7 = 128 openings,
+  exactly Talks::kMostOpenings; one more bit needs 256, all ten (401, 404, 405,
+  407, 408, 410-414) 2^17 = 131072. A shared patch next week (talk openings to
+  u16, also for Monkey Island 2's same limit) is to cover it.
+
+### Tests
+
+All on the user's own DOS data, null backend, heavy steps through heavy.sh.
+
+- Build (make -C build/null -j4): rc 0, no new warning (one new -Wshadow
+  in the first try fixed before the final build). Final binary bin-f65.
+- test_panel (pq.sh): exit 0, 207 PASS lines (206 on the merged base), the
+  0565 case among them.
+- run-all.sh: 21 of 21, twice (the second on the final source, alone) (portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks, talks-tsan).
+- ci-unit.sh: 19 of 19 PASS (bootstrap, startup, portrait-build, portrait,
+  mobile_layout-build, mobile_layout, seats-build, seats, conversation-build,
+  conversation, text-build, text, net-build, net, net-tsan-build, net-tsan,
+  world-build, world, talk_runtime).
+- Atlantis-only export: EXPORT 0, 155 scenes, 79 characters, 2 panels;
+  against the merged base's only atlantis-things.svo and v67.svx -> v68.svx.
+  Its atlantis files equal the full export's.
+- Python checks on the full export: check_desert_dig 30 rows (22 on the
+  base), check_cat_picks 84, check_statues 4, check_stone_lock 61,
+  check_dock 283, check_room72 31, check_dig_wits 20, check_stones 51,
+  check_reading 215, check_fists 15, check_whole_vars 581: all PASS.
+- Verbs self-test on the full export: MODE PASS (summary 0 failed); the
+  desert dig's 931 3 of 3, 1 given, 2 placed, 1 kept through a save and a
+  load, 0 failed; 0542's hatch 2 of 2; 0541's cat and trap 3 of 3; dock
+  talk 4 of 4; room 72 5 of 5; stone lock 4 of 4; template places 6 of 6;
+  all 21 Atlantis lines 0 failed.
+- Two full exports (h1, h2): exit 0, 868 scenes, 419 characters, 12 panels,
+  1341 files each, byte-identical; against the merged base's full export
+  (f-base565) only atlantis-things.svo and atlantis-v67.svx -> v68.svx.
+  No "world things" warnings.
+- test_sandbox_engine.py --worlds h1: exit 0, 239 PASS lines.
+- Story differential (slot 2, --worlds h1): PASS, 12 games identical frame
+  by frame (Monkey Island 2's copy protection as before, deliberate).
+- Mutations, each caught:
+  - M1 + 257's class -12 -> 12: test_panel abort (0565 case).
+  - M2 929's Open `also` row removed: test_panel abort (Atlantis alsos
+    count).
+  - M3 the stone lock's arrival files no given thing of another place:
+    export rc 0 but check_desert_dig FAIL (931 given by no arrival);
+    verbs self-test 1 of 3 (931 not carried after the lock).
+  - M4 the reader pass's carriedFrom off: check_desert_dig FAIL (917 with
+    931 rows missing), export log "917's verb 8 with 931 ... never carried".
+  - M5 worldKeptClass without its game >= 0: test_panel abort (0565 case's
+    held-row assert).
+- Chain check: 0565-engine.patch applied with `git apply --cached` to
+  e-0564+0541+0542 gives the working tree's write-tree (c725330b); saved as
+  idx/e-0565. 0565-root.patch equals the root commit's diff.
+- After the final build only a code comment in the catalog was reworded
+  (no code change); test_panel and run-all were run on the final source.
+- Not run: the iOS build; any device test.
+
+### Counts for the stacker
+
+- kWorldKeptClasses 257 -> 258 (+ 257); kWorldKeptValues + 1.
+- kWorldCarriedValues 30 -> 31 (+ 30, kWorldAtlantisCarried931).
+- kWorldValueReaders + 1 (Atlantis 71 -> 72); kWorldValueAlsos + 1
+  (Atlantis 7 -> 8; room 67's 2 -> 3).
+- ValueBits none, sessions none, no new pseudo-value.
+- Version: atlantis v67 -> v68, catalog `? 42` -> `? 43`.
+- test_panel 206 -> 207 PASS lines (the 0565 case).
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0564: atlantis 35 (v60; v68 as written): its floors
+  and notes read 60. Kept + 257 and carried + 30 at their indices as written
+  (258 and 31 rows). Merged counts: kept 258 (notes on each), readers 74,
+  alsos 8. Its held-row total (137 + 27 + 12 + 7 + 37 + 14 as written) reads
+  the stack's: 150 kept classes, 27 ValueBits, 1 carried (counted from the
+  stacked catalog). Not tested on an iPhone.
