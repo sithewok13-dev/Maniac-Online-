@@ -48195,3 +48195,108 @@ From its builder's state notes ("Story differential, literal results"): `--world
 - Stacked in stack19 on 0627: loom 34 (v59); its end-scene module's
   build.yml step after 0573's, its AGENTS.md line after BANJO CHALLENGE; its
   export block after 0503's banjo block. Not tested on an iPhone.
+
+## Patch 0628b: Loom, the closing scenes' people as drawn, and each room's palette ("SVE2"; loom export version 60)
+
+The second part of the epilogue (after 0628a). The coordinator suggested two parts: the missing costume poses (87, 140, 141, 5, 8) on the export side, and a limb-state renderer with unit tests. 0628b does both in one way, more faithful than either:
+- During the recording, each actor's picture is captured as Loom's own costume renderer draws it at that step.
+- The rest of the epilogue (0628c) then needs no renderer of its own, and no pose guessed from a costume.
+
+### What changed
+
+Explore only; Story mode untouched (the export runs only when exporting).
+
+Format "SVE2" (common/scummverse_endscene.{h,cpp}):
+- Each room event also carries the room's palette: 768 bytes, as the game set it when the room loaded.
+- Each actor event names an image: kNoImage when the costume draws nothing then, and always kNoImage for an actor that is gone.
+- After the events comes a table of images. Each has dx and dy from the actor's feet less its elevation, a width and height (at most 1024), pixels in the game's colours, and a 0/1 mask. Each distinct image is stored once.
+- "SVE1" files (0628a's) still read, without images.
+- parse() also refuses an image index past the table, an image of zero width or height, and a mask value other than 0 or 1.
+
+Bridge additions:
+- image(): stores an image once and returns its index.
+- version(), imageCount(), actorsWithoutImage(), costumesWithoutImage() and roomsWithoutPalette().
+
+Export (scummverseExportEndScene):
+- Each recorded actor change also captures the actor with scummverseCaptureActor, the guest export's two-fill capture.
+- While it draws, the actor is given never-clip, so the room's foreground does not cut it. The virtual screen's start is moved, within the room, so that the actor stands in the screen.
+- Afterwards its pose state, its class and the screen's start are put back. No game state moves.
+- Each room event records _currentPalette.
+- A debug line counts the actor steps drawn as nothing.
+
+Sandbox: the "closing scenes" case also checks the following (at loom-v60):
+- the file is SVE2, with images;
+- every costume in the scene is drawn as something at least once;
+- fewer than a tenth of the actor steps have no picture;
+- every room has a palette.
+
+Tools:
+- test_endscene: the SVE2 round trip and deduplication, SVE1 still read, the new refusals, and the new bridge counts.
+- test_panel: version 60 or later.
+
+### Loom-only export, numbers only
+
+- 4871 events, as in 0628a; 140 distinct pictures; 1161628 bytes uncompressed.
+- 260 of 4753 actor steps draw nothing, all faithful:
+  - 251 are costume 5 (actors 10 and 11 at the random spots globals 113 and 114 pick), whose animation blinks off;
+  - 3 are costume 68, with feet at y 144, below the screen;
+  - 6 are costume 87, at the edges of rooms 23 and 34, between frames.
+- I looked at a private contact sheet of the first 40 pictures (never committed, deleted afterwards). They show the scene's figures and shapes whole, and a walk in its frames.
+
+### Deviations and what is not done
+
+- Pictures are captured unmasked. The original masks them by the room's foreground, and 0628c must draw them at the room's depth.
+- 0628c, not this patch: the sandbox player of loom-end.svd in place of 0624's notice (rooms, camera, pictures, lines, things; F5 at its end), and a save/load case during the scene.
+
+### Tested
+
+On the live tree, over e0628a/r0628a:
+- test_endscene (ASan/UBSan): PASS.
+- test_panel: PASS.
+- Build: rc 0.
+- Loom-only end to end: export rc 0, no world warnings, tower 28 of 28, no new failure lines.
+
+Unit mutations (scratch copy): v1-v8 all caught.
+- v1: an image index past the table accepted.
+- v2: a mask value other than 0 or 1 accepted.
+- v3: deduplication gone.
+- v4: palettes not written.
+- v5: costumesWithoutImage always 0.
+- v6: an image of zero size accepted.
+- v7: roomsWithoutPalette always 0.
+- v8: a gone actor written with an image.
+
+End-to-end mutations (py/m0628b.py, Loom-only, each built, exported and run alone):
+
+| Mutation | What | Result |
+|---|---|---|
+| b1 | no picture captured | caught: the case fails (27 of 28) |
+| b2 | no palette recorded | caught: the case fails (27 of 28) |
+| b3 | the actor's pose not put back after its picture | equivalent here: the file is byte-identical to the control's (drawing does not move the pose) |
+| b4 | pictures masked by the room (never-clip not set) | equivalent here: the file is byte-identical to the control's (no actor of these rooms stands behind their foreground). Kept for scenes where one does |
+
+### Final checks
+
+Gate bin/g0628b.sh, 13:31-15:12 UTC, binary f0628b = the live build (md5 381d4455), on snap0628b:
+
+| Check | Result |
+|---|---|
+| Two full exports | rc 0, rc 0; 1279 files each; IDENTICAL |
+| Against F-0628a-1 | 3 lines: loom-end.svd differs (SVE2); loom-v59.svx -> loom-v60.svx; nothing else changed |
+| verbs, doors, tour | PASS, PASS, PASS; tower 28 of 28 |
+| ut | 26 passed, 0 failed; 6 llama tests skipped (not run) |
+| test_sandbox_engine.py --worlds F-0628b-1 | PASS (212 PASS, 0 FAIL) |
+| story differential --worlds F-0628b-1 vs stock 2.9.1 | PASS, every game identical |
+| the suite with loom-end.svd removed | FAIL as wanted |
+
+Not run: iOS device, CI itself, the llama tests.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): `--worlds F-0628b-1`, log g-0628b-story.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0628a: loom 35 (v60), as written. It applied to the
+  stacked 0628a without a conflict, catalog version line aside (its "35 from
+  0628b" after 0628a's "34 from 0628a"). No catalog rows. The sandbox's
+  end-scene check and test_endscene's SVE2 cases as written; test_panel's
+  Loom version floor 60. Not tested on an iPhone.

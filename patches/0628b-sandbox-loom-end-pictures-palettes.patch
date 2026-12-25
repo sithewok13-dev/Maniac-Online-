@@ -1,0 +1,399 @@
+diff --git a/common/scummverse_endscene.cpp b/common/scummverse_endscene.cpp
+index 3c92ca6a..b26ad96d 100644
+--- a/common/scummverse_endscene.cpp
++++ b/common/scummverse_endscene.cpp
+@@ -8,6 +8,7 @@
+ #include "common/scummverse_endscene_engine.h"
+ 
+ #include <cstring>
++#include <map>
+ 
+ namespace Scummverse {
+ namespace EndScene {
+@@ -29,19 +30,24 @@ void put16(std::vector<unsigned char> &b, int v) { b.push_back(v & 0xFF); b.push
+ void put32(std::vector<unsigned char> &b, uint32_t v) { for (int k = 0; k < 4; ++k) b.push_back((v >> (8 * k)) & 0xFF); }
+ 
+ std::vector<unsigned char> bytesOf(const Scene &scene) {
+-	std::vector<unsigned char> b = {'S', 'V', 'E', '1'};
++	const bool two = scene.version >= 2;
++	std::vector<unsigned char> b = {'S', 'V', 'E', (unsigned char)(two ? '2' : '1')};
+ 	put32(b, scene.length);
+ 	put32(b, (uint32_t)scene.events.size());
+ 	for (const Event &e : scene.events) {
+ 		put32(b, e.tick);
+ 		b.push_back((unsigned char)e.kind);
+ 		switch (e.kind) {
+-		case kRoom: put16(b, e.room); put16(b, e.camera); break;
++		case kRoom:
++			put16(b, e.room); put16(b, e.camera);
++			if (two) for (int k = 0; k < 768; ++k) b.push_back(k < (int)e.palette.size() ? e.palette[k] : 0);
++			break;
+ 		case kCamera: put16(b, e.camera); break;
+ 		case kActor:
+ 			b.push_back((unsigned char)e.actor); put16(b, e.costume); put16(b, e.x); put16(b, e.y); put16(b, e.elevation); put16(b, e.facing);
+ 			b.push_back((unsigned char)e.frame); b.push_back((unsigned char)e.limbs.size());
+ 			for (int l : e.limbs) put16(b, l);
++			if (two) put16(b, e.costume ? e.image : kNoImage);
+ 			break;
+ 		case kText: {
+ 			b.push_back((unsigned char)e.color); put16(b, e.x); put16(b, e.y);
+@@ -55,6 +61,15 @@ std::vector<unsigned char> bytesOf(const Scene &scene) {
+ 		default: break;
+ 		}
+ 	}
++	if (two) {
++		put32(b, (uint32_t)scene.images.size());
++		for (const Image &i : scene.images) {
++			put16(b, i.dx); put16(b, i.dy); put16(b, i.width); put16(b, i.height);
++			const size_t n = (size_t)i.width * i.height;
++			for (size_t k = 0; k < n; ++k) b.push_back(k < i.pixels.size() ? i.pixels[k] : 0);
++			for (size_t k = 0; k < n; ++k) b.push_back(k < i.mask.size() && i.mask[k] ? 1 : 0);
++		}
++	}
+ 	return b;
+ }
+ 
+@@ -65,7 +80,9 @@ bool haveRead = false;
+ 
+ bool parse(const unsigned char *data, size_t size, Scene &out) {
+ 	out = Scene();
+-	if (!data || size < 12 || memcmp(data, "SVE1", 4)) return false;
++	if (!data || size < 12 || memcmp(data, "SVE", 3) || (data[3] != '1' && data[3] != '2')) return false;
++	out.version = data[3] - '0';
++	const bool two = out.version >= 2;
+ 	Reader r(data, size);
+ 	r.at = 4;
+ 	out.length = r.u32();
+@@ -80,7 +97,10 @@ bool parse(const unsigned char *data, size_t size, Scene &out) {
+ 		if (ended || e.tick < last || e.tick > out.length) return false;
+ 		last = e.tick;
+ 		switch (e.kind) {
+-		case kRoom: e.room = (int)r.u16(); e.camera = r.i16(); break;
++		case kRoom:
++			e.room = (int)r.u16(); e.camera = r.i16();
++			if (two) { if (r.at + 768 > size) return false; e.palette.assign(data + r.at, data + r.at + 768); r.at += 768; }
++			break;
+ 		case kCamera: e.camera = r.i16(); break;
+ 		case kActor: {
+ 			e.actor = (int)r.u8(); e.costume = (int)r.u16(); e.x = r.i16(); e.y = r.i16(); e.elevation = r.i16(); e.facing = (int)r.u16();
+@@ -88,6 +108,7 @@ bool parse(const unsigned char *data, size_t size, Scene &out) {
+ 			const int limbs = (int)r.u8();
+ 			if (limbs > kMostLimbs) return false;
+ 			for (int l = 0; l < limbs; ++l) e.limbs.push_back((int)r.u16());
++			if (two) { e.image = (int)r.u16(); if (!e.costume && e.image != kNoImage) return false; }
+ 			break;
+ 		}
+ 		case kText: {
+@@ -104,7 +125,24 @@ bool parse(const unsigned char *data, size_t size, Scene &out) {
+ 		}
+ 		out.events.push_back(e);
+ 	}
+-	return r.ok && ended && r.at == size;
++	if (!r.ok || !ended) return false;
++	if (two) {
++		const uint32_t images = r.u32();
++		if (!r.ok || images > kMostImages) return false;
++		for (uint32_t k = 0; k < images; ++k) {
++			Image i;
++			i.dx = r.i16(); i.dy = r.i16(); i.width = (int)r.u16(); i.height = (int)r.u16();
++			if (!r.ok || !i.width || !i.height || i.width > kMostImageSide || i.height > kMostImageSide) return false;
++			const size_t n = (size_t)i.width * i.height;
++			if (r.at + 2 * n > size) return false;
++			i.pixels.assign(data + r.at, data + r.at + n); r.at += n;
++			i.mask.assign(data + r.at, data + r.at + n); r.at += n;
++			for (unsigned char m : i.mask) if (m > 1) return false;
++			out.images.push_back(i);
++		}
++		for (const Event &e : out.events) if (e.kind == kActor && e.image != kNoImage && (uint32_t)e.image >= images) return false;
++	}
++	return r.ok && r.at == size;
+ }
+ 
+ size_t write(const Scene &scene, unsigned char *out, size_t most) {
+@@ -126,7 +164,7 @@ namespace EndSceneBridge {
+ 
+ using namespace EndScene;
+ 
+-void begin() { writing = Scene(); }
++void begin() { writing = Scene(); writing.version = 2; }
+ 
+ static void add(const Event &e) {
+ 	if (writing.events.size() >= kMostEvents) return;
+@@ -134,10 +172,16 @@ static void add(const Event &e) {
+ 	if (e.tick > writing.length) writing.length = e.tick;
+ }
+ 
+-void room(unsigned tick, int room, int camera) { Event e; e.tick = tick; e.kind = kRoom; e.room = room; e.camera = camera; add(e); }
++void room(unsigned tick, int room, int camera, const unsigned char *palette) {
++	Event e; e.tick = tick; e.kind = kRoom; e.room = room; e.camera = camera;
++	e.palette.assign(768, 0);
++	if (palette) memcpy(e.palette.data(), palette, 768);
++	add(e);
++}
+ void camera(unsigned tick, int camera) { Event e; e.tick = tick; e.kind = kCamera; e.camera = camera; add(e); }
+-void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount) {
++void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount, int image) {
+ 	Event e; e.tick = tick; e.kind = kActor; e.actor = actor; e.costume = costume; e.x = x; e.y = y; e.elevation = elevation; e.facing = facing; e.frame = frame;
++	e.image = costume && image >= 0 && image < (int)writing.images.size() ? image : kNoImage;
+ 	for (int l = 0; limbs && l < limbCount && l < kMostLimbs; ++l) e.limbs.push_back(limbs[l]);
+ 	add(e);
+ }
+@@ -149,6 +193,22 @@ void text(unsigned tick, int color, int x, int y, const char *text) {
+ void object(unsigned tick, int object, int picture) { Event e; e.tick = tick; e.kind = kObject; e.object = object; e.picture = picture; add(e); }
+ void end(unsigned tick, int room, int verbScript) { Event e; e.tick = tick; e.kind = kEnd; e.room = room; e.verbScript = verbScript; add(e); }
+ 
++int image(int dx, int dy, int width, int height, const unsigned char *pixels, const unsigned char *mask) {
++	if (width <= 0 || height <= 0 || width > kMostImageSide || height > kMostImageSide || !pixels || !mask) return -1;
++	const size_t n = (size_t)width * height;
++	for (size_t k = 0; k < writing.images.size(); ++k) {
++		const Image &i = writing.images[k];
++		if (i.dx == dx && i.dy == dy && i.width == width && i.height == height && !memcmp(i.pixels.data(), pixels, n) && !memcmp(i.mask.data(), mask, n)) return (int)k;
++	}
++	if (writing.images.size() >= kMostImages) return -1;
++	Image i; i.dx = dx; i.dy = dy; i.width = width; i.height = height;
++	i.pixels.assign(pixels, pixels + n);
++	i.mask.resize(n);
++	for (size_t k = 0; k < n; ++k) i.mask[k] = mask[k] ? 1 : 0;
++	writing.images.push_back(i);
++	return (int)writing.images.size() - 1;
++}
++
+ int written(unsigned char *out, int most) { return (int)write(writing, out, most < 0 ? 0 : (size_t)most); }
+ 
+ bool read(const unsigned char *data, int size) { haveRead = size > 0 && parse(data, (size_t)size, reading); return haveRead; }
+@@ -164,6 +224,34 @@ bool ending(int &room, int &verbScript) {
+ 	room = reading.events.back().room; verbScript = reading.events.back().verbScript;
+ 	return true;
+ }
++int imageCount() { return haveRead ? (int)reading.images.size() : 0; }
++int version() { return haveRead ? reading.version : 0; }
++int actorsWithoutImage() {
++	int n = 0;
++	for (const Event &e : reading.events) n += haveRead && e.kind == kActor && e.costume && e.image == kNoImage;
++	return n;
++}
++
++int costumesWithoutImage() {
++	std::map<int, bool> drawn;
++	for (const Event &e : reading.events)
++		if (haveRead && e.kind == kActor && e.costume) drawn[e.costume] = drawn[e.costume] || e.image != kNoImage;
++	int n = 0;
++	for (const auto &d : drawn) n += !d.second;
++	return n;
++}
++
++int roomsWithoutPalette() {
++	int n = 0;
++	for (const Event &e : reading.events) {
++		if (!haveRead || e.kind != kRoom) continue;
++		bool any = false;
++		for (unsigned char c : e.palette) any = any || c;
++		n += !any;
++	}
++	return n;
++}
++
+ int countOf(int kind) {
+ 	int n = 0;
+ 	for (const Event &e : reading.events) n += haveRead && e.kind == kind;
+diff --git a/common/scummverse_endscene.h b/common/scummverse_endscene.h
+index 19887ce2..5bc85612 100644
+--- a/common/scummverse_endscene.h
++++ b/common/scummverse_endscene.h
+@@ -22,6 +22,15 @@
+ //   kObject: u16 object, u8 picture (its state as drawn);
+ //   kEnd:    u16 room, u16 verb script (as its scripts leave the game).
+ // Ticks never go back; kEnd is the last event, once.
++//
++// From 0628b "SVE2": each kRoom also carries the room's palette (768 bytes,
++// RGB, as its game sets it there); each kActor a u16 image (kNoImage: none
++// drawn, and always so for one gone); after the events, u32 the number of
++// images, then each: i16 dx, i16 dy (from the actor's feet less its
++// elevation), u16 width, u16 height (at most kMostImageSide), its pixels (the
++// game's colours), its mask (0 or 1). An actor's image is what its game's
++// costume renderer draws for it at that event, unmasked by the room, each
++// distinct one once; kNoImage where it draws nothing then. "SVE1" files read as before (no images, no palettes).
+ #ifndef COMMON_SCUMMVERSE_ENDSCENE_H
+ #define COMMON_SCUMMVERSE_ENDSCENE_H
+ 
+@@ -35,6 +44,11 @@
+ namespace Scummverse {
+ namespace EndScene {
+ 
++struct Image {
++	int dx = 0, dy = 0, width = 0, height = 0; // (from its feet: x, y less its elevation)
++	std::vector<unsigned char> pixels, mask; // (its game's colours; 1 where drawn)
++};
++
+ struct Event {
+ 	uint32_t tick = 0;
+ 	int kind = 0;
+@@ -45,11 +59,15 @@ struct Event {
+ 	std::string text;                          // kText
+ 	int object = 0, picture = 0;               // kObject
+ 	int verbScript = 0;                        // kEnd
++	std::vector<unsigned char> palette;        // kRoom, SVE2: 256 RGB
++	int image = kNoImage;                      // kActor, SVE2
+ };
+ 
+ struct Scene {
++	int version = 1;
+ 	uint32_t length = 0;
+ 	std::vector<Event> events;
++	std::vector<Image> images;                 // SVE2
+ };
+ 
+ // The file's bytes as a scene (false: not a whole "SVE1" file as above).
+diff --git a/common/scummverse_endscene_engine.h b/common/scummverse_endscene_engine.h
+index 46c8a629..81df8ce5 100644
+--- a/common/scummverse_endscene_engine.h
++++ b/common/scummverse_endscene_engine.h
+@@ -13,6 +13,8 @@ namespace EndScene {
+ enum Kind { kRoom = 1, kCamera = 2, kActor = 3, kText = 4, kObject = 5, kEnd = 6 };
+ static const int kMostLimbs = 16, kMostTextBytes = 255;
+ static const unsigned kMostEvents = 1u << 20;
++static const int kNoImage = 0xFFFF, kMostImageSide = 1024; // (from 0628b)
++static const unsigned kMostImages = 0xFFFE;
+ 
+ } // End of namespace EndScene
+ 
+@@ -20,9 +22,11 @@ namespace EndSceneBridge {
+ 
+ // Writing (the export): begun afresh, then events in their ticks' order.
+ void begin();
+-void room(unsigned tick, int room, int camera);
++void room(unsigned tick, int room, int camera, const unsigned char *palette = nullptr); // (from 0628b its palette: 768 bytes)
+ void camera(unsigned tick, int camera);
+-void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount);
++void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount, int image = -1); // (from 0628b `image`: one of image()'s)
++// (From 0628b) an actor's image, the same as one before its index then (-1: none).
++int image(int dx, int dy, int width, int height, const unsigned char *pixels, const unsigned char *mask);
+ void text(unsigned tick, int color, int x, int y, const char *text); // (empty or null: gone)
+ void object(unsigned tick, int object, int picture);
+ void end(unsigned tick, int room, int verbScript);
+@@ -37,6 +41,15 @@ unsigned length();
+ int rooms(int *out, int most);
+ // Its end: the room and the verb script (false: none read).
+ bool ending(int &room, int &verbScript);
++// (From 0628b) its images, its format (1 or 2), its actors drawn as nothing
++// (none: an actor whose costume draws nothing then, a blink, one off the
++// screen's foot), and its costumes never drawn as anything.
++int imageCount();
++int version();
++int actorsWithoutImage();
++int costumesWithoutImage();
++// (From 0628b) its rooms recorded with no palette (all black, or SVE1's none).
++int roomsWithoutPalette();
+ // Its events of a kind (how many).
+ int countOf(int kind);
+ 
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e46a6dcd..6c4468ab 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -714,7 +714,9 @@ static const int kWorldExportVersion = 25;
+ // (room 47's first walk-in, local script 205, its arrival talk: Loom's
+ // first talks file, Var[211] kept): "loom-v58"; from 0628a again (the end's
+ // closing scenes, global script 106 on from where its answer stops, recorded
+-// as its loop plays them: "loom-end.svd", kWorldEndScenes): "loom-v59".
++// as its loop plays them: "loom-end.svd", kWorldEndScenes): "loom-v59"; from
++// 0628b again (its actors' pictures as drawn, each room's palette: "SVE2"):
++// "loom-v60".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1184,7 +1186,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+-		same(gameid, "loom") ? 34 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a)
++		same(gameid, "loom") ? 35 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a, 35 from 0628b)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 7dab8a59..6929c29e 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2398,7 +2398,8 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ // until the script and every local script are done. Its rooms in turn and
+ // the verb script it leaves must be the row's, else told ("SCUMMVERSE world
+ // things: ... not as its script has it (kWorldEndScenes)",
+-// tools/export_worlds.py fails) and no file.
++// tools/export_worlds.py fails) and no file. From 0628b ("SVE2") each room's
++// palette, and each actor's picture as its game draws it at each change.
+ bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace B = ::Scummverse::EndSceneBridge;
+ 	const WorldEndScene *w = worldEndScene(gameIndex);
+@@ -2465,6 +2466,28 @@ bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &fi
+ 		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
+ 		return line;
+ 	};
++	// (From 0628b an actor's picture as its game's costume renderer draws it
++	// then, unmasked by the room (never-clip while drawn), the screen's start
++	// moved for it to stand in the screen where its room allows: its pose,
++	// class and the screen's start put back; each distinct one once.)
++	int unseenImages = 0;
++	auto imageOf = [&](Actor *a) {
++		VirtScreen &vs = _virtscr[kMainVirtScreen];
++		const int W = _screenWidth, H = vs.h, xstart = vs.xstart;
++		const Actor::PoseState pose = a->getPoseState();
++		const bool never = getClass(a->_number, kObjectClassNeverClip);
++		vs.xstart = CLIP(a->getPos().x - W / 2, 0, MAX(0, _roomWidth - W));
++		putClass(a->_number, kObjectClassNeverClip, true);
++		ScummverseGuestFrame f;
++		const int ax = a->getPos().x - vs.xstart, ay = a->getPos().y - a->getElevation();
++		const bool drawn = scummverseCaptureActor(vs, W, H, a, ax, ay, f);
++		putClass(a->_number, kObjectClassNeverClip, never);
++		vs.xstart = xstart;
++		a->setPoseState(pose);
++		const int image = drawn ? B::image(f.dx, f.dy, f.width, f.height, f.pixels.data(), f.mask.data()) : -1;
++		unseenImages += image < 0;
++		return image;
++	};
+ 	struct Seen { int costume = -1, x = 0, y = 0, elevation = 0, facing = 0, frame = 0; int limbs[16]; };
+ 	Common::Array<Seen> seen;
+ 	seen.resize(_numActors);
+@@ -2478,7 +2501,7 @@ bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &fi
+ 	auto record = [&]() {
+ 		if (_currentRoom != room) {
+ 			room = _currentRoom; cam = camera._cur.x;
+-			B::room(tick, room, cam);
++			B::room(tick, room, cam, _currentPalette); // (from 0628b its palette)
+ 			if (rooms.empty() || rooms.back() != room) rooms.push_back(room);
+ 			pictures.clear();
+ 			for (Seen &a : seen) a.costume = -1;
+@@ -2506,7 +2529,7 @@ bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &fi
+ 			if (was.costume == now.costume && was.x == now.x && was.y == now.y && was.elevation == now.elevation && was.facing == now.facing && was.frame == now.frame &&
+ 				!memcmp(was.limbs, now.limbs, sizeof(now.limbs))) continue;
+ 			was = now;
+-			B::actor(tick, n, now.costume, now.x, now.y, now.elevation, now.facing, now.frame, now.limbs, 16);
++			B::actor(tick, n, now.costume, now.x, now.y, now.elevation, now.facing, now.frame, now.limbs, 16, imageOf(a));
+ 		}
+ 		const Common::String text((const char *)_charsetBuffer);
+ 		if (_haveMsg && (text != message || _charsetBufPos != pos) && _charsetBufPos > 0) {
+@@ -2553,7 +2576,7 @@ bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &fi
+ 	compressed->write(data.data(), data.size());
+ 	compressed->finalize();
+ 	if (compressed->err()) { problem = "cannot write cache"; return false; }
+-	debug(1, "SCUMMVERSE world things: %s end scene of global script %d: %u ticks, %d bytes, rooms %d, ends in room %d with verb script %d", gameid, s, tick, bytes, rooms.size(), endRoom, verbs);
++	debug(1, "SCUMMVERSE world things: %s end scene of global script %d: %u ticks, %d bytes, rooms %d, ends in room %d with verb script %d; %d actors' pictures not drawn", gameid, s, tick, bytes, rooms.size(), endRoom, verbs, unseenImages);
+ 	return true;
+ }
+ 
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b088387f..93b7f1b7 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -30355,6 +30355,11 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		ok = ok && check(inTurn, "the end scene's rooms not in the row's turn");
+ 		ok = ok && check(EndSceneBridge::ending(endRoom, endVerbs) && endVerbs == closing->verbs && endRoom == closing->rooms[want - 1], "the end scene not ending with the row's verb script in its last room");
+ 		ok = ok && check(EndSceneBridge::length() > 0 && EndSceneBridge::countOf(EndScene::kActor) > 0 && EndSceneBridge::countOf(EndScene::kText) > 0 && EndSceneBridge::countOf(EndScene::kObject) > 0, "the end scene without time, people, lines or things");
++		// (From 0628b its people's pictures as drawn: every costume of it drawn
++		// as something, most of its steps with a picture (some draw nothing
++		// then: costume 5's blinks).)
++		ok = ok && check(worldExportVersion("loom") < 60 || (EndSceneBridge::version() >= 2 && EndSceneBridge::imageCount() > 0 && EndSceneBridge::costumesWithoutImage() == 0 && EndSceneBridge::roomsWithoutPalette() == 0 &&
++			EndSceneBridge::actorsWithoutImage() * 10 < EndSceneBridge::countOf(EndScene::kActor)), "the end scene's people not drawn (SVE2: a costume never drawn, a tenth of its steps or more with no picture, or a room without its palette)");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
+ 	// (From 0626 the view from room 4: 177 tapped twice before the owls have
