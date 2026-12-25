@@ -1,0 +1,753 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 09b358a7..2abafe36 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -741,6 +741,9 @@ static const int kWorldExportVersion = 25;
+ // From 0512 Fate of Atlantis's again (the Thera dig off the fists path: the
+ // jar's fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead;
+ // kWorldKeptClasses' + 80 to + 82, bit 352 kept): "atlantis-v48".
++// From 0530 Fate of Atlantis's again (the book read, kWorldReadings: its
++// picks drawn by the new engine, its pages' screen, room 83, and their
++// lines by the picks): "atlantis-v49".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1026,7 +1029,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 25 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521)
+-		same(gameid, "atlantis") ? 23 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512)
++		same(gameid, "atlantis") ? 24 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -12957,6 +12960,89 @@ inline const WorldLitPlace *worldLitPlace(int game, int room) {
+ 	return nullptr;
+ }
+ 
++// From 0530 a book its game reads on a screen of its own, by values its
++// game draws at random (Fate of Atlantis's book, 937; read with descumm,
++// nothing copied). Its Look (937's verb 9) with the book readable (its
++// class 12: room 73's local 202 takes it with the dig's lights, 204 and the
++// exit give it back) runs global script `picks` (98) while the first of
++// `vars` is 0, then loads its screen (`screen`, room 83, through global 119
++// with a temporary save: nothing done there is kept). There its entry shows
++// the first page (local `first`, 201); the screen's verb script (local
++// `taps`, 200) finds the thing tapped: none, back; one in its state 0,
++// nothing; else the page that thing turns to (locals `first` to `first` +
++// `pages` - 1), back, or nothing. Each page sets its things' states (its
++// corners) and prints its lines (print 254), page 3 by all five picks. 98
++// draws, each as likely: the first 10 times one of 15 to 18, 24 to 27 or 33
++// to 36 (its group by getRandomNr(2), then getRandomNr(3) on: each 0 to n),
++// the second 1 to 3, the third and fourth 1 to 4, the fifth twice the
++// fourth or one less (worldReadingPick). Room 81's lock reads the third to
++// the fifth (its targets), room 49's talk the first two. The new engine
++// draws them itself (its own draws) the first time one is needed and keeps
++// them, and shows the screen at the book's Look carried, but in `darkRoom`
++// while `dark` reads 0 (the dig unlit: its game's line, not filed; the book
++// named, as before); the pages' corners and lines as the export files them,
++// by the picks, told over the screen in turn. The export checks 98 against
++// worldReadingPick (run many times: each draw one the function makes, each
++// value the function makes drawn), and files the screen's taps and each
++// page's prints for every pick, each print under the picks its text turns
++// on ("SVOB": the screen's room, the page's script, Look, from 0; `with` 0
++// its things' states, k + 1 its print k; `need` the picks it turns on, bit
++// k for the k-th of `vars`; `value` worldReadingKey; the taps under `taps`,
++// each thing's page, 0 back). The dark of rooms 28 and 48 (their locals 201
++// and 200) is not the new engine's: read there. Before, the book's Look
++// named it, its picks were never drawn, and room 83 was not exported.
++static const int kWorldReadingPicks = 5;
++struct WorldReading { short game; int book; short screen; int picks; int vars[kWorldReadingPicks]; short taps, first, pages, darkRoom; int dark; };
++static const WorldReading kWorldReadings[] = {{4, 937, 83, 98, {239, 240, 241, 242, 243}, 200, 201, 5, 73, kWorldClassValue + 72}};
++inline const WorldReading *worldReadingOf(int game, int book) {
++	for (const WorldReading &r : kWorldReadings) if (r.game == game && r.book == book) return &r;
++	return nullptr;
++}
++inline const WorldReading *worldReadingScreen(int game, int screen) {
++	for (const WorldReading &r : kWorldReadings) if (r.game == game && r.screen == screen) return &r;
++	return nullptr;
++}
++// (A pick's values: the k-th of `vars`, its i-th value; how many; the
++// index of a value, else -1.)
++inline int worldReadingCount(int k) { return k == 0 ? 12 : k == 1 ? 3 : k == 4 ? 8 : k >= 2 && k <= 3 ? 4 : 0; }
++inline int worldReadingValueAt(int k, int i) { return k == 0 ? 10 * (15 + 9 * (i / 4) + i % 4) : i + 1; }
++inline int worldReadingIndex(int k, int value) {
++	for (int i = 0; i < worldReadingCount(k); ++i) if (worldReadingValueAt(k, i) == value) return i;
++	return -1;
++}
++// (Five values one draw of 98 can leave.)
++inline bool worldReadingPicked(const int v[kWorldReadingPicks]) {
++	for (int k = 0; k < kWorldReadingPicks; ++k) if (worldReadingIndex(k, v[k]) < 0) return false;
++	return (v[4] + 1) / 2 == v[3];
++}
++// 98's draw, `draw(n)` as its getRandomNr(n) (0 to n, each as likely).
++template<class Draw> inline void worldReadingPick(Draw draw, int v[kWorldReadingPicks]) {
++	const int group = draw(2);
++	v[0] = 10 * (draw(3) + (group == 0 ? 15 : group == 1 ? 24 : 33));
++	v[1] = draw(2) + 1;
++	v[2] = draw(3) + 1;
++	v[3] = draw(3) + 1;
++	v[4] = draw(1) + 2 * v[3] - 1;
++}
++// (A print's key: the picks it turns on (`mask`, bit k: the k-th), each by
++// its index, the first lowest. -1: a value not one 98 draws.)
++inline int worldReadingKey(int mask, const int v[kWorldReadingPicks]) {
++	int key = 0, scale = 1;
++	for (int k = 0; k < kWorldReadingPicks; ++k) {
++		if (!(mask >> k & 1)) continue;
++		const int i = worldReadingIndex(k, v[k]);
++		if (i < 0) return -1;
++		key += i * scale; scale *= worldReadingCount(k);
++	}
++	return key;
++}
++// (Whether a game's variable is one of its picks; `value` one 98 draws.)
++inline bool worldReadingValue(int game, int var, int value) {
++	for (const WorldReading &r : kWorldReadings)
++		for (int k = 0; r.game == game && k < kWorldReadingPicks; ++k) if (r.vars[k] == var) return worldReadingIndex(k, value) >= 0;
++	return false;
++}
++
+ } // End of namespace WorldCatalog
+ } // End of namespace Scummverse
+ #endif
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 678210ed..2daf5e9d 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1732,6 +1732,8 @@ protected:
+ 	Common::Array<int> _scummverseIndexArrays; // (From 0370 a version 8 game's arrays its index file makes: each one's variable and number, as made.)
+ 	Common::Array<Common::String> *_scummverseDrawn = nullptr; // (From 0340, exporting: the strings a script draws in room _scummverseDrawnRoom, as drawString draws them, not the verbs.)
+ 	int _scummverseDrawnRoom = 0;
++	Common::Array<int> *_scummverseDrawnAt = nullptr; // (From 0530, exporting: where each of those is drawn, x * 1000 + y, its string's place then.)
++	void scummverseExportReading(int gameIndex); // (from 0530: kWorldReadings)
+ 	int32 _scummverseStepBudget = -1; // (Exporting: the script steps a pass's run has left, nested scripts' too; -1 none, 0 spent: see executeScript.)
+ 	void scummverseScriptError(const char *format, int a, int b = 0);
+ 	// (From 0284 the game whole as the export found it, put back before each
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 0a549d30..c94e339e 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2114,6 +2114,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		for (const WorldOwnTap &s : screens) twice = twice || (s.game == c.game && s.screen == c.screen);
+ 		if (!twice) { WorldOwnTap s = {c.game, c.object, c.screen}; screens.push_back(s); }
+ 	}
++	// (From 0530 a book's pages' screen, kWorldReadings, likewise: Fate of
++	// Atlantis's room 83.)
++	for (const WorldReading &r : kWorldReadings) {
++		bool twice = false;
++		for (const WorldOwnTap &s : screens) twice = twice || (s.game == r.game && s.screen == r.screen);
++		if (!twice) { WorldOwnTap s = {r.game, r.book, r.screen}; screens.push_back(s); }
++	}
+ 	// (From 0416 a lock's engravings, kWorldDialLocks, likewise: The Dig's
+ 	// rod's, its code's glyphs exported with it below.)
+ 	for (const WorldDialLock &l : kWorldDialLocks) {
+@@ -2357,6 +2364,195 @@ static void scummverseValueBytes(int gameIndex, bool wide) {
+ 	}
+ }
+ 
++// From 0530 a book its game reads on a screen of its own (kWorldReadings,
++// Fate of Atlantis's 937; its scripts read with descumm, nothing copied):
++// its picks' script (98) run many times, its draws seeded the same each
++// time, against worldReadingPick (each draw one the function makes, each
++// value the function makes drawn); its screen (room 83) set up without its
++// entry, its verb script (local 200) run with the pointer on each of its
++// things alone (the others untouchable, that one in its state 1): the page
++// it turns to (bits 38 to 42, which each page sets), back (a load asked
++// for, global 119's), or nothing; each page's script run for every pick its
++// game draws, the strings it prints (drawString, a non-verb's) where they
++// are printed and its things' states after. Filed as "SVOB" answers of the
++// screen (see kWorldReadings); a page whose prints or states differ but by
++// their text, a tap not as its page, told: tools/export_worlds.py fails.
++void ScummEngine::scummverseExportReading(int gameIndex) {
++	for (const WorldReading &rd : kWorldReadings) {
++		if (rd.game != gameIndex || _game.version < 4 || shouldQuit()) continue;
++		ScummverseKept keep;
++		scummverseKeep(keep);
++		int wrong = 0;
++		auto quiet = [&]() {
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++			_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++			_saveLoadFlag = 0; _saveTemporaryState = false;
++			stopTalk(); _sound->stopAllSounds();
++		};
++		// (A script run on, frame by frame, till it ends; false: it ends not.)
++		auto drive = [&](int script) {
++			runScript(script, false, false, nullptr);
++			for (int t = 0; t < 64 && isScriptRunning(script); ++t) runAllScripts();
++			return !isScriptRunning(script);
++		};
++		// (The picks.)
++		quiet();
++		_rnd.setSeed(0x5C0BE + rd.screen);
++		bool seen[kWorldReadingPicks][16] = {};
++		int drawn = 0;
++		for (int run = 0; run < 3000 && !shouldQuit(); ++run) {
++			for (int k = 0; k < kWorldReadingPicks; ++k) writeVar(rd.vars[k], 0);
++			drive(rd.picks);
++			quiet();
++			int v[kWorldReadingPicks];
++			for (int k = 0; k < kWorldReadingPicks; ++k) v[k] = readVar(rd.vars[k]);
++			if (!worldReadingPicked(v)) {
++				if (!wrong++) warning("SCUMMVERSE world things: %s script %d drew %d, %d, %d, %d, %d: not as worldReadingPick draws (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.picks, v[0], v[1], v[2], v[3], v[4]);
++				continue;
++			}
++			++drawn;
++			for (int k = 0; k < kWorldReadingPicks; ++k) seen[k][worldReadingIndex(k, v[k])] = true;
++			seen[4][15] = seen[4][15] || v[4] == 2 * v[3]; seen[4][14] = seen[4][14] || v[4] == 2 * v[3] - 1;
++		}
++		for (int k = 0; k < kWorldReadingPicks; ++k)
++			for (int i = 0; i < worldReadingCount(k); ++i)
++				if (!seen[k][i]) warning("SCUMMVERSE world things: %s script %d never drew %d for %d in 3000 runs (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.picks, worldReadingValueAt(k, i), rd.vars[k]), ++wrong;
++		if (!seen[4][14] || !seen[4][15]) warning("SCUMMVERSE world things: %s script %d's %d not both ways by %d (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.picks, rd.vars[4], rd.vars[3]), ++wrong;
++		// (The screen, as its entry leaves it but for its own scripts.)
++		quiet();
++		Common::String why;
++		Common::Array<int> listed;
++		_scummverseNoEntryScript = true;
++		const bool set = scummverseExportScene(rd.screen, Common::Path(), why, true, nullptr, 0, nullptr, &listed);
++		_scummverseNoEntryScript = false;
++		if (!set || _currentRoom != rd.screen) {
++			warning("SCUMMVERSE world things: %s screen %d not set up (%s; kWorldReadings)", kWorldGames[gameIndex].gameid, rd.screen, why.c_str());
++			scummverseRestore(keep); quiet();
++			continue;
++		}
++		ScummverseKept there;
++		scummverseKeep(there);
++		Common::Array<int> things;
++		for (int i = 1; i < _numLocalObjects; ++i) if (_objs[i].obj_nr > 0 && _objs[i].obj_nr < _numGlobalObjects) things.push_back(i);
++		auto pageShown = [&]() {
++			int page = 0;
++			for (int n = 1; n <= rd.pages; ++n) if (readVar(0x8000 + 37 + n)) page = page ? -1 : n;
++			return page;
++		};
++		// (Its taps.)
++		ScummverseValuedAnswer taps;
++		taps.room = rd.screen; taps.id = rd.taps; taps.kind = kWorldVerbLook;
++		bool pageTapped[16] = {};
++		for (int i : things) {
++			const ObjectData &o = _objs[i];
++			if (o.width <= 0 || o.height <= 0) continue;
++			scummverseRestore(there); quiet();
++			for (int j : things) putClass(_objs[j].obj_nr, kObjectClassUntouchable, j != i);
++			putState(o.obj_nr, 1);
++			for (int n = 1; n <= rd.pages; ++n) writeVar(0x8000 + 37 + n, 0);
++			VAR(VAR_VIRT_MOUSE_X) = o.x_pos + o.width / 2; VAR(VAR_VIRT_MOUSE_Y) = o.y_pos + o.height / 2;
++			if (findObject(VAR(VAR_VIRT_MOUSE_X), VAR(VAR_VIRT_MOUSE_Y)) != o.obj_nr) continue;
++			runScript(rd.taps, false, false, nullptr);
++			const int page = pageShown();
++			const bool back = _saveLoadFlag == 2;
++			quiet();
++			if (page < 0 || (page && back)) { warning("SCUMMVERSE world things: %s screen %d's %d tapped: %d pages, back %d (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.screen, o.obj_nr, page, back); ++wrong; continue; }
++			if (!page && !back) continue;
++			taps.others.push_back(rd.screen); taps.others.push_back(o.obj_nr); taps.others.push_back(page);
++			if (page) pageTapped[page] = true;
++		}
++		for (int n = 1; n <= rd.pages; ++n) if (!pageTapped[n]) warning("SCUMMVERSE world things: %s screen %d's page %d turned to by no tap (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.screen, n), ++wrong;
++		Common::Array<ScummverseValuedAnswer> filed;
++		filed.push_back(taps);
++		// (Each page for every pick: its prints, where, and its things' states.)
++		Common::Array<Common::Array<int> > picks;
++		for (int a = 0; a < worldReadingCount(0); ++a) for (int b = 0; b < worldReadingCount(1); ++b) for (int c = 0; c < worldReadingCount(2); ++c)
++			for (int d = 0; d < worldReadingCount(3); ++d) for (int e = 0; e < 2; ++e) {
++				Common::Array<int> v;
++				v.push_back(worldReadingValueAt(0, a)); v.push_back(worldReadingValueAt(1, b)); v.push_back(worldReadingValueAt(2, c));
++				v.push_back(worldReadingValueAt(3, d)); v.push_back(2 * v[3] - 1 + e);
++				picks.push_back(v);
++			}
++		int prints = 0, turning = 0, pages = 0;
++		for (int n = 1; n <= rd.pages && !shouldQuit(); ++n) {
++			const int script = rd.first + n - 1;
++			Common::Array<Common::Array<Common::String> > texts;
++			Common::Array<int> where, states;
++			int colour = 0;
++			for (uint p = 0; p < picks.size() && !shouldQuit(); ++p) {
++				scummverseRestore(there); quiet();
++				for (int k = 0; k < kWorldReadingPicks; ++k) writeVar(rd.vars[k], picks[p][k]);
++				Common::Array<Common::String> strings;
++				Common::Array<int> at;
++				_scummverseDrawn = &strings; _scummverseDrawnAt = &at; _scummverseDrawnRoom = rd.screen;
++				const bool ran = !drive(script);
++				_scummverseDrawn = nullptr; _scummverseDrawnAt = nullptr;
++				quiet();
++				Common::Array<int> now;
++				for (int i : things) now.push_back(getState(_objs[i].obj_nr));
++				if (!p) { where = at; states = now; colour = _string[1].color; }
++				if (ran || at != where || now != states || strings.size() != at.size()) {
++					if (!wrong++) warning("SCUMMVERSE world things: %s screen %d's page %d not the same but for its text with %d, %d, %d, %d, %d (kWorldReadings)", kWorldGames[gameIndex].gameid, rd.screen, n,
++						picks[p][0], picks[p][1], picks[p][2], picks[p][3], picks[p][4]);
++					continue;
++				}
++				// (Its text as a line shows it: printable, each run of the rest a space.)
++				for (Common::String &s : strings) {
++					Common::String part;
++					for (uint c = 0; c < s.size(); ++c) { const byte b = s[c]; if (b >= 32 && b < 127 && b != '`') part += (char)b; else if (!part.empty() && part.lastChar() != ' ') part += ' '; }
++					part.trim();
++					s = part;
++				}
++				texts.push_back(strings);
++			}
++			if (texts.size() != picks.size()) continue;
++			ScummverseValuedAnswer page;
++			page.room = rd.screen; page.id = script; page.kind = kWorldVerbLook;
++			for (uint t = 0; t < things.size(); ++t) { page.others.push_back(rd.screen); page.others.push_back(_objs[things[t]].obj_nr); page.others.push_back(states[t]); }
++			filed.push_back(page);
++			++pages;
++			// (Each print under the fewest picks its text turns on.)
++			for (uint s = 0; s < where.size(); ++s) {
++				int found = -1;
++				for (int bits = 0; bits <= kWorldReadingPicks && found < 0; ++bits)
++					for (int mask = 0; mask < 1 << kWorldReadingPicks && found < 0; ++mask) {
++						int count = 0;
++						for (int k = 0; k < kWorldReadingPicks; ++k) count += mask >> k & 1;
++						if (count != bits) continue;
++						Common::HashMap<int, int> first;
++						bool same = true;
++						for (uint p = 0; p < picks.size() && same; ++p) {
++							const int key = worldReadingKey(mask, picks[p].data());
++							if (!first.contains(key)) first[key] = p;
++							else same = texts[first[key]][s] == texts[p][s];
++						}
++						if (same) found = mask;
++					}
++				Common::HashMap<int, bool> done;
++				for (uint p = 0; p < picks.size(); ++p) {
++					const int key = worldReadingKey(found, picks[p].data());
++					if (done.contains(key)) continue;
++					done[key] = true;
++					ScummverseValuedAnswer a;
++					a.room = rd.screen; a.id = script; a.kind = kWorldVerbLook; a.with = s + 1; a.need = found; a.value = key;
++					if (!texts[p][s].empty()) {
++						ScummverseValuedLine l;
++						l.speaker = 255; l.color = colour; l.text = texts[p][s]; // (speaker 255: no one's, told over the screen)
++						a.lines.push_back(l); a.line = l.text;
++					}
++					filed.push_back(a);
++					++prints;
++				}
++				if (found) ++turning;
++			}
++		}
++		scummverseRestore(keep); quiet();
++		for (const ScummverseValuedAnswer &a : filed) scummverseValuedAnswers().push_back(a);
++		debug(1, "SCUMMVERSE world things: %s book %d read: %d draws of script %d as worldReadingPick's, %d taps, %d pages, %d prints filed (%d by the picks)%s", kWorldGames[gameIndex].gameid, rd.book, drawn, rd.picks,
++			(int)taps.others.size() / 3, pages, prints, turning, wrong ? ", NOT as its scripts play it" : "");
++	}
++}
++
+ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int> &rooms, const Common::Path &file, Common::String &problem) {
+ 	const Common::Array<byte> owners(_objectOwnerTable, _numGlobalObjects);
+ 	// (From 0469 each pond against kWorldGatorsRows: its lanes' spots, the
+@@ -5992,6 +6188,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		Common::Array<ScummverseAnswer> answers;
+ 		scummverseValuedAnswers().clear(); // (from 0296: see below)
+ 		scummverseExportOwnAnswers(gameIndex, placeRooms, placeThings, answers, file.getParent());
++		scummverseExportReading(gameIndex); // (from 0530: kWorldReadings)
+ 		for (const ScummverseAnswer &a : answers) {
+ 			Effect e;
+ 			e.room = a.room; e.id = a.id; e.kind = a.kind; e.from = a.from; e.after = a.after; e.taken = a.taken; e.others = a.others; e.line = a.line;
+diff --git a/engines/scumm/string.cpp b/engines/scumm/string.cpp
+index 1f3d4b56..7a09736d 100644
+--- a/engines/scumm/string.cpp
++++ b/engines/scumm/string.cpp
+@@ -1232,6 +1232,7 @@ void ScummEngine::drawString(int a, const byte *msg) {
+ 
+ 	convertMessageToString(msg, buf, sizeof(buf));
+ 	if (_scummverseDrawn && a != 4 && _currentRoom == _scummverseDrawnRoom) _scummverseDrawn->push_back(Common::String((const char *)buf)); // (from 0340: see scummverseExportOwnAnswers)
++	if (_scummverseDrawnAt && a != 4 && _currentRoom == _scummverseDrawnRoom) _scummverseDrawnAt->push_back(_string[a].xpos * 1000 + _string[a].ypos); // (from 0530: see scummverseExportReading)
+ 
+ 	if (_isRTL)
+ 		fakeBidiString(buf, false, sizeof(buf));
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index f23d5abc..84b70997 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -225,7 +225,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) || worldMarkingsScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) || worldMarkingsScreen(game, (int)room) || worldReadingScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
+ 			}
+ 		}
+ 	}
+@@ -458,7 +458,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+-	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's)
++	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room) || worldReadingScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's)
+ 	Common::Array<byte> data;
+ 	char error[128];
+ 	// (From 0442 its game's switch not offered there: its lead played again.)
+@@ -3427,6 +3427,7 @@ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	if (dialsTap(screenX, screenY)) return; // (from 0416 a lock's screen, kWorldDialLocks)
+ 	if (probeTap(screenX, screenY)) return; // (from 0417 a probe's program's screen, kWorldProbes)
+ 	if (markingsTap(screenX, screenY)) return; // (from 0475 the markings, kWorldMarkings)
++	if (readingTap(screenX, screenY)) return; // (from 0530 a book's pages, kWorldReadings)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -4762,6 +4763,9 @@ void SandboxEngine::useItem(int item, int kind) {
+ 	// (From 0460 one that takes the one played elsewhere, Zak's yellow
+ 	// crystal: alone, as its code starts global script 60.)
+ 	if (kind == kWorldVerbUse && tripUse(item)) return;
++	// (From 0530 a book read on a screen of its own, kWorldReadings: Fate
++	// of Atlantis's.)
++	if (kind == kWorldVerbLook && readingShow(item)) return;
+ 	if (twoThings(kind, true)) { hold(kind, verb, item, -1); return; }
+ 	if (item >= 0 && item < (int)_carried.size() && _carried[item].game == _game && sessionVerb(_carried[item].id, kind, 0, true)) return; // (from 0331; from 0332 its talk begun; from 0519 carried)
+ 	char name[80];
+@@ -13466,7 +13470,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			// index among those its game draws from, a drawing 24 bits.)
+ 			const bool marked = g >= 0 && g < worldGameCount() && worldMarksValue(g, var) && value >= 0 &&
+ 				(var < kWorldMarksValue + 3 ? value <= worldMarkings(g)->patterns : value <= 0xFFFFFF);
+-			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
++			if (g >= 0 && g < worldGameCount() && (worldKeptValue(g, var) || worldReadingValue(g, var, value) || worldHeldValue(g, var) || worldDuelValue(g, var) || worldMoneyValue(g, var) || worldNotesValue(g, var) || rode || flown || pieced || marked || worldEntryClearGate(g, var) || worldEntryTakeGate(g, var) || dialled || programmed || pond || vortex || drawn ||
+ 				(var == kCabinClogged && sameId(kWorldGames[g].gameid, "zak")))) keptNow[g * 65536 + var] = value; // (from 0297 a holder's too; from 0298 a fight's; from 0339 Loom's notes known and drafts used; from 0389 a ride's; from 0396 Zak's sink's clog; from 0416 a lock's; from 0417 a probe's program; from 0426 a flight's; from 0469 a pond's; from 0470 a vortex's; from 0471 a trial's; from 0475 the markings')
+ 		}
+ 		Common::Array<Later> later;
+@@ -24767,6 +24771,293 @@ SandboxEngine::AtlantisLights SandboxEngine::atlantisLightsPlayed() {
+ // carried, bit 352; 1010 pushed: not started; 1002 used with 1011: bit 352
+ // clear, 1011 put back. On the team's path (kept 0) with the generator
+ // fuelled, started: 1004 pushed leaves 994 at picture 1, 1013 not shown.
++// From 0530 a book its game reads on a screen of its own (kWorldReadings,
++// Fate of Atlantis's 937): its picks drawn by the new engine's own draws
++// the first time they are needed (all five again where those kept are not
++// a draw 98 makes), kept from then on.
++void SandboxEngine::readingPicks(const WorldReading &rd) {
++	int v[kWorldReadingPicks];
++	for (int k = 0; k < kWorldReadingPicks; ++k) v[k] = keptValue(rd.game, rd.vars[k]);
++	if (worldReadingPicked(v)) return;
++	worldReadingPick([&](int n) { return (int)_draws.getRandomNumber(n); }, v);
++	for (int k = 0; k < kWorldReadingPicks; ++k) _kept[rd.game * 65536 + rd.vars[k]] = v[k];
++}
++
++// (A page's text as its prints have it by the picks kept, in the order
++// printed, joined; `color` the colour printed in. Empty: none filed.)
++Common::String SandboxEngine::readingText(const WorldReading &rd, int page, int &color) const {
++	int v[kWorldReadingPicks];
++	for (int k = 0; k < kWorldReadingPicks; ++k) v[k] = keptValue(rd.game, rd.vars[k]);
++	const int script = rd.first + page - 1;
++	Common::String all;
++	color = -1;
++	for (int s = 1; s < 256; ++s) {
++		bool found = false;
++		for (int mask = 0; mask < 1 << kWorldReadingPicks && !found; ++mask) {
++			const int valued[2] = {mask, worldReadingKey(mask, v)};
++			int after, flags, others[4], count, lines;
++			if (valued[1] < 0 || !PanelBridge::thingAnswer(rd.game, rd.screen, script, kWorldVerbLook, 0, s, after, flags, others, count, 1, lines, valued)) continue;
++			found = true;
++			int speaker, costume, colour;
++			char text[256];
++			if (!lines || !PanelBridge::answerLine(rd.game, rd.screen, script, kWorldVerbLook, 0, s, 0, speaker, costume, colour, text, sizeof(text), valued) || !*text) continue;
++			if (!all.empty()) all += ' ';
++			all += text;
++			color = colour;
++		}
++		if (!found) break;
++	}
++	return all;
++}
++
++// (A page shown: its things in their states, its text told over the
++// screen a sentence or so at a time. False: not filed.)
++bool SandboxEngine::readingPage(const WorldReading &rd, int page) {
++	const int none[2] = {0, 0};
++	int after, flags, others[4 * 64], count, lines;
++	if (page < 1 || page > rd.pages || !PanelBridge::thingAnswer(rd.game, rd.screen, rd.first + page - 1, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines, none)) return false;
++	for (int k = 0; k < count; ++k)
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, w, h, wx, wy, state;
++			if (others[4 * k] == rd.screen && StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == others[4 * k + 1]) StageBridge::showObject(o, others[4 * k + 2]);
++		}
++	int color;
++	Common::String text = readingText(rd, page, color);
++	_saying.clear(); _notice.clear(); _noticeClock = 0;
++	while (!text.empty()) {
++		// (Up to a sentence's end, else a space, within 200 characters.)
++		uint end = text.size(), space = 0;
++		if (end > 200) {
++			end = 0;
++			for (uint c = 1; c + 1 < text.size() && c < 200; ++c) {
++				if (text[c] == ' ' && text[c - 1] == '.') end = c;
++				if (text[c] == ' ') space = c;
++			}
++			if (!end) end = space ? space : 200;
++		}
++		Said s;
++		s.color = color; s.text = text.substr(0, end); s.text.trim();
++		if (!s.text.empty()) _saying.push_back(s);
++		text = end < text.size() ? text.substr(end) : Common::String();
++		text.trim();
++	}
++	_readingPage = page;
++	sayNext();
++	_dirty = true;
++	return true;
++}
++
++// The book looked at carried: its screen, its first page, its picks drawn
++// first. False: none so here (its row's dark, or not exported): named.
++bool SandboxEngine::readingShow(int item) {
++	if (item < 0 || item >= (int)_carried.size() || _game < 0 || _closeUp.index >= 0) return false;
++	const Carried c = _carried[item];
++	const WorldReading *rd = c.game == _game ? worldReadingOf(_game, c.id) : nullptr;
++	if (!rd || (rd->darkRoom == _room && !keptValue(_game, rd->dark))) return false;
++	loadThings(_game);
++	const int none[2] = {0, 0};
++	int after, flags, others[4], count, lines;
++	if (!_closeUps.contains(_game * 1024 + rd->screen) || !PanelBridge::thingAnswer(_game, rd->screen, rd->first, kWorldVerbLook, 0, 0, after, flags, others, count, 1, lines, none)) return false;
++	readingPicks(*rd);
++	PanelBridge::open(false); PanelBridge::select(-1); PanelBridge::holdItem(-1);
++	_readingPage = 0;
++	if (!screenShow(rd->screen, c.id)) return false;
++	readingPage(*rd, 1);
++	return true;
++}
++
++// A tap on its screen, as its verb script finds the thing tapped: the
++// first of its things whose rectangle holds it; none, back (false); one in
++// its picture 0, nothing; else the page its tap turns to, back, or nothing.
++bool SandboxEngine::readingTap(int screenX, int screenY) {
++	const WorldReading *rd = _closeUp.index == kScreenShown ? worldReadingScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	if (!rd || !_readingPage) return false;
++	double x, y;
++	StageBridge::toScene(screenX, screenY, x, y);
++	int hit = -1, id = 0;
++	for (int o = 0; o < StageBridge::objectCount() && hit < 0; ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && w > 0 && h > 0 && x >= ox && x < ox + w && y >= oy && y < oy + h) { hit = o; id = oid; }
++	}
++	if (hit < 0) return false;
++	if (!StageBridge::objectShown(hit)) return true;
++	const int none[2] = {0, 0};
++	int after, flags, others[4 * 64], count, lines;
++	if (!PanelBridge::thingAnswer(rd->game, rd->screen, rd->taps, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines, none)) return false;
++	for (int k = 0; k < count; ++k) {
++		if (others[4 * k] != rd->screen || others[4 * k + 1] != id) continue;
++		if (!others[4 * k + 2]) return false;
++		readingPage(*rd, others[4 * k + 2]);
++		return true;
++	}
++	return true;
++}
++
++// From 0530 the "verbs" check's (see verbsTest): Fate of Atlantis's book
++// read (kWorldReadings). Carried into the office (room 1), no picks yet;
++// looked at: its screen (room 83), the picks drawn (five 98 can draw), its
++// first page's things as filed and its text told; a tap on the thing that
++// turns to page 3: page 3's text by the picks kept (other picks another);
++// a tap on nothing: back in the office; through a save and a load the same
++// picks, looked at again the same page 1; in the Thera dig (room 73)
++// unlit, named, no screen; lit, its screen.
++SandboxEngine::AtlantisReading SandboxEngine::atlantisReadingPlayed() {
++	AtlantisReading c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	const uint32 drawsWere = _draws.getSeed(); // (the other checks' draws as they were)
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_closeUp.index >= 0) { closeUpBack(); _closeUp = CloseUp(); }
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's reading: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	const WorldReading *rd = g >= 0 ? worldReadingOf(g, 937) : nullptr;
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto picks = [&](int v[kWorldReadingPicks]) { for (int k = 0; k < kWorldReadingPicks; ++k) v[k] = keptValue(g, rd->vars[k]); return worldReadingPicked(v); };
++	auto shown = [&]() { return _closeUp.index == kScreenShown && _closeUp.screen == rd->screen; };
++	// (What is told now and next, joined.)
++	auto told = [&]() {
++		Common::String all = _notice;
++		for (const Said &s : _saying) { if (!all.empty()) all += ' '; all += s.text; }
++		return all;
++	};
++	auto joined = [&](int page) { int color; Common::String t = readingText(*rd, page, color); return t; };
++	auto look = [&]() {
++		const int item = carriedAt(rd->book);
++		if (item < 0) return false;
++		_holding = Pair(); _pairing = Pair();
++		useItem(item, kWorldVerbLook);
++		return true;
++	};
++	// (The screen's thing, its stage object; a tap there, at its middle.)
++	auto objectOf = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, w, h, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto tapAt = [&](double x, double y) { int sx, sy; StageBridge::toScreen(x, y, sx, sy); screenTap(sx, sy); };
++	auto tapOn = [&](int id) {
++		const int o = objectOf(id);
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (o < 0 || !StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) return false;
++		tapAt(ox + w / 2.0, oy + h / 2.0);
++		return true;
++	};
++	// (Its page's things as filed: each in its state.)
++	auto asFiled = [&](int page) {
++		const int none[2] = {0, 0};
++		int after, flags, others[4 * 64], count, lines;
++		if (!PanelBridge::thingAnswer(g, rd->screen, rd->first + page - 1, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines, none) || !count) return false;
++		for (int k = 0; k < count; ++k) {
++			const int o = objectOf(others[4 * k + 1]);
++			if (o < 0 || StageBridge::objectShown(o) != others[4 * k + 2]) return false;
++		}
++		return true;
++	};
++	// (The thing whose tap turns to `page`, shown now.)
++	auto turnsTo = [&](int page) {
++		const int none[2] = {0, 0};
++		int after, flags, others[4 * 64], count, lines;
++		if (!PanelBridge::thingAnswer(g, rd->screen, rd->taps, kWorldVerbLook, 0, 0, after, flags, others, count, 64, lines, none)) return 0;
++		for (int k = 0; k < count; ++k) {
++			const int o = objectOf(others[4 * k + 1]);
++			if (others[4 * k + 2] == page && o >= 0 && StageBridge::objectShown(o)) return others[4 * k + 1];
++		}
++		return 0;
++	};
++	const bool book = rd && rd->screen == 83 && installed(g, 1) && installed(g, 73) && _closeUps.contains(g * 1024 + rd->screen) &&
++		PanelBridge::valueAnswered(g, rd->screen, rd->taps, kWorldVerbLook, 0, 0, 0, 0) && PanelBridge::valueAnswered(g, rd->screen, rd->first + 2, kWorldVerbLook, 0, 0, 0, 0);
++	int v[kWorldReadingPicks] = {}, w[kWorldReadingPicks] = {};
++	Common::String page1, page3;
++	if (book) {
++		what = "the book carried into the office, looked at (rooms 1 and 83)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 1, 0, problem) && (carry(g, 68, rd->book, "", 0, false)) && carriedAt(rd->book) >= 0, "the book not carried");
++		ok = ok && check(!picks(v) && !keptValue(g, rd->vars[0]), "picks drawn before the book is read");
++		ok = ok && check(look() && shown() && _readingPage == 1, "looked at: its screen not shown, or not at page 1");
++		ok = ok && check(picks(v), "looked at: the picks not drawn as 98 draws them");
++		ok = ok && check(asFiled(1), "page 1's things not as filed");
++		page1 = joined(1);
++		ok = ok && check(!page1.empty() && told() == page1, "page 1's text not told as filed");
++		if (ok) { ++c.played; ++c.pages; }
++	}
++	if (book && shown()) {
++		what = "a tap on the thing that turns to page 3, then on nothing (room 83)";
++		++c.cases;
++		const int to3 = turnsTo(3);
++		bool ok = check(to3 && tapOn(to3) && shown() && _readingPage == 3 && asFiled(3), "the tap: not page 3, or its things not as filed");
++		page3 = joined(3);
++		ok = ok && check(!page3.empty() && told() == page3, "page 3's text not told as filed by the picks");
++		// (Other picks, another page 3: the first pick one along.)
++		for (int k = 0; k < kWorldReadingPicks; ++k) w[k] = v[k];
++		w[0] = worldReadingValueAt(0, (worldReadingIndex(0, v[0]) + 1) % worldReadingCount(0));
++		for (int k = 0; k < kWorldReadingPicks; ++k) _kept[g * 65536 + rd->vars[k]] = w[k];
++		ok = ok && check(joined(3) != page3, "page 3 the same with another first pick");
++		for (int k = 0; k < kWorldReadingPicks; ++k) _kept[g * 65536 + rd->vars[k]] = v[k];
++		// (Nothing there: a spot no thing of the screen holds.)
++		bool tapped = false;
++		for (int y = 4; y < StageBridge::sceneHeight() && !tapped; y += 8)
++			for (int x = 4; x < StageBridge::sceneWidth() && !tapped; x += 8) {
++				bool any = false;
++				for (int o = 0; o < StageBridge::objectCount() && !any; ++o) {
++					int oid, ox, oy, ow, oh, wx, wy, state;
++					any = StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && x >= ox && x < ox + ow && y >= oy && y < oy + oh;
++				}
++				if (!any) { tapAt(x, y); tapped = true; }
++			}
++		ok = ok && check(tapped && !shown() && _closeUp.index < 0 && _room == 1, "a tap on nothing: not back in the office");
++		if (ok) { ++c.played; ++c.pages; }
++	}
++	if (book && picks(v)) {
++		what = "the picks through a save and a load, the book looked at again (room 1)";
++		++c.cases;
++		bool ok = check(saved() && picks(w) && !memcmp(v, w, sizeof(v)), "the picks not kept through a save and a load");
++		ok = ok && check(enter(g, 1, 0, problem) && (carriedAt(rd->book) >= 0 || carry(g, 68, rd->book, "", 0, false)) && look() && shown() && _readingPage == 1 && picks(w) && !memcmp(v, w, sizeof(v)) && joined(1) == page1,
++			"looked at again: not page 1, or the picks drawn again");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (book) {
++		what = "the book in the Thera dig unlit, then lit (room 73)";
++		++c.cases;
++		fresh();
++		bool ok = check(enter(g, 73, 0, problem) && (carry(g, 68, rd->book, "", 0, false)) && keptValue(g, rd->dark) == 0, "the book not carried, or the dig lit");
++		ok = ok && check(look() && !shown() && _closeUp.index < 0, "looked at unlit: its screen shown");
++		_kept[g * 65536 + rd->dark] = 1;
++		ok = ok && check(look() && shown() && _readingPage == 1, "looked at lit: its screen not shown");
++		if (ok) { ++c.played; ++c.dark; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	_draws.setSeed(drawsWere);
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
+ 	AtlantisDigWits c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -39116,6 +39407,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's dig off the fists path: %d of %d played as a player plays them (the jar filled and emptied into the tank, the generator started, 1013 shown, taken and powered by a bead, 1007 and 1011, 994 on the team's path), %d fuelled, %d powered, %d parts, %d kept through saves and loads; %d failed",
+ 		digWits.played, digWits.cases, digWits.fuelled, digWits.powered, digWits.parts, digWits.kept, digWits.failed);
+ 	failed += digWits.failed;
++	// (From 0530) Its book read: see atlantisReadingPlayed.
++	const AtlantisReading reading = atlantisReadingPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's reading: %d of %d played as a player plays them (937 looked at carried: its screen, room 83, its picks drawn as 98 draws them, its pages' things and text as filed by them; a tap turning to page 3, one on nothing back; not in the dig unlit), %d pages, %d kept through saves and loads, %d dark; %d failed",
++		reading.played, reading.cases, reading.pages, reading.kept, reading.dark, reading.failed);
++	failed += reading.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index a6468a25..1b3bcc52 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -358,6 +358,15 @@ private:
+ 	static const int kScreenShown = 0x7FFF;
+ 	bool ownTap(int item);
+ 	bool screenShow(int screen, int id);
++	// (From 0530 a book read on a screen of its own, kWorldReadings: its
++	// picks drawn if not yet; its look shown (false: not so here); a page;
++	// its text by the picks; a tap there, false: back.)
++	void readingPicks(const WorldCatalog::WorldReading &rd);
++	bool readingShow(int item);
++	bool readingPage(const WorldCatalog::WorldReading &rd, int page);
++	Common::String readingText(const WorldCatalog::WorldReading &rd, int page, int &color) const;
++	bool readingTap(int screenX, int screenY);
++	int _readingPage = 0; // (the page shown; 0: none)
+ 	bool ownTapHere(int item); // (from 0345: kWorldOwnTapPlaces) // (from 0321 any screen: kWorldOwnTaps', kWorldInsides')
+ 	// (From 0336 kWorldCompletions: the place shown and whether its things
+ 	// were all so at the last step; its script's record played as an answer
+@@ -1342,6 +1351,8 @@ private:
+ 	AtlantisLights atlantisLightsPlayed();
+ 	struct AtlantisDigWits { int cases = 0, played = 0, fuelled = 0, powered = 0, parts = 0, kept = 0, failed = 0; }; // (from 0512)
+ 	AtlantisDigWits atlantisDigWitsPlayed();
++	struct AtlantisReading { int cases = 0, played = 0, pages = 0, kept = 0, dark = 0, failed = 0; }; // (from 0530)
++	AtlantisReading atlantisReadingPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

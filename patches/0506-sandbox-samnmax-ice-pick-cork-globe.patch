@@ -1,0 +1,229 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index efb60475..f082398c 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -751,6 +751,13 @@ static const int kWorldExportVersion = 25;
+ // kWorldValueReaders, the globe run so by kWorldValueRevealeds; the entry
+ // played through its cut-scene's rooms where its value is checked):
+ // "samnmax-v46".
++// From 0506 Sam & Max's again (the ice pick, the cork and the snow globe
++// corked: the pick, 530, given to the psychic repairman, room 30's costume
++// 158, takes its class 6, kWorldClassValue + 203; used on the cork, 496,
++// in the box, takes the cork's, + 204; the cork used on the globe, 272, in
++// the box gives the globe class 7, + 205, the cork used up; by
++// kWorldValueReaders, a person's row played by the export where its people
++// are found): "samnmax-v47".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -920,7 +927,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+-		same(gameid, "samnmax") ? 21 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505)
++		same(gameid, "samnmax") ? 22 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506)
+ 		same(gameid, "atlantis") ? 20 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499)
+ 		same(gameid, "loom") ? 22 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493)
+ }
+@@ -3404,7 +3411,19 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// so, takes the snow globe's (272) class 32 and gives its own back. Kept
+ 	// as its negative, 1 while touchable: kWorldClassValue + 202. See
+ 	// kWorldValueReaders.)
+-	{6, 270, -32}};
++	{6, 270, -32},
++	// (From 0506 Sam & Max's ice pick (room 56, 530), cork (room 53, 496)
++	// and snow globe (room 26, 272; read with descumm, nothing copied). The
++	// pick and the cork start with class 6, the globe without class 7. The
++	// pick given to the psychic repairman (room 30, actor 5, costume 158; his
++	// local script 209) while it has class 6: a cut-scene (his reading, as
++	// var323 lets it), then 530's class 6 taken (kept as its negative, 1 once
++	// taken: + 203); without, his lines. The pick used on the cork while the
++	// cork has class 6 and the pick has not: the cork's class 6 taken (+ 204,
++	// its negative); the cork used on the globe without it: the globe given
++	// class 7 (+ 205), the cork used up (global script 32). See
++	// kWorldValueReaders.)
++	{6, 530, -6}, {6, 496, -6}, {6, 272, 7}};
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -3804,7 +3823,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{0, 0x8000 + 420, {1, 0, 0, 0}}, // (from 0491 Otis met (his Talk, or a thing given him, sets it), by which the storekeeper's talk offers the mints: see kWorldTalks)
+ 	{6, 0x8000 + 220, {1, 0, 0, 0}}, // (from 0496 Sam & Max's mood ring given by the ball of twine: see kWorldValueReaders)
+ 	{8, kWorldClassValue + 70, {1, 0, 0, 0}}, {8, kWorldClassValue + 71, {1, 0, 0, 0}}, {8, 0x7000 + 501, {1, 0, 0, 0}}, // (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+-	{6, 0x8000 + 66, {1, 0, 0, 0}}, {6, 0x8000 + 67, {1, 0, 0, 0}}, {6, kWorldClassValue + 202, {1, 0, 0, 0}}}; // (from 0505 Sam & Max's room 25 entered once, Max in the dunk booth, its hatch touchable: see kWorldEntryValues, kWorldValueReaders)
++	{6, 0x8000 + 66, {1, 0, 0, 0}}, {6, 0x8000 + 67, {1, 0, 0, 0}}, {6, kWorldClassValue + 202, {1, 0, 0, 0}}, // (from 0505 Sam & Max's room 25 entered once, Max in the dunk booth, its hatch touchable: see kWorldEntryValues, kWorldValueReaders)
++	{6, kWorldClassValue + 203, {1, 0, 0, 0}}, {6, kWorldClassValue + 204, {1, 0, 0, 0}}, {6, kWorldClassValue + 205, {1, 0, 0, 0}}}; // (from 0506 Sam & Max's ice pick read, cork cut free, snow globe corked: kWorldKeptClasses)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -4888,6 +4908,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// Mystery Vortex put on the travel map (global 45), a temporary save
+ 	// (kWorldTemporarySaves) through its close-up, room 79, the globe given.)
+ 	{6, 26, 273, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 67, 0, 0, 0}, {6, 26, 270, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 202, 0, 0, 0},
++	// (From 0506 Sam & Max's ice pick, cork and snow globe (read with
++	// descumm, nothing copied): the pick (530) given to the psychic
++	// repairman (room 30, costume 158; his local script 209) by its class 6
++	// (kWorldClassValue + 203, its negative: 1 once taken); the pick on the
++	// cork (496) and the cork on the pick, in the box (each a carried
++	// thing's, kWorldBoxUses; the cork's verb 3, the pick's handing it on),
++	// by the pick's (+ 203), taking the cork's (+ 204); the cork on the globe
++	// (272) and the globe on the cork, in the box, by the cork's (+ 204):
++	// the globe's class 7 (+ 205), the cork used up. Not modelled: the pick
++	// on the cork lying in room 53 (the box's rows only), and the pictures
++	// the box shows them in by those classes.)
++	{6, 30, kWorldPersonThing + 158, kWorldVerbGive, 530, 0, 0, 0, kWorldClassValue + 203, 0, 0, 0},
++	{6, 53, 496, kWorldVerbUse, 530, 0, 0, 0, kWorldClassValue + 203, 0, 0, 0}, {6, 56, 530, kWorldVerbUse, 496, 0, 0, 0, kWorldClassValue + 203, 0, 0, 0},
++	{6, 26, 272, kWorldVerbUse, 496, 0, 0, 0, kWorldClassValue + 204, 0, 0, 0}, {6, 53, 496, kWorldVerbUse, 272, 0, 0, 0, kWorldClassValue + 204, 0, 0, 0},
+ 	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
+ 	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
+ 	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index b0b1356d..20de0b4b 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -5522,6 +5522,11 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (const WorldValueBits *b = also ? worldValueBits(gameIndex, also) : nullptr) for (short y : b->values) if (y) alsos.push_back(y); // (from 0409)
+ 			for (int value : values) for (int alsoValue : alsos) {
+ 				HeldOn t = {v.room, v.object, box ? kWorldInBox : from, 0, box ? 1 : 0};
++				// (From 0506 one of a person's (kWorldPersonThing and their
++				// costume): given to them where its people are found, as their
++				// answers of two are (heldOn's). Sam & Max's psychic repairman
++				// given the ice pick. Before, never played.)
++				for (const HeldOn &h : heldOn) if (!box && v.object >= kWorldPersonThing && h.actor && h.room == v.room && h.id == v.object) t = h;
+ 				Effect e;
+ 				preset = v.reads; presetValue = value; presetAlso = also; presetAlsoValue = alsoValue;
+ 				const int result = useHeld(t, v.with, e);
+@@ -5529,7 +5534,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				++valuedRuns;
+ 				if (result != 1) { warning("SCUMMVERSE world things: %s room %d: %d with %d at %d (and %d) not played (kWorldValueReaders)", kWorldGames[gameIndex].gameid, v.room, v.object, v.with, value, alsoValue); continue; }
+ 				Valued a;
+-				a.room = v.room; a.id = v.object; a.kind = kWorldVerbUse; a.from = t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF;
++				a.room = v.room; a.id = v.object; a.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; a.from = t.from; a.with = v.with; a.need = worldValueNeed(v); a.value = also ? worldValueKey(value, alsoValue) : value & 0xFF; // (from 0506 a person's: kWorldVerbGive)
+ 				a.answer = e; a.leaves = presetLeaves;
+ 				valued.push_back(a);
+ 			}
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 4717b0fa..144d7eac 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -20040,6 +20040,95 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && boothFailed(saved() && carriedAny(mange) == 1 && carriedAny(globe) == 1, "the mange or the globe not kept through a save and a load");
+ 		if (ok) { ++c.boothPlayed; ++c.boothKept; }
+ 	}
++	// (From 0506 Sam & Max's ice pick, cork and snow globe corked as a player
++	// plays them (rooms 30, 53, 56 and 26; read with descumm, nothing
++	// copied): the three carried; the cork held and used on the globe in the
++	// box: its lines as recorded with the cork's class 6 still on, nothing
++	// kept; the pick held and used on the cork in the box before the
++	// repairman has read it: its lines, the cork's class kept on; the pick
++	// held and given to the psychic repairman (room 30, costume 158) by a
++	// tap: his lines in turn as recorded (the pick read), its class 6 taken
++	// (kWorldClassValue + 203), the pick kept; given again: his other lines,
++	// nothing more; the pick used on the cork in the box: its lines, the
++	// cork's class 6 taken (+ 204); through a save and a load; the cork used
++	// on the globe: its lines, the globe's class 7 (+ 205), the cork used up;
++	// through a save and a load. Before, none of the three classes was kept
++	// and every one of those answers was the first's.)
++	auto corkFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.corkFailed; warning("SCUMMVERSE sandbox Sam & Max's cork: %s: %s", what, how); }
++		return ok;
++	};
++	// (Its lines in turn as its record by `key` (worldValueKey) has them.)
++	auto corkSaid = [&](int room, int id, int kind, int from, int with, int key) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int valuedKey[2] = {0, key};
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valuedKey)) return -1;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kind, from, with, l, speaker, costume, color, text, sizeof(text), valuedKey) && said == text;
++			c.corkSaid += ok;
++		}
++		return ok ? lines : -1;
++	};
++	// (One carried held and used on another in the box: the box opened again
++	// with it held, the other's cell tapped; its lines as recorded by `key`.)
++	auto boxOn = [&](int heldId, int onRoom, int onId, int key) {
++		int bx, by, bw, bh, x, y, w, h;
++		const int held = carriedItem(heldId), on = carriedItem(onId);
++		if (held < 0 || on < 0 || !holdIt(held) || !PanelBridge::buttonRect(bx, by, bw, bh)) return -1;
++		tap(bx + bw / 2, by + bh / 2);
++		if (!PanelBridge::isOpen() || _holding.item != held || PanelBridge::heldItem() != held) return -1;
++		_speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		for (int turn = 0; turn < 64 && on - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		for (int turn = 0; turn < 64 && on < PanelBridge::firstItem(); ++turn) PanelBridge::scroll(-1);
++		if (!PanelBridge::slotRect(on - PanelBridge::firstItem(), x, y, w, h)) return -1;
++		tap(x + w / 2, y + h / 2);
++		const int lines = corkSaid(onRoom, onId, kWorldVerbUse, kWorldInBox, heldId, key);
++		settle();
++		PanelBridge::open(false);
++		return !_holding.kind && PanelBridge::heldItem() < 0 ? lines : -1;
++	};
++	const int icePick = 530, cork = 496, repairman158 = 158, pickRead = kWorldClassValue + 203, corkFree = kWorldClassValue + 204, corked = kWorldClassValue + 205;
++	int kAfter, kFlags, kOthers[4 * 64], kCount, readLines = 0;
++	const int key0[2] = {0, worldValueKey(0, 0)};
++	if (installed(g, 26) && installed(g, 30) && installed(g, 53) && installed(g, 56) && worldKeptClass(g, pickRead) && worldKeptClass(g, pickRead)->object == icePick &&
++		worldKeptClass(g, corkFree) && worldKeptClass(g, corkFree)->object == cork && worldKeptClass(g, corked) && worldKeptClass(g, corked)->object == globe &&
++		PanelBridge::thingAnswer(g, 30, kWorldPersonThing + repairman158, kWorldVerbGive, 0, icePick, kAfter, kFlags, kOthers, kCount, 64, readLines, key0)) {
++		what = "the ice pick (530) given to the psychic repairman (room 30, costume 158), used on the cork (496) in the box, the cork used on the snow globe (272)";
++		++c.corkCases;
++		fresh();
++		bool ok = corkFailed(carry(g, 56, icePick, "", 0, false) && carry(g, 53, cork, "", 0, false) && carry(g, 26, globe, "", 0, false) && shownAsPlayed(30) &&
++			!keptValue(g, pickRead) && !keptValue(g, corkFree) && !keptValue(g, corked), "the three not carried into room 30, or a class kept before");
++		ok = ok && corkFailed(boxOn(cork, 26, globe, worldValueKey(0, 0)) >= 0 && carriedAny(cork) == 1 && !keptValue(g, corked), "the cork on the globe before it is cut free: not its lines as recorded, or the globe corked or the cork used up");
++		ok = ok && corkFailed(boxOn(icePick, 53, cork, worldValueKey(0, 0)) >= 0 && !keptValue(g, corkFree), "the pick on the cork before the repairman read it: not its lines as recorded, or the cork cut free");
++		int n = ok ? personHere(repairman158) : -1, sx = -1, sy = -1;
++		ok = ok && corkFailed(n >= 0 && personPoint(n, sx, sy), "the repairman not in room 30, or no tap finds him");
++		ok = ok && corkFailed(holdIt(carriedItem(icePick)), "the pick not held from the box through its own controls");
++		if (ok) { _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(sx, sy); }
++		ok = ok && corkFailed(_pairing.kind && _pairing.person == n && !_holding.kind, "the pick held not given to him by a tap");
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		ok = ok && corkFailed(corkSaid(30, kWorldPersonThing + repairman158, kWorldVerbGive, 0, icePick, worldValueKey(0, 0)) == readLines && readLines > 1, "his lines (the pick read) not said in turn as recorded");
++		if (ok) settle();
++		ok = ok && corkFailed(keptValue(g, pickRead) == 1 && carriedAny(icePick) == 1, "the pick's class 6 not kept as taken (kWorldClassValue + 203), or the pick not kept");
++		n = ok ? personHere(repairman158) : -1;
++		ok = ok && corkFailed(n >= 0 && personPoint(n, sx, sy) && holdIt(carriedItem(icePick)), "the pick not held again, or the repairman not there");
++		if (ok) { _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(sx, sy); }
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		ok = ok && corkFailed(corkSaid(30, kWorldPersonThing + repairman158, kWorldVerbGive, 0, icePick, worldValueKey(1, 0)) >= 0, "given again: not his other lines as recorded");
++		if (ok) settle();
++		ok = ok && corkFailed(keptValue(g, pickRead) == 1 && carriedAny(icePick) == 1 && !keptValue(g, corkFree), "given again: something more kept, or the pick gone");
++		ok = ok && corkFailed(boxOn(icePick, 53, cork, worldValueKey(1, 0)) >= 0 && keptValue(g, corkFree) == 1 && carriedAny(cork) == 1 && carriedAny(icePick) == 1,
++			"the pick on the cork once read: not its lines as recorded, the cork's class 6 not kept as taken (+ 204), or either used up");
++		ok = ok && corkFailed(saved() && keptValue(g, pickRead) == 1 && keptValue(g, corkFree) == 1 && !keptValue(g, corked) && carriedAny(cork) == 1, "the classes or the cork not kept through a save and a load");
++		ok = ok && corkFailed(boxOn(cork, 26, globe, worldValueKey(1, 0)) >= 0 && keptValue(g, corked) == 1 && !carriedAny(cork) && carriedAny(globe) == 1,
++			"the cork on the globe once cut free: not its lines as recorded, the globe's class 7 not kept (+ 205), or the cork not used up");
++		ok = ok && corkFailed(saved() && keptValue(g, corked) == 1 && keptValue(g, corkFree) == 1 && !carriedAny(cork) && carriedAny(globe) == 1, "the globe corked or the cork gone not kept through a save and a load");
++		if (ok) { ++c.corkPlayed; ++c.corkKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -37032,6 +37121,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's dunk booth: %d of %d played as a player plays it (room 25 come into the first time, the booth's door used by Max in the booth, the mange carried and the hatch touchable, the hatch used, the snow globe touchable, through a save and a load, the globe looked at and carried, the door again only its lines), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.boothPlayed, snmTalks.boothCases, snmTalks.boothSaid, snmTalks.boothKept, snmTalks.boothFailed);
+ 	failed += snmTalks.boothFailed;
++	// (From 0506) Sam & Max's cork: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's cork: %d of %d played as a player plays it (the cork and the pick refused before, the pick given to the psychic repairman, again only his lines, the pick on the cork, through a save and a load, the cork on the snow globe, used up, through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.corkPlayed, snmTalks.corkCases, snmTalks.corkSaid, snmTalks.corkKept, snmTalks.corkFailed);
++	failed += snmTalks.corkFailed;
+ 	// (From 0324) Sam & Max's things carried used on each other in its box:
+ 	// see samnmaxBoxPlayed.
+ 	const SamnmaxBox snmBox = samnmaxBoxPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index c9fc3ac7..3ac54992 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1243,7 +1243,8 @@ private:
+ 		int gatorCases = 0, gatorPlayed = 0, gatorKept = 0, gatorFailed = 0; // (from 0469: Gator Golf)
+ 		int vortexCases = 0, vortexPlayed = 0, vortexKept = 0, vortexFailed = 0; // (from 0470: the Mystery Vortex's magnets)
+ 		int ringCases = 0, ringPlayed = 0, ringSaid = 0, ringKept = 0, ringFailed = 0; // (from 0496: the mood ring)
+-		int boothCases = 0, boothPlayed = 0, boothSaid = 0, boothKept = 0, boothFailed = 0; }; // (from 0505: the dunk booth)
++		int boothCases = 0, boothPlayed = 0, boothSaid = 0, boothKept = 0, boothFailed = 0; // (from 0505: the dunk booth)
++		int corkCases = 0, corkPlayed = 0, corkSaid = 0, corkKept = 0, corkFailed = 0; }; // (from 0506: the ice pick, the cork and the globe corked)
+ 	SamnmaxTalks samnmaxTalksPlayed();
+ 	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
+ 	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)

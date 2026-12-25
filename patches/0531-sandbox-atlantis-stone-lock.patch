@@ -1,0 +1,987 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 2abafe36..ec6093d2 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -744,6 +744,9 @@ static const int kWorldExportVersion = 25;
+ // From 0530 Fate of Atlantis's again (the book read, kWorldReadings: its
+ // picks drawn by the new engine, its pages' screen, room 83, and their
+ // lines by the picks): "atlantis-v49".
++// From 0531 Fate of Atlantis's again (the stone lock of room 81 from the
++// Thera dig, kWorldStoneLocks: the Sunstone in its pedestal, the screen and
++// its sun dial, the door opened by the dial set right): "atlantis-v50".
+ // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
+ // through its first cut-scene, its loose end taken by Max and on to the ball
+ // of twine; the psychic repairman's and the bouncer's talks, their icons
+@@ -1029,7 +1032,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 25 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521)
+-		same(gameid, "atlantis") ? 24 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530)
++		same(gameid, "atlantis") ? 25 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+@@ -1615,7 +1618,8 @@ inline bool worldRidePlayed(int game, int room) {
+ // 28 sets the box's flags 0 then; the entry 0x80 till then). Before, the
+ // box was never walkable.
+ struct WorldDoorBox { short game, room, box, door; };
+-static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}, {11, 139, 2, 400}, {11, 140, 2, 400}};
++static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}, {11, 139, 2, 400}, {11, 140, 2, 400},
++	{4, 73, 10, 997}, {4, 73, 11, 997}}; // (from 0531 the Thera dig's way down (room 73; 1003 pulled or picked up locks them and shuts 997, the stone lock's arrival, local 211, opens both: kWorldStoneLocks)
+ inline bool worldDoorBoxes(int game, int room) {
+ 	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == game && d.room == room) return true;
+ 	return false;
+@@ -3874,6 +3878,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// (1011 given) and cleared as 1011 is put back, which 1002's Open and
+ 	// 1010's Push read.)
+ 	{4, kWorldClassValue + 80, {1, 0, 0, 0}}, {4, kWorldClassValue + 81, {1, 0, 0, 0}}, {4, kWorldClassValue + 82, {1, 0, 0, 0}}, {4, 0x8000 + 352, {1, 0, 0, 0}},
++	{4, 0x8000 + 650, {1, 0, 0, 0}}, {4, 244, {1, 2, 3, 4, 5, 6, 7, 8}}, // (from 0531 the Sunstone in a pedestal, and the sun's dial: kWorldStoneLocks)
+ 	{7, 0x8000 + 73, {1, 0, 0, 0}}, // (from 0355 the torch brought to Mo: room 25's 167 by the hand, global script 86)
+ 	{7, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0365 the dog in a car: kWorldActorObjects)
+ 	{7, 0x8000 + 29, {1, 0, 0, 0}}, {7, 0x8000 + 33, {1, 0, 0, 0}}, {7, 0x8000 + 71, {1, 0, 0, 0}}, // (from 0365 the gas tower: the cops gone, the one played up it, the gas brought to Mo)
+@@ -4525,6 +4530,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{8, 105, 791}, // (from 0487 The Dig's crystal cave's slot, made touchable by topic 172: see kWorldValueReaders)
+ 	{4, 73, 1005}, // (from 0499 the Thera dig's Sunstone in the ground, made touchable by 1004 pushed with the dig lit on the fists path)
+ 	{4, 67, 916}, {4, 73, 1007}, // (from 0512 the desert dig's 916, made touchable by 922 used with 1014; the generator's 1007, by 1002 opened)
++	{4, 73, 1003}, {4, 73, 1006}, // (from 0531 the Thera dig's pedestal, made touchable by 998 used with 1000; the Sunstone in it, by 1003 used with 934)
+ 	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
+ 	{5, 39, 377}, {5, 39, 381},
+ 	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
+@@ -4715,6 +4721,15 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{4, 67, 916, kWorldVerbUse, 999, 0, 0, 0, kWorldClassValue + 81, 0, 0, 0}, {4, 73, 1009, kWorldVerbUse, 999, 0, 0, 0, kWorldClassValue + 81, 0, 0, 0},
+ 	{4, 73, 1007, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0}, {4, 73, 1002, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 352, 0, 0, 0},
+ 	{4, 73, 1002, kWorldVerbUse, 1011, 0, 0, 0, 0x8000 + 352, 0, 0, 0}, {4, 73, 1013, kWorldVerbUse, 933, kWorldCarriedNeed, 0, 0, kWorldClassValue + 82, 0, 0, 0},
++	// (From 0531 the Thera dig's pedestal (1003) used with the Sunstone (934):
++	// bit 650 and 244 at 2, 1006 shown, the stone used up; 1006 pushed,
++	// pulled, used or looked at with the dig lit (+ 72, bit 354): the stone
++	// lock's screen (room 81, kWorldValueAways), else its line; 1006 picked
++	// up by bit 650 and 244 (kWorldValueAlsos): the stone back, both cleared.
++	// See kWorldStoneLocks.)
++	{4, 73, 1003, kWorldVerbUse, 934, 0, 0, 0, 0, 0, 0, 0}, {4, 73, 1006, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 650, 0, 0, 0},
++	{4, 73, 1006, kWorldVerbPush, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0}, {4, 73, 1006, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0},
++	{4, 73, 1006, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0}, {4, 73, 1006, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0},
+ 	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
+ 	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
+ 	// room 4) taken once its case (65) is open, its class 6 cleared
+@@ -6160,7 +6175,8 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{4, 73, 1010, kWorldVerbPush, 0, 238, kWorldBitsValue + 21}, {4, 73, 1004, kWorldVerbPush, 0, 238, kWorldClassValue + 72}, // (from 0499 the Thera dig's generator, by the path too: see kWorldValueReaders; from 0512 1010's by its fuel and bit 352 too, kWorldValueBits' seventeenth row)
+ 	{4, 73, 1009, kWorldVerbUse, 999, kWorldClassValue + 81, kWorldClassValue + 80}, // (from 0512 the jar emptied into the tank by the generator not yet fuelled: see kWorldValueReaders)
+ 	{8, 32, 257, kWorldVerbUse, 661, kWorldClassValue + 30, 0x8000 + 170}, // (from 0515 The Dig's life crystals on the pool's dead creature by bit 170 too: global script 181, the revival's end, with 170 set clears it and starts 256, which puts Brink (actor 5) in the crystal cave, room 105, clears his class 8 and sets bits 131 and 163; read with descumm, nothing copied) (from 0473 Monkey Island's poodles given the meat by them asleep too, their script's line then: see kWorldValueReaders)
+-	{2, 47, 697, kWorldVerbLook, 0, kWorldClassValue + 127, 0x8000 + 3525}, {2, 47, 703, kWorldVerbWalk, 0, kWorldBitsValue + 20, kWorldClassValue + 69}}; // (from 0523 Loom's room 47: see kWorldValueReaders)
++	{2, 47, 697, kWorldVerbLook, 0, kWorldClassValue + 127, 0x8000 + 3525}, {2, 47, 703, kWorldVerbWalk, 0, kWorldBitsValue + 20, kWorldClassValue + 69}, // (from 0523 Loom's room 47: see kWorldValueReaders)
++	{4, 73, 1006, kWorldVerbPickUp, 0, 0x8000 + 650, 244}}; // (from 0531 the Sunstone taken back from its pedestal: bit 650 and the sun's dial cleared, kWorldStoneLocks)
+ #undef SCUMMVERSE_LOOM_CORPSE_TOO
+ // From 0396 a value kept while which its game's script stands one of its
+ // cast at a thing (`at`, at its walk-to point), so that what its things'
+@@ -6215,7 +6231,8 @@ struct WorldDoorVerb { short game, room; int door; short kind; };
+ // filed at the spot its entry puts the one played (Indy at 192,114), as the
+ // run leaves them there; the new engine goes there.
+ struct WorldValueAway { short game, room; int object; short kind, to; };
+-static const WorldValueAway kWorldValueAways[] = {{3, 77, 847, kWorldVerbUse, 185}, {3, 77, 847, kWorldVerbTurnOn, 185}};
++static const WorldValueAway kWorldValueAways[] = {{3, 77, 847, kWorldVerbUse, 185}, {3, 77, 847, kWorldVerbTurnOn, 185},
++	{4, 73, 1006, kWorldVerbPush, 81}, {4, 73, 1006, kWorldVerbPull, 81}, {4, 73, 1006, kWorldVerbUse, 81}, {4, 73, 1006, kWorldVerbLook, 81}}; // (from 0531 the Sunstone in its pedestal, with the dig lit: the stone lock's screen, kWorldStoneLocks)
+ inline const WorldValueAway *worldValueAway(int game, int room, int object, int kind, int to) {
+ 	for (const WorldValueAway &w : kWorldValueAways) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.to == to) return &w;
+ 	return nullptr;
+@@ -13043,6 +13060,112 @@ inline bool worldReadingValue(int game, int var, int value) {
+ 	return false;
+ }
+ 
++// From 0531 a lock of stone dials its game turns on a screen of its own (Fate
++// of Atlantis's room 81 in the game proper, bit 69 set; its entry, its local
++// scripts 200 to 207, room 73's entry, 1003, 1006 and local 211, read with
++// descumm, nothing copied). A stone used on its pedestal (`pedestal`, 1003,
++// verb 8 with the first of `stones`, the Sunstone) sets its bit (`bits`'
++// first, 650) and its dial (`dials`' first, 244) at its start (`starts`'
++// first, 2) and shows the stone in it (`stone`, 1006: its state 1,
++// touchable); the stone's Push, Pull, Use and Look with the dig lit (bit
++// 354, as `lit`, kWorldClassValue + 72, keeps it) load the screen (`screen`:
++// filed as going there, kWorldValueAways); its Pick up gives the stone back
++// and clears the bit and the dial (kWorldValueAlsos). On the screen (Var
++// `left` the room left) local `draw` (200) puts the sun's four pieces
++// (actors `firstSun` on, in costumes `costumes`[0] on) by local `seat`
++// (202: piece k at value v at the spot (v - 1 + 2k) % 8 of kWorldStoneRing,
++// in that spot's pose, worldStoneSeat) and the hole (`hole`) in `holeState`
++// for the room; its entry draws `back` (1094), its way back, in
++// `backState`. Local `aim` (201) sets the targets (`targets`) from the
++// book's picks 241 to 243 (worldStoneTargets);
++// local `pointer` (204) reads the pointer's region from string `code`, a
++// grid `gridWide` cells wide of `cellW` by `cellH` from (`gridLeft`,
++// `gridTop`), as the stones in remap it (worldStoneRegion). A tap (local
++// `taps`, 205) on a piece or the sun's region turns that dial one back
++// (worldStoneTurn); on `back` or anything else it leaves (207 [0]); on the
++// middle (region 4) it checks (207 [1]: bit `opened` set where the dials
++// are the targets, worldStoneOpens) and leaves. The room is loaded again;
++// its arrival from the screen (local `arrival`, 211, by the path, `path`)
++// with `opened` set opens `door` (its state 1, touchable; its walk boxes,
++// kWorldDoorBoxes) and says its path's lines, and without it says its own
++// line. Kept: the bit and the dial (kWorldKeptValues); `opened` never (the
++// arrival clears it). The export checks 200, 202, 204, 205, 201 and 207
++// (through the arrival) against these and files ("SVOB") the grid (the
++// screen, `pointer`, Look, from 0, `with` its row + 1; each cell (the
++// screen, its column + 1, its code - '0')), the targets (the screen, `aim`,
++// Look, from 0, `with` the room, `value` worldReadingKey of 241 to 243 (mask
++// 0x1C), leaving `targets`) and the arrival (the room, `arrival`, Walk, from
++// 0, `with` the screen, `value` worldValueKey of the path kept and 1 opened,
++// 0 not: what the one leaves that the other does not). It exports the
++// screen as its room is drawn (not its entry's colours by the room left,
++// local 208) and each piece's poses (tools/export_worlds.py fails on a
++// mismatch). The moon's and the world's dials (bits 651 and 652, the other
++// stones) and the labyrinth's pedestal (room 72's 992) are rows to come.
++// Before, the stone could not be put in, the screen was not exported and
++// the dig's way down (997) never opened.
++static const int kWorldStoneDials = 3, kWorldStonePieces = 4, kWorldStoneSpots = 8;
++struct WorldStoneLock { short game, room; int pedestal, stone; short screen; int stones[kWorldStoneDials], bits[kWorldStoneDials], dials[kWorldStoneDials]; short starts[kWorldStoneDials];
++	int targets[kWorldStoneDials], opened; short firstSun, firstMoon; int costumes[2]; int world, hole, back; short holeState, backState, code, gridLeft, gridTop, cellW, cellH, gridWide;
++	int lit; short left, draw, aim, seat, pointer, taps, check, arrival; int path, door; };
++static const WorldStoneLock kWorldStoneLocks[] = {{4, 73, 1003, 1006, 81, {934, 935, 936}, {0x8000 + 650, 0x8000 + 651, 0x8000 + 652}, {244, 245, 246}, {2, 2, 1},
++	{218, 219, 220}, 0x8000 + 653, 5, 9, {119, 123}, 1092, 1093, 1094, 1, 2, 35, 53, 21, 16, 10, 13, kWorldClassValue + 72, 224, 200, 201, 202, 204, 205, 207, 211, 238, 997}};
++// (The sun's ring: its eight spots, as 202 puts the pieces.)
++static const short kWorldStoneRing[kWorldStoneSpots][2] = {{161, 172}, {225, 151}, {247, 103}, {222, 57}, {158, 35}, {103, 51}, {68, 100}, {92, 150}};
++inline const WorldStoneLock *worldStoneLock(int game, int room) {
++	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.room == room) return &l;
++	return nullptr;
++}
++inline const WorldStoneLock *worldStoneScreen(int game, int screen) {
++	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.screen == screen) return &l;
++	return nullptr;
++}
++// (A piece, 0 to 3, at a value, 1 to 8: its spot, its pose.)
++inline void worldStoneSeat(int piece, int value, int &x, int &y, int &pose) {
++	const int spot = ((value - 1 + 2 * piece) % kWorldStoneSpots + kWorldStoneSpots) % kWorldStoneSpots;
++	x = kWorldStoneRing[spot][0]; y = kWorldStoneRing[spot][1]; pose = spot + 1;
++}
++// (A dial turned by a tap (205, wrapped by 206): the sun's and the moon's one
++// back, the world's two.)
++inline int worldStoneTurn(int dial, int value) {
++	int v = value - (dial == 2 ? 2 : 1);
++	while (v < 1) v += kWorldStoneSpots;
++	while (v > kWorldStoneSpots) v -= kWorldStoneSpots;
++	return v;
++}
++// (204's region of a cell's code, '0' to '8', as the stones in leave it:
++// '2', the moon's, only with the moon in; '3', the world's, only with the
++// world in, else the moon's or the sun's; '5' to '8', the world's quarters,
++// the world's, else as '3'.)
++inline int worldStoneRegion(int code, bool moon, bool world) {
++	if (code == '2' && !moon) return '1';
++	if (code == '3' && !world) return moon ? '2' : '1';
++	if (code >= '5' && code <= '8') return world ? '3' : moon ? '2' : '1';
++	return code;
++}
++// (201's targets for the room left, by 241 to 243: 0 where it sets none,
++// the offset by 241 added to the second and third but where it stops first.)
++inline void worldStoneTargets(int room, int v241, int v242, int v243, int t[kWorldStoneDials]) {
++	static const short kBy243[8][2] = {{1, 1}, {1, 5}, {5, 5}, {5, 7}, {7, 7}, {7, 5}, {3, 5}, {3, 1}};
++	static const short kBy242[4] = {1, 5, 7, 3};
++	t[0] = t[1] = t[2] = 0;
++	const int offset = v241 == 3 ? 0 : v241 == 4 ? 2 : v241 == 1 ? 4 : v241 == 2 ? 6 : 0;
++	t[0] = v241 == 3 ? 1 : v241 == 4 ? 3 : v241 == 1 ? 5 : v241 == 2 ? 7 : 0;
++	if (room == 73 || room == 178) return;
++	if (room == 33) { if (v242 >= 1 && v242 <= 4) t[1] = kBy242[v242 - 1]; }
++	else if (v243 >= 1 && v243 <= 8) { t[1] = kBy243[v243 - 1][0]; t[2] = kBy243[v243 - 1][1]; }
++	for (int k = 1; k < 3; ++k) { t[k] += offset; if (t[k] > 8) t[k] -= 8; }
++	if (room == 48) for (int k = 0; k < 3; ++k) { t[k] += 4; if (t[k] > 8) t[k] -= 8; }
++}
++// (207's check for the room left: how many dials it compares with the
++// targets, the first ones; room 23's compares with other values, not one
++// of these.)
++inline int worldStoneChecks(int room) { return room == 73 || room == 178 ? 1 : room == 33 ? 2 : room == 59 || room == 48 ? 3 : 0; }
++inline bool worldStoneOpens(int room, const int dials[kWorldStoneDials], const int targets[kWorldStoneDials]) {
++	const int n = worldStoneChecks(room);
++	for (int k = 0; k < n; ++k) if (dials[k] != targets[k]) return false;
++	return n > 0;
++}
++
+ } // End of namespace WorldCatalog
+ } // End of namespace Scummverse
+ #endif
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 2daf5e9d..79057ce7 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1734,6 +1734,7 @@ protected:
+ 	int _scummverseDrawnRoom = 0;
+ 	Common::Array<int> *_scummverseDrawnAt = nullptr; // (From 0530, exporting: where each of those is drawn, x * 1000 + y, its string's place then.)
+ 	void scummverseExportReading(int gameIndex); // (from 0530: kWorldReadings)
++	void scummverseExportStoneLocks(int gameIndex); // (from 0531: kWorldStoneLocks)
+ 	int32 _scummverseStepBudget = -1; // (Exporting: the script steps a pass's run has left, nested scripts' too; -1 none, 0 spent: see executeScript.)
+ 	void scummverseScriptError(const char *format, int a, int b = 0);
+ 	// (From 0284 the game whole as the export found it, put back before each
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index c94e339e..e09d68c5 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2121,6 +2121,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		for (const WorldOwnTap &s : screens) twice = twice || (s.game == r.game && s.screen == r.screen);
+ 		if (!twice) { WorldOwnTap s = {r.game, r.book, r.screen}; screens.push_back(s); }
+ 	}
++	// (From 0531 a stone lock's screen, kWorldStoneLocks, likewise: Fate of
++	// Atlantis's room 81, its pieces' poses exported with it below.)
++	for (const WorldStoneLock &l : kWorldStoneLocks) {
++		bool twice = false;
++		for (const WorldOwnTap &s : screens) twice = twice || (s.game == l.game && s.screen == l.screen);
++		if (!twice) { WorldOwnTap s = {l.game, l.stone, l.screen}; screens.push_back(s); }
++	}
+ 	// (From 0416 a lock's engravings, kWorldDialLocks, likewise: The Dig's
+ 	// rod's, its code's glyphs exported with it below.)
+ 	for (const WorldDialLock &l : kWorldDialLocks) {
+@@ -2148,6 +2155,16 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, lock->engraving, pose));
+ 				if (!scummverseExportGuest(lock->engraving, posed, problem, pose, true)) warning("SCUMMVERSE world export: %s lock %d glyph %d skipped (%s)", game->gameid, lock->door, v, problem.c_str());
+ 			}
++		// (From 0531 a stone lock's screen, kWorldStoneLocks: each piece of
++		// its sun in each spot's pose (202's animation), as drawn, as the
++		// dial lock's glyphs.)
++		else if (const WorldStoneLock *stones = worldStoneScreen(gameIndex, t.screen))
++			for (int k = 0; k < kWorldStonePieces; ++k)
++				for (int pose = 1; pose <= kWorldStoneSpots; ++pose) {
++					const int costume = stones->costumes[0] + k;
++					const Common::Path posed = dir.appendComponent(Common::String::format("%s-c%d-p%d.svc", game->gameid, costume, pose));
++					if (!scummverseExportGuest(costume, posed, problem, pose, true)) warning("SCUMMVERSE world things: %s stone lock %d's piece %d pose %d not exported (%s; kWorldStoneLocks)", game->gameid, stones->pedestal, k + 1, pose, problem.c_str());
++				}
+ 	}
+ 	// (The mansion's things file goes with its places (what each thing is
+ 	// inside, from 0168): an older one is emptied before the marker, then
+@@ -2553,6 +2570,315 @@ void ScummEngine::scummverseExportReading(int gameIndex) {
+ 	}
+ }
+ 
++// From 0531 a lock of stone dials on a screen of its own (kWorldStoneLocks:
++// Fate of Atlantis's room 81, shown from the Thera dig, room 73; its scripts
++// read with descumm, nothing copied). Its screen set up as its entry leaves
++// it from the room (Var `left` the room, the lock's bit set, the others
++// clear) but for its own scripts (its pieces dressed as its entry dresses
++// them, the verb script kept as its entry keeps it for its exit): `draw`
++// run, the hole in `holeState`, string `code` a grid `gridWide` wide;
++// `seat` run for each value, each piece in its room at worldStoneSeat's
++// spot and pose; `pointer` run once with the pointer in each cell (the
++// pieces away), by each of the other stones in or not, its region as
++// worldStoneRegion's (outside the grid's columns '0'); `taps` run with the
++// pointer on nothing and each dial's region, the dial turned as
++// worldStoneTurn's, the middle's starting `check` with 1, '0''s with 0;
++// `aim` run for each of the book's picks 241 to 243, the targets as
++// worldStoneTargets'; `check` run with each sun dial and the target at it
++// or one past, through the room's loading and its arrival (`arrival`)
++// played on until it settles, its door opened only as worldStoneOpens has
++// it (and never by `check` with 0), its walk boxes (kWorldDoorBoxes) open
++// as the door; and so for each path, the arrival opened and not, filed:
++// what the opened one leaves of the room's things that the other does not
++// (their pictures, touches, those given), each one's lines the other has
++// not. A mismatch told: tools/export_worlds.py fails.
++void ScummEngine::scummverseExportStoneLocks(int gameIndex) {
++	for (const WorldStoneLock &l : kWorldStoneLocks) {
++		if (l.game != gameIndex || _game.version != 5 || shouldQuit()) continue;
++		ScummverseKept keep;
++		scummverseKeep(keep);
++		int wrong = 0;
++		const int ego = VAR(VAR_EGO), verbScript = VAR(VAR_VERB_SCRIPT);
++		auto quiet = [&]() {
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) { vm.slot[s].status = ssDead; vm.slot[s].freezeCount = 0; vm.slot[s].cutsceneOverride = 0; }
++			_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++			_saveLoadFlag = 0; _saveTemporaryState = false;
++			stopTalk(); _sound->stopAllSounds();
++		};
++		auto tell = [&](const Common::String &what) {
++			if (wrong++ < 8) warning("SCUMMVERSE world things: %s room %d's stone lock %d: %s (kWorldStoneLocks)", kWorldGames[gameIndex].gameid, l.room, l.pedestal, what.c_str());
++		};
++		auto run = [&](int script, int a, int b) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			args[0] = a; args[1] = b;
++			runScript(script, false, false, args);
++		};
++		// (The screen, from the room, its bits as the lock's stones are in:
++		// the first only, or each of `others` (bit k the k-th) too.)
++		Common::String why;
++		Common::Array<int> listed;
++		auto setUp = [&](int others) {
++			scummverseRestore(keep); quiet();
++			writeVar(l.left, l.room);
++			for (int k = 0; k < kWorldStoneDials; ++k) writeVar(l.bits[k], !k || (others >> (k - 1) & 1) ? 1 : 0);
++			_scummverseNoEntryScript = true;
++			const bool set = scummverseExportScene(l.screen, Common::Path(), why, true, nullptr, 0, nullptr, &listed);
++			_scummverseNoEntryScript = false;
++			if (!set || _currentRoom != l.screen) return false;
++			for (int k = 0; k < kWorldStonePieces; ++k) {
++				Actor *a = _actors[l.firstSun + k];
++				a->initActor(0); a->setActorCostume(l.costumes[0] + k); a->_ignoreBoxes = true;
++			}
++			writeVar(448, verbScript); // (its entry keeps the verb script there for its exit)
++			// (The one played still in the room, as its stone's answer leaves
++			// them: the room's arrival from the screen follows them with the
++			// camera, which would load whatever room they were left in.)
++			if (ego > 0 && ego < _numActors) _actors[ego]->_room = l.room;
++			return true;
++		};
++		if (!readVar(0x8000 + 69)) { tell("not the game proper (bit 69 clear)"); scummverseRestore(keep); quiet(); continue; }
++		if (!setUp(0)) { tell(Common::String::format("screen %d not set up (%s)", l.screen, why.c_str())); scummverseRestore(keep); quiet(); continue; }
++		// (Its draws: the hole, the grid.)
++		writeVar(l.dials[0], l.starts[0]);
++		run(l.draw, 0, 0);
++		quiet();
++		if (getState(l.hole) != l.holeState) tell(Common::String::format("hole %d in state %d, not %d", l.hole, getState(l.hole), l.holeState));
++		Common::Array<byte> grid;
++		for (const byte *s = getStringAddress(l.code); s && *s && grid.size() < 1024; ++s) grid.push_back(*s);
++		const int rows = l.gridWide > 0 ? grid.size() / l.gridWide : 0;
++		if (!rows || (int)grid.size() != rows * l.gridWide) tell(Common::String::format("string %d of %d, not rows of %d", l.code, (int)grid.size(), l.gridWide));
++		for (byte c : grid) if (c < '0' || c > '8') { tell(Common::String::format("string %d's code %d", l.code, c)); break; }
++		ScummverseKept there;
++		scummverseKeep(there);
++		// (The pieces at each value.)
++		for (int v = 1; v <= kWorldStoneSpots; ++v) {
++			scummverseRestore(there); quiet();
++			run(l.seat, 1, v);
++			for (int k = 0; k < kWorldStonePieces; ++k) {
++				const Actor *a = _actors[l.firstSun + k];
++				int x, y, pose;
++				worldStoneSeat(k, v, x, y, pose);
++				if (a->_room != l.screen || a->getRealPos().x != x || a->getRealPos().y != y || a->_frame != pose)
++					tell(Common::String::format("piece %d at %d: room %d at %d, %d pose %d, not at %d, %d pose %d", k + 1, v, a->_room, a->getRealPos().x, a->getRealPos().y, a->_frame, x, y, pose));
++			}
++		}
++		quiet();
++		// (Nothing there: none of its things, none of everyone, as its pieces
++		// are put away.)
++		auto away = [&]() { for (int n = l.firstSun; n < l.firstSun + 2 * kWorldStonePieces && n < _numActors; ++n) { _actors[n]->hideActor(); _actors[n]->_room = 0; } };
++		int noneX = -1, noneY = -1;
++		for (int y = 4; y < _roomHeight && noneX < 0; y += 8)
++			for (int x = 4; x < _roomWidth && noneX < 0; x += 8) if (!findObject(x, y) && !getActorFromPos(x, y)) { noneX = x; noneY = y; }
++		// (The pointer's regions, by the stones in.)
++		int cells = 0;
++		for (int others = 0; others < 4 && rows; ++others) {
++			const bool moon = others & 1, world = others & 2;
++			for (int i = -2; i < (int)grid.size(); ++i) {
++				scummverseRestore(there); quiet();
++				writeVar(l.bits[1], moon); writeVar(l.bits[2], world);
++				away();
++				// (Two outside its columns, left and right; then each cell's middle.)
++				const int x = i == -2 ? l.gridLeft - 1 : i == -1 ? l.gridLeft + l.gridWide * l.cellW + 1 : l.gridLeft + (i % l.gridWide) * l.cellW + l.cellW / 2;
++				const int y = i < 0 ? l.gridTop + l.cellH / 2 : l.gridTop + (i / l.gridWide) * l.cellH + l.cellH / 2;
++				if (findObject(x, y) == l.back) continue; // (as 204 reads nothing over it)
++				VAR(VAR_VIRT_MOUSE_X) = x; VAR(VAR_VIRT_MOUSE_Y) = y; VAR(VAR_CURSORSTATE) = 1;
++				writeVar(209, 0);
++				run(l.pointer, 0, 0);
++				const int read = readVar(209), want = i < 0 ? '0' : worldStoneRegion(grid[i], moon, world);
++				if (read != want) tell(Common::String::format("pointer at %d, %d (moon %d, world %d): region %d, not %d", x, y, moon, world, read, want));
++				++cells;
++			}
++		}
++		// (The taps: each dial's region turns it; the middle checks, '0' leaves.)
++		for (int d = 0; d < kWorldStoneDials && noneX >= 0; ++d)
++			for (int v = 1; v <= kWorldStoneSpots; ++v) {
++				scummverseRestore(there); quiet();
++				writeVar(l.bits[1], 1); writeVar(l.bits[2], 1);
++				away();
++				VAR(VAR_VIRT_MOUSE_X) = noneX; VAR(VAR_VIRT_MOUSE_Y) = noneY;
++				writeVar(l.dials[d], v); writeVar(209, '1' + d);
++				run(l.taps, 0, 0);
++				const int now = readVar(l.dials[d]);
++				if (now != worldStoneTurn(d, v)) tell(Common::String::format("dial %d at %d tapped: %d, not %d", d + 1, v, now, worldStoneTurn(d, v)));
++			}
++		for (int k = 1; k >= 0 && noneX >= 0; --k) {
++			scummverseRestore(there); quiet();
++			away();
++			VAR(VAR_VIRT_MOUSE_X) = noneX; VAR(VAR_VIRT_MOUSE_Y) = noneY;
++			writeVar(209, k ? '4' : '0');
++			run(l.taps, 0, 0);
++			int arg = -1;
++			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead && vm.slot[s].number == l.check && vm.slot[s].where == WIO_LOCAL) arg = vm.localvar[s][0];
++			// (With 0 its check loads the room at once: started, not running.)
++			if (k ? arg != 1 : (arg != -1 && arg != 0) || (arg == -1 && _currentRoom != l.room)) tell(Common::String::format("region %d tapped: %d started with %d", k ? 4 : 0, l.check, arg));
++			quiet();
++		}
++		if (_currentRoom != l.screen && !setUp(0)) { tell("screen not set up again"); scummverseRestore(keep); quiet(); continue; }
++		scummverseKeep(there);
++		// (The targets by the picks.)
++		Common::Array<ScummverseValuedAnswer> filed;
++		for (int r = 0; r < rows; ++r) {
++			ScummverseValuedAnswer a;
++			a.room = l.screen; a.id = l.pointer; a.kind = kWorldVerbLook; a.with = r + 1;
++			for (int c = 0; c < l.gridWide; ++c) { a.others.push_back(l.screen); a.others.push_back(c + 1); a.others.push_back(grid[r * l.gridWide + c] - '0'); }
++			filed.push_back(a);
++		}
++		const WorldReading *rd = nullptr;
++		for (const WorldReading &w : kWorldReadings) if (w.game == gameIndex) rd = &w;
++		int aimed = 0;
++		for (int a1 = 1; rd && a1 <= worldReadingCount(2); ++a1)
++			for (int a2 = 1; a2 <= worldReadingCount(3); ++a2)
++				for (int e = 0; e < 2; ++e) {
++					int v[kWorldReadingPicks] = {worldReadingValueAt(0, 0), worldReadingValueAt(1, 0), a1, a2, 2 * a2 - 1 + e};
++					scummverseRestore(there); quiet();
++					for (int k = 2; k < kWorldReadingPicks; ++k) writeVar(rd->vars[k], v[k]);
++					for (int k = 0; k < kWorldStoneDials; ++k) writeVar(l.targets[k], -1);
++					run(l.aim, 0, 0);
++					int want[kWorldStoneDials];
++					worldStoneTargets(l.room, v[2], v[3], v[4], want);
++					ScummverseValuedAnswer t;
++					t.room = l.screen; t.id = l.aim; t.kind = kWorldVerbLook; t.with = l.room; t.value = worldReadingKey(0x1C, v);
++					for (int k = 0; k < kWorldStoneDials; ++k) {
++						const int got = readVar(l.targets[k]);
++						if (got != want[k]) tell(Common::String::format("targets by %d, %d, %d: %d is %d, not %d", v[2], v[3], v[4], l.targets[k], got, want[k]));
++						t.leaves.push_back(l.targets[k]); t.leaves.push_back(got);
++					}
++					filed.push_back(t);
++					++aimed;
++				}
++		if (!rd) tell("no book's picks (kWorldReadings)");
++		// (Its check, through the room's arrival, played on until it settles:
++		// the room's things, their touches, owners, the walk boxes and the lines
++		// said on the way.)
++		struct Arrived {
++			bool there = false;
++			Common::Array<int> objects, states, untouched, owners;
++			Common::Array<ScummverseValuedLine> lines;
++			bool boxesOpen = true, boxesShut = true;
++			Common::String how; // (where it stopped, where not there)
++		};
++		auto lineOf = [&]() {
++			Common::String line;
++			for (uint c = 0; c < sizeof(_charsetBuffer) && _charsetBuffer[c] && line.size() < 255; ++c) {
++				const byte b = _charsetBuffer[c];
++				if (b == 0xFF && c + 1 < sizeof(_charsetBuffer)) {
++					const byte code = _charsetBuffer[++c];
++					if (code >= 9 && code <= 14) c += 2;
++				}
++				if (b >= 32 && b < 127) line += (char)b;
++				else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++			}
++			while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++			return line;
++		};
++		auto checked = [&](int path, int dial, int target, int k) {
++			Arrived r;
++			if (!setUp(0)) return r;
++			writeVar(l.path, path);
++			writeVar(l.dials[0], dial); writeVar(l.targets[0], target); writeVar(l.targets[1], 0); writeVar(l.targets[2], 0); writeVar(l.opened, 0);
++			auto hear = [&]() {
++				if (!VAR(VAR_HAVE_MSG) || !_charsetBuffer[0]) return;
++				ScummverseValuedLine line;
++				line.text = lineOf();
++				if (line.text.empty()) { _charsetBuffer[0] = 0; return; }
++				const int actor = getTalkingActor();
++				if (actor == ego) line.speaker = 0;
++				else if (actor <= 0 || actor >= _numActors || actor > 254) { line.speaker = 255; line.color = _string[0].color; }
++				else { line.speaker = actor; line.costume = worldSpeakerCostume(gameIndex, actor, _actors[actor]->_costume); line.color = _actors[actor]->_talkColor; }
++				if (!r.lines.empty() && r.lines.back().speaker == line.speaker && r.lines.back().text == line.text) return;
++				if ((int)r.lines.size() < Scummverse::PanelBridge::kMostLines) r.lines.push_back(line);
++				_charsetBuffer[0] = 0; // (heard: the next line its own)
++			};
++			_charsetBuffer[0] = 0;
++			Common::String trace = Common::String::format("left %d;", readVar(l.left));
++			run(l.check, k, 0);
++			trace += Common::String::format(" ran: room %d, left %d;", _currentRoom, readVar(l.left));
++			int roomWas = _currentRoom, changes = 0;
++			for (int frame = 0, stable = 0; frame < 6000 && stable < 20 && !shouldQuit(); ++frame) {
++				if (_currentRoom != roomWas && changes++ < 4) trace += Common::String::format(" frame %d: room %d (left %d);", frame, _currentRoom, readVar(l.left));
++				roomWas = _currentRoom;
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status == ssPaused) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				hear();
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0; _drawObjectQueNr = 0; _sentenceNum = 0;
++				runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++				hear();
++				const bool settled = _currentRoom == l.room && !vm.cutSceneStackPointer && !isScriptRunning(l.arrival);
++				stable = settled ? stable + 1 : 0;
++			}
++			r.there = _currentRoom == l.room && !isScriptRunning(l.arrival) && !readVar(l.opened);
++			if (!r.there) {
++				r.how = trace + Common::String::format(" room %d, %d running %d, bit %d %d, cut-scenes %d; running", _currentRoom, l.arrival, isScriptRunning(l.arrival) ? 1 : 0, l.opened & 0xFFF, readVar(l.opened), vm.cutSceneStackPointer);
++				for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s) if (vm.slot[s].status != ssDead) r.how += Common::String::format(" %d/%d/%d", vm.slot[s].number, vm.slot[s].where, vm.slot[s].status);
++			}
++			for (int i = 1; r.there && i < _numLocalObjects; ++i) {
++				const int o = _objs[i].obj_nr;
++				if (o <= 0 || o >= _numGlobalObjects) continue;
++				r.objects.push_back(o); r.states.push_back(getState(o)); r.untouched.push_back(getClass(o, kObjectClassUntouchable) ? 1 : 0); r.owners.push_back(getOwner(o));
++			}
++			for (const WorldDoorBox &b : kWorldDoorBoxes)
++				if (r.there && b.game == gameIndex && b.room == l.room && b.box < getNumBoxes()) {
++					const bool open = !(getBoxFlags(b.box) & (kBoxLocked | kBoxInvisible));
++					r.boxesOpen = r.boxesOpen && open; r.boxesShut = r.boxesShut && !open;
++				}
++			quiet();
++			return r;
++		};
++		auto doorOf = [&](const Arrived &r) {
++			for (uint i = 0; i < r.objects.size(); ++i) if (r.objects[i] == l.door) return r.states[i] == 1 && !r.untouched[i] ? 1 : r.states[i] == 0 ? 0 : -1;
++			return -1;
++		};
++		const int start = 2; // (a path whose arrival plays no cut-scene of its own)
++		int checks = 0;
++		for (int v = 1; v <= kWorldStoneSpots && !shouldQuit(); ++v)
++			for (int c = 0; c < 3; ++c) {
++				const int target = c == 1 ? v % kWorldStoneSpots + 1 : v, k = c == 2 ? 0 : 1;
++				const int dials[kWorldStoneDials] = {v, 0, 0}, targets[kWorldStoneDials] = {target, 0, 0};
++				const bool opens = k && worldStoneOpens(l.room, dials, targets);
++				const Arrived r = checked(start, v, target, k);
++				const int door = doorOf(r);
++				if (!r.there || door != (opens ? 1 : 0) || !(opens ? r.boxesOpen : r.boxesShut))
++					tell(Common::String::format("checked (%d) at %d for %d: arrived %d, door %d, boxes %s%s%s", k, v, target, r.there, door, r.boxesOpen ? "open" : r.boxesShut ? "shut" : "neither", r.how.empty() ? "" : ": ", r.how.c_str()));
++				++checks;
++			}
++		// (Each path's arrival, opened and not.)
++		int arrivals = 0;
++		for (int p = 1; p <= 3; ++p) {
++			const Arrived both[2] = {checked(p, l.starts[0], l.starts[0] % kWorldStoneSpots + 1, 1), checked(p, l.starts[0], l.starts[0], 1)};
++			if (!both[0].there || !both[1].there || both[0].objects != both[1].objects || doorOf(both[1]) != 1 || doorOf(both[0]) != 0) {
++				tell(Common::String::format("path %d's arrival: arrived %d and %d, door %d and %d", p, both[0].there, both[1].there, doorOf(both[0]), doorOf(both[1])));
++				continue;
++			}
++			for (int o = 0; o < 2; ++o) {
++				const Arrived &r = both[o], &other = both[1 - o];
++				ScummverseValuedAnswer a;
++				a.room = l.room; a.id = l.arrival; a.kind = kWorldVerbWalk; a.with = l.screen; a.value = worldValueKey(p ^ worldKeptStart(gameIndex, l.path), o);
++				for (uint i = 0; o && i < r.objects.size(); ++i) {
++					const int obj = r.objects[i];
++					if (r.owners[i] == ego && other.owners[i] != ego) { a.others.push_back(l.room); a.others.push_back(obj); a.others.push_back(ScummverseAnswer::kGiven); continue; }
++					const bool gone = other.owners[i] == OF_OWNER_ROOM && r.owners[i] != OF_OWNER_ROOM;
++					if (!gone && r.states[i] == other.states[i] && r.untouched[i] == other.untouched[i]) continue;
++					a.others.push_back(l.room); a.others.push_back(obj);
++					a.others.push_back((gone ? 0 : r.states[i]) | (gone || r.untouched[i] ? kScummverseMadeUntouchable : kScummverseMadeTouchable));
++				}
++				for (const ScummverseValuedLine &line : r.lines) {
++					bool common = false;
++					for (const ScummverseValuedLine &x : other.lines) common = common || (x.speaker == line.speaker && x.text == line.text);
++					if (!common) a.lines.push_back(line);
++				}
++				if (!a.lines.empty()) a.line = a.lines[0].text;
++				filed.push_back(a);
++				++arrivals;
++			}
++		}
++		scummverseRestore(keep); quiet();
++		for (const ScummverseValuedAnswer &a : filed) scummverseValuedAnswers().push_back(a);
++		debug(1, "SCUMMVERSE world things: %s room %d's stone lock: %d rows of its grid, %d cells pointed at, %d targets, %d checks, %d arrivals filed%s", kWorldGames[gameIndex].gameid, l.room, rows, cells, aimed, checks, arrivals,
++			wrong ? ", NOT as its scripts play it" : "");
++	}
++}
++
+ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int> &rooms, const Common::Path &file, Common::String &problem) {
+ 	const Common::Array<byte> owners(_objectOwnerTable, _numGlobalObjects);
+ 	// (From 0469 each pond against kWorldGatorsRows: its lanes' spots, the
+@@ -6189,6 +6515,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		scummverseValuedAnswers().clear(); // (from 0296: see below)
+ 		scummverseExportOwnAnswers(gameIndex, placeRooms, placeThings, answers, file.getParent());
+ 		scummverseExportReading(gameIndex); // (from 0530: kWorldReadings)
++		scummverseExportStoneLocks(gameIndex); // (from 0531: kWorldStoneLocks)
+ 		for (const ScummverseAnswer &a : answers) {
+ 			Effect e;
+ 			e.room = a.room; e.id = a.id; e.kind = a.kind; e.from = a.from; e.after = a.after; e.taken = a.taken; e.others = a.others; e.line = a.line;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 84b70997..8a94f635 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -225,7 +225,7 @@ void SandboxEngine::scan() {
+ 			} else if (name.hasSuffix(".svw")) {
+ 				const long room = strtol(rest, &end, 10);
+ 				if (end && !strcmp(end, ".svw") && room > 0 && room < 1024)
+-					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) || worldMarkingsScreen(game, (int)room) || worldReadingScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
++					(worldRideScene(game, (int)room) ? _insides : worldCloseUpScene(game, (int)room) || worldOwnTapScreen(game, (int)room) || worldInsideScreen(game, (int)room) || worldCarriedInScreen(game, (int)room) || worldDialScreen(game, (int)room) || worldMarkingsScreen(game, (int)room) || worldReadingScreen(game, (int)room) || worldStoneScreen(game, (int)room) ? _closeUps : _rooms)[game * 1024 + (int)room] = true; // (from 0317 a screen too; from 0321 an inside; from 0416 a lock's engravings)
+ 			}
+ 		}
+ 	}
+@@ -458,7 +458,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	// (A ride's inside only on the way, by rideInside; a close-up only as its
+ 	// thing shows it, by closeUpShow.)
+ 	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
+-	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room) || worldReadingScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's)
++	if ((worldCloseUpScene(game, room) || worldOwnTapScreen(game, room) || worldInsideScreen(game, room) || worldCarriedInScreen(game, room) || worldReadingScreen(game, room) || worldStoneScreen(game, room)) && !_enteringCloseUp) { problem = "a close-up"; return false; } // (from 0317 a screen too; from 0321 an inside; from 0340 a carried thing's answer's; from 0531 a stone lock's)
+ 	Common::Array<byte> data;
+ 	char error[128];
+ 	// (From 0442 its game's switch not offered there: its lead played again.)
+@@ -3428,6 +3428,7 @@ void SandboxEngine::screenTap(int screenX, int screenY) {
+ 	if (probeTap(screenX, screenY)) return; // (from 0417 a probe's program's screen, kWorldProbes)
+ 	if (markingsTap(screenX, screenY)) return; // (from 0475 the markings, kWorldMarkings)
+ 	if (readingTap(screenX, screenY)) return; // (from 0530 a book's pages, kWorldReadings)
++	if (stoneTap(screenX, screenY)) return; // (from 0531 a stone lock's screen, kWorldStoneLocks)
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
+ 	Common::Array<int> objects, ids;
+@@ -10610,6 +10611,10 @@ bool SandboxEngine::goThere() {
+ 	const Going g = _going;
+ 	_going = Going();
+ 	if (g.game < 0 || g.game != _game || g.from != _room || !g.room || _player < 0) return false;
++	// (From 0531 a stone lock's screen from its room, kWorldStoneLocks: shown
++	// there, its sun's pieces at the dial kept.)
++	if (const WorldStoneLock *l = worldStoneScreen(g.game, g.room))
++		if (l->room == g.from && _closeUps.contains(g.game * 1024 + g.room)) return stoneShow(*l);
+ 	if (!installed(g.game, g.room)) {
+ 		if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way isn't installed yet."));
+ 		return false;
+@@ -24893,6 +24898,160 @@ bool SandboxEngine::readingTap(int screenX, int screenY) {
+ 	return true;
+ }
+ 
++// ---- A lock of stone dials (from 0531; kWorldStoneLocks) ----
++
++const WorldStoneLock *SandboxEngine::stoneHere() const {
++	const WorldStoneLock *l = _game >= 0 && _closeUp.index == kScreenShown ? worldStoneScreen(_closeUp.game, _closeUp.screen) : nullptr;
++	return l && _stoneScreen == _closeUp.game * 1024 + _closeUp.screen && (int)_stoneActors.size() == kWorldStonePieces ? l : nullptr;
++}
++
++// (The sun's pieces at the dial kept, each in its spot's pose, as 202 puts
++// them; dressed again where the pose changed.)
++void SandboxEngine::stoneDraw(const WorldStoneLock &l) {
++	const int value = keptValue(l.game, l.dials[0]);
++	for (int k = 0; k < kWorldStonePieces && k < (int)_stoneActors.size(); ++k) {
++		int x, y, pose;
++		worldStoneSeat(k, value, x, y, pose);
++		Common::Array<byte> data;
++		char error[128] = "";
++		if (!read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[l.game].gameid, l.costumes[0] + k, pose), data) || !StageBridge::dress(_stoneActors[k], data.data(), data.size(), error, sizeof(error)))
++			warning("SCUMMVERSE sandbox: %s stone lock %d's piece %d pose %d not shown (%s)", kWorldGames[l.game].gameid, l.pedestal, k + 1, pose, error);
++		StageBridge::seat(_stoneActors[k], x, y);
++	}
++	_dirty = true;
++}
++
++// (Shown from its room, as its stone's answer loads it: its dial at its
++// start where none is kept (its pedestal's answer sets it), its hole and
++// its way back as its entry draws them for the room. False: not exported, or a piece's
++// file not read.)
++bool SandboxEngine::stoneShow(const WorldStoneLock &l) {
++	_stoneActors.clear(); _stoneScreen = -1;
++	if (_game != l.game || _room != l.room || !_closeUps.contains(l.game * 1024 + l.screen)) return false;
++	const int value = keptValue(l.game, l.dials[0]);
++	if (value < 1 || value > kWorldStoneSpots) _kept[l.game * 65536 + l.dials[0]] = l.starts[0];
++	if (!screenShow(l.screen, l.stone)) return false;
++	for (int k = 0; k < kWorldStonePieces; ++k) {
++		int x, y, pose;
++		worldStoneSeat(k, keptValue(l.game, l.dials[0]), x, y, pose);
++		Common::Array<byte> data;
++		char error[128] = "";
++		const int n = read(Common::String::format("%s-c%d-p%d.svc", kWorldGames[l.game].gameid, l.costumes[0] + k, pose), data) ?
++			StageBridge::addActor(data.data(), data.size(), 1.0, pixelAspect(l.game), error, sizeof(error)) : -1;
++		if (n < 0) {
++			warning("SCUMMVERSE sandbox: %s stone lock %d's piece %d not shown (%s)", kWorldGames[l.game].gameid, l.pedestal, k + 1, error);
++			_stoneActors.clear();
++			closeUpLeave();
++			return false;
++		}
++		_stoneActors.push_back(n);
++	}
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (!StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state)) continue;
++		if (oid == l.hole && l.holeState < StageBridge::objectPictures(o)) StageBridge::showObject(o, l.holeState);
++		if (oid == l.back && l.backState < StageBridge::objectPictures(o)) StageBridge::showObject(o, l.backState);
++	}
++	_stoneScreen = l.game * 1024 + l.screen;
++	stoneDraw(l);
++	return true;
++}
++
++// (204's region at a spot of the screen, by the filed grid (its row's
++// cells, column + 1 each), as the other stones in remap it: '0' outside
++// its columns or rows, as its game reads nothing there.)
++int SandboxEngine::stoneRegion(const WorldStoneLock &l, double x, double y) const {
++	const int sx = (int)x, sy = (int)y;
++	if (sx < l.gridLeft || sx > l.gridLeft + l.gridWide * l.cellW) return '0';
++	const int cell = (sx - l.gridLeft) / l.cellW + l.gridWide * ((sy - l.gridTop) / l.cellH);
++	if (cell < 0) return '0';
++	const int none[2] = {0, 0};
++	int after, flags, others[4 * 64], count, lines;
++	if (!PanelBridge::thingAnswer(l.game, l.screen, l.pointer, kWorldVerbLook, 0, cell / l.gridWide + 1, after, flags, others, count, 64, lines, none)) return '0';
++	for (int k = 0; k < count; ++k)
++		if (others[4 * k] == l.screen && others[4 * k + 1] == cell % l.gridWide + 1)
++			return worldStoneRegion('0' + others[4 * k + 2], keptValue(l.game, l.bits[1]) != 0, keptValue(l.game, l.bits[2]) != 0);
++	return '0';
++}
++
++void SandboxEngine::stoneTurn(const WorldStoneLock &l) {
++	_kept[l.game * 65536 + l.dials[0]] = worldStoneTurn(0, keptValue(l.game, l.dials[0]));
++	stoneDraw(l);
++	if (!_testing) saveState();
++}
++
++// (Left, as 207 leaves: checked, `opened` where the dial is its target by
++// the picks (drawn first where they are not yet: the book may be unread),
++// as filed by 201; back in its room; then that room's arrival from the
++// screen by the path kept and opened or not, as filed (its things' pictures
++// and touches, those given, its lines); `opened` not kept, as the arrival
++// clears it.)
++void SandboxEngine::stoneLeave(const WorldStoneLock &l, bool check) {
++	bool opened = false;
++	if (check) {
++		const WorldReading *rd = nullptr;
++		for (const WorldReading &r : kWorldReadings) if (r.game == l.game) rd = &r;
++		int dials[kWorldStoneDials], targets[kWorldStoneDials] = {0, 0, 0};
++		for (int k = 0; k < kWorldStoneDials; ++k) dials[k] = keptValue(l.game, l.dials[k]);
++		if (rd) {
++			readingPicks(*rd);
++			int v[kWorldReadingPicks];
++			for (int k = 0; k < kWorldReadingPicks; ++k) v[k] = keptValue(l.game, rd->vars[k]);
++			int leaves[2 * PanelBridge::kMostLeaves];
++			const int n = PanelBridge::valueLeaves(l.game, l.screen, l.aim, kWorldVerbLook, 0, l.room, 0, worldReadingKey(0x1C, v), leaves, PanelBridge::kMostLeaves);
++			for (int i = 0; i < n; ++i)
++				for (int k = 0; k < kWorldStoneDials; ++k) if (leaves[2 * i] == l.targets[k]) targets[k] = leaves[2 * i + 1];
++			opened = n > 0 && worldStoneOpens(l.room, dials, targets);
++			if (n <= 0) warning("SCUMMVERSE sandbox: %s stone lock %d's targets not filed", kWorldGames[l.game].gameid, l.pedestal);
++		}
++	}
++	_stoneActors.clear(); _stoneScreen = -1;
++	const CloseUp c = _closeUp;
++	if (!closeUpBack()) {
++		_closeUp = CloseUp();
++		Common::String problem;
++		if (!startElsewhere(c.game, c.room, problem)) warning("SCUMMVERSE sandbox: nowhere to be after the screen %s-%d (%s)", kWorldGames[c.game].gameid, c.screen, problem.c_str());
++		if (!_testing) saveState();
++		return;
++	}
++	_closeUp = CloseUp();
++	const int key[2] = {0, worldValueKey(keptValue(l.game, l.path), opened ? 1 : 0)};
++	int after, flags, others[4 * 64], count, lines;
++	if (PanelBridge::thingAnswer(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, after, flags, others, count, 64, lines, key)) {
++		sayAnswer(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, lines, key);
++		for (int k = 0; k < count; ++k) {
++			const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
++			if (isCarried(l.game, r, o)) continue;
++			if (others[4 * k + 3]) carryGiven(l.game, others, count, k);
++			else setPicture(r, o, picture);
++		}
++		touchesAfter(l.game, l.room, l.arrival, kWorldVerbWalk, 0, l.screen, key);
++	}
++	_dirty = true;
++	if (!_testing) saveState();
++}
++
++// (A tap on its screen, as 205 finds what is tapped: a thing held let go;
++// a piece of the sun, or its region, turns its dial; its way back leaves;
++// the middle checks and leaves; anywhere else leaves.)
++bool SandboxEngine::stoneTap(int screenX, int screenY) {
++	const WorldStoneLock *in = stoneHere();
++	if (!in) return false;
++	const WorldStoneLock &l = *in;
++	if (_holding.kind) { letGo(); _dirty = true; return true; }
++	for (int n : _stoneActors) if (StageBridge::drawnAt(n, screenX, screenY)) { stoneTurn(l); return true; }
++	double x, y;
++	StageBridge::toScene(screenX, screenY, x, y);
++	for (int o = 0; o < StageBridge::objectCount(); ++o) {
++		int oid, ox, oy, w, h, wx, wy, state;
++		if (StageBridge::object(o, oid, ox, oy, w, h, wx, wy, state) && oid == l.back && x >= ox && x < ox + w && y >= oy && y < oy + h) { stoneLeave(l, false); return true; }
++	}
++	const int region = stoneRegion(l, x, y);
++	if (region == '1') stoneTurn(l);
++	else stoneLeave(l, region == '4');
++	return true;
++}
++
+ // From 0530 the "verbs" check's (see verbsTest): Fate of Atlantis's book
+ // read (kWorldReadings). Carried into the office (room 1), no picks yet;
+ // looked at: its screen (room 83), the picks drawn (five 98 can draw), its
+@@ -25058,6 +25217,159 @@ SandboxEngine::AtlantisReading SandboxEngine::atlantisReadingPlayed() {
+ 	return c;
+ }
+ 
++// From 0531 the "verbs" check's (see verbsTest): Fate of Atlantis's stone
++// lock (kWorldStoneLocks) from the Thera dig (room 73), on the wits path
++// (238 kept 1). The pedestal (1003, shown) used with the Sunstone (934):
++// bit 650 and the sun's dial at 2 kept, the stone (1006) shown, the
++// Sunstone used up; 1006 pushed unlit: no screen; lit: its screen (room
++// 81), its four pieces; a tap on a piece: the dial at 1; with the picks
++// (drawn so that the target is 1, 241 at 3) the middle tapped at 2: back
++// in the dig, 997 still shut; again at 1: 997 open (picture 1, touchable,
++// its boxes walkable), nothing of `opened` kept; through a save and a load
++// the same; 1006 picked up: the Sunstone carried again, 650 and the dial
++// cleared, 1006 gone.
++SandboxEngine::AtlantisStoneLock SandboxEngine::atlantisStoneLockPlayed() {
++	AtlantisStoneLock c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "atlantis")) g = k;
++	if (g >= 0) loadThings(g);
++	auto fresh = [&]() {
++		if (_closeUp.index >= 0) { closeUpBack(); _closeUp = CloseUp(); }
++		_stoneActors.clear(); _stoneScreen = -1;
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear();
++	};
++	auto settle = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying); ++t) step(1); };
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox Fate of Atlantis's stone lock: %s: %s", what, how); }
++		return ok;
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto there = [&](int id) { const int o = thingIn(id); return o >= 0 && isThing(o); };
++	auto carriedAt = [&](int id) {
++		for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n;
++		return -1;
++	};
++	auto use = [&](int kind, int id, int with) {
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o)) return false;
++		_holding = Pair(); _pairing = Pair();
++		if (with) {
++			Pair p;
++			p.kind = kind; p.item = carriedAt(with);
++			if (p.item < 0) return false;
++			_holding = p;
++		}
++		useOn(kind, -1, o);
++		settle();
++		step(1);
++		return true;
++	};
++	const WorldStoneLock *l = g >= 0 ? worldStoneLock(g, 73) : nullptr;
++	const WorldReading *rd = g >= 0 ? worldReadingOf(g, 937) : nullptr;
++	// (The lock by its place, not its row's address: each unit that reads the
++	// catalog has its own copy of its tables.)
++	auto shown = [&]() { const WorldStoneLock *in = stoneHere(); return l && in && in->game == l->game && in->room == l->room && in->screen == l->screen; };
++	// (A tap on a spot of the screen, as a player's: on a piece of the sun;
++	// on a spot of the middle's region, no piece there, not on the way back.)
++	auto tapPiece = [&]() {
++		for (int y = 0; y < StageBridge::sceneHeight(); y += 2)
++			for (int x = 0; x < StageBridge::sceneWidth(); x += 2) {
++				int sx, sy;
++				StageBridge::toScreen(x, y, sx, sy);
++				for (int n : _stoneActors) if (StageBridge::drawnAt(n, sx, sy)) { screenTap(sx, sy); settle(); return true; }
++			}
++		return false;
++	};
++	auto tapMiddle = [&]() {
++		const int back = thingIn(l->back);
++		for (int y = 0; y < StageBridge::sceneHeight(); y += 2)
++			for (int x = 0; x < StageBridge::sceneWidth(); x += 2) {
++				if (stoneRegion(*l, x, y) != '4') continue;
++				int oid, ox, oy, ow, oh, wx, wy, state;
++				if (back >= 0 && StageBridge::object(back, oid, ox, oy, ow, oh, wx, wy, state) && x >= ox && x < ox + ow && y >= oy && y < oy + oh) continue;
++				int sx, sy;
++				StageBridge::toScreen(x, y, sx, sy);
++				bool piece = false;
++				for (int n : _stoneActors) piece = piece || StageBridge::drawnAt(n, sx, sy);
++				if (piece) continue;
++				screenTap(sx, sy);
++				settle();
++				return true;
++			}
++		return false;
++	};
++	const int path = 238, wits = 1, lit = l ? l->lit : 0, bit = l ? l->bits[0] : 0, dial = l ? l->dials[0] : 0, door = l ? l->door : 0, stone = l ? l->stone : 0, sunstone = l ? l->stones[0] : 0, pedestal = l ? l->pedestal : 0;
++	auto doorOpen = [&]() { return pictureOf(73, door) == 1 && touchOf(g, 73, door) == kTouchedTouchable; };
++	const bool lock = l && rd && installed(g, 73) && _closeUps.contains(g * 1024 + l->screen) && PanelBridge::valueAnswered(g, l->screen, l->pointer, kWorldVerbLook, 0, 1, 0, 0) &&
++		PanelBridge::valueAnswered(g, 73, l->arrival, kWorldVerbWalk, 0, l->screen, 0, worldValueKey(wits, 1));
++	if (lock) {
++		what = "the pedestal shown, used with the Sunstone; 1006 pushed unlit (room 73)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + path] = wits;
++		_pictures[thingKey(g, 73, pedestal)] = 1; _touched[thingKey(g, 73, pedestal)] = kTouchedTouchable;
++		bool ok = check(enter(g, 73, 0, problem) && carry(g, 68, sunstone, "", 0, false) && carriedAt(sunstone) >= 0 && there(pedestal), "the Sunstone not carried, or the pedestal not there");
++		ok = ok && check(use(kWorldVerbUse, pedestal, sunstone) && keptValue(g, bit) == 1 && keptValue(g, dial) == l->starts[0] && carriedAt(sunstone) < 0, "used: bit 650 or the dial not kept, or the Sunstone still carried");
++		ok = ok && check(there(stone) && pictureOf(73, stone) == 1, "used: 1006 not shown");
++		ok = ok && check(use(kWorldVerbPush, stone, 0) && !shown() && _closeUp.index < 0 && _room == 73, "1006 pushed unlit: its screen shown");
++		if (ok) ++c.played;
++	}
++	if (lock && keptValue(g, bit) == 1) {
++		what = "1006 pushed lit: the screen; a piece tapped; the middle tapped at 2, the target 1 (rooms 73 and 81)";
++		++c.cases;
++		_kept[g * 65536 + lit] = 1;
++		// (Picks that draw no other target: 241 at 3, the sun's target 1.)
++		const int picks[kWorldReadingPicks] = {worldReadingValueAt(0, 0), 1, 3, 1, 1};
++		for (int k = 0; k < kWorldReadingPicks; ++k) _kept[g * 65536 + rd->vars[k]] = picks[k];
++		bool ok = check(enter(g, 73, 0, problem) && use(kWorldVerbPush, stone, 0) && shown() && _stoneActors.size() == (uint)kWorldStonePieces, "1006 pushed lit: its screen not shown, or not its pieces");
++		if (ok) ++c.shown;
++		ok = ok && check(keptValue(g, dial) == 2 && tapMiddle() && !shown() && _room == 73 && pictureOf(73, door) != 1 && !keptValue(g, l->opened), "the middle tapped at 2: not back, or 997 opened");
++		ok = ok && check(use(kWorldVerbPush, stone, 0) && shown() && keptValue(g, dial) == 2, "pushed again: not shown, or the dial not kept");
++		ok = ok && check(tapPiece() && shown() && keptValue(g, dial) == 1, "a piece tapped: the dial not turned to 1");
++		if (ok) ++c.played;
++	}
++	if (lock && shown()) {
++		what = "the middle tapped at 1: back in the dig, 997 open; through a save and a load (rooms 81 and 73)";
++		++c.cases;
++		bool ok = check(tapMiddle() && !shown() && _room == 73 && doorOpen() && !keptValue(g, l->opened), "the middle tapped at 1: not back, or 997 not opened");
++		if (ok) ++c.opened;
++		ok = ok && check(saved() && enter(g, 73, 0, problem) && doorOpen() && keptValue(g, dial) == 1 && keptValue(g, bit) == 1, "through a save and a load: 997 shut, or the dial not kept");
++		if (ok) { ++c.played; ++c.kept; }
++	}
++	if (lock && keptValue(g, bit) == 1) {
++		what = "1006 picked up: the Sunstone back (room 73)";
++		++c.cases;
++		bool ok = check((_room == 73 || enter(g, 73, 0, problem)) && use(kWorldVerbPickUp, stone, 0) && carriedAt(sunstone) >= 0 && !keptValue(g, bit) && !keptValue(g, dial) && !there(stone),
++			"picked up: the Sunstone not carried, bit 650 or the dial kept, or 1006 still there");
++		if (ok) ++c.played;
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
+ 	AtlantisDigWits c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -39412,6 +39724,11 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's reading: %d of %d played as a player plays them (937 looked at carried: its screen, room 83, its picks drawn as 98 draws them, its pages' things and text as filed by them; a tap turning to page 3, one on nothing back; not in the dig unlit), %d pages, %d kept through saves and loads, %d dark; %d failed",
+ 		reading.played, reading.cases, reading.pages, reading.kept, reading.dark, reading.failed);
+ 	failed += reading.failed;
++	// (From 0531) Its stone lock: see atlantisStoneLockPlayed.
++	const AtlantisStoneLock stoneLock = atlantisStoneLockPlayed();
++	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's stone lock: %d of %d played as a player plays them (the Sunstone used on the Thera dig's pedestal, 1006 pushed unlit and lit: room 81, a piece turned, the middle tapped off and on the target, 997 opened; 1006 picked up), %d shown, %d opened, %d kept through saves and loads; %d failed",
++		stoneLock.played, stoneLock.cases, stoneLock.shown, stoneLock.opened, stoneLock.kept, stoneLock.failed);
++	failed += stoneLock.failed;
+ 	// (From 0312) Leaving Loom Island as a player leaves it: see
+ 	// loomIslandPlayed.
+ 	const LoomIsland island = loomIslandPlayed();
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 1b3bcc52..f308408a 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -36,7 +36,7 @@
+ 
+ namespace Scummverse {
+ 
+-namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading)
++namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading; from 0531 WorldStoneLock)
+ 
+ // The sandbox: the places of the player's games on the whole screen in true
+ // colour. The player walks where they tap and through the games' doors;
+@@ -441,6 +441,21 @@ private:
+ 	bool dialsExamine(int screenX, int screenY);
+ 	Common::Array<int> _dialActors; // (their actors on the stage, by dial or glyph)
+ 	int _dialsScreen = -1;          // (the screen they were put on: game * 1024 + room; -1 none)
++	// (From 0531 a lock of stone dials on a screen of its own, kWorldStoneLocks:
++	// shown there from its room, its sun's pieces at the dial kept (its start
++	// where none is kept); the region of a spot by its filed grid ('0' none);
++	// its dial turned one back, its pieces dressed again; left, checked or
++	// not, back in its room and its arrival from the screen played; a tap
++	// there (false: not on its screen).)
++	const WorldCatalog::WorldStoneLock *stoneHere() const;
++	bool stoneShow(const WorldCatalog::WorldStoneLock &l);
++	void stoneDraw(const WorldCatalog::WorldStoneLock &l);
++	int stoneRegion(const WorldCatalog::WorldStoneLock &l, double x, double y) const;
++	void stoneTurn(const WorldCatalog::WorldStoneLock &l);
++	void stoneLeave(const WorldCatalog::WorldStoneLock &l, bool check);
++	bool stoneTap(int screenX, int screenY);
++	Common::Array<int> _stoneActors; // (the sun's pieces on the stage)
++	int _stoneScreen = -1;           // (the screen they were put on: game * 1024 + room; -1 none)
+ 	// (From 0417 a probe its game moves by a program, kWorldProbes: its
+ 	// program as kept (from 1; its length) and kept; shown on its screen as a
+ 	// line; a button's tap there (false: not its screen, or no button
+@@ -1353,6 +1368,8 @@ private:
+ 	AtlantisDigWits atlantisDigWitsPlayed();
+ 	struct AtlantisReading { int cases = 0, played = 0, pages = 0, kept = 0, dark = 0, failed = 0; }; // (from 0530)
+ 	AtlantisReading atlantisReadingPlayed();
++	struct AtlantisStoneLock { int cases = 0, played = 0, shown = 0, opened = 0, kept = 0, failed = 0; }; // (from 0531)
++	AtlantisStoneLock atlantisStoneLockPlayed();
+ 	struct LoomIsland { int cases = 0, played = 0, kept = 0, failed = 0; }; // (from 0312)
+ 	LoomIsland loomIslandPlayed();
+ 	LoomIsland loomEldersPlayed(); // (from 0334)

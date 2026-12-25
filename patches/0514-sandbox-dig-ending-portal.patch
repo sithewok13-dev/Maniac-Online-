@@ -1,0 +1,282 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 18da6212..080f777d 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -379,6 +379,9 @@ static const int kWorldExportVersion = 25;
+ // guardian with its while, kWorldGuardians; 611's class 7 kept,
+ // kWorldKeptClasses; the door locked by the sixth light and the guardian,
+ // kWorldDoorLocks): "dig-v62".
++// From 0514 The Dig's again (the ending, room 78's 535 tapped, its end by
++// the lab's body's picture, kWorldEndTaps; Brink and Maggie there once it
++// has ended, kWorldCastWhiles): "dig-v63".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -950,7 +953,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+-		same(gameid, "dig") ? 37 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513)
++		same(gameid, "dig") ? 38 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 22 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506)
+ 		same(gameid, "atlantis") ? 23 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512)
+@@ -3615,6 +3618,9 @@ static const int kWorldCastAway = 0x7D00; // (not kWorldThingPicture's 0x7000 an
+ // the row's index.)
+ static const int kWorldTurnLockValue = 0x7DC0; // (not kWorldCastAway's 0x7D00 to 0x7D7F, nor kWorldTrialWord's 0x7D80)
+ static const int kWorldThingOwned = 0x6400; // (not kWorldAlsoCarried's 0x6000, nor kWorldCarriedValue's 0x6800)
++// (From 0514 an ending a tap begins, kWorldEndTaps: kept as kWorldEndTapValue
++// + its game, 0x5C00 to 0x5CFF, no other value's.)
++static const int kWorldEndTapValue = 0x5C00;
+ struct WorldKeptValue { short game; int var; short values[8]; }; // (from 0316 five: Monkey Island's dock's 276; from 0385 seven: Day of the Tentacle's hamster, 219; from 0397 eight: Fate of Atlantis's 212)
+ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {10, 94, {25, 44, 0, 0}}, {10, 82, {2, 0, 0, 0}}, {10, 101, {1, 2, 3, 0}},
+ 	{10, 151, {1, 0, 0, 0}}, {10, 2960, {0, 0, 0, 0}}, // (from 0287)
+@@ -8273,6 +8279,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{4, 1, 12, kWorldCarriedValue + 10, 238}, // (from 0399 Sophia in Indy's office while the Lost Dialogue is carried, but not once the fists' or the wits' path is chosen)
+ 	{1, 46, 78, 0, 0x8000 + 373}, // (from 0468, before 0448's row, which its check wants last: Monkey Island 2's Kate in room 46, as its entry puts her in (local script 205) until the postman has been (bit 373: kWorldTalks))
+ 	{3, 82, 7, 0x8000 + 1504, 0}, {3, 82, 6, 0x8000 + 1504, 0}, {3, 82, 84, 0x8000 + 1504, 0}, {3, 82, 12, 0x8000 + 1504, 0x8000 + 1497}, // (from 0482 the Last Crusade's room 82 once the right cup is chosen (bit 1504), as local 201 puts them in: Henry, Marcus, the knight and Elsa, she until she falls (1497), kWorldEndings; Marcus and Elsa in the cast's costumes, 6 and 12, not the 15 and 19 room 82 dresses them in, which no place exports)
++	{8, 78, 15, kWorldEndTapValue + 8, 0}, {8, 78, 18, kWorldEndTapValue + 8, 0}, // (from 0514 The Dig's Brink and Maggie (the cast's costumes, 15 and 18, not the 215 and 18 global 237 dresses them in there) in room 78 once it has ended, as 237 puts them in, though dead: kWorldCastGones yield to them there, kWorldEndTaps)
+ 	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
+ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+ 	const int k = var - kWorldCarriedValue;
+@@ -10271,14 +10278,43 @@ inline int worldEndingActor(int game, int costume) {
+ 	for (const WorldEndingSpeaker &s : kWorldEndingSpeakers) if (s.game == game && s.costume == costume) return s.actor;
+ 	return 0;
+ }
++// From 0514 an ending a thing's verb begins: The Dig's, room 78's 535 (its
++// portal) tapped (its verb 3, read with descumm, nothing copied), which
++// starts global 237: a cut-scene there that puts the Creator, Brink and
++// Maggie in, then a film by room 73's 501 (Maggie's body), its picture read
++// as its state (501 at 0: she was revived with the life crystals),
++// then more films in rooms 52 and 110 (not exported) and the credits.
++// Nothing of its game records the end. A row: in `room`, `kind` on `thing`
++// (its game's `verb`, which starts `script`) ends it, at `atZero` while
++// `reads` (kWorldPictureValues' 501) is 0, else at `otherwise`, kept in
++// `ends` (kWorldEndTapValue + its game: kept as an ending's of
++// kWorldEndings is, worldTrialValue, through a save, 1 or 2, never read
++// from its game, which has none); its cast there by `ends`
++// (kWorldCastWhiles), back though dead (kWorldCastGones yield to them
++// there). As 0482's ending, the new engine plays none of the lines nor the
++// films: it tells the end in its own words and leaves the one played
++// there. The export checks that `verb` on `thing` starts `script`, and
++// that `script` reads `reads`' thing's state, once, against 0.
++struct WorldEndTap { short game, room; int thing; short kind, verb, script, readsRoom; int reads; short atZero, otherwise; int ends; };
++static const WorldEndTap kWorldEndTaps[] = {{8, 78, 535, kWorldVerbAct, 3, 237, 73, kWorldThingPicture + 501, 1, 2, kWorldEndTapValue + 8}};
++inline const WorldEndTap *worldEndTap(int game, int room) {
++	for (const WorldEndTap &e : kWorldEndTaps) if (e.game == game && e.room == room) return &e;
++	return nullptr;
++}
++inline const WorldEndTap *worldEndTapOf(int game, int var) {
++	for (const WorldEndTap &e : kWorldEndTaps) if (e.game == game && e.ends == var) return &e;
++	return nullptr;
++}
+ // (A value a game's trials keep through a save: a grid's word, and a
+ // trial's fall's bit, 1506 for the Last Crusade; from 0472 a choice's
+-// `right`, 1504; from 0482 an ending's `ends`, 1 to 4, and `fell`.)
++// `right`, 1504; from 0482 an ending's `ends`, 1 to 4, and `fell`; from
++// 0514 an ending's of kWorldEndTaps, `atZero` or `otherwise`.)
+ inline bool worldTrialValue(int game, int var) {
+ 	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && var == kWorldTrialWord) return true;
+ 	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.bit && var == t.bit) return true;
+ 	for (const WorldTrialChoice &c : kWorldTrialChoices) if (c.game == game && c.right && var == c.right) return true;
+ 	for (const WorldEnding &e : kWorldEndings) if (e.game == game && (var == e.ends || var == e.fell)) return true;
++	if (worldEndTapOf(game, var)) return true;
+ 	return false;
+ }
+ struct WorldEntryValue { short game, room; int var; short value; int unless; };
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index e6bb8e57..ecfe43f6 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -9155,7 +9155,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		// them out: their actor (kWorldCastActors) put out of it. Fate of
+ 		// Atlantis's Sternhart in the temple before his title lets them in.)
+ 		for (const WorldCastWhile &w : kWorldCastWhiles) {
+-			const WorldCastActor *ca = there && w.game == gameIndex && w.room == room && w.var && !worldCarriedValue(gameIndex, w.var) ? worldCastActor(gameIndex, w.costume) : nullptr;
++			const WorldCastActor *ca = there && w.game == gameIndex && w.room == room && w.var && !worldCarriedValue(gameIndex, w.var) && !worldEndTapOf(gameIndex, w.var) ? worldCastActor(gameIndex, w.costume) : nullptr; // (from 0514 not an end of kWorldEndTaps: no value of its game)
+ 			if (!ca || ca->actor <= 0 || ca->actor >= _numActors || ca->actor == ego || !_actors[ca->actor]->isInCurrentRoom()) continue;
+ 			if (!keptRead(w.var) || (w.unless && keptRead(w.unless))) _actors[ca->actor]->putActor(0);
+ 		}
+@@ -14408,6 +14408,51 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (off) warning("SCUMMVERSE world things: %s guardian: %d not as its rules play it (kWorldGuardians)", kWorldGames[gameIndex].gameid, off);
+ 		else debug(1, "SCUMMVERSE world things: %s guardian as named", kWorldGames[gameIndex].gameid);
+ 	}
++	// (From 0514 an ending a tap begins against kWorldEndTaps: `room` entered,
++	// its entry's scripts stopped, `verb` on `thing` run (its first slice,
++	// nothing after): `script` running; `script`'s bytes reading `reads`'
++	// thing's state once, against 0 (the thing pushed, getState, 0 pushed,
++	// ==, if), and no other thing's state; its end kept (worldTrialValue)
++	// at two ends. Told where not so,
++	// tools/export_worlds.py failing.)
++	for (const WorldEndTap &e : kWorldEndTaps) {
++		if (e.game != gameIndex || old || shouldQuit() || VAR_EGO == 0xFF) continue;
++		const WorldPictureValue *body = worldPictureValue(gameIndex, e.reads);
++		const uint32 seed = _rnd.getSeed();
++		putBack(); quiet();
++		if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++		if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++		_EXCD_offs = 0;
++		_actors[VAR(VAR_EGO)]->putActor(160, 150, e.room);
++		startScene(e.room, nullptr, 0);
++		quiet();
++		bool starts = false;
++		if (_currentRoom == e.room && getObjectIndex(e.thing) >= 0) {
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			runObjectScript(e.thing, e.verb, false, false, args);
++			starts = isScriptRunning(e.script);
++		}
++		quiet();
++		int reads = 0, others = 0;
++		if (body && body->room == e.readsRoom && e.script > 0 && e.script < (int)_res->_types[rtScript].size()) {
++			ensureResourceLoaded(rtScript, e.script);
++			const byte *p = getResourceAddress(rtScript, e.script);
++			const int size = getResourceSize(rtScript, e.script);
++			for (int at = 0; p && at + 9 <= size; ++at) {
++				if (p[at] != 0x01 || p[at + 3] != 0x6F) continue;
++				if (READ_LE_UINT16(p + at + 1) == body->object && p[at + 4] == 0x01 && READ_LE_UINT16(p + at + 5) == 0 && p[at + 7] == 0x0E && p[at + 8] == 0x5D) ++reads;
++				else ++others;
++			}
++		}
++		debug(1, "SCUMMVERSE world things: %s ending: room %d's %d verb %d starting %d: %d; %d's state read against 0 %d times, another's %d", kWorldGames[gameIndex].gameid, e.room, e.thing, e.verb, e.script, starts ? 1 : 0,
++			body ? body->object : -1, reads, others);
++		putBack();
++		_rnd.setSeed(seed);
++		const int off = !starts + (reads != 1) + (others != 0) + !body + !worldTrialValue(gameIndex, e.ends) + (worldEndTapOf(gameIndex, e.ends) != &e) + (e.atZero == e.otherwise);
++		if (off) warning("SCUMMVERSE world things: %s ending: %d not as its rules play it (kWorldEndTaps)", kWorldGames[gameIndex].gameid, off);
++		else debug(1, "SCUMMVERSE world things: %s ending as named", kWorldGames[gameIndex].gameid);
++	}
+ 	// (From 0483 a thing's untouchable runs against kWorldTouchRuns: its
+ 	// place entered with `var` at 1, `script` running from its entry (its
+ 	// first turn played as it begins, a run perhaps); its frames played
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 605a24bb..5c366cc4 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -5719,6 +5719,7 @@ void SandboxEngine::act() {
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && cabinCall(sid, kind)) return; } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
+ 	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endingVerb(target, sid, kind)) return; } // (from 0482: kWorldEndings)
++	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endTapVerb(sid, kind)) return; } // (from 0514: kWorldEndTaps)
+ 	sentence(waitingLine());
+ 	int id, ox, oy, w, h, wx, wy, state;
+ 	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
+@@ -6918,7 +6919,18 @@ void SandboxEngine::dressPoses() {
+ // always: Day of the Tentacle's kids as one, never in Dr. Fred's lab.
+ bool SandboxEngine::castGone(int key) const {
+ 	for (const WorldCastGone &c : kWorldCastGones)
+-		if (c.game >= 0 && c.game < worldGameCount() && worldAppearanceKey(c.game, c.costume) == key && (c.var ? keptValue(c.game, c.var) != 0 : c.room > 0) && (!c.room || (c.game == _game && c.room == _room))) return true; // (from 0353 `room`)
++		if (c.game >= 0 && c.game < worldGameCount() && worldAppearanceKey(c.game, c.costume) == key && (c.var ? keptValue(c.game, c.var) != 0 : c.room > 0) && (!c.room || (c.game == _game && c.room == _room)) &&
++			!castWhileHere(c.game, c.costume)) return true; // (from 0353 `room`; from 0514 but here by a row of kWorldCastWhiles)
++	return false;
++}
++
++// From 0514 one of the cast here by a row of kWorldCastWhiles whose value is
++// set now (and its `unless` not): there though gone elsewhere
++// (kWorldCastGones), as The Dig's ending puts Brink and Maggie in room 78,
++// though dead. (A row whose value is none, there always, is not one.)
++bool SandboxEngine::castWhileHere(int game, int costume) const {
++	for (const WorldCastWhile &w : kWorldCastWhiles)
++		if (w.game == game && w.game == _game && w.room == _room && w.costume == costume && w.var && valueNow(game, w.var) && !(w.unless && valueNow(game, w.unless))) return true;
+ 	return false;
+ }
+ 
+@@ -8529,6 +8541,30 @@ int SandboxEngine::endingLines(const WorldEnding &e, int value) {
+ 	return count;
+ }
+ 
++// From 0514 an ending a tap begins (kWorldEndTaps): its thing's `kind`
++// here ends it, at `atZero` while `reads` is 0, else at `otherwise`, kept;
++// the place shown again with its cast by the end (kWorldCastWhiles), the
++// one played left where they stand. Told in this engine's own words; the
++// original's cut-scene, films and credits are not played. False: not one so
++// (its answer as ever).
++bool SandboxEngine::endTapVerb(int id, int kind) {
++	const WorldEndTap *e = _game >= 0 && _player >= 0 && !_touring.on ? worldEndTap(_game, _room) : nullptr;
++	if (!e || id != e->thing || kind != e->kind) return false;
++	const int value = keptValue(_game, e->reads) == 0 ? e->atZero : e->otherwise;
++	_kept[_game * 65536 + e->ends] = value;
++	double x, y;
++	StageBridge::position(_player, x, y);
++	Common::String problem;
++	if (enter(_game, _room, 0, problem) && _player >= 0) StageBridge::place(_player, x, y);
++	if (_player >= 0) StageBridge::stop(_player);
++	_action = 0; _target = -1; _door = -1; _opening = 0;
++	_dirty = true;
++	if (_testing) return true;
++	announce(Common::String::format("The end, as the one played's story has it (the original's own ending %d of 2, by the life crystals' revival; its scene, its films and its credits are not played here).", value).c_str());
++	saveState();
++	return true;
++}
++
+ // Its taker takes its thing (from the one played, or where it lies): the
+ // crack drawn and touchable, `fell` kept, she gone off the stage, the one
+ // played stopped (the original's cut-scene holds them).
+@@ -13363,6 +13399,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 			const bool drawn = g >= 0 && g < worldGameCount() && worldTrialValue(g, var); // (from 0471 a grid's word, 1 to 16; a fall's bit, 1)
+ 			if (drawn && var == kWorldTrialWord && (value < 1 || value > 16)) continue;
+ 			if (drawn && var >= 0x8000) value = value ? 1 : 0;
++			if (const WorldEndTap *et = drawn ? worldEndTapOf(g, var) : nullptr) { if (value != et->atZero && value != et->otherwise) continue; } // (from 0514 an end of kWorldEndTaps, one of its two)
+ 			// (From 0426 a flight's: its bit 1, its planes and those shot within
+ 			// 0 and 1000, a damaged state's below 0 let go.)
+ 			bool flown = g >= 0 && g < worldGameCount() && worldFlightValue(g, var);
+@@ -23104,6 +23141,26 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 							good = good && step(saved() && keptValue(g, w.gone) == 1 && !keptValue(g, w.guard) && keptValue(g, w.doorClass) == 1 && keptValue(g, w.walked) == 1 && keptValue(g, w.first) == 1,
+ 								"the guardian gone and the Eye's door not kept through a save and a load");
+ 							if (good) ++c.guardian;
++							// (From 0514 the ending, kWorldEndTaps: room 78 with neither
++							// Brink nor Maggie (dead), no end kept; 535 tapped: the end by
++							// the body's picture (0, revived: 1; else 2) kept, the place with
++							// both there (kWorldCastWhiles), the one played still there;
++							// through a save and a load; tapped again with the body's
++							// picture the other: the other end.)
++							what = "The Dig's ending (room 78's 535)";
++							const WorldEndTap *end = worldEndTap(g, w.far);
++							const WorldPictureValue *body = end ? worldPictureValue(g, end->reads) : nullptr;
++							if (good && end && body) {
++								auto ended = [&](int to) { return keptValue(g, end->ends) == to && _game == g && _room == end->room && talkTo(15) >= 0 && talkTo(18) >= 0; };
++								const int first = keptValue(g, end->reads) == 0 ? end->atZero : end->otherwise;
++								good = good && step(_room == end->room && talkTo(15) < 0 && talkTo(18) < 0 && !keptValue(g, end->ends), "room 78 before its end with Brink or Maggie there, or an end kept");
++								good = good && step(tapIt(end->thing) && ended(first), "535 tapped not ending it by the body's picture with Brink and Maggie there (kWorldEndTaps, kWorldCastWhiles)");
++								good = good && step(saved() && shownAsPlayed(end->room) && ended(first), "the end not kept through a save and a load, or Brink and Maggie not there again");
++								_pictures[thingKey(g, body->room, body->object)] = keptValue(g, end->reads) == 0 ? 1 : 0;
++								good = good && step(tapIt(end->thing) && ended(first == end->atZero ? end->otherwise : end->atZero), "535 tapped with the body's picture the other not giving the other end");
++								good = good && step(shownAsPlayed(77) && talkTo(15) < 0 && talkTo(18) < 0, "Brink or Maggie back anywhere but room 78 after the end (kWorldCastGones)");
++								if (good) ++c.ending;
++							}
+ 						}
+ 					}
+ 				}
+@@ -38296,8 +38353,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave, %d of them arriving there as the plates leave it, %d of them on to Maggie taken, %d of them on to the crystals taken from the stash in the bat creatures' while, %d of them on to her freed by the nest's topics asked of Brink, %d of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, %d of them on to the lab's machine set from its panel's close-up and started by Maggie, %d of them on to her death and her revival with the life crystals, %d of them on to the Eye's guardian sent away inside his while and its door gone through",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved, digThings.arrived, digThings.taken, digThings.stashed, digThings.topics, digThings.slot, digThings.machine, digThings.revival, digThings.guardian); // (from 0513 the guardian; from 0498 the revival; from 0487 the slot and the machine; from 0463 the nest's topics; from 0453 the stash in the creatures' while; from 0452 Maggie taken; from 0435 the cave as the plates leave it; from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave, %d of them arriving there as the plates leave it, %d of them on to Maggie taken, %d of them on to the crystals taken from the stash in the bat creatures' while, %d of them on to her freed by the nest's topics asked of Brink, %d of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, %d of them on to the lab's machine set from its panel's close-up and started by Maggie, %d of them on to her death and her revival with the life crystals, %d of them on to the Eye's guardian sent away inside his while and its door gone through, %d of them on to the ending by the body's picture",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved, digThings.arrived, digThings.taken, digThings.stashed, digThings.topics, digThings.slot, digThings.machine, digThings.revival, digThings.guardian, digThings.ending); // (from 0514 the ending; from 0513 the guardian; from 0498 the revival; from 0487 the slot and the machine; from 0463 the nest's topics; from 0453 the stash in the creatures' while; from 0452 Maggie taken; from 0435 the cave as the plates leave it; from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 30528ed4..7d3675b5 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -701,6 +701,8 @@ private:
+ 	int endingPerson(int costume) const;
+ 	bool endingGive(const Pair &p);
+ 	bool endingVerb(int target, int id, int kind);
++	bool endTapVerb(int id, int kind); // (from 0514: kWorldEndTaps)
++	bool castWhileHere(int game, int costume) const; // (from 0514)
+ 	void endingTake(const WorldCatalog::WorldEnding &e);
+ 	void endingEnd(const WorldCatalog::WorldEnding &e, int value);
+ 	void endingStep();
+@@ -1284,7 +1286,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0, arrived = 0, taken = 0, stashed = 0, topics = 0, slot = 0, machine = 0, revival = 0, guardian = 0; }; // (from 0513 `guardian`; from 0498 `revival`; from 0487 `slot`, `machine`; from 0463 `topics`; from 0453 `stashed`; from 0452 `taken`; from 0435 `arrived`; from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0, arrived = 0, taken = 0, stashed = 0, topics = 0, slot = 0, machine = 0, revival = 0, guardian = 0, ending = 0; }; // (from 0514 `ending`; from 0513 `guardian`; from 0498 `revival`; from 0487 `slot`, `machine`; from 0463 `topics`; from 0453 `stashed`; from 0452 `taken`; from 0435 `arrived`; from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)

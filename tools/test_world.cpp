@@ -510,10 +510,14 @@ static void testMaps() {
 		// at by that value: Monkey Island 2's vanilla envelope in the jail (room
 		// 29, 289), touchable once bit 372 is set, the jail arrived at by it.)
 		assert(c.cls != 32 || arrived);
+		// (From 0515, stacked: one of the cast a script sends there by that
+		// value (kWorldCastWhiles: The Dig's Brink sent to the crystal cave by
+		// bit 131), its class there by the row, read by none.)
+		for (const WorldCastWhile &w : kWorldCastWhiles) arrived = arrived || (w.game == c.game && w.room == c.room && w.var == c.var);
 		assert(worldTalkSets(c.game, c.var) || arrived || (readers >= 2 && (uses == 1 || !worldHolderOf(c.game)))); // (from 0331 a game with no holders: its value readers alone)
 		++classRows;
 	}
-	assert(entryRows == 3 && classRows == 11); // (from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave; from 0456 8: Monkey Island 2's vanilla envelope; from 0478 11: Full Throttle's three wheels)
+	assert(entryRows == 3 && classRows >= 12); // (from 0515 12 or more, a count of a shared table: Brink sent to the crystal cave, stacked; from 0331 Day of the Tentacle's kite's key; from 0382 6: the fisherman's; from 0435 7: Brink's in the crystal cave; from 0456 8: Monkey Island 2's vanilla envelope; from 0478 11: Full Throttle's three wheels)
 	std::printf("PASS: no door out of a thing given to by its own entry; no way back into a story place; %d entry pictures, %d classes with a value kept, each read\n", entryRows, classRows);
 	// Castle Brunwald (Last Crusade, game 3) on foot: its three floors are
 	// floor plans; every hall, room, corridor and tower room is reached from

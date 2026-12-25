@@ -1,0 +1,655 @@
+diff --git a/common/scummverse_talks.cpp b/common/scummverse_talks.cpp
+index 162b2db5..b2eec28a 100644
+--- a/common/scummverse_talks.cpp
++++ b/common/scummverse_talks.cpp
+@@ -553,6 +553,13 @@ bool begin(int game, int index, const int *values, int count, int money) {
+ 	return true;
+ }
+ 
++bool opens(int game, int index, const int *values, int count, int money) {
++	const Talks::Data *f = file(game);
++	std::vector<int> also;
++	for (int k = 1; values && k < count; ++k) also.push_back(values[k]);
++	return f && index >= 0 && index < (int)f->talks.size() && f->talks[index].opening(values && count > 0 ? values[0] : 0, also, money) != nullptr;
++}
++
+ void ownValues(const int *vars, const int *values, int count) {
+ 	under().own.clear(); under().set.clear();
+ 	for (int k = 0; vars && values && k < count; ++k) {
+diff --git a/common/scummverse_talks_engine.h b/common/scummverse_talks_engine.h
+index a7af781d..3a34c964 100644
+--- a/common/scummverse_talks_engine.h
++++ b/common/scummverse_talks_engine.h
+@@ -96,6 +96,9 @@ bool begin(int game, int index, int value, int money);
+ // (From 0304 by every value it reads: `values` its first's, then its further
+ // ones', in turn (those not given 0).)
+ bool begin(int game, int index, const int *values, int count, int money);
++// (From 0507 whether it has a way of beginning so, none begun: Monkey
++// Island's shop's door, its storekeeper's sale only with a thing unpaid.)
++bool opens(int game, int index, const int *values, int count, int money);
+ bool active();
+ // (From 0320 the talk under way's own values, kWorldTalkOnces, and their
+ // values now (each set: a question asked): a choice whose step leaves one
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index f082398c..fff06eb7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -873,6 +873,10 @@ static const int kWorldExportVersion = 25;
+ // class 6 taken, + 63; the hole walked into with the file, the idol taken;
+ // the sheriff at the foyer's door, on to the harbour, kWorldTalks):
+ // "monkey-v45".
++// From 0507 Monkey Island's again (the shop's sale paid at its door: the
++// sword and the shovel carried out read, kWorldCarriedValues + 14 and + 15,
++// bits 98 and 99 kept; Captain Smirk's fee paid in his talk, bits 106 and
++// 107 kept, his training then the duel's, kWorldTalkHandOffs): "monkey-v46".
+ // From 0475 Zak's again (the markings' patterns, "zak-marks.svk", and room
+ // 48, the markings' grid, a close-up: kWorldMarkings): "zak-v41".
+ // From 0477 Day of the Tentacle's again (the tentacle chart, room 50's 512,
+@@ -922,7 +926,7 @@ static const int kWorldExportVersion = 25;
+ // 130's 56, picked up by 307, kWorldValueReaders): "zak-v42".
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 21 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
+@@ -3820,6 +3824,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, kWorldClassValue + 60, {1, 0, 0, 0}}, // (from 0487 The Dig's Brink dead: see kWorldKeptClasses)
+ 	{8, 0x7000 + 497, {1, 0, 0, 0}}, {8, 0x7000 + 498, {1, 0, 0, 0}}, {8, 0x7000 + 502, {1, 0, 0, 0}}, // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 	{0, kWorldClassValue + 62, {1, 0, 0, 0}}, {0, kWorldClassValue + 63, {1, 0, 0, 0}}, // (from 0491 Monkey Island's Otis given the mints, his cake opened: see kWorldValueReaders)
++	{0, 0x8000 + 98, {1, 0, 0, 0}}, {0, 0x8000 + 99, {1, 0, 0, 0}}, // (from 0507 Monkey Island's sword and shovel paid for: see kWorldTalks)
++	{0, 0x8000 + 106, {1, 0, 0, 0}}, {0, 0x8000 + 107, {1, 0, 0, 0}}, // (from 0507 Captain Smirk asked, and his fee paid: see kWorldTalkHandOffs)
+ 	{0, 0x8000 + 420, {1, 0, 0, 0}}, // (from 0491 Otis met (his Talk, or a thing given him, sets it), by which the storekeeper's talk offers the mints: see kWorldTalks)
+ 	{6, 0x8000 + 220, {1, 0, 0, 0}}, // (from 0496 Sam & Max's mood ring given by the ball of twine: see kWorldValueReaders)
+ 	{8, kWorldClassValue + 70, {1, 0, 0, 0}}, {8, kWorldClassValue + 71, {1, 0, 0, 0}}, {8, 0x7000 + 501, {1, 0, 0, 0}}, // (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+@@ -6671,6 +6677,7 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+ 	{10, 15, 225}, // (from 0467 the mansion's arcade's wires: see above)
+ 	{8, 73, 497}, {8, 73, 498}, {8, 73, 502}, {8, 73, 501}, // (from 0498 501, Maggie's body: see kWorldKeptClasses) (from 0487 The Dig's lab's machine's three parts set from its panel's close-up, room 74: see kWorldTalks)
+ 	{7, 131, 573}, // (from 0489 Full Throttle's fender, room 144's 648, at 2 once got: see kWorldValueReaders)
++	{0, 30, 401}, // (from 0507 Monkey Island's shop's door open: see kWorldTalkBegins)
+ 	{7, 144, 648}}; // (from 0478 Full Throttle's room 131's 573 moved aside (picture 1) by the pillow's hand, which takes the pillow then: see kWorldValueReaders)
+ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ 	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
+@@ -8048,7 +8055,12 @@ static const WorldCarriedValue kWorldCarriedValues[] = {{1, {13, 0, 0, 0}, {111,
+ 	// opened with it carried starts the sheriff's talk, room 53's local
+ 	// script 217; and its cake (room 31, 893), which the hole (886) reads
+ 	// carried, see kWorldTalks. + 12 and + 13.)
+-	{0, {53, 0, 0, 0}, {884, 0, 0, 0}}, {0, {31, 0, 0, 0}, {893, 0, 0, 0}}};
++	{0, {53, 0, 0, 0}, {884, 0, 0, 0}}, {0, {31, 0, 0, 0}, {893, 0, 0, 0}},
++	// (From 0507 Monkey Island's sword and shovel (room 30, 402 and 410):
++	// the shop's door walked through with either carried unpaid begins the
++	// storekeeper's sale, room 30's local scripts 204 and 211, which read
++	// them carried; see kWorldTalks. + 14 and + 15.)
++	{0, {30, 0, 0, 0}, {402, 0, 0, 0}}, {0, {30, 0, 0, 0}, {410, 0, 0, 0}}};
+ // From 0400 a thing an answer gives whose code lies in a room no place
+ // exports (its game keeping it there, owned by none, until given): named as
+ // its game names it there and given, carried, as one its place lists not
+@@ -8678,7 +8690,26 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// (kWorldCarriedValue + 12): the sheriff's talk, local 217 (choices into
+ 	// 193), the idol taken, 276 at 1 and the one played on the dock (room 83),
+ 	// whose talk by 276 (0316's) takes them under the harbour.)
+-	{0, 30, 408, kWorldVerbTalk, 28, 0x8000 + 420, 409, {}}, {0, 31, 418, kWorldVerbTalk, 13, kWorldClassValue + 62, 0, {0x8000 + 420, 0, 0}},
++	// (From 0507 the storekeeper's by the sword and the shovel carried
++	// (kWorldCarriedValue + 14 and + 15) and paid for (bits 98 and 99) too:
++	// its local script 211 offers each carried and unpaid for its price,
++	// 100 and 75 pieces of eight (kWorldTalkMoneyCounts), paid then (bit 98,
++	// 99), else taken back to its place; and the shop's door (401: Walk,
++	// open, kWorldTapTalks) by them, its local script 204 counting those
++	// carried unpaid: none, out to the high street (no way of beginning
++	// filed so, the door as before); else the storekeeper's sale, 211. And
++	// Captain Smirk's (room 43, 592: Open, global script 57, he in costume
++	// 22) by asked (bit 106), untrained (trained, duelTrain answers first)
++	// and with his fee not paid (kWorldTalkBegins: bit 107), his close-up of room 76 a while
++	// (kWorldTalksElsewhere): his fee, 30 pieces of eight, asked with more
++	// than 30 (kWorldTalkMoneyCounts), paid then (bit 107), on to his
++	// training, the duel's (kWorldTalkHandOffs). The door's and Smirk's
++	// talks a thing's own (no costume: the storekeeper walks in where he is
++	// away, Smirk comes to his door), their lines by their costumes.)
++	{0, 30, 408, kWorldVerbTalk, 28, 0x8000 + 420, 409, {kWorldCarriedValue + 14, kWorldCarriedValue + 15, 0x8000 + 98, 0x8000 + 99}},
++	{0, 30, 401, kWorldVerbWalk, 0, kWorldCarriedValue + 14, 0, {kWorldCarriedValue + 15, 0x8000 + 98, 0x8000 + 99, 0x8000 + 420}},
++	{0, 43, 592, kWorldVerbOpen, 0, 0x8000 + 106, 0, {}},
++	{0, 31, 418, kWorldVerbTalk, 13, kWorldClassValue + 62, 0, {0x8000 + 420, 0, 0}},
+ 	{0, 53, 886, kWorldVerbWalk, 0, kWorldClassValue + 63, 884, {kWorldCarriedValue + 13, 0, 0}},
+ 	{0, 53, 633, kWorldVerbOpen, 0, kWorldCarriedValue + 12, 0, {}}};
+ // From 0400 values of a game its script sets one of by chance, each as
+@@ -8890,6 +8921,7 @@ inline bool worldTalkAnimated(int game, int room, int object) {
+ }
+ struct WorldTalkElsewhere { short game, room; int object; short kind, least; short rooms[2]; };
+ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVerbTalk, 1, {44, 62}}, {0, 83, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}},
++	{0, 43, 592, kWorldVerbOpen, 0, {76, 0}}, // (from 0507 Captain Smirk's: his close-up, room 76, a while)
+ 	{0, 53, 633, kWorldVerbOpen, 1, {0, 0}}, {0, 53, 886, kWorldVerbWalk, 1, {23, 0}}, // (from 0491 the foyer's door's talk only with the idol carried, the hole's only with the cake opened)
+ 	{5, 9, kWorldArrivalAnswer, kWorldVerbWalk, 1, {0, 0}}, // (from 0332)
+ 	{7, 28, kWorldArrivalAnswer, kWorldVerbWalk, 11, {0, 0}}, // (from 0355 the crane cab: once the dog is in a car)
+@@ -8903,9 +8935,16 @@ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVer
+ // Monkey Island 2's woman in the big hat (room 46, 480: Talk; local script
+ // 209 reads only whether its pieces of eight, 76, are carried and 305 below
+ // 6000; nothing copied).
+-static const int kWorldTalkMoneyCuts = 3;
++static const int kWorldTalkMoneyCuts = 6; // (from 0507 6, was 3)
+ struct WorldTalkMoneyCount { short game, room; int object; short kind; int counts[kWorldTalkMoneyCuts]; };
+-static const WorldTalkMoneyCount kWorldTalkMoneyCounts[] = {{1, 46, 480, kWorldVerbTalk, {6000, 0, 0}}};
++// From 0507 Monkey Island's storekeeper's (room 30, 408: Talk, and his
++// shop's door, 401: Walk; local script 211 offers the mints with any, the
++// shovel from 75 and the sword from 100, each again after another is paid
++// for: so from 75, 76, 100, 101, 175 and 176, any bought before or after
++// the others) and Captain Smirk's (room 43, 592: Open; global script 57
++// asks his fee with more than 30). From 0507 six counts a row, was three.
++static const WorldTalkMoneyCount kWorldTalkMoneyCounts[] = {{1, 46, 480, kWorldVerbTalk, {6000, 0, 0, 0, 0, 0}},
++	{0, 30, 408, kWorldVerbTalk, {75, 76, 100, 101, 175, 176}}, {0, 30, 401, kWorldVerbWalk, {75, 76, 100, 101, 175, 176}}, {0, 43, 592, kWorldVerbOpen, {31, 0, 0, 0, 0, 0}}};
+ inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int object, int kind) {
+ 	for (const WorldTalkMoneyCount &m : kWorldTalkMoneyCounts) if (m.game == game && m.room == room && m.object == object && m.kind == kind) return &m;
+ 	return nullptr;
+@@ -8980,6 +9019,11 @@ struct WorldTalkBegin { short game, room; int object, var, value; short x, y; };
+ // global scripts 44 and 64 leave it) and the lab's entry placing him there
+ // (256 not 29: its local script 206), read with descumm, nothing copied.
+ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x8000 + 8, 1, 420, 120},
++	// (From 0507 Monkey Island's shop's door (room 30, 401) walked through
++	// open (its picture 1, kWorldPictureValues), as its script reads it; and
++	// Captain Smirk's talk only with his fee not paid (bit 107): paid, his
++	// training, the duel's, kWorldTalkHandOffs.)
++	{0, 30, 401, kWorldThingPicture + 401, 1, 0, 0}, {0, 43, 592, 0x8000 + 107, 0, 0, 0},
+ 	{5, 29, 222, 223, 1018, 0, 0}, {5, 29, 222, 256, 0, 0, 0}, // (from 0346; from 0422 223 kept, kWorldKeptStarts: 1018 is its 29)
+ 	{9, 29, kWorldArrivalAnswer, 0x8000 + 366, 0, 170, 351}, {9, 29, 703, 0x8000 + 366, 1, 0, 0}, // (from 0445 Murray's: kWorldTalks)
+ 	{9, 10, kWorldArrivalAnswer, 0x8000 + 159, 0, 0, 0}, // (from 0370 The Curse's cannon until its four are hit: its cannon's hand, room 9's 289, takes the one played there only so)
+@@ -11963,11 +12007,34 @@ inline bool worldGiveTalk(int game, int room, int costume, int with) {
+ // cake opened and carried, the file, its own script (before, a tap walked
+ // up to it, the cake never used).
+ struct WorldTapTalk { short game, room; int object; short kind; };
+-static const WorldTapTalk kWorldTapTalks[] = {{0, 53, 633, kWorldVerbOpen}, {0, 53, 886, kWorldVerbWalk}};
++// From 0507 a door of a place's map walked through (Walk, shown open where
++// it is switched): its talk begun where a way of beginning it is filed by
++// the values now (the export files none where its script only walks
++// through it: no menu, nothing left, paid, given or taken, what is said
++// there the other place's own), else gone through. Monkey Island's shop's door
++// (room 30, 401; its local script 204): with the sword or the shovel
++// carried and not paid for, the storekeeper's sale; else out.
++static const WorldTapTalk kWorldTapTalks[] = {{0, 53, 633, kWorldVerbOpen}, {0, 53, 886, kWorldVerbWalk}, {0, 30, 401, kWorldVerbWalk}};
+ inline int worldTapTalk(int game, int room, int object) {
+ 	for (const WorldTapTalk &d : kWorldTapTalks) if (d.game == game && d.room == room && d.object == object) return d.kind;
+ 	return 0;
+ }
++// From 0507 a talk (kWorldTalks' row of `object` and `kind`) whose step
++// setting `var` (a value kept) is its last: the export plays no further
++// (the step over at the next menu once `var` is set, its money and lines so
++// far), and the new
++// engine goes on from there by its own rules once its lines are said.
++// Monkey Island's Captain Smirk (room 43, 592: Open; global script 57, read
++// with descumm, nothing copied): his fee paid (bit 107), then his training
++// with the sword carried, as the duel plays it (kWorldDuels: duelTrain,
++// which trains then only with it paid, not by `money` carried). Before,
++// he trained for nothing.
++struct WorldTalkHandOff { short game, room; int object; short kind; int var; };
++static const WorldTalkHandOff kWorldTalkHandOffs[] = {{0, 43, 592, kWorldVerbOpen, 0x8000 + 107}};
++inline const WorldTalkHandOff *worldTalkHandOff(int game, int room, int object, int kind) {
++	for (const WorldTalkHandOff &h : kWorldTalkHandOffs) if (h.game == game && h.room == room && h.object == object && h.kind == kind) return &h;
++	return nullptr;
++}
+ // From 0419 one of its game's people an answer of two shows a while in
+ // another place before its talk (kWorldTalkUses), as its cut-scene does
+ // while `var` is clear (its record sets it): the new engine, that answer
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 20de0b4b..2702ced4 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -10000,6 +10000,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		bool heldOff = snap ? snap->heldOff : false;
+ 		bool resuming = snap != nullptr;
+ 		const WorldTalkGameEnd *gameEnd = worldTalkGameEnd(gameIndex, t.room); // (from 0425)
++		// (From 0507 a talk handed off once a value is set, kWorldTalkHandOffs:
++		// the step over at the next menu once it is set (its lines heard, its
++		// money paid), no further played: its talk's end.)
++		const WorldTalkHandOff *handOff = worldTalkHandOff(gameIndex, t.room, t.object, t.kind);
+ 		for (;;) {
+ 			// (From 0369 a run gone on from a saved state: at its menu as the
+ 			// run that saved it was, that frame's own already played.)
+@@ -10012,6 +10016,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// (Taken: its choice variable so, or the menu put away, as its verb
+ 			// script takes a tap.)
+ 			if (tapped && (boxed || taps || readVar(choiceVar) == tapped || !shownUp())) taken = true;
++			if (handOff && !resuming && taken && keptRead(handOff->var) && menuUp()) {
++				after(b, t.room, s);
++				r.steps.push_back(s);
++				r.ended = true;
++				break;
++			}
+ 			if (!_scummverseStepBudget || frames > kSegmentFrames || shouldQuit()) {
+ 				Common::String running;
+ 				for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl)
+@@ -10818,6 +10828,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (const Common::Array<int> &v : reads) combinations *= v.size();
+ 		const int talk = TalksBridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also, alsoCount);
+ 		bool gave = !t.gives;
++		const bool tapDoor = worldTapTalk(gameIndex, t.room, t.object) == kWorldVerbWalk && t.kind == kWorldVerbWalk && worldLinkFrom(gameIndex, t.room, t.object); // (from 0507)
++		int walkedThrough = 0;
+ 		Common::Array<Graph> found;
+ 		struct Way { int value, from, to; uint graph; int also[kWorldTalkAlso]; uint opened; }; // (from 0430 `opened`: its own graph's, for its opening)
+ 		Common::Array<Way> ways;
+@@ -10846,6 +10858,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 				continue;
+ 			}
+ 			explore(t, value, also, 0, none, false);
++			// (From 0507 a door's Walk of kWorldTapTalks whose run only goes
++			// through it (no menu, nothing left, paid, given or taken, the one
++			// played in another place; what is said there that place's own, as
++			// its entry plays it): no way of beginning so, the door as before.
++			// Monkey Island's shop's door with nothing carried unpaid.)
++			if (tapDoor && !none.failed && none.opening.next == Talks::kEnd && none.opening.goesRoom && none.opening.goesRoom != t.room && none.opening.leaves.empty() &&
++				!none.opening.money && none.opening.given.empty() && none.opening.taken.empty()) { ++walkedThrough; continue; }
+ 			if (money) explore(t, value, also, kPlenty, plenty, false);
+ 			if (none.failed || (money && plenty.failed)) continue;
+ 			auto wayOf = [&](int from, int to) {
+@@ -10871,6 +10890,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			// (From 0468 a talk whose counts its scripts compare the money with
+ 			// are listed, kWorldTalkMoneyCounts: its bands from 1 and from each,
+ 			// each played at both its ends, those the same; none searched for.)
++			const bool cutBands = worldTalkMoneyCount(gameIndex, t.room, t.object, t.kind) != nullptr; // (from 0507)
+ 			if (const WorldTalkMoneyCount *cut = worldTalkMoneyCount(gameIndex, t.room, t.object, t.kind)) {
+ 				Common::Array<int> at(1, 1);
+ 				for (int k = 0; k < kWorldTalkMoneyCuts && cut->counts[k] > at.back() && cut->counts[k] < kPlenty; ++k) at.push_back(cut->counts[k]);
+@@ -10903,7 +10923,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 			if (!told) { mismatch("a talk's money not told apart at one count", t.object, froms.empty() ? 0 : froms[0]); continue; }
+ 			++banded;
+ 			ways.push_back(wayOf(0, froms[0] - 1)); found.push_back(none);
+-			for (uint k = 0; k < bands.size(); ++k) { ways.push_back(wayOf(froms[k], k + 1 < froms.size() ? froms[k + 1] - 1 : Talks::kNoMost)); found.push_back(bands[k]); }
++			for (uint k = 0; k < bands.size(); ++k) {
++				const int to = k + 1 < froms.size() ? froms[k + 1] - 1 : Talks::kNoMost;
++				// (From 0507 a band of kWorldTalkMoneyCounts played as the one
++				// below it: one way through both. Monkey Island's storekeeper's,
++				// whose counts are each thing's, any carried or not.)
++				if (cutBands && sameGraph(bands[k], found.back())) { ways.back().to = to; continue; }
++				ways.push_back(wayOf(froms[k], to)); found.push_back(bands[k]);
++			}
+ 		}
+ 		// (Filed in the order of their values and money, whatever the runs'
+ 		// order: each way's graph its own menus, in that order; from 0304 by
+@@ -10966,6 +10993,17 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 		for (const Way &w : ways) for (uint k = 0; k + 1 < found[w.opened].opening.given.size(); k += 2) gave = gave || found[w.opened].opening.given[k + 1] == t.gives;
+ 		if (!gave) mismatch("a talk's thing given by none of its steps", t.object, t.gives);
+ 		if (ways.empty()) mismatch("a talk with no way of beginning", t.object, t.kind);
++		// (From 0507 a door's of kWorldTapTalks: some way only through it, as
++		// its script goes through with nothing to say; a talk of
++		// kWorldTalkHandOffs: its value set by some step.)
++		if (tapDoor && !walkedThrough) mismatch("a door's talk never only gone through (kWorldTapTalks)", t.object, (int)ways.size());
++		if (const WorldTalkHandOff *h = worldTalkHandOff(gameIndex, t.room, t.object, t.kind)) {
++			bool sets = false;
++			auto setsIt = [&](const Step &st) { for (uint k = 0; k + 1 < st.leaves.size(); k += 2) sets = sets || (st.leaves[k] == h->var && st.leaves[k + 1]); };
++			for (const Way &w : ways) setsIt(found[w.opened].opening);
++			for (const Graph &g : graphs) for (const Menu &m : g.menus) for (const Step &st : m.steps) setsIt(st);
++			if (!sets) mismatch("a talk's hand-off value set by none of its steps (kWorldTalkHandOffs)", t.object, h->var);
++		}
+ 		++filed;
+ 	}
+ 	// ---- The doors' and the entries' values (kWorldDoorValues,
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 144d7eac..2beaa438 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2241,6 +2241,10 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 		const int index = link - map->links;
+ 		// (Tapped again as it opens: it goes on opening, then through.)
+ 		if (wasOpening > 0 && index == wasDoor) { _door = index; _opening = wasOpening; return; }
++		// (From 0507 one whose Walk begins its talk now, kWorldTapTalks: walked
++		// to, its talk begun there, not gone through. Monkey Island's shop's
++		// door with the sword or the shovel carried unpaid.)
++		if (!_touring.on && worldTapTalk(_game, _room, id) == kWorldVerbWalk && tapTalkNow(id, kWorldVerbWalk)) { useOn(kWorldVerbWalk, -1, hit); return; }
+ 		// (The Dig's tram car: walked to the ledge, where it is called and
+ 		// boarded, not gone through.)
+ 		int line, end;
+@@ -5732,7 +5736,9 @@ void SandboxEngine::act() {
+ 	// sale, a bucket asked for, a person's own thing talked to; kWorldTalks.)
+ 	// (From 0491 or a door's whose verb begins one, kWorldTapTalks: Monkey
+ 	// Island's foyer's door opened with the idol carried, the sheriff's talk.)
+-	if ((!door || kind == worldTapTalk(_game, _room, id)) && dialogBegin(id, kind, -1, target)) return;
++	// (From 0507 a door's Walk only where tapTalkNow has it begin now: Monkey
++	// Island's shop's door with a thing carried unpaid.)
++	if ((!door || (kind == worldTapTalk(_game, _room, id) && (kind != kWorldVerbWalk || tapTalkNow(id, kind)))) && dialogBegin(id, kind, -1, target)) return;
+ 	int picture = -1, gamePicture = 0, answers = -1;
+ 	if (!PanelBridge::gameThing(_game, _room, id, gamePicture, answers)) answers = -1;
+ 	const int result = PanelBridge::decide(kind, door, pictures, shown, differs, w, h, answers, name, picture, line, sizeof(line), takenShown);
+@@ -7427,7 +7433,11 @@ bool SandboxEngine::duelTrain(int id, int kind) {
+ 	if (!w || _room != w->trainRoom || id != w->trainObject || kind != kWorldVerbOpen || !duelLoad(_game)) return false;
+ 	const int g = _game;
+ 	const bool trained = keptValue(g, w->trained) != 0;
+-	if (!trained && !(isCarried(g, w->swordRoom, w->sword) && isCarried(g, w->moneyRoom, w->money))) return false;
++	// (From 0507 where his talk takes his fee, kWorldTalkHandOffs: only with
++	// it paid (its value kept), not by `money` carried. Unpaid, his talk:
++	// dialogBegin.)
++	const WorldTalkHandOff *fee = worldTalkHandOff(g, w->trainRoom, w->trainObject, kWorldVerbOpen);
++	if (!trained && !(isCarried(g, w->swordRoom, w->sword) && (fee ? keptValue(g, fee->var) != 0 : isCarried(g, w->moneyRoom, w->money)))) return false;
+ 	_duel = DuelPlay();
+ 	_duel.game = g;
+ 	for (uint n = 0; n < _onStage.size(); ++n) if (_onStage[n] == worldAppearanceKey(g, w->trainerCostume) && !StageBridge::hidden((int)n)) _duel.opponent = (int)n;
+@@ -7548,6 +7558,18 @@ bool SandboxEngine::tapTalkNow(int id, int kind) {
+ 	const int t = dialogOf(id, kind, -1);
+ 	int room, object, k, costume, reads;
+ 	if (t < 0 || !TalksBridge::talk(_game, t, room, object, k, costume, reads) || !reads) return false;
++	// (From 0507 a door of its map walked through: while it is a door now
++	// (shown open where switched), where a way of beginning is filed by the
++	// values now, as dialogBegin reads them; the export files none where its
++	// script only walks through. Monkey Island's shop's door.)
++	if (kind == kWorldVerbWalk && worldLinkFrom(_game, _room, id)) {
++		const int o = stageThing(id);
++		if (o < 0 || !isDoor(o)) return false;
++		int values[1 + Talks::kMostAlso] = {valueNow(_game, reads)};
++		int count = 1;
++		for (int a = 0; a < Talks::kMostAlso && TalksBridge::talkAlso(_game, t, a); ++a) values[count++] = valueNow(_game, TalksBridge::talkAlso(_game, t, a));
++		return TalksBridge::opens(_game, t, values, count, moneyNow(_game));
++	}
+ 	int least = 1;
+ 	for (const WorldTalkElsewhere &e : kWorldTalksElsewhere) if (e.game == _game && e.room == _room && e.object == id && e.kind == kind) least = e.least;
+ 	if (valueNow(_game, reads) < least) return false;
+@@ -7656,6 +7678,12 @@ void SandboxEngine::dialogDoes() {
+ 		if (const WorldCatchEnd *e = _catch.game == g && _catch.ends && var == _catch.ends ? worldCatchEnd(g, _catch.room) : nullptr)
+ 			_catch.ended = !value ? 0 : value >= e->at ? _catch.passes : _catch.fights;
+ 		for (int o = 0; o < 2; ++o) if (_catch.game == g && _catch.opens[o] && var == _catch.opens[o] && value) _catch.opening = 1 + o; // (from 0373 who opens his fight)
++		// (From 0507 a talk's of kWorldTalkHandOffs: gone on with once over.)
++		{
++			int room, object, kind, costume, reads;
++			const WorldTalkHandOff *h = value && TalksBridge::talk(g, _dialog.talk, room, object, kind, costume, reads) ? worldTalkHandOff(g, room, object, kind) : nullptr;
++			if (h && h->var == var) { _handOff.game = g; _handOff.room = room; _handOff.object = object; _handOff.kind = kind; }
++		}
+ 		if (!worldKeptValue(g, var)) continue;
+ 		// (From 0455 one of the cast away, kWorldCastAways: as the export
+ 		// files his talk's step (his walk off begun by it, him not in his
+@@ -7760,7 +7788,16 @@ void SandboxEngine::dialogStep(int ticks) {
+ 	if (_dialog.game != _game || !TalksBridge::active()) { dialogEnd(); return; }
+ 	if (!_saying.empty() || _speechClock > 0 || _noticeClock > 0) return;
+ 	dialogHidden(); // (from 0352: by what is carried now)
+-	if (!TalksBridge::menuUp()) { dialogEnd(); return; }
++	if (!TalksBridge::menuUp()) {
++		dialogEnd();
++		// (From 0507 handed off, kWorldTalkHandOffs: gone on with by the new
++		// engine's own rules, here still: Captain Smirk's fee paid, his
++		// training with the sword carried, duelTrain.)
++		const HandOff h = _handOff;
++		_handOff = HandOff();
++		if (h.game == _game && h.room == _room) duelTrain(h.object, h.kind);
++		return;
++	}
+ 	Common::Array<Common::String> texts;
+ 	// (From 0318 each with its game's picture of it, where its talks file has
+ 	// one: Sam & Max's icons, drawn and tapped as its strip's. From 0462 each
+@@ -7812,6 +7849,7 @@ void SandboxEngine::dialogChoose(int index) {
+ // Over (or let go: `keep` false, as a place is entered): its choices put
+ // away; kept.
+ void SandboxEngine::dialogEnd(bool keep) {
++	if (!keep) _handOff = HandOff(); // (from 0507)
+ 	PanelBridge::clearChoices();
+ 	TalksBridge::end();
+ 	_dialog = DialogPlay();
+@@ -27450,12 +27488,47 @@ SandboxEngine::Duels SandboxEngine::duelsPlayed() {
+ 	// ---- The trainer. ----
+ 	what = "the trainer's training";
+ 	++c.cases;
++	// (From 0507 where his talk takes his fee, kWorldTalkHandOffs: asked
++	// before (bit 106), with too little his talk, no fee asked, not trained;
++	// with 31 pieces of eight, his fee paid in his talk (its value kept, 30
++	// paid), then trained as before. Else, as before, by `money` carried.)
++	const WorldTalkHandOff *fee = worldTalkHandOff(g, w->trainRoom, w->trainObject, kWorldVerbOpen);
++	const WorldMoney *coins = worldMoney(g);
++	auto feeChoice = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	auto talkSettle = [&]() {
++		for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _dialog.phase == kDialogSaying || _speechClock > 0 || _noticeClock > 0); ++t) {
++			if (_speechClock > 1) _speechClock = 1;
++			if (_noticeClock > 1) _noticeClock = 1;
++			step(1);
++		}
++	};
++	auto paidFee = [&]() {
++		if (!fee || !coins) return carry(g, w->moneyRoom, w->money, "", 0, false);
++		_kept[g * 65536 + coins->var] = 31;
++		const int index = useThing(kWorldVerbOpen, w->trainObject) ? (talkSettle(), feeChoice(120)) : -1;
++		if (index < 0) return false;
++		dialogChoose(index);
++		talkSettle();
++		return !_dialog.phase && keptValue(g, fee->var) == 1 && moneyNow(g) == 1;
++	};
++	if (fee) _kept[g * 65536 + 0x8000 + 106] = 1;
+ 	ok = check(enter(g, w->trainRoom, 0, problem) && carry(g, w->swordRoom, w->sword, "", 0, false), "his place not shown, or the sword not carried") &&
+-		check(useThing(kWorldVerbOpen, w->trainObject) && !keptValue(g, w->trained), "trained without the money") &&
+-		check(carry(g, w->moneyRoom, w->money, "", 0, false) && useThing(kWorldVerbOpen, w->trainObject) && keptValue(g, w->trained) &&
++		check(useThing(kWorldVerbOpen, w->trainObject) && (talkSettle(), feeChoice(120) < 0) && !keptValue(g, w->trained), "trained, or his fee asked, without the money");
++	if (_dialog.phase) dialogEnd(false);
++	ok = ok && check(paidFee(), "his fee not paid in his talk with 31 pieces of eight");
++	if (!ok) warning("SCUMMVERSE sandbox duels: fee %d, money %d, talk %d, said '%s'", fee ? keptValue(g, fee->var) : -1, moneyNow(g), (int)_dialog.phase, _speech.c_str());
++	ok = ok &&
++		check((fee || useThing(kWorldVerbOpen, w->trainObject)) && keptValue(g, w->trained) &&
+ 			keptValue(g, 0x8000 + w->insultBits + w->taught[0]) && keptValue(g, 0x8000 + w->insultBits + w->taught[1]) &&
+ 			keptValue(g, 0x8000 + w->comebackBits + w->taught[0]) && keptValue(g, 0x8000 + w->comebackBits + w->taught[1]) && duelInsults() == (1ULL << w->taught[0] | 1ULL << w->taught[1]),
+-			"not trained and taught with the sword and the money carried") &&
++			"not trained and taught with the sword carried and his fee paid") &&
+ 		check(saved() && keptValue(g, w->trained) && duelComebacks() == (1u << w->taught[0] | 1u << w->taught[1]), "the training not kept through a save and a load") &&
+ 		check(enter(g, w->trainRoom, 0, problem) && useThing(kWorldVerbOpen, w->trainObject) && keptValue(g, w->trained) && duelInsults() == (1ULL << w->taught[0] | 1ULL << w->taught[1]), "trained again");
+ 	if (ok) { ++c.played; ++c.kept; }
+@@ -28057,6 +28130,187 @@ SandboxEngine::Thievery SandboxEngine::thieveryPlayed() {
+ 	return c;
+ }
+ 
++// From 0507 the "verbs" check's Monkey Island's shop's sale paid at its door,
++// as a player plays it (room 30's local scripts 204 and 211, read with
++// descumm, nothing copied): its door (401) shown open, walked through with
++// the sword (402) carried unpaid, the storekeeper's sale begun there, not
++// gone through. With no pieces of eight, the sword not paid for: taken back
++// to its place, still in the shop. With 100, paid (bit 98, none left), then
++// the door out to the high street (room 34). The shovel (410) with 74 not
++// paid for, with 75 paid (bit 99). Both carried with 175, both paid, none
++// left. Through a save and a load: bits 98 and 99 kept, the door out with
++// both carried. Before, the sword and the shovel walked out of the shop
++// unpaid.
++SandboxEngine::ShopPaid SandboxEngine::shopPaidPlayed() {
++	ShopPaid c;
++	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
++	const Common::Array<Carried> carriedKept = _carried;
++	const WayBack wayBackKept = _wayBack;
++	const int wasGame = _game, wasRoom = _room;
++	Common::String problem;
++	int g = -1;
++	for (int k = 0; k < worldGameCount(); ++k) if (sameId(kWorldGames[k].gameid, "monkey")) g = k;
++	auto fresh = [&]() {
++		if (_dialog.phase) dialogEnd(false);
++		_carried.clear(); PanelBridge::clearItems(); forgetThings(); _going = Going(); _holding = Pair(); _pairing = Pair(); _talkAfter = TalkAfter();
++		_saying.clear(); _speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0; _kept.clear(); _wayBack = WayBack(); _noWayOn = false;
++	};
++	auto settle = [&]() {
++		for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _dialog.phase == kDialogSaying || _talkAfter.person >= 0 ||
++			_speechClock > 0 || _noticeClock > 0); ++t) step(1);
++	};
++	const char *what = "";
++	auto check = [&](bool ok, const char *how) {
++		if (!ok) { ++c.failed; warning("SCUMMVERSE sandbox shop paid: %s: %s", what, how); }
++		return ok;
++	};
++	auto thingIn = [&](int id) {
++		for (int o = 0; o < StageBridge::objectCount(); ++o) {
++			int oid, ox, oy, ow, oh, wx, wy, state;
++			if (StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state) && oid == id) return o;
++		}
++		return -1;
++	};
++	auto offered = [&](int id) {
++		for (int k = 0; _dialog.phase == kDialogChoosing && k < TalksBridge::choices(); ++k) {
++			int cid;
++			char text[8];
++			if (TalksBridge::choice(k, cid, text, sizeof(text)) && cid == id) return k;
++		}
++		return -1;
++	};
++	auto choose = [&](int id) {
++		const int index = offered(id);
++		if (index < 0) return false;
++		dialogChoose(index);
++		++c.choices;
++		settle();
++		return true;
++	};
++	// (Its sale left: its leave choice (125) where offered, else its first,
++	// until it is over.)
++	auto leave = [&]() {
++		for (int n = 0; n < 60 && _dialog.phase == kDialogChoosing; ++n) { if (!choose(125)) { dialogChoose(0); ++c.choices; settle(); } }
++		return !_dialog.phase;
++	};
++	// (A thing's sale: its choice (the sword 120, the shovel 121), then paid
++	// (its first, 120, with enough), else turned down (its last, 122).)
++	auto buy = [&](int choice, bool pay) { return choose(choice) && choose(pay ? 120 : 122); };
++	auto tapOn = [&](int id) {
++		const int o = thingIn(id);
++		int oid, ox, oy, ow, oh, wx, wy, state, sx, sy;
++		if (o < 0 || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++		const double x = ox + ow / 2.0, y = oy + oh / 2.0;
++		PanelBridge::select(-1);
++		_speech.clear(); _notice.clear(); _speechClock = _noticeClock = 0;
++		StageBridge::lookAt(x);
++		StageBridge::toScreen(x, y, sx, sy);
++		tap(CLIP(sx, 0, _width - 1), CLIP(sy, 0, _height - 1));
++		settle();
++		return true;
++	};
++	// (In the shop, its door shown open, a player's Open on it first.)
++	auto atDoor = [&]() {
++		if (!enter(g, 30, 0, problem) || thingIn(401) < 0) return false;
++		if (pictureNow(thingIn(401), 401) != 1) {
++			_holding = Pair(); _pairing = Pair();
++			useOn(kWorldVerbOpen, -1, thingIn(401));
++			settle();
++		}
++		return pictureNow(thingIn(401), 401) == 1 && isDoor(thingIn(401));
++	};
++	auto saved = [&]() {
++		saveState();
++		fresh();
++		int sg, sr;
++		double sx, sy;
++		return loadState(sg, sr, sx, sy);
++	};
++	auto talkHere = [&](int room, int object, int kind) {
++		for (int t = 0; t < TalksBridge::count(g); ++t) {
++			int r, o, k, cos, reads;
++			if (TalksBridge::talk(g, t, r, o, k, cos, reads) && r == room && o == object && k == kind) return true;
++		}
++		return false;
++	};
++	const int sword = 0x8000 + 98, shovel = 0x8000 + 99;
++	const WorldMoney *money = g >= 0 ? worldMoney(g) : nullptr;
++	if (g >= 0) loadThings(g);
++	const bool exported = g >= 0 && money && installed(g, 30) && installed(g, 34) && dialogLoad(g) && talkHere(30, 401, kWorldVerbWalk) && talkHere(30, 408, kWorldVerbTalk) &&
++		worldTapTalk(g, 30, 401) == kWorldVerbWalk;
++	auto setMoney = [&](int count) { _kept[g * 65536 + money->var] = count; moneyShown(g); };
++	// (1: not paid for.)
++	if (exported) {
++		what = "Monkey Island's sword not paid for (room 30)";
++		++c.cases;
++		fresh();
++		bool ok = check(atDoor() && !tapTalkNow(401, kWorldVerbWalk), "the shop's door not shown open, or its talk begun with nothing carried");
++		ok = ok && check(carry(g, 30, 402, "", 0, false) && tapTalkNow(401, kWorldVerbWalk) && tapOn(401) && _dialog.phase == kDialogChoosing && _room == 30, "the door walked through with the sword unpaid: the sale not begun, or gone through");
++		ok = ok && check(buy(120, false) && !isCarried(g, 30, 402) && !keptValue(g, sword), "the sword kept, or paid for, with no pieces of eight");
++		ok = ok && check(leave() && _room == 30 && isThing(thingIn(402)), "the sale not left, not in the shop, or the sword not back in its place");
++		if (!ok) warning("SCUMMVERSE sandbox shop paid: sword %d, room %d, talk %d, said '%s'", isCarried(g, 30, 402), _room, (int)_dialog.phase, _speech.c_str());
++		if (ok) ++c.played;
++	}
++	// (2: paid for, then out.)
++	if (exported) {
++		what = "Monkey Island's sword paid for with 100 (rooms 30 and 34)";
++		++c.cases;
++		fresh();
++		bool ok = check(atDoor() && carry(g, 30, 402, "", 0, false), "the shop's door not shown open, or the sword not carried");
++		setMoney(100);
++		ok = ok && check(tapOn(401) && _dialog.phase == kDialogChoosing, "the sale not begun at the door");
++		ok = ok && check(buy(120, true) && isCarried(g, 30, 402) && keptValue(g, sword) == 1 && moneyNow(g) == 0, "the sword not paid for with 100, or pieces of eight left");
++		ok = ok && check(leave() && _room == 30 && !tapTalkNow(401, kWorldVerbWalk), "the sale not left, or begun again with the sword paid for");
++		ok = ok && check(tapOn(401) && _room == 34 && isCarried(g, 30, 402), "the door not out to the high street with the sword paid for");
++		if (!ok) warning("SCUMMVERSE sandbox shop paid: sword %d, paid %d, money %d, room %d, talk %d", isCarried(g, 30, 402), keptValue(g, sword), moneyNow(g), _room, (int)_dialog.phase);
++		c.paid += keptValue(g, sword);
++		if (ok) ++c.played;
++	}
++	// (3: the shovel with 74, then 75.)
++	if (exported) {
++		what = "Monkey Island's shovel with 74, then 75 (room 30)";
++		++c.cases;
++		fresh();
++		bool ok = check(atDoor() && carry(g, 30, 410, "", 0, false), "the shop's door not shown open, or the shovel not carried");
++		setMoney(74);
++		// (With 74 its first choice pays nothing: on in the sale; then turned
++		// down, the shovel taken back.)
++		ok = ok && check(tapOn(401) && _dialog.phase == kDialogChoosing && choose(121) && choose(120) && !keptValue(g, shovel) && moneyNow(g) == 74 && _dialog.phase == kDialogChoosing &&
++			(choose(122) || choose(121)) && !isCarried(g, 30, 410) && moneyNow(g) == 74, "the shovel paid for, or kept, with 74");
++		ok = ok && check(leave() && carry(g, 30, 410, "", 0, false), "the sale not left");
++		setMoney(75);
++		ok = ok && check(tapOn(401) && _dialog.phase == kDialogChoosing && buy(121, true) && keptValue(g, shovel) == 1 && moneyNow(g) == 0 && isCarried(g, 30, 410), "the shovel not paid for with 75");
++		ok = ok && check(leave() && _room == 30, "the sale not left");
++		if (!ok) warning("SCUMMVERSE sandbox shop paid: shovel %d, paid %d, money %d, room %d, talk %d", isCarried(g, 30, 410), keptValue(g, shovel), moneyNow(g), _room, (int)_dialog.phase);
++		c.paid += keptValue(g, shovel);
++		if (ok) ++c.played;
++	}
++	// (4 and 5: both, then through a save and a load.)
++	if (exported) {
++		what = "Monkey Island's sword and shovel both paid for with 175, kept (rooms 30 and 34)";
++		++c.cases;
++		fresh();
++		bool ok = check(atDoor() && carry(g, 30, 402, "", 0, false) && carry(g, 30, 410, "", 0, false), "the shop's door not shown open, or the sword and the shovel not carried");
++		setMoney(175);
++		ok = ok && check(tapOn(401) && _dialog.phase == kDialogChoosing && buy(120, true) && keptValue(g, sword) == 1 && moneyNow(g) == 75, "the sword not paid for with 175");
++		if (_dialog.phase == kDialogChoosing && offered(121) < 0) { leave(); tapOn(401); }
++		ok = ok && check(_dialog.phase == kDialogChoosing && buy(121, true) && keptValue(g, shovel) == 1 && moneyNow(g) == 0, "the shovel not paid for then");
++		ok = ok && check(leave() && _room == 30 && isCarried(g, 30, 402) && isCarried(g, 30, 410), "the sale not left, or a thing not carried");
++		if (!ok) warning("SCUMMVERSE sandbox shop paid: sword %d/%d, shovel %d/%d, money %d, room %d, talk %d", isCarried(g, 30, 402), keptValue(g, sword), isCarried(g, 30, 410), keptValue(g, shovel), moneyNow(g), _room, (int)_dialog.phase);
++		if (ok) ++c.played;
++		what = "Monkey Island's shop paid for, through a save and a load (rooms 30 and 34)";
++		++c.cases;
++		ok = check(saved() && keptValue(g, sword) == 1 && keptValue(g, shovel) == 1 && isCarried(g, 30, 402) && isCarried(g, 30, 410), "the paid not kept through a save and a load");
++		ok = ok && check(atDoor() && !tapTalkNow(401, kWorldVerbWalk) && tapOn(401) && _room == 34 && !_dialog.phase, "the door not out to the high street with both paid for");
++		if (ok) { ++c.kept; ++c.played; }
++	}
++	fresh();
++	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
++	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _wayBack = wayBackKept;
++	if (wasGame >= 0) enter(wasGame, wasRoom, 0, problem);
++	return c;
++}
++
+ SandboxEngine::Leftovers SandboxEngine::leftoversPlayed() {
+ 	Leftovers c;
+ 	const Common::HashMap<int, int> picturesKept = _pictures, touchedKept = _touched, keptKept = _kept;
+@@ -37422,6 +37676,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Monkey Island's thievery trial: %d of %d played as a player plays them (the storekeeper's mints by Otis met and a piece of eight; Otis given the mints, his talk, the gopher repellent for his cake; the cake opened; the hole walked into with the file, the idol; the sheriff at the foyer's door, under the harbour; %d things given, %d choices), %d kept through saves and loads; %d failed",
+ 		thievery.played, thievery.cases, thievery.given, thievery.choices, thievery.kept, thievery.failed);
+ 	failed += thievery.failed;
++	const ShopPaid shop = shopPaidPlayed();
++	warning("SCUMMVERSE sandbox selftest Monkey Island's shop paid: %d of %d played as a player plays them (its door walked through with the sword or the shovel unpaid, the storekeeper's sale: not paid for, taken back; paid with 100 and 75, out to the high street; %d paid, %d choices), %d kept through saves and loads; %d failed",
++		shop.played, shop.cases, shop.paid, shop.choices, shop.kept, shop.failed);
++	failed += shop.failed;
+ 	warning("SCUMMVERSE sandbox selftest verbs: %d panels, %d verbs (%d chosen), %d looked at (%d lines gone), %d opened, %d closed, %d pushed, %d taken (%d looked at carried), %d refused (doors), %d not taken (their games'), %d out of reach, %d carried, %d coins, %d hands, %d distaffs, %d lights off and %d on again (%d flashlight, %d pool, %d links), the main power off in %d places and on again, %d doors gone through with a verb chosen on the way, %d padlocked doors opened, %d failed",
+ 		panels, verbs, chosen, looked, gone, opened, closed, pushed, taken, items, refused, declined, unreached, (int)_carried.size(), coins, handed, distaffs, lightsOff, lightsOn, flashlit, pools, links, powered, onTheWay, padlocks, failed);
+ 	// (Each panel looked through; each kind of use seen at least once.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 3ac54992..c2409a05 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -604,6 +604,11 @@ private:
+ 	// kWorldEntryValues) as their scripts leave them.
+ 	struct DialogPlay { int phase = 0, game = -1, talk = -1, person = -1, thing = -1; };
+ 	DialogPlay _dialog;
++	// (From 0507 a talk of kWorldTalkHandOffs whose step set its value: its
++	// thing and verb, gone on with by the new engine's own rules once the
++	// talk is over (duelTrain); game -1 none.)
++	struct HandOff { int game = -1, room = 0, object = 0, kind = 0; };
++	HandOff _handOff;
+ 	Common::HashMap<int, bool> _dialogUnread; // (games whose talks file could not be read, until scan)
+ 	bool dialogLoad(int game);
+ 	int dialogOf(int id, int kind, int person);
+@@ -1181,6 +1186,8 @@ private:
+ 	// Counted; `failed` where one is not as its game plays it.)
+ 	struct Thievery { int cases = 0, played = 0, kept = 0, failed = 0, given = 0, choices = 0; };
+ 	Thievery thieveryPlayed();
++	struct ShopPaid { int cases = 0, played = 0, kept = 0, failed = 0, paid = 0, choices = 0; }; // (from 0507)
++	ShopPaid shopPaidPlayed();
+ 	// (From 0301 the "verbs" check's: Monkey Island 2's things shown by a
+ 	// value its game keeps, as a player plays them (the skull of room 92, the
+ 	// woodsmith's hammer and nails). Counted; `failed` where one is not as

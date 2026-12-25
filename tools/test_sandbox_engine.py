@@ -366,6 +366,7 @@ def answer_keys(path):
 
 
 PUSH = 6
+WALK, USE = 1, 8  # (from 0531)
 
 
 def check_dig_revival(output):
@@ -373,6 +374,30 @@ def check_dig_revival(output):
     found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the lab's machine set from its panel's close-up and started by Maggie, (\d+) of them on to her death and her revival", output)
     if not found or found.group(1) != '1' or found.group(2) != '1':
         raise SystemExit('FAIL: The Dig\'s Maggie dead (kWorldCastGones) or her revival with the life crystals (501, global script 229) not as its scripts play them\n' + output[-2000:])
+    return int(found.group(2))
+
+
+def check_dig_guardian(output):
+    """(From 0513) The Dig's Eye's guardian sent away inside his while and its door gone through, as its scripts play them, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to her death and her revival with the life crystals, (\d+) of them on to the Eye's guardian sent away inside his while and its door gone through", output)
+    if not found or found.group(1) != '1' or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s Eye\'s guardian (room 91, bit 121, global scripts 233 and 235) or its door (611) not as its scripts play them (kWorldGuardians, kWorldDoorLocks)\n' + output[-2000:])
+    return int(found.group(2))
+
+
+def check_dig_ending(output):
+    """(From 0514) The Dig's ending, room 78's 535 tapped, its end by the body's picture, Brink and Maggie there by it, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the Eye's guardian sent away inside his while and its door gone through, (\d+) of them on to the ending by the body's picture", output)
+    if not found or found.group(1) != '1' or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s ending (room 78\'s 535, global script 237) not as its scripts play it (kWorldEndTaps, kWorldCastWhiles)\n' + output[-2000:])
+    return int(found.group(2))
+
+
+def check_dig_brink(output):
+    """(From 0515) The Dig's Brink sent to the crystal cave by the pool creature's revival with bit 170 (the lockup's first entry), by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the ending by the body's picture, (\d+) of them with Brink sent to the crystal cave by the pool creature's revival", output)
+    if not found or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s Brink not placed as its scripts place him (bits 57, 170, 131, 163; global scripts 181 and 256: kWorldEntryValues, kWorldValueAlsos, kWorldCastWhiles)\n' + output[-2000:])
     return int(found.group(2))
 
 
@@ -793,7 +818,13 @@ def check_stones(worlds):
     mound = {(a[5] & 0xFF, a[5] >> 8) for a in rows if a[1] == 1004}
     stone = [a for a in rows if a[1] == 1005]
     want = {(p, r) for p in (0, 1, 2) for r in (0, 1)}
-    if set(gen) != want or gen[(2, 0)] != 1 or gen[(2, 1)] != 0 or any(gen[(p, r)] is not None for p in (0, 1) for r in (0, 1)) or \
+    # (From 0512, atlantis-v48, 1010 by kWorldValueBits' + 21 row:
+    # bit 0 running (the old `also`), bit 1 fuelled, bit 2 bit 352 (1007
+    # taken), at 0, 1, 2, 3, 4 and 6: on the fists path started unless 1007
+    # is taken, stopped if running; off it so only while fuelled.)
+    bits = exported_since(worlds, 'atlantis', 48)
+    leave = {(p, r): (0 if r & 1 else None if r & 4 else 1) if p == 2 or r & 2 else None for p in (0, 1, 2) for r in ((0, 1, 2, 3, 4, 6) if bits else (0, 1))}
+    if set(gen) != set(leave) or any(gen[k] != leave[k] for k in leave) or \
             mound != want or not stone or any(a[8] for a in stone):
         raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig not answered by its path and generator as room 73\'s scripts have them: {rows} '
                          '(export atlantis again: tools/export_worlds.py)')
@@ -802,20 +833,345 @@ def check_stones(worlds):
     return len(rows) + 1
 
 
-def talk_steps(path, room, obj, kind, taken=False, ways=None):
+def check_lit73(worlds):
+    # (From 0511) Fate of Atlantis's Thera dig (room 73), wherever its export
+    # is 0511's (atlantis-v47): its scene's palette as lit (its colour 20 not
+    # near black: drawn as the generator running leaves it), which the new
+    # engine dims while the generator is stopped (kWorldLitPlaces).
+    scene = worlds/'atlantis-73.svw'
+    if not exported_since(worlds, 'atlantis', 47) or not scene.exists():
+        return 0
+    data = scene.read_bytes()
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] != b'SVW5' or max(data[12 + 20 * 3:12 + 21 * 3]) < 40:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig\'s scene not drawn lit: colour 20 {tuple(data[12 + 60:12 + 63])} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return 1
+
+
+def check_dig_wits(worlds):
+    # (From 0512) Fate of Atlantis's Thera dig off the fists path, wherever
+    # its export is 0512's (atlantis-v48): the clay jar used on 916 (room 67)
+    # leaves it full (kWorldClassValue + 81 at 1) at either; on the tank
+    # (1009) full with the generator not fuelled (+ 80 at 0) it leaves the
+    # jar empty and the generator fuelled, else neither; 1007 picked up with
+    # the generator stopped gives 1011 and sets bit 352, running gives
+    # nothing; 1002 opened shows 1007 (touchable) only with bit 352 clear,
+    # used with 1011 clears it; 1013 used with a bead, unpowered (+ 82 at 0),
+    # leaves it powered and a bead less (229), powered nothing; 1004 pushed
+    # lit on the wits path (238 kept 1) shows 1013 (picture 1, touchable), on
+    # the team's (kept 0) leaves 994 at picture 1.
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 48) or not path.exists():
+        return 0
+    fuelled, full, powered, taken, beads = 0x5000 + 80, 0x5000 + 81, 0x5000 + 82, 0x8000 + 352, 229
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] in (67, 73)]
+    def of(room, obj, kind, with_=0):
+        return {(a[5] & 0xFF, a[5] >> 8): a for a in rows if (a[0], a[1], a[2], a[4]) == (room, obj, kind, with_) and a[3] == 0}
+    wrong = []
+    jar = of(67, 916, 8, 999)
+    if set(jar) != {(0, 0), (1, 0)} or any(a[7].get(full) not in (1, None) for a in jar.values()) or jar[(0, 0)][7].get(full) != 1:
+        wrong.append(('916', {k: a[7] for k, a in jar.items()}))
+    tank = of(73, 1009, 8, 999)
+    if set(tank) != {(f, g) for f in (0, 1) for g in (0, 1)} or tank[(1, 0)][7].get(fuelled) != 1 or tank[(1, 0)][7].get(full) != 0 or \
+            any(tank[k][7].get(fuelled) is not None for k in ((0, 0), (0, 1), (1, 1))):
+        wrong.append(('1009', {k: a[7] for k, a in tank.items()}))
+    part = of(73, 1007, 3)
+    gives = lambda a: [o[1] for o in a[11] if o[3] == 1]
+    if set(part) != {(0, 0), (1, 0)} or gives(part[(0, 0)]) != [1011] or part[(0, 0)][7].get(taken) != 1 or gives(part[(1, 0)]) or part[(1, 0)][7].get(taken) is not None:
+        wrong.append(('1007', {k: (a[7], gives(a)) for k, a in part.items()}))
+    opened = of(73, 1002, 4)
+    shows = lambda a: [(o[1], o[2], o[3]) for o in a[11] if o[1] == 1007]
+    if set(opened) != {(0, 0), (1, 0)} or not any(o[1] == 1 and o[2] & 2 for o in shows(opened[(0, 0)])) or any(o[1] == 1 for o in shows(opened[(1, 0)])):
+        wrong.append(('1002 open', {k: shows(a) for k, a in opened.items()}))
+    back = of(73, 1002, 8, 1011)
+    if (1, 0) not in back or back[(1, 0)][7].get(taken) != 0:
+        wrong.append(('1002 1011', {k: a[7] for k, a in back.items()}))
+    bead = {(a[5] & 0xFF): a for a in rows if (a[0], a[1], a[2], a[4]) == (73, 1013, 8, 933)}
+    if set(bead) != {0, 1} or bead[0][7].get(powered) != 1 or beads not in bead[0][7] or powered in bead[1][7] or beads in bead[1][7]:
+        wrong.append(('1013', {k: a[7] for k, a in bead.items()}))
+    mound = of(73, 1004, 6)
+    shown = lambda a, o: [(x[2], x[3]) for x in a[11] if x[1] == o]
+    wits, team = mound.get((1, 1)), mound.get((0, 1))
+    if not wits or not any(p == 1 and b & 2 for p, b in shown(wits, 1013)) or not team or not any(p == 1 for p, _ in shown(team, 994)):
+        wrong.append(('1004', wits and shown(wits, 1013), team and shown(team, 994)))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig off the fists path not answered as rooms 67 and 73\'s scripts have it: {wrong} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return len(jar) + len(tank) + len(part) + len(opened) + len(back) + len(bead) + len(mound)
+
+
+def check_desert_dig(worlds):
+    """(From 0542) Fate of Atlantis's desert dig's hatch (room 67's 929, 917
+    and 924), wherever its export is 0542's (atlantis-v52), as their object
+    scripts and room 67's local 218 have them (read with descumm): 929
+    opened from 0 makes 917 and 924 touchable and leaves 929 at 1, 3 with
+    1011 in (kWorldClassValue + 221; the wits path's 2 and 4 not filed);
+    shut from 2 to 4, at 0; 917 used with 1011 (924 too, handed on) takes it,
+    leaves + 221 at 1 and 929 from 1 at 3, from 2 at 4; 924 picked up with
+    929 at 3 or 4 gives 1011 (from room 73) and leaves + 221 at 0 (from 1) and 929 at
+    1 or 2, at 1 or 2 nothing; 924 used with 1013 powered (+ 82 at 1) with
+    929 at 3 or 4 leaves + 82 at 0 and 924 fixed (+ 220 at 1), else neither.
+    The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 52) or not path.exists():
+        return 0
+    fixed, plugged, powered = 0x5000 + 220, 0x5000 + 221, 0x5000 + 82
+    hatch = 0x7000 + 929
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 67]
+    def of(obj, kind, with_=0, frm=0):
+        return {(a[5] & 0xFF, a[5] >> 8): a for a in rows if (a[1], a[2], a[4], a[3]) == (obj, kind, with_, frm)}
+    touch = lambda a, o: [x[3] for x in a[11] if x[1] == o and x[3] & 8]
+    gives = lambda a: [x[1] for x in a[11] if x[3] == 1]
+    wrong = []
+    opened = of(929, OPEN)
+    for put in (0, 1):
+        a = opened.get((put, 0))
+        if not a or a[7].get(hatch) != 1 + 2 * put or not all(any(b & 2 for b in touch(a, o)) for o in (917, 924)):
+            wrong.append(('929 open', put, a and (a[7], touch(a, 917), touch(a, 924))))
+    for frm in (2, 3, 4):
+        shut = of(929, 5, 0, frm)
+        if not shut or any(a[7].get(hatch) != 0 or not all(any(b & 4 for b in touch(a, o)) for o in (917, 924)) for a in shut.values()):
+            wrong.append(('929 shut', frm, {k: (a[7], touch(a, 917)) for k, a in shut.items()}))
+    for obj in (917, 924):
+        put = of(obj, 8, 1011)
+        for frm, to in ((1, 3), (2, 4)):
+            a = put.get((frm, 0))
+            if not a or a[7].get(hatch) != to or a[7].get(plugged) != 1:
+                wrong.append(('1011 on', obj, frm, a and a[7]))
+    back = of(924, 3)
+    for frm in (1, 2, 3, 4):
+        for put in (0, 1):
+            a = back.get((frm, put))
+            if frm < 3 and (not a or gives(a) or a[7]):
+                wrong.append(('924 up', frm, put, a and (gives(a), a[7])))
+            if frm >= 3 and (not a or gives(a) != [1011] or a[7].get(hatch) != frm - 2 or a[7].get(plugged) != (0 if put else None)):
+                wrong.append(('924 up', frm, put, a and (gives(a), a[7])))
+    fix = of(924, 8, 1013)
+    for on in (0, 1):
+        for frm in (1, 2, 3, 4):
+            a = fix.get((on, frm))
+            ok = a and ((a[7].get(fixed) == 1 and a[7].get(powered) == 0) if on and frm >= 3 else (fixed not in a[7] and powered not in a[7]))
+            if not ok:
+                wrong.append(('924 1013', on, frm, a and a[7]))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s desert dig\'s hatch not answered as room 67\'s scripts have it: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return len(opened) + len(back) + len(fix)
+
+
+def check_reading(worlds):
+    """(From 0530) Fate of Atlantis's book read on its own screen, wherever
+    its export is 0530's (atlantis-v49): room 83 exported; its taps (local
+    200, Look, filed with nothing) each of the five pages turned to by some
+    thing, back by some; each page (201 to 205) its things' pictures; each
+    print a line or none, filed once for each pick its `need` turns on (12,
+    3, 4, 4 and 8 values: 239 to 243), all prints of pages 1, 2, 4 and 5 by
+    none, page 3's by all five between them. The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 49) or not path.exists():
+        return 0
+    if not (worlds/'atlantis-83.svw').exists():
+        raise SystemExit('FAIL: Fate of Atlantis\'s book\'s screen (room 83) not exported (export atlantis again: tools/export_worlds.py)')
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 83 and a[2] == LOOK and a[3] == 0]
+    counts = (12, 3, 4, 4, 8)
+    wrong = []
+    taps = [a for a in rows if a[1] == 200 and a[4] == 0]
+    turned = {o[1]: o[2] for a in taps for o in a[11] if o[0] == 83}
+    # (Room 83's local 200: 1103 and 1104 back; then three a page, 1105 to
+    # 1114 two by two and 1115 to 1119 one by one; 1120 nothing.)
+    want = {1103: 0, 1104: 0, 1115: 1, 1116: 2, 1117: 3, 1118: 4, 1119: 5}
+    want.update({1105 + k: 1 + k // 2 for k in range(10)})
+    if len(taps) != 1 or turned != want:
+        wrong.append(('taps', len(taps), sorted(turned.items())))
+    total = len(taps)
+    for page in range(1, 6):
+        script = 200 + page
+        base = [a for a in rows if a[1] == script and a[4] == 0]
+        if len(base) != 1 or not base[0][11] or base[0][9] or base[0][5]:
+            wrong.append(('page', page, len(base)))
+        prints = {}
+        for a in rows:
+            if a[1] == script and a[4]:
+                prints.setdefault(a[4], []).append(a)
+        if not prints or sorted(prints) != list(range(1, len(prints) + 1)):
+            wrong.append(('prints', page, sorted(prints)))
+        needs = 0
+        for slot, filed in prints.items():
+            need = {a[9] for a in filed}
+            values = sorted(a[5] for a in filed)
+            many = 1
+            for k in range(5):
+                if next(iter(need)) >> k & 1:
+                    many *= counts[k]
+            if len(need) != 1 or values != list(range(many)) or any(a[10] > 1 for a in filed):
+                wrong.append(('print', page, slot, sorted(need), len(values)))
+            needs |= next(iter(need))
+        if needs != (31 if page == 3 else 0):
+            wrong.append(('picks', page, needs))
+        total += len(base) + sum(len(f) for f in prints.values())
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s book\'s pages not filed as room 83\'s scripts show them: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return total
+
+
+def check_stone_lock(worlds):
+    """(From 0531) Fate of Atlantis's stone lock (kWorldStoneLocks), wherever
+    its export is 0531's (atlantis-v50): room 81 exported, each piece of the
+    sun (costumes 119 to 122) in its eight poses; its grid (room 81's local
+    204, Look, from 0, `with` each row 1 to 17) thirteen cells a row, each
+    (81, its column + 1, a code 0 to 8), some of the middle (4); its targets
+    (local 201, `with` 73) for each of the 32 picks of 241 to 243 the book
+    draws, each leaving 218 to 220, the sun's by 241 alone (3, 4, 1, 2 to 1,
+    3, 5, 7) and the others 0; room 73's arrival from it (local 211, Walk,
+    `with` 81) on each path, opened and not, the opened one setting 997 at
+    picture 1, touchable, the other not; the pedestal (1003) used with the
+    Sunstone (934) leaving bit 650 and 244 at 2; 1006 pushed lit going to 81.
+    The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 50) or not path.exists():
+        return 0
+    if not (worlds/'atlantis-81.svw').exists():
+        raise SystemExit('FAIL: Fate of Atlantis\'s stone lock\'s screen (room 81) not exported (export atlantis again: tools/export_worlds.py)')
+    missing = [f'c{c}-p{p}' for c in range(119, 123) for p in range(1, 9) if not (worlds/f'atlantis-c{c}-p{p}.svc').exists()]
+    rows = valued_answers(path, takes=True, others=True)
+    wrong = [('poses', missing)] if missing else []
+    grid = sorted((a for a in rows if a[0] == 81 and a[1] == 204 and a[2] == LOOK and a[3] == 0), key=lambda a: a[4])
+    cells = [o for a in grid for o in a[11]]
+    if [a[4] for a in grid] != list(range(1, 18)) or any(sorted(o[1] for o in a[11]) != list(range(1, 14)) or any(o[0] != 81 or o[2] > 8 for o in a[11]) for a in grid) or not any(o[2] == 4 for o in cells):
+        wrong.append(('grid', [a[4] for a in grid], len(cells)))
+    aims = [a for a in rows if a[0] == 81 and a[1] == 201 and a[2] == LOOK and a[3] == 0 and a[4] == 73]
+    sun = {3: 1, 4: 3, 1: 5, 2: 7}
+    # (worldReadingKey of 241 to 243 (mask 0x1C): 241's index, then 242's
+    # by 4, 243's by 16.)
+    want = {(a - 1) + 4 * (b - 1) + 16 * (2 * b - 2 + e): {218: sun[a], 219: 0, 220: 0} for a in range(1, 5) for b in range(1, 5) for e in range(2)}
+    got = {a[5]: a[7] for a in aims}
+    if len(aims) != 32 or got != want:
+        wrong.append(('targets', len(aims), sorted(k for k in want if got.get(k) != want[k])[:8]))
+    arrivals = {a[5]: a for a in rows if a[0] == 73 and a[1] == 211 and a[2] == WALK and a[3] == 0 and a[4] == 81}
+    for kept in (0, 1, 2):
+        opened, shut = arrivals.get(kept | 1 << 8), arrivals.get(kept)
+        if not opened or not shut:
+            wrong.append(('arrival', kept, bool(opened), bool(shut)))
+            continue
+        door = [o for o in opened[11] if o[0] == 73 and o[1] == 997]
+        if len(door) != 1 or door[0][2] != 1 or not door[0][3] & 2 or any(o[1] == 997 for o in shut[11]):
+            wrong.append(('door', kept, door))
+    used = [a for a in rows if a[0] == 73 and a[1] == 1003 and a[2] == USE and a[4] == 934]
+    if not used or any(a[7].get(0x8000 + 650) != 1 or a[7].get(244) != 2 for a in used):
+        wrong.append(('pedestal', [(a[5], a[7]) for a in used]))
+    pushed = [a for a in rows if a[0] == 73 and a[1] == 1006 and a[2] == PUSH]
+    if sorted({(a[5], a[6]) for a in pushed}) != [(0, 0), (1, 81)]:
+        wrong.append(('pushed', sorted((a[3], a[5], a[6]) for a in pushed)))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s stone lock not filed as room 81\'s scripts play it: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return len(grid) + len(aims) + len(arrivals) + len(used) + len(pushed)
+
+
+def answer_effects(path):
+    """(From 0510) A things file's answers ("SVO9" and on) as
+    {(room, object, verb kind, the picture played from, the thing with it):
+    (its picture after, its flags, [(place, object, picture, byte) of each
+    of its others])}, read as answer_others reads them; none from an older
+    file."""
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC'):
+        return {}
+    p = 6
+    for _ in range(struct.unpack_from('<H', data, 4)[0]):
+        p += 4 + 5 * struct.unpack_from('<H', data, p + 2)[0]
+    count, p, found = struct.unpack_from('<H', data, p)[0], p + 2, {}
+    for _ in range(count):
+        key = struct.unpack_from('<HHBBH', data, p)
+        after, flags = data[p + 8], data[p + 9]
+        p += 10
+        found[key] = (after, flags, [struct.unpack_from('<HHBB', data, p + 1 + 6 * k) for k in range(data[p])])
+        p += 1 + 6 * data[p]
+        lines, p = data[p], p + 1
+        for _ in range(lines):
+            speaker, p = data[p], p + 1
+            p += (2 if speaker not in (0, 255) else 0) + (1 if speaker else 0)
+            p += 1 + data[p]
+    return found
+
+
+def check_statues(worlds):
+    # (From 0510) Fate of Atlantis's room 7's cat figurines, wherever its
+    # export is 0510's (atlantis-v46): 116, 117 and 119 drawn as their
+    # game's entry draws them (kWorldActorThings, costume 128): listed in
+    # their picture 1, touchable, each scene picture 1 drawn over its picture
+    # 0; the trap's, 118, never (listed at 0, untouchable, no picture of it); 119 picked up
+    # from its picture 1 gives the wax cat (112) and makes it untouchable (its
+    # flags' bit 3), after in its picture 0.
+    path, scene = worlds/'atlantis-things.svo', worlds/'atlantis-7.svw'
+    if not exported_since(worlds, 'atlantis', 46) or not path.exists() or not scene.exists():
+        return 0
+    room = things_of(path).get(7, {})
+    pictures = object_pictures(scene)
+    # (From 0541, atlantis-v51, the trap's and the cat's drawn by the new
+    # engine: 118 listed so too; the trap's untouchable by its arrival, see
+    # check_cat_picks.)
+    drawn = (116, 117, 118, 119) if exported_since(worlds, 'atlantis', 51) else (116, 117, 119)
+    wrong = [o for o in drawn if o not in room or room[o][0] != 1 or room[o][1] & AWAY or o not in pictures or len(pictures[o][5]) < 2 or pictures[o][5][1] == pictures[o][5][0]]
+    if 118 not in drawn and (118 not in room or room[118][0] != 0 or not room[118][1] & AWAY or (118 in pictures and len(pictures[118][5]) > 1)):
+        wrong.append(118)
+    picked = answer_effects(path).get((7, 119, PICK_UP, 1, 0))
+    if wrong or not picked or picked[0] != 0 or not picked[1] & 8 or not any(o[1] == 112 and o[3] == 1 for o in picked[2]):
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s room 7\'s cat figurines not drawn as its entry draws them, or 119 not gone once picked up: {wrong} {picked} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return 4
+
+
+def check_cat_picks(worlds):
+    # (From 0541) Fate of Atlantis's room 7's trap's and cat's figurines,
+    # drawn by the new engine (209 and 210, kWorldKeptDraws), wherever its
+    # export is 0541's (atlantis-v51), as room 7's entry and local scripts
+    # 216 and 206 have them (read with descumm): each figurine's Look and Pick
+    # up (from its picture 1) answered at each value of 210, 116 to 119; Pick
+    # up the wax cat (112) given only on the one 210 names, Look there its
+    # own line more than on the others; the place arrived at with each value
+    # of 209 filing that figurine (and no other) changed: untouchable.
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 51) or not path.exists() or not (worlds/'atlantis-7.svw').exists():
+        return 0
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 7 and (116 <= a[1] <= 119 or a[1] == 0xFFFE)]
+    by = {(a[1], a[2], a[3], a[5]): a for a in rows if a[4] == 0}
+    wrong = []
+    for s in range(116, 120):
+        own = by.get((s, LOOK, 1, s))
+        for v in range(116, 120):
+            pick, look = by.get((s, PICK_UP, 1, v)), by.get((s, LOOK, 1, v))
+            if not pick or any(o[1] == 112 and o[3] == 1 for o in pick[11]) != (s == v):
+                wrong.append((s, v, 'pick'))
+            if not look or not own or (v != s and look[10] >= own[10]):
+                wrong.append((s, v, 'look'))
+        arrived = by.get((0xFFFE, 1, 0, s))
+        if not arrived or sorted(o[1] for o in arrived[11] if 116 <= o[1] <= 119) != [s]:
+            wrong.append((s, 'arrival', arrived and arrived[11]))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines not answered by the ones drawn as its scripts have them: {wrong} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return len(rows)
+
+
+def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
-    common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
+    common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too; from 0508 "SVQ7") talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
     (variable, value) and the things it gives (room, object); None, none.
     (From 0375 with `taken`, each step the things it takes too, third.)
     (From 0468 with `ways` a list: its ways of beginning's money, (from, to),
-    then each choice's text (bytes), appended to it.)"""
+    then each choice's text (bytes), appended to it. From 0507 with `moneys` a
+    list: each step's money, appended to it, as its steps are.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6', b'7'):  # (from 0462 0421's and 0462's too; from 0508 its waits')
         return None
     version, p = int(data[3:4]), 10
+    moneyed = []
 
     def text(p):
         return p + 1 + data[p]
@@ -828,6 +1184,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
             p = text(p + 5)  # (speaker, costume, colour; its text)
         count, p = data[p], p + 1
         leaves = [struct.unpack_from('<Hi', data, p + 6 * k) for k in range(count)]
+        money = struct.unpack_from('<i', data, p + 6 * count)[0]
         p += 6 * count + 4  # (and its money)
         count, p, given = data[p], p + 1, []
         for _ in range(count):
@@ -841,6 +1198,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
             p += 1 + 3 * data[p]  # (touches)
         if version >= 5:
             p += 1 + 6 * data[p]  # (from 0462 0421's things of other places)
+        moneyed.append(money)
         return p, ((leaves, given, took) if taken else (leaves, given))
     talks, p = data[p], p + 1
     for _ in range(talks):
@@ -851,11 +1209,13 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
         menus, openings = struct.unpack_from('<HB', data, p)
         p += 3
         steps, found = [], []
+        moneyed.clear()
         for _ in range(openings):
             found.append(struct.unpack_from('<ii', data, p + 2 + 2 * also))
             p, st = step(p + 2 + 2 * also + 8)
             steps.append(st)
         for _ in range(menus):
+            p += 2 if version >= 7 else 0  # (from 0508 the costume a wait waits on)
             choices, p = data[p], p + 1
             for _ in range(choices):
                 found.append(data[p + 3:text(p + 2)])
@@ -864,8 +1224,65 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
         if (troom, tobj, tkind) == (room, obj, kind):
             if ways is not None:
                 ways.extend(found)
+            if moneys is not None:
+                moneys.extend(moneyed)
             return reads, steps
     return None
+
+
+def check_shop_paid(worlds):
+    # (From 0507) Monkey Island's shop's door (room 30, 401: Walk), wherever
+    # its export is 0507's (monkey-v46): its talk filed, read by the sword
+    # carried (kWorldCarriedValue + 14) and the shovel too (+ 15); a step
+    # paying 100 that leaves bit 98 set, one paying 75 that leaves 99; and
+    # Captain Smirk's (room 43, 592: Open), read by bit 106, a step paying
+    # 30 that leaves bit 107 set, as room 30's local scripts 204 and 211 and
+    # global script 57 have them, read with descumm. Before, neither was.
+    talks = worlds/'monkey-talks.svq'
+    if not exported_since(worlds, 'monkey', 46) or not talks.exists() or not (worlds/'monkey-30.svw').exists():
+        return 0
+    ways, moneys = [], []
+    found = talk_steps(talks, 30, 401, 1, ways=ways, moneys=moneys)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island\'s shop\'s door\'s talk (room 30) not filed (export monkey again: tools/export_worlds.py)')
+    reads, steps = found
+    swords = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 98) == 1]
+    shovels = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 99) == 1]
+    if reads != 0x6800 + 14 or not swords or set(swords) != {-100} or not shovels or set(shovels) != {-75}:
+        raise SystemExit(f'FAIL: Monkey Island\'s shop\'s door\'s talk not as room 30\'s local scripts 204 and 211 play it (reads {reads}, sword paid {sorted(set(swords))}, '
+                         f'shovel paid {sorted(set(shovels))}) (export monkey again: tools/export_worlds.py)')
+    count = len(steps)
+    if (worlds/'monkey-43.svw').exists():
+        moneys = []
+        found = talk_steps(talks, 43, 592, 4, moneys=moneys)
+        fees = [m for (leaves, _), m in zip(found[1], moneys) if dict(leaves).get(0x8000 + 107) == 1] if found else []
+        if not found or found[0] != 0x8000 + 106 or not fees or set(fees) != {-30}:
+            raise SystemExit(f'FAIL: Monkey Island\'s Captain Smirk\'s talk not as global 57 plays it (filed {bool(found)}, fee paid {sorted(set(fees))}) '
+                             '(export monkey again: tools/export_worlds.py)')
+        count += len(found[1])
+    return count
+
+
+def check_circus(worlds):
+    # (From 0508) Monkey Island's circus (room 51's arrival, Walk), wherever
+    # its export is 0508's (monkey-v47): read by bit 71; a step leaving bit
+    # 103 set (the pot given, kWorldTalkWaits' wait) and one paying 478 that
+    # leaves 118 set, as room 51's local scripts 207 and 200 have them, read
+    # with descumm. Before, its talk was not filed.
+    talks = worlds/'monkey-talks.svq'
+    if not exported_since(worlds, 'monkey', 47) or not talks.exists() or not (worlds/'monkey-51.svw').exists():
+        return 0
+    moneys = []
+    found = talk_steps(talks, 51, 0xFFFE, 1, moneys=moneys)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island\'s circus\'s talk (room 51) not filed (export monkey again: tools/export_worlds.py)')
+    reads, steps = found
+    given = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 103) == 1]
+    paid = [m for (leaves, _), m in zip(steps, moneys) if m and dict(leaves).get(0x8000 + 118) == 1] + [m for (leaves, _), m in zip(steps, moneys) if m > 0]
+    if reads != 0x8000 + 71 or not given or set(m for m in paid if m) != {478}:
+        raise SystemExit(f'FAIL: Monkey Island\'s circus\'s talk not as room 51\'s local scripts 207 and 200 play it (reads {reads}, the pot given {len(given)} times, paid {sorted(set(paid))}) '
+                         '(export monkey again: tools/export_worlds.py)')
+    return len(steps)
 
 
 def check_officer(worlds):
@@ -999,7 +1416,7 @@ def check_bar_stool(worlds):
     return len(stool) + len(held) + len(picked) + len(used)
 
 
-def valued_answers(path, takes=False, marks=None):
+def valued_answers(path, takes=False, marks=None, others=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
     Panel::parseThings reads them): a list of (room, object, verb kind, the
@@ -1010,7 +1427,9 @@ def valued_answers(path, takes=False, marks=None):
     an other's byte 128 alone; from 0386 then its `need` and how many lines
     it says. From 0502 "SVOD" too, SVOC wide: an answer's marks and sets by
     the marks a u16 each, the value read a u32 key, its marks from bit 16;
-    see PanelBridge::valueKey; `marks`, a list: its count of marks appended.)"""
+    see PanelBridge::valueKey; `marks`, a list: its count of marks appended.
+    From 0512 `others`: each with every other it files last, a
+    list of (place, object, picture, byte).)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -1020,6 +1439,7 @@ def valued_answers(path, takes=False, marks=None):
     twelfth = data[:4] in (b'SVOC', b'SVOD')
     at = [4]
     taken = []
+    seen = []
 
     def take(fmt):
         v = struct.unpack_from(fmt, data, at[0])
@@ -1036,8 +1456,10 @@ def valued_answers(path, takes=False, marks=None):
         take('<BB')  # (its picture after, flags)
         goes = 0
         taken.clear()
+        seen.clear()
         for _ in range(take('<B')):
             room, _obj, _picture = take('<HHB')
+            seen.append((room, _obj, _picture, data[at[0]]))
             if data[at[0]] == 128:
                 take('<B')
                 taken.append(_obj)
@@ -1112,7 +1534,7 @@ def valued_answers(path, takes=False, marks=None):
             if twelfth and not step:
                 take('<HH')
                 text()
-        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken), need, lines) if takes else ()))
+        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken), need, lines) if takes else ()) + ((list(seen),) if others else ()))
     if at[0] != len(data):
         raise SystemExit(f'FAIL: {path.name}: {len(data) - at[0]} bytes left over past its answers with a value kept')
     return found
@@ -1686,7 +2108,7 @@ def talk_tree(path, room, obj, kind):
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
+    if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6', b'7'):  # (from 0462 0421's and 0462's too; from 0508 its waits')
         return None
     version, p = int(data[3:4]), 10
 
@@ -1729,6 +2151,7 @@ def talk_tree(path, room, obj, kind):
             p, st = step(p + 2 + 2 * also + 8)
             opened.append(st)
         for _ in range(count):
+            p += 2 if version >= 7 else 0  # (from 0508 the costume a wait waits on)
             choices, p, menu = data[p], p + 1, []
             for _ in range(choices):
                 number = struct.unpack_from('<H', data, p)[0]
@@ -2273,6 +2696,27 @@ if __name__ == '__main__':
         stones = check_stones(worlds)
         if stones:
             print(f'PASS: Fate of Atlantis\'s Thera dig answered by its path and generator, the Sunstone under 1005, room 52\'s Worldstone: {stones} answers (from 0499)')
+        lit73 = check_lit73(worlds)
+        if lit73:
+            print('PASS: Fate of Atlantis\'s Thera dig\'s scene drawn lit, dimmed by the new engine while its generator is stopped (from 0511)')
+        wits = check_dig_wits(worlds)
+        if wits:
+            print(f'PASS: Fate of Atlantis\'s Thera dig off the fists path: the jar\'s fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead, 1004 on the wits and team paths: {wits} answers (from 0512)')
+        reading = check_reading(worlds)
+        if reading:
+            print(f'PASS: Fate of Atlantis\'s book read on its own screen: its taps, five pages, their prints by the picks 98 draws: {reading} rows (from 0530)')
+        lock = check_stone_lock(worlds)
+        if lock:
+            print(f'PASS: Fate of Atlantis\'s stone lock: room 81\'s grid, its targets by the picks, room 73\'s arrival from it on each path, the pedestal and the stone: {lock} rows (from 0531)')
+        hatch = check_desert_dig(worlds)
+        if hatch:
+            print(f'PASS: Fate of Atlantis\'s desert dig\'s hatch answered by 1011 in, its pictures and 1013 powered: {hatch} rows (from 0542)')
+        catPicks = check_cat_picks(worlds)
+        if catPicks:
+            print(f'PASS: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines answered by the ones the new engine draws (209 and 210): {catPicks} rows (from 0541)')
+        statues = check_statues(worlds)
+        if statues:
+            print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
         lost2 = check_lost2(worlds)
         lost3 = check_lost3(worlds)
         if lost3:
@@ -2281,6 +2725,12 @@ if __name__ == '__main__':
             print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
             print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
+        circus = check_circus(worlds)
+        if circus:
+            print(f'PASS: Monkey Island\'s circus\'s talk as its local scripts 207 and 200 play it: {circus} steps, its wait for the pot, 478 paid (from 0508)')
+        shop = check_shop_paid(worlds)
+        if shop:
+            print(f'PASS: Monkey Island\'s shop\'s door\'s and Captain Smirk\'s talks as their scripts play them: {shop} steps, the sword paid 100, the shovel 75, his fee 30 (from 0507)')
         officer = check_officer(worlds)
         if officer:
             print(f'PASS: the Last Crusade\'s officer\'s talk as global 108 plays it: {officer} steps, his fights\' openings, pass 337 handed over (from 0373)')
@@ -2680,6 +3130,36 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s thievery trial not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {th.group(1)} of Monkey Island\'s thievery trial played as a player plays it (the mints, Otis, the cake, the hole, the sheriff; '
               f'{th.group(3)} things given, {th.group(4)} choices), {th.group(5)} kept')
+        # (From 0507) Monkey Island's shop's sale paid at its door, where its
+        # export is 0507's (monkey-v46): the sword not paid for, taken back;
+        # paid with 100, out; the shovel with 74 and 75; both; through a save
+        # and a load. Before, the sword and the shovel walked out unpaid.
+        sp = re.search(r"selftest Monkey Island's shop paid: (\d+) of (\d+) played as a player plays them .*?; (\d+) paid, (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        shop46 = 5 if exported_since(worlds, 'monkey', 46) and (worlds/'monkey-30.svw').exists() and (worlds/'monkey-34.svw').exists() else 0
+        if not sp or sp.group(6) != '0' or sp.group(1) != sp.group(2) or int(sp.group(2)) < shop46 or (shop46 and (int(sp.group(3)) < 2 or int(sp.group(5)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s shop\'s sale not paid as its game has it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {sp.group(1)} of Monkey Island\'s shop\'s sale played as a player pays it (its door, the sword and the shovel; '
+              f'{sp.group(3)} paid, {sp.group(4)} choices), {sp.group(5)} kept')
+        # (From 0508) Monkey Island's circus, where its export is 0508's
+        # (monkey-v47): without the pot over at the offer; with it waiting,
+        # the pot given, 478; the tent after; through a save and a load.
+        # Before, the circus had no talk.
+        ci = re.search(r"selftest Monkey Island's circus: (\d+) of (\d+) played as a player plays them .*?, (\d+) pieces of eight; the tent after; (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        circus47 = 3 if exported_since(worlds, 'monkey', 47) and (worlds/'monkey-51.svw').exists() and (worlds/'monkey-52.svw').exists() else 0
+        if not ci or ci.group(6) != '0' or ci.group(1) != ci.group(2) or int(ci.group(2)) < circus47 or (circus47 and (int(ci.group(3)) != 478 or int(ci.group(5)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s circus not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {ci.group(1)} of Monkey Island\'s circus played as a player plays it (its wait, the pot given, {ci.group(3)} pieces of eight; '
+              f'{ci.group(4)} choices), {ci.group(5)} kept')
+        # (From 0509) Monkey Island's safe, as a player plays it, where its
+        # export is 0509's (monkey-v48): the handle with the storekeeper in,
+        # his line; his errand (122), him away; the handle by its code, the
+        # note of credit (411) once; a wrong code; him back once the shop is
+        # left; through a save and a load. Before, the safe never opened.
+        sa = re.search(r"selftest Monkey Island's safe: (\d+) of (\d+) played as a player plays them .*?; (\d+) steps, (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        safe48 = 4 if exported_since(worlds, 'monkey', 48) and (worlds/'monkey-30.svw').exists() and (worlds/'monkey-34.svw').exists() else 0
+        if not sa or sa.group(6) != '0' or sa.group(1) != sa.group(2) or int(sa.group(2)) < safe48 or (safe48 and int(sa.group(5)) < 1):
+            raise SystemExit('FAIL: Monkey Island\'s safe not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {sa.group(1)} of Monkey Island\'s safe played as a player plays it ({sa.group(3)} steps, {sa.group(4)} choices), {sa.group(5)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then
@@ -3001,6 +3481,11 @@ if __name__ == '__main__':
         dt = re.search(r"selftest Day of the Tentacle's things: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         dottRooms = all((worlds/f'tentacle-{room}.svw').exists() for room in (13, 19, 21, 26, 44))
         dottCases = 0 if not dottRooms else \
+            37 if exported_since(worlds, 'tentacle', 67) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58)) else \
+            36 if exported_since(worlds, 'tentacle', 66) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58)) else \
+            35 if exported_since(worlds, 'tentacle', 65) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58)) else \
+            34 if exported_since(worlds, 'tentacle', 64) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58)) else \
+            33 if exported_since(worlds, 'tentacle', 63) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             32 if exported_since(worlds, 'tentacle', 62) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             31 if exported_since(worlds, 'tentacle', 61) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
             30 if exported_since(worlds, 'tentacle', 60) and (worlds/'tentacle-talks.svq').exists() and all((worlds/f'tentacle-{room}.svw').exists() for room in (7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 42, 43, 45, 46, 47, 48, 49, 50, 51, 53, 56, 57, 58)) else \
@@ -3055,7 +3540,23 @@ if __name__ == '__main__':
         # global script 34 ten seconds from the shrink and from a load; rooms
         # 30, 32 and 41 ten seconds from their entry, the lobby, room 31,
         # three) and the mouse holes (room 30's 258 and room 41's 425 walked
-        # through only small).)
+        # through only small). From 0516, its export of 0516's (tentacle-v63):
+        # 33, the past's squeaky toy (room 23: 160 used with 159, bit 49; 161
+        # used, bit 51, the cat off; the toy picked up, carried), saved and
+        # loaded. From 0517, its export of 0517's (tentacle-v64): 34, the
+        # mummy to the human show (rooms 52, 45, 47 and 54: the registrar's
+        # name tag, the skates, the push to the lobby and on to room 54, and
+        # the other order), saved and loaded. From 0518, its export of
+        # 0518's (tentacle-v65): 35, the show's preparation backstage (room
+        # 54: 224 at 1 and 2, bits 27, 84 and 26, the things used up, the
+        # host gone), saved and loaded. From 0535, its export of 0535's
+        # (tentacle-v66): 36, the yard's fence and cat (room 49: 350 used
+        # with 506, 217 and 218 at 2; the squeaky toy with 507, 218 at 3,
+        # 508 carried; nothing without the disguise), saved and loaded. From
+        # 0536, its export of 0536's (tentacle-v67): 37, the human show's
+        # judging (room 55 by room 54's 565: the judges' three choices won,
+        # global script 82, bit 154, room 45, 577 and 576 carried, bit 196;
+        # unprepared, one asked, none won), saved and loaded.)
         if not dt or dt.group(4) != '0' or dt.group(1) != dt.group(2) or dt.group(3) != dt.group(1) or int(dt.group(2)) < dottCases:
             raise SystemExit('FAIL: Day of the Tentacle\'s things as a player plays them (export Day of the Tentacle again: tools/export_worlds.py)\n' + output[-2000:])
         dts = re.search(r"selftest Day of the Tentacle's things: .*?, (\d+) talks of a session played,", output)
@@ -3426,9 +3927,11 @@ if __name__ == '__main__':
         # its colour; out: the doors open by their codes, the wrong one turning
         # them round, the drawn one still shut; through a save and a load; its
         # code set, the drawn door on into room 39. Before, each door went to
-        # room 39 as the hall began and the mirror went nowhere.)
+        # room 39 as the hall began and the mirror went nowhere. From 0504
+        # where its export is 0504's (samnmax-v45): the mirror no door, tapped
+        # with the hand, its answer going on to the magnets' room.)
         svortex = re.search(r"selftest Sam & Max's Mystery Vortex: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
-        vortexCases = 1 if fishCases and exported_since(worlds, 'samnmax', 43) and all((worlds/f'samnmax-{room}.svw').exists() for room in (37, 38, 39)) else 0
+        vortexCases = 1 if fishCases and exported_since(worlds, 'samnmax', 45) and all((worlds/f'samnmax-{room}.svw').exists() for room in (37, 38, 39)) else 0
         if (vortexCases and not svortex) or (svortex and (svortex.group(4) != '0' or svortex.group(1) != svortex.group(2) or int(svortex.group(2)) < vortexCases or
                 (vortexCases and int(svortex.group(3)) < 1))):
             raise SystemExit('FAIL: Sam & Max\'s Mystery Vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3447,6 +3950,86 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s mood ring as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if ringCases:
             print(f'PASS: {sring.group(1)} of Sam & Max\'s mood ring played as a player plays it (the ring given by the ball of twine, given to Shuv-Oohl, back in the hall by the door drawn), {sring.group(3)} lines said, {sring.group(4)} kept')
+        # (From 0505, where its export is 0505's (samnmax-v46): the dunk booth
+        # as a player plays it: room 25 come into the first time (Max in the
+        # booth), the booth's door used (room 26): the golf mange carried, the
+        # hatch touchable; the hatch used: the snow globe touchable; through a
+        # save and a load; the globe looked at: carried; the door again: only
+        # its lines. Before, Max was never in the booth, the hatch never
+        # touchable and the globe never carried.)
+        sbooth = re.search(r"selftest Sam & Max's dunk booth: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        boothCases = 1 if gatorCases and exported_since(worlds, 'samnmax', 46) and all((worlds/f'samnmax-{room}.svw').exists() for room in (24, 25, 26)) else 0
+        if (boothCases and not sbooth) or (sbooth and (sbooth.group(5) != '0' or sbooth.group(1) != sbooth.group(2) or int(sbooth.group(2)) < boothCases or
+                (boothCases and (int(sbooth.group(3)) < 1 or int(sbooth.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s dunk booth as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if boothCases:
+            print(f'PASS: {sbooth.group(1)} of Sam & Max\'s dunk booth played as a player plays it (Max in the booth, the mange, the hatch, the snow globe carried), {sbooth.group(3)} lines said, {sbooth.group(4)} kept')
+        # (From 0506, where its export is 0506's (samnmax-v47): the ice pick
+        # given to the psychic repairman (room 30), used on the cork in the
+        # box, the cork on the snow globe, each refused before its step,
+        # through saves and loads. Before, none of the three classes was kept.)
+        scork = re.search(r"selftest Sam & Max's cork: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        corkCases = 1 if boothCases and exported_since(worlds, 'samnmax', 47) and all((worlds/f'samnmax-{room}.svw').exists() for room in (30, 53, 56)) else 0
+        if (corkCases and not scork) or (scork and (scork.group(5) != '0' or scork.group(1) != scork.group(2) or int(scork.group(2)) < corkCases or
+                (corkCases and (int(scork.group(3)) < 2 or int(scork.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s cork as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if corkCases:
+            print(f'PASS: {scork.group(1)} of Sam & Max\'s cork played as a player plays it (the pick read by the repairman, the cork cut free, the globe corked), {scork.group(3)} lines said, {scork.group(4)} kept')
+        # (From 0519, where its export is 0519's (samnmax-v48): the snow globe
+        # charged in the mini-vortex booth (room 40), its session on and run
+        # out, the charge lost leaving uncorked, kept corked, the globe looked
+        # at carried, through a save and a load.)
+        smini = re.search(r"selftest Sam & Max's mini vortex: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        miniCases = 1 if exported_since(worlds, 'samnmax', 48) and all((worlds/f'samnmax-{room}.svw').exists() for room in (26, 37, 40)) else 0
+        if (miniCases and not smini) or (smini and (smini.group(5) != '0' or smini.group(1) != smini.group(2) or int(smini.group(2)) < miniCases or
+                (miniCases and (int(smini.group(3)) < 2 or int(smini.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s mini vortex as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if miniCases:
+            print(f'PASS: {smini.group(1)} of Sam & Max\'s mini vortex played as a player plays it (the session, the globe charged, lost uncorked, kept corked, looked at), {smini.group(3)} lines said, {smini.group(4)} kept')
+        # (From 0520, where its export is 0520's (samnmax-v49): the hot tub
+        # given the charged snow globe and the pillow, their bits kept and
+        # totems drawn, room 55's totems looked at by them.)
+        stub = re.search(r"selftest Sam & Max's hot tub: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        tubCases = 1 if exported_since(worlds, 'samnmax', 49) and all((worlds/f'samnmax-{room}.svw').exists() for room in (26, 45, 54, 55)) else 0
+        if (tubCases and not stub) or (stub and (stub.group(5) != '0' or stub.group(1) != stub.group(2) or int(stub.group(2)) < tubCases or
+                (tubCases and (int(stub.group(3)) < 2 or int(stub.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s hot tub as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if tubCases:
+            print(f'PASS: {stub.group(1)} of Sam & Max\'s hot tub played as a player plays it (the globe and the pillow given, the totems), {stub.group(3)} lines said, {stub.group(4)} kept')
+        # (From 0540, where its export is 0540's (samnmax-v53): the patrol's
+        # panel.)
+        spatrol = re.search(r"selftest Sam & Max's patrol's panel: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        patrolCases = 1 if exported_since(worlds, 'samnmax', 53) and all((worlds/f'samnmax-{room}.svw').exists() for room in (43, 45, 50)) else 0
+        if (patrolCases and not spatrol) or (spatrol and (spatrol.group(5) != '0' or spatrol.group(1) != spatrol.group(2) or int(spatrol.group(2)) < patrolCases or
+                (patrolCases and int(spatrol.group(4)) < 1))):
+            raise SystemExit('FAIL: Sam & Max\'s patrol\'s panel as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if patrolCases:
+            print(f'PASS: {spatrol.group(1)} of Sam & Max\'s patrol\'s panel played as a player plays it (the ball given to the droid, jack 0 pulled out, its alarm), {spatrol.group(3)} lines said, {spatrol.group(4)} kept')
+        # (From 0539, where its export is 0539's (samnmax-v52): the hand freed
+        # and the bowling ball.)
+        sball = re.search(r"selftest Sam & Max's bowling ball: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        ballCases = 1 if exported_since(worlds, 'samnmax', 52) and all((worlds/f'samnmax-{room}.svw').exists() for room in (11, 16, 24, 45)) else 0
+        if (ballCases and not sball) or (sball and (sball.group(5) != '0' or sball.group(1) != sball.group(2) or int(sball.group(2)) < ballCases or
+                (ballCases and (int(sball.group(3)) < 1 or int(sball.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s bowling ball as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if ballCases:
+            print(f'PASS: {sball.group(1)} of Sam & Max\'s bowling ball played as a player plays it (the hand freed, on the retriever, the ball got), {sball.group(3)} lines said, {sball.group(4)} kept')
+        # (From 0521, where its export is 0521's (samnmax-v50): the gourd.)
+        sgourd = re.search(r"selftest Sam & Max's gourd: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        gourdCases = 1 if exported_since(worlds, 'samnmax', 50) and all((worlds/f'samnmax-{room}.svw').exists() for room in (44, 57)) else 0
+        if (gourdCases and not sgourd) or (sgourd and (sgourd.group(5) != '0' or sgourd.group(1) != sgourd.group(2) or int(sgourd.group(2)) < gourdCases or
+                (gourdCases and (int(sgourd.group(3)) < 1 or int(sgourd.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s gourd as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if gourdCases:
+            print(f'PASS: {sgourd.group(1)} of Sam & Max\'s gourd played as a player plays it (the portrait given, out and back, the gourd taken), {sgourd.group(3)} lines said, {sgourd.group(4)} kept')
+        # (From 0537, where its export is 0537's (samnmax-v51): the tooth.)
+        stooth = re.search(r"selftest Sam & Max's tooth: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        toothCases = 1 if exported_since(worlds, 'samnmax', 51) and all((worlds/f'samnmax-{room}.svw').exists() for room in (32, 54, 55, 58, 59)) else 0
+        if (toothCases and not stooth) or (stooth and (stooth.group(5) != '0' or stooth.group(1) != stooth.group(2) or int(stooth.group(2)) < toothCases or
+                (toothCases and (int(stooth.group(3)) < 1 or int(stooth.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s tooth as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if toothCases:
+            print(f'PASS: {stooth.group(1)} of Sam & Max\'s tooth played as a player plays it (Rex\'s mouth stopped on its clock, the string tied, Max on it, the tooth carried and given), {stooth.group(3)} lines said, {stooth.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
@@ -3643,6 +4226,18 @@ if __name__ == '__main__':
         # the life crystals, global script 229's revival.)
         if armCase and exported_since(worlds, 'dig', 61):
             check_dig_revival(output)
+        # (From 0513, dig-v62: the Eye's guardian, sent away by the cathedral's
+        # switch inside his while, and its door, kWorldGuardians.)
+        if armCase and exported_since(worlds, 'dig', 62):
+            check_dig_guardian(output)
+        # (From 0514, dig-v63: the ending, room 78's 535 by the body's
+        # picture, kWorldEndTaps.)
+        if armCase and exported_since(worlds, 'dig', 63):
+            check_dig_ending(output)
+        # (From 0515, dig-v64: Brink sent to the crystal cave by the
+        # revival, bit 170 from the lockup's first entry.)
+        if armCase and exported_since(worlds, 'dig', 64):
+            check_dig_brink(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
@@ -3793,6 +4388,23 @@ if __name__ == '__main__':
         # and with the three the fender fitted first, the gorge jumped.)
         if ftCases == 12 and exported_since(worlds, 'ft', 47) and (worlds/'ft-46.svw').exists():
             ftCases = 13
+        # (From 0525, where its export is 0525's (ft-v48), a fourteenth: the
+        # cave's lever (room 50's 265) pulled, bit 239 kept, and the cave left
+        # without the ramp: room 49's 255 and 261 refused, 254 putting it back.)
+        if ftCases == 13 and exported_since(worlds, 'ft', 48):
+            ftCases = 14
+        # (From 0526, where its export is 0526's (ft-v49) and has rooms 51,
+        # 53, 90 and 95, a fifteenth: room 51's bike got on and the road out
+        # (271) ridden to the minefield, or with bit 65 the hideout, and each
+        # way back (467, 452, 281) to room 51, the bike parked again.)
+        if ftCases == 14 and exported_since(worlds, 'ft', 49) and all((worlds/f'ft-{room}.svw').exists() for room in (51, 53, 90, 95)):
+            ftCases = 15
+        # (From 0527, where its export is 0527's (ft-v50) and has rooms 54 and
+        # 55, a sixteenth: room 54's bunny taken only while the guard looks
+        # away (294's look, bit 241) or once he is sent off (118), 288 only
+        # then, 241 cleared as the room is come into again.)
+        if ftCases == 15 and exported_since(worlds, 'ft', 50) and all((worlds/f'ft-{room}.svw').exists() for room in (54, 55)):
+            ftCases = 16
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
@@ -3944,9 +4556,13 @@ if __name__ == '__main__':
         # bit 59 kept, into the clearing; easy, two rounds.)
         comiEcho = exported_since(worlds, 'comi', 45) and (worlds/'comi-echo.svd').exists() and (worlds/'comi-echo.svd').stat().st_size > 0 and all((worlds/f'comi-{r}.svw').exists() for r in (21, 22))
         comiCases += 1 if comiEcho else 0
+        # (From 0538, where its export is 0538's (comi-v46): the challenge's
+        # way in, 474 used on the dapper pirate in the barbershop.)
+        comiEchoWay = comiEcho and exported_since(worlds, 'comi', 46)
+        comiCases += 1 if comiEchoWay else 0
         if not cm or cm.group(5) != '0' or cm.group(1) != cm.group(2) or cm.group(4) != cm.group(1) or int(cm.group(2)) < comiCases or (comiCases and int(cm.group(3)) < 1):
             raise SystemExit('FAIL: The Curse of Monkey Island\'s things as a player plays them (export The Curse of Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
-        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ('; the banjo\'s runs, the field\'s pistol carried, the banjo player refused inside a run' if comiBanjo else '') + ('; the banjo duel won, into the barbershop' if comiWon else '') + ('; the banjo challenge echoed, lost and won, into the clearing' if comiEcho else '') + ')' if comiCases else '') +
+        print(f'PASS: {cm.group(1)} of The Curse of Monkey Island\'s things played as a player plays them' + (' (the Voodoo Lady\'s pin taken through the cut-scene its hand shows' + ('; the small pirate\'s talk to its end, Wally\'s hook taken, the gaff made' if comiTalk else '') + ('; the cannon\'s four ships hit, bit 159 kept' if comiCannon else '') + ('; the gaff on the debris outside the hull' if comiHull else '') + ('; the rope cut, the cannon into room 12' if comiEnd else '') + ('; the cutlass and the gaff taken as the ship sinks, the ring on the porthole into Part II' if comiHold else '') + ('; Plunder Island\'s five talks begun, left, kept and begun again' if comiPlunder else '') + ('; its three more talks begun, left and begun again' if comiPlunderRest else '') + ('; Murray\'s talks in the swamp and the Voodoo Lady\'s first' if comiSwamp else '') + ('; the keg rolled and the rubber tree blown up, the caber toss won by it and lost without' if comiCaber else '') + ('; the toss tried kept, the jungle after the blow, the toss not offered once won' if comiTried else '') + ('; the sword fights against Part III\'s captains, arrays 443, 444 and 402 kept' if comiSwords else '') + ('; the banjo\'s runs, the field\'s pistol carried, the banjo player refused inside a run' if comiBanjo else '') + ('; the banjo duel won, into the barbershop' if comiWon else '') + ('; the banjo challenge echoed, lost and won, into the clearing' if comiEcho else '') + ('; its way in, the duelling field walked away from and taken up' if comiEchoWay else '') + ')' if comiCases else '') +
               f', {cm.group(3)} lines said in turn, {cm.group(4)} kept')
         # (From 0307) Fate of Atlantis's Tikal temple as a player plays it,
         # where its export is 0307's (atlantis-v34): the kerosene lamp lit
@@ -4089,6 +4705,74 @@ if __name__ == '__main__':
         if sn:
             print(f'PASS: {sn.group(1)} of Fate of Atlantis\'s stones played as a player plays them (the Thera dig\'s Sunstone by the generator, the labyrinth\'s Worldstone), '
                   f'{sn.group(3)} stones had, {sn.group(4)} kept')
+        # (From 0510) Fate of Atlantis's statues, where its export is 0510's
+        # (atlantis-v46): room 7's figurines drawn, the trap's never; 119
+        # picked up, the wax cat carried, 119 gone, through a save and a load.
+        su = re.search(r"selftest Fate of Atlantis's statues: (\d+) of (\d+) played as a player plays them .*?, (\d+) drawn, (\d+) kept through saves and loads; (\d+) failed", output)
+        suCases = 3 if exported_since(worlds, 'atlantis', 46) and (worlds/'atlantis-7.svw').exists() else 0
+        if suCases and (not su or su.group(5) != '0' or su.group(1) != su.group(2) or int(su.group(2)) < suCases or int(su.group(3)) < 3 or int(su.group(4)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s statues (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0541) Fate of Atlantis's cat and trap, where its export is
+        # 0541's (atlantis-v51): room 7's trap's and cat's figurines drawn
+        # apart by the new engine, each of the 12 picks played, kept through a
+        # save and a load.
+        ct = re.search(r"selftest Fate of Atlantis's cat and trap: (\d+) of (\d+) played as a player plays them .*?, (\d+) picks drawn, (\d+) figurines played, (\d+) kept through saves and loads; (\d+) failed", output)
+        ctCases = 3 if exported_since(worlds, 'atlantis', 51) and (worlds/'atlantis-7.svw').exists() else 0
+        if ctCases and (not ct or ct.group(6) != '0' or ct.group(1) != ct.group(2) or int(ct.group(2)) < ctCases or int(ct.group(3)) < 6 or int(ct.group(4)) < 24 or int(ct.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s cat and trap (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if ct:
+            print(f'PASS: {ct.group(1)} of Fate of Atlantis\'s cat and trap played as a player plays them (room 7\'s trap\'s and cat\'s figurines drawn apart, the trap\'s never drawn, the cat\'s Pick up the wax cat), '
+                  f'{ct.group(3)} picks drawn, {ct.group(4)} figurines played, {ct.group(5)} kept')
+        # (From 0511) Fate of Atlantis's Thera dig's lights, where its export
+        # is 0511's (atlantis-v47): dimmed with the generator stopped, lit
+        # with it running, through a save and a load, off the fists path
+        # dimmed still, another place not.
+        li = re.search(r"selftest Fate of Atlantis's lights: (\d+) of (\d+) played as a player plays them .*?, (\d+) dimmed, (\d+) lit, (\d+) kept through saves and loads; (\d+) failed", output)
+        liCases = 4 if exported_since(worlds, 'atlantis', 47) and (worlds/'atlantis-73.svw').exists() else 0
+        if liCases and (not li or li.group(6) != '0' or li.group(1) != li.group(2) or int(li.group(2)) < liCases or int(li.group(3)) < 1 or int(li.group(4)) < 1 or int(li.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s lights (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0512) Fate of Atlantis's Thera dig off the fists path, where its
+        # export is 0512's (atlantis-v48).
+        dw = re.search(r"selftest Fate of Atlantis's dig off the fists path: (\d+) of (\d+) played as a player plays them .*?, (\d+) fuelled, (\d+) powered, (\d+) parts, (\d+) kept through saves and loads; (\d+) failed", output)
+        dwCases = 4 if exported_since(worlds, 'atlantis', 48) and (worlds/'atlantis-67.svw').exists() else 0
+        if dwCases and (not dw or dw.group(7) != '0' or dw.group(1) != dw.group(2) or int(dw.group(2)) < dwCases or any(int(dw.group(k)) < 1 for k in (3, 4, 5, 6))):
+            raise SystemExit('FAIL: Fate of Atlantis\'s dig off the fists path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0542) Fate of Atlantis's desert dig's hatch, where its export
+        # is 0542's (atlantis-v52).
+        hd = re.search(r"selftest Fate of Atlantis's desert dig's hatch: (\d+) of (\d+) played as a player plays them .*?, (\d+) put in, (\d+) fixed, (\d+) kept through saves and loads; (\d+) failed", output)
+        hdCases = 2 if exported_since(worlds, 'atlantis', 52) and (worlds/'atlantis-67.svw').exists() else 0
+        if hdCases and (not hd or hd.group(6) != '0' or hd.group(1) != hd.group(2) or int(hd.group(2)) < hdCases or int(hd.group(3)) < 2 or int(hd.group(4)) < 1 or int(hd.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s desert dig\'s hatch (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if hd:
+            print(f'PASS: {hd.group(1)} of Fate of Atlantis\'s desert dig\'s hatch played as a player plays them (929 by 1011 in, 1011 put in and taken back, 924 fixed by 1013 powered), '
+                  f'{hd.group(3)} put in, {hd.group(4)} fixed, {hd.group(5)} kept')
+        # (From 0530) Fate of Atlantis's book read, where its export is 0530's
+        # (atlantis-v49).
+        rb = re.search(r"selftest Fate of Atlantis's reading: (\d+) of (\d+) played as a player plays them .*?, (\d+) pages, (\d+) kept through saves and loads, (\d+) dark; (\d+) failed", output)
+        rbCases = 4 if exported_since(worlds, 'atlantis', 49) and (worlds/'atlantis-83.svw').exists() else 0
+        if rbCases and (not rb or rb.group(6) != '0' or rb.group(1) != rb.group(2) or int(rb.group(2)) < rbCases or int(rb.group(3)) < 2 or int(rb.group(4)) < 1 or int(rb.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s reading (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0531) Fate of Atlantis's stone lock, where its export is
+        # 0531's (atlantis-v50).
+        sl = re.search(r"selftest Fate of Atlantis's stone lock: (\d+) of (\d+) played as a player plays them .*?, (\d+) shown, (\d+) opened, (\d+) kept through saves and loads; (\d+) failed", output)
+        slCases = 4 if exported_since(worlds, 'atlantis', 50) and (worlds/'atlantis-81.svw').exists() else 0
+        if slCases and (not sl or sl.group(6) != '0' or sl.group(1) != sl.group(2) or int(sl.group(2)) < slCases or any(int(sl.group(k)) < 1 for k in (3, 4, 5))):
+            raise SystemExit('FAIL: Fate of Atlantis\'s stone lock (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if sl:
+            print(f'PASS: {sl.group(1)} of Fate of Atlantis\'s stone lock played as a player plays them (the Sunstone on the pedestal, room 81 shown lit, a piece turned, 997 opened on the target only), '
+                  f'{sl.group(3)} shown, {sl.group(4)} opened, {sl.group(5)} kept')
+        if rb:
+            print(f'PASS: {rb.group(1)} of Fate of Atlantis\'s reading played as a player plays them (937 looked at: room 83, its picks drawn, pages 1 and 3 as filed, back; refused in the dig unlit), '
+                  f'{rb.group(3)} pages, {rb.group(4)} kept, {rb.group(5)} dark')
+        if dw:
+            print(f'PASS: {dw.group(1)} of Fate of Atlantis\'s dig off the fists path played as a player plays them (the jar\'s fuel, the generator, 1013 powered, 1007 and 1011, 994 on the team\'s path), '
+                  f'{dw.group(3)} fuelled, {dw.group(4)} powered, {dw.group(5)} parts, {dw.group(6)} kept')
+        if li:
+            print(f'PASS: {li.group(1)} of Fate of Atlantis\'s lights played as a player plays them (the Thera dig dimmed by its generator stopped, lit running), '
+                  f'{li.group(3)} dimmed, {li.group(4)} lit, {li.group(5)} kept')
+        if su:
+            print(f'PASS: {su.group(1)} of Fate of Atlantis\'s statues played as a player plays them (room 7\'s figurines drawn, the trap\'s never, 119 gone once the wax cat is taken), '
+                  f'{su.group(3)} drawn, {su.group(4)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the
@@ -4221,6 +4905,16 @@ if __name__ == '__main__':
         # room 26, and back), then sealed; 682 and 685 sealed; 684 tapped
         # twice to the Forge (global script 97) and back, sealed last: bit
         # 220.5 and the seventh note; through saves and loads.
+        # From 0522, where its export is 0522's (loom-v48), room 49 through
+        # 682: Closing on 682 refused until it is gone through (tapped twice,
+        # global script 110, to room 49), 707's scene there (global script
+        # 99, bit 220.2), back by 704 and sealed; through a save and a load.
+        # From 0523, where its export is 0523's (loom-v49), room 47: 697's
+        # vision (global script 100), 703's lines by the holes sealed, its
+        # way on (695) shut until bit 220.5; through saves and loads.
+        # From 0524, where its export is 0524's (loom-v50), room 50 and the
+        # way home: 721 (global script 89, bit 220.3) on to room 7, room 7's
+        # 251 back by bit 215.11.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -4249,6 +4943,12 @@ if __name__ == '__main__':
             levelCases = 16
         if levelCases == 16 and exported_since(worlds, 'loom', 47) and all((worlds/f'loom-{room}.svw').exists() for room in (26, 34, 46)):
             levelCases = 17
+        if levelCases == 17 and exported_since(worlds, 'loom', 48) and all((worlds/f'loom-{room}.svw').exists() for room in (46, 49)):
+            levelCases = 18
+        if levelCases == 18 and exported_since(worlds, 'loom', 49) and all((worlds/f'loom-{room}.svw').exists() for room in (47, 50)):
+            levelCases = 19
+        if levelCases == 19 and exported_since(worlds, 'loom', 50) and all((worlds/f'loom-{room}.svw').exists() for room in (5, 7, 50)):
+            levelCases = 20
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')
@@ -5033,6 +5733,12 @@ if __name__ == '__main__':
         # own inventory pictures (one kept through a save and a load). (From
         # 0270 a line of someone not here, Max where he is not, told over the
         # place in their colour, not said by the one played.)
+        # (From 0505, stacked) the records of things away left untried: each
+        # tallied with its reason, all of them the snow globe's, none of others.
+        away = re.search(r"selftest Sam & Max: (\d+) records of things away not tried, their lines, pictures and icons not wanted: (\d+) of the snow globe's \(room 26, 272, untouchable until the hatch is open\), (\d+) of others", output)
+        if not away or int(away.group(3)) or int(away.group(2)) != int(away.group(1)):
+            raise SystemExit('FAIL: sandbox Sam & Max: records of things away left untried not all the snow globe\'s (from 0505)\n' + output[-4000:])
+        print(f'PASS: Sam & Max: {away.group(1)} records of things away not tried, tallied: {away.group(2)} of the snow globe\'s, none of others (from 0505, stacked)')
         own = re.search(r"selftest Sam & Max: (\d+) of (\d+) records of (\d+) things as its own sentences answer \((\d+) away; (\d+) lines, (\d+) pictures changed, "
                         r"(\d+) taken, (\d+) given, (\d+) of them with no picture to carry\), (\d+) taken with its pointer from the box", output)
         whole = re.search(r"selftest Sam & Max whole: (\d+) taken gone as things, the place as its game leaves it, their box pictures their own; (\d+) of (\d+) answers from or to a picture past the second \((\d+) in a picture their places have not\), (\d+) of (\d+) of several lines said in turn, "
@@ -5442,9 +6148,12 @@ if __name__ == '__main__':
         # Fred's office, no place; from 0475 Zak's markings' grid, room 48, the
         # close-up its markings show, no place; from 0483 The Curse's duelling
         # field, room 24, the screen shown from the clearing's way to it, 588,
-        # no place; from 0487 The Dig's lab's panel, room 74, the close-up its
-        # tap shows, no place.)
-        insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
+        # no place; from 0487 The Dig's lab's panel's close-up, room 74, the
+        # close-up its tap shows (counted here from 0515); from 0530 Fate of
+        # Atlantis's book's pages, room 83, the screen its Look shows carried,
+        # no place; from 0531 its stone lock, room 81, the screen the Thera
+        # dig's stone shows lit, no place.)
+        insides = {'atlantis-81.svw', 'atlantis-83.svw', 'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
         if stops != svw or foot * 2 < stops:

@@ -660,8 +660,35 @@ int main() {
 				if (--value < sweep.first) value = sweep.last;
 			}
 		}
+		// (From 0511) Colours dimmed as the games' room intensity dims them
+		// (darkenPalette: red, green and blue each times scale / 255), only in
+		// the ranges asked; cycles go on under it, dimmed; 255 lit again; a
+		// new place lit.
+		auto dimmed = [](uint32_t v, int scale) { return (v & 0xFF000000u) | (((v >> 16) & 0xFF) * scale / 255) << 16 | (((v >> 8) & 0xFF) * scale / 255) << 8 | (v & 0xFF) * scale / 255; };
+		const int ranges[4] = {200, 207, 240, 250};
+		const uint32_t lit = shown(water, 230), lit199 = shown(water, 199);
+		water.setDim(25, ranges, 2);
+		assert(water.dimScale() == 25);
+		for (int i : {200, 203, 207, 240, 250}) assert(shown(water, i) == dimmed(palette[i], 25) && water.color(i) == dimmed(palette[i], 25));
+		assert(shown(water, 230) == lit && shown(water, 199) == lit199 && shown(water, 251) == palette[251] && shown(water, 208) == palette[208]);
+		clockA = (clockA + 100) % rising.delay; clockB = (clockB + 100) % falling.delay; clockC = (clockC + 100) % top.delay; // (as the long wait left them)
+		for (int tick = 0; tick < 6 * 9; ++tick) {
+			water.update(1);
+			if (++clockA >= rising.delay) { clockA = 0; rotate(palette, rising.first, rising.last, true); }
+			if (++clockB >= falling.delay) { clockB = 0; rotate(palette, falling.first, falling.last, false); }
+			if (++clockC >= top.delay) { clockC = 0; rotate(palette, top.first, top.last, true); }
+			for (int i : {200, 204, 207, 240, 250}) assert(shown(water, i) == dimmed(palette[i], 25));
+			for (int i : {208, 215, 251, 255}) assert(shown(water, i) == palette[i]);
+		}
+		const int before = water.paletteVersion();
+		water.setDim(255, ranges, 2);
+		assert(water.paletteVersion() > before && water.dimScale() == 255);
+		for (int i : {200, 204, 240, 250, 255}) assert(shown(water, i) == palette[i]);
+		water.setDim(0, ranges, 1);
+		assert(shown(water, 200) == 0xFF000000u && shown(water, 240) == palette[240]);
+		assert(water.load(data.data(), data.size(), 1.2, 320, 1280, 720, error) && water.dimScale() == 255 && shown(water, 200) == sceneColor(200));
 	}
-	std::puts("PASS: colour cycles against the games' own code (up, down, overlapping, to 255, the older sweep)");
+	std::puts("PASS: colour cycles against the games' own code (up, down, overlapping, to 255, the older sweep); colours dimmed as room intensity dims them, cycles under it (from 0511)");
 
 	// An object's pictures: the render after showing one is the render of
 	// the scene with that picture in it (one in the middle, one at the

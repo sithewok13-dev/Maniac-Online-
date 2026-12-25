@@ -799,7 +799,17 @@ int main() {
 		longer.push_back(0);
 		assert(!parse(longer.data(), longer.size(), in, error) && error == "longer than it says");
 		std::vector<uint8_t> seven = five;
-		seven[3] = '7';
+		// (From 0508 "SVQ7" a version: one past the newest known refused,
+		// whichever that is; a later patch's own version read as its own.)
+		char newest = '7';
+		for (;;) {
+			std::vector<uint8_t> next = five;
+			next[3] = (uint8_t)(newest + 1);
+			error.clear();
+			if (newest < '9' && (parse(next.data(), next.size(), in, error) || error != "not a talks file")) ++newest;
+			else break;
+		}
+		seven[3] = (uint8_t)(newest + 1);
 		assert(!parse(seven.data(), seven.size(), in, error) && error == "not a talks file");
 		int refused = 0;
 		for (size_t at = 4; at < five.size(); at += at < 1200 ? 1 : 3)
@@ -886,6 +896,90 @@ int main() {
 		Bridge::clear();
 	}
 	std::puts("PASS: from 0462 a strip's pages (\"SVQ6\" only where a choice is past its first page, with touches too; \"SVQ3\" and \"SVQ4\" read as written, each choice on page 0; damaged ones refused, a choice's page out of turn refused; the bridge's pages, the builder's same bytes)");
+	// ---- From 0508 a wait ("SVQ7", only where a menu is one). ----
+	{
+		Data dw = data();
+		Menu waits;
+		waits.wait = 27;
+		waits.choices.push_back(choice(333, "", kEnd));
+		waits.choices[0].step.lines.clear(); // (the thing given: no line of the one played)
+		waits.choices[0].step.money = 478;
+		waits.choices[0].step.leaves.push_back(std::make_pair(0x8000 + 103, 1));
+		waits.choices[0].step.taken.push_back(333);
+		dw.talks[1].menus.push_back(waits);
+		dw.talks[1].openings[0].step.next = (int)dw.talks[1].menus.size() - 1;
+		const std::vector<uint8_t> w7 = write(dw);
+		Data in;
+		assert(!std::memcmp(w7.data(), "SVQ7", 4) && parse(w7.data(), w7.size(), in, error) && same(dw, in));
+		assert(in.talks[1].menus.back().wait == 27 && in.talks[1].menus.back().choices.size() == 1 && in.talks[1].menus.back().choices[0].text.empty() && !in.talks[1].menus[0].wait);
+		// (With no wait: as before, the same bytes.)
+		assert(write(data())[3] == '2');
+		// (Refused: a wait of two choices, a wait's thing 0, another menu's
+		// choice of no text; cut short anywhere.)
+		auto refused = [&](const Data &x, const char *why) {
+			const std::vector<uint8_t> b = write(x);
+			Data out;
+			std::string e;
+			const bool ok = parse(b.data(), b.size(), out, e);
+			if (ok) std::printf("not refused: %s\n", why);
+			assert(!ok && out.talks.empty());
+		};
+		Data x = dw;
+		x.talks[1].menus.back().choices.push_back(choice(334, "", kEnd));
+		refused(x, "a wait of two choices");
+		x = dw;
+		x.talks[1].menus.back().choices[0].id = 0;
+		refused(x, "a wait's thing 0");
+		x = dw;
+		x.talks[1].menus[0].choices[0].text.clear();
+		refused(x, "a choice of no text, not a wait's");
+		for (size_t n = 0; n < w7.size(); ++n) { Data out; assert(!parse(w7.data(), n, out, error) && out.talks.empty()); }
+		// (The bridge's: begun, the wait up, its costume and its one choice,
+		// chosen; the builder's the same bytes.)
+		char why[64];
+		assert(Bridge::load(7, w7.data(), w7.size(), why, sizeof(why)) && Bridge::begin(7, 1, 0, 0) && Bridge::menuUp() && Bridge::menuWait() == 27 && Bridge::choices() == 1);
+		int id;
+		char text[64];
+		assert(Bridge::choice(0, id, text, sizeof(text)) && id == 333 && !*text && Bridge::choose(0) && Bridge::stepMoney() == 478 && !Bridge::menuUp() && !Bridge::menuWait());
+		Bridge::end();
+		assert(Bridge::begin(7, 0, 0, 30) && Bridge::menuUp() && !Bridge::menuWait());
+		Bridge::end();
+		Bridge::fileBegin(305, 9, 76, "one coin", "a purse of ", " coins");
+		assert(!Bridge::fileMenuWait(0, 0, 27));
+		for (const Talk &t : dw.talks) {
+			const int ti = t.also.empty() ? Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads) : Bridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also.data(), (int)t.also.size());
+			for (size_t m = 0; m < t.menus.size(); ++m) {
+				assert(Bridge::fileMenu(ti) == (int)m);
+				if (t.menus[m].wait) assert(!Bridge::fileMenuWait(ti, (int)m, 0) && Bridge::fileMenuWait(ti, (int)m, t.menus[m].wait));
+			}
+			auto build = [&](const Step &st) {
+				Bridge::stepNew();
+				for (const Line &l : st.lines) Bridge::stepAddLine(l.speaker, l.costume, l.color, l.text.c_str());
+				for (const auto &l : st.leaves) Bridge::stepAddLeave(l.first, l.second);
+				Bridge::stepSetMoney(st.money);
+				for (const Given &g : st.given) Bridge::stepAddGiven(g.room, g.object, g.name.c_str());
+				for (int k : st.taken) Bridge::stepAddTaken(k);
+				for (const auto &p : st.pictures) Bridge::stepAddPicture(p.first, p.second);
+				Bridge::stepSetNext(st.next);
+				if (st.goesRoom) Bridge::stepSetGoes(st.goesRoom, st.goesX, st.goesY, st.goesFacing);
+			};
+			for (const Opening &o : t.openings) {
+				build(o.step);
+				assert(o.also.empty() ? Bridge::fileOpening(ti, o.value, o.moneyFrom, o.moneyTo) : Bridge::fileOpening(ti, o.value, o.also.data(), (int)o.also.size(), o.moneyFrom, o.moneyTo));
+			}
+			for (size_t m = 0; m < t.menus.size(); ++m)
+				for (const Choice &c : t.menus[m].choices) {
+					const int ci = Bridge::fileChoice(ti, (int)m, c.id, c.text.c_str());
+					build(c.step);
+					assert(ci >= 0 && Bridge::fileChoiceStep(ti, (int)m, ci));
+				}
+		}
+		const int size = Bridge::written(nullptr, 0);
+		std::vector<uint8_t> out(size > 0 ? size : 0);
+		assert(size == (int)w7.size() && Bridge::written(out.data(), size) == size && out == w7);
+		Bridge::clear();
+	}
+	std::puts("PASS: from 0508 a wait (\"SVQ7\" only where a menu is one: its costume, its one choice the thing given, of no text; read as written, as before without; refused of two choices, of thing 0, cut short; the bridge's wait up and chosen, the builder's same bytes)");
 	std::puts("PASS: from 0320 a step's touches (\"SVQ4\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), 0302's \"SVQ1\" read as written");
 	// ---- From 0421 what a step leaves of other places' things ("SVQ5"). ----
 	{
@@ -999,7 +1093,7 @@ int main() {
 			if (t.game == tentacle && t.room == 13 && t.object == 86 && t.kind == kWorldVerbTalk) talk = t.reads == 0x8000 + 12 && t.also[0] == 0x8000 + 188 && t.also[1] == 216 && !t.also[2];
 		assert(talk && worldKeptValue(tentacle, 0x8000 + 12) && worldKeptValue(tentacle, 0x8000 + 188) && worldKeptValue(tentacle, 216));
 		for (const WorldTalkNever &n : kWorldTalkNevers) assert(worldKeptValue(n.game, n.var));
-		assert(sizeof(kWorldTalkCutAways) / sizeof(kWorldTalkCutAways[0]) == 1 && sizeof(kWorldTalkIdles) / sizeof(kWorldTalkIdles[0]) == 1);
+		assert(sizeof(kWorldTalkCutAways) / sizeof(kWorldTalkCutAways[0]) == 2 && worldTalkCutAway(tentacle, 82) && sizeof(kWorldTalkIdles) / sizeof(kWorldTalkIdles[0]) == 1);
 	}
 	std::puts("PASS: from 0421 a step's things of other places (\"SVQ5\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), the catalog's rows of the scripts that leave them (Day of the Tentacle's global script 19), of a talk's place's idle and of a value a talk is never begun at");
 	std::puts("PASS: from 0318 choices drawn by icons (\"SVQ3\": by place and number, read as written, an older file and one of texts as before, damaged ones refused, the bridge's pictures, the builder's same bytes, on four threads)");
@@ -1118,7 +1212,7 @@ int main() {
 			// is its place's talk script, kWorldTalkPeople: Fate of Atlantis's.)
 			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game) || worldTalkTopics(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
 			assert(!worldTalkPerson(t.game) || (worldTalkChoices(t.game) && !worldTalkIcons(t.game)));
-			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
+			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads) || worldValueBits(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried; from 0536 several kept at once, kWorldValueBits: Day of the Tentacle's judges')
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.
 			// From 0445 or begun only by a value kept, kWorldTalkBegins: The
 			// Curse's swamp, Murray's, by bit 366.)
@@ -1239,7 +1333,7 @@ int main() {
 		for (const WorldTalkIcons &i : kWorldTalkIcons) assert(worldTalkIcons(i.game) == &i && i.slots > 0 && i.blankFirst <= i.blankLast && i.choice > 0);
 		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0, gives = 0;
 		for (const WorldTalk &t : kWorldTalks) {
-			if (t.game != snm) continue;
+			if (t.game != snm || t.room == 57 || t.room == 11) continue; // (from 0521 room 57's, by its bits and giving the gourd; from 0539 room 11's, by the hand carried: tools/test_panel.cpp's cases)
 			people += t.object == kWorldPersonThing + t.costume;
 			things += t.object < kWorldPersonThing;
 			cone += t.room == 17 && t.object == 174 && t.costume == 81;
@@ -1250,7 +1344,7 @@ int main() {
 			assert(t.kind == kWorldVerbTalk && !t.reads && (!t.gives || (t.room == 30 && t.costume == 158 && t.gives == 298) || (t.room == 52 && t.costume == 253 && t.gives == 485)));
 			gives += t.gives != 0;
 		}
-		assert(people == 13 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267; from 0462 13, the four whose strips page)
+		assert(people == 12 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267; from 0462 13, the four whose strips page; from 0539 12, room 11's in its own case)
 	}
 	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
 	// game, one to four things each of a place of it, once, none a value
@@ -1358,15 +1452,16 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const WorldTalkChoices *ft = worldTalkChoices(7);
 		assert(ft && ft->choice == 255 && ft->first == 120 && ft->last == 128 && !worldTalkIcons(7) && kWorldGames[7].version == 7 && sameId(kWorldGames[7].gameid, "ft"));
-		int mo = 0, rows = 0, cab = 0;
+		int mo = 0, rows = 0, cab = 0, guard = 0;
 		for (const WorldTalk &w : kWorldTalks) {
 			if (w.game != 7) continue;
 			++rows;
 			mo += w.room == 17 && w.object == 106 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0];
 			cab += w.room == 28 && w.object == kWorldArrivalAnswer && w.kind == kWorldVerbWalk && w.reads == 392 && !w.gives; // (from 0355)
+			guard += w.room == 54 && w.object == 292 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0]; // (from 0527 room 54's guard, as Mo: no own values)
 			assert(w.room != 23);
 		}
-		assert(rows == 2 && mo == 1 && cab == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
+		assert(rows >= 3 && mo == 1 && cab == 1 && guard == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
 		assert(worldExportVersion("ft") >= 36 && worldTalks(8) == (worldExportVersion("dig") >= 59) && worldTalks(9) == (worldExportVersion("comi") >= 34)); // (from 0369 The Curse's small pirate's; from 0463 The Dig's topics)
 	}
 	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");

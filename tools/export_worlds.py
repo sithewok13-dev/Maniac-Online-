@@ -202,7 +202,7 @@ def main():
                 ('(kWorldEntryPictures)' in line or '(kWorldValueClasses)' in line or '(kWorldPutBacks)' in line or '(kWorldStartThings' in line or
                  '(kWorldActorThings)' in line or ('wading in' in line and '(kWorldValueArrivals)' in line) or '(kWorldEntriesFrom)' in line or
                  '(kWorldValuesWith)' in line or 'kWorldComesBacks)' in line or 'kWorldAnswerShows)' in line or '(kWorldChases)' in line or '(kWorldWaitedOns)' in line or
-                 '(kWorldLeftValues' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line or '(kWorldRowScenes)' in line)]
+                 '(kWorldLeftValues' in line or '(kWorldLeftSets' in line or '(kWorldSessionHolds)' in line or '(kWorldMachines)' in line or '(kWorldPatrolPanels)' in line or '(kWorldGoesOn)' in line or '(kWorldSessions)' in line or '(kWorldValueWays)' in line or '(kWorldDraftUses)' in line or '(kWorldGoesWith)' in line or '(kWorldCarriedTakes)' in line or '(kWorldNotesLearned)' in line or '(kWorldBoxAnswers)' in line or '(kWorldGivenFroms)' in line or '(kWorldTalks:' in line or '(kWorldKeptClasses:' in line or '(kWorldRowScenes)' in line)]
         if rows:
             print('\n'.join(rows) + '\nFAIL: a place\'s entry, a freeing, a thing put back, one its start gives, one drawn as an actor, a place waded into, what a value comes with, '
                   'a cut-scene that comes back, a chase, a wait played on, a value turned as a place is left, a way by values kept, a draft used, a walk into a box, a thing given from no place, a class kept or a row in its place\'s scene not as its scripts have it (common/scummverse_world_catalog.h, '
@@ -239,6 +239,12 @@ def main():
         if dialled:
             print('\n'.join(dialled) + '\nFAIL: a lock of dials not as its scripts play it (common/scummverse_world_catalog.h, kWorldDialLocks)')
             return 1
+        # (From 0509 a turn lock not as its scripts play it: its code's draws,
+        # its handle's pulls and pushes, its thing once, kWorldTurnLocks.)
+        turned = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldTurnLocks)' in line]
+        if turned:
+            print('\n'.join(turned) + '\nFAIL: a turn lock not as its scripts play it (common/scummverse_world_catalog.h, kWorldTurnLocks)')
+            return 1
         # (From 0417 a probe its game moves by a program not as its scripts
         # play it: its hits, its buttons, its runs, kWorldProbes.)
         probed = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldProbes)' in line]
@@ -262,6 +268,19 @@ def main():
         windows = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldWindows)' in line]
         if windows:
             print('\n'.join(windows) + '\nFAIL: a while not as its scripts play it (common/scummverse_world_catalog.h, kWorldWindows)')
+            return 1
+        # (From 0513 a guardian not as its scripts play him: his coming, his
+        # while, the switch that sends him away, his door, kWorldGuardians.)
+        guardians = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldGuardians)' in line]
+        if guardians:
+            print('\n'.join(guardians) + '\nFAIL: a guardian not as its scripts play him (common/scummverse_world_catalog.h, kWorldGuardians)')
+            return 1
+        # (From 0514 an ending a tap begins not as its scripts play it: its
+        # thing's verb not starting its script, its script not reading its
+        # value, kWorldEndTaps.)
+        endings = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldEndTaps)' in line]
+        if endings:
+            print('\n'.join(endings) + '\nFAIL: an ending not as its scripts play it (common/scummverse_world_catalog.h, kWorldEndTaps)')
             return 1
         # (From 0483 a thing's untouchable runs not as its place's script plays
         # them: the script not running there, a run or a while between not a
@@ -294,6 +313,24 @@ def main():
         ponds = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldGatorsRows)' in line]
         if ponds:
             print('\n'.join(ponds) + '\nFAIL: a pond of gators not as its scripts start it (common/scummverse_world_catalog.h, kWorldGatorsRows)')
+            return 1
+        # (From 0511 a place's colours not dimmed or lit as its entry leaves
+        # them by a value kept, kWorldLitPlaces.)
+        dims = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldLitPlaces)' in line]
+        if dims:
+            print('\n'.join(dims) + '\nFAIL: a place\'s colours not dimmed or lit as its entry leaves them (common/scummverse_world_catalog.h, kWorldLitPlaces)')
+            return 1
+        # (From 0530 a book read on a screen of its own not as its scripts
+        # read it, kWorldReadings.)
+        readings = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldReadings)' in line]
+        if readings:
+            print('\n'.join(readings) + '\nFAIL: a book\'s pages not as its scripts show them (common/scummverse_world_catalog.h, kWorldReadings)')
+            return 1
+        # (From 0531 a lock of stone dials not as its scripts turn and check
+        # it, or its pieces not exported, kWorldStoneLocks.)
+        stones = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldStoneLocks)' in line]
+        if stones:
+            print('\n'.join(stones) + '\nFAIL: a lock of stone dials not as its scripts play it (common/scummverse_world_catalog.h, kWorldStoneLocks)')
             return 1
         # (From 0470 a vortex's doors or levers not as its game starts them, kWorldVortexRows.)
         vortices = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldVortexRows)' in line]

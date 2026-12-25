@@ -89,6 +89,10 @@ STORY_PLACES |= {('loom', 45): (44, {655: 43})}
 # From 0493 Loom's room 26, reached from room 46 by its 683 tapped twice (a
 # value kept's answer: NOT_DOORS), its own way out (449) back to room 46.
 STORY_PLACES |= {('loom', 26): (46, {449: 46})}
+# From 0522 Loom's room 49, reached from room 46 by its 682 tapped twice
+# (global script 110: a value kept's answer, NOT_DOORS), its own way out
+# (704) back to room 46 (at 682).
+STORY_PLACES |= {('loom', 49): (46, {704: 46})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -135,6 +139,12 @@ NOT_DOORS |= {('loom', 44, 653)}
 # kWorldValueReaders and kWorldComesBacks), so that its seal (Closing or
 # Healing) is refused until then, as its game has it. No doors.
 NOT_DOORS |= {('loom', 46, 683), ('loom', 46, 684)}
+# From 0522 its 682 likewise: tapped twice, global script 110 gives it
+# class 3 and takes Bobbin to room 49 (a story place above). No door.
+NOT_DOORS |= {('loom', 46, 682)}
+# From 0524 room 50's way on (721): tapped, global script 89 the first time
+# (bit 220.3, a value kept's answer), then room 7 at 251. No door.
+NOT_DOORS |= {('loom', 50, 721)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
@@ -213,6 +223,19 @@ NOT_DOORS |= {('ft', 131, 569), ('ft', 131, 572)}
 # edited by hand to match (build/foreign is gone).
 HAND_ROOMS |= {('ft', 46)}
 HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46, 240): (45, 232)}
+# From 0526 room 51's road out and the ways back (read with descumm, nothing
+# copied): 271 ridden on the bike (its sentence script 2000, local 2001,
+# then global script 147, which shows the road, room 52, and ends at the
+# minefield's 467, room 95, or with bit 65 at the hideout's 452, room 90:
+# the catalog's kWorldValueReaders), and the minefield's 467, Vulture Rock's
+# 281 (room 53) and the hideout's 452, each through global scripts 148 (the
+# road, room 52, shown again; with 467 after bit 302 first 150, room 54)
+# and 144, which loads room 51 and puts the one played at the bike, 278.
+# Before, 271 was no door and those three led to rooms 54, 52 and 52.
+# Room 52, the road's cut-scene room, is no place then: no door leads there.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 95, 467): (51, 278), ('ft', 53, 281): (51, 278), ('ft', 90, 452): (51, 278)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
@@ -248,6 +271,9 @@ VALUED_WAYS = {('monkey', 35, 458, 83), ('monkey', 38, 494, 83), ('monkey', 85, 
 VALUED_WAYS |= {('loom', 43, 639, 45)}
 # From 0481 to room 46 too, with bit 218.3 set (the Bishop's ritual seen).
 VALUED_WAYS |= {('loom', 43, 639, 46)}
+# From 0524 room 7's 251 to room 50 and 252 to room 9 once bit 215.11 is set
+# (their links to rooms 5 and 8 stay).
+VALUED_WAYS |= {('loom', 7, 251, 50), ('loom', 7, 252, 9)}
 # From 0300 no door out of the thing a game's sentence gives to by its own
 # entry (catalog kWorldGivesThrough: 80, its people's objects among them):
 # the analysis's link from that entry is where giving one thing takes the
@@ -323,6 +349,12 @@ NOT_DOORS |= {('dig', 88, 579)}
 # kWorldValueWays'. engine/common/scummverse_world_maps.inc was edited by
 # hand to match (build/foreign is gone).
 HAND_ROOMS |= {('loom', 65)}
+# From 0522 Loom's room 49 (read with descumm, nothing copied), which the
+# analysis left out (no door of it leads in: room 46's 682 tapped twice is
+# global script 110, which puts Bobbin there): a scene, with its own way out
+# (704, back to room 46 at 682) as a story place's (STORY_PLACES above).
+# engine/common/scummverse_world_maps.inc was edited by hand to match.
+HAND_ROOMS |= {('loom', 49)}
 HAND_DOORS |= {('loom', 28, 465): (65, 827), ('loom', 65, 827): (28, 465)}
 VALUED_WAYS |= {('loom', 28, 465, 30)}
 # From 0415 The Curse of Monkey Island's porthole in LeChuck's hold (room
@@ -342,6 +374,14 @@ ANSWER_PLACES |= {('comi', 12)}
 # edited by hand to match.
 HAND_ROOMS |= {('dig', 27)}
 HAND_DOORS |= {('dig', 23, 185): (27, 229), ('dig', 27, 229): (23, 185)}
+# From 0536 Day of the Tentacle's judging room (room 55; read with descumm,
+# nothing copied), which the analysis left out (no loadRoomWithEgo into it:
+# build/foreign is gone): in by room 54's 565 (its walk puts the one played
+# there, at 23,129, and moves the camera; bit 126) and back by 581 (at
+# 286,129 in room 54). Arrival 0: the script's own spot.
+# engine/common/scummverse_world_maps.inc was edited by hand to match.
+HAND_ROOMS |= {('tentacle', 55)}
+HAND_DOORS |= {('tentacle', 54, 565): (55, 0), ('tentacle', 55, 581): (54, 0)}
 # From 0418 The Dig's Brink trapped in the crevice (room 64, 445; read with
 # descumm, nothing copied): the jaw bone used on him plays global script 220,
 # his rescue, which ends in the alcove (room 90); its tap otherwise his
@@ -404,7 +444,14 @@ NOT_DOORS |= {('samnmax', 56, 529)}
 # as the hall's doors (345 to 348) are to room 39 (see the catalog's
 # kWorldVortexRows). engine/common/scummverse_world_maps.inc was edited by
 # hand to match (build/foreign is gone).
-HAND_DOORS |= {('samnmax', 37, 349): (38, 355)}
+# From 0504 the mirror no door again: its pick up (verb 3, the hand) plays
+# local 218, a cut-scene (Max's call and answer, bits 2 and 3) that ends by
+# loading room 38 at 355, an answer the new engine plays as such: the things
+# file's "goes" (the catalog's kWorldGoesOn). As a door its answers were
+# dropped. Room 38's 355 back to the hall stays a door.
+# engine/common/scummverse_world_maps.inc was edited by hand to match
+# (build/foreign is gone).
+NOT_DOORS |= {('samnmax', 37, 349)}
 # From 0473 doors the analysis sent the wrong way: Monkey Island's high
 # street (room 34). Its alley (441), archway (442), jail doorway (443) and
 # store door (446, Walk to once open) each load their own room (32, 35, 31,

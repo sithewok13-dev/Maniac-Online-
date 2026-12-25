@@ -36693,6 +36693,5054 @@ the audit at a3accff. No export version changes: no exported byte changes.
   scummverseActorObjects, scummverseTimedSpot, scummverseExportOwnAnswers.
 - engines/scumm/scummverse_world_play.inc: scummverseTravelPad.
 
+
+## Patch 0504 — Sam & Max's vortex mirror no door again: its pick up plays on into the magnets' room as its answer, its own answers filed (samnmax export version 45)
+
+Written on the live tree at 0483 (8591b97) with 0496 (the mood ring,
+samnmax export version 44). Plan: S/snm10/design.md, D0. Checked against the
+original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 37 (the vortex's hall): the mirror (349) answers its event 3 by
+    starting local script 218, a cut-scene (Max called, his answer waited
+    for: bits 2 and 3) that ends by loading room 38 (the magnets) at 355.
+    Its event 4 starts local 217, lines only. In Sam & Max event 3 is verb
+    3, the new engine's pick up (the hand, as the magnets' levers are
+    tapped); event 4 is verb 4, look.
+  - 0470 made the mirror a hand door (tools/world_maps.py's HAND_DOORS and a
+    link in scummverse_world_maps.inc). A door has no answers of its own in
+    the export, so all its records were dropped.
+- The design's "no new row type is needed" was wrong. Taking the mirror out
+  of the doors was not enough. Sam & Max's one-thing export (the `run`
+  lambda of scummverseExportThings) had no way to file an answer that goes:
+  an answer that left the room was counted "leaving the place" and dropped
+  (11 became 13). 0449's freezer goes because it is a kWorldValueReaders row,
+  played through useHeld, which plays on and files "goes". The mirror reads
+  no value, so a reader row would not be faithful. The smallest fix reuses
+  kWorldGoesOn, which the other games' exports already have for this case:
+  - {6, 37, 349, 0} added to kWorldGoesOn.
+  - In Sam & Max's `run`, an answer of a kWorldGoesOn thing that leaves for
+    an exported room, with the one played still the ego, is played on until
+    it settles, the same loop useHeld uses: cut-scenes skipped as a player
+    skips them, the hold back, no sentence, ten still frames, at most 600.
+    Where it leaves them (room, x, y, facing) is appended as the usual goes
+    parts (kScummverseGoes, kScummverseGoesY). The ask/wanted loop skips the
+    goes parts. Nothing else is listed for such an answer.
+  - Result: 349's pick up from pictures 0 and 1 goes to room 38 at 131,75,
+    facing 2.
+- Catalog (common/scummverse_world_catalog.h, scummverse_world_maps.inc).
+  - Link {37, 349, 38, 355} removed. The samnmax link count goes from 93 to
+    92. Room 38's 355 back to 349 stays a door.
+  - kWorldGoesOn gets {6, 37, 349, 0}.
+  - samnmax 19 -> 20 (export version 45), with its version note.
+  - kWorldVortexRows' comment updated; its `mirror` field is unchanged.
+- tools/world_maps.py: the HAND_DOORS entry is replaced by NOT_DOORS
+  {('samnmax', 37, 349)}, with a note.
+- New engine (engines/scummverse/sandbox.cpp): the Mystery Vortex self-test
+  no longer goes through the mirror as a door. It checks:
+  - the mirror is no link;
+  - its pick up answer from the picture it is in goes to the magnets' room;
+  - tapped with the hand, the one played is on their way there, then there.
+  The rest of the case is unchanged.
+- Root.
+  - tools/test_panel.cpp:
+    - 0470 case: the mirror link is asked for only before version +20, and
+      its absence from then on. The back link 355 -> 349 is still asked for.
+    - 0496 case: its version check is now "at least".
+    - New 0504 case: no link 37/349; 349 in kWorldGoesOn alone (with 0, not
+      with Max); 355 back to 349; the vortex row; no 37 -> 38 link; the map's
+      92 links; version 45.
+  - tools/test_sandbox_engine.py: the vortex line's gate is now samnmax-v45.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    new 0504 PASS line.
+  - Sam & Max-only export (debug level 2), compared with 0496's binary:
+    only samnmax-things.svo differs, plus the marker (v44 -> v45). The
+    export log says "349's verb 3 from 0 (and from 1) goes to 38".
+  - Record counts in the verbs self-test:
+    - one thing: 1566 of 1576 records of 202 things -> 1574 of 1584 of 203.
+      The design expected 1578 and 203: its 6 records (3 verbs x 2
+      pictures), plus the 2 pick ups that now go, which were left out
+      before.
+    - two things: 648 of 654 -> 650 of 656 (469 usual answers, was 467).
+      These are the mirror's answers with things held, which a door never
+      had.
+  - Verbs self-test: the Mystery Vortex case played 1 of 1, 1 kept, 0
+    failed. A first build that tapped the mirror with Use failed it: the
+    going answer is filed under pick up, since event 3 is verb 3. The
+    "goes" line (answers that take the one played elsewhere) went from 0 of
+    0 to 2 of 2: the mirror from pictures 0 and 1, with Max brought along.
+    All other lines are the same as 0496's apart from the counts above. The
+    run exits 17 with both binaries, from the same two lines that were
+    already failing before (Fate of Atlantis's fist fight, 3 failed, and the
+    verbs summary, 1 failed).
+  - Doors self-test: 166 tried / 165 through -> 165 / 164 (the mirror is no
+    door). "Doors with no way on": 3 -> 4 (room 38 entered from its door
+    back). Frames checked 5 -> 6. 0 failed in both.
+  - Tour self-test: 82 stops in both, 0 failed. 77 on foot and 5 warped
+    became 76 and 6: the tour's way from the hall to the magnets' room used
+    the mirror's link, which is gone, so that stop is now warped to.
+  - Mutations, each caught by test_panel:
+    - the link put back: assertion in the 0470 case;
+    - the count back to 93: test_panel stops with an ASan
+      global-buffer-overflow in worldLinkFrom (a crash, not an assertion);
+    - the kWorldGoesOn row moved to 348: assertion in the 0504 case;
+    - the version back to 19: assertion.
+  - Two full exports of all games (tools/export_worlds.py with the 0504
+    binary): byte for byte the same as each other. Against 0496's full
+    export (S/snmr/f1), only samnmax-things.svo differs, plus the marker
+    (samnmax-v44.svx -> samnmax-v45.svx). 1273 files in each. The full
+    export's samnmax-things.svo is the same as the Sam & Max-only export's.
+    The final binary differs from the one that made the full exports only
+    in the sandbox's tap verb; the export code is the same, and a Sam &
+    Max-only export with the final binary is the same as before.
+  - The patches apply (git apply --cached) on the 0483+0496 trees and give
+    the tested trees exactly.
+- Not modelled.
+  - Bits 2 and 3 (Max's call and answer) are not kept. The export plays the
+    cut-scene through, as the game does.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0503: version line and maps line merged (samnmax 20;
+  S&M links 93->92 on stack16's ft/dig counts).
+
+## Patch 0505 — Sam & Max's dunk booth: room 25's first entry puts Max in the booth (bit 67), the booth's door gives the golf mange and shows the hatch, the hatch shows the snow globe, the globe carried (samnmax export version 46)
+
+Written on 0504 (samnmax export version 45), on the live tree at 0483
+(8591b97) with 0496. Plan: S/snm10/design.md, D1. The user decided on the
+simple way: Max stays carried while he is "in the booth". Checked against the
+original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 25's entry, while bit 66 is clear, starts local script 217, a long
+    cut-scene (lines and walks). It then starts global script 80, which
+    shows rooms 83 and 26 and comes back into 25. There it sets bits 66 and
+    67, takes Max (global 56, setOwner(35, 3)) and puts him in the dunk
+    booth.
+  - Room 26: the booth's door (273), event 3 while bit 67 is set, clears 67
+    and starts local 201, a cut-scene with an override. It ends with:
+    - the hatch (270) drawn at 1 and its class 32 taken (it becomes
+      touchable);
+    - the golf mange (269) given;
+    - Max given back.
+    Without bit 67 the door answers with lines only.
+  - The hatch starts with classes 15 and 32 (untouchable). Its event 3, while
+    it is not in picture 2:
+    - draws it at 2;
+    - takes the snow globe's (272) class 32;
+    - gives its own class 32 back.
+  - The globe (classes 2 and 32 at start), event 4 (look) while not
+    carried, starts its event 5, which starts local 205: global 45 (the
+    Mystery Vortex put on the travel map), global 24 (a temporary save
+    through close-up room 79), the globe given.
+  - In the new engine bit 67 was never set, so the door gave only its lines.
+    The hatch was never touchable, and the globe never ran (it is away at
+    start) and was never carried.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldEntryValues, room 25:
+    - bit 67 to 1 unless bit 66 is set, listed first;
+    - bit 66 to 1.
+  - kWorldKeptValues: bit 66, bit 67 and kWorldClassValue + 202, each {1}.
+  - kWorldKeptClasses: {6, 270, -32} at + 202 (the hatch's class 32 taken;
+    its negative, so it is 1 while touchable). Slots + 60 to + 201 are
+    rows of no game, {-1, 0, 0}, kept for the other patches of this round
+    as the shared ledger has them (comir's 0497 did the same for + 60 to +
+    72). If 0497 lands first, its row at + 73 replaces a padding row.
+  - kWorldValueReaders, room 26:
+    - 273 used alone, read by bit 67;
+    - 270 used alone, read by + 202.
+    Sam & Max's "use" reader rows are played with the hand's sentence, verb
+    3 / event 3, as 0449's freezer's are.
+  - kWorldValueRevealeds: {6, 26, 272}.
+  - samnmax 20 -> 21 (export version 46), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The S&M reader loop: a row whose `reads` is the thing's own -32 kept
+    class is played from the picture that an earlier valued answer in that
+    place leaves the thing in. 273's answer leaves 270 at picture 1, and
+    the new engine asks for 270's answer from 1. Before, it was played from
+    0 only.
+  - Sam & Max's one-thing runs: a thing that is away at start and listed in
+    kWorldValueRevealeds is run as the others are, touchable, from its
+    pictures 0 and 1. The replay order loop skips it the same way. 272 now
+    has its own records; its look takes it, so it is carryable in the
+    answers of two.
+  - The talks export's check of kWorldEntryValues: when the plain arrival
+    does not leave the value set, the place is come into again and played on
+    (frames, walks, lines passed, cut-scenes skipped where they can be) until
+    it is back in the place with the value set, for at most 2400 frames.
+    Before, the arrival's 60 cycles stopped in local 217 on a walk, and the
+    check failed ("a place's entry not setting its value", which fails
+    export_worlds.py). The "unless" half of the check is unchanged. Every
+    other game's rows pass on the first arrival as before, so they are
+    unaffected.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - No engine code change was needed. The rows go through the existing
+    paths: entryValues on arrival, value readers with valuesAfter, touches,
+    and plain records.
+  - New verbs self-test case "Sam & Max's dunk booth" in
+    samnmaxTalksPlayed. Its steps:
+    1. Room 25 is come into from room 24 by its door; bits 66 and 67 are
+       kept.
+    2. Room 26: neither the hatch nor the globe is touchable, and nothing
+       is carried.
+    3. The booth's door is used through the use pointer. Its lines are said
+       in turn as recorded for bit 67. Then the mange is carried, bit 67 is
+       clear, + 202 is 1 and the hatch is touchable.
+    4. The hatch is used. It is in picture 2, the globe is touchable, the
+       hatch is not, and + 202 is 0.
+    5. A save and a load.
+    6. The globe is looked at and carried by its picture.
+    7. The door again gives only its plain lines and gives nothing.
+    8. A save and a load.
+  - New summary line "selftest Sam & Max's dunk booth: N of M played ...".
+- Root.
+  - tools/test_panel.cpp:
+    - The kept-class count asserts go from 60 to 203 (five of them).
+    - The kept-class loop skips rows of no game at + 60 to + 201 (as 0497).
+    - 0324's box rows leave out room 26.
+    - The unless-rows count goes from 1 to 2.
+    - 0504's version check is now "at least".
+    - New 0505 case: the entry rows in order; the kept values; + 202 is
+      {270, -32}; + 60 to + 201 are rows of no game; room 26's two readers;
+      272 revealed (and not 270 or 269); version 46.
+  - tools/test_sandbox_engine.py: the new line is checked, gated on
+    samnmax-v46 and rooms 24, 25 and 26.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    0505 PASS line.
+  - Sam & Max-only export compared with 0504's: only samnmax-things.svo and
+    the marker (v45 -> v46) differ. Export rc 0, with no "not as its scripts
+    have it" warnings.
+  - Export counts:
+    - one-thing runs: 1664 runs and 1588 answers -> 1672 and 1596 (272's
+      runs);
+    - valued answers: 30 -> 34;
+    - two things: 16142 runs and 755 answers -> 16746 and 763; 33 things
+      can be carried, was 32 (the globe).
+  - Export log: "270 made touchable by 273's answer", "272 made touchable by
+    270's answer (only that)", "thing 269 given: icon 1027".
+  - Records the plain one-thing files hold for every other thing are
+    unchanged (all of them were dumped and compared, 0504 against 0505).
+  - Verbs self-test:
+    - Dunk booth: 1 of 1 played, 8 lines said in turn, 1 kept, 0 failed.
+    - Sam & Max one thing: 1574 of 1584 records (10 away) -> 1572 of 1590
+      (18 away). +8 are 272's records, counted away: the globe is
+      untouchable until the hatch is open. -2 are 273's plain Use records,
+      now played as its reader's records.
+    - Sam & Max two things: 650 of 656 -> 655 of 663 (7 away). These are
+      answers with the globe held.
+    - "Sam & Max whole": several-lines records 152 of 152 -> 152 of 156,
+      and lines by someone else 315 of 315 -> 315 of 327. The added
+      records are the globe's, which are not tried while it is away. None
+      failed.
+    - Mystery Vortex 1 of 1. Every other line is the same as 0504's. Exit 17
+      with both binaries, from the same two lines that were already failing
+      (Fate of Atlantis's fist fight and the verbs summary).
+  - Doors and tour self-tests: the same as 0504's, 0 failed.
+  - Mutations, each caught by test_panel:
+    - the arrival row's room 25 -> 24 (the 0505 case);
+    - the door's reader bit 67 -> 68 (the reader-reads-a-kept-value check);
+    - 270's kept class dropped to a row of no game (the padding check);
+    - the version 21 -> 20;
+    - the globe's revealed row moved to 271 (the 0505 case).
+  - Two full exports of all games with the 0505 binary: byte for byte the
+    same as each other. Against 0504's full export, only
+    samnmax-things.svo differs, plus the marker (samnmax-v45.svx ->
+    samnmax-v46.svx). The full export's samnmax-things.svo is the same as
+    the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0504's trees and give the
+    tested trees exactly.
+- Not modelled (the user's choice: the simple way).
+  - Max stays carried while he is in the booth (global 80's setOwner(35, 3)
+    is not followed). Room 25's and 26's entries do not put actor 3 in the
+    booth.
+  - Room 26's entry cut-scene while bit 67 is set (local 206) is not
+    played: the reader export writes bit 67 after the arrival, so the entry
+    does not see it.
+  - Global 45's travel-map button (the Mystery Vortex) is not modelled
+    here.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0504: kept class +202 placed after stack16's +73,
+  +74..+201 padded with rows of no game;
+  kWorldKeptValues/Revealeds/EntryValues tails merged; test_panel's
+  no-game-row check made range-free (any slot), 0505's +60..+201 loop
+  asserts "not Sam & Max's" instead of "no game"; kept-class totals 74->203.
+  Review fix (CONFIRMED snma minor): the new entry-values replay runs for
+  Sam & Max only (_game.id == GID_SAMNMAX), so every other game's rows are
+  checked as before.- 0505: kept class +202 placed after stack16's +73,
+  +74..+201 padded with rows of no game;
+  kWorldKeptValues/Revealeds/EntryValues tails merged; test_panel's
+  no-game-row check made range-free (any slot), 0505's +60..+201 loop
+  asserts "not Sam & Max's" instead of "no game"; kept-class totals 74->203.
+  Review fix (CONFIRMED snma minor): the new entry-values replay runs for
+  Sam & Max only (_game.id == GID_SAMNMAX), so every other game's rows are
+  checked as before. Stacker fix, found by the sandbox suite on the stack:
+  the verbs self-test's Sam & Max 'whole' totals (several lines, lines by
+  someone else, past the second, icons) count only the records it tries, not
+  those of a thing away (the snow globe's, untouchable until the hatch is
+  open), as its record count already leaves them out (152 of 156 and 315 of
+  327 -> all). snma's own run hid it: its base's verbs check was failing
+  already (Atlantis's fist fight, fixed in stack16). Strengthened
+  (coordinator): the away records that want something, left out, are tallied
+  with their reason in a self-test line of their own (snow globe's vs
+  others'), others fail the self-test, and test_sandbox_engine.py reads it:
+  every one the snow globe's (room 26, 272), none of others.
+
+## Patch 0506 — Sam & Max's ice pick, cork and snow globe: the pick given to the psychic repairman, the pick on the cork, the cork on the globe, each kept by its class (samnmax export version 47)
+
+Written on 0505 (samnmax export version 46), on the live tree at 0483
+(8591b97) with 0496 and 0504. Plan: S/snm10/design.md, D2. Checked against
+the original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 30, the psychic repairman (actor 5, costume 158), local script
+    209, given the ice pick (530):
+    - while 530 still has class 6: a long cut-scene that waits on var323
+      being 0, 1 or 2; then 530's class 6 is taken and local 215 starts;
+    - without class 6: lines only.
+  - The cork (496, room 53), event 3:
+    - while its own class 6 is clear: a doSentence swap;
+    - otherwise, with the pick whose class 6 is clear: the cork's class 6
+      is taken (it is cut free);
+    - with the pick still class 6: lines;
+    - anything else: global 63.
+    The pick's event 3 hands the sentence on to the thing it is used on.
+  - The globe (272), event 3 with the cork while the cork's class 6 is
+    clear: setClass(272, 7) and global 32 (the cork used up).
+  - None of these classes was kept, so in the new engine each answer was
+    the first one (none of the three steps ever happened).
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses at + 203 to + 205: {6, 530, -6}, {6, 496, -6},
+    {6, 272, 7}. The two -6 are negatives because the game starts both
+    things with class 6, so each value is 1 once the class is taken. All
+    three are in kWorldKeptValues as {1}. Slots used: + 202 to + 205 in all
+    (0505's + 202).
+  - kWorldValueReaders:
+    - {6, 30, kWorldPersonThing + 158, Give, 530} read by + 203;
+    - {6, 53, 496, Use, 530} and {6, 56, 530, Use, 496}, both read by
+      + 203;
+    - {6, 26, 272, Use, 496} and {6, 53, 496, Use, 272}, both read by
+      + 204.
+    The last four are played in the box, because each thing is carried
+    from that room.
+  - samnmax 21 -> 22 (export version 47), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc, the S&M reader loop).
+  - A row of a person (kWorldPersonThing + costume): played as given to
+    them where its people are found (heldOn's actor entry). Its answer is
+    filed as kWorldVerbGive. Before this, Sam & Max's reader loop played only
+    things.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - Only the self-test is added: the new engine already plays a person's
+    valued answer (given to them by a tap) and a box use's valued answer.
+  - New verbs self-test case "Sam & Max's cork" in samnmaxTalksPlayed.
+    Its steps:
+    1. The three things are carried; room 30 is shown; nothing is kept.
+    2. The cork used on the globe in the box: its lines as recorded at
+       value 0; nothing is kept and the cork stays.
+    3. The pick used on the cork in the box: its lines at 0; the cork is
+       not cut free.
+    4. The pick held from the box and given to the repairman by a tap: his
+       lines in turn as recorded at 0 (more than one). Then + 203 is 1 and
+       the pick is kept.
+    5. Given again: his lines at 1; nothing more is kept.
+    6. The pick on the cork: its lines at 1, then + 204 is 1 and both are
+       kept.
+    7. A save and a load.
+    8. The cork on the globe: its lines at 1, then + 205 is 1, the cork is
+       used up and the globe is kept.
+    9. A save and a load.
+  - New summary line "selftest Sam & Max's cork: N of M played ...".
+- Root.
+  - tools/test_panel.cpp:
+    - kept-class counts 203 -> 206 (five asserts);
+    - 0324's box rows leave out rooms 30 and 53;
+    - the 0505 case skips the globe's new box row in room 26, and its
+      version check is now "at least";
+    - new 0506 case: + 203 to + 205, the five rows, version 47.
+    - Two general checks of person readers (from 0311/0313) allowed only
+      people given to through a thing (kWorldGivenAs). They now also allow
+      a game of things held (worldHeldThing), whose people are given to as
+      they stand. Sam & Max is the only such game.
+  - tools/test_sandbox_engine.py: the new line is checked, gated on
+    samnmax-v47 and rooms 30, 53 and 56.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    0504, 0505 and 0506 PASS lines.
+  - Two bugs were found by the first run and fixed before the final run:
+    - a comment in the Valued line had swallowed the rest of the line, so
+      the things file had valued answers with unset with/value, and the new
+      engine refused it ("an answer twice");
+    - test_panel's two person-reader checks (see Root).
+  - Sam & Max-only export compared with 0505's: only samnmax-things.svo and
+    the marker (v46 -> v47) differ. Export rc 0. Valued answers 34 -> 44 (5
+    rows x 2 values). Two things: 16746 -> 16756 runs, 763 answers.
+  - Verbs self-test:
+    - Cork: 1 of 1 played, 14 lines said in turn, 1 kept, 0 failed.
+    - Dunk booth 1 of 1 and Mystery Vortex 1 of 1, as before.
+    - Sam & Max two things: 655 of 663 -> 650 of 658 (8 not tried, as
+      before): 5 fewer records of two things, because these pairs are now
+      answered by their values. The held speakers line went from 73 to 69
+      for the same reason.
+    - Sam & Max one thing: unchanged, 1572 of 1590.
+    - Every other line is the same as 0505's. Exit 17 as before, from the
+      same two lines that were already failing.
+  - Doors and tour self-tests: the same as 0505's, 0 failed.
+  - Mutations, each caught by test_panel:
+    - 530's class 6 -> 7;
+    - the cork-on-globe row's reads + 204 -> + 203;
+    - the globe-on-cork box row dropped;
+    - the version 22 -> 21;
+    - the repairman's row as Use instead of Give.
+  - Two full exports of all games with the 0506 binary: byte for byte the
+    same as each other. Against 0505's full export, only
+    samnmax-things.svo differs, plus the marker (samnmax-v46.svx ->
+    samnmax-v47.svx). The full export's samnmax-things.svo is the same as
+    the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0505's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The pick used on the cork while the cork lies in room 53: only the
+    box's rows are modelled.
+  - The pictures the box shows the three in, by those classes.
+  - var323, which the repairman's cut-scene waits on, is played through by
+    the export, not kept. Local 215, which his cut-scene starts, is not
+    followed further.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0505: kept-class totals 203 -> 206 on stack16's
+  count asserts too; otherwise as written.
+
+## Patch 0507 — Monkey Island's shop's sale paid at its door (the sword and the shovel, the storekeeper's sale begun as the one played walks out with them unpaid) and Captain Smirk's fee paid before his training (monkey export version 46)
+
+Written on the live tree at 8591b97 with 0491 applied (monkey at v45).
+Item A1 of the Monkey Island plan (S/mi12s/design.md). Checked against
+the VGA floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The shop's door (room 30, 401).** Its Walk (event A, open) runs local
+  script 204. That script counts the sword (402) and the shovel (410)
+  carried but not paid for (bits 98 and 99). If there are none, the one
+  played goes out to the high street (room 34). Otherwise the storekeeper
+  walks in and his sale (local 211) begins. In the new engine the door was
+  only a door, so the sword and the shovel could be walked out unpaid.
+- **The storekeeper's sale (408, local 211).** It offers each unpaid thing
+  that is carried: the sword for 100 pieces of eight, the shovel for 75.
+  Its first choice pays only when there is enough money. Its last choice
+  turns the sale down, and the thing is taken back to its place. After
+  each purchase the menu comes back, and the mints (1) are offered as
+  before. 0491 filed this talk with nothing carried, so neither sale was
+  ever filed.
+- **Captain Smirk (room 43, 592: Open; global script 57).** Once asked
+  (bit 106), his fee menu offers the fee with more than 30 pieces of eight.
+  It costs 30 and sets bit 107. Then his sword menu trains with the sword
+  carried. The new engine's duel trained him for the pieces of eight
+  carried (0298), with no fee paid.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCarriedValues + 14 {0, {30}, {402}} and + 15 {0, {30}, {410}}
+    (16 rows, was 14). kWorldKeptValues: bits 98, 99, 106 and 107.
+  - kWorldTalks: the storekeeper's row also reads + 14, + 15, bits 98 and
+    99. New rows: the shop's door {0, 30, 401, Walk, read by + 14; also
+    + 15, 98, 99, 420} and Smirk's {0, 43, 592, Open, read by bit 106}.
+  - kWorldTalkMoneyCounts: both of the shop's talks {75, 76, 100, 101,
+    175, 176} and Smirk's {31}. kWorldTalkMoneyCuts is now 6 (was 3), and
+    Monkey Island 2's row is padded with zeros. Each sale is offered again
+    after another purchase, and the mints for 1 can be bought first, so
+    each price and one more is a count.
+  - kWorldTalkBegins: the door's talk begins only with 401 shown open
+    (kWorldThingPicture + 401 at 1; new kWorldPictureValues row {0, 30,
+    401}). Smirk's talk begins only with bit 107 clear. kWorldTalkBegins
+    has 22 rows (was 20).
+  - kWorldTalksElsewhere {0, 43, 592, Open, 0, {76}}: his close-up.
+  - kWorldTapTalks {0, 30, 401, Walk} (3 rows, was 2).
+  - New table kWorldTalkHandOffs {game, room, object, kind, var} with one
+    row {0, 43, 592, Open, bit 107}. A talk whose step sets `var` ends
+    there. The export plays no further than the next menu, and the new
+    engine goes on by its own rules (here duelTrain, the training).
+  - "monkey-v46".
+- Export (engines/scumm/scummverse_world_export.inc):
+  - A talk of kWorldTalkHandOffs ends at the first menu after its value
+    is set. If no step sets it, the export warns.
+  - A door's Walk of kWorldTapTalks may play only as walking through: no
+    menu, nothing left, paid, given or taken, and the one played in
+    another place. Lines heard there belong to that place's entry (room
+    34's global 47). Such a run is not filed as a way of beginning, so the
+    door stays a door. If no run plays this way, the export warns.
+  - Money bands of kWorldTalkMoneyCounts that play the same graph as the
+    band below them are filed as one way. The storekeeper's talk had 193
+    ways, more than a file holds (128); it now has 75, and the door's 48.
+- Talks library (common/scummverse_talks.cpp, scummverse_talks_engine.h):
+  TalksBridge::opens(game, index, values, count, money) says whether a
+  talk has a way of beginning at these values without beginning it.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - A tap on a door of kWorldTapTalks whose talk opens now walks to it,
+    and the talk begins there instead of going through. tapTalkNow
+    checks a door's Walk with TalksBridge::opens.
+  - A step that sets a hand-off's value is remembered. When its talk
+    ends, the duel's training (duelTrain) is played for that thing.
+    duelTrain: an untrained player now needs the sword carried and, where
+    the trainer has a hand-off, its value set. Otherwise the pieces of
+    eight are still needed, as before.
+
+### Results
+In Explore mode, walking out of the shop with the sword or the shovel
+unpaid brings the storekeeper in, and his sale begins at the door:
+- Turn it down and the thing is taken back.
+- Pay 100 or 75 pieces of eight and bit 98 or 99 is kept; after that the
+  door goes out to the high street.
+- Smirk asks his fee once asked. Paying 30 starts his training, if the
+  sword is carried.
+
+**Stack 0507 only together with 0508.** With 0491 and 0507 alone, a
+player's purse never goes above 2 pieces of eight: 0491's map pirate
+pays 2, and the circus's 478 (0508) cannot be had yet. Yet 0507 makes the
+sword cost 100 (turning the sale down takes it back), the shovel 75, and
+Smirk's training need his 30 fee paid. So with 0507 but not 0508, the
+sword and the training cannot be had in Explore: a dead end. The
+self-tests miss this because they set the purse directly. With 0508
+stacked too, the circus pays 478 and the sale and the fee can be paid.
+
+In the export only Monkey Island's files change: monkey-talks.svq (the
+storekeeper's talk by what is carried, the door's talk, Smirk's) and
+monkey-v46.svx, which replaces v45. Story mode is untouched.
+
+### Tests
+Built on live 8591b97 + 0491, configured with the absolute path. Every
+heavy job went through the gate with make -j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21. test_panel's
+  new "from 0507" case checks every row above. Counts this tree changes
+  (the stacker fixes them): kWorldTalkBegins 22 (asserted), kWorldTapTalks
+  3, kWorldTalkMoneyCounts 4 (and kWorldTalkMoneyCuts 6),
+  kWorldCarriedValues 16, kWorldPictureValues 8, kWorldTalksElsewhere 10.
+  New table: kWorldTalkHandOffs (1). No kept-class slots used.
+  - After the pre-stack review, this patch's own new count asserts are
+    lower bounds: kWorldTapTalks >= 3, kWorldTalkHandOffs >= 1,
+    kWorldTalkMoneyCuts >= 6 (its first six counts checked),
+    kWorldTalkMoneyCounts >= 4, kWorldCarriedValues >= 16. They no
+    longer break when indybuild's 0570 takes kWorldTalkMoneyCuts to 8.
+    0570's new trailing "shares" field still needs a 0 on 0507's four
+    WorldTalkMoneyCount rows, and their counts padded to 8.
+  - For the stacker: kWorldTalkBegins == 22 is still exact, as this
+    assert has always been. kWorldCarriedValue + 14 and + 15 (the sword
+    and the shovel, kWorldCarriedValues[14] and [15]) are positions. If
+    another patch puts a row before them (snmd's 0539 hand is provisional
+    + 12), renumber them, including the python check on 0x6800 + 14.
+  - The review fixes are test-only. They were re-run: unit tests 21 of 21 on this tree; the 8 catalog mutations are all still caught (exit 134, the same test_panel lines), and the control passes.
+- Monkey-only export: exit 0, monkey-v46. Against 0491's (S/mi1r/w1), only
+  monkey-talks.svq differs, and v45.svx is now v46.svx.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's shop paid: 5 of 5 ... 2 paid,
+  15 choices, 1 kept through saves and loads; 0 failed". Sword fighting is
+  5 of 5, with the trainer's case now paying the fee in Smirk's talk. The
+  only other lines that changed against 0491's run are the turn counts of
+  Full Throttle's ride and Atlantis's fist fight, which follow the number
+  of random draws made before them.
+- Doors self-test: exit 0, PASS. Tour self-test: exit 0, PASS (796 stops,
+  0 not shown, 0 failed). Both logs' selftest lines are the same as 0491's.
+- Two full exports of all 12 games: exit 0 and byte-identical (1273 files).
+  Against 0491's (S/mi1r/f1), only monkey-talks.svq differs, and
+  monkey-v45.svx is now monkey-v46.svx.
+- check_shop_paid (tools/test_sandbox_engine.py) on that full export:
+  passes (2483 steps). Its self-test line regex matches this run's verbs
+  log (5 of 5, 2 paid, 1 kept).
+- Catalog mutations, each caught by test_panel (abort): the sword's carried
+  row's thing; the hand-off's value (107 to 106); the door's tap verb (Walk
+  to Open); the door's last money count (176 to 177); the door's begin
+  value (open 1 to 0); bit 99 dropped from the door's values; bit 107's
+  kept row removed; the version. The real catalog passes.
+- Engine mutations, each caught by the verbs self-test (exit 17), then the
+  source restored and rebuilt:
+  - the door tap's talk branch removed: shop paid 0 of 5;
+  - the hand-off's training after the talk removed: sword fighting fails
+    in the trainer's case.
+
+### Not done
+- The storekeeper's errand and credit choices, his safe and the note of
+  credit (A3).
+- Smirk's first meeting (bit 106 clear) is filed as his talk plays it,
+  close-up included. His duel itself is 0298's.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story differential
+and the full tools/test_sandbox_engine.py were not run here; the stacker
+runs them. Only its new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export, verbs, doors and tour self-tests,
+two byte-identical full exports differing from 0491's only in monkey's
+files, and catalog and engine mutations. Not tested on an iPhone.
+
+- Stacked in stack17 on 0506: kept values/picture values tails merged;
+  test_panel picture-values allowlist takes the union (0507's shop door with
+  stack16's FT/Dig clauses); talk_steps signature takes 0507's moneys= on
+  stack16's body.
+
+## Patch 0508 — Monkey Island's circus: the Fettucini brothers' talk, its wait for the pot given, the cannon and its 478 pieces of eight, and the tent shut after (monkey export version 47)
+
+Written on 0507 (live 8591b97 + 0491 + 0507; monkey at v46). Item A2 of
+the Monkey Island plan (S/mi12s/design.md). Checked against the VGA
+floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The circus (room 51).** It is reached by the tent (room 52, 621, a
+  door on the map). Its entry runs local script 207. That script meets
+  the brothers (bit 71) and asks (bit 72). After their offer it hands
+  the player back control and waits with its own verb script (local
+  200) until bit 103 is set. Giving the pot (333) to either brother
+  (costume 27, actors 3 and 4) sets bit 103. So does using the pot alone.
+  Then come the cannon (bit 118) and 478 pieces of eight, and the player
+  is put out by the tent. Without the pot, the talk is over at the offer.
+- In the new engine the circus had no talk, so its 478 pieces of eight
+  could never be had. The tent could also be walked into again after.
+  In the game the tent's own script refuses with a line once bit 103 is
+  set.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCarriedValues + 16 {0, {41}, {333}}: the pot (17 rows, was 16).
+  - kWorldKeptValues: bits 71, 72, 103 and 118.
+  - kWorldTalks: the circus's arrival {0, 51, kWorldArrivalAnswer, Walk},
+    read by bit 71; also bit 72 and + 16.
+  - New table kWorldTalkWaits {game, room, object, kind, verbs, verbVar,
+    objectVar, withVar, thing, costume, bit} with one row {0, 51, arrival,
+    Walk, 200, 107, 108, 110, 333, 27, bit 103}. In that talk, the menu
+    after the offer is a wait. Its one choice is the pot given to a
+    brother (or used alone). The talk plays on once bit 103 is set.
+  - kWorldValueReaders {0, 52, 621, Walk, reads bit 103}: the tent's
+    line once the pot is given.
+  - kWorldDoorLocks {0, 52, 621, bit 103, no key, locked at 1}: the tent
+    is a map door, and the new engine's door taps do not read
+    kWorldValueReaders (locked rows 2, were 1).
+  - "monkey-v47".
+- Talks file (common/scummverse_talks.h/.cpp, scummverse_talks_engine.h):
+  - Version "SVQ7", written only where a menu is a wait. Each menu has a
+    u16 before its choices: the costume the wait waits on (0 for none).
+  - A wait has exactly one choice, with a thing's number and no text.
+  - TalksBridge::menuWait() gives the costume.
+- Export (engines/scumm/scummverse_world_export.inc):
+  - A talk of kWorldTalkWaits files its wait as such a menu. Without the
+    thing carried, the talk is over at the wait.
+  - With the thing, the export gives it as a player's tap does. It puts
+    the game's verb Give in verbVar, the thing in objectVar and 1 in
+    withVar (the second part of the sentence next). Without withVar, the
+    game's global script 23 puts whatever is under the pointer in 108.
+    The pointer goes on the person as drawn, and the click runs through
+    the game's verb script. The export then plays on until bit 103 is
+    set; if it is not set, the export warns (with the actor, strips and
+    verb script) and tools/export_worlds.py fails.
+  - A locked door with no Open rows is checked by its Walk rows (refused
+    and opened).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - A wait's phase (kDialogWaiting): the panel comes back and any other
+    verb is answered as before.
+  - The thing given to one of the cast in the wait's costume (or used
+    alone) takes the wait's choice, and the talk goes on.
+  - A locked door with no Open answer says its Walk answer.
+
+### Results
+In Explore mode, walking into the circus with the brothers' talk read
+plays their talk. Without the pot it ends at their offer. With it, the
+talk waits: give the pot to either brother and the cannon is played,
+478 pieces of eight are paid, bits 103 and 118 are kept, the pot is gone,
+and the player is out by the tent. After that the tent refuses with its
+line. Only Monkey Island's files change in the export: monkey-talks.svq,
+monkey-things.svo (the tent's answer by bit 103) and monkey-v47.svx,
+which replaces v46. Story mode is untouched.
+
+### Tests
+Built on 0507's tree. Every heavy job went through the gate with make
+-j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21.
+  - test_panel's new "from 0508" case checks every row above, and its
+    0507 case now allows later versions.
+  - test_talks has a new SVQ7 round trip with a wait. After the
+    pre-stack review, its damaged-file case refuses a version one past
+    the newest known, whatever that is. It used to refuse a fixed "SVQ8",
+    which would fail once indybuild's 0570 (planned as SVQ8 after 0508)
+    lands.
+  - For the stacker: indybuild's 0570 also took "SVQ7" (a u8 share per
+    step). Stacked after 0508 it must become SVQ8: written with a wait's
+    u16 and its share byte both, and read as 0508's for 7. The python
+    readers in tools/test_sandbox_engine.py take 2 to 7. For 8 they need
+    0570's share byte too, not only "p += 2 if version >= 7".
+  - After the review, this patch's own new count asserts are lower
+    bounds (kWorldCarriedValues >= 17, kWorldTalkWaits >= 1). The
+    kWorldDoorLocks locked == 2 count is still exact, as that assert has
+    always been. kWorldCarriedValue + 16 (the pot) is a position and must
+    be renumbered if another patch puts a carried row before it.
+  - The review fixes are test-only. They were re-run: unit tests 21 of 21 on this tree (test_talks included); the 8 catalog mutations are all still caught (exit 134, the same lines), and the control passes.
+  - Counts this tree changes (the stacker fixes them):
+    kWorldCarriedValues 17, kWorldDoorLocks' locked rows 2 (asserted),
+    kWorldValueReaders + 1, kWorldKeptValues + 4. New table:
+    kWorldTalkWaits (1). No kept-class or ValueBits slots used.
+- Monkey-only export: exit 0, monkey-v47. Against 0507's, only
+  monkey-talks.svq and monkey-things.svo differ, and v46.svx is now
+  v47.svx.
+  - "Code for object 3 not in room 51" warnings now appear. They come
+    from the game's global script 23 hovering over a brother, as a
+    player's pointer does.
+  - check_circus (tools/test_sandbox_engine.py) on that export: passes
+    (110 steps). check_shop_paid: passes.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's circus: 3 of 3 ... 478 pieces
+  of eight; the tent after; 7 choices), 1 kept through saves and loads;
+  0 failed". The new test_sandbox_engine.py regex matches it. Every other
+  selftest line is identical to 0507's run.
+- Two full exports of every game (2743 s and 2660 s): exit 0 both, and
+  byte-identical (diff -r, 1273 files). Against 0507's full export, only
+  monkey-talks.svq and monkey-things.svo differ, and monkey-v46.svx is
+  now monkey-v47.svx.
+- Doors and tour self-tests on that full export: exit 0 both. Their
+  selftest lines are identical to 0507's runs (7 doors lines; tour 796
+  stops).
+- Catalog mutations, each compiled into test_panel against a mutated
+  catalog: all 8 caught (exit 134). The pot's thing 333 to 334 (line
+  9529); the wait's bit 103 to 104 (9535); its withVar 110 to 109
+  (9535); the tent's lock locked 1 to 0 (5145); the tent's reader by bit
+  118 (9544); bit 103's kept row removed (2432); the arrival without + 16
+  (9532); the version 22 to 21 (9526). The unmutated control: exit 0.
+- Engine mutation: the sandbox line that takes a give as the wait's
+  choice removed. The verbs self-test then fails (exit 17, "circus: 1 of
+  3", 1 failed). The real build was then restored: make exit 0, and the
+  source matches (cmp).
+
+### Not done
+- The pot used alone, which the game also accepts: the new engine takes
+  it as the wait's choice (the same step as the give), but the export
+  plays only the give, and the self-test only gives it to a brother.
+- The self-test checks the tent refuses after; it does not check the
+  tent's line.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story
+differential and the full tools/test_sandbox_engine.py were not run
+here; the stacker runs them. Only their new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export, verbs, doors and tour
+self-tests, two full exports, and catalog and engine mutations. Not
+tested on an iPhone.
+
+- Stacked in stack17 on 0507: talk-wait hook kept after stack16's 0494
+  ending hook in sandbox's use path.
+
+## Patch 0509 — Monkey Island's safe: the storekeeper sent off on his errand, the safe's handle by its code, and the note of credit (monkey export version 48)
+
+Written on 0508 (live 8591b97 + 0491 + 0507 + 0508; monkey at v47). Item
+A3 of the Monkey Island plan (S/mi12s/design.md). Checked against the
+VGA floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The shop (room 30).** The storekeeper (actor 11, costume 28) stands
+  by the safe. Pulling or pushing its handle (404) gets his line while he
+  is in the room. Once the sword is paid for (bit 98), his talk (408)
+  offers his errand (choice 122, local script 211): he walks out by the
+  door and is put in no room. Global script 64 then walks him round the
+  island.
+- While he is away, the handle's Pull and Push run local script 202 with
+  0 and 1. That script steps the handle's picture (201: var 224 over 404
+  to 407), counts the steps one way (226; more than 4 resets), and at a
+  change of way checks the count against the turn's digit (220 + 225;
+  wrong clears bit 73) and turns (225; past the fourth resets). On the
+  fourth turn's count with bit 73 still set, the safe opens and shuts
+  (403, global scripts 25 and 26). The first time (bit 320) the note of
+  credit (411) is picked up; after that, a line. Then 203 resets it all.
+  The code (220 to 223) is drawn once by 205, each digit 1 to 4.
+- In the new engine the errand was filed (0507's talk) but nothing came
+  of it. The storekeeper stayed on the stage, the handle had only his
+  line, and the note of credit could never be had.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCastAways + {0, 11, 30, away 0, talk 408, no fight}: the
+    storekeeper's errand. `after` 0 marks a row with no fight (2 rows,
+    were 1).
+  - New table kWorldCastBacks {game, actor, costume, shown[2],
+    untouched}, one row {0, 11, 28, {412, 932}, 408}. While he is away
+    his costume is off the stage and 408 is untouchable. When the player
+    leaves the shop he is back: his value is let go, and 412, 932 and 408
+    are as the shop has them.
+  - New table kWorldTurnLocks, one row: the handle 404 (pictures 404 to
+    407), Pull and Push, the code {3, 1, 4, 2}, vars 220/225/226/227/224,
+    bit 73, scripts 203 (reset), 205 (draw, 1 to 4), 202 (step), away
+    kWorldCastAway + 11, the note 411, bit 320. Helpers worldTurnStep,
+    worldTurnOpensNext and worldTurnBeforeLast play 202's rules.
+  - **New pseudo-value kWorldTurnLockValue = 0x7DC0** (+ the row's
+    index). It sits in the free space between kWorldTrialWord (0x7D80,
+    one value) and kWorldRoadMet (0x7E00). Its
+    value is 0 with him in, 1 away, 2 away with the next push opening
+    the safe (bit 320 clear), 3 the same with bit 320 set.
+  - kWorldKeptValues: kWorldCastAway + 11, bit 320, and the turn lock's
+    value (1, 2, 3).
+  - kWorldValueReaders: 404's Pull and Push read the turn lock's value.
+  - "monkey-v48".
+- Export (engines/scumm/scummverse_world_export.inc):
+  - The turn lock's value is read from and written to the game's vars:
+    actor 11's room, the code, and the state 202 leaves before the last
+    push (or a reset), the handle's states and bit 320. It is written
+    again after the shop's entry, because the entry draws the code, may
+    leave him away at random, and resets the lock.
+  - The cast-away fight check skips rows with no fight.
+  - New check per turn lock: the code's draw (205 run 8 times, each digit
+    1 to 4). With him in, a pull turns nothing. Away, the handle is
+    pulled and pushed by the code, by the code again (the note only
+    once), with a wrong count, and pulled past four. After each tap the
+    vars, the handle's state, 411's owner and bit 320 are compared with
+    worldTurnStep. The game's random seed is put back after. A mismatch
+    warns "(kWorldTurnLocks)", and tools/export_worlds.py fails on it.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - The errand's choice keeps kWorldCastAway + 11. The storekeeper goes
+    off the stage at once, and 408 becomes untouchable.
+  - While he is away, the handle's Pull and Push play the game's answer
+    for the turn lock's value, then the step (turnLockTap). The handle is
+    shown in the picture the rules turn it to.
+  - The lock's state is the engine's own and is not saved. Entering the
+    shop resets it, as the game's entry does: the handle's kept pictures
+    are let go, so it shows its first picture again. Leaving the shop brings the
+    storekeeper back (castBackLeaving).
+
+### Results
+In Explore mode, with the sword paid for, the storekeeper's talk offers
+his errand. Choose it and he is gone from the shop, and his talk's 408
+can no longer be tapped. Pull and push the safe's handle by its code
+(pull 3, push 1, pull 4, push 2). The handle turns picture by picture,
+and on the last push the safe opens: the note of credit (411) is carried
+and bit 320 is kept. Opened again, it gives no second note, only the
+game's line. A wrong count, or more than four steps one way, resets the
+handle, as the game's 202 does. While he is in, the handle has only his
+line. Leave the shop and come back, and he is back behind the counter.
+The note and bit 320 last through a save and a load.
+
+In the export only Monkey Island's files change: monkey-talks.svq,
+monkey-things.svo (404's Pull and Push by the turn lock's value) and
+monkey-v48.svx, which replaces v47. Story mode is untouched.
+
+### Tests
+Built on 0508's tree. Every heavy job went through the gate with make
+-j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21.
+  - test_panel's new "from 0509" case checks every row above. It also
+    plays worldTurnStep through the code (opens on the last push only),
+    a wrong count (never), and five pulls (reset), and checks
+    worldTurnBeforeLast.
+  - Counts this tree changes (the stacker fixes them):
+    kWorldCastAways 2 (asserted exact, as that assert was),
+    kWorldKeptValues + 3, kWorldValueReaders + 2. New tables:
+    kWorldCastBacks (1) and kWorldTurnLocks (1), whose asserts are lower
+    bounds. One new pseudo-value: kWorldTurnLockValue 0x7DC0. No
+    kept-class or ValueBits slots used.
+- Monkey-only export: exit 0, monkey-v48. Against 0508's, only
+  monkey-talks.svq and monkey-things.svo differ, and v47.svx is now
+  v48.svx. The new turn-lock check gave no warning.
+  - Mutating worldTurnStep (more than five steps one way to reset, not
+    four) makes that check warn "2 not as its rules play it
+    (kWorldTurnLocks)", and tools/export_worlds.py fails (exit 1). So
+    the check does run and does compare against the game's 202.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's safe: 5 of 5 played ... 44
+  steps, 2 choices), 1 kept through saves and loads; 0 failed". The new
+  test_sandbox_engine.py regex matches it. Every other selftest line is
+  identical to 0508's run.
+- Two full exports of every game (2334 s and 2642 s): exit 0 both, and
+  byte-identical (diff -r). Against 0508's full export, only
+  monkey-talks.svq and monkey-things.svo differ, and monkey-v47.svx is
+  now monkey-v48.svx.
+- Doors and tour self-tests on that full export: exit 0 both. Their
+  selftest lines are identical to 0508's runs (tour: 796 stops, 0
+  failed).
+  - Fixed after the first run. The first build of this patch wrote the
+    handle's four pictures into the kept pictures every time the shop was
+    entered. The tour then failed: "monkey-33 stop 796: a place left
+    changed by the tour (a door opened)", 1 failed, exit 17. mibuild saw
+    the same failure in its stack. Entering the shop now lets the
+    handle's kept pictures go instead, so the tour leaves every place as
+    it found it. Verbs, doors and tour were run again on that build, all
+    exit 0 and identical to 0508's, safe still 5 of 5. The engine
+    mutations below were run again on it too.
+- Catalog mutations, each compiled into test_panel against a mutated
+  catalog: all 10 caught (exit 134). They were: the code's last digit
+  (line 9573); bit 320 to 321 (9575); the cast away's room (9567); the
+  cast back's untouched object (9570); the turn lock's kept 3 (9578); the
+  storekeeper's kept row removed (9568); a reader on 405 (9581); the
+  reset at five (9603); the pseudo-value 0x7D90 (9577); the version
+  (9564). The unmutated control: exit 0.
+- Engine mutations, each run through the verbs self-test (exit 17 each):
+  - the handle's tap (turnLockTap) removed: "safe: 1 of 5";
+  - him not taken off the stage on his errand: "safe: 2 of 5";
+  - him not brought back on leaving the shop: "safe: 4 of 5".
+  The real build was then restored: make exit 0, and the source matches
+  (cmp).
+
+### Not done
+- The credit choice (123: bit 28, not bit 101, not bit 320) is not filed.
+  Its openings would go past the talks file's 128.
+- The code is fixed at {3, 1, 4, 2} (coordinator's Q3: the export checks
+  one draw). The game draws it at random once per playthrough; the
+  export checks that 205's draws stay in 1 to 4, and plays 202 with the
+  fixed code.
+- Not modelled: the entry leaving him away at random (one in four), or
+  while global script 64 runs; script 64's walk round the island; his
+  greeting on his return (local 200, bit 326). He is back as soon as the
+  player leaves the shop.
+- The safe opened in front of the player while he is in (which shows the
+  code) is not played.
+- Stan's use of the note of credit is not in this patch.
+
+### For the stacker
+- The version line: monkey 22 to 23 ("monkey-v48"). It merges next to
+  0484's monkey2 36 on the same line.
+- kWorldCastAways == 2 is exact, as that assert was. The new tables'
+  asserts are lower bounds. kWorldTurnLockValue + 0 is its row's index.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story
+differential and the full tools/test_sandbox_engine.py were not run
+here; the stacker runs them. Only their new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export with its new check (and that
+check's mutation), the verbs, doors and tour self-tests, two full
+exports, and catalog and engine mutations. Not tested on an iPhone.
+
+- Stacked in stack17 on 0508: mi1a's final; version monkey 23; the version
+  comment's monkey notes added (21 from 0507, 22 from 0508, 23 from 0509,
+  after monkey2's 36 from 0484; none were there before); its tables
+  (kWorldCastBacks, kWorldTurnLocks, kWorldTurnLockValue 0x7DC0) merged
+  clean; kept class + 54 only read.
+
+## Patch 0510 — Fate of Atlantis's room 7: the cat figurines drawn, the cat's gone once taken (atlantis export version 46)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 46 ("atlantis-v46", catalog `? 21`). It is incremental on 0499
+(v45; base live 8591b97 plus atlr's 0485, 0486 and 0499) and is item 1 of
+S/atl13/design.md. Room 7 was re-read with descumm on the DOS floppy
+edition. Nothing from the game's scripts or text is copied here; numbers
+only.
+
+### What the original does
+
+- Room 7's entry (in the game proper, bit 69 set) dresses actors 5 to 8 in
+  costume 128 (elevation 20, scale 255, facing 180) at the feet of the four
+  figurines 116 (70,158), 117 (88,153), 118 (111,149) and 119 (127,146).
+  The figurines themselves are objects with no picture of their own that
+  matters: what is seen are the actors.
+- The entry finds the trap's figurine (the one with class 17) and keeps it
+  in Var[209], its actor (figurine - 116 + 5) in Var[212]; the cat's (class
+  18) in Var[210], its actor in Var[213].
+- It takes the trap's actor out of the room, and the cat's once the wax cat
+  (112) is owned by 0 or 1.
+- The cat's figurine's Pick up (local 206, verb 11 on a class-18 statue)
+  picks up 112, takes actor Var[213] out of the room and makes figurine
+  Var[210] untouchable.
+- The intro (local 207) picks the trap and the cat; local 201 makes the
+  trap's figurine untouchable. 0486 fixed them as the export has them: the
+  trap 118, the cat 119.
+
+### Why the new engine did not show it
+
+- The export draws objects, not actors: 116 to 119 were listed in picture 0
+  (nothing drawn), touchable, and the trap's 118 was touchable too.
+- atlr's note: hiding 119 after the cat is taken needs Var[210], which room
+  7's entry sets and the things export never runs.
+
+### On Var[210] (the smallest faithful way)
+
+Var[209], [210], [212] and [213] are scratch variables that about 30 rooms
+reuse, so their value at the export's start says nothing about room 7. The
+entry sets them on every arrival in the game proper. The export already has
+the mechanism for exactly this: `kWorldArrivalVars` rows with `always` 1 are
+written on every arrival, in the scene export and in the things export's
+arrival. Two rows, as the entry sets them for 0486's fixed cat:
+`{4, 7, 210, 119, 1}` and `{4, 7, 213, 8, 1}` (119 - 116 + 5 = 8). No engine
+change is needed for the variable, and nothing outside room 7 reads it.
+
+The trap's figurine: one `kWorldArrivalClasses` row of `var` 0 (0464's
+"on every arrival"), `{4, 7, 0, 0, 118, 32}`: 118 untouchable, as local 201
+leaves it, and never drawn (no actor row).
+
+A probe build (removed before the patch) printed the values the things
+export starts room 7 with: Var[209], [210], [212] and [213] all 0, bit 69
+set (the game proper), 118 with class 17 only (not 32: touchable), 119 with
+class 18. So the cat's Pick up, as exported before, made object 0
+untouchable and moved actor 0: the figurine stayed. With the two arrival
+rows it is 119 and actor 8, as in the game.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldActorThings` gains `{4, 7, 116, 128, 70, 138, 180, 0, 0, 0}`,
+    `{4, 7, 117, 128, 88, 133, 180, 0, 0, 0}`,
+    `{4, 7, 119, 128, 127, 126, 180, 0, 0, 0}` (feet less the elevation of
+    20), appended after the last row. None for 118.
+  - `kWorldArrivalVars`: the two `always` rows above.
+  - `kWorldArrivalClasses`: the 118 row above.
+  - Version `? 21`, header "atlantis-v46".
+- **Export (engines/scumm/scummverse_world_export.inc).** One new rule in
+  the things listing: a thing of `kWorldActorThings` that is touchable and
+  in its place as the export starts is listed in picture 1, the costume, as
+  the new engine shows such a thing while touchable (pictureOf in
+  scummverseExportOwnAnswers already answers 1 for it). Every older actor
+  thing (other games) starts untouchable or already at picture 1, so their
+  files do not change (checked: the full exports differ from 0499's only in
+  Atlantis's files).
+- **Sandbox (engines/scummverse/sandbox.cpp, .h).** A verbs self-test,
+  `atlantisStatuesPlayed`, 3 cases: room 7 come into, 116, 117 and 119
+  drawn (picture 1 over picture 0) and 118 neither drawn nor touchable; 119
+  picked up, the wax cat carried, 119 neither drawn nor touchable, 116 and
+  117 still drawn; the same through a save and a load.
+- **Sandbox, the "unanswered" defaultQuiet check.** It now skips an answer
+  from picture 0 of a thing of `kWorldActorThings`. Such a thing is in its
+  picture 1 whenever it can be tapped, so the export's run "from 0" is its
+  run from 1 and ends at 1. With the figurines now shown, their Open, Close,
+  Push and Pull from 0 (no script entry) read as "changing it" in a
+  defaultQuiet game: 12 failures on the first run, none with the skip. The
+  same skip drops Full Throttle's 2 such records from its count of records
+  "changing it" (164 -> 162 counted, 2 -> 0 changing); Full Throttle is not
+  defaultQuiet, so that count never failed anything.
+- **Tools.** test_panel: a 0510 case (the three rows, costume 128, the
+  elevation, no row for 118 or 112, the 118 arrival class, the two arrival
+  variables, version 46), and two Loom asserts that counted every
+  `kWorldArrivalVars`/`kWorldArrivalClasses` row now skip room 7 of game 4.
+  test_sandbox_engine.py: `answer_effects`, `check_statues`, the statues
+  verbs line (3 cases from v46).
+
+### Tests
+
+All runs through S/fix/heavy.sh, make -j2, on a fresh configure of
+S/atla/root/build/null (absolute engine/configure path).
+
+- Build rc 0. ut/run-all.sh: 21/21 PASS. test_panel: 196 PASS, the 0510 case
+  among them.
+- Atlantis-only export rc 0, no world-things warning. Python on it and on
+  the full export: check_statues 4, check_stones 27, check_fists 15,
+  check_lost2 8, check_lost3 4; on the full export also check_whole_vars
+  565, check_arrivals 19, check_things 52. All PASS.
+- Two full exports (12 games) byte-identical (diff -rq: 0 lines). Against
+  0499's full export (atlr exp/s4-f1): 4 entries differ, all Atlantis's:
+  atlantis-7.svw, atlantis-things.svo, and the v45 marker replaced by v46.
+  No other game's file changed.
+- Room 7 in the full export: 116, 117 and 119 listed at picture 1,
+  touchable, each with two scene pictures; 118 at 0, untouchable, no scene
+  picture. 119's Pick up from 1 ends at 0, untouchable (flags bit 3), gives
+  112.
+- Self-tests on the full export: doors PASS (1873 tried, 0 failed), tour
+  PASS (796 stops, 0 failed). verbs: FAIL on the first binary (12, the
+  defaultQuiet check above); with the skip (bin-s2, its Atlantis export
+  byte-identical to the first binary's) PASS, statues "3 of 3 ... 3 drawn,
+  1 kept ...; 0 failed" (the test_sandbox_engine.py regex checked against
+  that output by hand: it matches). Against 0499's binary's verbs output
+  (atlr log-s6): one line more (statues); Atlantis's own-sentences line
+  3781 of 3894 -> 3765 of 3878 records of 258 -> 257 things (118's 16
+  answers gone: it is untouchable now), pictures changed 103 -> 127 (the
+  figurines' runs from 0 now end at 1); its two-things line 2758 -> 2748
+  (118's). Atlantis's fist fight (37 -> 64 turns), Full Throttle's ride and
+  Monkey Island's sword fighting (53 -> 41 fights) differ in their counts
+  only, all still "0 failed": the new self-test enters rooms, and each
+  entry draws from the sandbox's random stream, so later random-driven
+  tests run differently.
+- Mutations, each caught:
+  - test_panel (each aborts after 174 PASS): 119's row removed; a row for
+    118 added; version left at 20; 116's y off by 20; 118's arrival class
+    removed; the two arrival variables removed.
+  - Engine: the export's picture-1 rule disabled (rebuilt, Atlantis export
+    overlaid on the full export): check_statues FAIL, and the verbs statues
+    line "0 of 3 ...; 3 failed" (FAIL).
+- Not run: the story differential (Explore-only change; catalog, export and
+  sandbox code that story play never reaches), test_all_data.py.
+
+### Counts the stacker must fix
+
+- `kWorldActorThings` +3 (Atlantis's first rows).
+- `kWorldArrivalVars` +2, `kWorldArrivalClasses` +1 (Atlantis's first rows
+  of each); the Loom asserts in test_panel that counted them all now skip
+  game 4's room 7.
+- No kept class, no kept value, no new pseudo-value.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0509: arrival-class tail merged (Loom 682 row then
+  Atlantis 118); test_panel Loom golds loop and arrival loop keep both
+  exceptions (Loom room 46 and Atlantis room 7).
+
+## Patch 0511 — Fate of Atlantis's Thera dig: its lights follow the generator (atlantis export version 47)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 47 ("atlantis-v47", catalog `? 22`). Incremental on 0510. Item 2
+of S/atl13/design.md. Room 73's entry and local scripts 202 and 204 were
+re-read with descumm; nothing copied, numbers only.
+
+### What the original does
+
+- Room 73's entry runs local 202 while 1002 lacks class 12 (the generator
+  stopped), else local 204 with [1].
+- 202: bit 354 = 0 and RoomIntensity(25) on colours 16-116, 144-148 and
+  192-255 (darkenPalette: each of red, green and blue times 25 / 255, at
+  most 252).
+- 204 [1]: RoomIntensity(255) on 16-116, bit 354 = 1 (lit). Pushed from the
+  generator (204 without [1]) it ramps up from the dark's level, 9 a frame:
+  the three ranges to 178, then 16-116 on to 255.
+- 1010's Push gives or takes class 12 (0499's `kWorldClassValue + 72`) and
+  chains 204 or 202.
+- In the dark, 202 starts local 203, which raises the three ranges from 25
+  to 50, one step about every 40 frames (eyes getting used to the dark).
+- Lit, 204 starts locals 212 to 215, which set colours 192-207 and a few
+  between 209 and 253 by how far Indy (and Sophia, when she is there) stand
+  from two lamp spots. So after an in-room start 144-148 and 192-255 stay
+  at 178; arriving with it running, they are the room's own palette.
+
+Polarity, as the coordinator's note and 0499 have it: class 12 set = running
+and lit = +72 at 1; the room is dimmed while +72 is 0.
+
+### Why the new engine did not show it
+
+The scene file is drawn at one intensity, whatever the generator. Its
+palette is the lit one (room 73's svw colour 20 is (80,72,68); there are no
+colour cycles in it), so the dimming has to be the new engine's.
+
+### What changes
+
+- **Catalog.** New table `kWorldLitPlaces { game, room; int var; short scale,
+  count; short ranges[4][2]; }`, appended at the end of the catalog:
+  `{4, 73, kWorldClassValue + 72, 25, 3, {{16, 116}, {144, 148}, {192, 255},
+  {0, 0}}}`, and `worldLitPlace(game, room)`. Dimmed while the kept value
+  reads 0. Version `? 22`, header "atlantis-v47". (The design's
+  `litWithout` flag is not needed: the one row is dim at 0, and a row the
+  other way round would be a second table entry, not a flag nobody uses.)
+- **Stage (common/scummverse_stage.cpp, .h, _engine.h).** `Scene::setDim(scale,
+  ranges, count)`, `dimScale()`, `color(c)`: the colours as cycled are kept in
+  `_cycled`; `_colors`, which the draw uses and the redraw compares, is
+  `_cycled` dimmed in the ranges (darkenPalette's arithmetic). Colour cycles
+  turn `_cycled` and then re-dim. A new place loads lit. StageBridge
+  `setDim`, `dimScale`, `color`.
+- **Sandbox.** `placeDim()`: on every entry (beside setDark) and every step
+  (beside the main-power check), the place's row's scale while its value
+  reads 0, else 255; redrawn when it changes. So 1010's answer, which 0499
+  files as leaving +72, relights or dims the dig at once.
+- **Export.** In the things listing, for a place of `kWorldLitPlaces`: after
+  its entry ran with the value at 0 (as the export starts it), each colour
+  of the ranges must be exactly min(palette * scale / 255, 252); then
+  `putBack`, every script slot stopped (a fresh arrival: else the first
+  run's 203 goes on), the class kept given (or taken, as its row has it),
+  the entry run again, and no colour of the ranges may be left at its
+  dimmed value where dimming changes it. Else a warning "(kWorldLitPlaces)"
+  with the colour, its value and the room's, and tools/export_worlds.py
+  fails on it. This checks the row against the game's own 202 and 204, not
+  against their operands only. (A first version required the lit colours
+  within 3 of the room's: 192-207 failed, at about 97/255, which is the
+  lamp scripts 212-215 at work, so the lit check is "not dimmed".)
+- **Not modelled** (drawn as the room's palette while lit, at 25 while
+  dark): 203's slow rise to 50 in the dark, 204's 178 for 144-148 and
+  192-255 after an in-room start, and the lamps of 212-215.
+- **Sandbox self-test** `atlantisLightsPlayed`, 4 cases (below).
+- **Tools.** test_stage (dimming, cycles under it, 255 lit, 0 black, a new
+  place lit), test_panel 0511 case, test_sandbox_engine.py `check_lit73` and
+  the lights verbs line (4 cases from v47), export_worlds.py's
+  kWorldLitPlaces failure.
+
+### Tests
+
+All runs through S/fix/heavy.sh, make -j2, on 0510's tree.
+
+- Build rc 0. ut/run-all.sh 21/21 PASS (on the first run test_stage failed
+  its own new case: the cycle clocks after the long wait were reset as if
+  they had started at 0; fixed in the test, then PASS). test_panel 197 PASS.
+- Atlantis-only export rc 0, no kWorldLitPlaces warning (on the first run
+  the lit check, then "within 3 of the room's", failed on colour 192: see
+  Export above). Python: check_statues 4, check_stones 27, check_fists 15,
+  check_lit73 1, PASS, on it and on the full export.
+- Two full exports byte-identical (diff -rq: 0 lines). Against 0510's:
+  only the v46 marker replaced by v47; no scene, things or other game's
+  file changed (the scene is drawn lit, as before; only the engine dims
+  it).
+- Self-tests on the full export, against 0510's binary's: doors and tour
+  PASS, their lines identical. verbs PASS, identical but for the new line:
+  "4 of 4 ..., 1 dimmed, 1 lit, 1 kept through saves and loads; 0 failed"
+  (the regex in test_sandbox_engine.py checked against it by hand). The
+  first build's verbs failed the self-test's own first case (it read the
+  scale after the dig was lit); fixed in the self-test, rebuilt, its
+  Atlantis export byte-identical to the first build's.
+- Mutations, each caught:
+  - test_panel (each aborts after 174 PASS): scale 25 -> 60; range 16-116
+    -> 16-100; the value +72 -> +71; version left at 21.
+  - test_stage: dimming a no-op (every colour as cycled): aborts.
+  - Engine, sandbox: the per-step dim removed: verbs lights "2 of 4 ...;
+    2 failed" (1010 pushed, the dig not lit; after the load not as lit
+    before), verbs FAIL.
+  - Engine, export: the check's dimmed value at scale + 5: Atlantis export
+    fails (colour 16 "not dimmed to 25 ... (kWorldLitPlaces)").
+- Not run: the story differential (no story path changed: the stage's dim
+  is 255 unless the sandbox sets it, and the export check only reads),
+  test_all_data.py.
+
+### Counts the stacker must fix
+
+- New table `kWorldLitPlaces` (1 row). No kept class or value; no new
+  pseudo-value.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0510: applied as written (each game's version line
+  on the stack's).
+
+## Patch 0512 — Fate of Atlantis's Thera dig off the fists path: the jar's fuel, the generator, 1007 and 1011, 1013 powered (atlantis export version 48)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 48 ("atlantis-v48", catalog `? 23`). Incremental on 0511. Item 3
+of S/atl13/design.md. Rooms 73 and 67 and global script 137 were re-read
+with descumm; nothing copied, numbers only.
+
+### What the original does
+
+(Byte n < 128 in setClass removes class n, 128 + n gives it; classOfIs [n]
+is true while the thing lacks n, [128 + n] while it has it.)
+
+- **The jar (999).** Picked up at the dig (0399's reader). Its Use always
+  hands itself on to the other thing (its verb 8: the other's Use with it).
+- **916 (room 67) used with the jar.** Gives 999 class 18 (full) and takes
+  its class 6, then local 217. Unconditional. 916 starts untouchable; 922
+  used with 1014 makes it touchable (0399-era answer).
+- **The tank (1009) used with the jar.** Only with 999 full (class 18) and
+  1002 not yet fuelled (lacking 18): local 205. 205 opens the tank first if
+  it is shut (its class 6), takes 999's class 18 (empty) and gives 1002
+  class 18 (fuelled). Otherwise lines.
+- **1010's Push.** On the fists path (238 at 1), or with 1002 fuelled: if
+  running (class 12) stop it (202); else if bit 352 is clear start it (220,
+  then 204); else a cut-scene and a line. Otherwise (off the fists path,
+  unfuelled) a cut-scene and a line.
+- **1007.** Drawn and made touchable by 1002's Open while bit 352 is clear
+  (1002 Close makes it untouchable again). Its Pick up, only with the
+  generator stopped (1002 lacking 12): 1011 picked up and owned, 1007
+  untouchable, bit 352 = 1; running, a line.
+- **1002 used with 1011** (local 206): opens 1002 if shut, bit 352 = 0,
+  1011 back to the room, 1007 drawn and touchable.
+- **1004's Push** with the dig lit and 994 at state 0 (unchanged from 0499's
+  reading): fists 1005; wits 1013 at state 1 and touchable unless Indy owns
+  it; team 994 at state 1.
+- **1013.** Pick up: untouchable, picked up, 994 drawn. Used with a bead
+  (933): global 137: unless 1013 has class 12, one bead taken
+  (startObject(933,250,[-1])) and class 12 given; else nothing.
+- Start classes: 1002 {2, 15}; 999 {2, 6, 7, 15}; 1013 {2, 16, 32}; 1007
+  {2, 15, 32}; 1009 {2, 6, 15}; 916 {2, 32}. So 1002, 999 and 1013 start
+  without the classes kept here (each kept value starts 0, as the export
+  requires).
+
+### What changes (catalog, plus the sandbox self-test)
+
+- `kWorldKeptClasses`: + 73 to + 79 held as `{-1, 0, 0}` (as 0499's + 60 to
+  + 71), then + 80 `{4, 1002, 18}` (fuelled), + 81 `{4, 999, 18}` (the jar
+  full), + 82 `{4, 1013, 12}` (powered). Count 73 -> 83.
+- `kWorldKeptValues`: + 80, + 81, + 82 and bit 352 (0x8000 + 352), each {1}.
+- `kWorldValueBits` row 16 (kWorldBitsValue + 16, new pseudo-value):
+  `{4, {kWorldClassValue + 72, kWorldClassValue + 80, 0x8000 + 352}, {1, 2,
+  3, 4, 6}}` — bit 0 running (the old `also`, so 0499's records keep their
+  keys), bit 1 fuelled, bit 2 bit 352. 5 and 7 are unreachable (1007 is
+  taken only while stopped, and with bit 352 set the generator never
+  starts).
+- `kWorldValueAlsos`: 1010's Push now `also` kWorldBitsValue + 16 (was + 72);
+  new `{4, 73, 1009, kWorldVerbUse, 999, kWorldClassValue + 81,
+  kWorldClassValue + 80}`.
+- `kWorldValueReaders` (+6): 67/916 Use with 999 (reads + 81); 73/1009 Use
+  with 999 (+ 81, also + 80); 73/1007 Pick up (+ 72); 73/1002 Open (bit
+  352); 73/1002 Use with 1011 (bit 352); 73/1013 Use with 933,
+  `kWorldCarriedNeed` (+ 82). 1004's row is unchanged: it already reads 238
+  and + 72, so its wits and team branches were filed by 0499 and become
+  reachable now that the generator can run off the fists path.
+- `kWorldValueRevealeds` (+2): 67/916, 73/1007.
+- `kWorldHandsOns` (+1): 73/1013/933. The beads' Use (room 68's 933, verb
+  8) hands itself on to the other thing. Played the beads' way, the
+  sentence script (global 2) makes its reach check on the first thing. The
+  export leaves the beads owned by 14 (none), so the check fails and the
+  script says its default line; the export's first 1013 rows recorded only
+  that line. This is likely the same thing 0400's urn row met ("why was not
+  traced"). Played 1013's way, 1013 is owned by Indy and global 137 runs.
+  The jar's Use hands itself on too, but is played its own way: the export
+  carries the jar owned by Indy, so the check passes. Rows for 67/916/999
+  and 73/1009/999 were tried and then dropped: without them the Atlantis
+  export is byte-identical.
+- `kWorldLateCarried` (+1): `{4, 1013}`. 1013 is shown only by a valued
+  answer (1004 pushed lit on the wits path), so the export did not count it
+  among the things that can be carried, and its `kWorldCarriedNeed` row was
+  skipped ("never carried"). The first export run showed this: no 1013 rows
+  and check_dig_wits failed. As 0307's spiral (1056), it is now carried late.
+- Version `? 23`, header "atlantis-v48".
+- `kWorldGivenFroms`: none needed (1011 and 1013 are things of room 73).
+- **Sandbox self-test** `atlantisDigWitsPlayed` (verbs), 4 cases. (1) On
+  the wits path: 1010 pushed unfuelled does nothing; the jar and 1014 are
+  taken; 916 is shown at room 67 and the jar used on it (full); the jar is
+  emptied into the tank (fuelled); 1010 starts the generator and the dig is
+  lit. (2) 1004 shows 1013, which is picked up and used with a bead: powered,
+  one bead less; again, no change; all of it kept through a save and a load.
+  (3) 1010 stops the generator; 1002 is opened and 1007 picked up (1011
+  carried, bit 352 set); 1010 does not start; 1002 used with 1011 puts it
+  back. (4) On the team's path, fuelled and started: 1004 leaves 994 at
+  picture 1, and 1013 is not shown.
+- **Tools.** test_panel: the 0512 case, the counts below, and the 0499 case
+  updated. test_sandbox_engine.py: `check_dig_wits` on the things file (the
+  rows of rooms 67 and 73 by their values); `check_stones` by the bits
+  row's leave formula from v48; the dig-wits verbs line (4 cases from v48);
+  `valued_answers(others=)`.
+
+### Tests
+
+All runs went through S/fix/heavy.sh with make -j2, on 0511's tree.
+
+How the patch got here (each problem found by the runs):
+- test_panel first aborted in 0307's Tikal case: Atlantis's
+  `kWorldCarriedNeed` readers went 2 -> 3. Then it aborted in 0391's list of
+  "two carried" rows, which now names 73/1013/933.
+- First Atlantis export: no 1013 rows, because 1013 was "never carried".
+  Fixed with `kWorldLateCarried`.
+- Second export: the 1013 rows recorded only a default line. A debug export
+  (not part of the patch) showed the sentence never reached 1013's script:
+  the beads were owned by 14. Fixed with the hands-on row.
+- The self-test, first runs: (a) it took the bead it spent as the one
+  needed for its second use, so the test now has two beads; (b) it read the
+  scene file's object state (1 for every object) as a picture, so it now
+  reads the sandbox's own picture.
+
+Results of the patch as delivered:
+- Build rc 0. ut/run-all.sh 21/21 PASS. test_panel 198 PASS.
+- Atlantis-only export rc 0. Python, on it and on the full export:
+  check_statues 4, check_stones 51 (27 before: 1010's rows now by the bits
+  row), check_fists 15, check_lit73 1, check_dig_wits 20. All PASS.
+- Two full exports byte-identical (diff -rq: 0 lines). Against 0511's: only
+  atlantis-things.svo and the v47 -> v48 marker differ. Against 0499's
+  (atlr exp/s4-f1): 4 entries, all Atlantis's (atlantis-7.svw,
+  atlantis-things.svo, the marker). No other game's file changed.
+  - These full exports were made before the two jar hands-on rows were
+    dropped. The final catalog's Atlantis export is byte-identical to
+    theirs, and the rows are Atlantis's alone.
+- Self-tests on the full export, against 0511's binary's:
+  - doors and tour: PASS, their lines identical.
+  - verbs: PASS. One new line: "4 of 4 ..., 1 fuelled, 1 powered, 1
+    parts, 1 kept through saves and loads; 0 failed". The dig-wits regex
+    was checked against it by hand.
+  - Atlantis's two-things line: 2748 -> 2757 records, 20 -> 24 not tried;
+    1013 can now be carried.
+  - Atlantis's fist fight (64 -> 50 turns), Full Throttle's ride and
+    Monkey Island's sword fighting changed in their counts only, all still
+    "0 failed". The random stream moved, as in 0510.
+  - On the final catalog, verbs output is identical to the run above.
+- Mutations of the catalog, each caught by test_panel (abort):
+  - remove the 1009 reader;
+  - remove kept class + 82;
+  - make 1013's row read nothing;
+  - version left at 22;
+  - 1010's `also` back to + 72;
+  - bits values without 4 and 6;
+  - remove the late-carried row;
+  - remove the beads' hands-on row.
+  - On the final catalog, each of the other new rows on its own, each
+    caught: the readers for 1007's Pick up, 1002's Open, 1002 used with
+    1011, and 916 used with the jar; the tank's `also`; each Revealed row
+    (916, 1007); each kept value (+ 80, + 81, + 82, bit 352); + 80's
+    class 18 -> 12; + 81's object 999 -> 998.
+- Export-level checks:
+  - The beads' hands-on row removed (rebuilt, Atlantis export):
+    check_dig_wits FAIL, 1013's rows leave nothing.
+  - The tank's hands-on row removed (x1): NOT caught. The export was
+    byte-identical and verbs passed. That is why both jar rows were dropped
+    (see above).
+- No new engine mechanism in 0512: the export and stage are unchanged.
+- Not run:
+  - The story differential: the job ran it but it stopped at once ("not a
+    built ScummVM build"). It needs a configured stock 2.9.1 build tree,
+    and S/atla/stock holds only the copied binary. Explore-only catalog
+    rows and a sandbox self-test do not reach story play.
+  - test_all_data.py.
+
+### Counts the stacker must fix
+
+- kWorldKeptClasses 73 -> 83 (test_panel's five `== 73` asserts and the
+  filler skip, now 60..71 and 73..79).
+- Atlantis's kWorldValueReaders rows 25 -> 31; room 73's 4 -> 9 (0499 case).
+- Atlantis's kWorldValueAlsos 2 -> 3.
+- kWorldValueBits 16 -> 17 rows (new pseudo-value kWorldBitsValue + 16).
+- kWorldHandsOns 2 -> 3 (test_panel's 0400 case: `== 2` -> `== 3`).
+- kWorldLateCarried +1 ({4, 1013}).
+- Atlantis's `kWorldCarriedNeed` readers 2 -> 3 (test_panel's 0307 Tikal
+  case, `carried == 2` -> `== 3`).
+- kWorldValueRevealeds +2; kWorldKeptValues +4.
+- Kept-class slots used: + 80, + 81, + 82 (of my + 80 to + 89); + 73 to + 79
+  are fillers.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0511: review blocker fixed: Atlantis's ValueBits row
+  renumbered +16 -> +21 (stack16's +16..+19 are Loom 0493's; +20 a row of no
+  game held for loomd 0523); 1010's Push also, test_panel (index 21, size >=
+  22) and comments renamed. Kept classes +80..+82 placed into the +74..+201
+  rows of no game (0512's own +73..+79 fillers dropped: +73 is Curse
+  0497's); 0512's +73..+79 loop asserts "not Atlantis's". valued_answers
+  takes both 0502's marks= and 0512's others=. kWorldValueRevealeds: 0512's
+  two rows; 0478's FT 258 row stays out (stack16's 0489 replaced it with
+  kept class +61).
+
+## Patch 0513 — The Dig: the Eye's door and its guardian, with his real-time while (dig export version 62)
+
+Stacked on 0498 (on 0487, on 8591b97).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The Eye's door (room 91, 611) was always open.** Its verb 3 goes on
+  to room 78 only once the six lights are lit (room 91's entry, local
+  script 2000, counts them into var203: the five bridges, as global 236
+  counts them, and the sixth light, 500's class 26) and only while the
+  guardian (bit 121) is not there. The new engine let the one played
+  walk through at once, so the ending room could be reached early.
+- **The guardian never came.** With six lights and 611 without class 7,
+  2000 gives 611 class 7 and sets bit 121. The entry then starts 2001
+  (the guardian, bits 174 and 175) and 2005 (bit 209 the first time, a
+  film, then the cathedral, room 75). Room 75's entry, with bits 174 and
+  175 set and the one played come from 91 (var218), puts them at the
+  bridge's device (510) and starts 2004, which ends by starting global
+  233: 300 frames (`delayFrames(300)`), then bit 174 clear. At 5 ticks a
+  frame (global 1's VAR_TIMER_NEXT) that is 1500 ticks, 25 seconds.
+  Turning the cathedral's controls' switch (room 76, 514) off while 233
+  runs (bit 174 set) starts global 235: bit 121 clear, bit 174 clear,
+  bit 236 set. None of this was played or kept.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 37 ("dig-v62").
+  - `kWorldKeptClasses`:
+    - **+ 72, + 73:** placeholder rows ({-1, 0, 0}), kept for others.
+    - **+ 74:** {8, 611, 7}, the Eye's door's class 7 (the guardian come).
+    The kept-class count is now 75.
+  - `kWorldKeptValues`: + 74, bits 121 (the guardian there), 186 (the
+    door first gone through), 209 (the guardian first met) and 236 (the
+    guardian gone), each at 1.
+  - `kWorldDoorLocks`: two rows for 611, the sixth light (+ 71) at 0 and
+    bit 121 at 1. `worldDoorLockAfter` gives a door's next row.
+  - **New `kWorldGuardians`** (one row: hub 91, door 611, its class + 74,
+    the sixth light + 71, the count var203 / var430 lit at 6, bits 121,
+    174, 175, 209, 236, 186, var218, scripts 2000, 2001, 2005, 2004, 233,
+    2002, 235, rooms 75 (at 510), 76 (switch 514, light 511) and 78 (at
+    534), 300 frames of 5 ticks). Helpers `worldGuardian`,
+    `worldGuardianDoor`.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `guardianArrive` (from `entryValues`, so only on arriving by a way):
+    at the hub with the sixth light kept and the door's class not, the
+    door's class and bit 121 are kept; while 121 is kept, bit 209 is
+    kept and the one played is sent on to room 75 at 510 (as an answer's
+    way, `_going`), and the guardian's while begins: 1500 ticks on this
+    engine's clock (`_guardian`, run down in `step` by `guardianStep`).
+  - `guardianOff` (from `bridgeSwitch`, the switch turned off): inside
+    the while with 121 kept, 121 is let go, 236 kept, the while over.
+    After the while, the switch is the plain one (the bridge shut).
+  - `doorLocked` reads every row of a door (611 has two). A door
+    refused for a guardian says its own recorded verb 3 answer.
+  - The doors self-test unlocks every row of a door; for the guardian's
+    door it clears the guardian first.
+  - The while is not kept through a save and a load (as 0453's).
+  - The verbs self-test's Dig case goes on after the revival (count
+    `guardian`): see "Tested".
+- `engines/scumm/scummverse_world_export.inc`: a check of kWorldGuardians
+  against the scripts (global 236's count with each bridge shut; the hub
+  without the sixth light, with it the first time and again; the frames
+  of 233 counted until 174 clears, and the ticks from global 1; the
+  switch off inside and after the while; the door's verb 3 without the
+  light, with the guardian, with neither; the map's way 91/611 → 78/534).
+  The plain door-lock check skips a guardian's door. Any mismatch warns
+  "(kWorldGuardians)" and `tools/export_worlds.py` fails.
+- `tools/test_panel.cpp`: kept-class counts 75; a 0513 catalog test.
+- `tools/test_sandbox_engine.py`: `check_dig_guardian` from dig-v62.
+- `tools/export_worlds.py`: fails on a "(kWorldGuardians)" warning.
+
+### Choices to confirm
+- **The guardian's while is real time:** 25 seconds of this engine's
+  clock from arriving in the cathedral, not kept through a save and a
+  load (a load ends it, as 0453's while). That is what the scripts do.
+  Another way would be a while that waits for the player; I did not do
+  that. **Question for the user.**
+- The light count is taken as global 236 counts it (the five bridges
+  on, var430's 5 preset by the export), not recounted live; a bridge
+  shut again does not take the guardian back.
+- Not played: the films and lines of 2005, 235 and 611 (said as their
+  recorded answer only where refused), and room 75's 511 verb way
+  (local 2005) after the machine.
+
+### Fixes found by the export's own runs
+- The export's guardian check counts room-local scripts (2000, 2002,
+  2004, 2005) as running only in their own room: other rooms use the
+  same numbers. The guardian's 300 frames are counted from a fresh run
+  of global 233.
+- Going through the Eye's door with the guardian gone keeps bit 186.
+
+### Tested
+- tools/test_panel.cpp: 195 PASS. Build rc 0. ut/run-all.sh: 21 passed.
+- Dig-only export: 0 lines not as named, "dig guardian as named";
+  against 0498's only the version file's name differs (dig-v61 to
+  dig-v62).
+- Verbs self-test: exit 17, as on 0498 (the two-game world); the Dig
+  case 5 of 5, 0 failed, guardian 1; its other lines as 0498's. Doors
+  and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels (31:2571, 49:6623,
+  56:3429, 61:458, 75:2124, 77:1066, 91:29772).
+- Two full exports with this binary: byte-identical (1275 files); against
+  0498's only the Dig version file. New log lines only: "Local script
+  2003/2004 is not in room 78", "2005/2006 is not in room 76" (from the
+  new check) and two more "film passed over".
+- Catalog mutations, each caught by test_panel: the frames 300 to 250,
+  the second door lock gone, the version 37 to 36, bit 236 not kept, the
+  door's class + 74 to + 73, row + 74 gone.
+- Not run: an engine mutation caught by a self-test (planned: the clock
+  ignored by `guardianOff`, `doorLocked` reading the first row only).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0512: kept class +74 placed into the rows of no game
+  (0513's own +72/+73 fillers dropped: they are Atlantis 0499's and Curse
+  0497's); 0513's +72..+73 loop asserts "not The Dig's"; kept-class totals
+  stay 206; kWorldKeptValues/DoorLocks tails merged; sandbox travel keeps
+  0508's circus-tent Walk answer and 0513's guardian-door answer. Review
+  minor (numbers only): a catalog comment's opcode name rewritten in words.
+
+## Patch 0514 — The Dig: the ending, room 78's portal, its end by Maggie's revival (dig export version 63)
+
+Stacked on 0513.
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The ending could not be played.** Room 78's 535 (the portal), tapped
+  (its verb 3), starts global script 237. That script runs a cut-scene
+  in room 78 that puts in the Creator, Brink and Maggie. Then it reads
+  room 73's 501 (Maggie's body) by its state, `getState(501) == 0`,
+  which means she was revived with the life crystals. It plays one film
+  or the other by that. After that come films in rooms 52 and 110 (not
+  exported) and the credits. Nothing in the game records which end it
+  was. The export left 535's answer out, because the answer goes into
+  rooms that are not exported, so the tap did nothing.
+- **Brink and Maggie stayed gone.** 0498's kWorldCastGones rows keep the
+  dead off the stage everywhere, but the ending brings them back.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 38 ("dig-v63").
+  - **New pseudo-value base `kWorldEndTapValue` = 0x5C00** (0x5C00 to
+    0x5CFF, the end of a game's ending is + the game). A grep of the
+    catalog, export, sandbox and tools found no other use of 0x5C00 to
+    0x5CFF (only a random seed 0x5C0BE in the export, which is not a
+    value).
+  - **New `kWorldEndTaps`** (one row): room 78, thing 535, kind
+    kWorldVerbAct (its verb 3), script 237, reads kWorldThingPicture +
+    501 (room 73, 0498's picture value), at 0 the end is 1, otherwise
+    2, kept in kWorldEndTapValue + 8. `worldEndTap`.
+  - The end is kept as a trial value (`worldTrialValue` answers yes for
+    it, through `worldEndTapOf`), as 0482's Indy3 ending is. It is not a
+    kWorldKeptValues row: the export reads every kept value as a game
+    variable, and 0x5C08 is none.
+  - `kWorldCastWhiles`: Brink (the cast's costume 15) and Maggie (18) in
+    room 78 while the end is set.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `endTapVerb` (in `act`): the tap on 535 keeps the end by 501's
+    picture. It shows the place again with Brink and Maggie, and leaves
+    the one played where they stood. The end is told in this engine's
+    own words. None of 237's lines, films or credits are played, as with
+    0482's ending.
+  - `castGone` yields to `castWhileHere`: one of the cast who is here by
+    a kWorldCastWhiles row whose value is set now is not gone. Existing
+    rows are not affected: each existing pair of a gone row and a while
+    row of the same person is either in another room or excluded by the
+    while row's `unless`.
+  - On a load, an end value other than 1 or 2 is let go, as other
+    trial values not as named are.
+  - The verbs self-test's Dig case goes on after 0513's door (count
+    `ending`).
+- `engines/scumm/scummverse_world_export.inc`: a check against
+  kWorldEndTaps. Room 78 is entered and 535's verb 3 is run (its first
+  slice only): 237 must be running. 237's bytes must read 501's state
+  exactly once, against 0, and read no other thing's state. The end
+  value must be a trial value. A mismatch warns "(kWorldEndTaps)". The
+  cast-while check skips a row whose value is an end (no game variable).
+- `tools/export_worlds.py`: fails on that warning.
+- `tools/test_panel.cpp`: a 0514 catalog test (the row, the value range
+  against the other bases, the cast rows).
+- `tools/test_sandbox_engine.py`: `check_dig_ending` from dig-v63.
+
+### Deviations from the design
+- There is no kWorldValueReaders row for 535. Its answer goes into rooms
+  that are not exported, so the export could not record it. The tap is
+  the engine's own (`endTapVerb`), like 0482's `endingVerb`, and the
+  export checks the script's branch byte by byte. Running 237 cannot be
+  used to check it, because skipping its cut-scenes jumps over the
+  branch.
+
+### Tested
+- tools/test_panel.cpp: 196 PASS. Build rc 0. ut/run-all.sh: 21 passed.
+- Dig-only export: 0 lines not as named, "dig ending as named" (237
+  started, 501's state read once against 0, no other); against 0513's
+  only the version file's name differs.
+- Verbs self-test: exit 17, as before; the Dig case 0 failed, guardian
+  1, ending 1. Doors and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels.
+- Two full exports: byte-identical; against 0513's only the Dig version
+  file (and two more "Local script 2005/2006 is not in room 78" lines).
+- Catalog mutations, each caught: 501 to 502, the end not a trial
+  value, the cast rows gone, the version.
+- Not run: an engine mutation caught by a self-test (planned:
+  `castWhileHere` always false; `endTapVerb`'s test of 0 reversed).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0513: kWorldEndTaps after stack16's 0494 ending
+  speakers; sandbox endTapVerb after 0494's ending functions. Review minor:
+  catalog comment's state call rewritten as numbers.
+
+## Patch 0515 — The Dig: where Brink is placed, the lockup's first entry and the pool creature's revival by bit 170 (dig export version 64)
+
+Stacked on 0514.
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **Room 82's first entry** (the lockup) was not kept. While bit 57 is
+  clear, its entry sets 57 and starts local script 2000, Brink's scene
+  with the crystals. After its cut-scene, 2000 gives Brink (actor 5)
+  class 8 (following) and sets bit 170. Neither bit was kept.
+- **The pool creature's revival did not send Brink away.** Global script
+  181 is the revival's end (room 32, the life crystals 661 used on 257).
+  With bit 170 set it clears 170 and starts global 256. 256 puts Brink in
+  room 105 (the crystal cave) at (115,87), clears his class 8, plays a
+  cut-scene in rooms 77 and 32, sets bit 131, clears his class 5, starts
+  global 110 and sets bit 163. The export's runs of the revival never had
+  170 set, so they never reached that branch. Brink kept following.
+
+### What the export trace showed (a change from the design)
+The design expected 181's Brink branch at the end of the **full** revival
+(the one with the canister's class, `kWorldClassValue + 30` at 1). The
+export's debug lines for runs with an `also` value set show otherwise:
+- **The revival without the canister's class** (+30 at 0, 170 at 1)
+  reaches 181's end. It leaves var 315 at 11, 170 at 0, 131 at 1 and
+  163 at 1.
+- **The full revival** (+30 at 1, 170 at 1) does not reach that branch.
+  It leaves only +31 at 1.
+
+So the row reads the revival by 170 for both runs, as the scripts do.
+The self-test checks Brink on the plain revival (with 170 set), before
+the canister is used. The wording "full revival" was dropped from the
+catalog comments, test_panel, the sandbox summary and the regex in
+tools/test_sandbox_engine.py.
+
+No script reads bits 131 and 163 (a search of the extracted scripts).
+They are kept so that what 256 leaves survives a save and a load. Bit 131
+is the value the new rows key on.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 39 ("dig-v64").
+  - `kWorldKeptValues`: The Dig's bits 57, 170, 131 and 163 (each 0 or 1).
+  - `kWorldEntryValues`: room 82, bit 170 to 1 unless bit 57 is set, then
+    bit 57 to 1. 170's row comes first, so it is read while 57 is still
+    clear, and only the first entry sets it.
+  - `kWorldValueAlsos`: room 32's 257 used with 661 (read by
+    `kWorldClassValue + 30`) is also read by bit 170.
+  - `kWorldValueClasses`: {8, bit 131, 1, room 105, actor 5, class 8,
+    cleared}, the same form as 0435's row for bit 118.
+  - `kWorldCastWhiles`: Brink (costume 15) in room 105 while bit 131 is
+    set, unless he is dead (`kWorldClassValue + 60`, 0487's slot).
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - **New `castWhileSent`**, called from `valuesAfter`. Suppose an answer
+    sets a kept value that was 0, and a kWorldCastWhiles row of that
+    value puts someone in another room (and its `unless` is not set). That
+    person stops following, and is stopped and hidden on the stage here,
+    as the script sends them away. Existing rows: only kept values that
+    are newly set by a valued answer get here. Brink's row is the only
+    one of a value such an answer sets.
+  - The verbs self-test's Dig case, in the revival block. First the lockup
+    is entered, with 57 and 170 let go: both must be kept, and a second
+    entry must not set 170 again. Then, before the canister, the life
+    crystals are used on the dead creature with 170 set. The answer must
+    be recorded; 131 and 163 must be kept; 170 must be let go; Brink must
+    follow no more. Next comes a save and a load: Brink must be on the
+    stage in room 105 and not at the pool. The state is then put back
+    (131 and 163 let go, 170 kept, following as before, the crystals
+    taken again, the bones laid again), and the case goes on as before.
+    The new count is `brink`.
+  - **Added in finishing (digbuild):** the Dig cases' `tapThing` taps a
+    point of the thing that no person is drawn over. It still taps the
+    middle when no one is there; otherwise it taps the first of 80 points
+    over the thing that is the thing's alone, as the pair checks'
+    `thingPoint` does. Why: with every world exported, 0515's extra steps
+    leave the cliff creature (costume 202, a wanderer) over the
+    cathedral's strange device (room 75, 510) when the guardian's step
+    taps it. The tap then opened nothing, so the step "the cathedral's
+    switch turned off once the guardian's while is over" failed (guardian 0,
+    ending 0). 0514 passed only because its wanderers stood elsewhere at
+    that moment.
+- `engines/scumm/scummverse_world_export.inc`: two `debug(1)` lines for
+  a valued run whose `also` value is set: where the run ends, and what it
+  leaves. These are diagnostics only; they change no file.
+- `tools/test_panel.cpp`: a 0515 catalog test (the four kept bits, the
+  two entry rows and their order, the also row, the class row, the cast
+  row, +60 being Brink's). The 0427 block counts 2 entry rows with an
+  `unless` (it was 1).
+- `tools/test_sandbox_engine.py`: `check_dig_brink` from dig-v64.
+  **Added in finishing:** `dig-74.svw` in the tour's set of close-ups
+  that are not stops. 0487 made room 74 (the lab's panel's close-up) a
+  kWorldInsides screen but did not list it there. Since then the whole
+  suite has failed at the tour on any full export ("797 stops of 798
+  places"; 0514 the same), and no check after the tour has run.
+
+### Left out (as the design says)
+- Room 58's 402 (Brink stays there; it needs D6's bit 78 and D7's 388):
+  left to D7.
+- Global 232's Brink in rooms 109 and 105 (Maggie's death): 0498's.
+
+### Counts for the stacker
+- No new kept-class slots. D2 uses +74; +72 and +73 stay placeholders.
+  The kept-class count is 75 in all three trees.
+- No new pseudo-value base. 0514 took 0x5C00 (`kWorldEndTapValue`).
+- No kWorldBitsValue (ValueBits) rows in 0513 to 0515.
+- kWorldEntryValues rows with an `unless`: 2 (the 0427 block).
+
+### Tested
+- Delivered as digd made it, plus `d4_fix4.py` (two comments: "full revival"
+  to "revival" in a sandbox.cpp comment and a tools/test_sandbox_engine.py
+  comment); the patches regenerated against 0514 (only those two lines differ
+  from digd's). `git apply --cached` of 0487, 0498, 0513, 0514 and 0515 on the
+  live tree's alternate indexes: identical to the tested tree (21227 engine
+  files, 649 root files).
+- Build rc 0 (null backend). tools/test_panel.cpp (ASan/UBSan, in the unit
+  tests): 197 PASS, rc 0. Unit tests (AGENTS.md's portable contracts): 23 passed,
+  0 failed.
+- Dig-only export (dig and the mansion): 138 scenes, rc 0. Verbs self-test:
+  exit 17 as on 0514 (the two-game world's three Maniac pair checks); the Dig
+  case 5 of 5 played, 0 failed: topics 1, slot 1, machine 1, revival 1,
+  guardian 1, ending 1, brink 1. Doors and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels as 0513 (31:2571, 49:6623,
+  56:3429, 61:458, 75:2124, 77:1066, 91:29772).
+- Two full exports (every world): byte-identical (1275 files); against 0514's
+  full export only The Dig's files differ (dig-things.svo, dig-v63.svx to
+  dig-v64.svx). New log lines only: two "Local script 2006 is not in room 82"
+  and four more "film passed over".
+- Catalog mutations, each caught by test_panel: the also row gone (noalso),
+  bit 170 not kept (no170kept), the class row of 131 gone (noclass131), the
+  cast row gone (nowhile), the version not bumped (version).
+- Engine mutations (sandbox.cpp, bin/emut.py), each caught by the verbs
+  self-test's Dig case (failed 1, its feature's count 0), on a tree built on
+  its own: m1clock (the guardian's switch ignoring his clock: guardian 0),
+  m2lock (only a door's first lock row read: guardian 0), m3yield (the cast
+  gone never yielding to a cast-while: ending 0), m4sent (castWhileSent not
+  stopping the follower: brink 0), m5reads (an end tap's value test reversed:
+  ending 0). (A first run of these on a copied tree whose build still
+  compiled the original sources showed nothing caught; it was discarded.)
+- Full export, verbs self-test alone: before the tap fix, exit 17 with
+  guardian 0 and ending 0 (0514's build on 0514's full export: exit 0).
+  After it, exit 0: the Dig case 5 of 5, 0 failed, every count 1, no
+  line with a failure. On the Dig-only export after the fix: the Dig case
+  the same; exit 17 from the three Maniac pair checks, as before. Doors
+  and tour: rc 0.
+- tools/test_sandbox_engine.py on the full export:
+  - Before the fixes: stopped at the verbs self-test (41 PASS, 1 FAIL).
+  - With the tap fix: stopped at the tour (188 PASS, 1 FAIL). 0514 on
+    its own full export failed there the same way (188 PASS, 1 FAIL).
+  - With both fixes: **rc 0, 212 PASS, 0 FAIL** (1000 s).
+- The engine mutations and the two full exports ran before the two
+  fixes. The fixes are in the sandbox's self-test code and the test
+  script, which the exports do not run. The mutations were caught by
+  the Dig-only verbs run. That run's results are the same after the
+  fix; the mutations were not rerun with it.
+- Not run: the story differential (no stock 2.9.1 build here);
+  tools/test_story_engine.py; tools/test_playthrough_*.py.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0514: digbuild's final (its own branch); version dig
+  39; kWorldValueReaders/value-bits tails after 0499/0512's and 0505-0513's
+  rows; its castWhileSent after 0501's scriptUsesFirst; test_panel's
+  unless-rows total 3 (0505's and 0515's); its tour close-up list's dig-74
+  is stack16's 0487 entry (one, not two). Stacker fix, found by the unit
+  tests on the stack (test_world fails on 0515 as delivered, on its own
+  chain (0514 + 0515) too): test_world's rule that every kWorldValueClasses
+  row is read takes 0515's own kWorldCastWhiles rows as its reader (Brink's
+  in room 105 by bit 131), and its total is 12. Its class-row total asks >=
+  12 (a count of a shared table; digbuild and the coordinator agreed).
+
+## Patch 0516 — Day of the Tentacle's squeaky toy in the past (room 23): 160 used with 159, the cat sent off by 161, the toy taken only while the cat is away (tentacle export version 63)
+
+Written on live 8591b97 (0483) plus dottr's 0488 (tentacle v62). Built
+by dottd from dott16's design, section D1.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- Room 23 has things 158 to 163. 160 and 161 start untouchable.
+- **158 used** with bit 49 clear: local script 204 makes 160 touchable
+  (and sets bit 50).
+- **160 used with 159.** 160 has class 2: it is the one that asks "with".
+  Its verb 13 hands the sentence to 158's verb 22, which starts global
+  script 27. With bit 49 clear that is a cut-scene: it goes through
+  room 22 and comes back to room 23, sets bit 49, makes 161 touchable and
+  160 untouchable. With bit 49 set it is a line.
+- **161 used, or 159 used alone,** starts local script 205. With bit 49
+  set and bit 51 clear it sets bit 51 and makes the cat (162)
+  untouchable as it runs off. Without bit 49 it is a line. The script
+  then waits six seconds, brings the cat back and clears bit 51. A player
+  who leaves the room in that time stops the script, and bit 51 stays
+  set.
+- **The toy (163) picked up:** with bit 51 set, global script 107
+  carries it. With bit 51 clear, local script 203 has the cat stop it.
+
+### Before
+- None of this was in the catalog. The toy was a plain pick-up and the
+  pair was not played.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldThingPairs:** {23, 159, 160}. The export plays Use 160 with
+  159, and the new engine holds 160 when Use is tapped on it.
+- **kWorldValueReaders:** 159 used with 160, read by bit 49. 161 used
+  and 159 used alone, read by bit 51. The toy picked up, read by bit 51.
+- **kWorldValueAlsos:** the two bit-51 Use rows also read bit 49.
+- **kWorldKeptValues:** bits 49 and 51, none at the start.
+- **kWorldComesBacks:** global script 27, bit 49 at 1, back in room 23.
+- **kWorldValueRevealeds:** 160 and 161. **kWorldLateCarried:** 163.
+- **kWorldHeldStarts:** 161 Use and 159 Use, local script 205. The
+  export keeps that script waiting, so the answer is filed with the cat
+  away and bit 51 set.
+- tentacle export version 62 to 63.
+
+**Export (engines/scumm/scummverse_world_export.inc):**
+- One line: a kWorldHeldStarts script may now be a room's local script,
+  not only a global one. The two kinds are numbered apart (locals start
+  at 200), so a number matches only one.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):**
+one case more, the 33rd. It checks:
+- room 23 as the game starts it;
+- the toy refused while the cat is there;
+- 158 used, then 160 shown;
+- 160 used with 159: bit 49 set, 161 shown, 160 gone;
+- 161 used: bit 51 set, the cat gone;
+- the toy picked up and carried;
+- all of it the same after a save and a load.
+
+**Tests:**
+- tools/test_panel.cpp: a 0516 check. It covers the rows, the pair's
+  order, the kept bits (none at the start, no other readers), the
+  comes-back, the held starts and the version.
+- tools/test_sandbox_engine.py: 33 Day of the Tentacle cases from v63,
+  with room 23 in its list.
+
+### Design changes (found by tracing; please confirm)
+1. **The pair is {23, 159, 160}, not {23, 160, 159}.** 160 is the one
+   that asks "with". 159 has its own answer alone (local 205). With the
+   design's order the new engine would hold 159, and 159's own answer
+   would be lost.
+2. **160 starts untouchable.** Only 158 used (local 204) makes it
+   touchable, so 158's step is in the case. The design called it not
+   needed.
+3. **Local 205 is not a toggle.** It sets bit 51 and brings the cat back
+   six seconds later. The export would run that delay out at once, so I
+   added kWorldHeldStarts rows and the one-line export change above. The
+   answer is filed as a player who has left the room has it.
+   - **Question for the user:** should the new engine time the cat's
+     return, as 0488 does Bernard's clocks? Not done here. Bit 51 stays
+     set until the toy is taken.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0488's export, only tentacle-things.svo changed, and the
+    v62 marker became v63.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 33 of 33 (0488: 32 of 32).
+  - Day of the Tentacle two things: 8852 of 8970 records (0488: 8394 of
+    8509). The new pairs are the toy carried late.
+  - Fate of Atlantis's fist fight: 5 of 5 as before. Its turn count
+    changed (62 to 26), as it does whenever a case before it draws from
+    the shared random source.
+- Doors self-test: exit 0, the same as 0488 (1877 tried, 1865 through,
+  3 elsewhere, 9 short, 0 failed).
+- Tour self-test: exit 0, the same as 0488.
+- Mutations, each on the D1 tree with a debug tentacle export and the
+  verbs self-test:
+  - bit 51 not kept: caught by test_panel. The export files no answer,
+    so the self-test drops the case; test_sandbox_engine.py's count of
+    33 would catch that.
+  - the toy's row read by bit 49: caught by test_panel and by the
+    self-test (the toy not carried).
+  - the pair reversed: caught by test_panel. The export warns that
+    159-with-160 is not played, and the case drops as above.
+- Not run on this patch: the full tools/test_sandbox_engine.py (run once,
+  on 0518's export). Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0515: a touchable-things tail merged after stack16's
+  0498 row (Maggie's body); otherwise as written.
+
+## Patch 0517 — Day of the Tentacle's mummy to the human show: the skates and the name tag on the mummy, the registrar's tag, the mummy pushed through the lobby to the show (rooms 45, 52, 47 and 54; tentacle export version 64)
+
+Written on 0516 (tentacle v63), which sits on live 8591b97 (0483) plus
+0488. Built by dottd from dott16's design, section D3.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **The skates (room 45's 451)** are a plain pick-up. Used with the
+  mummy (452), local script 200 plays a cut-scene. It sets bit 24, uses
+  up the skates, and makes 452 untouchable and the mummy on skates (457)
+  touchable. Its lines differ by bit 25.
+- **The registrar (room 52's 534), talked to.**
+  - With bit 16 (Laverne disguised), local script 202 runs. The first
+    time (bit 80 clear) it sets bit 80 and gives the name tag (533).
+    After that it is a line.
+  - Without bit 16, local 201 says a line.
+- **The tag used with 452 or 457** sets bit 25 and is used up. Both go
+  through the same branch of 533's verb-13 hook, with lines by bit 24.
+- **457 pushed** (bit 196 clear, which nothing sets before the judging):
+  global script 67, a cut-scene.
+  - It makes 457 untouchable, sets 222 to 47 and shows the mummy carried
+    into the lobby (room 47).
+  - With bit 25 set it starts global 70 at its end.
+  - The cut-scene's end puts the player back where they were.
+- **Global 70:** the tag used up, 222 at 54, bit 103 set. It shows the
+  mummy taken backstage (room 54), then returns.
+- **The lobby's mummy (room 47's 478)** is touchable through room 47's
+  entry when 222 is 47. The tag used on it also starts global 70.
+- **Bit 103** (the show begun) changes two entries:
+  - the lobby's entry puts the show's things away (478 among them) and
+    the host (costume 275) out;
+  - room 52's entry makes 534 untouchable and puts the registrar
+    (costume 263) out.
+- With 222 at 54, room 54's entry (local 209) makes 561 and the
+  contestants (569 to 571) touchable.
+
+### Before
+- None of this was in the catalog. The skates and the tag answered with
+  plain lines, and nothing moved the mummy.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 45:452 Use with 451, read by bit 25;
+  - 45:457 Push, read by bit 25;
+  - 52:534 Talk, read by bit 16, with `also` bit 80 (kWorldValueAlsos);
+  - 45:452 and 45:457 Use with 533, read by bit 24;
+  - 47:478 Use with 533, read by 222.
+- **kWorldKeptValues:**
+  - bits 24, 25, 80 and 103 (1);
+  - 222 (47 and 54);
+  - none at the start.
+- **kWorldComesBacks:**
+  - global 67, 222 at 47, back where it began;
+  - global 70, bit 103 at 1, back where it began.
+- **kWorldValueArrivals:**
+  - room 47 by bit 103, then by 222 at 47;
+  - room 52 by bit 103;
+  - room 54 by 222 at 54.
+- **kWorldCastGones:** costume 263 from room 52 and costume 275 from
+  room 47, both by bit 103.
+- **kWorldValueRevealeds:** 45:457. **kWorldLateCarried:** 533.
+- tentacle export version 63 to 64.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 34th. It starts with bit 16 set, as 0477's flag leaves it.
+- **Order A:**
+  - the registrar talked to: bit 80 set and the tag carried; talked to
+    again, no second tag;
+  - the skates on the mummy: bit 24, 457 shown;
+  - 457 pushed: back in room 45, 222 at 47, 457 gone, 478 shown in the
+    lobby;
+  - the tag on 478: 222 at 54, bits 103 and 25, the tag used up, 561
+    shown in room 54;
+  - after a save and a load: the same, with the lobby's mummy and the
+    registrar gone.
+- **Order B:**
+  - the tag on 452 first: bit 25;
+  - the skates on, 457 pushed: both cut-scenes, 222 at 54, bit 103;
+  - kept through a save and a load.
+
+**Self-test, two things (the same file):** a thing of kWorldLateCarried
+that no earlier branch finds is now carried from the first place whose
+things list it. The export already carries it from there. The name tag
+(533) is the case here: it is given only by the registrar's answer (a
+row of kWorldValueReaders). Without this branch its 477 records of two
+were not tried. That broke test_sandbox_engine.py's limit of one in fifty
+not tried (595 of 9445).
+
+**Tests:**
+- tools/test_panel.cpp: a 0517 check of the rows, kept values, readers
+  of its bits, comes-backs, arrivals, cast gones and the version. Two
+  older checks were widened:
+  - 0397/0422's kWorldCastGones assert now allows the two new
+    room-bound rows by bit 103;
+  - 0346's count of bit-16 readers, 7 to 8 (the registrar's row).
+- tools/test_sandbox_engine.py: 34 Day of the Tentacle cases from v64,
+  with rooms 52 and 54 added to its list.
+
+### Design changes (found by tracing; please confirm)
+1. **The two cut-scenes come back.** The design sent global 67 on to
+   room 47 and global 70 on to room 54. The export plays both through
+   and finds the player back in the room they began in, so the rows have
+   `to` 0. The self-test checks room 45 after the push and room 47 after
+   the tag on 478.
+2. **The tag on 457** uses the same branch as on 452, so it has a row
+   too.
+3. **The design's `also` bit 196 on the Push row is left out.** Bit 196
+   is not kept until D5. Nothing sets it before the judging, so the
+   answer is the same.
+4. **No room 54 cast rows.** The contestants and the host by 222 and
+   bit 26 are left to the export's own entry play. I judged a
+   kWorldCastWhiles row too risky, since its last row must stay 0448's.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0516's export, only tentacle-things.svo changed, and the
+    v63 marker became v64.
+  - No warnings for rooms 45, 47, 52 or 54. Both cut-scenes are filed as
+    coming back (global 67 through room 47, global 70 through room 54).
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 34 of 34 (0516: 33 of 33).
+  - Day of the Tentacle: 4241 of 4708 records (0516: 4234 of 4661).
+  - Two things: 9319 of 9445 records, 126 not tried (0516: 8852 of
+    8970, 118 not tried).
+  - Touches: 90 of 90, 258 records (0516: 251).
+  - The new carry branch also plays more of the other games' records:
+    - Monkey Island 2: 12349 of 13198 (849 not tried, was 893);
+    - The Curse: 838 of 910 (72 not tried, was 76).
+    No failures.
+  - The first run, before the carry branch, had 8850 of 9445 with 595
+    not tried, which test_sandbox_engine.py refuses.
+- Doors self-test: exit 0, the same as 0516.
+- Tour self-test: exit 0, the same as 0516.
+- Mutations, each on the D3 tree with a debug tentacle export and the
+  verbs self-test:
+  - 222 not kept: caught by test_panel (a reader of a value not kept).
+  - 534's row without bit 16: caught by test_panel.
+  - global 70's comes-back gone: caught by test_panel.
+  - In each case the export files no answer for the case's gate. The
+    self-test drops the case (33 of 33), which test_sandbox_engine.py's
+    count of 34 would catch.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- The carry branch was added after the two exports. It is in
+  engines/scummverse/sandbox.cpp, the new engine's self-test, which the
+  export does not run, so the exports were not redone. The rebuild
+  (make rc 0), ut 21/21, verbs, doors, tour and test_sandbox_engine.py
+  above are from the final tree, on the same export.
+- The mutations ran before the carry branch. All three were caught by
+  test_panel, which the branch does not touch.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0516: applied as written (each game's version line
+  on the stack's).
+
+## Patch 0518 — Day of the Tentacle's human show prepared backstage (room 54): the mummy's steps by 224 and bits 27 and 84, the host given 305 and gone by bit 26 (tentacle export version 65)
+
+Written on 0517 (tentacle v64), which sits on live 8591b97 (0483) plus
+0488 and 0516. Built by dottd from dott16's design, section D4.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- Room 54's entry (local script 209), with 222 at 54 (the mummy
+  backstage, from 0517):
+  - makes 561 and the contestants (569 to 571) touchable;
+  - with bit 26 clear, puts the host (actor of costume 275) in and makes
+    562 touchable;
+  - with bit 26 set, puts the host out and makes 562 untouchable.
+  Without 222 at 54, it puts the room's things away.
+- **100 used with 561:** local 201, a cut-scene. It sets 224 to 1, uses
+  up 100, and draws 563 and makes it touchable.
+- **The fork (199) used with 563:** 199's verb 13 hands the sentence to
+  563's verb 30. With 224 at 1, local 202 sets 224 to 2, makes 563
+  untouchable and shows 568.
+- **147 used with 561 or 563:** local 205. It sets bit 27, uses up 147
+  and draws 564.
+- **185 used with 561 or 563:** local 204. It sets bit 84, uses up 185
+  and draws 572.
+- **305 given to the host (562), or used with him:** local 207, a long
+  cut-scene of people walking on and off (global 71). At its end it sets
+  bit 26, uses up 305 and makes 562 untouchable.
+- 147 (room 21), 185 (room 26) and 305 (room 34) can each be taken only
+  after another answer in their own room makes them touchable.
+
+### Before
+- Room 54's things answered with plain lines. 147, 185 and 305 were
+  never carried in the export's runs, so their rows could not be played.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders** (room 54):
+  - 561 Use with 100, read by 222;
+  - 563 Use with 199, read by 224;
+  - 561 and 563 Use with 147, read by 222;
+  - 561 and 563 Use with 185, read by 222;
+  - 562 Give and Use with 305, read by 222.
+- **kWorldKeptValues:** 224 (1 and 2), bits 26, 27 and 84. None at the
+  start.
+- **kWorldPlaysOn:** {54, 562, 305}. Local 207's long cut-scene is played
+  on, not skipped.
+- **kWorldValueRevealeds:** 54:563.
+- **kWorldLateCarried:** 147, 185 and 305.
+- **kWorldValueArrivals:** room 54 by bit 26 with `also` 222 at 54
+  (the host gone), before 0517's row of 222 alone. This is the same
+  pattern as 0423's room 39.
+- tentacle export version 64 to 65.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 35th.
+- Setup: 222 at 54 and bits 103, 24 and 25 set; 100, 199, 147, 185 and
+  305 carried from their rooms.
+- Checks:
+  - 561 and the host shown, 563 not;
+  - 100 on 561: 224 at 1, 563 shown;
+  - the fork on 563: 224 at 2, 563 gone;
+  - 147 on 561: bit 27;
+  - 185 on 561: bit 84;
+  - 305 given to the host: bit 26, the host gone, still in room 54;
+  - after a save and a load: all kept, and room 54 entered again shows
+    561 but not the host or 563.
+
+**Tests:**
+- tools/test_panel.cpp: a 0518 check of the 8 readers (and no other
+  readers of 224, 26, 27 or 84), the revealed row, PlaysOn, the late
+  carried, the arrival rows and the version. 0517's arrival assert is
+  rewritten to look past the new row.
+- tools/test_sandbox_engine.py: 35 Day of the Tentacle cases from v65.
+
+### Design changes (found by tracing; please confirm)
+1. **147, 185 and 305 are carried late (kWorldLateCarried).** Without
+   that, the export warns that they are never carried and files none of
+   their rows. The design did not list it.
+2. **The host gone needs its own arrival row** (bit 26 with `also` 222
+   at 54). Without it, the case's save-and-load check failed: on entering
+   again, room 54 is played by the bare 222 row, which knows nothing of
+   the host gone. A second row of 222 at 54 with `also` bit 26 at 0/1
+   filed the room's things' answers twice ("an answer twice"), so the
+   row is keyed by bit 26 instead.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0517's export, only tentacle-things.svo changed, and the
+    v64 marker became v65.
+  - No warnings for rooms 21, 26, 34 or 54.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 35 of 35 (0517: 34 of 34).
+  - Day of the Tentacle: 4241 of 4732 records (0517: 4241 of 4708).
+  - Two things: 9855 of 9984 records, 129 not tried (0517: 9319 of 9445,
+    126). 147, 185 and 305 are carried by 0517's branch for late-carried
+    things.
+  - Given through: 158 own answers of Give (0517: 156), 3 of 3 played.
+  - No other line changed.
+- Doors self-test: exit 0, the same as 0517 (1877 tried, 1865 through,
+  0 failed).
+- Tour self-test: exit 0, the same as 0517.
+- **tools/test_sandbox_engine.py, the full run on this export:** exit 0,
+  212 PASS, including 35 Day of the Tentacle cases. 0488's run stopped at
+  its switch step for want of an absolute configure; this tree is
+  configured with the absolute path and passes it.
+- This patch was first checked against 0517 before 0517's carry branch;
+  then the not-tried count was 1075. The final tree was rebuilt and
+  rechecked (make, ut, verbs, doors, tour, test_sandbox_engine.py) on the
+  same exports. The branch is in the self-test only, which the export
+  does not run.
+- Mutations, each on the D4 tree with a debug tentacle export and the
+  verbs self-test:
+  - 224 not kept: caught by test_panel. The self-test drops the case
+    (34 of 34), which test_sandbox_engine.py's count of 35 would catch.
+  - 563's row read by 222: caught by test_panel (8 readers expected).
+    The case drops as above.
+  - The PlaysOn row gone: caught by test_panel only. The export gave no
+    warning and the self-test still played the case (35 of 35). Most likely the
+    skipped cut-scene still leaves bit 26 set and the host gone, which is
+    all the case checks. Not traced.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0517: applied as written (each game's version line
+  on the stack's).
+
+## Patch 0519 — Sam & Max's mini-vortex booth: its session, the snow globe charged in it and kept, the charge lost leaving uncorked, the globe looked at carried by its classes (samnmax export version 48)
+
+Written on 0506 (samnmax export version 47), on the live tree at 0483
+(8591b97) with 0496 and 0504 to 0506. Plan: S/snm10/design.md, D3.
+Checked against the original's scripts, read with descumm; nothing was
+copied.
+
+- What was wrong, traced.
+  - Room 40, the booth (378), event 3:
+    - used alone while local script 204 is not running: local 201, a
+      cut-scene that puts Sam in the booth (378 given class 8, its state
+      1 then 2) and starts local 203 (the vortex, about 130 frames, then
+      Sam put back and 204 stopped) and 204 (Sam walked back whenever he
+      is moved; it stops the sentence);
+    - with the snow globe (272) while 204 runs and 272's class 18 is
+      clear: local 202. 202 asks for a temporary save and shows room 79
+      (global 24), stops 203 and 204, puts 378 back in its state 0, and,
+      if 272's class 29 is clear, sets 29 (the charge) and 12 (charged
+      since last looked at); else a line;
+    - with the globe otherwise: lines.
+  - Room 40's exit: 272's class 29 cleared while its class 7 (the cork,
+    0506's + 205) is clear.
+  - 272, event 4 (Look), carried: with class 7 clear, a line by class 12
+    (12 set: 12, 29 and 18 cleared); with class 7 set, a line by class 29.
+    272's class 18 is only read, never set on it by any script.
+  - None of this was kept, so the booth's session never ran in the new
+    engine and the globe was never charged (room 54's hot tub reads the
+    charge: 0520).
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses + 206 {6, 272, 29} and + 207 {6, 272, 12}. Slots
+    used: + 206 and + 207 (of + 206 to + 213). Both, and the session,
+    in kWorldKeptValues as {1}.
+  - kWorldSessions' second row {6, 40, 204, verbs 0}: the session is
+    local 204 running in room 40, its verbs the game's own (new: `verbs`
+    0, read by the export and the talks export as "the script running").
+    New pseudo-value used: kWorldSessionValue + 1.
+  - New table kWorldSessionHolds {game, session, start, over}:
+    {6, 1, 378, 780}. A session that holds the one played: begun by
+    `start` used alone; ends after `over` ticks (60 a second). 780 is
+    local 203's 130 frames at the game's 6 ticks a frame, as the export
+    measured it.
+  - kWorldValueBits' 27th row (new pseudo-value kWorldBitsValue + 26,
+    the slot this round gives it): + 205, + 206, + 207 as bits 0 to 2,
+    values {1, 4, 5, 6, 7}. Rows + 16 to + 25 are rows of no game (game
+    -1), for other patches of this round to fill.
+  - kWorldValueReaders: {6, 40, 378, Use} and {6, 40, 378, Use, 272},
+    both read by the session; {6, 26, 272, Look, need kWorldCarriedNeed}
+    read by kWorldBitsValue + 26. kWorldValueAlsos: the globe-on-booth
+    row also reads + 206.
+  - New table kWorldLeftSets {game, room, var, to, whileVar, whileValue}:
+    {6, 40, + 206, 0, + 205, 0}. 0521 adds a row to it.
+  - samnmax 22 -> 23 (export version 48), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The S&M reader loop reads and writes a session: written at 1 by the
+    booth used alone through the game's sentence, played until the
+    session is on and no cut-scene runs; at 0 its script stopped. If it
+    is not begun, a warning "(kWorldSessions)".
+  - It reads and writes a kWorldValueBits value bit by bit.
+  - A row of kWorldCarriedNeed with Look and no `with`: the thing carried
+    is looked at in the box through the game's look sentence, and filed
+    as Look from picture 1, as the new engine asks for one carried.
+  - A run whose session it begins ends once the session is on and the
+    cut-scene is over. The thing is put back in its picture.
+  - Each kWorldSessionHolds row is measured: the session begun and
+    played to its end, its frames times VAR_TIMER_NEXT against `over`,
+    within one frame. A mismatch warns "(kWorldSessionHolds)".
+  - Each kWorldLeftSets row is checked: the place's exit run with
+    `whileVar` at `whileValue` (the value must come to `to`) and with it
+    otherwise (the value must stay). A mismatch warns "(kWorldLeftSets".
+  - In the answer-of-two frame loop, a temporary save that the sentence
+    asks for as it begins is taken as saved and loaded back before the
+    scripts run on in that frame. Before this, global 24 ran on unsaved
+    in the same frame and showed room 79 (the run was filed as leaving
+    the place). Only Sam & Max asks for such saves (kWorldTemporarySaves).
+  - tools/export_worlds.py fails on the three new warnings.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - In a session of kWorldSessionHolds, a verb on a thing or person of
+    the place that no reader row of the session takes is refused
+    silently; the session goes on. A verb on a thing carried is played
+    as usual; the session goes on.
+  - sessionStep counts a hold's ticks while nothing is under way. At
+    `over` the session ends and the game saves.
+  - On leaving a place, each kWorldLeftSets row of it is applied.
+  - New verbs self-test case "Sam & Max's mini vortex" in
+    samnmaxTalksPlayed:
+    1. The globe used on the booth before the session: its lines;
+       nothing is kept.
+    2. The booth used: the session is on.
+    3. The booth looked at: refused, with the session kept.
+    4. The globe looked at carried: its lines; the session kept.
+    5. The globe on the booth: its lines (charged) in turn as recorded.
+       Then + 206 and + 207 are 1 and the session is off.
+    6. The booth used again and left alone: still on 60 ticks before
+       `over`, off after.
+    7. Out by 376, uncorked: + 206 is taken, + 207 kept.
+    8. Back; the globe looked at: its lines at 4; + 207 is taken.
+    9. Corked (+ 205), charged again, out: + 206 is kept. Looked at: its
+       lines at 7; nothing taken.
+    10. A save and a load.
+  - New summary line "Sam & Max's mini vortex", checked by
+    tools/test_sandbox_engine.py from samnmax export 48.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above; the kept-class count is now
+    208; the 0506 case's version check is now "at least" (>= 22). The
+    session's general check allows `verbs` 0 for a hold. The carried-need
+    check allows a kWorldValueBits `reads`. The box-rows count leaves out
+    room 40.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed.
+  - Sam & Max-only export against 0506's: only samnmax-things.svo
+    differs, plus the marker (samnmax-v47.svx -> samnmax-v48.svx). The
+    export measured the session at 130 frames of 6 ticks; the left-set
+    check passed.
+  - Verbs self-test: "Sam & Max's mini vortex: 1 of 1 ..., 8 lines said
+    in turn, 1 kept through saves and loads; 0 failed".
+  - Against 0506's verbs self-test, these lines changed:
+    - Sam & Max two things: 650 of 658 -> 648 of 656;
+    - Sam & Max: 1572 of 1590 -> 1570 of 1586 (18 away -> 16);
+    - Sam & Max whole: 152 of 156 -> 152 of 154 lines in turn, 315 of
+      327 -> 315 of 321 by someone else.
+    The booth used alone and the globe on it are now filed by their
+    values, so their plain records went. I did not check this record by
+    record. Every other line is the same. Exit 17, as for 0506 (the same
+    lines that were already failing).
+  - Doors and tour self-tests: the same summaries as 0506's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the session's script 204 -> 203; the hold's start
+      378 -> 377; its over 0; + 206's class 29 -> 28; the left set's
+      whileValue 0 -> 1; its var + 206 -> + 207; the bits row with + 207
+      dropped; a bits value 4 -> 2; the Look row's need dropped; the
+      also's + 206 -> + 205; the booth-alone reader dropped; the
+      session's kept value dropped; the version 23 -> 22;
+    - by the verbs self-test (the case fails): the carried branch of the
+      hold refusal removed; the hold refusal removed; the left sets not
+      applied; sessionStep not counting holds; useItem not passing
+      "carried";
+    - by the export's warnings: the session begun by 379 instead of 378
+      "(kWorldSessions)"; the hold's over 780 -> 700 "(kWorldSessionHolds)";
+      the left set's `to` 0 -> 1 "(kWorldLeftSets"; the new save step in the
+      answer-of-two loop removed (the globe on the running booth is "not
+      played", and then the self-test case does not run).
+    - by test_panel: a row of no game (+ 16) made Sam & Max's.
+  - The bits row was first at + 16, and the results above are from that
+    build. After the move to + 26, the tree was rebuilt (rc 0) and test_panel
+    passed. Its Sam & Max-only export is byte for byte the same as before
+    the move, with the same export warnings, and the verbs self-test is
+    the same line for line.
+  - Two full exports of all 12 games with the final 0519 binary (after
+    the move): byte for byte the same as each other (1273 files). Against
+    the live baseline export (S/worlds-1, 8591b97), only
+    samnmax-things.svo differs, plus the marker (samnmax-v43.svx ->
+    samnmax-v48.svx). Every Sam & Max file of the full export is the same
+    as the Sam & Max-only export's. The full exports made before the move
+    gave the same result.
+  - The patches apply (git apply --cached) on 0506's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The close-up of room 79 that local 202 shows (taken as a temporary
+    save at once).
+  - Walking on the floor during the session: the new engine does not
+    walk Sam back (local 204 does); leaving ends the session.
+  - The booth's picture while it runs (378's state 2 is put back).
+  - The line local 203 says as the session runs out: the session just
+    ends, silently.
+  - Local 211, the globe given to the vortex's actors 5 and 6, which
+    also runs local 202.
+  - 272's class 18. The "already charged" line of local 202 cannot be
+    reached in the new engine, because the session is begun only by the
+    booth used alone.
+  - A choice for the user: whether a verb on the place's things during
+    the session should say local 204's walk-back line instead of nothing.
+    I took silence, which keeps the session as the game does without
+    copying the line.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0518: Sam & Max's ValueBits row placed at +26
+  (+22..+25 rows of no game; 0519's own +16..+25 padding dropped: +16..+19
+  Loom, +21 Atlantis); kept classes +206/+207 after 0506's; totals 208.
+
+## Patch 0520 — Sam & Max's hot tub: the charged snow globe and the pillow given, their bits kept, the totems drawn and looked at by them (samnmax export version 49)
+
+Written on 0519 (samnmax export version 48), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506 and 0519. Plan: S/snm10/design.md, D4.
+Checked against the original's scripts, read with descumm; nothing was
+copied.
+
+- What was wrong, traced.
+  - Room 54, the hot tub (515), event 3, by the thing used on it:
+    - the snow globe (272) with its class 29 (0519's charge, + 206): a
+      cut-scene; bit 169; global 111 with 522 (a temporary save, room 55
+      shown, back); then 522 (room 55's first totem) and 516 (room 54's
+      first pole) in their state 1, the globe used up (global 32);
+    - the globe without class 29: lines;
+    - the dinosaur tooth (571): bit 170, 523 and 517;
+    - the gourd (548): bit 171, 524 and 518;
+    - the pillow (428): bit 172, 525 and 519, the pillow used up.
+    Each ends by starting local 201. While all four totems are in their
+    state 1, local 201 runs the ritual and loads room 56.
+  - Room 55, the totems 522 to 525, event 4 (Look): each reads its own
+    bit, 169 to 172 (lines only).
+  - None of the bits was kept, and the globe's charge was not kept before
+    0519. So the totems always answered as if nothing had been given, and
+    the globe was never taken.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptValues: bits 169 to 172, each {1}. No kept-class slot and
+    no new pseudo-value is used.
+  - kWorldValueReaders:
+    - {6, 54, 515, Use, 272} read by + 206 (the charge);
+    - {6, 54, 515, Use, 428} read by bit 172, its own bit. No script reads
+      it there; the row is there so that the bit is filed (left by the
+      answer);
+    - {6, 55, 522 to 525, Look}, each read by its bit, 169 to 172.
+  - samnmax 23 -> 24 (export version 49), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc, the S&M reader loop).
+  - A row of a place's thing looked at (Look, no `with`, no `need`) is
+    played there through the game's look sentence and filed as Look.
+  - Such a row is also played from each picture that an earlier valued
+    answer leaves its thing in (that answer's others). The totems are
+    drawn in their picture 1 by the hot tub's answers, so the new engine
+    asks for their Look from picture 1.
+  - 0519's save step covers global 111's temporary save here too (room 55
+    not shown).
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - Only the self-test is added: the new engine already plays a thing's
+    valued answer of two and a place's valued Look. It draws another
+    room's thing in the picture an answer leaves it in.
+  - New verbs self-test case "Sam & Max's hot tub" in
+    samnmaxTalksPlayed:
+    1. The globe and the pillow carried into room 54; no bit kept; no
+       totem drawn.
+    2. The globe used on the hot tub uncharged: its lines; nothing is
+       kept; the globe stays.
+    3. Charged (+ 206 set, as 0519's case leaves it): its lines in turn
+       as recorded. Then bit 169 is 1, the globe is used up, and 522 is in
+       its picture 1.
+    4. The pillow: its lines; bit 172 is 1, the pillow is used up, 525 is
+       drawn. Bits 170 and 171 are not set, and room 54 is not left (no
+       ritual).
+    5. Into room 55 by its door (514): 522 and 525 drawn as given, 523 not.
+    6. 522 looked at: its lines by bit 169 as recorded; 523 looked at: its
+       lines without bit 170.
+    7. A save and a load.
+  - New summary line "Sam & Max's hot tub", checked by
+    tools/test_sandbox_engine.py from samnmax export 49.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above. 0519's version check is now
+    "at least" (>= 23). The box-rows count leaves out rooms 54 and 55.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed.
+  - Sam & Max-only export against 0519's: only samnmax-things.svo
+    differs, plus the marker (samnmax-v48.svx -> samnmax-v49.svx). 72
+    answers of two by a value kept; no warning from the reader loop.
+  - Verbs self-test: "Sam & Max's hot tub: 1 of 1 ..., 12 lines said in
+    turn, 1 kept through saves and loads; 0 failed". 0519's mini vortex
+    case: still 1 of 1.
+  - Against 0519's verbs self-test, these lines changed:
+    - Sam & Max two things: 648 of 656 -> 644 of 652 (47 -> 45 using up,
+      32 -> 28 of several lines, 81 -> 73 lines by someone else);
+    - Sam & Max two things held speakers: 69 -> 61;
+    - Sam & Max: 1570 of 1586 -> 1562 of 1578 (1951 -> 1943 lines);
+    - Sam & Max whole: 1905 -> 1897 lines drawn in their colours.
+    The hot tub's gifts and the totems' looks are now filed by their
+    values, so their plain records went. I did not check this record by
+    record. Every other line is the same; exit 17 as before.
+  - Doors and tour self-tests: the same as 0519's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: bit 169's kept value -> 168; the globe's row read by
+      + 205 instead of + 206; the pillow's row dropped; it read by 171; totem
+      522 read by 170; totem 525's row dropped; the version 24 -> 23;
+    - by the export and the verbs self-test (the case fails): the place's
+      Look rows not played (placeLook off); those rows played only from the
+      picture their thing is found in (no picture from another answer's
+      others).
+  - Rebuilt (rc 0) after 0519's bits row moved from + 16 to + 26, and
+    test_panel passed. The Sam & Max-only export is byte for byte the same,
+    with the same export warnings, and the verbs self-test is the same line
+    for line.
+  - Two full exports of all 12 games with the final 0520 binary (after
+    the move): byte for byte the same as each other (1273 files). Against
+    the live baseline export (S/worlds-1, 8591b97), only
+    samnmax-things.svo differs, plus the marker (samnmax-v43.svx ->
+    samnmax-v49.svx). Every Sam & Max file of the full export is the same
+    as the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0519's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The tooth (571) and the gourd (548): the export never has them
+    carried here (571 is never carried by the things export; 548 comes
+    with 0521's talk). Their rows are left out, so bits 170 and 171 and
+    totems 523 and 524 cannot be given yet. 0521 adds the gourd's row.
+  - The ritual (local 201 once all four totems are in their state 1, room
+    56 loaded): it cannot be reached with two of four. Left to D12.
+  - Room 55 shown by global 111 (taken as a temporary save at once).
+  - The poles 516 to 519 are drawn as the answers leave them. They are
+    not checked by the self-test beyond the totems.
+  - The design suggested kWorldPictureValues for the totems. They are not
+    needed: the answers' others draw them and the totems are read by
+    their bits.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0519: review fix (CONFIRMED snmb major): the
+  value-reader loop's carried/place Look rows are Sam & Max's only (_game.id
+  == GID_SAMNMAX), so Full Throttle's 0501 Look rows (rooms 45, 46) are not
+  replayed into ft-things.svo.
+
+## Patch 0521 — Sam & Max's gourd: room 57's person of the cast, John Muir's portrait given, bit 137 set leaving, the talk giving the gourd, the gourd given to the hot tub (samnmax export version 50)
+
+Written on 0520 (samnmax export version 49), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506, 0519 and 0520. Plan: S/snm10/design.md,
+D5. Checked against the original's scripts, read with descumm; nothing
+was copied.
+
+- What was wrong, traced.
+  - Room 57's entry puts actor 4 in costume 296 and makes local 202 its
+    verb script (array 184).
+  - Local 202:
+    - verb 6 (Talk) starts global 114;
+    - verb 3 with John Muir's portrait (408, from room 44) starts local
+      201: a cut-scene, the portrait taken (global 56, its owner 0), and
+      bit 135 set;
+    - anything else: global 63.
+  - Room 57's exit: while bit 135 is set, bit 137 is set.
+  - Global 114 offers choice 1042 only with bits 135 and 137 set and 136
+    clear. Chosen: 136 set, and once the talk is over, the gourd (548) is
+    given (global 54).
+  - The hot tub (room 54, 515) with the gourd: bit 171, totem 524 and
+    pole 518, the gourd used up (0520's trace).
+  - Costume 296 was not of the cast, so room 57's talk was not exported
+    (0401). None of the three bits was kept, and no row set 137 on leaving.
+    The gourd could never be had.
+- Catalog.
+  - common/scummverse_world_cast.inc: a cast row {6, 57, 0, costume 296},
+    with a newly written name ("Vegetable likeness keeper"), personality
+    and three lines, and talk color 2 (its actor's). tools/world_cast.py
+    gets the same entry in EXTRA. The generator's research input
+    (build/foreign/cast/samnmax.json) is not in this tree, so the .inc row
+    was written by hand where the generator puts it (room 57's first
+    slot).
+  - kWorldKeptValues: bits 135, 136, 137, each {1}. No kept-class slot
+    and no new pseudo-value is used.
+  - kWorldValueReaders:
+    - {6, 57, kWorldPersonThing + 296, Give, 408} read by bit 135;
+    - {6, 54, 515, Use, 548} read by bit 171.
+    Both read their own bit, which no script reads there, so that the bit
+    is filed.
+  - kWorldTalks {6, 57, kWorldPersonThing + 296, Talk, costume 296, reads
+    137, gives 548, also 135 and 136}.
+  - kWorldLeftSets' second row {6, 57, bit 137, to 1, while bit 135 is 1}
+    (0519's table).
+  - samnmax 24 -> 25 (export version 50), with its version note.
+- Export and new engine: no code change; the rows above use 0519's and
+  0520's mechanisms.
+  - New verbs self-test case "Sam & Max's gourd" in samnmaxTalksPlayed:
+    1. The portrait carried into room 57; nothing kept.
+    2. The person talked to through the game's own controls: no 1042;
+       left by 999.
+    3. The portrait held from the box and given by a tap: its lines in
+       turn as recorded. Bit 135 is 1, the portrait is taken, and 137 and
+       136 are not set.
+    4. Talked to again: still no 1042.
+    5. Out by the car (541, to the travel map, room 10): 137 is 1. Back:
+       room 57 shown, as the map brings them (the map's own spots are its
+       export's).
+    6. Talked to: 1042 offered and chosen, its lines in turn; then 999.
+       The gourd is carried and 136 is 1.
+    7. Talked to again: no 1042.
+    8. Into room 54: the gourd on the hot tub, its lines. Bit 171 is 1,
+       the gourd is used up, totem 524 (room 55) is drawn, and room 54 is
+       not left.
+    9. A save and a load.
+    Its lines are counted as its own, not in the conversations' or hot
+    tub's counts, although it uses their helpers.
+  - New summary line "Sam & Max's gourd", checked by
+    tools/test_sandbox_engine.py from samnmax export 50.
+  - In 0519's mini-vortex case, a lambda's default argument is removed
+    (it warned -Wc++14-extensions under the project's C++11).
+- Tests (tools/test_panel.cpp, tools/test_talks.cpp,
+  tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above.
+  - 0519's case allows more than one kWorldLeftSets row, and 0520's
+    allows the gourd's hot tub row; both version checks are now "at
+    least".
+  - 0401's S&M talk checks in test_panel and test_talks leave out room
+    57's talk, which reads bits and gives.
+  - The box-rows count leaves out room 57.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed with the final 0521
+    tree. On the first try test_talks failed, before its 0401 check left
+    out room 57's talk.
+  - Sam & Max-only export against 0520's: samnmax-things.svo and
+    samnmax-talks.svq differ, a new samnmax-c296.svc (the person's
+    costume), and the marker (samnmax-v49.svx -> samnmax-v50.svx). The
+    export logs "548 the talk of room 57 gives carried". The left-set
+    check passed ("32905 turned to 1 by its exit while 32903 is 1"). 76
+    answers of two by a value kept (72 before).
+  - Verbs self-test: "Sam & Max's gourd: 1 of 1 ..., 11 lines said in
+    turn, 1 kept through saves and loads; 0 failed". 0519's and 0520's
+    cases: still 1 of 1, the same counts.
+  - Against 0520's verbs self-test, these lines changed:
+    - Sam & Max two things: 644 of 652 -> 646 of 654 (470 a usual
+      answer, 168 given to someone, 46 using up, 29 of several lines, 76
+      lines by someone else);
+    - held speakers: 61 -> 64.
+    These are the portrait given to the new person of the cast and the
+    gourd now carried. Every other line is the same; exit 17 as before.
+  - Doors and tour self-tests: the same as 0520's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the cast row's costume 296 -> 297; the left set's
+      whileVar 135 -> 136; the talk's reads 137 -> 136; the give row's
+      reads 135 -> 134; bit 137's kept value dropped; the gourd's hot tub
+      row read by 170; the version 25 -> 24;
+    - by the export's warning: the left set's `to` 1 -> 0
+      "(kWorldLeftSets".
+  - Rebuilt (rc 0) after 0519's bits row moved from + 16 to + 26, and
+    test_panel passed. The Sam & Max-only export is byte for byte the same,
+    with the same export warnings, and the verbs self-test is the same line
+    for line. ut/run-all.sh: 21 passed, 0 failed. The doors and tour
+    self-tests are the same.
+  - Two full exports of all 12 games with the final 0521 binary: byte for
+    byte the same as each other (1274 files). Against the live baseline
+    export (S/worlds-1, 8591b97), only Sam & Max files differ:
+    samnmax-things.svo, samnmax-talks.svq, the new samnmax-c296.svc, and the
+    marker (samnmax-v43.svx -> samnmax-v50.svx). Every Sam & Max file of the
+    full export is the same as the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0520's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The talk's other bits (133, 134, 138, 164): its other choices are
+    played by the talk export as recorded, but those bits are not kept.
+  - The dinosaur tooth (571) is still not carried by the export, so bit
+    170 and totem 523 cannot be given, and the ritual cannot be reached.
+  - A question for the user: the person's name, "Vegetable likeness
+    keeper", is newly written and generic. The research file that would
+    name them is not in this tree.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0520: applied as written (each game's version line
+  on the stack's).
+
+## Patch 0522 — Loom's room 49 through 682 (682 tapped twice, global script 110, to room 49 and back by its 704; 707's scene, global script 99, bit 220.2 kept; Closing refused on 682 until it is gone through) in the new engine (loom export version 48)
+
+Written on the live tree through 0483 (8591b97) with 0493 (loomr's
+0493-engine.patch and 0493-root.patch) applied; incremental on 0493.
+
+From 0493's room 46, against the original's scripts (read with descumm,
+nothing copied).
+- What the original does.
+  - Room 46's 682 tapped twice is global script 110: 682's class 3 set
+    (gone through), room 49 loaded, Bobbin by 704.
+  - Closing or Healing on 682 is local script 202: without 682's class 3
+    only a line, with it the hole sealed (as 0493 plays it).
+  - Room 49's entry sets bit 215.11 and draws its things; while bit 220.2
+    (3522) is clear a figure (actor 3) is there by 707.
+  - 704 tapped goes back to room 46 at 682. 705 and 706 have a line each
+    (local script 201).
+  - 707 tapped twice, or any draft on it, is global script 99: a scene
+    through room 20 and back to room 49, the figure gone, 707 given class
+    24 (untouchable), bit 220.2 set.
+- What was wrong (0493).
+  - Room 49 was no place of the new engine, so 0493 gave 682's class 3 on
+    every arrival in room 46 (kWorldArrivalClasses) to let it be sealed at
+    once. 682 was no way to anywhere, and room 49 and 707's scene were
+    never played.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptClasses + 126: {2, 682, 3}, kept 0 or 1 (kWorldKeptValues).
+    Rows + 70 to + 125 are rows of no game ({-1, 0, 0}): slots other
+    patches fill when stacked. The table has 127 rows.
+  - kWorldArrivalClasses: 0493's row for 682 removed; a row for room 49:
+    with bit 220.2 at 1, 707 class 24.
+  - kWorldValueReaders: 682 tapped twice (kWorldVerbLook) by + 126;
+    room 49's 707 tapped twice and each of the 27 draft kinds on it by bit
+    220.2 (macro SCUMMVERSE_LOOM_707, as 0443's corpse rows).
+  - kWorldValueBits' seventeenth row (682's Closing and Healing): + 126
+    first (682's class 3), then 683's to 685's class 24, at the values
+    with + 126 set (odd values 1 to 15).
+  - kWorldNotesLearned: the seventh note by 682 at 15 (was 7).
+  - kWorldKeptValues: bit 220.2. kWorldComesBacks: global script 99 back
+    to room 49 by it at 1. kWorldValueArrivals: room 49 by it at 1.
+  - kWorldStoryPlaces: room 49 from room 46. kWorldEntryValues: room 49's
+    entry sets bit 215.11.
+  - The version is "loom-v48".
+- The map (common/scummverse_world_maps.inc, edited by hand to match
+  tools/world_maps.py): room 49 a scene (42 rooms), its 704 back to room
+  46 at 682 (87 links). tools/world_maps.py: STORY_PLACES ('loom', 49)
+  from 46 with its door 704, HAND_ROOMS ('loom', 49), NOT_DOORS ('loom',
+  46, 682).
+- The export (engines/scumm/scummverse_world_export.inc) is unchanged.
+- Tests.
+  - tools/test_panel.cpp: 0493's case for 682's class 3 kept and read;
+    a new case for 0522's rows; rows of no game ({-1, 0, 0}) skipped by
+    the kept-class checks wherever they are; class counts 127.
+  - The verbs self-test (engines/scummverse/sandbox.cpp,
+    loomLevelsPlayed): 0493's case goes through room 49 first; a new case
+    "room 49 through 682". tools/test_sandbox_engine.py: 18 level cases
+    for loom-v48.
+- Results.
+  - Loom's things file: room 49 has 57 answers with a value kept (707
+    tapped twice and the 27 drafts on it at bit 220.2 clear, each from
+    both sides, and room 49's arrival with it set), from none; 682's tap
+    twice and its Closing and Healing filed by its class 3 (28 answers with
+    a value kept, from 20; the 4 plain records of
+    Closing and Healing on it filed with other flags, as without its class
+    3). 1688 answers with a value kept,
+    from 1623; 3997 plain records as before. A scene file for room 49
+    (loom-49.svw) is new.
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0493's full export only loom-49.svw (new), loom-things.svo and
+    the version marker (loom-v47 to loom-v48) differ; the export's warnings
+    the same lines but the version's.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21 (and 21 of 21 on
+    0493 first).
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 18 of
+    18. The new case: Closing on 682 refused before it is gone through;
+    682 tapped twice to room 49, 707 shown, 704 a door; 707's scene filed
+    by 220.2 clear only; 707 tapped twice plays global script 99 and comes
+    back, 220.2 kept, 707 untouchable; through a save and a load; 704 back
+    to room 46; Closing then seals 682. 0493's case goes through 682 to
+    room 49 and back before sealing it.
+  - On the full export: verbs, doors and tour exit 0. Against 0493's logs
+    only Loom's lines (its records, its touches 295 of 295, from 299,
+    loomLevelsPlayed 18 of 18), the doors (1876 tried: 704) and the tour
+    (797 stops: room 49) differ, and lines that differ from run to run (the
+    sword fights', the ride's and the fist fight's counts).
+  - Mutations (each on its own, test_panel built and run): 0493's arrival
+    class put back, global script 99 on to room 20, 220.2 not kept, 682's
+    tap twice by another value, the kept class at + 126 wrong, 707 by
+    another bit, a padding row not empty, 707's class 24 on arrival not
+    24: each fails test_panel. The last end to end: rebuilt, Loom exported,
+    the verbs self-test fails at "707's scene not filed by bit 220.2 clear
+    only" (17 of 18). Rebuilt back, the binary differs in 38 bytes:
+    the build's date and time strings and its build ID, checked.
+- For the stacker.
+  - Rows + 70 to + 125 of kWorldKeptClasses are padding here; in the
+    stack they are other patches' slots. test_panel no longer asserts
+    them empty (it skips any {-1, 0, 0} row), but its class counts
+    ("classes == 127", and 129 from 0523) must be the stack's total.
+  - The test_panel line of Loom's arrival classes (the golds loop:
+    room != 41, 46, 49) is also edited by atla's 0510 (game 4 room 7):
+    merge both exceptions.
+- Not run: the data suite's other tools (tools/test_sandbox_engine.py was
+  run on 0524's full export). Not tested on an iPhone.
+
+- Stacked in stack17 on 0521: kept class +126 placed into the rows of no
+  game (0522's own +70..+125 fillers dropped); its +70..+125 loop asserts
+  "not Loom's"; the no-game-row check stays range-free; Loom golds loop
+  keeps room 49 with stack16's room 46 and Atlantis room 7 exceptions;
+  arrival classes: 0493's room-46 682 row removed as 0522 does, Atlantis
+  0510's row kept; maps: Loom 42 rooms/87 links on stack16's Indy3/Atlantis
+  counts. Final version (loomd, 03:50Z): its review fixes in (the figure in
+  room 49 unnamed, "the figure there (actor 3)"; the stale + 64/+ 65
+  comment; sceneSeen; the + 70..+ 125 loop dropped, the no-game-row check
+  range-free).
+
+## Patch 0523 — Loom's room 47 as its game plays it (697 touchable, its vision, global script 100, the first time; 703's count of the holes sealed; the way on, 695, shut until bit 220.5, 703 untouchable then) in the new engine (loom export version 49)
+
+Incremental on 0522 (this folder's 0522-engine.patch and 0522-root.patch),
+on the live tree through 0483 (8591b97) with 0493 applied.
+
+Checked against the original's scripts (room 47's entry, local scripts 200
+to 207, its object scripts, global script 100; read with descumm, nothing
+copied).
+- What the original does.
+  - The entry, with bit 220.5 (3525, room 46's last hole sealed): walk box 2
+    open (the only way to 695, the way on to room 50) and 703 given class
+    24 (untouchable). Without it box 2 is shut.
+  - Local script 205, run by the entry: the first walk-in (Var[211] at 0)
+    counts 211 up and plays a cut-scene that clears 697's class 24, so 697
+    is touchable from then on. Later, with 703 untouchable (or bit 220.6)
+    it does nothing; else a line by how many holes are sealed.
+  - 697 tapped twice the first time (without its class 3): its class 3
+    set, global script 100, a vision through room 61 and back to room 47;
+    without 220.5 the vision clears 703's class 24, so 703 is touchable.
+    After that only a line.
+  - 703 tapped (local script 207): a line by how many of the holes 682 to
+    685 are sealed.
+- What was wrong (0522).
+  - Room 47 had no answer: 697 and 703 were filed untouchable as the game
+    starts them, and 695 was a door from the start (0493's try of an
+    arrival at 220.5 was "not arrived at").
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldPresetClassesOff: 697's class 24, and kWorldArrivalVars: Var[211]
+    at 1 on every arrival at room 47 (`always`). So the export arrives as
+    after the first walk-in, with 697 touchable (the reason 0493's try was
+    "not arrived at": arriving with 211 at 0 plays 205's cut-scene).
+  - kWorldKeptClasses + 127 {2, 697, 3} (the vision seen) and + 128 {2,
+    703, -24} (703 touchable, its touch kept: worldKeptTouch), each kept 0
+    or 1 (kWorldKeptValues).
+  - kWorldValueReaders: 697 tapped twice by + 127; 703 tapped by
+    kWorldValueBits' row + 20 (the holes 682 to 684's class 24, + 66 to +
+    68, values 1 to 7), with 685's (+ 69) its `also` (kWorldValueAlsos), so
+    each of the 16 combinations is filed. 697's `also` is bit 220.5 (with
+    it, 100 leaves 703 untouchable).
+  - kWorldComesBacks: global script 100 back to room 47 by + 127.
+  - kWorldValueRevealeds: 703 (untouchable at the start, touchable after
+    the vision).
+  - kWorldShutDoors: 695 shut, filed open by the arrival at 220.5.
+  - kWorldValueArrivals: room 47 by 220.5, first with + 128 at 1 as its
+    `also` (703 touchable before the entry), then at 0 (its own need).
+  - The version is "loom-v49".
+- The export (engines/scumm/scummverse_world_export.inc): an arrival
+  whose row's `also` is a kept class that is its thing's touch
+  (worldKeptTouch) files that thing touch-only as the entry leaves it,
+  however it was at the start. Before, 703 untouchable at 220.5 was not
+  filed (untouchable at the start too), and the sandbox kept it touchable.
+  No other row of any game has such an `also`.
+- Where this differs from the design (li3s/design.md L2), and why.
+  - Var[211] and bit 220.6 are not kept, and 205's first walk-in scene and
+    its 220.6 scene are not played. The first walk-in is the arrival as
+    after it (697 touchable from the start in the new engine). The 220.6
+    branch cannot run: the entry gives 703 class 24 with 220.5 before it
+    starts 205, which then stops at once.
+  - No row of room 47 by 211 at 1: the `always` arrival var does it.
+  - 703 touchable needs no arrival row of its own: its kept class is its
+    touch.
+- Tests.
+  - tools/test_panel.cpp: a new case for 0523's rows (classes, readers,
+    bits row, also rows, comes back, shut door, the two arrivals and their
+    needs, the revealed, the version); counts: kept classes 129, kept
+    touches 13; room 47's arrival var `always`.
+  - The verbs self-test (engines/scummverse/sandbox.cpp, loomLevelsPlayed):
+    a new case "room 47 as its game plays it". tools/test_sandbox_engine.py:
+    19 level cases for loom-v49.
+- Results.
+  - Loom's things file: room 47 has 54 plain records (697 and the drafts
+    on it) and 42 answers with a value kept (697 tapped twice at its 4
+    values; 703 tapped at the 16 values of its bits and `also`; the two
+    arrivals by 220.5), from none; every other record as 0522's (4051
+    plain, 1730 with a value kept, from 3997 and 1688). The export warns
+    nothing new ("not arrived at" gone).
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0522's full export only loom-things.svo and the version marker
+    (loom-v48 to loom-v49) differ; the export's warnings the same lines but
+    the version's.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21.
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 19 of
+    19 (the new case: room 47 with no hole sealed, 697 touchable, 703 not,
+    695 no way on; 697 tapped twice plays the vision and comes back, its
+    class 3 kept, 703 touchable; again only its line; 703's lines with two
+    and three holes sealed differ; through a save and a load; with 220.5,
+    695 open and 703 untouchable, through a save and a load; 695 on to room
+    50).
+  - On the full export: verbs, doors and tour exit 0. Against 0522's logs
+    only Loom's records (3969 of 4051, from 3915 of 3997), loomLevelsPlayed
+    (19 of 19), and the doors (1875 tried, 83 not shown here: 695 shut at
+    the start) differ, and lines that differ from run to run (the sword
+    fights', the ride's and the fist fight's counts; The Curse's two-things
+    taps found, 826 to 838 of 910, also 834 on the 0483 baseline).
+  - Mutations (each on its own, test_panel built and run): 697 not preset
+    touchable, Var[211] not `always`, 697's kept class wrong, 703's touch
+    the wrong way round, global script 100 on to room 61, 695 opened by
+    another bit, the bits row out of order, the arrival's `also` another
+    value, 703 not revealed, 697's `also` another bit: each fails
+    test_panel. The export's new filing taken out (an engine mutation:
+    test_panel does not see the export): rebuilt, Loom exported, the verbs
+    self-test fails at "room 47 with bit 220.5 not showing its way on open,
+    703 untouchable" (18 of 19). Rebuilt back, the binary differs only in a few
+    bytes (the build's date and time and its build ID, as 0522's run
+    checked byte by byte).
+- After the review fixes (comments, a sandbox variable renamed,
+  test_panel's padding checks; see 0522): rebuilt, Loom's export byte for
+  byte as before, verbs 19 of 19, unit tests 21 of 21.
+- For the stacker: test_panel's kept-class counts (129) and Loom's kept
+  touches (13) are this stack's; the one-line exception list of the
+  arrivals' `also` assert gains a Loom room 47 entry, which other patches
+  may extend too.
+- Not run: the data suite's other tools. Not tested on an iPhone.
+
+- Stacked in stack17 on 0522: kept classes +127/+128 and Loom's ValueBits
+  row +20 placed into rows of no game; value alsos/arrivals tails merged;
+  test_panel's Loom "always" arrival loops keep both exclusions (Atlantis
+  0510's game filter and room 47).
+
+## Patch 0524 — Loom's room 50 and the way home (721 the first time global script 89 by bit 220.3, on to room 7; room 7's 251 and 252 by bit 215.11) in the new engine (loom export version 50)
+
+Incremental on 0523 (this folder's 0523-engine.patch and 0523-root.patch).
+
+Checked against the original's scripts (room 50's entry and object
+scripts, room 7's 251 and 252, global script 89; read with descumm,
+nothing copied).
+- What the original does.
+  - Room 50's entry sets bit 215.11 (3451), as rooms 26, 45, 46, 47, 49
+    and 66 do (cleared by global script 95 and room 9's local 211).
+  - 721 tapped: while bit 220.3 (3523) is clear, global script 89: 220.3
+    set, a cut-scene through room 11, then room 7 at 251. With it set,
+    straight to room 7 at 251.
+  - 722 goes back to room 47 at 695.
+  - Room 7's 251: with 215.11 to room 50 at 721, else room 5 at 201. 252:
+    with 215.11 to room 9 at 267, else room 8 at 253.
+- What was wrong (0523).
+  - 721 was a plain door of the map to room 7 (no scene, 220.3 not kept);
+    room 7's 251 and 252 went to rooms 5 and 8 whatever 215.11 was.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptValues: bit 220.3. kWorldValueReaders: 721 tapped
+    (kWorldVerbWalk; 721 has no name: worldValueTap) by it.
+  - kWorldComesBacks: global script 89 on to room 7 by 220.3 at 1.
+  - kWorldValueWays: room 7's 251 to room 50 at 721, and 252 to room 9 at
+    267, with 215.11 set (else their doors of the map, rooms 5 and 8).
+  - kWorldEntryValues: room 50's entry sets 215.11.
+  - The version is "loom-v50".
+- The map (common/scummverse_world_maps.inc, by hand to match
+  tools/world_maps.py): room 50's link 721 to room 7 dropped (86 links).
+  tools/world_maps.py: NOT_DOORS ('loom', 50, 721); VALUED_WAYS ('loom',
+  7, 251, 50) and ('loom', 7, 252, 9).
+- The design (li3s/design.md L3) left 252 to the trace: it is 215.11's
+  other way, so it has a row too.
+- The export is unchanged.
+- Tests.
+  - tools/test_panel.cpp: a new case for 0524's rows; link count 86; room
+    50's entry value; the value ways' arrival check takes 721 (no door
+    since, as 0493's 684).
+  - The verbs self-test (loomLevelsPlayed): a new case "room 50 and the way
+    home". tools/test_sandbox_engine.py: 20 level cases for loom-v50.
+- Results.
+  - Loom's things file: 721 tapped answered at bit 220.3 clear (global
+    script 89, on to room 7) and set (straight to room 7), 4 answers with a
+    value kept more (1730 to 1734); every other record as 0523's.
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0523's full export only loom-things.svo and the version marker
+    (loom-v49 to loom-v50) differ.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21.
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 20 of
+    20 (the new case: room 50 with 721 no door; tapped the first time on to
+    room 7 by global script 89, bit 220.3 kept; room 7's 251 with 215.11
+    back to room 50; 721 again straight to room 7; through a save and a
+    load; without 215.11, 251 to room 5).
+  - On the full export: verbs, doors and tour exit 0. Against 0523's logs
+    only loomLevelsPlayed (20 of 20) and the doors (1874 tried, 78 with no
+    way on, 80 frames: 721 no door) differ.
+  - tools/test_sandbox_engine.py game-data/mm-dos on the full export: exit
+    0 (212 passes; Loom's levels 20 of 20, 20 kept).
+  - Mutations (each on its own, test_panel built and run): bit 220.3 not
+    kept, 721 by another bit, global script 89 back to room 50, 251 back
+    at another door, 252 by another bit, room 50's entry not setting
+    215.11, 251's way by its value dropped: each fails test_panel. The
+    last end to end: rebuilt, Loom exported, the verbs self-test plays 19
+    of 19 (the new case not set up without its way), which
+    tools/test_sandbox_engine.py refuses (it wants 20 for loom-v50; read
+    from its check, not run on the mutant). Rebuilt
+    back, the binary differs only in a few bytes (the build's date and
+    time and its build ID, as 0522's run checked byte by byte).
+  - After the review fixes (comments, a sandbox variable renamed,
+    test_panel's padding checks; see 0522): rebuilt, Loom's export byte
+    for byte as before, verbs 20 of 20, unit tests 21 of 21.
+- Not run: the data suite's other tools. Not tested on an iPhone.
+
+- Stacked in stack17 on 0523: maps: Loom links 87->86 on stack16's
+  Indy3/Atlantis counts.
+
+## Patch 0525 — Full Throttle: the cave's lever (bit 239), what was left before the gorge
+
+Explore mode only; story mode is unchanged. Full Throttle's export goes to
+version 48 ("ft-v48", catalog `+ 23`). Base: 0501 (ft v47; live 8591b97 +
+ftr's 0489, 0490, 0501). Plan: S/ft13/design.md P0, checked against 0501
+with descumm (numbers only, nothing from the game's scripts copied).
+
+### Checked against 0501 first
+
+- Global script 125 (the jump) giving up 99, 100, 101 and 553 and setting
+  bit 307: already done by 0489 (kWorldThingOwners, kept owned values).
+  Nothing left.
+- The nitro carried (282) fitted by room 45's local 2004 (doSentence 36 on
+  234): not reachable in play. 282 is picked up only by the chapter jumper,
+  global script 54 (a debug script). In play the nitro reaches the bike as
+  bit 141, which the ride sets (global 82 copies bit 180 into 141). No row
+  added.
+- Left: bit 239, the cave's lever. Room 50's 265 by the hand (local 2008)
+  sets it. Room 49's sentence script 2000 refuses 255 and 261 (local 2012, a
+  line) while var439 **or** bit 239 is set. 254 clears it, with the cave put
+  back (local 2009 or 2013 with 239 set; global 140 with the ramp on the
+  bike). Before this patch 239 was not kept. A player who pulled the lever
+  and left the cave without the ramp was let back into the cave, which the
+  original refuses until 254 has been ridden.
+
+### What changes
+
+- kWorldKeptValues: bit 239.
+- kWorldValueReaders: room 50's 265 by the hand, read by 239.
+- kWorldValueAlsos: room 49's 255 and 261 (read by var439) get 239 as their
+  `also`.
+- kWorldRowVars: room 49's 254 is played with 239 = 1 (a second row beside
+  56 = 2000). That way the export records 254 leaving 239 at 0. In play,
+  var439 = 1 implies 239 = 1. At 239 = 0 the cave is already as 2009 puts
+  it back.
+- Sandbox: a fourteenth opening case. 255 into the cave, 265 pulled (239
+  kept), 264 out without the ramp, 255 and 261 refused, through a save and
+  a load, 254 to room 48 clearing 239, then 255 into the cave again.
+  After the load only 255 is checked again (refused). 261 is not
+  re-tested after the load.
+- tools/test_panel.cpp: a new 0525 block. The row-variable count is now
+  3 + 18 + 7. The 0501 block's version check is relaxed to a minimum.
+- tools/test_sandbox_engine.py: expects 14 opening cases from ft-v48.
+- No new engine mechanism. No new pseudo-value. No kept class. No
+  kWorldValueBits row.
+
+### What was tested
+
+Build p0 (this patch on 0501, null backend, configured with the absolute
+path):
+- Unit tests (S/ut/run-all.sh): 21 passed, 0 failed.
+- Full Throttle-only export (with the mansion): exit 0, 98 scenes.
+- Verbs self-test: Full Throttle's opening 14 of 14 (0501: 13 of 13), 29
+  lines said in turn, 14 kept. Records 1257 of 1309, as on 0501. Every
+  other selftest line is the same as 0501's (S/ftr/w-n5-verbs.log), except
+  the ride line: still 6 of 6, but two of its counters differ (7 won and
+  11 lost on 0501, 1 and 1 here). See the note below. Exit 17, the same as
+  0501 on an FT-only folder (mansion lines).
+- Doors self-test: PASS, same lines as 0501 (175 tried, 173 through, 1
+  elsewhere, 1 short). Tour self-test: PASS, same lines as 0501.
+- Records checked by hand (numbers only): 255 at 439/239 = 0/0 goes to
+  room 50; at 0/1, 1/0 and 1/1 it is a line in place. 265 at 239 = 0
+  leaves 239 = 1. 254 at every value goes to room 48 and leaves 239 = 0.
+- Ride counters: the two ride counters that changed are not part of the
+  ride's pass/fail. The ride case reseeds itself (0501), so the most
+  likely cause is the new opening case running before it and using up
+  random draws in the part of the ride that is not reseeded. I have not
+  confirmed this.
+- Mutations: NOT RUN YET. 0525's catalog mutations (A1: 239 not the
+  `also` of 255; A2: 254 played with 239 at 0; A3: 265 read by bit 240; A4:
+  the 239 kept row dropped) and its sandbox mutation (A2 in the one
+  combined sandbox mutation build) are queued in mut.sh, which runs on the
+  stacked 0527 tree after 0526 and 0527 pass. Their results go in
+  doc-0527.md once that run has happened.
+- Two full exports (all twelve games, binary bin-p0): exit 0, 1274 files
+  each, byte-identical to each other. Against 0501's full export only Full
+  Throttle's files differ: ft-things.svo, and ft-v47.svx replaced by
+  ft-v48.svx.
+
+### Notes for the stacker (pre-stack review, rev/CONFIRMED.md)
+
+- test_panel's kWorldRowVars total (3 + 18 + 7 here; 3 + 18 + 11 after
+  0526) clashes with Maniac's 0532 (fmt2), which adds one row. Stacked with
+  0532 the totals are 3 + 18 + 8 (with 0525) and 3 + 18 + 12 (with 0526).
+  The table's last line clashes as text too.
+- The worldExportVersion line is shared with every game: merge it by hand.
+- 0532's new kWorldRowVars consumer skips bit variables (r.var > 0 &&
+  r.var < _numVariables). 0525's row {7, 49, 254, walk, 0x8000 + 239, 1}
+  is a bit. Today that path is not used for Full Throttle, but a merged
+  consumer must handle bits the way writeVar does.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0524: applied as written (each game's version line
+  on the stack's).
+
+## Patch 0526 — Full Throttle's room 51, the bike and the road out (ft export version 49)
+
+Built by ftd (scripts p0526.py and fix1 to fix4), handed over and finished by
+ftbuild. Base: live 8591b97 + FT 0489, 0490, 0501 (persist/ftr) + 0525
+(persist/ftd/out). Story mode is untouched: only the catalog, the generated door
+map and the scummverse sandbox (Explore) change.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- After the gorge's jump, global script 145 parks the bike (278) in room 51
+  and takes away its class 32. As the game starts, 278 is shut (class 32 in its
+  DOBJ).
+- 278's hand: local script 2003 gets on the bike (bit 54) and sets the bike's
+  sentence script (local 2000).
+- 271's walk on foot (54 clear) says a line. Ridden (54 set), local 2001 then
+  global 147 play room 52's road cut-scene. That leads to the minefield (room
+  95 at 467), or, with bit 65 (set by g149), to the hideout (room 90 at 452).
+- The ways back: room 95's 467, room 53's 281 and room 90's 452. Each goes
+  through global 148 (the road again) and 144, which parks the bike in room 51
+  (54 clear), with the one played at it.
+- 452's walk picks up 358 (of room 65) the first time, when it isn't carried.
+- 467 with 302 set and 303 clear runs global 150 first, which sets 303 and
+  118 and shows room 54, then 148.
+- Room 52 is only a cut-scene, never a place the player stands in.
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- kWorldKeptClasses: + 90 = {7, 278, -32}, the bike touchable once parked.
+  + 62 to + 89 are padded with rows of no game, {-1, 0, 0}, for other patches.
+- kWorldKeptValues: + 90 (1), bits 54, 65, 302, 303 and 118 (1 only).
+- kWorldValueReaders (5 rows):
+  - 51:278 hand by + 90;
+  - 51:271 walk by 54;
+  - 95:467 walk by 302;
+  - 53:281 walk (plain);
+  - 90:452 walk (plain).
+- kWorldValueAlsos (2 rows): 271 by 54 also 65; 467 by 302 also 303.
+- kWorldRowVars (4 rows): 271 walk with 56 = 2000 (the bike's sentence
+  script); 467, 281 and 452 walks with 54 = 1 (as the ride leaves it).
+- Export version: ft 24 ("ft-v49", as stacked).
+
+Door map (engine/common/scummverse_world_maps.inc, from tools/world_maps.py):
+- Room 52 is removed as a place: FT now has 51 rooms (was 52) and 103 links
+  (was 102).
+- 467, 281 and 452 now lead to room 51 at the bike (278), not to room 52 or 54.
+
+Sandbox (engine/engines/scummverse/sandbox.cpp):
+- New in SandboxEngine::travel: a walk answer's given things are carried as
+  the door is gone through, skipping one already carried. Before this, a
+  walk's answer gave nothing. (fix3; fix4 repairs fix3's if/else chain.)
+- New FT opening case 15, "room 51's bike, the road out and the ways back",
+  played through two saves and loads.
+
+Tools: test_panel gets a new 0526 block. tools/test_sandbox_engine.py counts
+ftCases 15 at v49. tools/world_maps.py changes for room 52.
+
+### Stack-safety changes (coordinator's request, on top of ftd's)
+
+- test_panel no longer asserts that the kept-class rows + 62 to + 89 belong to
+  no game. That would break as soon as another patch fills a slot. A row of no
+  game must still be {-1, 0, 0}, wherever it is.
+- `classes == 91` is now `>= 91` in all eight places, the kWorldRowVars count
+  `== 3 + 18 + 11` is now `>=`, and so are the FT map's room and link counts
+  and the 0526 version assert.
+
+### Tests (run here)
+
+- Build (build/null) rc 0. The warning messages (file and text, line numbers
+  dropped) are a subset of 0525's full build: none are new.
+- Unit suites (incl. test_panel, ASan/TSan as listed): 21 passed, 0 failed.
+- FT-only export (mansion + FT) exit 0, 137 files.
+- verbs self-test on it: FT opening 15 of 15, 29 lines said in turn, 15 kept
+  through saves and loads, 0 failed. Exit 17 overall, as at 0525 on an
+  FT-only folder (the other games' cases fail there by design).
+  Self-test lines against 0525:
+  - FT records 1249 of 1301 (was 1257 of 1309), things 163 (was 164): room
+    52's records are gone with the place.
+  - Pairs with no entry for changing them: 2 of 164 (was 2 of 166).
+  - The ride is still 6 of 6; its won/lost tallies (7/9, was 1/1) vary with
+    the random draws, as doc-0525 notes.
+  - Nothing else changed.
+- doors and tour: exit 0, PASS.
+- Mutations: see doc-0527. mut.sh's B1 to B7 cover 0526's rows and run on the
+  0527 tree, because they are listed with 0527's.
+- Full exports and the full test_sandbox_engine.py: see "Full checks" at the
+  end.
+
+### Counts for the stacker
+
+- Patch 0526, ft export version + 24 (v49), as stacked.
+- Kept class + 90 (FT's own), + 62 to + 89 padding. No ValueBits, session
+  values or CarriedValues, and no new pseudo-values.
+- kWorldKeptClasses: 91 rows. kWorldRowVars: 3 + 18 + 11 FT rows (asserted
+  >=).
+
+### Full checks
+
+- Two full exports (all 12 games) with the 0526 binary: both exit 0, 1273
+  files each, byte-identical (diff -rq: none).
+- Against 0525's full export (1274 files), only FT files differ:
+  ft-things.svo and ft-ride.svd changed, ft-52.svw gone (room 52 is no
+  longer a place), ft-v48.svx replaced by ft-v49.svx. No other game's file
+  changed.
+- The full tools/test_sandbox_engine.py runs once, on the final export of
+  this round (0630's): see doc-0630.
+- git apply --cached: 0525's trees + 0526 give exactly the packaged trees,
+  and 0527 and 0630 apply on top (see doc-0527, doc-0630).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0525: ftbuild's final; version ft 24; kept class +
+  90 placed into the rows of no game (0526's own + 62 to + 89 fillers
+  dropped); maps: Full Throttle 51 rooms/103 links on the stack's other
+  counts; test_panel's kept-class totals stay exact (stack's) and its
+  no-game-row check stays the stack's range-free one; its Full Throttle + 60
+  assert stays the stack's (+ 60 is The Dig's Brink, as stacked).
+
+## Patch 0527 — Full Throttle's room 54, the bunnies' pen and its guard (ft export version 50)
+
+Built by ftd (script p0527.py), handed over and finished by ftbuild. Base: 0526
+(out/0526-*.patch). Story mode is untouched: only the catalog, the export
+(engines/scumm/scummverse_world_export.inc, Explore's export only) and the
+scummverse sandbox (Explore) change.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- Room 54's entry (local script 2009): with bit 118 (the guard sent off, room
+  55's local 2002) the guard (actor 6) is put away and 292 made untouchable.
+  Otherwise he is put at his post, bit 241 is cleared and local 2019 starts:
+  his idle lines, one at a time, sequential up to var425 = 25 and then at
+  random (getRandomNumber(25)).
+- 294 by the look (local 2013), the guard there: a cut-scene, then bit 241
+  set (he looks away) and a wait of four seconds. Then local 2014 turns him
+  back: 241 cleared, 242 set the first time. 2014 ends by starting 2016, which
+  starts 2019 again.
+- 286 by the hand (event 9): with 241 set, or the guard not in room 54, local
+  2005: a bunny (471) picked up, 286 made untouchable and shut (state 0); if
+  2013 is still running it is stopped and 2014 starts. Otherwise local 2015
+  (a line).
+- 288 by the hand (local 2004): with 118, 288 is picked up. Otherwise a walk
+  to 286 and his lines, and bit 119 set the first time (the second time says
+  others).
+- The guard's talk (292, local 2020): its questions are verbs 120 to 128, and
+  "asked" bits 121 to 129 and 206. Some menus show only up to three questions,
+  so a question appears as another goes (124 of the first menu; 125 and 126
+  of the second). The first menu's second question (121) appears only after
+  the first has been asked (bit 121).
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h), from ftd's p0527.py:
+- kWorldValueReaders (3 rows): 54:294 look, 54:286 hand and 54:288 hand, each
+  by bit 118. kWorldValueAlsos: 286 also 241, 288 also 119.
+- kWorldKeptValues: bits 241, 242, 119, 120 to 129 and 206 (1 only).
+- kWorldLiveEntries: room 54 (its 2009 runs again as a value is played).
+- kWorldEntryValues: room 54 come into clears 241.
+- kWorldLateCarried: 471 and 288.
+- Export version: ft 25 ("ft-v50", as stacked).
+
+Changes by ftbuild (the handoff's model did not pass as given):
+- The guard's talk is modeled like Mo's (room 17): one row, {7, 54, 292,
+  kWorldVerbTalk, 0, 0, 0, {}}, no own values, and no kWorldTalkOnces. As
+  ftd wrote it (onces 120 to 129 and 206), the export failed (exit 1): the
+  once model sets a choice aside when its bit is set, but it can't play a
+  question that appears as another goes, or one shown only after a bit is
+  set. Like Mo's talk, each talk is the guard's first, and its menus are told
+  apart as shown. The kept rows for 120 to 129 and 206 stay, so a save keeps
+  them.
+- kWorldRowScenes gets a field `until` and a second row {7, 54, bit 241, 0,
+  2013, 2013, 1}, with worldRowSceneAlso. A reader row whose `also` is 241 at
+  1 is played in 2013's scene: the export starts 2013, plays its frames on
+  (its cut-scene skipped as a player skips it) until 241 reads 1, then plays
+  the row. Because room 54's entry runs again (kWorldLiveEntries) and clears
+  241, the row's values are written again after it. worldRowScene and
+  worldRowSceneIn ignore `until` rows, so Monkey Island 2's row and the
+  arrival scenes are as before. Before this, 286 by the hand at (118 = 0,
+  241 = 1) was recorded with 241 already cleared and 2013 not running: no
+  bunny.
+- New kWorldIdleLines {7, 54, 2019}, with ScummEngine::idleTalking: the
+  export keeps no line heard in a record while the guard's idle script 2019
+  runs. Before this, 294's look and the hand on 286 and 288 recorded his
+  random idle lines up to kMostLines (16), so the new engine's lines weren't
+  its records' (6 records failed).
+- Sandbox self-test, two generic fixes found by these rows:
+  - Before each record, a reader's `also` is now erased as well as its
+    `reads`, as its game starts it. Before, 288 from picture 1 played with bit
+    119 left by its record from picture 0.
+  - The two-things self-test's carried things now also come from each kept
+    value a named game's reader reads (and its `also`'s), and from a reader
+    that takes its own thing (flag 1) when it is in kWorldLateCarried. That
+    makes 288 carried for its 7 pair records ("use 288 with ...").
+- Opening case 16 ("room 54's bunnies, the guard looking away, 288"),
+  corrected:
+  - After 286 by the hand while the guard looks away, 241 is no longer
+    asserted cleared. The export and the sandbox skip 2014's cut-scene as a
+    player skips it, so 241 stays set until the room is come into again.
+    Bit 242 is still asserted.
+  - "Come into again" now goes by a way of its game (284 to room 51, back by
+    276). kWorldEntryValues apply only so (from the review of 0302), never
+    on a plain enter().
+
+Tools:
+- test_panel: the 0527 block (rows >= 3, `!onces` for the guard's bits,
+  120..129 kept, entry values filtered to room 54/241, `>= 91` and `>= + 25`),
+  plus checks of the pen's scene row and the idle lines row.
+- test_talks: the guard's row counted like Mo's (`guard == 1`, rows >= 3).
+- test_sandbox_engine.py: ftCases 16 at v50 (ftd's).
+
+### Tests (run here)
+
+- Build (build/null) rc 0. The warning messages (file and text, line numbers
+  dropped) are a subset of 0525's full build: none are new.
+- Unit suites (21, incl. test_panel and test_talks, ASan/TSan as listed): 21
+  passed, 0 failed.
+- FT-only export (mansion + FT) exit 0, 137 files. Talks: ft 3 talks, 1669
+  menus, 6446 choices.
+- verbs self-test on it: FT opening 16 of 16, 29 lines said in turn, 16 kept
+  through saves and loads, 0 failed. Exit 17 overall, as at 0525 and 0526 on
+  an FT-only folder. The overall "failed" tally is 3, the same as 0526's.
+  Self-test lines against 0526 (only FT's changed):
+  - FT records 1257 of 1309 (52 away; was 1249 of 1301), things 165 (was
+    163).
+  - Two things: 49 of 49 (was 42 of 42).
+  - Revealed: 6 things (was 4).
+  - Pairs with no entry for changing them: 2 of 166 (was 2 of 164).
+  - The ride is still 6 of 6; its won/lost tallies vary with the random
+    draws.
+- doors and tour: exit 0, PASS.
+- git apply --cached chain: 0525's trees + 0526 + 0527 give exactly the
+  packaged trees (engine d8b73c08, root 92be4d4c).
+- Mutations (bin/mut.sh): every one caught.
+  - test_panel (catalog): A1 to A4 (0525's rows), B1 to B7 (0526's), and
+    0527's:
+    - C1 the entry clears 240;
+    - C2 288 by 117;
+    - C3 the guard's idle lines 2018 for 2019;
+    - C4 the live entry of room 55;
+    - C5 286's also 242 for 241;
+    - C6 the pen's scene not played until 241 is set;
+    - C7 the pen's scene begun by 2014 for 2013.
+    Each fails an assert. B7 (a row of FT's put in the padding at + 62) is
+    still caught after the stack-safety change, by a kept-class value
+    assert, not by a filler-emptiness check.
+  - Sandbox build 1 (A2 + the walk's gift not carried + C1): the FT opening
+    13 of 16. Case 14 fails at 254, case 15 at the hideout's 452, case 16 at
+    "come into again". The export also exits 1 on C1 ("a place's entry not
+    setting its value ... not as its scripts have it").
+  - Sandbox build 2 (the pen's scene row dropped, and the idle lines row
+    2018): the opening 15 of 16 (case 16 at the bunny, while the guard looks
+    away), and FT records 1251 of 1309 (6 of room 54's records not as their
+    record).
+  - The sources and the build were restored after each (0 mutated lines
+    left).
+
+### Known, not fixed here
+
+- The two-things self-test's skip `++c.away; continue;` when the first thing
+  isn't carryable (sandbox.cpp, the line with `!carryable.contains(first)`)
+  has no tally of its own. Its sub-counts read 0 while `not tried` counted 7.
+  It predates this patch. With 288 carried now it counts 0.
+
+### Counts for the stacker
+
+- Patch 0527, ft export version + 25 (v50), as stacked.
+- No kept classes, ValueBits, session values or CarriedValues, and no new
+  pseudo-values.
+- New catalog tables/fields: kWorldIdleLines (1 row); WorldRowScene.until
+  (Monkey Island 2's row gets 0).
+- FT opening cases: 16 (test_sandbox_engine.py's ftCases 16 at v50).
+
+### Full checks
+
+- Two full exports (all 12 games) with the 0527 binary: both exit 0, 1273
+  files, byte-identical. Against 0526's full export only FT files differ:
+  ft-talks.svq, ft-things.svo, and ft-v49.svx replaced by ft-v50.svx.
+- The binary for these exports and the stage was built before one comment in
+  the catalog was reworded (the kept rows for 120 to 129 no longer point at
+  kWorldTalkOnces). The packaged tree has the reworded comment. No code
+  changed, and the 0630 builds on top were made from the reworded tree.
+- The full tools/test_sandbox_engine.py and the data suite ran once, on the
+  final export of this round (0630's, which contains 0527): see doc-0630.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0526: ftbuild's final; version ft 25; given-only and
+  entry-values tails (its row of room 54 first, before 0457's, as it has
+  it); no shared slots.
+
+## Patch 0530 — Fate of Atlantis's book read: 937's picks drawn and kept, its pages shown on their own screen (atlantis export version 49)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 49 ("atlantis-v49", catalog `? 24`). Incremental on 0512. Item 4
+(D3b) of S/atl13/design.md. Room 83, room 68's 937, global scripts 98 and
+119 and the rooms that take the book's class 12 were re-read with descumm.
+Nothing was copied: numbers only.
+
+### What the original does
+
+- **937's Look** (room 68's object, verb 9). Room 79: a line. Room 80: a
+  line. Otherwise, only while 937 has class 12 (readable): if Var 239 is 0,
+  global 98 picks first. Then global 119 [83, 1] makes a temporary save and
+  loads room 83. Without class 12: a line. 937 starts with classes 2 and 12.
+  Room 73's local 202 (the dig going dark) takes class 12 away. Its 204
+  (lit), its exit, room 67's entry and room 28's exit give it back. Room
+  28's local 201 and room 48's local 200 are dark rooms too; they are not
+  modelled here (see the questions).
+- **Global 98** (the picks). Var 239 = 10 × (getRandomNr(3) + base), where
+  base is 15, 24 or 33 by getRandomNr(2). getRandomNr(n) gives 0 to n, so
+  239 takes 12 values: 150-180, 240-270 and 330-360. Var 240 is 1-3. Vars
+  241 and 242 are 1-4. Var 243 is 2 × 242 - 1 or 2 × 242.
+- **Room 83** (the pages). Its entry sets VERB_SCRIPT to 200 and runs 201
+  (page 1). Local 200 finds the object at the pointer:
+  - none: back (global 119 [Var 224, 2], which loads the temporary save);
+  - an object in state 0: nothing;
+  - 1103 or 1104: back;
+  - 1105, 1106 or 1115: page 1 (local 201); 1107, 1108 or 1116: page 2
+    (202); 1109, 1110 or 1117: page 3 (203); 1111, 1112 or 1118: page 4
+    (204); 1113, 1114 or 1119: page 5 (205);
+  - 1120: nothing.
+- Each page sets bit 37 + n, sets the states of 1103-1120 (its corners) and
+  prints 21 to 26 lines with print(254), colour 8. Only page 3 depends on
+  the picks: on 239, 240, both together, 241, 242 and 243. Because the
+  load is a temporary save, nothing done on the screen is kept.
+
+### What changes
+
+- **Catalog.**
+  - New table `kWorldReadings`, one row: `{4, 937, 83, 98, {239, 240, 241,
+    242, 243}, 200, 201, 5, 73, kWorldClassValue + 72}` (game, book,
+    screen, picks script, the five pick vars, taps script, first page, page
+    count, dark room, its lit value).
+  - Helpers: `worldReadingOf`, `worldReadingScreen`, `worldReadingCount`,
+    `worldReadingValueAt`, `worldReadingIndex`, `worldReadingPicked`,
+    `worldReadingPick` (98 ported, with a draw function),
+    `worldReadingKey` (mixed radix over the picks a print reads) and
+    `worldReadingValue` (for loading saves).
+  - Version `? 24`, header "atlantis-v49".
+  - No kept class, no `kWorldKeptValues` row, no ValueBits row, no new
+    pseudo-value. Kept-class slots +83 to +89 and ValueBits +22 to +25 are
+    untouched.
+- **Export** (`scummverseExportReading`, run in Atlantis's things export
+  after its own answers):
+  - Runs 98 3000 times with a fixed seed. Each draw must be one that
+    `worldReadingPick` can make, and each value must turn up (243 both
+    ways). Otherwise a "(kWorldReadings)" warning.
+  - Sets up room 83 without its entry. For each object, it makes that
+    object the only touchable one, sets its state to 1, puts the pointer at
+    its centre and runs 200. The result is filed: the page it shows (bits
+    38-42) or back (`_saveLoadFlag` 2). Every page must be reached.
+  - Runs each page for every one of the 1152 pick combinations, frame by
+    frame until it ends. It captures each print's text and position (new
+    `_scummverseDrawnAt` next to 0340's `_scummverseDrawn`, in
+    drawString) and the objects' states after. Positions, counts and
+    states must be the same for every pick; only the text may differ.
+  - Files "SVOB" answers in room 83, all Look, from 0:
+    - id 200, with 0: the taps (each object with its page, 0 for back);
+    - id 201-205, with 0: the page's object states;
+    - id 201-205, with k + 1: print k's line. `need` is the smallest set
+      of picks that decides the text (bit k for the k-th var). `value` is
+      `worldReadingKey`. The line is speaker 255, colour as printed.
+  - Room 83 is added to the exported screens (atlantis-83.svw).
+  - tools/export_worlds.py fails on any "(kWorldReadings)" warning.
+- **Sandbox.**
+  - Room 83 counts as a close-up: it cannot be entered directly.
+  - The carried book's Look shows the screen at page 1. It is refused in
+    room 73 while + 72 reads 0 (the dig dark): the book is just named, as
+    before. On first need, the picks are drawn by the new engine's own
+    `_draws` through `worldReadingPick`. They are then kept in `_kept`, and
+    loading a save keeps them (`worldReadingValue`).
+  - A page shows its objects' states as filed. Its prints are looked up by
+    the kept picks and joined, then told over the screen in chunks of up to
+    200 characters, split at sentence ends.
+  - A tap uses the first object whose rectangle holds it:
+    - state 0: nothing;
+    - one filed with a page: that page;
+    - one filed with 0, or no object: back (the usual close-up back).
+- **Self-test** `atlantisReadingPlayed` (verbs), 4 cases:
+  1. 937 carried in room 1: no picks; its Look shows room 83 at page 1; the
+     picks are drawn and valid; page 1's objects and text are as filed.
+  2. Tapping the object filed for page 3 shows page 3, its text by the kept
+     picks; a different first pick gives a different page 3; a tap on
+     nothing goes back to room 1.
+  3. Through a save and a load: the same picks; Look again shows the same
+     page 1.
+  4. In room 73 with the dig dark: no screen. Lit: the screen.
+- **Tools.**
+  - test_panel: the 0530 case. It checks the row, the counts and values,
+    every one of 98's 1152 draw paths (each picked, each key different),
+    the 243 rule and keys.
+  - test_sandbox_engine.py: `check_reading` (room 83 exported; the taps
+    exactly as local 200 maps them; each page's states; each print filed
+    once per value of its picks; pages 1, 2, 4 and 5 by no pick, page 3 by
+    all five between them) and the reading verbs line (4 cases from v49).
+  - export_worlds.py: the "(kWorldReadings)" fail block.
+
+### Tests
+
+All runs went through S/fix/heavy.sh with make -j2, on atla's 0512 tree.
+
+How the patch got here:
+- First Atlantis export: check_reading passed (215 rows), but the sandbox
+  rejected the whole things file ("bad effect"): every print's line had
+  empty text. A comment on the speaker line had swallowed the colour and
+  text assignments. Fixed. The verbs self-test was 0 of 0 then, and
+  Atlantis's other self-tests failed because the things file was not
+  loaded.
+- Second run: verbs PASS, reading 4 of 4.
+
+- One more fix after the full checks: tools/test_sandbox_engine.py's tour
+  counted room 83 as a place ("796 stops of 797 places"). It is now in the
+  tour's list of screens that are not places, as 0340's Grail diary page
+  is.
+
+Results of the patch as delivered:
+- Build rc 0 (make -j2). ut/run-all.sh: 21/21 PASS. test_panel: 199 PASS
+  (198 + the 0530 case).
+- Atlantis-only export: rc 0, no "(kWorldReadings)" warning. Its other
+  warnings are the same lines and counts as 0512's.
+- Python checks on the full export: check_reading 215 rows (taps 1, pages
+  5, prints 209). check_statues 4, check_stones 51, check_fists 15,
+  check_lit73 1, check_dig_wits 20, check_whole_vars 569. All PASS.
+- Two full exports are byte-identical (diff -rq: 0 lines). Against 0512's
+  full export (S/atla/exp/f1-512), 4 entries differ, all Atlantis's: the
+  new atlantis-83.svw, atlantis-things.svo (215 valued answers added, the
+  rest byte-identical), and the v48 -> v49 marker. No other game's file
+  changed.
+- Self-tests on the full export, compared with 0512's binary's run:
+  - doors and tour: PASS, their selftest lines identical.
+  - verbs: PASS, identical apart from one new line: "Fate of Atlantis's
+    reading: 4 of 4 ..., 2 pages, 1 kept through saves and loads, 1 dark;
+    0 failed". The test saves and restores the new engine's own draws, so
+    the other tests' random streams did not move.
+- tools/test_sandbox_engine.py on the final full export: rc 0, 225 PASS,
+  including "PASS: Fate of Atlantis's book read on its own screen ...: 215
+  rows (from 0530)" and the reading line (4 of 4).
+- Mutations of the catalog, each caught by test_panel (abort in the 0530
+  case):
+  - the row's fields one at a time: book 936, screen 82, picks script 97,
+    vars 242 and 243 swapped, taps 201, first page 202, pages 4, dark room
+    72, its value + 71, game 3;
+  - the fifth pick's count 7;
+  - 239's values with the wrong group step;
+  - the 243 rule as v4 / 2;
+  - the port of 98 drawing 243 one too high;
+  - the version left at 23.
+- Mutations of the new mechanisms, each rebuilt and each caught:
+  - export, need masks searched from one pick up: check_reading FAIL
+    (pages 1, 2, 4 and 5 filed by a pick);
+  - export, the shown page read one bit along: the export fails on its
+    "(kWorldReadings)" warnings, and check_reading FAILs on the taps;
+  - sandbox, picks drawn but not kept: verbs FAIL (case 1);
+  - sandbox, no dark refusal: verbs FAIL (case 4);
+  - sandbox, picks not kept on loading a save: verbs FAIL (case 3);
+  - sandbox, prints looked up only without picks: verbs FAIL (case 2,
+    page 3 the same for another pick).
+  - A first try of the page mutation did not compile (`page` is const).
+    It was replaced by the bit mutation above.
+- After the mutations, a clean rebuild from the same sources. It differs
+  from the tested binary in 38 bytes (build stamps), as 0512's did. Its
+  sources are identical to the tested tree's.
+- Not run: the story differential (no configured stock 2.9.1 tree here, as
+  in 0512) and test_all_data.py.
+
+### Questions (most faithful default taken)
+
+- The design says 239 has 9 values. 98 gives 12 (three groups of four).
+  The export checks and files all 12.
+- The design says page 4 depends on the picks. It does not. Only page 3
+  does (all five picks between its prints).
+- Rooms 28 and 48 are also dark rooms (their locals 201 and 200 take class
+  12), but the new engine does not model them, so the book can be read
+  there. In room 73, while it is dark, the book is just named, as before.
+  The game's own line for that case is not filed.
+- The picks are drawn the first time the book is read. The original draws
+  them at the same first read (98 runs only while 239 is 0). So a talk that
+  reads them before that (room 49's, by 239; design item 12) will need them
+  drawn at its own first need. readingPicks is the place for that.
+- The pages' text is told over the screen in chunks of up to 200
+  characters, split at sentence ends, in the order printed (left page
+  first). It is not drawn at the printed positions.
+
+### Counts the stacker must fix
+
+- test_panel: 198 -> 199 PASS lines (the 0530 case, placed after 0512's).
+- New table kWorldReadings (1 row) and its helpers. No kept classes, no
+  ValueBits rows, no kWorldKeptValues rows, no new pseudo-values. Slots +83
+  to +89 and ValueBits +22 to +25 are unused.
+- Atlantis export `? 24` ("atlantis-v49").
+- Atlantis's valued answers ("SVOB") 215 -> 430.
+- test_sandbox_engine.py: the tour's screens list gains atlantis-83.svw;
+  check_reading and the reading verbs line are gated on v49.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0527: its reading export after 0502's value-bytes
+  check in export.inc; the tour's close-up list keeps stack16's dig-74 with
+  0530's atlantis-83.
+
+## Patch 0531 — Fate of Atlantis's stone lock: the Sunstone in the Thera dig's pedestal, room 81's sun dial on its own screen, the way down opened (atlantis export version 50)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 50 ("atlantis-v50", catalog `? 25`). Incremental on 0530. Item 5
+(D3a) of S/atl13/design.md, room 73's path only. Room 81 (its entry and
+locals 200 to 208), room 73 (1003, 1006, its entry and local 211) and room
+72's pedestal were re-read with descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **The pedestal (room 73's 1003).** Use with the Sunstone (934) sets bit
+  650 and Var 244 (the sun dial) to 2. It shows 1006 (the stone in it:
+  state 1, touchable) and takes the stone (owner 0). Pull and Pick up shut
+  997 and lock walk boxes 10 and 11.
+- **The stone in it (1006).** Push, Pull, Use and Look with the dig lit
+  (bit 354, kept as kWorldClassValue + 72) load room 81. Unlit, they say a
+  line. Pick up gives 934 back, clears bits 650 and 653 and Var 244, and
+  puts 1006 at state 0, untouchable.
+- **Room 81, the close-up (bit 69 set).** Var 224 holds the room left.
+  - Local 200 draws the dials. The sun is actors 5 to 8 in costumes 119 to
+    122. Local 202 puts piece k at value v at spot (v - 1 + 2k) mod 8 of an
+    eight-spot ring, in that spot's pose.
+  - Local 201 sets the targets 218 to 220 from the book's picks 241 to 243.
+    For room 73 only 218 is set, from 241: 3, 4, 1, 2 give 1, 3, 5, 7.
+  - Local 204 reads the pointer's region from string 35. The string is a
+    grid 13 cells wide of 16 by 10 pixels from (53, 21), with codes '0' to
+    '8'. The moon's and the world's regions fall back to the sun's when
+    those stones are not in.
+  - Local 205 handles a tap. A piece or the sun's region turns the sun one
+    back (206 wraps it to 1 to 8). The middle (region '4') runs 207 [1].
+    Anything else runs 207 [0].
+  - Local 207 [1] sets bit 653 when 244 equals 218 (room 73 checks the sun
+    alone), then loads the room left. 207 [0] loads it without checking.
+- **Room 73's arrival from 81 (local 211, Var 224 = 81, bit 653).** It
+  clears 653. If 997 is shut, it opens 997 (state 1, touchable) and unlocks
+  boxes 10 and 11. It then says its path's lines (Var 238: 1 fists, 2 wits,
+  3 team).
+
+### What changes
+
+- **Catalog.** A new table kWorldStoneLocks has 1 row: room 73, pedestal
+  1003, stone 1006, screen 81, the three stones, bits and dials, the
+  targets, bit 653, the actors, costumes, hole, way back, grid geometry and
+  the locals. There are helpers worldStoneSeat, worldStoneTurn,
+  worldStoneRegion, worldStoneTargets, worldStoneChecks and
+  worldStoneOpens, plus the ring kWorldStoneRing. New rows:
+  - kWorldDoorBoxes: 2 (boxes 10 and 11 with 997);
+  - kWorldKeptValues: 2 (bit 650 {1}; 244 {1..8});
+  - kWorldValueRevealeds: 2 (1003, 1006);
+  - kWorldValueReaders: 6 (1003 Use with 934; 1006 Pick up by bit 650;
+    1006 Push, Pull, Use and Look by the lit class +72);
+  - kWorldValueAways: 4 (those four to 81);
+  - kWorldValueAlsos: 1 (1006's Pick up also clears 244).
+- **Export (scummverseExportStoneLocks).** It sets up room 81 as its entry
+  leaves it for room 73, then checks each of the following against the
+  catalog and files it as valued answers ("SVOB"):
+  - 200's hole and the grid string;
+  - 202's seats at each value;
+  - 204's region in every cell for each moon/world combination;
+  - 205's turns and its middle/elsewhere taps;
+  - 201's targets for all 32 picks;
+  - 207 through room 73's loading and its arrival (211) on each path,
+    opened and not.
+
+  It also exports screen 81 and the sun's 32 poses (costumes 119 to 122,
+  poses 1 to 8). The things export files 1003's and 1006's answers. A
+  mismatch makes tools/export_worlds.py fail.
+- **Sandbox.** 1006's answer going to 81 shows the stone lock's screen
+  (stoneShow), with the four pieces at the kept dial. A tap on a piece or
+  the sun's region turns the dial (stoneTurn). The way back leaves. The
+  middle checks against the filed targets for the kept picks (drawn first
+  if the book was never read) and leaves (stoneLeave). Back in room 73, the
+  filed arrival for the kept path, opened or not, is played: 997's picture
+  and touch, and the lines.
+
+### Fixes made while finishing (atlc2)
+
+- **The export's arrival landed in room 10.** 211 ends by following the
+  player with the camera, and the export's saved state had the player
+  actor in room 10, so the camera loaded room 10. The export now puts the
+  player actor in room 73 when it sets up the screen, as the stone's answer
+  leaves them.
+- **The sandbox self-test said the screen was not shown when it was.** Its
+  `shown` check compared catalog row addresses. The catalog's tables are
+  `static const` in a header, so each compilation unit has its own copy,
+  and two inline helpers can return rows from different copies. It now
+  compares the rows' game, room and screen.
+- **test_panel compared row addresses too.** Its 0531 case asserted that
+  worldStoneLock and worldStoneScreen return the same row by comparing the
+  pointers. It now compares the rows' room and pedestal (no catalog row
+  address is compared, and no pointer difference into a kWorld table is
+  taken, anywhere in the patch).
+
+### Tests
+
+All on this machine, in /home/user/chains/c531 (0530 + this patch). The
+binary that made the exports (r3) is the tree's first full build of this
+state; a clean rebuild (make clean, make) was checked against it too.
+
+- Build (make -C build/null -j3): exit 0. Clean rebuild: exit 0; its
+  binary differs from r3's only by the build date and by object files that
+  r3's build directory had compiled from another checkout's path (the
+  `__FILE__` strings of unchanged upstream files): same size (23004400
+  bytes). Its Atlantis-only export: exit 0, byte-identical to r3's (diff -rq: 0 lines). Its verbs self-test on
+  the full export: exit 0, 55 lines all "0 failed", the stone lock 4 of 4.
+- tools/test_panel.cpp (-std=c++11, ASan/UBSan): 200 PASS, exit 0, with
+  the 0531 case (also after the row-address fix below).
+- The 21 portable unit tests (run-all.sh, sanitizers as AGENTS.md names
+  them): 21 passed, 0 failed.
+- Atlantis-only export: exit 0, 121 scenes, 79 characters; against 0530's:
+  36 entries differ, all atlantis (atlantis-things.svo changed; v49.svx
+  gone, v50.svx, atlantis-81.svw and the 32 poses atlantis-c119..c122-p1..p8
+  new).
+- Two full exports of every game: both exit 0 (834 scenes, 419 characters,
+  12 verb panels, 1627 s for the first); byte-identical with each other
+  (diff -rq: 0 lines). Against the full export of 0530 (833 scenes, 387
+  characters): the same 36 entries, 0 outside atlantis. No kWorldStoneLocks
+  warning in the export log.
+- Python checks on the full export: check_stone_lock 61 rows, check_reading
+  215, check_statues 4, check_stones 51, check_fists 15, check_lit73 1,
+  check_dig_wits 20, check_whole_vars 580: all PASS. Atlantis's valued
+  answers (SVOB): 430 -> 539.
+- Sandbox self-tests on the full export: verbs exit 0 (55 summary lines,
+  every one "0 failed"); the stone lock line: 4 of 4 played, 1 shown,
+  1 opened, 1 kept through saves and loads, 0 failed; Atlantis's reading
+  still 4 of 4. Doors exit 0 (1873 tried, 1861 through, 0 failed; opening
+  49 of 49). Tour exit 0 (796 stops: 648 on foot, 148 warped, 0 not shown,
+  0 doors not reached, 0 failed).
+- Full `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <the first full export>`: exit 0, 227 PASS lines, among them the
+  stone lock's 61 rows and its 4 played cases.
+- Mutations, 19, each applied to the tree once and restored (all three
+  files byte-identical to before afterwards):
+  - catalog, caught by test_panel's 0531 case (abort, exit 134, at its
+    asserts): m1 the pedestal 1003 -> 1004; m2 the starts {2, 2, 1} ->
+    {3, 2, 1}; m3 the sun's costumes 119 -> 120; m4 kWorldStoneRing's first spot;
+    m5 worldStoneTurn's step for the third dial; m6 worldStoneRegion's
+    moon fallback; m7 worldStoneTargets' first value for 241 = 3; m8
+    worldStoneChecks without room 73; m9 the second door box 11 -> 12; m10
+    the away of 1006's Push 81 -> 82; m11 the version `? 25` -> `? 24`
+    (the version assert); m12 the dial's values 1..8 -> 1..7.
+  - export: x1 (the player actor not put in room 73) fails the export
+    itself (exit 1, the arrival landing in room 10) and check_stone_lock;
+    x2 (the grid's columns filed one off), x3 (the opened and unopened
+    arrivals filed swapped), x4 (the targets filed with the screen, not the
+    room) each export exit 0 but fail check_stone_lock (grid, door and
+    targets rows respectively).
+  - sandbox, caught by the verbs self-test (exit 1, the stone lock line
+    failed): s1 the dial kept unturned (2 of 4: "the middle tapped at 1"
+    case); s2 the middle opening without the check (2 of 3: "the middle
+    tapped at 2" opened); s3 the screen never shown (2 of 3: "1006 pushed
+    lit").
+- Chain: `GIT_INDEX_FILE=<copy of 0530's engine index> git apply --cached
+  0531-engine.patch` gives tree aa9cddf8be5cbb9c0831e66eb84ec4f25ac50b88,
+  the working tree's (5 files, no new ones). 0531-root.patch (3 files)
+  applies on 0530's tools and gives this tree's.
+- Not run (at delivery; test_startup since run, below): the other data suites (story, playthroughs,
+  differential), the Apple build. Not tested on a device.
+
+### Design changes and questions (most faithful default taken)
+
+- Only room 73's path is done. Room 72's pedestal 992 (labyrinth instance
+  178, not exported) and the moon's and world's dials (bits 651 and 652,
+  the other stones) are follow-ups (coordinator decision). The catalog's
+  helpers already cover rooms 33, 48, 59 and 178, and the test_panel case
+  checks them.
+- Room 81's palette by the room left (local 208) is not exported. The
+  screen is exported in room 81's own colours.
+- Bit 653 is never kept: the arrival clears it, as in the original.
+
+### Counts the stacker must fix
+
+- test_panel: 199 -> 200 PASS lines (the 0531 case, after 0530's). Its
+  kWorldValueReaders count for atlantis room 73 goes 31 -> 37, dig
+  9 -> 15, alsos 3 -> 4. Zak's kWorldDoorBoxes loop now skips game 4.
+- New table kWorldStoneLocks (1 row) and its helpers. No new kept classes
+  (it reads 0512's +72, the generator), no ValueBits rows, no new
+  pseudo-values. Slots +83 to +89 and ValueBits +22 to +25 are still unused.
+- kWorldKeptValues +2, kWorldDoorBoxes +2, kWorldValueRevealeds +2,
+  kWorldValueReaders +6, kWorldValueAways +4, kWorldValueAlsos +1 (all
+  Fate of Atlantis).
+- Atlantis export `? 25` ("atlantis-v50").
+- Atlantis's valued answers ("SVOB") 430 -> 539. New files atlantis-81.svw
+  and atlantis-c119..c122-p1..p8.svc (32).
+- test_sandbox_engine.py: check_stone_lock, the stone lock verbs line
+  (4 cases, gated on v50 and atlantis-81.svw), and atlantis-81.svw among
+  the tour's insides.
+
+- `tools/test_startup.py build/null/scummvm` (the clean rebuild), run on request after delivery: 37 tests, OK.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0530: atlbuild's final; version atlantis 25 (0541's
+  26 after it, as planned); door boxes: Zak's 0495 rows kept with its two,
+  test_panel's door-box check takes both (Zak's three, Atlantis's by its
+  case); its touchable-things row without the 0478 Full Throttle 258 row
+  (stack16's 0489 keeps it as kept class + 61); value-readers tail with
+  1010's row at + 21 (0512 as stacked); the tour's close-up list takes
+  atlantis-81 with the stack's dig-74.
+
+## Patch 0535 — Day of the Tentacle's fence and cat in the future's yard (room 49): 350 used with the fence while disguised, the cat chased to the fence, the squeaky toy used on it, 508 carried (tentacle export version 66)
+
+Written on 0518 (tentacle v65), which sits on live 8591b97 (0483) plus
+0488, 0516 and 0517. Built by dotte from dott16's design, section D2.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **Room 49's entry** starts local script 206. It makes 505, 507 and
+  508 untouchable. Then, only while bit 16 is set (Laverne disguised,
+  0477), by 218:
+  - at 0: the cat (actor 6) in the yard; local 201 makes 505 touchable
+    while she is outside its box 9;
+  - at 2: the cat by the fence; local 202 makes 507 touchable;
+  - at 3: the cat put out.
+  With bit 16 clear, the cat is put out.
+- **350 used with 506** (350 is a plain pick-up in room 37; its Use hands
+  the sentence to the target's verb 25). With bit 16 set and 217 not 2:
+  - local 209: 217 at 2, 506 in its picture 1;
+  - local 203, a cut-scene: the cat chased to the fence, 505
+    untouchable, 218 at 2, 202 started.
+  Otherwise a line.
+- **The squeaky toy (163, 0516) used with 507:** local 204, a cut-scene.
+  218 at 3, 507 untouchable, the cat put out, 508 picked up (carried).
+- 163 used with 505 (505's verb 13): local 205, a line only.
+
+### Before
+- Room 49's things answered with plain lines. 217 and 218 were not kept,
+  and 508 was never carried.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders:**
+  - 49:506 Use with 350, read by bit 16, with `also` 217
+    (kWorldValueAlsos);
+  - 49:507 Use with 163, read by 218.
+- **kWorldKeptValues:** 217 (2), 218 (2 and 3). None at the start.
+- **kWorldValueRevealeds:** 49:507.
+- **kWorldLateCarried:** 508. (350 is a plain pick-up and 163 is
+  0516's late-carried; neither needed a row.)
+- **kWorldValueArrivals** (room 49, the last two rows of the table):
+  - by 218 at 2, with `also` bit 16 at 1 (the cat by the fence);
+  - by bit 16 at 1, with `also` 218 at 0, so only while 218 is clear (the
+    cat in the yard).
+  At 218's 3 neither row is so: the cat is out, as in the plain arrival.
+- **kWorldLiveEntries:** room 49. The runs start its entry's scripts again,
+  so local 201 makes the cat touchable before the chase, as in the game.
+- tentacle export version 65 to 66.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 36th. 350 (from room 37) and the toy (from room 23)
+carried.
+- Without the disguise: room 49 shows 506 and not 507; 350 used with 506
+  is a line, nothing kept, 350 still carried.
+- Disguised (bit 16): the cat (505) there, 507 not; 350 used with 506:
+  217 and 218 at 2, 505 gone, 507 there, still in room 49.
+- The toy used with 507: 218 at 3, 507 gone, 508 carried.
+- After a save and a load: all kept, and room 49 entered again shows
+  neither 505 nor 507.
+
+**Tests:**
+- tools/test_panel.cpp: a 0535 check of the two readers and the `also`
+  (and no other reader of 217 or 218, none in room 49), the kept values,
+  the revealed row, the late carried, both arrival rows and their order,
+  and the version. 0477's count of rows reading its bits, 8 to 9 (the
+  fence's row reads bit 16).
+- tools/test_sandbox_engine.py: 36 Day of the Tentacle cases from v66.
+  Room 49 was already in its list.
+
+### Design changes (please confirm)
+1. **Two arrival rows, not one.** The design had one row, by 218 at 2..3.
+   - The export files a value arrival only at its row's `first`. A 2..3
+     row showed the value-2 scene (507 touchable) at 3, which the
+     self-test caught after a save and a load. The row is now 2..2; at 3
+     no row is so, and the plain arrival is the game's (everything
+     untouchable, the cat out).
+   - The 218 row has `also` bit 16 at 1. Without it the export would
+     arrive with bit 16 clear, and local 206 would put the cat out at
+     every value.
+   - A second row, by bit 16 with `also` 218 at 0, shows the cat (505)
+     in the yard for a disguised player before the chase. The plain scene
+     has bit 16 clear and no cat.
+2. **kWorldLiveEntries row for room 49** (the design said none was
+   needed). The export's runs stop every script on arrival. So in the
+   350-on-506 runs the cat was already untouchable, and the chase's
+   change to 505 was filed "as it was" and then dropped. The self-test
+   caught it: 505 was still there after the chase. With the entry's
+   scripts running again, local 201 makes 505 touchable and local 203
+   (the chase) makes it untouchable, as in the game.
+3. test_panel's check of arrival rows whose `also` is at 0 (from 0380) lists room 49's
+   bit-16 row as an allowed exception.
+
+### What was tested
+On the 0518 tree plus this patch (build/null, make -j2), through the gate:
+- Unit tests (ut/run-all.sh): 21 of 21 pass, test_panel's 0535 check among
+  them.
+- Two full exports, each into an empty build/worlds: byte-identical
+  (1273 files). Against 0518's export, only tentacle-things.svo differs,
+  and tentacle-v65.svx is now tentacle-v66.svx.
+- Self-tests on the first export: verbs (Day of the Tentacle's things 36
+  of 36, 36 kept through saves and loads), doors and tour (796 stops, 0
+  failed). All exit 0.
+- tools/test_sandbox_engine.py on that export: exit 0.
+- Mutations, each in turn (test_panel, make, a debug tentacle-only
+  export, the verbs self-test), then put back:
+  - 218 not kept (kWorldKeptValues): test_panel fails, and the new case
+    is not played (35 of 35);
+  - the fence's reader without bit 16 (217 read instead, no `also`):
+    test_panel fails, the case not played (35 of 35);
+  - 508 not in kWorldLateCarried: test_panel fails. The self-test still
+    passes (36 of 36): it does not notice this one.
+- The patches apply in turn with git apply --cached on 0518's trees and
+  give this tree exactly (engine 120dbbfe, root 98d3f086).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0531: version tentacle 41; kWorldValueArrivals tail
+  after 0522/0523's rows; test_panel's arrivals-also assert takes both Loom
+  room 47 and Tentacle room 49 clauses.
+
+## Patch 0536 — Day of the Tentacle's human show's judging (room 55): room 55 a place, the judges by 222, their talk by the show's preparation, global script 82's win into room 45 with 577 and 576 carried (tentacle export version 67)
+
+Written on 0535 (tentacle v66), which sits on live 8591b97 (0483) plus
+0488, 0516, 0517 and 0518. Built by dotte (finished by dotte2) from
+dott16's design, section D5.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **Room 54's 565 Walk** sets bit 126 and puts the one played in room 55
+  (at 23,129). **Room 55's 581 Walk** puts them back in room 54 (at
+  286,129). Neither is a loadRoomWithEgo, so the door map had no link.
+- **Room 55's entry** starts local script 201:
+  - with bit 154 set: the judges (actors 6 and 8) put out, 579 and 580
+    untouchable;
+  - else with 222 at 54 (the mummy backstage, 0517): the judges put in,
+    579 and 580 touchable.
+- **579's Talk** starts local script 202, the judges' menu (verbs 120 to
+  128, by 177). It takes the hold (verb script 101, input off) and puts
+  the menu up in the same frame:
+  - 120, 121 and 122 are offered by bits 143 to 145 (asked) and 81 to 83
+    (won). They set 146, 148 or 147;
+  - 123 sets 149 (a line); 128 ends the talk.
+  - At its end the script gives the hold back (verb script 120, global
+    87 with 2, input on), then starts global script 82 with 0, 2 or 1.
+- **Global script 82**, a cut-scene of room 54's stage:
+  - 0: bit 143; bit 81 if bit 26 and 224 at 2;
+  - 1: bit 145; bit 82 if bits 84 and 26;
+  - 2: bit 144; bit 83 if bits 26 and 27.
+  - With 81, 82 and 83 all set: bit 154, then through room 72: bit 103,
+    222 at 0, 577 and 576 given (global 107), the one played in room 45,
+    457 touchable again, bit 196.
+
+### Before
+- Room 55 was not a place, and no door reached it. The judges, their talk
+  and the win were never exported. 577 and 576 were never carried.
+
+### Now
+**Map (common/scummverse_world_maps.inc, tools/world_maps.py):**
+- HAND_ROOMS {('tentacle', 55)}; HAND_DOORS 54:565 to 55 and 55:581 to
+  54, arrival 0 (the script's own spot). The .inc is edited by hand to
+  match (room {55, 0, 55}, the two links; counts 51 rooms, 117 links).
+
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueBits + 44:** bits 26, 27, 84, 81, 82 and 83 (bit 0 to
+  bit 5). Values 0, 6, 7, 15, 23, 31, 39, 47 and 55: nothing prepared,
+  all but the host, all prepared, and all prepared with one or two won.
+  Rows +16 to +43 are padding rows of no game (-1), which other patches
+  of this round fill.
+- **kWorldTalks:** {55, 579, Talk, read by kWorldBitsValue + 44, also
+  224, gives 577}.
+- **kWorldTalkBegins:** {55, 579, 222, 54}.
+- **kWorldTalkCutAways:** global 82 (with 0421's 19).
+- **kWorldValueArrivals:** room 55 by 222 at 54..54.
+- **kWorldArrivalLetGos (new table):** room 55. See the engine.
+- **kWorldKeptValues:** bits 81, 82, 83, 143, 144, 145, 154 and 196 (1).
+  None at the start.
+- **kWorldLateCarried:** 577, 576.
+- **kWorldValueReaders:** 0517's 45:457 Push (by bit 25) gets `also`
+  bit 196. After the judging the push is a line.
+- tentacle export version 66 to 67.
+
+**Engine:**
+- **Talks export (engines/scumm/scummverse_world_export.inc):**
+  - a talk read by a kWorldValueBits value: its values are enumerated
+    (valuesOf), and keptRead and keptWrite read and write its bits one by
+    one. Before, such a value was written as one variable (0x5A2C as a
+    local: the run crashed).
+  - a game's of kWorldTalkCutAways (Day of the Tentacle only): its menu
+    up with the hold taken (input off, or another verb script) counts as
+    the hold taken. Local 202 takes the hold and puts its menu up in one
+    frame, and gives it back in the frame a choice is taken, so before
+    this the talk never ended (its UI loop, global 119, keeps running).
+- **Sandbox (engines/scummverse/sandbox.cpp, arrivalShown):** in a place
+  of kWorldArrivalLetGos, what each of its arrival rows that is not so
+  now made touchable or untouchable is let go first, as the entry runs
+  each time. Without it the judges stayed touchable after the win.
+
+**Self-test (sandbox.cpp, tentacleThingsPlayed):** one case more, the
+37th:
+- from the preparation's state (222 at 54, 224 at 2, bits 103, 24 to 27
+  and 84): room 55 by 565, the judges there; back by 581 and in again;
+- 120: bits 143 and 81, still in room 55; 122: bit 82; 121: bit 83, bit
+  154, room 45, 222 at 0, bits 196 and 103, 577 and 576 carried;
+- 457 there and its push a line;
+- through a save and a load: all kept, and room 55 shows neither judge;
+- unprepared (bit 26 clear): 120 asks (bit 143), nothing won, the talk
+  offered again.
+
+**Tests:**
+- tools/test_panel.cpp: a 0536 check of the map rows, kept values, the
+  bits row and its padding, the talk, its begin, the cut-away, the late
+  carried, the arrival (one row) and the let-go row, the push's `also`,
+  and no reader in room 55. Counts: kWorldTalkBegins 20 to 21, cut-aways
+  1 to 2.
+- tools/test_talks.cpp: two cut-aways; a talk's `reads` may be a
+  kWorldValueBits value.
+- tools/test_sandbox_engine.py: 37 Day of the Tentacle cases from v67;
+  room 55 in its list.
+
+### Design changes (please confirm)
+1. **The talk reads the bits row and 224, not 222.** kWorldTalkBegins
+   puts 222 at 54 instead.
+2. **The room 55 arrival is by 222 alone**, without `also` bit 154: bit
+   154 always comes with 222 at 0.
+3. **No row by bit 154 and a new table, kWorldArrivalLetGos.** With bit
+   154 the entry leaves the judges as at the start, so the export files
+   that row "as without it". The sandbox lets go the 222 row's touches
+   instead.
+4. **No kWorldComesBacks row.** The talks export plays global 82's end
+   into room 45 itself.
+5. **No Use row.** The export found no way of beginning it.
+6. **Bits row values:** {6, 7, 15, 23, 31, 39, 47, 55} and 0. A partial
+   preparation other than "all but the host" is not exported.
+7. **Engine:** the menu-up hold rule (above) was not in the design.
+
+### Known limits
+- Room 54 after the win (222 at 0): its entry then puts its backstage
+  things away. 0517's arrival touches there are not let go (room 54 is
+  not in kWorldArrivalLetGos), so the sandbox may still show them. Not
+  checked here. The self-test goes on in room 45.
+
+### What was tested
+On the 0535 tree plus this patch (build/null, make -j2), through the gate:
+- Unit tests (ut/run-all.sh): 21 of 21 pass, with test_panel's 0536 check
+  and test_talks.
+- Two full exports, each into an empty build/worlds: byte-identical
+  (1274 files). Against 0535's export only tentacle files differ:
+  tentacle-55.svw is new; tentacle-talks.svq and tentacle-things.svo
+  differ; tentacle-v66.svx is now tentacle-v67.svx; and tentacle-56.svw
+  differs in about 60 bytes near the start of its data (same length
+  unpacked). The last is a side effect of room 55 now being exported just
+  before room 56. It looks like colour data, but I did not look further.
+- **A/B on the engine change alone** (0535 plus this patch's export.inc
+  hunks only, a debug tentacle-only export): every tentacle file is
+  byte-identical to 0535's (5 talks, 812 menus, 2679 choices, both). So
+  the menu-up hold rule and the ValueBits handling change no earlier talk.
+- Self-tests on the first export, all exit 0:
+  - verbs: Day of the Tentacle's things 37 of 37, 37 kept through saves
+    and loads;
+  - doors;
+  - tour: 797 stops (one more, room 55), 0 failed.
+- tools/test_sandbox_engine.py on that export: exit 0.
+- tools/test_world_visit.py on that export: exit 0. Its output does not
+  name the two new links, so I can't say it walked them.
+- Mutations, each in turn (test_panel, make, a debug tentacle-only
+  export, the verbs self-test), then put back. All caught:
+  - bit 154 not kept: test_panel fails, the case fails (36 of 37);
+  - the bits row without bit 27: test_panel fails, the export fails, the
+    case fails (36 of 37);
+  - the 54:565 link gone (map): test_panel fails, the case fails (36 of
+    37). The doors self-test still passes;
+  - global 82 not a cut-away: test_panel fails, the case fails (36 of 37);
+  - the let-go row gone: test_panel fails, the case fails (36 of 37);
+  - the menu-up hold line gone (engine): the export fails ("never ends"),
+    and the self-test drops to 32 of 34. test_panel passes, since it
+    reads only the catalog.
+- The patches apply in turn with git apply --cached on 0518's trees
+  (0535, then 0536) and give this tree exactly (engine 7fd20015, root
+  a54f8067).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0535: ValueBits row placed at + 44 (+ 27 to + 43
+  rows of no game; 0536's own + 16 to + 43 padding dropped: + 16 to + 26 are
+  Loom's, Atlantis's and Sam & Max's), its comment says so; version tentacle
+  42; maps: Tentacle 51 rooms/117 links on the stack's other counts;
+  talk-begin total 23 (0507's and 0536's); arrival and talk-begin tails
+  after 0522/0523's and 0507's rows.
+
+## Patch 0537 — Sam & Max's dinosaur's tooth: Rex's mouth on its clock and stopped by a tap, the loose end tied in it, Max on the string into room 58, the tooth carried and given to the hot tub (samnmax export version 51)
+
+Written on 0521 (samnmax export version 50), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506 and 0519 to 0521. Plan: S/snm10/design.md,
+D6. Checked against the original's scripts, read with descumm; nothing
+was copied.
+
+- What was wrong, traced (room 59; room 58's entry).
+  - Rex's box (564), verb 3:
+    - while the string (570) has class 32 (untouchable), and var151 is 0:
+      VAR_VERB_SCRIPT becomes local 201 and local 204 starts;
+    - otherwise a line.
+  - Local 204 holds Rex's lines and starts local 202, which draws his
+    mouth (569) in pictures 2, 3, 2, 1 in turn, each held
+    delayFrames(1 to 5 at random); 204 itself holds the mouth at 3 and
+    then 0 about his roars. While the string is untouchable it follows
+    the mouth's picture.
+  - Any tap while 204 runs goes first to local 201: 202 and 204 stopped,
+    and if the mouth is in picture 2 it is put in 1. So a tap at 3 leaves
+    the mouth wide open. Then the tap is played as usual (global 48).
+  - The loose end (315) used on the mouth: in picture 3, local 206 (a
+    cut-scene: the loose end used up, the string in picture 1 and
+    touchable, the mouth in 1); in another picture, lines (bit 227 the
+    first time).
+  - Max (35) used on the string: local 208 (a cut-scene: the string
+    untouchable again, bit 124, the string let go), then room 58, whose
+    entry (its local 201, by bit 124) gives the tooth (571).
+  - Local 206's and 208's texts are debug prints with sounds: neither
+    answer has lines.
+  - Before: the export played 564 from the start and it stopped at once.
+    The mouth was never open, the string never tied, the tooth never got,
+    so bit 170 (0520's hot tub gift) could not be set.
+- Catalog (common/scummverse_world_catalog.h).
+  - New table kWorldMachines, one row: {6, room 59, box 564, mouth 569,
+    script 204, cycle 202, stop 201, pictures {2, 3, 2, 1}, least 1, most
+    5, each 3, frameTicks 6, slip 2 -> slipTo 1, holdAt 3, unless
+    kWorldClassValue + 208}. Pure rules worldMachinePicture (the mouth's
+    picture `ticks` after the start) and worldMachineStop (2 -> 1, else
+    kept).
+  - kWorldKeptClasses: {6, 570, -32} at kWorldClassValue + 208 (1 while the
+    string is touchable). Slots + 209 to + 213 are not used.
+  - kWorldKeptValues: + 208 {1}; the mouth's picture, kWorldThingPicture +
+    569, {1, 2, 3}. Bit 170 is 0520's row (not added again).
+  - kWorldPictureValues: {6, 59, 569}.
+  - kWorldValueReaders, four rows: 564 used alone by + 208; 569 with 315 by
+    the mouth's picture; 570 with 35 by + 208; the hot tub (room 54, 515)
+    with 571 by bit 170.
+  - kWorldGoesOn: {6, 59, 570, 35}. kWorldLateCarried: {6, 571}.
+  - No ValueBits row is used (+ 27 stays free).
+  - samnmax 25 -> 26 (export version 51), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The machine row is checked against the game: the box used alone
+    starts 204 with 201 the verb script, at 6 ticks a frame; 202 run alone
+    draws 2, 3, 2, 1 in turn, each held 1 to 5 frames (both seen); 201 run
+    with the mouth in each of 0 to 3 leaves it as worldMachineStop has it,
+    and 204 stopped. Else a warning, and tools/export_worlds.py fails on
+    "(kWorldMachines)". The log: 137 frames of 6 ticks, held 1 to 5.
+  - A reader of its own thing's picture (kWorldPictureValues) is filed
+    under that picture at each value, as the new engine asks for it.
+  - An answer of two in kWorldGoesOn played on: what the entry of the
+    place it settles in gives is listed given too, with its inventory
+    code kept, so its picture in the box is exported (the tooth's icon).
+    If the code is missing, a warning "(kWorldGoesOn)", and
+    tools/export_worlds.py now fails on it.
+- New engine (engines/scummverse/sandbox.cpp, .h).
+  - The box's Use (or its pick up) with + 208 clear starts the clock. The
+    mouth is drawn in worldMachinePicture's picture each tick while the
+    one played is in room 59 and no close-up is shown: each picture 3
+    frames (the middle of 1 to 5); the roars' long holds are not played.
+  - The next tap in the place (also the back sign) stops it first, as
+    worldMachineStop has it, then is played as usual. A tap on the box
+    itself only stops it. Leaving or entering a place stops it.
+  - New verbs self-test case "Sam & Max's tooth" in samnmaxTalksPlayed:
+    1. The loose end carried into room 59 with Max; nothing kept, the
+       clock off.
+    2. The box used through the use pointer: its lines as recorded, the
+       clock on.
+    3. A tap with the mouth in 2: stopped, the mouth in 1, nothing said.
+    4. The loose end on the mouth in 1: its lines as recorded; nothing
+       kept, the loose end still carried.
+    5. The box again; the loose end on the mouth as it comes to 3: the
+       clock stopped there, the tie's answer as recorded (no lines). + 208
+       is 1, the loose end used up, the string touchable in its picture 1,
+       the mouth in 1.
+    6. The box with the string tied: its line, the clock not on.
+    7. A save and a load.
+    8. Max on the string: its answer as recorded (no lines), into room 58,
+       the tooth carried, + 208 0, Max kept.
+    9. A save and a load.
+    10. Into room 54: the tooth on the hot tub, its lines. Bit 170 is 1,
+        the tooth used up, totem 523 (room 55) drawn, room 54 not left.
+    11. A save and a load.
+  - New summary line "Sam & Max's tooth", checked by
+    tools/test_sandbox_engine.py from samnmax export 51.
+  - Sam & Max's two-things test: a thing carried late (kWorldLateCarried)
+    that only a row of kWorldValueReaders gives (at its values 0 to 3) is
+    now carryable for its records of two, from the place that answer
+    gives it in. These are the mood ring (286, 0496) and the tooth. Before,
+    their records of two (each given to a person, rooms 39 and 54) were
+    not tried and no reason was counted, which
+    tools/test_sandbox_engine.py fails on.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py,
+  tools/export_worlds.py).
+  - New test_panel case: the machine row, the clock's picture, the stop
+    in three cases (3 kept, 2 put in 1, 1 and 0 kept), only a stop at 3
+    ties; the kept values and class; the four readers; the goes-on row;
+    the tooth carried late; each of Sam & Max's kept values listed once;
+    the version.
+  - Counts: kept classes 208 -> 209 (five asserts); late carried allows
+    571; the box-rows count leaves out room 59; the picture-values
+    allow-list gains room 59's 569.
+- Results.
+  - Build rc 0 (null backend, make -j2). Two build errors on the first
+    try (names in the new self-test case that an earlier case of the
+    same function already declares), renamed.
+  - ut/run-all.sh: 21 passed, 0 failed with the final tree (and with the
+    tree before the last sandbox change). test_panel
+    failed on the first try: 0436's allow-list of kWorldPictureValues rows
+    lacked room 59's 569 (added).
+  - Sam & Max-only export (with the mansion) against 0521's: only
+    samnmax-things.svo differs, and the marker (samnmax-v50.svx ->
+    samnmax-v51.svx). The machine check passed (137 frames of 6 ticks,
+    202's pictures held 1 to 5 frames). The tooth's icon is exported
+    ("571 given: icon 1039"). 86 answers of two by a value kept (76
+    before). No new export warning.
+  - Found and fixed on the way:
+    - bit 170 was listed twice in kWorldKeptValues (0520's row and a
+      new one): each reader of it was filed twice and the new engine
+      refused the things file ("an answer twice"). The new row was
+      dropped, and test_panel now checks that each of Sam & Max's kept
+      values is listed once;
+    - the goes-on give did not keep the tooth's inventory code, so its
+      icon was 0 and the new engine could not carry it (fixed as above).
+  - Verbs self-test: "Sam & Max's tooth: 1 of 1 ..., 10 lines said in
+    turn, 1 kept through saves and loads; 0 failed". Mood ring, mini
+    vortex, hot tub and gourd: still 1 of 1, the same lines.
+  - On the first runs the case asked for lines from the tie and from Max
+    on the string; both answers have none (their scripts' texts are
+    debug prints), so the case now checks those answers as recorded.
+  - Against 0521's verbs self-test, these lines changed:
+    - Sam & Max two things: 646 of 654 (8 not tried, 7 for a reason) ->
+      646 of 653 (7 not tried, all 7 away there); 168 -> 170 given to
+      someone, 46 -> 48 using up, 29 -> 31 of several lines, 76 -> 88
+      lines by someone else, 8 -> 9 giving one;
+    - two things held speakers: 64 -> 76 lines by someone else;
+    - Sam & Max: 1562 of 1578 -> 1560 of 1576 records (1943 -> 1941
+      lines);
+    - Sam & Max whole: 1897 -> 1895 lines drawn in their speakers' colours;
+    - the new tooth line.
+    The plain records of the box, the loose end on the mouth and Max on
+    the string are now filed by their values and played by the tooth
+    case; the ring's and the tooth's gifts to people are now tried and
+    pass. Every other line is the same; exit 17 as before (3 failed: the
+    mansion's and Fate of Atlantis's, which this two-game export lacks;
+    the same with the 0521 binary).
+  - Doors and tour self-tests: the same as 0521's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the stop's 2 -> 1 dropped (2 kept); holdAt 3 -> 2;
+      bit 170 listed twice;
+    - by the verbs self-test (the tooth case failing; the four engine-only
+      ones run again with the final binary, caught again): the stop's 2 -> 1
+      dropped; holdAt 3 -> 2; the tap no longer stopping the clock; the
+      clock not stepped; with the export rebuilt too: the own-picture
+      filing dropped (the case's records missing: 0 of 0, which
+      tools/test_sandbox_engine.py fails), the goes-on give dropped;
+    - by the export's warning: frameTicks 6 -> 5, the pictures' order
+      changed ("(kWorldMachines)"); the tooth's code not kept ("(kWorldGoesOn)").
+  - Two full exports of all 12 games with the 0537 binary (its export
+    code is the final one; the later change is the sandbox's only): byte
+    for byte the same as each other (1274 files). Against the live
+    baseline export (S/worlds-1, 8591b97), only Sam & Max files differ:
+    samnmax-things.svo, samnmax-talks.svq, samnmax-c296.svc (0521's) and
+    the marker (samnmax-v43.svx -> samnmax-v51.svx). Every Sam & Max file
+    of the full export (82) is the same as the Sam & Max-only export's.
+  - Full tools/test_sandbox_engine.py on that full export, with the
+    final binary:
+    - first run: failed at "Sam & Max's records of two things not each
+      tried ..." (9 not tried, 7 with a reason). The two without a reason
+      were the ring's and the tooth's gifts to people; the ring's was
+      already so at 0521. Fixed in the sandbox as above;
+    - then: failed at "Sam & Max's answers whole". This is not from 0537:
+      that line reads "152 of 154 of several lines said in turn, 315 of
+      321 lines by someone else", the same numbers the 0521 binary gives
+      on 0521's Sam & Max-only export, and the check asks for 154 of 154 and 321 of 321.
+      It needs its own fix (a question for the coordinator: which patch
+      left those 2 and 6);
+    - with only those two equalities relaxed, in a temporary copy of the
+      script (not part of the patch, deleted after), run from the tree
+      for the switch's probe build: exit 0, 219 PASS, among them "1 of
+      Sam & Max's tooth played as a player plays it ..., 10 lines said, 1
+      kept".
+  - The patches apply (git apply --cached) on 0521's trees (engine
+    c1274757, root 4ffc88fb) and give the tested trees exactly (engine
+    0cc6d138, root ad92a61c).
+- Not modelled.
+  - The string's picture following the mouth while it is untouchable
+    (cosmetic), and the roars' long holds of local 204.
+  - Room 58's other answers are its export's own, unchanged.
+  - With 0520, 0521 and this patch, all four hot tub gifts (bits 169 to
+    172) can now be given, so D12's ritual is reachable. The ritual itself
+    is not built here (D12).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0536: version samnmax 26; kept class + 208 (total
+  209, notes prepended to stack16's count comments); carried-picture union
+  in test_panel's picture-values assert (FT 573/648, Dig 73, Monkey 30/401,
+  Sam & Max 59/569); kWorldPictureValues tail; sandbox step calls both
+  (clock unless touring, then machineStep); members both.
+
+## Patch 0538 — The Curse of Monkey Island: the banjo challenge's way in (474 used on the dapper pirate, globals 183 and 184; the duelling field the first time, bit 47 kept), checked by the export against its scripts (kWorldEchoWays, comi export version 46)
+
+Written on the live tree at 8591b97 plus 0497 and 0503 (this folder's
+0503-engine.patch and 0503-root.patch), as an increment on 0503. It needs
+no kept-class slot and adds no ValueBits row (kWorldBitsValue + 38 and
++ 39 stay unused). It adds one kWorldKeptValues row (bit 47).
+
+Every number was read with descumm from the user's copy and is checked
+again by the export at run time. Nothing was copied. The three lines this
+patch adds are the app's own words, not the game's.
+
+### What the scripts do (numbers only)
+- In the barbershop (room 21), the item 474 (picked up in room 18) used on
+  the dapper pirate (556): 474's verb 5 hands the sentence on as 556's
+  verb 64. While 556 has class 6 (not yet taken by the duel, 0497's
+  kept negative kWorldClassValue + 73), verb 64 starts global 183.
+- 183 plays their first meeting while bit 406 is clear (another cut-scene
+  otherwise), then jumps to 184 either way.
+- 184 stops 2035, gives 556 class 32, then starts 193 if bit 47 is clear,
+  else 195.
+- 193 sets bits 46 and 50 and loads the duelling field (room 24).
+- In the field with bit 50 set:
+  - the hand (verb 7) on 651 gives it class 21 and starts 212: bit 47
+    set, then 195;
+  - the hand on 646, 647 or 663 starts 192: bit 406 set, bit 46 cleared,
+    556 class 32 cleared, the one played back in room 21 by 556.
+- 195 sets bit 46, loads the clearing (room 22), walks the one played to
+  (700, 402) and jumps to 216, the challenge (0503).
+- Room 24's exit clears bit 50. 556's talk (choice 500) also reaches 184,
+  but only with bit 406 set; that talk is not changed here.
+
+### What this patch adds
+- **Catalog** (common/scummverse_world_catalog.h): WorldEchoWay and
+  kWorldEchoWays, one row, The Curse's:
+  room 21, 556, 474, verb 64, globals 183 / 184 / 193 / 212 / 195 / 192,
+  gone with kWorldClassValue + 73, bits 47 / 50 / 406, field room 24,
+  651 by verb 7, declined by 646 / 647 / 663. worldEchoWay(). A
+  kWorldKeptValues row keeps bit 47 at 1. Comi's export version 20 -> 21
+  ("comi-v46").
+- **The export** (engines/scumm/scummverse_world_export.inc,
+  scummverseExportEcho): after 0503's checks, from the barbershop with 474
+  used on 556 as its sentence plays it:
+  - bit 47 clear: 183 and 193 run, the field is reached with bits 46 and
+    50 and 556 class 32; there 651's hand runs 212 and 195, bit 47 is set
+    and 216 begins;
+  - each of 646, 647 and 663 in the field: 192 runs, back in room 21, bit
+    406 set, 46 and 47 clear, 556 without class 32, no challenge;
+  - bit 47 set: 183 and 195 run and 216 begins, never the field;
+  - 556's class 6 taken: nothing begins in 600 frames.
+
+  Any difference is a "not as its script has it" warning, which fails the
+  export. The echo file itself is unchanged.
+- **The sandbox** (engines/scummverse/sandbox.{h,cpp}): in Explore mode,
+  474 carried and used on 556 in room 21 (pairUp -> echoWayUsed), where
+  the comi export is this version's:
+  - 556's class 6 taken: as before;
+  - bit 47 not kept: the duelling field as two choices (echoField).
+    "Take up the challenge" keeps bit 47 and begins the challenge
+    (echoBegin). "Walk away" leaves the one played in room 21 with
+    nothing kept;
+  - bit 47 kept: the challenge at once.
+
+  The sandbox does not show room 24. Bit 406 is not kept, so a later use
+  plays 183's first-meeting branch again (the sandbox shows no cut-scene,
+  so nothing differs in play). Story mode is unchanged.
+- **Self-test** (comiThingsPlayed): the way-in case. It covers the field
+  walked away from and taken up, bit 47 kept through a save and a load,
+  the challenge at once after, and nothing with 556's class 6 taken.
+- **Tests**: test_panel checks the row, the kept bit, version 46, and
+  that no other game has a row. Its 0503 case now reads ">= v45".
+  test_sandbox_engine.py counts the way-in case for comi-v46 exports.
+
+### Known differences and limits
+- The sandbox shows no room 24: the field is two choices. Walking away
+  keeps nothing. The game keeps bit 406 there, so later its talk with the
+  dapper pirate offers 184 too, and the cut-scene in 183 differs. The
+  sandbox doesn't play that talk route.
+- In Explore, 474 must be carried. Where it comes from (room 18) is as
+  before.
+- Bits 46, 50 and 406 are not kept (46 and 50 belong to the field and
+  the challenge while they run).
+
+### Tested
+All runs went through S/fix/heavy.sh with make -j2, on the 0503 tree plus
+this patch.
+- **Build**: make 0.
+- **Unit tests**: 23 of 23 pass (ASan/UBSan, TSan); test_panel includes
+  the new case.
+- **The comi-only export** with this binary: no mismatch.
+  - The first time: 183 and 193 ran; the field (room 24) was reached in
+    68 frames with bits 46 and 50 set and 556 with class 32. 651's hand
+    then ran 212 and 195 in 36 frames: bit 47 set, 216 begun.
+  - Each of 646, 647 and 663: 192 ran in 55 frames, back in room 21,
+    with bit 406 set and bits 46, 47 and 50 clear. 556 lost class 32. No
+    challenge began.
+  - With bit 47 set: 183 and 195 ran, and 216 began in 87 frames. The
+    field was never reached.
+  - With 556's class 6 taken: nothing ran in 600 frames.
+  - 0503's checks are unchanged (won 53 frames, clocks 61 / 67 / 76 /
+    82). The echo file is still 51 bytes.
+- **Full exports**:
+  - 0538 twice: exit 0, 1274 files each, byte-identical to each other.
+  - Against the 0503 export, only comi-v45.svx becomes comi-v46.svx.
+    Everything else is identical, comi-echo.svd and comi-things.svo
+    included.
+- **Self-tests** on the 0538 export: verbs, doors and tour PASS. The
+  Curse's things play 22 of 22 (21 before), the way-in case among them.
+  check_echo returns 3.
+- **Mutations**, all caught:
+  - comi's export version left at 20: test_panel fails;
+  - bit 47 ignored once kept (the field every time): verbs fails, 21 of
+    22;
+  - "Take up the challenge" not keeping bit 47: verbs fails, 21 of 22;
+  - 556's class 6 taken ignored: verbs fails, 21 of 22, the way-in case
+    failing at "his class 6 taken";
+  - the catalog's verb 64 changed to 63: the comi-only export reports 5
+    way-in mismatches.
+
+  Restored and rebuilt, the binary passes verbs again: 22 of 22.
+- Not run: the full test_sandbox_engine.py data suite.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0537: comid1's final; version comi 21; no conflicts
+  but the version block (kept value bit 47 by its kept-values row; kept
+  class + 73 only read). Stacked in number order (bootstrap applies by
+  name).
+
+## Patch 0539 — Sam & Max's hand freed by Snuckey's clerk's talk, put on the ball retriever, the bowling ball got (samnmax export version 52)
+
+Written on 0521 (samnmax export version 50), on the trees of snmb's final
+0521. Plan: Sam & Max plan item D7 (rooms 11, 24 and 45). Checked against the
+original's scripts, read with descumm. Nothing was copied: numbers only.
+
+- What was wrong, traced.
+  - The hand (152, room 16) starts with classes 2, 6 and 15. Class 6 is
+    "still in its jar".
+  - Snuckey's clerk (room 11, costume 63, global script 67):
+    - His talk opens with a greeting menu. Then comes his own menu, which
+      offers choice 1034 (the jar) only with bit 38 set, the hand carried
+      and its class 6 set.
+    - Bit 38 is set the first time one of his own questions (1001, 998,
+      997 or 1000) is asked with it clear. The talk then goes back to his
+      menu.
+    - Choosing 1034 clears the hand's class 6.
+  - The ball retriever (242, room 24), verb 3 with the hand:
+    - The hand out of its jar and carried, the retriever carried: class 12
+      set on the retriever, the hand used up (global 32). No line is said.
+    - Otherwise: its refusal's lines.
+  - The bowling ball (430, room 45), verb 3 with the retriever, the ball
+    not carried:
+    - With the retriever's class 12 set: local 210, a cut-scene. Bit 216 is
+      set while it runs. The retriever's classes 6 (the magnet, 176) and 7
+      (the cup, 135) are cleared and those two are given back. The ball is
+      given (global 54) and drawn in its state 3.
+    - Otherwise: lines.
+  - Before this patch:
+    - The talk was exported only from the game's start (the hand in its
+      jar). 1034 was never offered.
+    - Class 6 was not kept, so the hand never left its jar, the retriever
+      never got it, and the ball could never be had.
+  - The existing 0326 rows ({6, 24, 242, Use, 176/135}, read by
+    kWorldClassValue + 12) already give the magnet and the cup on the
+    retriever by its hand. This patch uses them unchanged.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses:
+    - +208 to +213 are rows of no game ({-1, 0, 0}), left for other
+      patches' slots (snmc uses +208).
+    - +214 is {6, 152, -6}: the hand's class 6, given as its negative, so
+      it is kept as 1 once it has been taken.
+    - 208 rows become 215.
+  - kWorldKeptValues: + 214 {1} and bit 38 {1}.
+  - kWorldValueBits:
+    - +27 to +45 are rows of no game.
+    - +46 is {kWorldClassValue + 12, + 13, + 14} at values 1, 3 and 5: the
+      retriever's hand, magnet and cup. The magnet and the cup only come
+      once the hand is on it, and never both.
+  - kWorldValueReaders:
+    - {6, 24, 242, Use, 152} read by + 214. It is a box use, filed under
+      room 24 as kWorldBoxUses files them.
+    - {6, 45, 430, Use, 242} read by kWorldBitsValue + 46.
+  - kWorldCarriedValues: 1 row, provisional index +12, renumber at stack.
+    - The row is {6, {16}, {152}}: the hand carried. Its only name is
+      `kWorldSamnmaxHandCarried` (kWorldCarriedValue + 12), so renumbering
+      is a single edit.
+    - The coordinator first approved +11. That was corrected to +12,
+      because +11 is Fate of Atlantis's figurine on this base.
+    - Coordinator's note: on the stacked tree, +12/+13 belong to MI1's 0491
+      and +14 to +16 to mi1a. The stacked index will be >= +17; renumber.
+  - kWorldTalks: the clerk's row {6, 11, kWorldPersonThing + 63, Talk, 63}
+    now reads kWorldSamnmaxHandCarried, with also bit 38 and + 214. The
+    talk export plays it with the hand carried and at each value of the
+    two.
+  - samnmax 25 -> 27 (export version 52), with its version note. That is 2
+    on 0521's 25, as allocated: 26 is snmc's 0537.
+- Export and new engine: no code change. The rows above use the existing
+  mechanisms (0326 box uses, 0379 value bits, 0401 talks, 0519 carried
+  values).
+- New verbs self-test case "Sam & Max's bowling ball" (samnmaxTalksPlayed),
+  played as a player plays it through the game's own controls:
+  1. The hand, the retriever and the magnet are carried; nothing is kept.
+  2. In room 45, the retriever on the ball: its lines; the ball is not
+     got.
+  3. In the box, the hand (in its jar) on the retriever: its lines; + 12
+     stays 0 and the hand stays carried.
+  4. The clerk talked to: 1034 is not offered.
+     - One of his questions is asked in his greeting, and one in his own
+       menu (2 asked). Now 1034 is offered.
+     - 1034 is chosen, its lines said in turn, then 999.
+     - + 214 and bit 38 are 1, and the hand is still carried.
+  5. Talked to again: no 1034.
+  6. In the box, the hand on the retriever: its recorded answer, which has
+     no lines (the game says nothing). + 12 is 1, the hand is used up and
+     the retriever is kept.
+  7. The magnet on the retriever: + 13 is 1 and the magnet is used up.
+     Then through a save and a load.
+  8. In room 45, the retriever on the ball: its lines in turn as recorded
+     at + 46's value 3. The ball and the magnet are carried, + 13 is taken
+     off and + 12 kept. Then through a save and a load.
+- Tests.
+  - tools/test_panel.cpp:
+    - The kept-class row counts go 208 -> 215.
+    - The no-game padding check allows + 208 to + 213.
+    - The 0324 box-rows count leaves out room 45 and the + 214 row.
+    - The 0401 talks loop leaves out room 11, 17 -> 16.
+    - 0521's version check becomes "at least".
+    - New case "from 0539": the rows above, the padding and the version
+      (52).
+  - tools/test_talks.cpp: room 11 is left out, people 13 -> 12.
+  - tools/test_sandbox_engine.py: the new summary line is checked from
+    samnmax v52.
+
+Count changes for the stacker:
+- kept classes +7 rows (+208 to +213 padding, +214);
+- ValueBits +20 rows (+27 to +45 padding, +46);
+- CarriedValues: 1 row, provisional index +12, renumber at stack (stacked
+  index >= +17);
+- KeptValues +2;
+- ValueReaders +2;
+- samnmax version +2 (shared with 0537's +1);
+- no new pseudo-values.
+
+Tested (null backend build, on this tree):
+- Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel passed.
+- Sam & Max-only debug export (exp-0539a) exit 0. Against snmc's 0521
+  export (same tree, same binary), only these changed: samnmax-talks.svq,
+  samnmax-things.svo, and v50.svx -> v52.svx. Talks: 1499 -> 1508 menus.
+  Valued answers: 76 -> 82.
+- Verbs self-test on it: "Sam & Max's bowling ball: 1 of 1, 31 lines said
+  in turn, 1 kept through saves and loads; 0 failed".
+  - Every other line is as at 0521, except Sam & Max's two-things records:
+    646 of 654 become 642 of 650. Those four records are now answered by
+    values kept. This was not traced record by record.
+  - The self-test's exit status is 17, as at 0521 (its old failing lines).
+- Doors and tour self-tests exit 0.
+- Mutations, each confirmed caught:
+  - In test_panel:
+    - the talk's also + 214 dropped;
+    - the ball's reader reading + 26;
+    - the hand's class 6 given as 6, not -6;
+    - the carried row's thing 153;
+    - + 46's values without 3.
+  - Exported and played (verbs self-test): the carried row's thing 153
+    makes the case fail.
+  - NOT caught by the self-test: the talk's also + 214 dropped (the case
+    still passes). It is caught only by test_panel.
+- Two full exports of all 12 games with the final 0539 binary (run after
+  0540 was built): byte-identical (1274 files). Against worlds-1 (0521's)
+  only samnmax files differ: things.svo, talks.svq, c296.svc, and the
+  marker v43 -> v52. Their 82 samnmax files are the same as the Sam &
+  Max-only export's.
+- The full tools/test_sandbox_engine.py was run only on 0540's full export
+  (see doc-0540), not on 0539's.
+- Not tested on an iPhone.
+
+- Stacked in stack17 on 0538: snmd's final; version samnmax 27 (0537's 26
+  before it, as snmd planned); kept class + 214 after + 209 to + 213 rows of
+  no game (+ 208 0537's), test_panel's kept-class totals 215 (0537's and
+  0538's asserts too); ValueBits + 46 after + 45 no game (+ 44 0536's: its
+  range check lets + 44 be Day of the Tentacle's); its carried row
+  renumbered kWorldCarriedValue + 17 (snmd's provisional + 12; + 12 to + 16
+  Monkey Island's 0491/0507/0508), by its name kWorldSamnmaxHandCarried;
+  value-readers rows after 0537's; test_panel's box-rows check skips both
+  0537's room 59 and 0539's; 0537's case asks its version >= 26.
+
+## Patch 0540 — Sam & Max's patrol and its panel: the bowling ball given to the droid, room 50's jacks, jack 0 halting the patrol, its alarm (samnmax export version 53)
+
+Written on 0539 (samnmax export version 52). Plan: Sam & Max plan item D8
+(rooms 43 to 48 and 50). Checked against the original's scripts, read with
+descumm. Nothing was copied: numbers only.
+
+As the user chose, only jack 0 is modelled.
+
+- What was wrong, traced.
+  - Things used on the droid (actor 7, costume 219) go to global script 94.
+    - With the bowling ball (430), the droid must be in Sam's room,
+      standing, and not in room 48.
+    - It then stops the patrol (globals 90 and 91) and plays a cut-scene.
+      Its handshake with Max's follow script waits on bit 3, which global
+      29 sets.
+    - Bit 155 is set the first time, and bit 213 once.
+    - Then loadRoom(50). Sam stays in his room.
+  - Room 50's entry makes local 200 its verb script, and local 203 draws
+    the jacks from array 261.
+  - Local 200 runs on a tap and reads the thing under the pointer.
+    - A plugged jack (466 to 470) gets class 32 (untouchable) and state 0.
+      Its hole (471 + k) gets state 1 and loses class 32, and its picture
+      (461 + k) gets state 0.
+    - A hole does the reverse.
+    - Jack 0 changes array 261's first entry by -80 (pulled) or +80
+      (plugged). Jacks 1 to 4 change only other waypoints' counts.
+  - Global 89 starts that count at 84. Global 91 (the walk) starts global
+    92, the alarm, when the count is under 20:
+    - the droid goes to room 47;
+    - the attendant of room 48 (actor 10) runs off;
+    - bit 77 is set, and bit 206 the first time;
+    - Sam goes back to the room he was in.
+  - The droid patrols only once global 89 is started, by room 43's entry
+    on arrival from room 42. The export never arrives that way, so it
+    never finds the droid to give it anything.
+  - Before this patch, room 50 was not exported, the ball given to the
+    droid did nothing, and the patrol could never be halted.
+- Design changes from the plan, and why.
+  - The plan filed the give as a reader row in room 43 (read by bit 155)
+    that goes to room 50. The export cannot play it, because the droid is
+    not there (see above).
+  - So the give is now played by the patrol's own row (`actor`, `gives`,
+    `verb`, `with`, `given`, `once`, `ready`), and the export checks that
+    row against global 94 instead.
+  - With no answer going to room 50, the plan's change to the export's
+    arrival check (allowing an unseen scene) was not needed. It was
+    written, tried, then dropped.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses: +215 {6, 466, 32}, jack 0 pulled out. 215 rows
+    become 216.
+  - kWorldKeptValues: + 215, and bits 155, 213, 77 and 206, each {1}.
+  - kWorldAnswerScenes:
+    - New `kWorldSceneUnseen` (-2): the one played is not in the scene,
+      and the new engine hides them there.
+    - Row {6, 50, kWorldSceneUnseen} added, so room 50 is exported as a
+      scene (92 scenes, up from 91).
+  - New table `kWorldPatrolPanels`, with `worldPatrolPanel`,
+    `worldPatrolJack` and `worldPatrolHalted`. Its one row:
+
+    | Field | Value |
+    |---|---|
+    | game, room, from | 6, 50, 43 |
+    | person | kWorldPersonThing + 219 |
+    | actor, gives, verb, with | 7, 94, 3, 430 |
+    | given, once, ready | bits 155, 213, 3 |
+    | verbScript | 200 |
+    | first, jacks, pictures | 466, 5, 461 |
+    | haltJack, halted | 0, + 215 |
+    | counts, start, step, threshold | array 261, 84, 80, 20 |
+    | setup, walk, alarm | 89, 91, 92 |
+    | sets, also | bits 77, 206 |
+
+  - samnmax 27 -> 28 (export version 53).
+- Export (engines/scumm/scummverse_world_export.inc, in the things export).
+  Each row is checked against the game:
+  1. The give: room `from` arrived at, the one played and the actor put
+     side by side, `ready` set. `gives` is run with `verb` and `with`. It
+     must come to `room` with `given` and `once` at 1.
+  2. The panel: `room` arrived at, its verb script must be `verbScript`.
+     After `setup`, the count must be `start`.
+  3. Each jack and then its hole is tapped through `verbScript`, with the
+     pointer where findObject finds it. The states, touches and count
+     must follow the rule (count by `step` for `haltJack` only).
+  4. `walk` with the count at `threshold - 1` must start `alarm`, and at
+     `threshold` must not.
+
+  A mismatch warns "(kWorldPatrolPanels)", and tools/export_worlds.py
+  fails on it.
+- New engine (engines/scummverse/sandbox.cpp/.h):
+  - `patrolGiven`: `with` given to the person in `from` keeps `given` and
+    `once` at 1, says a notice in its own words, and goes on to `room`
+    (goThere gives the arrow back). The ball stays carried.
+  - `patrolShown`: in a kWorldSceneUnseen scene, the one played and those
+    following are hidden.
+  - `patrolTapped`: a jack or hole tapped (with any pointer but look and
+    talk) toggles by the rule above and keeps `halted`.
+  - `patrolLeft` (called from answerPlaceLeft, so on any way out): with
+    the patrol halted and `sets` not yet kept, `sets` and `also` are kept
+    at 1 and a notice in its own words is said.
+  - The generic Sam & Max sentence-records check now leaves out the
+    panel's jacks and holes. Their game's verb script toggles them, not
+    their sentences; the new case plays them.
+- New verbs self-test case "Sam & Max's patrol's panel":
+  1. The ball is carried into room 43; nothing is kept.
+  2. It is given to the droid by a tap: the notice, and on the way to room
+     50.
+  3. In room 50: bits 155 and 213 kept, the one played hidden, the arrow
+     back shown. The panel is as its game starts it, and only jack 0 halts
+     the patrol.
+  4. Jack 1's hole tapped: jack 1 plugged in, nothing kept.
+  5. Jack 0 tapped: pulled out, its hole touchable, + 215 kept, no alarm
+     yet. Then through a save and a load.
+  6. Out by the arrow: in room 43 with bits 77 and 206 kept. Then through
+     a save and a load.
+- Tests.
+  - tools/test_panel.cpp:
+    - kept classes 215 -> 216;
+    - the answer scenes allow kWorldSceneUnseen, 2 -> 3 scenes;
+    - 0539's version check becomes "at least";
+    - new case "from 0540" (the row, scene, class, values, no room 43
+      reader, room 50 in no map, version 53).
+  - tools/test_sandbox_engine.py: the new summary line is checked from
+    samnmax v53.
+  - tools/export_worlds.py: fails on "(kWorldPatrolPanels)".
+- Not modelled:
+  - array 261's other waypoints, and jacks 1 to 4's effect on the walk;
+  - the droid's patrol walk itself;
+  - the droid in room 47 and the attendant gone after the alarm (left to
+    D9);
+  - room 50's pointer and its keys out.
+
+Count changes for the stacker:
+- kept classes +1 (+215);
+- KeptValues +5;
+- AnswerScenes +1;
+- new table kWorldPatrolPanels (1 row) and constant kWorldSceneUnseen;
+- samnmax version +1;
+- no new pseudo-values;
+- ValueBits +47 unused.
+
+Tested (null backend build, on this tree):
+- Build rc 0. test_panel passed.
+- Sam & Max-only debug export (exp-0540b) exit 0. It logs "room 50: its
+  patrol's panel's 5 jacks tapped as its row has them, its alarm under 20".
+  Against 0539's export, only these changed: samnmax-things.svo, the new
+  samnmax-50.svw, and v52.svx -> v53.svx. Against 0521's, no non-samnmax
+  file changed.
+- Verbs self-test:
+  - "Sam & Max's patrol's panel: 1 of 1, 1 kept through saves and loads; 0
+    failed" (no recorded lines: its notices are the engine's own).
+  - 0539's case is still 1 of 1.
+  - The verbs summary's failures are the same 3 as at 0521, and the exit
+    status is 17 as before.
+  - Sam & Max's two-things records go from 642 of 650 to 652 of 663 (room
+    50's things with one carried; 3 are not tried because no tap finds
+    them).
+- Doors self-test exit 0, as 0539. Tour exit 0, now 83 stops (room 50
+  warped to), 0 failed.
+- Mutations, all caught:
+  - test_panel: the threshold 2, haltJack 1, the scene costume 0, the
+    kept class on 467.
+  - The export warns "(kWorldPatrolPanels)" for the threshold 10,
+    haltJack 1, and `gives` 93.
+  - The self-test case fails for: the jack's picture swapped, the halted
+    test inverted, and the one played not hidden.
+- On the final 0540 tree:
+  - make rc 0;
+  - ut/run-all.sh: 21 passed, 0 failed;
+  - doors and tour exit 0, their summaries the same as 0540a's.
+- Two full exports of all 12 games with the final binary:
+  - byte-identical (1275 files);
+  - against 0539's full export, only samnmax-things.svo and the new
+    samnmax-50.svw differ, and the marker v52 -> v53;
+  - against worlds-1, no file of another game differs;
+  - their 83 samnmax files are the same as the Sam & Max-only export's.
+- The full tools/test_sandbox_engine.py on that export exits 1, at "Sam &
+  Max's records of two things not each tried ...". It counts 11 not
+  tried, but only 10 have reasons.
+  - The one with no reason is the old path that does not give one. 0521
+    has it too (8 not tried, 7 with reasons).
+  - snmc found the same failure, and its 0537 removes that path.
+  - Not caused by this patch.
+- The same script was then run through a temporary copy (deleted after)
+  with three equalities relaxed:
+  - that count;
+  - the "answers whole" check's two equalities that snmc found already
+    unequal at 0521 (152 of 154 here).
+  - The copy exits 0 with 220 PASS, the new patrol line and 0539's ball
+    line among them.
+  - Not run unrelaxed on the stacked tree (with 0537).
+- Not tested on an iPhone.
+
+- Stacked in stack17 on 0539: snmd's final; version samnmax 28; kept class +
+  215 right after 0539's + 214 (no filler); kept-values tail; its export
+  check for kWorldPatrolPanels after 0537's machines check (each its own
+  loop); its sandbox patrolGiven line after 0500's sent-out line;
+  export_worlds.py's table names take both; test_panel totals 216.
+
+## Patch 0541 — Fate of Atlantis's room 7: the trap's and the cat's figurines drawn by the new engine, apart, as the game draws them (atlantis export version 51)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 51 ("atlantis-v51", catalog `? 26`; the stacker renumbers, 0531
+takes v50 in parallel). Incremental on 0530. Item 17 of S/atl13/design.md.
+Room 7's entry and its local scripts 201, 206, 207 and 216 were re-read
+with descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **Room 7's entry** (the game proper, bit 69 set) puts actors 5 to 8 on
+  the four figurines 116-119. It finds the figurine with class 17 (the
+  trap) and stores it in Var 209, and the one with class 18 (the cat) in
+  Var 210. It sets Var 212 and Var 213 from them and takes the trap's actor
+  out.
+- **Local 216** (intro skipped) draws them: the trap is getRandomNr(3) +
+  116; the cat is drawn from 116-119 again and again while it equals the
+  trap. It gives the trap class 17 and the cat class 18 (and takes them from
+  the others).
+- **Local 207** (intro played) draws the cat as trap + 1 + getRandomNr(2),
+  wrapped. Local 201 makes the trap untouchable.
+- **Local 206** (each figurine's Pick up and Look): Pick up on the one with
+  class 18 gives the wax cat (112), takes actor Var 213 out and makes it
+  untouchable (setClass [160]). On another, a line. Look on the cat adds one
+  line.
+- Before this patch, 0486 and 0510 fixed the trap at 118 and the cat at 119
+  (kWorldArrivalVars), so every new game had the same pair.
+
+### What changes
+
+- **Catalog.**
+  - `WorldKeptDraw` gets two fields: `apart` (a kept value the draw must
+    differ from: drawn again while equal, up to 64 tries) and `cls` (a class
+    the export gives the drawn object and takes from the rest of the
+    range). Every older row has both at 0, so they draw as before.
+  - New helper `worldKeptDrawn(row, draw, apartValue)`: one draw with the
+    given random function, 0 if it cannot draw (a row with `apart` before
+    that value is drawn, or every try equal).
+  - Two draw rows: `{4, 209, 116, 4, 7, 0, 0, 0, 0, 17}` (the trap) and
+    `{4, 210, 116, 4, 7, 0, 0, 0, 209, 18}` (the cat, apart from 209). This
+    is local 216's draw. Local 207's is not used: it needs the intro.
+  - `kWorldKeptValues`: 209 and 210, each {116, 117, 118, 119}.
+  - `kWorldActorThings`: 118 added (the four are drawn as actors; 0510 had
+    three). The arrival hides the drawn trap.
+  - `kWorldArrivalClasses`: 0510's always-row (118 untouchable) is replaced
+    by four rows by 209 (116-119, each untouchable when it is the trap).
+  - `kWorldValueArrivals`: four rows, room 7 by 209 at 116-119.
+  - `kWorldValueReaders`: eight rows, Look and Pick up on each of 116-119,
+    reading 210.
+  - 0510's `kWorldArrivalVars` always-rows for 210 and 213 stay: they set
+    the start values the export arrives with.
+  - Version `? 26`, header "atlantis-v51".
+  - No kept class, no ValueBits row, no new pseudo-value. Var 212 is
+    already a kept value (another use), so it is not used.
+- **Export** (arriveOnce, after the 0436 slots): when an arrival sets a
+  drawn value (its var or its `also`) of a draw row with `cls`, every
+  object of the row's range gets that class if it is the drawn one, and
+  loses it otherwise. So each reader row plays with the cat's class 18 on
+  the drawn figurine, and each arrival with the trap's class 17.
+- **Sandbox.**
+  - `keptDraw` draws through `worldKeptDrawn` with the new engine's own
+    `_draws`, passing the kept `apart` value. A value is kept only when one
+    is drawn. Rows without `apart` draw exactly as before.
+  - The trap is drawn first (row order), the cat apart from it, on the
+    first arrival at room 7 while both are 0. They are kept from then on and
+    saved and loaded like any kept value.
+  - 0486's Lost Dialogue cases (wax cat on the furnace) and 0510's statues
+    test set 209 = 118 and 210 = 119 themselves, the pair they were written
+    for.
+  - New self-test `atlantisCatPicksPlayed`, printed in the "verbs" check:
+    1. 24 fresh arrivals with a fixed seed: both drawn, in range, distinct;
+       the trap not shown; each figurine is drawn as the trap and as the cat
+       at least once.
+    2. All 12 pairs: the trap not shown; another figurine's Pick up gives
+       nothing and leaves it shown; the cat's gives 112, and the cat is then
+       neither drawn nor touchable.
+    3. Drawn, the cat picked up, saved and loaded: the pair and the wax cat
+       kept; arriving again draws nothing new.
+- **Tools.**
+  - `tools/test_panel.cpp`: a new 0541 case (the rows, the four actors,
+    every base-4 draw sequence making each of the 12 pairs, no draw before
+    the trap's). Changed counts: kWorldKeptDraws 3 → 5; Atlantis value
+    arrivals 2 → 6; Atlantis actor things 3 → 4; Atlantis readers 31 → 39;
+    room 7 readers 2 → 10; 0510's case allows the drawn form.
+  - `tools/test_sandbox_engine.py`: new `check_cat_picks` (v51 on): for
+    each figurine and each value of 210, Pick up from picture 1 gives 112
+    exactly when they match; Look has fewer lines when they do not; each
+    arrival by 209 hides exactly that figurine. `check_statues` from v51:
+    all four listed at picture 1, touchable. The "verbs" regex for the new
+    line (3 cases, ≥ 6 picks, ≥ 24 figurines, ≥ 1 kept, 0 failed).
+
+### Counts for the stacker
+
+- kWorldKeptDraws 3 → 5 (struct: + `apart`, `cls`).
+- kWorldKeptValues + 2 (209, 210).
+- kWorldValueArrivals + 4 (Atlantis 2 → 6).
+- kWorldArrivalClasses − 1 (0510's var-0 row) + 4.
+- kWorldActorThings + 1 (Atlantis 3 → 4).
+- kWorldValueReaders + 8 (Atlantis 31 → 39).
+- test_panel + 1 PASS line.
+- Version atlantis `? 26` (v51).
+
+### Tested
+All on the user's own DOS data, null backend, through S/fix/heavy.sh.
+
+- Build: `make -j2` rc 0 (binary t2). A clean rebuild after the mutations
+  (s41) rc 0. Its bytes differ from t2, as 0530's did (atlb reported the
+  same).
+- `ut/run-all.sh`: 21 of 21 PASS.
+- `tools/test_panel.cpp`: exit 0, 200 PASS lines (the new 0541 case
+  included).
+- Two full exports with t2: byte-identical (`diff -rq` empty). Against
+  0530's full export (atlb f1-530), 4 entries differ, all Atlantis:
+  atlantis-7.svw, atlantis-things.svo, and the marker atlantis-v49.svx →
+  atlantis-v51.svx. No "world things" warnings.
+- Python checks on the full export: check_cat_picks (84 rows),
+  check_statues, check_stones, check_reading, check_dig_wits, check_lit73,
+  check_fists, check_lost2, check_lost3 and check_whole_vars: all PASS.
+- Sandbox self-tests "verbs", "doors" and "tour" on the full export with
+  t2: exit 0. "cat and trap" 3 of 3, 9 picks drawn, 24 figurines played, 1
+  kept, 0 failed; statues 3 of 3; Lost Dialogue 8 of 8.
+- Full `tools/test_sandbox_engine.py` on the full export: exit 0, 227 PASS
+  lines.
+- `git apply --cached` of both patches onto 0530's trees gives the same
+  trees as this one's (engine 06fe9943…, root 24ef659e…).
+- Mutations, each caught:
+  - catalog (test_panel aborts, rc 134): m1 the trap's draw count 4 → 3;
+    m2 the cat's `apart` 209 → 0; m3 the cat's `cls` 18 → 17; m4 210's
+    kept values without 119; m5 an arrival class row on the wrong
+    figurine; m6 a Look row reading 209; m7 version `? 26` → `? 25`; m8
+    118's actor costume; m9 a value arrival's last value.
+  - export (check_cat_picks fails): e1 the class rule in arriveOnce
+    disabled.
+  - sandbox ("verbs" fails, the cat-and-trap test): e2 `apart` ignored
+    (drawn alike); e3 a drawn pair not kept (drawn again on every
+    arrival; the statues test fails too).
+- Not run: the iOS build; any device test. The intro-played draw (local
+  207) is not modelled.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0540: 0510's arrival-class row of 118 removed as
+  0541 replaces it (left by the tail merge, found by test_panel); version
+  atlantis 26, after 0531's 25 (stacked before it, final since); its
+  value-readers total 45 with 0531's six; its case and its sandbox suite
+  check after 0531's; kWorldKeptDraws/state/arrival-class tails after
+  stack16's and 0522/0523's rows; check_cat_picks placed before talk_steps
+  (moneys= kept). No shared slots.
+
+## Patch 0542 — Fate of Atlantis's desert dig: the hatch, 1011 put in and taken back, 924 fixed by the powered figurine (atlantis export version 52)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 52 ("atlantis-v52", catalog `? 27`; the stacker renumbers).
+Incremental on 0541. Item 11 of S/atl13/design.md, wits and team paths, in
+part (see "Not covered"). Room 67's entry, its local scripts 216 and 218,
+and the object scripts of 917, 920, 922, 924 and 929 were read with
+descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **929** (the hatch) starts shut (state 0), with class 6. 917 and 924
+  start untouchable.
+  - Open from 0: 917 and 924 become touchable. The state is 1 while 931
+    has class 12 and 929 has class 6; 3 with 931's class 12 and without
+    929's class 6; 2 and 4 the same without 931's class 12. From a state
+    past 0: a line.
+  - Close from a state past 0: state 0; 917 and 924 untouchable.
+  - Room 67's entry on the wits path takes 931's class 12 on every
+    arrival, so on that path the hatch opens at 2 or 4.
+- **917 used with 1011**: 1011 to the room (owner 15), 929 loses class 6,
+  bit 353 set, 924 renamed; 929 from 1 to 3, else to 4. **924 used with
+  1011** hands on to it (doSentence). 917 used with 931 (team path, 931
+  given in room 73): 931 loses class 12, owner 0; 929 from 1 to 2, else 4.
+- **924 picked up**: 929 below 3, a line. On the wits path with 924's
+  class 12, a line. Else 1011 given back (pickupObject from room 73), 929
+  from 4 to 2, else to 1, bit 353 clear, 929 gets class 6.
+- **924 used with 1013**: with 1013's class 12 (powered, 0512's + 82) it
+  runs local 218: with 929 past 2, actor 3 in and out, 1013 loses class
+  12, 924 gets class 12, points [95, 7]; else a line. Without the power,
+  the default answer.
+- **920** in Explore is a door to the map (room 75) in the maps file, so
+  its Use (local 201: the repair checked, the flight) is not needed to go
+  on.
+- Before this patch, none of these were value readers: 929 always opened
+  to 1, 917 and 924 used with 1011 always left 4 (played from 929 at 0),
+  924 picked up and 924 with 1013 had no answer at all.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldKeptClasses`: + 83 to + 219 held ({-1, 0, 0}, as 0499 and
+    0512 did); + 220 `{4, 924, 12}` (924 fixed); + 221 `{4, 929, -6}`
+    (1011 in: 929 without class 6). 83 → 222 rows.
+  - `kWorldKeptValues`: + 220 and + 221 {1}; `0x7000 + 929` {1, 2, 3, 4}.
+  - `kWorldPictureValues`: `{4, 67, 929}`.
+  - `kWorldPastPictures`: 929 at 2, 3 and 4 (so its rows are played from
+    each).
+  - `kWorldValueRevealeds`: 917 and 924 (played touchable, as 929's Open
+    leaves them).
+  - `kWorldValueReaders`, six rows in room 67: 929 Open and Close (reading
+    + 221); 917 and 924 Use with 1011 (reading 929's picture); 924 Pick up
+    (929's picture, also + 221); 924 Use with 1013 (+ 82, also 929's
+    picture).
+  - `kWorldValueAlsos`: the two `also`s above.
+  - Version `? 27`, header "atlantis-v52".
+  - No ValueBits row (+48 and +49 not used), no new pseudo-value, no
+    engine code: the export and the sandbox already play these tables.
+- **Sandbox.** New self-test `atlantisHatchPlayed`, printed in "verbs":
+  1. Wits path (238 kept 1, played as off it): opened, 1, 917 and 924
+     shown; 1011 used on 917: taken, + 221 at 1, 929 at 3; 924 picked up:
+     1011 carried, + 221 at 0, 929 at 1; 1011 on 924: 3; 1013 powered on
+     924: + 82 at 0, + 220 at 1; through a save and a load, both kept and
+     929 at 3; shut: 0, 917 and 924 gone; opened again: 3.
+  2. Team path: opened 1; 1011 in, 3; 924 picked up, 1; 1013 powered on
+     924 with 929 at 1: nothing, + 82 still 1, + 220 still 0.
+- **Tools.**
+  - `tools/test_panel.cpp`: new 0542 case (rows, held slots, values,
+    pictures, readers, alsos, revealeds). Changed counts: kept classes 83
+    → 222 (five places); Atlantis readers 39 → 45; Atlantis alsos 3 → 5;
+    the picture-values game list; 0512's room 67 loop skips the new rows;
+    the kept-class filler ranges.
+  - `tools/test_sandbox_engine.py`: new `check_desert_dig` (v52 on): 929
+    opened from 0 at 1 and 3 by + 221, 917 and 924 touchable; shut from 2
+    to 4, at 0, both untouchable; 917 and 924 with 1011 from 1 to 3 and 2
+    to 4, + 221 at 1; 924 picked up from 3 and 4 gives 1011 and leaves 1
+    and 2 (+ 221 at 0 where it was 1), from 1 and 2 nothing; 924 with 1013
+    fixes only with + 82 at 1 and 929 at 3 or 4. The "verbs" regex for the
+    new line (2 cases, ≥ 2 put in, ≥ 1 fixed, ≥ 1 kept, 0 failed).
+
+### Design changes and why
+
+- 929 Open and Close read + 221 only, not the path. The export's arrival
+  in room 67 with 238 kept 1 (wits) ends in room 10 at once, every try
+  (seen with a temporary probe, removed). So no wits answers can be filed
+  there. The hatch is played as off the wits path: it opens at 1 or 3,
+  not the game's 2 or 4 on that path. The other answers follow from the
+  picture, so the repair still works on every path.
+- 924 Pick up reads 929's picture and + 221 (not + 220): the game reads
+  three things there (the picture, the path, 924's class). Reading + 221
+  lets the answer leave + 221 at 0. On the wits path with 924 fixed, the
+  game says a line; here 1011 comes back, as off that path.
+- 931 (team path, given in room 73 by 0531's work) and 917 used with 931
+  are not modelled. Bit 353 (read only by 920's Use) is not kept; 920 is a
+  door.
+
+### Counts for the stacker
+
+- kWorldKeptClasses + 139 (+ 83 to + 219 held, + 220, + 221): 83 → 222.
+- kWorldKeptValues + 3; kWorldPictureValues + 1; kWorldPastPictures + 3;
+  kWorldValueRevealeds + 2; kWorldValueReaders + 6 (Atlantis 39 → 45);
+  kWorldValueAlsos + 2 (Atlantis 3 → 5).
+- test_panel + 1 PASS line.
+- Version atlantis `? 27` (v52).
+
+### Tested
+All on the user's own DOS data, null backend, through S/fix/heavy.sh.
+
+- Build: `make -j2` rc 0 (binary u3). A clean rebuild after the mutations
+  (s42) rc 0; all mutated files restored (compared).
+- `ut/run-all.sh`: 21 of 21 PASS.
+- `tools/test_panel.cpp`: exit 0, 201 PASS lines (the new 0542 case
+  included).
+- Two full exports with u3: byte-identical (`diff -rq` empty). Against
+  0541's full export, only atlantis-things.svo and the marker
+  atlantis-v51.svx → atlantis-v52.svx differ. No "world things" warnings.
+- Python checks on the full export: check_desert_dig (22 rows),
+  check_dig_wits, check_cat_picks, check_statues, check_stones,
+  check_reading, check_lit73, check_fists, check_lost2, check_lost3 and
+  check_whole_vars: all PASS.
+- Sandbox self-tests "verbs", "doors" and "tour" on the full export with
+  u3: exit 0. The hatch 2 of 2, 2 put in, 1 fixed, 1 kept, 0 failed; 0512's
+  dig 4 of 4.
+- Full `tools/test_sandbox_engine.py` on the full export: exit 0, 229 PASS
+  lines.
+- `git apply --cached` of both patches onto 0541's trees gives the same
+  trees as this one's (engine c972266e…, root f5b95d0d…).
+- Mutations:
+  - catalog, each caught (test_panel aborts, rc 134): m1 + 220's class
+    12 → 11; m2 + 221's −6 → 6; m3 929's picture 4 not kept; m4 924's Pick
+    up reading bit 353; m5 924 with 1013 without its `also`; m6 917 not
+    revealed; m7 version `? 27` → `? 26`; m8 a past picture 4 → 5; m9 929's
+    picture value in room 66.
+  - export (check_desert_dig must fail): x1 the past pictures on 928, not
+    929: caught. x2 917 not revealed: NOT caught by check_desert_dig (917's
+    rows are still filed the same; that row is checked by test_panel only,
+    m6).
+  - sandbox: e1 929's picture value read as 0: caught by "verbs" (the hatch
+    0 of 2).
+- After the last run, only the wording of check_desert_dig's PASS print was
+  changed (it still said "by the path"); the file was re-parsed, not
+  re-run.
+- Not run: the iOS build; any device test.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0541: kept classes + 220/+ 221 placed into the rows
+  of no game (+ 216 to + 219 now, after 0539/0540's + 214/+ 215) (0542's own
+  + 83 to + 219 fillers dropped); its + 83..+ 219 loop asserts "not
+  Atlantis's"; kept-class totals 222; version atlantis 27;
+  kWorldKeptValues/value-readers/picture-values tails; its touchable-things
+  row without the 0478 Full Throttle 258 row (stack16's 0489 keeps it as
+  kept class + 61); 1010's row keeps + 21 (0512 as stacked); picture-values
+  assert union.
+
+### 0680 regenerated over 0504 to 0542 (stack17)
+
+0680 landed on a3accff (0503), but patches apply in number order, so
+0504 to 0542 come before it. Its patch is regenerated here against the
+tree they leave, keeping its intent:
+- Every helper of the catalog and of the story header is `static inline`,
+  including those 0504 to 0542 add: 43 lines more than the landed patch,
+  among them two templates, worldKeptDrawn and worldReadingPick, written
+  `template<...> static inline` as 0680 writes them.
+- Its index helpers (worldGameIndex, worldLinkIndex,
+  worldValueClockIndex) are kept, and so are its sites. Every line 0680
+  adds is in the regenerated patch, and none it deletes is left.
+- None of the lines 0504 to 0542 add takes the difference of two rows'
+  addresses or compares rows by address across units.
+
+Cross-check: stack16's tools/regen_0680.py (from 0681), run as `--check`
+on the stacked engine, exits 0. It finds no plain inline helper in the
+catalog, story or door-map headers, and all 13 of the address lines it
+lists are its known same-unit ones.
+
+Root: its test_panel door-index case stays at main's end, after 0509's
+case. tools/test_catalog_units{.cpp,_b.cpp,.h} are unchanged.
+
+Checked on the stacked tree: test_panel 246 PASS. tools/test_catalog_units,
+built -O0 -fno-inline and -O2 (ASan/UBSan), passes. The patches bootstrap
+to the stacked tree. Not tested on an iPhone.
 ## Patch 0681 — The two-unit catalog test a CI step; tools/regen_0680.py, 0680's header half made again on any tree, and its address-math report
 
 A root-only follow-up of 0680: no engine patch (so patches/ and the IPA

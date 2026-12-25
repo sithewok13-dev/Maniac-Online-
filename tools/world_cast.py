@@ -51,6 +51,15 @@ EXTRA = {
          'lines': ['Behold! A skull of pure menace, glowing with evil!', 'The green is my aura of doom. Also the bilge water.',
                    'Flee, mortal! Slowly, so I can watch.']},
     ],
+    'samnmax': [
+        # (From 0521 room 57's person, costume 296, its talk giving the gourd:
+        # kWorldTalks. Name, personality and lines newly written.)
+        {'costume': 296, 'name': 'Vegetable likeness keeper', 'rooms': [57], 'confidence': 'high', 'talkColor': 2,
+         'personality': 'the keeper of a roadside gallery of celebrity likenesses grown as vegetables, who will trade a prize gourd '
+                        'for the right portrait; earnest, fussy about resemblance, and proud of every squash',
+         'lines': ['Every vegetable here is a famous face. Look closely.', 'A good likeness takes a whole growing season.',
+                   'Bring me a proper portrait and we can talk gourds.']},
+    ],
 }
 REPLACED = {('monkey', 'Cannibals of Monkey Island')}
 # The original engine's own games (no research: their people as that engine

@@ -1,0 +1,446 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index c8d9cbc8..1db76972 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -832,6 +832,13 @@ static const int kWorldExportVersion = 25;
+ // 242, in the box by it; the bowling ball, 430, room 45, got with the
+ // retriever by its hand, magnet and cup, kWorldValueBits' 47th row,
+ // kWorldBitsValue + 46): "samnmax-v52".
++// From 0540 Sam & Max's again (the patrol's panel, room 50, a scene no place
++// shows, kWorldAnswerScenes, the one played unseen there: the bowling ball,
++// 430, given to the patrolling droid, room 43's costume 219, global script
++// 94, bits 155 and 213, goes there (kWorldPatrolPanels' `gives`); its jacks, 466 to 475, toggled by a
++// tap, as its verb script, local 200, toggles them, kWorldPatrolPanels;
++// jack 0 pulled, 466's class 32, kWorldClassValue + 215, halts the patrol:
++// back in room 43, its alarm, global script 92, bits 77 and 206): "samnmax-v53".
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -1061,7 +1068,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+-		same(gameid, "samnmax") ? 27 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539)
++		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 25 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+ }
+@@ -3665,7 +3672,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// taken: kWorldClassValue + 214. The ball retriever (242) takes the hand
+ 	// only so (its verb 3 with 152: class 12, + 12). See kWorldTalks and
+ 	// kWorldValueReaders.)
+-	{6, 152, -6}};
++	{6, 152, -6},
++	// (From 0540 the patrol's panel's jack 0 (room 50, 466; its local script
++	// 200, read with descumm, nothing copied), touchable as its game starts it
++	// (plugged in): tapped, given class 32 (pulled out), the patrol's count
++	// at waypoint 0, array 261's first, down by 80; its hole (471) tapped,
++	// 466's class 32 taken again. Kept as + 215, 1 while pulled out. See
++	// kWorldPatrolPanels.)
++	{6, 466, 32}};
+ static const int kWorldClassValue = 0x5000;
+ // From 0331 a script session: a place one of its game's local scripts
+ // (`script`) holds the one played in while it runs, its verbs and sentences
+@@ -4133,7 +4147,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{6, 0x8000 + 169, {1, 0, 0, 0}}, {6, 0x8000 + 170, {1, 0, 0, 0}}, {6, 0x8000 + 171, {1, 0, 0, 0}}, {6, 0x8000 + 172, {1, 0, 0, 0}}, // (from 0520 Sam & Max's hot tub's four gifts given: see kWorldValueReaders)
+ 	{6, 0x8000 + 135, {1, 0, 0, 0}}, {6, 0x8000 + 136, {1, 0, 0, 0}}, {6, 0x8000 + 137, {1, 0, 0, 0}}, // (from 0521 Sam & Max's gourd: John Muir's portrait given, the gourd given, room 57 left since: see kWorldTalks)
+ 	{6, kWorldClassValue + 208, {1, 0, 0, 0}}, {6, 0x7000 + 569, {1, 2, 3, 0}}, // (from 0537 Sam & Max's string tied, Rex's mouth's picture (kWorldPictureValues); the tooth given to the hot tub is 0520's bit 170: see kWorldMachines, kWorldValueReaders)
+-	{6, kWorldClassValue + 214, {1, 0, 0, 0}}, {6, 0x8000 + 38, {1, 0, 0, 0}}}; // (from 0539 Sam & Max's hand out of its jar, Snuckey's clerk's training told: see kWorldTalks)
++	{6, kWorldClassValue + 214, {1, 0, 0, 0}}, {6, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0539 Sam & Max's hand out of its jar, Snuckey's clerk's training told: see kWorldTalks)
++	{6, kWorldClassValue + 215, {1, 0, 0, 0}}, {6, 0x8000 + 155, {1, 0, 0, 0}}, {6, 0x8000 + 213, {1, 0, 0, 0}}, {6, 0x8000 + 77, {1, 0, 0, 0}}, {6, 0x8000 + 206, {1, 0, 0, 0}}}; // (from 0540 Sam & Max's patrol halted, the droid given the ball before, the alarm: see kWorldPatrolPanels)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -13023,11 +13038,75 @@ enum { kWorldScene = 0, kWorldMapRoom = 1, kWorldFloorPlan = 2 };
+ // verb 8; room 18's local script 202 puts them in room 19 at -20, 180: its
+ // spot filed at its edge).
+ struct WorldAnswerScene { short game, room, costume; };
+-static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}};
++// From 0540 a `costume` of kWorldSceneUnseen: the one played not in it at
++// all, its game showing it without them (a close-up its entry loads, the
++// one played left where they stood): the new engine shows it with them
++// hidden (no answer of its export goes there: kWorldPatrolPanels' row does). Sam & Max's patrol's panel (room
++// 50: see kWorldPatrolPanels).
++static const int kWorldSceneUnseen = -2;
++static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}};
+ inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
+ 	for (const WorldAnswerScene &a : kWorldAnswerScenes) if (a.game == game && a.room == room) return &a;
+ 	return nullptr;
+ }
++// From 0540 a patrol's panel: a scene of kWorldAnswerScenes (`room`) that
++// `with` given to the patroller (`person`, in `from`: its game's actor
++// `actor`, whose things used on it go to global `gives` with its verb `verb`)
++// goes to, `given` and `once` set (the new engine: so, its own words, then
++// there with the arrow back; the patroller walks only once its patrol is set
++// going, so the export never finds it to give it to), whose own verb
++// script (`verbScript`, a local one, reading the thing under the pointer)
++// toggles its jacks: `jacks` of them plugged in (`first` on), each with its
++// hole (`first` + `jacks` on) and its picture (`pictures` on). A tap on a
++// plugged one draws it in its picture 0 and untouchable, its hole in 1 and
++// touchable, its picture in 0; on a hole the reverse. Jack `haltJack`
++// pulled out (`halted`, a value kept: its class) takes `step` off the
++// patrol's count at its first waypoint (array `counts`' first, `start` as
++// global script `setup` leaves it), which the patrol's walk (global
++// `walk`) reads: under `threshold`, it starts the alarm (global `alarm`)
++// as the patrol is restarted by the place come back to (worldPatrolHalted).
++// The new engine plays the toggles by that rule and, out by its arrow back
++// into `from` with the patrol halted, the alarm's end: `sets` and `also` at
++// 1, told in its own words. The export checks the row against the game:
++// `gives` run with `verb` and `with`, `actor` put by the one played in
++// `from`, standing, `ready` at 1 (the bit its game's follow script sets
++// once the follower has stopped, which `gives` waits on): on to `room` with
++// `given` and `once` at 1; each jack and each hole tapped through `verbScript` with the pointer on
++// it, the pictures, touches and `halted` as the rule has them, the count by
++// `step` for `haltJack` alone; `setup`'s start; `walk` with the count at
++// `threshold` less one and at `threshold` (the alarm started only so). A
++// mismatch warns "(kWorldPatrolPanels)" and tools/export_worlds.py fails.
++// Sam & Max's patrol (read with descumm, nothing copied; Max's follow
++// script, global 29, sets bit 3 once he has stopped): the droid, actor
++// 7 (costume 219), of room 43's cast; global 94 with the bowling ball
++// (430) loads room 50, whose entry makes local 200 its verb script; jacks
++// 466 to 470, holes 471 to 475, pictures 461 to 465; jack 0 by array 261's
++// waypoint 0 (84 from global 89), global 91's threshold 20, its alarm global
++// 92: the droid to the menagerie (room 47), the attendant of room 48 (actor
++// 10) run off, bit 77 (him away) and bit 206 (the first time). Jacks 1 to 4
++// change only the other waypoints' counts, which only the patrol's walk
++// reads, not drawn here: their toggles alone (not modelled further, as
++// the user chose). Rooms 44 and 45, where the patrol walks too, not: the
++// droid is of room 43's cast alone.
++struct WorldPatrolPanel {
++	short game, room, from; int person; short actor, gives, verb; int with, given, once, ready; short verbScript; int first; short jacks; int pictures; short haltJack; int halted;
++	short counts, start, step, threshold, setup, walk, alarm; int sets, also;
++};
++static const WorldPatrolPanel kWorldPatrolPanels[] = {{6, 50, 43, kWorldPersonThing + 219, 7, 94, 3, 430, 0x8000 + 155, 0x8000 + 213, 0x8000 + 3, 200, 466, 5, 461, 0, kWorldClassValue + 215, 261, 84, 80, 20, 89, 91, 92, 0x8000 + 77, 0x8000 + 206}};
++inline const WorldPatrolPanel *worldPatrolPanel(int game, int room) {
++	for (const WorldPatrolPanel &p : kWorldPatrolPanels) if (p.game == game && p.room == room) return &p;
++	return nullptr;
++}
++// (A thing's jack of the panel: its index, `plugged` if one of the jacks,
++// else one of their holes; -1 none.)
++inline int worldPatrolJack(const WorldPatrolPanel &p, int id, bool &plugged) {
++	plugged = id >= p.first && id < p.first + p.jacks;
++	if (plugged) return id - p.first;
++	return id >= p.first + p.jacks && id < p.first + 2 * p.jacks ? id - p.first - p.jacks : -1;
++}
++// (The patrol halted by `halted` (1: jack `haltJack` pulled out), as its
++// walk reads the count: `start`, less `step` while pulled, under `threshold`.)
++inline bool worldPatrolHalted(const WorldPatrolPanel &p, int pulled) { return p.start - (pulled ? p.step : 0) < p.threshold; }
+ // From 0383 an answer of two whose record its game follows with a talk
+ // begun by a script (kWorldScriptTalks, `talk` its kWorldTalks object):
+ // the new engine, its answer played, begins that talk there while the
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 589b87ca..4c031a32 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6383,6 +6383,101 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			if (!bad.empty()) warning("SCUMMVERSE world things: %s room %d: its machine (%d, %d): %s (kWorldMachines)", kWorldGames[gameIndex].gameid, m.room, m.box, m.mouth, bad.c_str());
+ 			else debug(1, "SCUMMVERSE world things: %s room %d: its machine (%d, %d) as named: %d frames of %d ticks, %d's pictures held %d to %d frames (kWorldMachines)", kWorldGames[gameIndex].gameid, m.room, m.box, m.mouth, held, timer, m.cycle, shortest, longest);
+ 		}
++		// (From 0540 each patrol's panel (kWorldPatrolPanels) against its
++		// game: its place arrived at, its `setup` run (the count at `start`);
++		// each jack, then its hole, tapped through `verbScript` with the
++		// pointer on it, as its game runs a tap there: the pictures and
++		// touches the row's rule has, `halted` (the jack's class) and the
++		// count by `step` for `haltJack` alone, else unchanged; then `walk`
++		// with the count at `threshold` less one (its `alarm` started) and at
++		// `threshold` (not). Else told (tools/export_worlds.py fails).)
++		for (const WorldPatrolPanel &p : kWorldPatrolPanels) {
++			if (p.game != gameIndex || shouldQuit()) continue;
++			Common::String bad;
++			auto runFor = [&](int script, int arg) {
++				int args[NUM_SCRIPT_LOCAL];
++				memset(args, 0, sizeof(args));
++				args[0] = arg;
++				_scummverseStepBudget = 4000000;
++				runScript(script, false, false, args);
++				for (int f = 0; f < 4 && !shouldQuit(); ++f) {
++					for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					_talkDelay = 0; _drawObjectQueNr = 0;
++					runAllScripts(); _sound->stopAllSounds();
++				}
++				_scummverseStepBudget = -1;
++			};
++			// (`with` given to the patroller, standing by the one played.)
++			putBack();
++			_rnd.setSeed(0x5C0BE + p.from);
++			if (!arrive(p.from) || p.actor <= 0 || p.actor >= _numActors) bad += " its patroller's place not arrived at;";
++			else {
++				// (Both there, side by side, as a player stands by it: the one
++				// played is not put in a place by its arrival here.)
++				Actor *who = _actors[p.actor], *me = _actors[VAR(VAR_EGO)];
++				me->putActor(_roomWidth / 2, _roomHeight * 3 / 4, _currentRoom);
++				who->putActor(MIN(_roomWidth / 2 + 40, _roomWidth - 1), _roomHeight * 3 / 4, _currentRoom);
++				me->stopActorMoving(); who->stopActorMoving();
++				keptWrite(p.given, 0); keptWrite(p.once, 0);
++				if (p.ready) writeVar(p.ready, 1);
++				int args[NUM_SCRIPT_LOCAL];
++				memset(args, 0, sizeof(args));
++				args[0] = p.verb; args[1] = p.with;
++				_scummverseStepBudget = 4000000;
++				runScript(p.gives, false, false, args);
++				for (int f = 0; f < 6000 && _currentRoom != p.room && _scummverseStepBudget && !shouldQuit(); ++f) {
++					for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
++					if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++					_talkDelay = 0; _sentenceNum = 0; _drawObjectQueNr = 0;
++					runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++				}
++				_scummverseStepBudget = -1;
++				if (_currentRoom != p.room || keptRead(p.given) != 1 || keptRead(p.once) != 1)
++					bad += Common::String::format(" %d given to it: in room %d, %d at %d and %d at %d;", p.with, (int)_currentRoom, p.given, keptRead(p.given), p.once, keptRead(p.once));
++			}
++			quiet();
++			putBack();
++			_rnd.setSeed(0x5C0BE + p.room);
++			if (!arrive(p.room) || VAR_VERB_SCRIPT == 0xFF || VAR(VAR_VERB_SCRIPT) != p.verbScript) bad += " not its verb script there;";
++			else {
++				runFor(p.setup, 0);
++				if (scummverseReadArray(p.counts, 0) != p.start) bad += Common::String::format(" its count at %d, not %d;", scummverseReadArray(p.counts, 0), p.start);
++				for (int k = 0; k < p.jacks; ++k)
++					for (int pass = 0; pass < 2; ++pass) {
++						const int jack = p.first + k, hole = p.first + p.jacks + k, picture = p.pictures + k;
++						const bool plugged = !getClass(jack, kObjectClassUntouchable);
++						const int tapped = plugged ? jack : hole, i = getObjectIndex(tapped), count = scummverseReadArray(p.counts, 0);
++						// (Where its game finds it under the pointer: another may lie over it.)
++						int tx = -1, ty = -1;
++						for (int a = 1; i >= 0 && tx < 0 && a < 8; ++a)
++							for (int b = 1; tx < 0 && b < 8; ++b) {
++								const int x = _objs[i].x_pos + _objs[i].width * b / 8, y = _objs[i].y_pos + _objs[i].height * a / 8;
++								if (findObject(x, y) == tapped) { tx = x; ty = y; }
++							}
++						if (i < 0 || tx < 0 || getClass(tapped, kObjectClassUntouchable)) { bad += Common::String::format(" %d not there to tap;", tapped); continue; }
++						if (VAR_VIRT_MOUSE_X != 0xFF) VAR(VAR_VIRT_MOUSE_X) = tx;
++						if (VAR_VIRT_MOUSE_Y != 0xFF) VAR(VAR_VIRT_MOUSE_Y) = ty;
++						runFor(p.verbScript, 2);
++						const int moved = scummverseReadArray(p.counts, 0) - count;
++						const bool ruled = getState(jack) == (plugged ? 0 : 1) && getClass(jack, kObjectClassUntouchable) == plugged && getState(hole) == (plugged ? 1 : 0) &&
++							getClass(hole, kObjectClassUntouchable) == !plugged && getState(picture) == (plugged ? 0 : 1) && moved == (k == p.haltJack ? (plugged ? -p.step : p.step) : 0);
++						if (!ruled) bad += Common::String::format(" %d tapped not as the rule has it (count by %d);", tapped, moved);
++					}
++				for (int pass = 0; pass < 2; ++pass) {
++					quiet();
++					runFor(p.setup, 0);
++					scummverseWriteArray(p.counts, 0, p.threshold - 1 + pass);
++					writeVar(166, 0); // (its walk not as from the panel: Sam & Max's previous room)
++					runFor(p.walk, 0);
++					if (isScriptRunning(p.alarm) != (pass == 0)) bad += Common::String::format(" its alarm %s at %d;", pass ? "started" : "not started", p.threshold - 1 + pass);
++					quiet();
++				}
++			}
++			putBack(); quiet();
++			if (!bad.empty()) warning("SCUMMVERSE world things: %s room %d: its patrol's panel not as its row has it:%s (kWorldPatrolPanels)", kWorldGames[gameIndex].gameid, p.room, bad.c_str());
++			else debug(1, "SCUMMVERSE world things: %s room %d: its patrol's panel's %d jacks tapped as its row has them, its alarm under %d (kWorldPatrolPanels)", kWorldGames[gameIndex].gameid, p.room, p.jacks, p.threshold);
++		}
+ 		// (From 0496 what those give, its picture in its box as for one given
+ 		// (below): Sam & Max's mood ring. Before, none was pictured, and the
+ 		// new engine could not carry it.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 49bd8520..23168257 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -743,6 +743,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	duelMap(); // (from 0298: the map's pirates)
+ 	dressPoses(); // (from 0313)
+ 	tiedPlace(); // (from 0377)
++	patrolShown(); // (from 0540)
+ 	if (!_testing) saveState();
+ 	return true;
+ }
+@@ -2740,6 +2741,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 		// (From 0500 Bernard giving the Green Tentacle at his post anything,
+ 		// or using anything on him: sent out, nothing given, kManiacSentOuts.)
+ 		if ((p.kind == kWorldVerbGive || p.kind == kWorldVerbUse) && worldAppearanceGame(_onStage[p.person]) == _game && sentOut(worldAppearanceCostume(_onStage[p.person]))) return;
++		if (patrolGiven(p)) return; // (from 0540: kWorldPatrolPanels)
+ 		// (From 0298 the master or a pirate talked to: their talk.)
+ 		if (p.kind == kWorldVerbTalk && duelBegin(p.person)) return;
+ 		// (From 0302 someone whose talk its game plays: their talk. From 0316
+@@ -5799,6 +5801,7 @@ void SandboxEngine::act() {
+ 	StageBridge::objectName(target, name, sizeof(name));
+ 	const int pictures = StageBridge::objectPictures(target), shown = StageBridge::objectShown(target);
+ 	const bool door = worldLinkFrom(_game, _room, id) != nullptr;
++	if (!door && patrolTapped(id, kind)) return; // (from 0540: kWorldPatrolPanels)
+ 	// (The oldest games show a thing taken in its "on" picture, there in 0.)
+ 	const bool takenShown = worldHome(_game);
+ 	const bool differs = pictures > 1 && StageBridge::picturesDiffer(target, 0, takenShown ? 1 : shown);
+@@ -10534,6 +10537,7 @@ void SandboxEngine::goBack() {
+ // back in its reading room once out of the pit (from 0338 by any way: its
+ // hole's capture too).
+ void SandboxEngine::answerPlaceLeft(int game, int room) {
++	patrolLeft(game, room); // (from 0540)
+ 	for (const WorldAnswerPlace &p : kWorldAnswerPlaces)
+ 		if (p.game == game && p.room == room && p.back && !isCarried(p.game, p.backRoom, p.back)) {
+ 			_touched.erase(thingKey(p.game, p.backRoom, p.back));
+@@ -10541,6 +10545,69 @@ void SandboxEngine::answerPlaceLeft(int game, int room) {
+ 		}
+ }
+ 
++// From 0540 a patrol's panel (kWorldPatrolPanels: Sam & Max's, room 50): a
++// jack or its hole tapped (with any pointer but looking or talking), as its
++// game's verb script toggles it: plugged in, the jack drawn out (its picture
++// 0) and untouchable, its hole in its picture 1 and touchable, its picture
++// in 0; a hole, the reverse. Jack `haltJack`'s state kept as `halted`.
++bool SandboxEngine::patrolTapped(int id, int kind) {
++	const WorldPatrolPanel *p = _game >= 0 && !_touring.on ? worldPatrolPanel(_game, _room) : nullptr;
++	bool plugged = false;
++	const int k = p && kind != kWorldVerbLook && kind != kWorldVerbTalk && kind != kWorldVerbWhatIs ? worldPatrolJack(*p, id, plugged) : -1;
++	if (k < 0) return false;
++	const int jack = p->first + k, hole = p->first + p->jacks + k;
++	setPicture(_room, jack, plugged ? 0 : 1);
++	setPicture(_room, hole, plugged ? 1 : 0);
++	setPicture(_room, p->pictures + k, plugged ? 0 : 1);
++	_touched[thingKey(_game, _room, jack)] = plugged ? kTouchedUntouchable : kTouchedTouchable;
++	_touched[thingKey(_game, _room, hole)] = plugged ? kTouchedTouchable : kTouchedUntouchable;
++	if (k == p->haltJack) _kept[_game * 65536 + p->halted] = plugged ? 1 : 0;
++	if (_holding.kind || _pairing.kind) letGo();
++	_dirty = true;
++	if (!_testing) saveState();
++	return true;
++}
++
++// A patrol's patroller (kWorldPatrolPanels' `person`, in `from`) given
++// `with`: `given` and `once` kept at 1, told in its own words, then on to its
++// panel (goThere: the arrow back). The thing stays carried.
++bool SandboxEngine::patrolGiven(const Pair &p) {
++	if (_game < 0 || _touring.on || (p.kind != kWorldVerbGive && p.kind != kWorldVerbUse) || p.item < 0 || p.item >= (int)_carried.size() || p.person < 0 || p.person >= (int)_onStage.size()) return false;
++	const int key = _onStage[p.person];
++	if (worldAppearanceGame(key) != _game || _carried[p.item].game != _game) return false;
++	for (const WorldPatrolPanel &w : kWorldPatrolPanels) {
++		if (w.game != _game || w.from != _room || w.person != kWorldPersonThing + worldAppearanceCostume(key) || _carried[p.item].id != w.with || !installed(_game, w.room)) continue;
++		_kept[_game * 65536 + w.given] = 1;
++		_kept[_game * 65536 + w.once] = 1;
++		if (_holding.kind || _pairing.kind) letGo();
++		announce("It takes the ball's message and stops: its control panel swings open.");
++		_going = Going();
++		_going.game = _game; _going.from = _room; _going.room = w.room; // (no thing arrived by: back by the place's own arrival)
++		return true;
++	}
++	return false;
++}
++
++// Out of a patrol's panel by any way with its patrol halted (worldPatrolHalted)
++// and its alarm not yet gone off: its end, `sets` and `also` kept at 1, told.
++void SandboxEngine::patrolLeft(int game, int room) {
++	const WorldPatrolPanel *p = game >= 0 && !_touring.on ? worldPatrolPanel(game, room) : nullptr;
++	if (!p || keptValue(game, p->sets) || !worldPatrolHalted(*p, keptValue(game, p->halted))) return;
++	_kept[game * 65536 + p->sets] = 1;
++	_kept[game * 65536 + p->also] = 1;
++	announce("Its alarm goes off: the patrol is halted, and off it goes.");
++}
++
++// Into a scene of kWorldSceneUnseen: the one played (and those following)
++// hidden, as their game shows it without them.
++void SandboxEngine::patrolShown() {
++	const WorldAnswerScene *s = _game >= 0 ? worldAnswerScene(_game, _room) : nullptr;
++	if (!s || s->costume != kWorldSceneUnseen || _player < 0) return;
++	StageBridge::stop(_player);
++	StageBridge::hide(_player, true);
++	hideFollowers(true);
++}
++
+ bool SandboxEngine::travel(int index) {
+ 	const WorldMap *map = worldMap(_game);
+ 	if (!map || index < 0 || index >= map->linkCount) return false;
+@@ -21021,6 +21088,55 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 			"the gifts' bits, the totems or the gifts gone not kept through a save and a load");
+ 		if (ok) { ++c.tubPlayed; ++c.tubKept; }
+ 	}
++	// (From 0540 Sam & Max's patrol's panel as a player plays it (rooms 43
++	// and 50; global scripts 94, 91 and 92, room 50's local 200; read with
++	// descumm, nothing copied): the bowling ball (430) carried into room 43;
++	// given to the patrolling droid (costume 219) by a tap: its lines in turn
++	// in its own words (the droid walks only once its patrol is set going,
++	// so the export never gives it anything), bits 155 and 213 kept, room 50 shown with
++	// the one played hidden and the arrow back; jack 1's hole (472) tapped:
++	// jack 1 (467) plugged in, nothing kept; jack 0 (466) tapped: pulled
++	// out, its hole touchable, + 215 kept; through a save and a load; out by
++	// the arrow: in room 43, bits 77 and 206 kept (its alarm); through a save
++	// and a load. Before, room 50 was not exported and the patrol went on.)
++	auto patrolFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.patrolFailed; warning("SCUMMVERSE sandbox Sam & Max's patrol's panel: %s: %s", what, how); }
++		return ok;
++	};
++	const WorldPatrolPanel *panel = worldPatrolPanel(g, 50);
++	const int droid = 219, ball430 = 430, jack0 = 466, jack1 = 467, hole1 = 472, hole0 = 471;
++	if (panel && panel->person == kWorldPersonThing + droid && panel->with == ball430 && installed(g, 43) && installed(g, 45) && installed(g, 50) && worldAnswerScene(g, 50) &&
++		worldKeptValue(g, panel->halted) && worldKeptValue(g, panel->sets) && worldKeptValue(g, panel->given)) {
++		what = "the bowling ball (430) given to the patrolling droid (room 43, costume 219), its panel (room 50): jack 1 plugged in, jack 0 pulled out, out by the arrow";
++		++c.patrolCases;
++		fresh();
++		_wayBack = WayBack(); wayBackKeep(); // (no way back kept from another case: the panel's own)
++		bool ok = patrolFailed(carry(g, 45, ball430, "", 0, false) && shownAsPlayed(43) && !keptValue(g, panel->given) && !keptValue(g, panel->halted) && !keptValue(g, panel->sets) && !keptValue(g, panel->also),
++			"the ball not carried into room 43, or a value kept before");
++		int n = ok ? personHere(droid) : -1, sx = -1, sy = -1;
++		ok = ok && patrolFailed(n >= 0 && personPoint(n, sx, sy) && holdIt(carriedItem(ball430)), "the droid not in room 43, no tap finds it, or the ball not held from the box");
++		if (ok) { _speech.clear(); _saying.clear(); _notice.clear(); _speechClock = _noticeClock = 0; tap(sx, sy); }
++		ok = ok && patrolFailed(_pairing.kind && _pairing.person == n && !_holding.kind, "the ball held not given by a tap");
++		for (int t = 0; ok && t < 40000 && (StageBridge::moving(_player) || _action); ++t) step(1);
++		ok = ok && patrolFailed(!_notice.empty() && _going.room == 50, "the ball given: not told, or not on the way to its panel");
++		if (ok) settle();
++		int bx0, by0, bx1, by1;
++		ok = ok && patrolFailed(_game == g && _room == 50 && keptValue(g, 0x8000 + 155) == 1 && keptValue(g, 0x8000 + 213) == 1 && _player >= 0 && StageBridge::hidden(_player) && backSign(bx0, by0, bx1, by1),
++			"the ball given: room 50 not shown, bits 155 and 213 not kept, the one played shown there, or no arrow back");
++		ok = ok && patrolFailed(touchOf(g, 50, jack0) != kTouchedUntouchable && pictureIn(g, 50, jack0) == 1 && pictureIn(g, 50, jack1) == 0 && !worldPatrolHalted(*panel, 0) && worldPatrolHalted(*panel, 1),
++			"the panel not as its game starts it: jack 0 plugged in, jack 1 out; or its patrol halted by none or not by jack 0");
++		ok = ok && patrolFailed(tapOn(-1, hole1, kWorldVerbUse) && pictureIn(g, 50, jack1) == 1 && pictureIn(g, 50, hole1) == 0 && pictureIn(g, 50, panel->pictures + 1) == 1 &&
++			touchOf(g, 50, hole1) == kTouchedUntouchable && touchOf(g, 50, jack1) == kTouchedTouchable && !keptValue(g, panel->halted), "jack 1's hole tapped: jack 1 not plugged in as its game does it, or + 215 set");
++		ok = ok && patrolFailed(tapOn(-1, jack0, kWorldVerbUse) && pictureIn(g, 50, jack0) == 0 && pictureIn(g, 50, hole0) == 1 && pictureIn(g, 50, panel->pictures) == 0 &&
++			touchOf(g, 50, jack0) == kTouchedUntouchable && touchOf(g, 50, hole0) == kTouchedTouchable && keptValue(g, panel->halted) == 1 && !keptValue(g, panel->sets), "jack 0 tapped: not pulled out as its game does it, + 215 not kept, or the alarm before leaving");
++		ok = ok && patrolFailed(saved() && _room == 50 && keptValue(g, panel->halted) == 1 && pictureIn(g, 50, jack0) == 0 && pictureIn(g, 50, jack1) == 1, "the jacks not kept through a save and a load");
++		ok = ok && patrolFailed(backSign(bx0, by0, bx1, by1), "no arrow back after the load");
++		if (ok) { tap((bx0 + bx1) / 2, (by0 + by1) / 2); settle(); }
++		ok = ok && patrolFailed(_game == g && _room == 43, "out by the arrow: not in room 43");
++		ok = ok && patrolFailed(keptValue(g, panel->sets) == 1 && keptValue(g, panel->also) == 1 && keptValue(g, panel->halted) == 1, "out by the arrow: its alarm's bits 77 and 206 not kept, or + 215 lost");
++		ok = ok && patrolFailed(saved() && keptValue(g, panel->sets) == 1 && keptValue(g, panel->also) == 1 && keptValue(g, 0x8000 + 155) == 1, "the alarm's bits not kept through a save and a load");
++		if (ok) { ++c.patrolPlayed; ++c.patrolKept; }
++	}
+ 	// (From 0539 Sam & Max's bowling ball as a player plays it (rooms 45, 11
+ 	// and the box; read with descumm, nothing copied): the hand (152), the
+ 	// ball retriever (242) and the magnet (176) carried; in room 45 the
+@@ -37062,8 +37178,13 @@ Common::Error SandboxEngine::verbsTest() {
+ 	const int ownCount = snm >= 0 ? PanelBridge::effectCount(snm) : 0;
+ 	// (From 0402 not one a row of kWorldValueReaders answers by a value kept:
+ 	// its own check's, the World of Fish's big fish used alone, samnmaxTalksPlayed.)
++	// (From 0540 nor one of a patrol's panel's jacks and holes, which its row
++	// plays (kWorldPatrolPanels): their game's verb script toggles them, not
++	// their sentences; its own check's, samnmaxTalksPlayed.)
+ 	auto valuedRow = [&](int room, int id, int kind, int with) {
+ 		for (const WorldValueReader &v : kWorldValueReaders) if (v.game == snm && v.room == room && v.object == id && v.kind == kind && v.with == with) return true;
++		bool plugged = false;
++		if (const WorldPatrolPanel *panel = snm >= 0 ? worldPatrolPanel(snm, room) : nullptr) if (worldPatrolJack(*panel, id, plugged) >= 0) return true;
+ 		return false;
+ 	};
+ 	int ownAll = 0;
+@@ -40058,6 +40179,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's hot tub: %d of %d played as a player plays it (the globe uncharged refused, the globe charged and the pillow given, their bits kept and totems drawn, room 55's totems looked at by them, through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.tubPlayed, snmTalks.tubCases, snmTalks.tubSaid, snmTalks.tubKept, snmTalks.tubFailed);
+ 	failed += snmTalks.tubFailed;
++	// (From 0540) Sam & Max's patrol's panel: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's patrol's panel: %d of %d played as a player plays it (the bowling ball given to the droid; its panel shown, the one played hidden; a jack plugged in, jack 0 pulled out; out by the arrow, its alarm; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.patrolPlayed, snmTalks.patrolCases, snmTalks.patrolSaid, snmTalks.patrolKept, snmTalks.patrolFailed);
++	failed += snmTalks.patrolFailed;
+ 	// (From 0539) Sam & Max's bowling ball: see samnmaxTalksPlayed.
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's bowling ball: %d of %d played as a player plays it (the retriever refused on the ball and the hand in its jar refused; Snuckey's clerk's talk, the jar offered once his training is told, the hand freed; the hand and the magnet on the retriever; the ball got, the magnet back; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.ballPlayed, snmTalks.ballCases, snmTalks.ballSaid, snmTalks.ballKept, snmTalks.ballFailed);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e7a21383..ea3464a4 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -294,6 +294,10 @@ private:
+ 	bool backSign(int &x0, int &y0, int &x1, int &y1) const; // the arrow back on screen (false: none)
+ 	void goBack();
+ 	void answerPlaceLeft(int game, int room); // (from 0338: kWorldAnswerPlaces' `back`, by any way out)
++	bool patrolTapped(int id, int kind); // (from 0540: kWorldPatrolPanels' jacks)
++	bool patrolGiven(const Pair &p); // (from 0540: its patroller given `with`)
++	void patrolLeft(int game, int room); // (from 0540: its alarm, halted)
++	void patrolShown(); // (from 0540: kWorldSceneUnseen, the one played hidden)
+ 	int _spreadGroup = -1;                  // the part of the place the others were put in
+ 	void spreadOthers();
+ 	void keepOthersNear();                  // (the one played moved to another part: the others too)
+@@ -1310,6 +1314,7 @@ private:
+ 		int corkCases = 0, corkPlayed = 0, corkSaid = 0, corkKept = 0, corkFailed = 0; // (from 0506: the ice pick, the cork and the globe corked)
+ 		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; // (from 0519: the mini-vortex booth)
+ 		int ballCases = 0, ballPlayed = 0, ballSaid = 0, ballKept = 0, ballFailed = 0; // (from 0539: the hand freed, the bowling ball)
++		int patrolCases = 0, patrolPlayed = 0, patrolSaid = 0, patrolKept = 0, patrolFailed = 0; // (from 0540: the patrol's panel)
+ 		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)
+ 		int gourdCases = 0, gourdPlayed = 0, gourdSaid = 0, gourdKept = 0, gourdFailed = 0; // (from 0521: the gourd)
+ 		int toothCases = 0, toothPlayed = 0, toothSaid = 0, toothKept = 0, toothFailed = 0; }; // (from 0537: the dinosaur's tooth)
