@@ -49655,3 +49655,140 @@ Not tested on an iPhone.
 - Stacked in stack19 on 0645: zak 24 (v49); its value-reader row after
   0621's Loom rows; kWorldCarriedIns 10; its scroll exception in the stack's
   asserts. Not tested on an iPhone.
+
+## Patch 0647 (provisional number) — Zak McKracken: the airports' seller and bum; 45 bought, 46 had for it (zak export version 50)
+
+Written on 8591b97 + 0495 + 0640 to 0646. This is the design's Z10, the "verified addition"
+(wip/dec22/zmm6/design.md, Verification item 7): 46, the sentry's price at Stonehenge (0642), is
+had only from the bum in room 143. Until now its tests carried 46 by setup.
+
+Every number was read with descumm from the user's copy: LFL 8 (rooms 141 to 145) and its entry,
+things 205, 207 to 211, 45 and 46, and global scripts 40, 43 and 138. Nothing was copied; the
+extracted scripts were kept in an ignored directory outside any repository and are deleted at
+the end.
+
+### What the original does
+- **Room 145's entry** puts actor 10 there (costume 25, the seller) while 45 is not had, and
+  starts his watcher 205 (event 0xFD). 205 waits for a Give to actor 10 and runs global script 43.
+- **Global script 43:**
+  - 45 already had: a line.
+  - A thing of class 128 given (the cash card, 18, or 32): a price of 42 (Var[118]), then 209's
+    code. 209 reads Var[61 + 1] for 18 (Var[61 + 2] for the other) and pays it if there is
+    enough.
+    - Paid: a line, then 45 picked up.
+    - Not paid: a line, bit 704 for the one played.
+    - Either way he walks to 10,46 and global script 40 goes on (the entry starts it too; not
+      traced).
+  - Anything else: a line.
+- **Room 143's entry** puts actor 10 there (costume 23, the bum) while 46 is not had (owner 15),
+  and starts his watcher 210.
+- **210, on a Give to actor 10:**
+  - 45: 208's cut-scene. Its lines; 45 no longer the player's if the guru has seen it (its
+    state bit 4); every thing the bum held (owner 10, things 14 to 83) given back; the bum renamed;
+    46 picked up; he walks to 10,46, then global script 40 and 206's code (neither traced).
+  - A thing of class 64: the bum keeps it (owner 10) and says a line.
+  - A thing of class 128: a price of 5, 209's code, a line.
+  - Anything else: a line.
+
+### What was wrong
+Rooms 143 and 145 had no Give answers at all (0 of 596 answer keys in rooms 141 to 145 were
+Gives). Neither 45 nor 46 could be had in play, so Stonehenge's sentry (0642) could be passed only
+with 46 carried by setup.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldGiveWatchers** += {11, 143, 210, 190} (the bum) and {11, 145, 205, 190} (the seller),
+  each standing at the plane's gate (190), where a flight comes in.
+- **No row of kWorldValueReaders.** A first version also had one plain Give row for each
+  ({11, 145, Person+25, Give, 18} and {11, 143, Person+23, Give, 45}). Mutations B3 to B5 showed
+  them redundant: with either one removed, or the seller's given to the wrong costume, the case
+  still passed. The export's answers of two already give to a watched person each thing a player
+  can carry, 45 among them from room 143's list (kWorldGivenFroms, 0644). Both rows were dropped.
+- **worldExportVersion:** Zak from 49 to 50 (offset 24 to 25), marked provisional.
+
+**engines/scummverse/sandbox.cpp:**
+- **The verbs case "the airports' bum and seller",** counted in the summary line ("; %d of %d of
+  the airports' bum and seller"). As Zak with the cash card (18):
+  - In room 145, the card given to the seller (costume 25): 45 carried, the card still carried.
+  - In room 143, 45 given to the bum (costume 23): 46 carried.
+  - 46 and the card kept through a save and a load.
+- No change to sandbox behaviour: Gives to a watched person already worked (0642).
+
+**Root:**
+- tools/test_panel.cpp, a 0647 block:
+  - The two watchers and their stand (190), and none in rooms 141 or 144.
+  - 45 and 46 still given from room 143.
+  - v50.
+  - Asked by the coordinator: Maniac's 0682 kept range, 0x4010 to 0x401F (its kWorldLitWaits; not
+    in this base, so by its number). It is asserted apart from each of the 0x4000 family's kept
+    values: kWorldHeld, kWorldHeldFor, kWorldStartGiven, kWorldStartGivenRows, kWorldPlayerAt (16),
+    kWorldPlayerHeld (0x400), kWorldArrayValue and kWorldClassValue. Moved to 0x4000 in a scratch
+    copy, the assert fires. The kids' need keys 0x401A and 0x401C (0640's room 6 rows) lie in it by
+    number, but they are a row's need, never a kept value, so they are left out.
+    The literal is labelled "(0682's kWorldLitWaits, 0x4010..0x401F)", as the coordinator asked
+    (that relabel's test_panel: rc 0, 202 PASS).
+  - No older block needed a change.
+- tools/test_sandbox_engine.py, from zakv >= 50:
+  - Groups 43/44 "the airports' bum and seller".
+  - From zak-things.svo: the card given to the seller giving 45, and 45 given to the bum
+    giving 46, each from room 143's list. This check passes on this patch's export and fails on
+    0646's (both listed short).
+
+### What it does to the export (Zak-only exports, 0646's against this patch's)
+- **Answer keys 9253 to 9269**: +16, none lost. All are Gives from picture 0.
+  - To the seller (Person+25, room 145), 4: 18, 32, 45 and 65535.
+  - To the bum (Person+23, room 143), 12: 14, 16, 18, 21, 26, 32, 34, 44, 45, 55, 56 and 65535.
+- **Valued answers:** 416, unchanged, identical.
+- **The export's own counts** (debug export, the same binary):
+  - Answers of two: 2082 became 2098 (a second's own 1446 became 1460).
+  - Runs unchanged at 24521, with "646 used on or given to, 10 of them people" both before and
+    after. Inferred from that count, not traced: the export ran these Gives before as well and
+    filed nothing for them; with the watchers the person's code answers them.
+  - Answers in all: 9256 became 9272.
+
+### Checks
+- **Mutations** on the final tree (each applied alone, built, Zak exported again, the verbs self-test
+  run, then reverted; afterwards the tree was checked equal to its snapshot: RESTORED). All caught:
+  - B1, the bum's watcher dropped: "45 given to the bum: 46 not carried".
+  - B2, the seller's dropped: "the card given to the seller: 45 not carried, or the card not
+    carried still".
+  - B6, the bum's watcher put in room 141: "45 given to the bum: 46 not carried".
+  - (B3 to B5, on the first version, are under "No row of kWorldValueReaders" above.)
+- **test_panel** (ASan/UBSan): rc 0, 202 PASS.
+- **Two full exports** (every game folder here, the separate tree's binary, side by side),
+  full-z8a and full-z8b: identical (1273 files each). Against 0646's full export only
+  zak-things.svo and the mark (zak-v49.svx to zak-v50.svx) differ. Zak's file is byte-equal to
+  the Zak-only debug export the numbers above come from.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z8a>`, in the separate tree: rc 0, 212 PASS lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - "1 of 1 of the airports' bum and seller".
+  - The scroll, the altar, Stonehenge, the shaman's two and Annie joining each still 1 of 1.
+  - Doors as before: "1873 tried, 1861 through (1762 of 1770 at the door back)".
+- **CI build.yml's list** on that separate tree, every one rc 0: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net
+  (ASan/UBSan), test_net (TSan), test_world, test_talk_runtime (6 PASS).
+- **Story differential**, --ours the separate tree's build, --worlds full-z8a, against stock
+  2.9.1: PASS. All 12 game folders are identical frame by frame, and each is identical gone on
+  from its save.
+- **Chain:** 0646's index with 0647-engine.patch applied by `git apply --cached` gives tree
+  1ed17d63, this patch's index's own and the working tree's (CHAIN_OK). 0647-root.patch applied
+  to the 0646 root commit gives the 0647 root commit's tree (ROOT_OK).
+
+### Not done / not tested
+- **The money.** The cards' balances (Var[61 + k]) are not kept (as in 0643 and 0644). The
+  seller's answer is what the export's play gives with the game's starting balance: paid, 45
+  given. The "not enough" branch is not filed.
+- **Things the bum keeps.** A class-64 thing given to him (14, 16, 18, 21, 26, 32, 34, 44, 55 and
+  56 are filed) is his in the original until 45 is given. The export files these answers with no
+  thing changed, and the sandbox case does not check whether the thing leaves the player.
+- **After their Give** both walk to 10,46 and global script 40 runs (not traced). Whether the
+  sandbox takes them off the stage was not checked.
+- **45 kept.** 45 is the player's still after the bum's Give unless the guru (Kathmandu, Z5) has
+  seen it. That is as the original has it.
+- The seller's row lists only the card (18). Giving 32 is filed by the answers of two as well
+  (45 given).
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0646: zak 25 (v50); applied without conflict. Not
+  tested on an iPhone.
