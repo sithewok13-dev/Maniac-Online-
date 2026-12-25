@@ -46913,3 +46913,107 @@ Story mode is untouched. Everything here runs in the export or in the Explore sa
 Not tested on an iPhone.
 
 - Stacked in stack19 on 0601: comi 24 (v49). Not tested on an iPhone.
+
+## Patch 0603 — The Curse of Monkey Island: the town (room 15) in Explore mode. 688 on 412; 413's talk (global script 142's menu) by bit 285 and 412 carried, its choice 501 the reveal; 410 by the hand; 410 on 409, 411 carried (comi export version 25, "comi-v50", provisional)
+
+Written on the 0602 tree ("0602 engine (on 0605 on 0601)" 60e35912, "0602 root (on 0605 on 0601)" c0993ca) as an increment on 0602. Design: the "D4a: claims checked" and "Plan: 0602 (D4a ...)" sections of agents/d4/TRACE.md (the plan's "0602" is this 0603), with the coordinator's rulings: kept classes +370..+373, padding +293..+369, comi version 25, no kWorldValueBits row, no kWorldPresetVars row for 285, the 0433 sign rule.
+
+Every number was read with descumm from the user's copy, and the export checks each one again at run time. Nothing was copied. The extraction directory (p603/priv) has been deleted.
+
+Story mode is untouched: everything here runs in the export or in the Explore sandbox.
+
+### What the scripts do (numbers only)
+- **688 on 412.** o.688 (room 28) v5 at 026F does doSentence(42) at 0289. o.412 v42 at 0327: the bit 44 guard at 0347 (a line, 0351); otherwise global 148 at 0366.
+- **Global 148.** 0000 bit 650 = 1; 000A if 688 has class 21, 434 gets class 21 (002A: D4c's, not this patch's); 0251 pickupObject(412); 0257 412 gets class 32; 029D 414 loses class 32; 02AD-02F4 688 to owner 0 if carried; 04A0-04DE bit 583 = 1 if clear.
+- **413's talk.** o.413 v8 at 01EF: bit 44 (020F) a cut-scene with local 2013; else bit 285 (0297): bit 650, a wait for local 2009, jumpToScript global 142 (02C9); else local 2012 (02DE: bit 650 at 0000, bit 469 at 000A-0015, lines). v50 at 02EF forwards to v8.
+- **Global 142 is a menu.** A first-meeting cut-scene of lines while bit 260 is clear (0013-0230; 260 not kept). VAR_VERB_SCRIPT = 13 at 02B2. The menu loop `while (!var255)` at 02FD builds verbs 500 to 504 (500 by var567 at 0419-09A8; 501 at 0AB9 while bit 417 is clear and at 1200 once set). The dispatch on var255 at 1513:
+  - 500 (1841): var567 + 1 (capped at 10), lines, back to the menu (jump 02DA);
+  - 501 (1B44): the cut-scene; at 1BEC `ifClassOfIs(412,[32])` (412 lacks class 32) is the plain branch, the else branch at 215D the reveal; both reach the common tail;
+  - 503 (288C): the end;
+  - 504 (1576): lines, bits 419 and 421, back or the end. 504 is not on the menu the export finds.
+- **The common tail of 501 (27F3-2887), whether skipped or not:** 27F4 bit 417 = 1; 27FE bit 583 = 1; 2826 if 412 has class 32: actor 4 out (283B), 2850 413 gets class 32, 2860 410 picture 1, 286B 414 picture 1, 2876 410 loses class 32. Then 288C, the end of the talk. So 501 always ends the talk, and only with 412 carried does it reveal 410.
+- **The click.** Global 13, the menu's verb script: at 0028-0064 it takes the camera's place less half the screen off VAR_VIRT_MOUSE_X and _Y, then getVerbFromXY at 0074; no verb there stops it (008F); else verbs 500 to 539 off and var255 = the verb (0164, 016E).
+- **410 by the hand.** o.410 v7 at 01FD: bit 44 (021D) a line (04DD); with 413's class 32 (0228) pickupObject(410) (0259), class 32 given (025F), picture 0 (02A5); otherwise a cut-scene of lines with bit 650 (0418). 410's look (005F) and talk (00E6) read 413's class 32 for lines only.
+- **410 on 409.** o.410 v5 at 04EE forwards verb 43 (0528). o.409 v43 at 0158, bit 44 at 0178: 410 to owner 0 if carried (01F7-023E), pickupObject(411) (02B2), class 32 (02B8).
+- **Room 15's entry.** Local 2001 at 00E3 places actor 4 (and starts local 2009) only while 413 lacks class 32.
+- **Bit 285** (as 0602 files it): the hand on 711 (room 30) to her first talk's end (local 2013, bit 27), then again into local 2006, whose first menu's 500 or 502 sets 285 at 37D6.
+
+### VERIFY items of the plan, checked by running the export
+- **A talk step files the kept classes it changes: yes.** The talks export files every kept value a step changes, kept classes included. A structural dump of the exported comi-talks.svq (numbers only, no text) shows, for 413's talk at 285 = 1 and + 372 = 1, choice 501 leaving + 370 = 1, + 371 = 1, bits 417 and 583, pictures 410 = 1, 412 = 1 and 414 = 1, 410 touchable and 413 untouchable, and the talk's end. At + 372 = 0, 501 leaves only 417 and 583.
+- **The answer player does not take G142's 501 (it taps only a menu row's own choice, kWorldAnswerChoices, which is 0604's, not in this tree), so the kWorldTalks form is the one taken.** The player picks 501 in the talk's own menu, as in the game.
+- **G142's 501 is not like 0604's R26.2007.** There every choice ends the same way; here 500 loops back with lines, 503 ends with nothing, and only 501 changes state. So the menu is played as a talk, not tapped once.
+
+### What this patch adds
+- **Catalog** (common/scummverse_world_catalog.h):
+  - comi export version 25 ("comi-v50", provisional), with a header note.
+  - **Kept classes:** + 370 {9, 413, 32}; + 371 {9, 410, -32} (410 starts with class 32: kept as its negative, the 0433 rule); + 372 {9, 412, 32}; + 373 {9, 414, -32} (414 starts with class 32). + 293..+ 369 are padded {-1, 0, 0}.
+  - **Kept values:** + 370 to + 373 at {1}; bits 417 and 583 at {1}.
+  - **Readers:** {9, 15, 412, Use, 688, ...} (no value read); {9, 15, 410, Hand, ..., reads + 370}; {9, 15, 409, Use, 410, ...} (no value read).
+  - **Talk:** {9, 15, 413, Talk, 0, 0x8000 + 285, 0, {kWorldClassValue + 372}}.
+  - **Also:** kWorldValueRevealeds {9, 15, 410}; kWorldValueArrivals {9, 15, kWorldClassValue + 370, 1, 1, 0, 0, 0, 0, 0, 0}; kWorldLateCarried {9, 410}.
+  - No kWorldValueBits row, no kWorldValueAlsos row, no kWorldPresetVars row (285 is reached as a player reaches it, through 0602's talk), no new pseudo-value base, no new lookup function.
+- **Export** (engines/scumm/scummverse_world_export.inc), scummverseExportTalks, the version 7+ tap: for a version 8 game the pointer is now put where a player's click puts it, the verb's middle plus VAR_CAMERA_POS_X − half the screen width (and _Y − half the height), because global 13 takes that off before getVerbFromXY. In a place as wide and high as the screen (every comi talk before this one, in 640 × 480 rooms), that is the same point as before; room 15 is 2096 wide, its camera at 501, and without this the first tap on 413's menu found no verb ("a choice not taken as a tap takes it 413 (500)", export FAIL). Only comi is version 8.
+- **Sandbox** (engines/scummverse/sandbox.cpp), the generic two-things check (the verbs self-test's "two things through its own controls"): it now also carries a thing given only by its own hand's row of kWorldValueReaders (a kWorldLateCarried thing, with no `with` and no `need`), from the room of that row, where that place is installed. This matches what the export does when it carries 410 into its answers of two. Before, the 20 new records with 410 as the first thing (409 in room 15, four things in room 28, eight gives, two of 410 on anyone) were counted as away. That dropped comi below the suite's nine-tenths floor: 864 of 972 tried, and the data suite failed with "The Curse of Monkey Island's two things through its own controls". Now 918 of 972 are tried; the 54 not tried are "away there". A side effect: the 14 "where no tap finds it" records in room 21 (581 with eight things held) are now tried and answer, so that count is 0. A probe with the new carry switched off showed the same 14 untried. I did not find out why carrying one more thing changes that tap. It does not hide a failure, though: those records count as tried only if they answer as the export filed them.
+- **Sandbox** (engines/scummverse/sandbox.cpp, comiThingsPlayed): a new case "the town's 412, 413, 410 and 411: 688 on 412, 413's talk, 410 by the hand, 410 on 409 (room 15)", run where room 15, room 28 and 413's talk are exported:
+  - bit 285 through the Voodoo Lady's talk (room 30: her first talk to its end, 27 kept; the hand again, her later talk's 500, 285 kept), where the export's 711 reads 27, as in this tree; set by the case otherwise;
+  - 688 carried from room 28 (as earlier cases carry their start);
+  - room 15 with 412, 413 and 409 touchable, 410 and 411 not;
+  - 688 on 412: 412 carried, + 372 = 1, + 373 = 1, bit 583, 688 used up;
+  - 413's talk, its 501: 417 and 583, + 370 = 1, + 371 = 1, 413 gone, 410 shown in picture 1;
+  - out of room 15 and back: 410 still shown in picture 1, 413 still gone (the arrival);
+  - 410 by the hand: carried, and + 371 back to 0 (its pick up gives class 32 again);
+  - a save and a load, then room 15 again without 410 or 413;
+  - 410 on 409: 410 used up, 411 carried; out and back, 411 not shown, 409 still there; a save and a load;
+  - out of order, from a fresh start: 413's talk's 501 before 688 gives 417 and 583 only, 413 still there, 410 not shown; 410's hand refused; then 688 on 412 and 501 again: the reveal.
+  - The summary string is extended.
+- **tools/test_panel.cpp:** a 0603 block: version >= + 25; kept classes >= 374; the fields and signs of + 370..+ 373; their kept values; 417, 583 and 285 kept once each, no count, no start; no preset of 285 or + 372; exactly the three readers of room 15 and their fields; exactly one talk in room 15 (413, by 285, also + 372); 410 revealed and carried late; the arrival.
+- **tools/test_sandbox_engine.py:** `comiTown`: comi's case count + 1 where the export is v50 or later with rooms 15 and 28 and comi-talks.svq.
+
+### Gates
+1. **Trace:** the "What the scripts do" section above, numbers only, from descumm -8 of o.412, o.413, o.410, o.409, o.688 (room 28), globals 13, 142 and 148, and room 15's locals 2001 and 2012.
+2. **Build:** `make -C build/null -j3` rc 0. sandbox.cpp has 74 warnings, the same set (text, counts) as 0602's sandbox.cpp compiled with the same flags, and none on a changed line; no warnings in the catalog or the export.
+3. **Unit tests (run-all):** 23 passed, 0 failed (on the final binary). test_panel: 200 PASS lines, including "PASS: from 0603 The Curse's room 15 in the catalog".
+4. **ci.sh** (final binary): PASS test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net, test_net-tsan, test_world, test_talk_runtime. test_bootstrap is n/a in a work tree: it fails applying 0001 onto an engine already patched. (In the first fin run, test_talk_runtime failed because build/llama-host was a copy with another tree's CMake cache. I moved it to build/llama-host.copied and it passes.)
+5. **Exports:** fb-603 (0602 binary), f1-603 and f2-603 (0603 export code), each exit 0 with 1274 files. f1 and f2 are byte-identical (0 differ). fb against f1: comi-talks.svq and comi-things.svo differ, and comi-v49.svx becomes comi-v50.svx; non-comi differences 0. f1 warnings 0. fb-603 against (the builder's scratch): identical. The exports ran before the generic-check fix, which changes only engines/scummverse/sandbox.cpp and never runs in an export. They used this tree's export_worlds.py (a driver generated into p603/bin/exportd.py), which 0603 does not change.
+6. **Self-tests** (final binary, on f1-603): verbs exit 0, doors exit 0, tour exit 0; "The Curse of Monkey Island's things: 26 of 26 played".
+7. **Data suite** (`test_sandbox_engine.py game-data/mm-dos --worlds exp/f1-603`, final binary): suite exit 0, 213 PASS lines, including "26 of The Curse of Monkey Island's things" with "the town's 412, 413's talk, 410 and 411", and "918 of 972 answers of The Curse of Monkey Island's two things". The first run, without the generic-check fix, exited 1 (see above).
+8. **Story differential** (`--worlds exp/f1-603`, final build): "PASS: story differential", exit 0.
+9. **Mutations:**
+   - Drop + 372 from 413's talk row: test_panel aborts (the talk row assert). The export exits 0, and the verbs self-test catches it: 25 of 26, at 501 with 412 carried, bit 417 not kept.
+   - Make + 371 positive ({9, 410, 32}): test_panel aborts (sign assert). The export fails with exit 1 and warns that 410's class 32 is kept at 1 as its game starts it, not 0.
+   - My own: the arrival row moved to room 16: test_panel aborts (the arrival assert).
+   - Also: the export without the camera fix fails ("a choice not taken as a tap", 0 menus); and without the generic-check fix the data suite fails (the comi two-things floor).
+10. **Commits:** engine/ 1c854dc3 "0603 engine" on 60e35912; root 2e22f8d "0603 root" on c0993ca (tools/test_panel.cpp, tools/test_sandbox_engine.py only). (the builder's scratch) (264 lines) and 0603-root.patch (83 lines), from git diff HEAD~1 HEAD. Each passes `git apply --cached --check` onto HEAD~1 under a temporary GIT_INDEX_FILE, and once applied its write-tree equals HEAD's tree. The messages carry no model identifier.
+11. This document.
+12. (the builder's scratch) deleted.
+
+### Not run
+- test_story_engine.py, test_playthrough_engine.py, test_playthrough_zak.py and test_world_visit.py were not run: they are not among this patch's gates, and they take tens of minutes. Story mode is covered by the story differential.
+- test_bootstrap does not apply in a work tree.
+- Not run on a device.
+
+### Contradictions and open questions
+- The plan expected the kWorldTalks form to need nothing more from the export. It did need one export change: the talks export's tap for a version 8 game missed in a room wider than the screen, because global 13 takes the camera's place less half the screen off the pointer. The fix puts the pointer where a player's click puts it. It changes nothing in 640-wide rooms, and every other comi talk exports unchanged (a structural dump of every other talk is identical to 0602's).
+- The plan did not foresee that the generic two-things check would drop below its floor. The fix makes that check carry 410 as the export does.
+- + 371 does not stay 1: 410's own pickup gives class 32 back (o.410 at 025F), so after the hand + 371 is 0 again, as in the game. The case checks for 0.
+- The talks export also files 412's picture 1 in the reveal step, among the step's changes. This is harmless: 412 is carried by then.
+- G142 is a menu, not a cut-scene. Only 501 changes state, and 501 always ends the talk.
+
+### Known differences (left as they are)
+- G142's first-meeting lines (bit 260), var567 (500's count), bits 419 and 421 (504), 545 and 469 are not kept. 504 is not offered on the exported menu.
+- Bit 417 is not a way of the talk: a later talk starts as if 417 were 0. 501 is offered either way, so nothing a player can do is lost.
+- The two-things check still leaves 54 comi records untried ("away there"), as before this patch.
+
+### For the stacker
+- comi export version 25 ("comi-v50", provisional). Kept classes are padded {-1, 0, 0} for + 293..+ 369, and + 370..+ 373 are this patch's. 0604's + 374..+ 376 follow directly, with no pad needed.
+- 0604's edit scripts (c604, e604, r604, t604, s604, p604, x604) replay cleanly onto the committed 0603 files. The combined test_panel compiles with ASan/UBSan and passes: rc 0, 201 PASS lines, both blocks. The comi version becomes 26 there.
+- Expect conflicts in: the version line, the tails of kWorldValueArrivals, kWorldValueRevealeds and kWorldLateCarried, comiThingsPlayed's summary string, and test_sandbox_engine.py's comi count.
+- 0604's kWorldAnswerChoices tap could have the same camera issue in a room wider than the screen. Its room 26 is 640 wide, so it is unaffected; an answer tap in a wide room would need the same offset.
+- Scratch left in (the builder's scratch) (not committed): mt/ (the mutation tree), replay/ and replay4/, bin-a*, bin-probe*, st-*, run/. Binaries: (the builder's scratch) (before the generic-check fix) and (the builder's scratch) (final). Logs: (the builder's scratch) and (the builder's scratch)
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0602: comi 25 (v50). kWorldKeptClasses + 370 to +
+  373 (+ 293 to + 369 held): 374 rows. Its count asserts still read 293, as
+  its builder's table had; 0621's commit sets them to 374, each with its
+  rows' history. Not tested on an iPhone.
