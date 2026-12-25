@@ -6792,7 +6792,7 @@ int main() {
 			touches += worldKeptTouch(c, c.game == loom);
 			assert(!worldKeptTouch(c, false) && worldKeptTouch(c, true) == (c.cls == 24 || c.cls == -24));
 		}
-		assert(loom >= 0 && mi >= 0 && gone && touches == 12); // (from 0366 6: 422's and 419's too; from 0379 7: 433's; from 0414 8: 828's; from 0493 12: room 46's four holes)
+		assert(loom >= 0 && mi >= 0 && gone && touches == 13); // (from 0366 6: 422's and 419's too; from 0379 7: 433's; from 0414 8: 828's; from 0493 12: room 46's four holes; from 0523 13: room 47's 703)
 		int castGone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) {
 			assert(c.room >= 0 && (!c.room || c.game == loom || (c.game == 4 && c.costume == 62 && c.room == 76) || (c.game == 5 && c.costume == 145 && c.room == 29 && !c.var) || (c.game == 5 && c.var == 0x8000 + 103 && ((c.costume == 263 && c.room == 52) || (c.costume == 275 && c.room == 47))))); // (from 0397 Fate of Atlantis's Sternhart kept busy; from 0422 the kids as one never in Dr. Fred's lab; from 0517 the registrar and the show's host gone from the desk and the lobby once the show has begun)
@@ -7137,7 +7137,7 @@ int main() {
 		for (const WorldValueWith &w : kWorldValuesWith) if (w.game == loom) { assert(w.var == looks && !w.from && w.value == 1 && ((w.also == 119 && w.alsoValue == 103) || (w.also == 120 && w.alsoValue == 104))); dressed = &w; ++withs; }
 		assert(dressed && withs == 2);
 		int always = 0;
-		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.game == loom && a.room == 38 && a.var == 0x8000 + 3482 && a.value == 1); ++always; } // (from 0464 room 41's too: see below; from 0481 room 44's)
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.room != 47 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.game == loom && a.room == 38 && a.var == 0x8000 + 3482 && a.value == 1); ++always; } // (from 0464 room 41's too: see below; from 0481 room 44's)
 		assert(always == 1);
 		int halls = 0, straw = 0, corpse = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
@@ -7202,7 +7202,7 @@ int main() {
 		}
 		assert(spun == 2 && emptied == 3 && corpse == 29);
 		int always = 0;
-		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.room == 38 && a.var == walkedIn); ++always; } // (from 0464 room 41's too; from 0481 room 44's)
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.room != 47 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.room == 38 && a.var == walkedIn); ++always; } // (from 0464 room 41's too; from 0481 room 44's)
 		assert(always == 1 && worldExportVersion("loom") >= 43);
 	}
 	std::puts("PASS: Loom's halls' first walk-in and the straw spun to gold in the catalog (bits 217.10, 217.12 and 217.5 kept, room 37's box 8 by 86 to room 38, its ways on shut and filed open, the straw's taps by three bits, 604's by 217.5, the corpse's other drafts; the version)");
@@ -7410,7 +7410,7 @@ int main() {
 			++seventh;
 		}
 		for (int o = 682; o <= 685; ++o) uses += (worldDraftUse(loom, 46, o, kWorldVerbDraft + 16) != nullptr) + (worldDraftUse(loom, 46, o, kWorldVerbDraft + 11) != nullptr);
-		assert(!worldShutDoor(loom, 47, 695) && !worldValueArrival(loom, 47) && worldLinkFrom(loom, 47, 695) && worldLinkFrom(loom, 47, 695)->target == 50);
+		assert(worldLinkFrom(loom, 47, 695) && worldLinkFrom(loom, 47, 695)->target == 50); // (from 0523 shut until bit 220.5, its arrival by it: see below)
 		assert(seventh == 8 && uses == 8 && worldExportVersion("loom") >= 47);
 	}
 	std::puts("PASS: Loom's room 46's holes in the catalog (683's and 684's class 3 and the four's class 24 kept, from 0522 682's kept at + 126, 683 and 684 tapped twice by theirs, no doors, room 26 a story place, global script 97 on to the Forge, Closing and Healing on each by four rows of bits, the last one the seventh note; the version)");
@@ -7471,6 +7471,58 @@ int main() {
 		assert(entered == 1 && worldExportVersion("loom") >= 48);
 	}
 	std::puts("PASS: Loom's room 49 through 682 in the catalog (682's class 3 kept at + 126, none given on arrival, 682 tapped twice by it, room 49 a scene and a story place, its 704 back, bit 220.2 kept, global script 99 back to room 49 by it, room 49 arrived at with it, 707 untouchable then; the version)");
+	// (From 0523) Loom's room 47 in the catalog: 697 touchable from the
+	// export's start (its class 24 cleared, as the first walk-in leaves it)
+	// and Var[211] at 1 on every arrival; 697's class 3 and 703's touch kept
+	// at kWorldClassValue + 127 and + 128 (0 or 1, no start of their own);
+	// 697 tapped twice by + 127, bit 220.5 too; 703's tap by kWorldValueBits'
+	// twenty-first row (682's, 683's and 684's class 24 at each of its seven
+	// values), 685's too: the sixteen ways; global script 100 back to room 47
+	// by + 127 at 1; room 47 arrived at by bit 220.5 with 703 touchable (+ 128 its `also`), then without; its way
+	// on, 695, shut, filed open by the arrival with 220.5; the version.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int loom = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "loom")) loom = g;
+		assert(loom >= 0);
+		const int vision = kWorldClassValue + 127, touch = kWorldClassValue + 128, last = 0x8000 + 3525, sealed = kWorldClassValue + 66;
+		const WorldKeptClass *v = worldKeptClass(loom, vision), *t = worldKeptClass(loom, touch);
+		assert(v && v == &kWorldKeptClasses[127] && v->object == 697 && v->cls == 3 && !worldKeptTouch(*v, true));
+		assert(t && t == &kWorldKeptClasses[128] && t->object == 703 && t->cls == -24 && worldKeptTouch(*t, true));
+		for (int k : {vision, touch}) assert(worldKeptValueAs(loom, k, 1) == 1 && worldKeptValueAs(loom, k, 2) == -1 && !worldKeptStart(loom, k));
+		int preset = 0, always = 0;
+		for (const WorldPresetClass &p : kWorldPresetClassesOff) if (p.game == loom) { assert(p.object == 697 && p.cls == 24); ++preset; }
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.game == loom && a.room == 47) { assert(a.var == 211 && a.value == 1 && a.always); ++always; }
+		assert(preset == 1 && always == 1);
+		const WorldValueBits *count = worldValueBits(loom, kWorldBitsValue + 20);
+		assert(count && count->vars[0] == sealed && count->vars[1] == sealed + 1 && count->vars[2] == sealed + 2 && !count->vars[3] && !count->vars[4] && !count->vars[5]);
+		for (int n = 0; n < kWorldBitsValues; ++n) assert(count->values[n] == (n < 7 ? n + 1 : 0));
+		assert(!worldValueBits(loom, kWorldBitsValue + 21) || worldValueBits(loom, kWorldBitsValue + 21)->game != loom);
+		int taps = 0, counts = 0;
+		for (const WorldValueReader &r : kWorldValueReaders) {
+			if (r.game != loom || r.room != 47) continue;
+			assert(!r.with && !r.need && !r.bare && !r.powered && !r.later && !r.kids && !r.marks);
+			if (r.object == 697) { assert(r.kind == kWorldVerbLook && r.reads == vision && worldValueAlso(r) == last); ++taps; }
+			else { assert(r.object == 703 && r.kind == kWorldVerbWalk && r.reads == kWorldBitsValue + 20 && worldValueAlso(r) == sealed + 3); ++counts; }
+		}
+		assert(taps == 1 && counts == 1 && worldValueRevealed(loom, 47, 703) && !worldValueRevealed(loom, 47, 697));
+		const WorldComesBack *back = worldComesBack(loom, 100);
+		assert(back && back->var == vision && back->value == 1 && !back->to && !back->via && !back->keeps && !back->plays);
+		int arrivals = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) {
+			if (w.game != loom || w.room != 47) continue;
+			assert(w.var == last && w.first == 1 && w.last == 1 && !w.need && w.also == touch && w.alsoValue == (arrivals ? 0 : 1) && !w.at && !w.wade && !w.drawn);
+			assert(worldArrivalNeed(w) == (arrivals ? touch : 0)); // (the second its own need: each its own arrival)
+			++arrivals;
+		}
+		assert(arrivals == 2);
+		const WorldShutDoor *way = worldShutDoor(loom, 47, 695);
+		assert(way && !way->thing && !way->kind && !way->var && way->opens == last && way->openValue == 1 && worldShutDoorOpened(loom, 47, last, 1) == way && worldShutDoorOpens(loom, 47, 695, last, 1) && !worldShutDoorOpens(loom, 47, 695, touch, 1));
+		assert(worldLinkFrom(loom, 47, 695) && worldLinkFrom(loom, 47, 695)->target == 50 && worldLinkFrom(loom, 47, 696) && worldLinkFrom(loom, 47, 696)->target == 46);
+		assert(worldExportVersion("loom") >= 49);
+	}
+	std::puts("PASS: Loom's room 47 in the catalog (697 touchable from the start, Var[211] at 1 on every arrival, 697's class 3 and 703's touch kept at + 127 and + 128, 697 tapped twice by its class 3, bit 220.5 too, 703's tap by the twenty-first bits row and 685's seal, global script 100 back to room 47, room 47 arrived at by 220.5 and then by 703's touch, its way on shut until 220.5; the version)");
 	// (From 0362) Loom's tower and workers in the catalog: room 22 a place of
 	// levels, every door of it its levels' (its arrivals file them), room 18's
 	// none; room 16's workers' Invisibility and backwards read by bit 216.15.
@@ -9394,7 +9446,7 @@ int main() {
 		// Atlantis's ice cave too, by its beads while bit 186 is clear.)
 		const WorldValueArrival *cave = worldValueArrival(8, 105);
 		assert(cave && cave->also == kWorldClassValue + 53);
-		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || &a == cave || &a == worldValueArrival(4, 26));
+		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || (a.room == 47 && sameId(kWorldGames[a.game].gameid, "loom") && worldArrivalNeed(a) == a.also) || &a == cave || &a == worldValueArrival(4, 26));
 		assert(worldVerbAnswerKind(kWorldVerbOwn) == 0 && kWorldVerbOwn > kWorldVerbNote && kWorldVerbOwn < kWorldVerbDraft);
 		int own = 0, ownVerbs = 0, bird = 0;
 		for (const WorldOwnVerb &o : kWorldOwnVerbs) ownVerbs += o.kind == kWorldVerbOwn ? (o.game == 1 && o.verb == 20 ? 1 : 100) : 0;

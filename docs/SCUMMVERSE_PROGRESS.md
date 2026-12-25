@@ -39404,3 +39404,124 @@ nothing copied).
   room 49 unnamed, "the figure there (actor 3)"; the stale + 64/+ 65
   comment; sceneSeen; the + 70..+ 125 loop dropped, the no-game-row check
   range-free).
+
+## Patch 0523 — Loom's room 47 as its game plays it (697 touchable, its vision, global script 100, the first time; 703's count of the holes sealed; the way on, 695, shut until bit 220.5, 703 untouchable then) in the new engine (loom export version 49)
+
+Incremental on 0522 (this folder's 0522-engine.patch and 0522-root.patch),
+on the live tree through 0483 (8591b97) with 0493 applied.
+
+Checked against the original's scripts (room 47's entry, local scripts 200
+to 207, its object scripts, global script 100; read with descumm, nothing
+copied).
+- What the original does.
+  - The entry, with bit 220.5 (3525, room 46's last hole sealed): walk box 2
+    open (the only way to 695, the way on to room 50) and 703 given class
+    24 (untouchable). Without it box 2 is shut.
+  - Local script 205, run by the entry: the first walk-in (Var[211] at 0)
+    counts 211 up and plays a cut-scene that clears 697's class 24, so 697
+    is touchable from then on. Later, with 703 untouchable (or bit 220.6)
+    it does nothing; else a line by how many holes are sealed.
+  - 697 tapped twice the first time (without its class 3): its class 3
+    set, global script 100, a vision through room 61 and back to room 47;
+    without 220.5 the vision clears 703's class 24, so 703 is touchable.
+    After that only a line.
+  - 703 tapped (local script 207): a line by how many of the holes 682 to
+    685 are sealed.
+- What was wrong (0522).
+  - Room 47 had no answer: 697 and 703 were filed untouchable as the game
+    starts them, and 695 was a door from the start (0493's try of an
+    arrival at 220.5 was "not arrived at").
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldPresetClassesOff: 697's class 24, and kWorldArrivalVars: Var[211]
+    at 1 on every arrival at room 47 (`always`). So the export arrives as
+    after the first walk-in, with 697 touchable (the reason 0493's try was
+    "not arrived at": arriving with 211 at 0 plays 205's cut-scene).
+  - kWorldKeptClasses + 127 {2, 697, 3} (the vision seen) and + 128 {2,
+    703, -24} (703 touchable, its touch kept: worldKeptTouch), each kept 0
+    or 1 (kWorldKeptValues).
+  - kWorldValueReaders: 697 tapped twice by + 127; 703 tapped by
+    kWorldValueBits' row + 20 (the holes 682 to 684's class 24, + 66 to +
+    68, values 1 to 7), with 685's (+ 69) its `also` (kWorldValueAlsos), so
+    each of the 16 combinations is filed. 697's `also` is bit 220.5 (with
+    it, 100 leaves 703 untouchable).
+  - kWorldComesBacks: global script 100 back to room 47 by + 127.
+  - kWorldValueRevealeds: 703 (untouchable at the start, touchable after
+    the vision).
+  - kWorldShutDoors: 695 shut, filed open by the arrival at 220.5.
+  - kWorldValueArrivals: room 47 by 220.5, first with + 128 at 1 as its
+    `also` (703 touchable before the entry), then at 0 (its own need).
+  - The version is "loom-v49".
+- The export (engines/scumm/scummverse_world_export.inc): an arrival
+  whose row's `also` is a kept class that is its thing's touch
+  (worldKeptTouch) files that thing touch-only as the entry leaves it,
+  however it was at the start. Before, 703 untouchable at 220.5 was not
+  filed (untouchable at the start too), and the sandbox kept it touchable.
+  No other row of any game has such an `also`.
+- Where this differs from the design (li3s/design.md L2), and why.
+  - Var[211] and bit 220.6 are not kept, and 205's first walk-in scene and
+    its 220.6 scene are not played. The first walk-in is the arrival as
+    after it (697 touchable from the start in the new engine). The 220.6
+    branch cannot run: the entry gives 703 class 24 with 220.5 before it
+    starts 205, which then stops at once.
+  - No row of room 47 by 211 at 1: the `always` arrival var does it.
+  - 703 touchable needs no arrival row of its own: its kept class is its
+    touch.
+- Tests.
+  - tools/test_panel.cpp: a new case for 0523's rows (classes, readers,
+    bits row, also rows, comes back, shut door, the two arrivals and their
+    needs, the revealed, the version); counts: kept classes 129, kept
+    touches 13; room 47's arrival var `always`.
+  - The verbs self-test (engines/scummverse/sandbox.cpp, loomLevelsPlayed):
+    a new case "room 47 as its game plays it". tools/test_sandbox_engine.py:
+    19 level cases for loom-v49.
+- Results.
+  - Loom's things file: room 47 has 54 plain records (697 and the drafts
+    on it) and 42 answers with a value kept (697 tapped twice at its 4
+    values; 703 tapped at the 16 values of its bits and `also`; the two
+    arrivals by 220.5), from none; every other record as 0522's (4051
+    plain, 1730 with a value kept, from 3997 and 1688). The export warns
+    nothing new ("not arrived at" gone).
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0522's full export only loom-things.svo and the version marker
+    (loom-v48 to loom-v49) differ; the export's warnings the same lines but
+    the version's.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21.
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 19 of
+    19 (the new case: room 47 with no hole sealed, 697 touchable, 703 not,
+    695 no way on; 697 tapped twice plays the vision and comes back, its
+    class 3 kept, 703 touchable; again only its line; 703's lines with two
+    and three holes sealed differ; through a save and a load; with 220.5,
+    695 open and 703 untouchable, through a save and a load; 695 on to room
+    50).
+  - On the full export: verbs, doors and tour exit 0. Against 0522's logs
+    only Loom's records (3969 of 4051, from 3915 of 3997), loomLevelsPlayed
+    (19 of 19), and the doors (1875 tried, 83 not shown here: 695 shut at
+    the start) differ, and lines that differ from run to run (the sword
+    fights', the ride's and the fist fight's counts; The Curse's two-things
+    taps found, 826 to 838 of 910, also 834 on the 0483 baseline).
+  - Mutations (each on its own, test_panel built and run): 697 not preset
+    touchable, Var[211] not `always`, 697's kept class wrong, 703's touch
+    the wrong way round, global script 100 on to room 61, 695 opened by
+    another bit, the bits row out of order, the arrival's `also` another
+    value, 703 not revealed, 697's `also` another bit: each fails
+    test_panel. The export's new filing taken out (an engine mutation:
+    test_panel does not see the export): rebuilt, Loom exported, the verbs
+    self-test fails at "room 47 with bit 220.5 not showing its way on open,
+    703 untouchable" (18 of 19). Rebuilt back, the binary differs only in a few
+    bytes (the build's date and time and its build ID, as 0522's run
+    checked byte by byte).
+- After the review fixes (comments, a sandbox variable renamed,
+  test_panel's padding checks; see 0522): rebuilt, Loom's export byte for
+  byte as before, verbs 19 of 19, unit tests 21 of 21.
+- For the stacker: test_panel's kept-class counts (129) and Loom's kept
+  touches (13) are this stack's; the one-line exception list of the
+  arrivals' `also` assert gains a Loom room 47 entry, which other patches
+  may extend too.
+- Not run: the data suite's other tools. Not tested on an iPhone.
+
+- Stacked in stack17 on 0522: kept classes +127/+128 and Loom's ValueBits
+  row +20 placed into rows of no game; value alsos/arrivals tails merged;
+  test_panel's Loom "always" arrival loops keep both exclusions (Atlantis
+  0510's game filter and room 47).
