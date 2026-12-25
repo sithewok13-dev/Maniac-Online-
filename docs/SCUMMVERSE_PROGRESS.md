@@ -38050,3 +38050,125 @@ Not tested on an iPhone.
   takes both 0502's marks= and 0512's others=. kWorldValueRevealeds: 0512's
   two rows; 0478's FT 258 row stays out (stack16's 0489 replaced it with
   kept class +61).
+
+## Patch 0513 — The Dig: the Eye's door and its guardian, with his real-time while (dig export version 62)
+
+Stacked on 0498 (on 0487, on 8591b97).
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The Eye's door (room 91, 611) was always open.** Its verb 3 goes on
+  to room 78 only once the six lights are lit (room 91's entry, local
+  script 2000, counts them into var203: the five bridges, as global 236
+  counts them, and the sixth light, 500's class 26) and only while the
+  guardian (bit 121) is not there. The new engine let the one played
+  walk through at once, so the ending room could be reached early.
+- **The guardian never came.** With six lights and 611 without class 7,
+  2000 gives 611 class 7 and sets bit 121. The entry then starts 2001
+  (the guardian, bits 174 and 175) and 2005 (bit 209 the first time, a
+  film, then the cathedral, room 75). Room 75's entry, with bits 174 and
+  175 set and the one played come from 91 (var218), puts them at the
+  bridge's device (510) and starts 2004, which ends by starting global
+  233: 300 frames (`delayFrames(300)`), then bit 174 clear. At 5 ticks a
+  frame (global 1's VAR_TIMER_NEXT) that is 1500 ticks, 25 seconds.
+  Turning the cathedral's controls' switch (room 76, 514) off while 233
+  runs (bit 174 set) starts global 235: bit 121 clear, bit 174 clear,
+  bit 236 set. None of this was played or kept.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 37 ("dig-v62").
+  - `kWorldKeptClasses`:
+    - **+ 72, + 73:** placeholder rows ({-1, 0, 0}), kept for others.
+    - **+ 74:** {8, 611, 7}, the Eye's door's class 7 (the guardian come).
+    The kept-class count is now 75.
+  - `kWorldKeptValues`: + 74, bits 121 (the guardian there), 186 (the
+    door first gone through), 209 (the guardian first met) and 236 (the
+    guardian gone), each at 1.
+  - `kWorldDoorLocks`: two rows for 611, the sixth light (+ 71) at 0 and
+    bit 121 at 1. `worldDoorLockAfter` gives a door's next row.
+  - **New `kWorldGuardians`** (one row: hub 91, door 611, its class + 74,
+    the sixth light + 71, the count var203 / var430 lit at 6, bits 121,
+    174, 175, 209, 236, 186, var218, scripts 2000, 2001, 2005, 2004, 233,
+    2002, 235, rooms 75 (at 510), 76 (switch 514, light 511) and 78 (at
+    534), 300 frames of 5 ticks). Helpers `worldGuardian`,
+    `worldGuardianDoor`.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `guardianArrive` (from `entryValues`, so only on arriving by a way):
+    at the hub with the sixth light kept and the door's class not, the
+    door's class and bit 121 are kept; while 121 is kept, bit 209 is
+    kept and the one played is sent on to room 75 at 510 (as an answer's
+    way, `_going`), and the guardian's while begins: 1500 ticks on this
+    engine's clock (`_guardian`, run down in `step` by `guardianStep`).
+  - `guardianOff` (from `bridgeSwitch`, the switch turned off): inside
+    the while with 121 kept, 121 is let go, 236 kept, the while over.
+    After the while, the switch is the plain one (the bridge shut).
+  - `doorLocked` reads every row of a door (611 has two). A door
+    refused for a guardian says its own recorded verb 3 answer.
+  - The doors self-test unlocks every row of a door; for the guardian's
+    door it clears the guardian first.
+  - The while is not kept through a save and a load (as 0453's).
+  - The verbs self-test's Dig case goes on after the revival (count
+    `guardian`): see "Tested".
+- `engines/scumm/scummverse_world_export.inc`: a check of kWorldGuardians
+  against the scripts (global 236's count with each bridge shut; the hub
+  without the sixth light, with it the first time and again; the frames
+  of 233 counted until 174 clears, and the ticks from global 1; the
+  switch off inside and after the while; the door's verb 3 without the
+  light, with the guardian, with neither; the map's way 91/611 → 78/534).
+  The plain door-lock check skips a guardian's door. Any mismatch warns
+  "(kWorldGuardians)" and `tools/export_worlds.py` fails.
+- `tools/test_panel.cpp`: kept-class counts 75; a 0513 catalog test.
+- `tools/test_sandbox_engine.py`: `check_dig_guardian` from dig-v62.
+- `tools/export_worlds.py`: fails on a "(kWorldGuardians)" warning.
+
+### Choices to confirm
+- **The guardian's while is real time:** 25 seconds of this engine's
+  clock from arriving in the cathedral, not kept through a save and a
+  load (a load ends it, as 0453's while). That is what the scripts do.
+  Another way would be a while that waits for the player; I did not do
+  that. **Question for the user.**
+- The light count is taken as global 236 counts it (the five bridges
+  on, var430's 5 preset by the export), not recounted live; a bridge
+  shut again does not take the guardian back.
+- Not played: the films and lines of 2005, 235 and 611 (said as their
+  recorded answer only where refused), and room 75's 511 verb way
+  (local 2005) after the machine.
+
+### Fixes found by the export's own runs
+- The export's guardian check counts room-local scripts (2000, 2002,
+  2004, 2005) as running only in their own room: other rooms use the
+  same numbers. The guardian's 300 frames are counted from a fresh run
+  of global 233.
+- Going through the Eye's door with the guardian gone keeps bit 186.
+
+### Tested
+- tools/test_panel.cpp: 195 PASS. Build rc 0. ut/run-all.sh: 21 passed.
+- Dig-only export: 0 lines not as named, "dig guardian as named";
+  against 0498's only the version file's name differs (dig-v61 to
+  dig-v62).
+- Verbs self-test: exit 17, as on 0498 (the two-game world); the Dig
+  case 5 of 5, 0 failed, guardian 1; its other lines as 0498's. Doors
+  and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels (31:2571, 49:6623,
+  56:3429, 61:458, 75:2124, 77:1066, 91:29772).
+- Two full exports with this binary: byte-identical (1275 files); against
+  0498's only the Dig version file. New log lines only: "Local script
+  2003/2004 is not in room 78", "2005/2006 is not in room 76" (from the
+  new check) and two more "film passed over".
+- Catalog mutations, each caught by test_panel: the frames 300 to 250,
+  the second door lock gone, the version 37 to 36, bit 236 not kept, the
+  door's class + 74 to + 73, row + 74 gone.
+- Not run: an engine mutation caught by a self-test (planned: the clock
+  ignored by `guardianOff`, `doorLocked` reading the first row only).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0512: kept class +74 placed into the rows of no game
+  (0513's own +72/+73 fillers dropped: they are Atlantis 0499's and Curse
+  0497's); 0513's +72..+73 loop asserts "not The Dig's"; kept-class totals
+  stay 206; kWorldKeptValues/DoorLocks tails merged; sandbox travel keeps
+  0508's circus-tent Walk answer and 0513's guardian-door answer. Review
+  minor (numbers only): a catalog comment's opcode name rewritten in words.

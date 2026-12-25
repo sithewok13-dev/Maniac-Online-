@@ -376,6 +376,14 @@ def check_dig_revival(output):
     return int(found.group(2))
 
 
+def check_dig_guardian(output):
+    """(From 0513) The Dig's Eye's guardian sent away inside his while and its door gone through, as its scripts play them, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to her death and her revival with the life crystals, (\d+) of them on to the Eye's guardian sent away inside his while and its door gone through", output)
+    if not found or found.group(1) != '1' or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s Eye\'s guardian (room 91, bit 121, global scripts 233 and 235) or its door (611) not as its scripts play them (kWorldGuardians, kWorldDoorLocks)\n' + output[-2000:])
+    return int(found.group(2))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -3911,6 +3919,10 @@ if __name__ == '__main__':
         # the life crystals, global script 229's revival.)
         if armCase and exported_since(worlds, 'dig', 61):
             check_dig_revival(output)
+        # (From 0513, dig-v62: the Eye's guardian, sent away by the cathedral's
+        # switch inside his while, and its door, kWorldGuardians.)
+        if armCase and exported_since(worlds, 'dig', 62):
+            check_dig_guardian(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the

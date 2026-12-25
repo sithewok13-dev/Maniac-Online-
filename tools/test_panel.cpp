@@ -4399,6 +4399,43 @@ int main() {
 		assert(revealed == 1 && reader == 1 && body && body->room == 73 && worldKeptValueAs(dig, kWorldThingPicture + 501, 1) == 1);
 	}
 	std::puts("PASS: from 0498 The Dig's Maggie dead, the sixth light and her revival in the catalog");
+	// (From 0513) The Dig's Eye's door (room 91, 611) and its guardian
+	// (kWorldGuardians): 611's class 7 kept as kWorldClassValue + 74, at 1,
+	// rows + 72 and + 73 of no game; bits 121, 186, 209 and 236 kept at 1,
+	// 174 and 175 not (his while is the new engine's clock); the row as its
+	// scripts have it, its controls the cathedral bridge's (kWorldLightBridges)
+	// and its lights the game's bridges and the sixth; the door locked by two
+	// rows in turn (the sixth light at 0, the guardian at 1), its map's way to
+	// room 78 by 534. Version 62 on.
+	{
+		using namespace WorldCatalog;
+		const int dig = 8, door = kWorldClassValue + 74;
+		assert(sameId(kWorldGames[dig].gameid, "dig") && worldExportVersion("dig") >= 62);
+		for (int k = 72; k < 74; ++k) assert(kWorldKeptClasses[k].game != dig && !worldKeptClass(dig, kWorldClassValue + k));
+		const WorldKeptClass *c = worldKeptClass(dig, door);
+		assert(c && c == &kWorldKeptClasses[74] && c->object == 611 && c->cls == 7 && worldKeptValueAs(dig, door, 1) == 1 && !worldKeptStart(dig, door));
+		const WorldGuardian *w = worldGuardian(dig);
+		assert(w && (int)(sizeof(kWorldGuardians) / sizeof(kWorldGuardians[0])) == 1 && worldGuardianDoor(dig, 91, 611) == w && !worldGuardianDoor(dig, 91, 610) && !worldGuardianDoor(dig, 78, 534) && !worldGuardian(dig + 1) && !worldGuardian(dig - 1));
+		assert(w->hub == 91 && w->door == 611 && w->doorClass == door && w->sixth == kWorldClassValue + 71 && w->level == 203 && w->count == 430 && w->lit == 6);
+		assert(w->guard == 0x8000 + 121 && w->onBridge == 0x8000 + 174 && w->chased == 0x8000 + 175 && w->first == 0x8000 + 209 && w->gone == 0x8000 + 236 && w->walked == 0x8000 + 186);
+		assert(w->came == 218 && w->entry == 2000 && w->shows == 2001 && w->sends == 2005 && w->to == 75 && w->at == 510 && w->chase == 2004 && w->clock == 233 && w->frames == 300 && w->ticks == 5);
+		assert(w->controls == 76 && w->sw == 514 && w->light == 511 && w->off == 2002 && w->killed == 235 && w->far == 78 && w->farAt == 534);
+		for (int v : {w->guard, w->first, w->gone, w->walked}) assert(worldKeptValue(dig, v) && worldKeptValueAs(dig, v, 1) == 1 && !worldKeptStart(dig, v));
+		assert(!worldKeptValue(dig, w->onBridge) && !worldKeptValue(dig, w->chased));
+		const WorldLightBridge *b = worldLightBridge(dig, w->controls);
+		assert(b && b->room == w->to && b->screen == w->controls && b->sw == w->sw && b->light == w->light && b->device == w->at);
+		int bridges = 0;
+		for (const WorldLightBridge &l : kWorldLightBridges) bridges += l.game == dig;
+		assert(bridges + 1 == w->lit);
+		const WorldDoorLock *first = worldDoorLock(dig, w->hub, w->door), *second = first ? worldDoorLockAfter(dig, w->hub, w->door, first) : nullptr;
+		assert(first && second && !worldDoorLockAfter(dig, w->hub, w->door, second) && first->var == w->sixth && !first->key && first->locked == 0 && second->var == w->guard && !second->key && second->locked == 1);
+		assert(!worldDoorLock(dig, w->far, w->farAt) && worldDoorLock(3, 25, 361) && !worldDoorLockAfter(3, 25, 361, worldDoorLock(3, 25, 361)));
+		const WorldMap *map = worldMap(dig);
+		int ways = 0;
+		for (int i = 0; map && i < map->linkCount; ++i) ways += map->links[i].room == w->hub && map->links[i].object == w->door && map->links[i].target == w->far && map->links[i].arrival == w->farAt;
+		assert(ways == 1);
+	}
+	std::puts("PASS: from 0513 The Dig's Eye's door and its guardian in the catalog");
 	// (From 0479) Monkey Island 2's great tree (kWorldClimbs): room 60, a
 	// place of the map, its holes 668 to 673 above the ground (667), the
 	// planks 685 to 689, the oar (691) giving way to the broken oar (690),
@@ -5515,7 +5552,7 @@ int main() {
 		assert((int)(sizeof(kWorldKeptLaters) / sizeof(kWorldKeptLaters[0])) == 1 && kWorldKeptLaters[0].game == indy3 && kWorldKeptLaters[0].var == 183 && kWorldKeptLaters[0].count == 182);
 		int locks = 0;
 		for (const WorldDoorLock &l : kWorldDoorLocks) {
-			if (l.locked || worldCastAway(l.game, l.var)) continue; // (from 0377 room 25's door, below; from 0455 the radio room's, its own case)
+			if (l.locked || worldCastAway(l.game, l.var) || worldGuardianDoor(l.game, l.room, l.door)) continue; // (from 0377 room 25's door, below; from 0455 the radio room's, its own case; from 0513 The Dig's Eye's, its own case)
 			assert(l.game == indy3 && l.key == 359 && worldKeptValue(indy3, l.var) && worldKeptValueAs(indy3, l.var, 1) == 1 && worldDoorLock(indy3, l.room, l.door) == &l);
 			const int n = l.door == 500 ? l.room - 164 : 131 - l.room;
 			assert(n >= 0 && n < 3 && l.var == 0x8000 + 1437 + n && (l.door == 500 || l.door == 311));
@@ -5635,7 +5672,7 @@ int main() {
 		const WorldDoorLock *l = worldDoorLock(indy3, 25, 361);
 		assert(l && l->var == lock && !l->key && l->locked == 1 && !worldDoorLock(indy3, 25, 363));
 		int locked = 0, opens = 0, walks = 0;
-		for (const WorldDoorLock &d : kWorldDoorLocks) locked += d.locked != 0;
+		for (const WorldDoorLock &d : kWorldDoorLocks) locked += d.locked != 0 && !worldGuardianDoor(d.game, d.room, d.door); // (from 0513 not The Dig's Eye's: its own case)
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			opens += v.game == indy3 && v.room == 25 && v.object == 361 && v.kind == kWorldVerbOpen && !v.with && !v.need && v.reads == lock;
 			walks += v.game == indy3 && v.room == 25 && v.object == 363 && v.kind == kWorldVerbWalk && !v.with && v.need == 364 && v.reads == 0x8000 + 1487;

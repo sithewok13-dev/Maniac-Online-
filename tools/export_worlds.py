@@ -269,6 +269,12 @@ def main():
         if windows:
             print('\n'.join(windows) + '\nFAIL: a while not as its scripts play it (common/scummverse_world_catalog.h, kWorldWindows)')
             return 1
+        # (From 0513 a guardian not as its scripts play him: his coming, his
+        # while, the switch that sends him away, his door, kWorldGuardians.)
+        guardians = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldGuardians)' in line]
+        if guardians:
+            print('\n'.join(guardians) + '\nFAIL: a guardian not as its scripts play him (common/scummverse_world_catalog.h, kWorldGuardians)')
+            return 1
         # (From 0483 a thing's untouchable runs not as its place's script plays
         # them: the script not running there, a run or a while between not a
         # sum of its turns, its frame's ticks, kWorldTouchRuns.)

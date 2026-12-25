@@ -1,0 +1,572 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index f08067aa..18da6212 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -375,6 +375,10 @@ static const int kWorldExportVersion = 25;
+ // the sixth light, kWorldKeptClasses; Maggie and Brink gone once dead,
+ // kWorldCastGones; her body revealed and played with the life crystals,
+ // kWorldValueRevealeds, kWorldValueReaders, kWorldPictureValues): "dig-v61".
++// From 0513 The Dig's again (the Eye's door, room 91's 611, and its
++// guardian with its while, kWorldGuardians; 611's class 7 kept,
++// kWorldKeptClasses; the door locked by the sixth light and the guardian,
++// kWorldDoorLocks): "dig-v62".
+ // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
+ // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
+ // four things carried, and Mad Marty's bra by the ticket carried, talks
+@@ -946,7 +950,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
+ 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+-		same(gameid, "dig") ? 36 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498)
++		same(gameid, "dig") ? 37 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 22 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506)
+ 		same(gameid, "atlantis") ? 23 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512)
+@@ -3431,8 +3435,15 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// global 180 counts the crew by those. Kept as its negative, 1 once
+ 	// taken: kWorldClassValue + 73. See kWorldValueReaders.)
+ 	{9, 556, -6},
+-	// (+ 74 to + 201 where not filled: rows of no game, other patches' slots.)
+-	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	// (Rows of no game from here to + 201 where not filled: other patches' slots.)
++	// (From 0513 The Dig's Eye's door (room 91, 611) given class 7 as the
++	// guardian first comes, + 74: room 91's entry starts local script 2000,
++	// which counts the lights (var203: var430, the five bridges on as global
++	// 236 counts them, and one more while the sixth light, 500, has class 26)
++	// and, at 6 while 611 is without class 7, gives it class 7 and sets bit
++	// 121, the guardian. 611 keeps it, so the guardian comes once. Read with
++	// descumm, nothing copied. See kWorldGuardians.)
++	{8, 611, 7}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0512 the Thera dig off the fists path (room 73's 1009, 1010 and
+ 	// 1013, room 67's 916, global script 137; read with descumm, nothing
+ 	// copied): + 80 the generator fuelled (1002's class 18, which 1010's Push
+@@ -3889,7 +3900,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{6, 0x8000 + 220, {1, 0, 0, 0}}, // (from 0496 Sam & Max's mood ring given by the ball of twine: see kWorldValueReaders)
+ 	{8, kWorldClassValue + 70, {1, 0, 0, 0}}, {8, kWorldClassValue + 71, {1, 0, 0, 0}}, {8, 0x7000 + 501, {1, 0, 0, 0}}, // (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 	{6, 0x8000 + 66, {1, 0, 0, 0}}, {6, 0x8000 + 67, {1, 0, 0, 0}}, {6, kWorldClassValue + 202, {1, 0, 0, 0}}, // (from 0505 Sam & Max's room 25 entered once, Max in the dunk booth, its hatch touchable: see kWorldEntryValues, kWorldValueReaders)
+-	{6, kWorldClassValue + 203, {1, 0, 0, 0}}, {6, kWorldClassValue + 204, {1, 0, 0, 0}}, {6, kWorldClassValue + 205, {1, 0, 0, 0}}}; // (from 0506 Sam & Max's ice pick read, cork cut free, snow globe corked: kWorldKeptClasses)
++	{6, kWorldClassValue + 203, {1, 0, 0, 0}}, {6, kWorldClassValue + 204, {1, 0, 0, 0}}, {6, kWorldClassValue + 205, {1, 0, 0, 0}}, // (from 0506 Sam & Max's ice pick read, cork cut free, snow globe corked: kWorldKeptClasses)
++	{8, kWorldClassValue + 74, {1, 0, 0, 0}}, {8, 0x8000 + 121, {1, 0, 0, 0}}, {8, 0x8000 + 186, {1, 0, 0, 0}}, {8, 0x8000 + 209, {1, 0, 0, 0}}, {8, 0x8000 + 236, {1, 0, 0, 0}}}; // (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -9952,11 +9964,28 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
+ 	// its Walk, the tent's own script, goes in only while bit 103 is clear
+ 	// (the pot not given), else a line; no key. Its Walk's answer said, it
+ 	// having no Open of its own read by it.)
+-	{0, 52, 621, 0x8000 + 103, 0, 1}};
++	{0, 52, 621, 0x8000 + 103, 0, 1},
++	// (From 0513 The Dig's Eye's door, room 91's 611, its verb 3 (read with
++	// descumm, nothing copied): at var203 under 6 (the sixth light not lit:
++	// kWorldClassValue + 71 at 0) a line and no way in; at 6 with bit 121 set
++	// (the guardian there) a line; else, the first time setting bit 186, its
++	// lines, then on to room 78 by 534. Two rows: a door is locked while any
++	// row of it locks it. See kWorldGuardians.)
++	{8, 91, 611, kWorldClassValue + 71, 0, 0}, {8, 91, 611, 0x8000 + 121, 0, 1}};
+ inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
+ 	for (const WorldDoorLock &l : kWorldDoorLocks) if (l.game == game && l.room == room && l.door == door) return &l;
+ 	return nullptr;
+ }
++// (From 0513 the next row of that door after `after`, null: none; a door
++// may have more than one, locked while any of them locks it.)
++inline const WorldDoorLock *worldDoorLockAfter(int game, int room, int door, const WorldDoorLock *after) {
++	bool past = false;
++	for (const WorldDoorLock &l : kWorldDoorLocks) {
++		if (past && l.game == game && l.room == room && l.door == door) return &l;
++		past = past || &l == after;
++	}
++	return nullptr;
++}
+ // From 0455 one of a game's cast who leaves his own place (`room`) for a
+ // while as its script walks him off: a value kept by the new engine alone
+ // (kWorldCastAway and his `actor`), 1 while he is away. Left so by a step
+@@ -11858,6 +11887,56 @@ inline const WorldLightBridge *worldLightBridgeOf(int game, int light) {
+ 	for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == game && b.light == light) return &b;
+ 	return nullptr;
+ }
++// From 0513 a guardian at a door of its game's hub, who comes as the hub is
++// first arrived at lit and chases the one played to another place, where a
++// switch turned off inside his while sends him away for good (The Dig's
++// Eye, room 91, and its guardian; read with descumm, nothing copied).
++// Room 91's entry starts local script 2000 (`entry`), which sets var203
++// (`level`) to var430 (`count`, the five bridges on as global 236 counts
++// them; the export presets it at 5, kWorldPresetVars, and so does this
++// engine: a bridge shut again does not count here) and one more while the
++// sixth light has class 26 (`sixth`, kWorldClassValue + 71); at 6
++// (`lit`), while the door (`door`, 611) is without class 7, it gives it
++// class 7 (`doorClass`, kWorldClassValue + 74) and sets bit 121 (`guard`).
++// While `guard` is set the entry starts 2001 (`shows`: the guardian drawn,
++// bits 174, `onBridge`, and 175, `chased`, set) and 2005 (`sends`: the
++// first time, bit 209 clear (`first`), it sets it and plays a film; else a
++// cut-scene; then the cathedral, room 75 (`to`), loaded). There, with 174
++// and 175 set and var218 (`came`, the place left, as the exit script,
++// global 6, sets it) at 91, the entry puts the one played at the bridge's
++// device (510, `at`) and starts local 2004 (`chase`), which clears 175 and
++// ends starting global 233 (`clock`): `frames` frames (delayFrames), then
++// 174 cleared. Each frame `ticks` ticks of a sixtieth of a second, as
++// global 1 sets VAR_TIMER_NEXT. The bridge's controls (room 76,
++// `controls`): its switch (514, `sw`) tapped while on runs local 2002
++// (`off`): the bridge (511, `light`) shut and, with 174 set, 233 stopped
++// and global 235 started (`killed`): 121 and 174 cleared, bit 236 set
++// (`gone`), a film and lines. Back in 91 the door, verb 3: see
++// kWorldDoorLocks; gone through the first time it sets bit 186 (`walked`)
++// before its lines, then room 78 (`far`) by 534 (`farAt`). The new engine
++// plays it so: arriving at the hub with the sixth light kept, the door's
++// class and `guard` kept once; with `guard` kept, `first` kept and the one
++// played sent on to `to` at `at` (none of the films, the cut-scenes or
++// the chase shown), its while begun, `frames` times `ticks` on this
++// engine's clock, as 233's (not kept through a load, as kWorldWindows');
++// the switch turned off at the controls inside it, `gone` kept and
++// `guard` let go; after it, the plain answer: the guardian stays, and the
++// next arrival at the hub sends the one played on again, his while begun
++// again. The door gone through keeps `walked` (its lines not said). The
++// export checks the row against the scripts (tools/export_worlds.py fails
++// on a mismatch). Before, the door was a plain door from the start, and
++// nothing played the guardian.
++struct WorldGuardian { short game, hub; int door, doorClass, sixth; short level, count, lit; int guard, onBridge, chased, first, gone, walked; short came, entry, shows, sends, to; int at; short chase, clock, frames, ticks, controls; int sw, light; short off, killed, far; int farAt; };
++static const WorldGuardian kWorldGuardians[] = {{8, 91, 611, kWorldClassValue + 74, kWorldClassValue + 71, 203, 430, 6, 0x8000 + 121, 0x8000 + 174, 0x8000 + 175, 0x8000 + 209, 0x8000 + 236, 0x8000 + 186,
++	218, 2000, 2001, 2005, 75, 510, 2004, 233, 300, 5, 76, 514, 511, 2002, 235, 78, 534}};
++inline const WorldGuardian *worldGuardian(int game) {
++	for (const WorldGuardian &w : kWorldGuardians) if (w.game == game) return &w;
++	return nullptr;
++}
++inline const WorldGuardian *worldGuardianDoor(int game, int room, int door) {
++	for (const WorldGuardian &w : kWorldGuardians) if (w.game == game && w.hub == room && w.door == door) return &w;
++	return nullptr;
++}
+ // From 0367 a light bridge's controls' lamp for another spire's bridge
+ // (each controls room's entry, read with descumm, nothing copied): lit
+ // while that bridge (`light`, kWorldLightBridges) is open. Before, drawn as
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 81b5a767..e6bb8e57 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -14226,6 +14226,188 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		if (off) warning("SCUMMVERSE world things: %s while: %d not as its rules play it (kWorldWindows)", kWorldGames[gameIndex].gameid, off);
+ 		else debug(1, "SCUMMVERSE world things: %s while as named", kWorldGames[gameIndex].gameid);
+ 	}
++	// (From 0513 a guardian against kWorldGuardians, its scripts run out
++	// (cut-scenes skipped, as the checks above), the exit script's `came`
++	// set to the hub as it would set it. The count: global 236 leaving
++	// `count` at the game's bridges (kWorldLightBridges) on, one less with
++	// each shut. The hub without the sixth light: no guardian, the one
++	// played still there; with it, the door without its class: the door's
++	// class and `guard`, `first`, `onBridge` set, the one played in `to`,
++	// `chased` clear and `clock` running; its frames counted until
++	// `onBridge` is clear (`frames`), the ticks a frame global 1's first
++	// VAR_TIMER_NEXT (`ticks`); again with `first` set: in `to` once more.
++	// The controls: `off` with `onBridge` set and `clock` running: `guard`
++	// and `onBridge` clear, `gone` set, `clock` stopped, the bridge shut;
++	// with `onBridge` clear: `guard` and `gone` as they were. The door's
++	// verb 3: without the sixth light, and with `guard` set, the one played
++	// still in the hub and `walked` clear; with neither, in `far`, `walked`
++	// set; the map's way from the door `far` at `farAt`. Told where one is
++	// not as named, tools/export_worlds.py failing.)
++	for (const WorldGuardian &w : kWorldGuardians) {
++		if (w.game != gameIndex || old || shouldQuit() || VAR_EGO == 0xFF) continue;
++		const WorldKeptClass *doorKept = worldKeptClass(gameIndex, w.doorClass), *sixthKept = worldKeptClass(gameIndex, w.sixth);
++		if (!doorKept || !sixthKept || doorKept->object != w.door) {
++			warning("SCUMMVERSE world things: %s guardian's door class (%d) or sixth light (%d) not of kWorldKeptClasses (kWorldGuardians)", kWorldGames[gameIndex].gameid, w.doorClass, w.sixth);
++			continue;
++		}
++		int wrong = 0, guardians = 0, offs = 0, ways = 0;
++		const uint32 seed = _rnd.getSeed();
++		const int me = VAR(VAR_EGO), doorCls = worldKeptClassNumber(*doorKept), sixth = sixthKept->object, sixthCls = worldKeptClassNumber(*sixthKept);
++		// (Its scripts under way, its rooms' local ones only in their room (a
++		// local script's number is another room's too: the cathedral's own
++		// 2000 runs on), its clock left running.)
++		auto local = [&](int room, int script) { return _currentRoom == room && isScriptRunning(script); };
++		auto busy = [&]() { return local(w.hub, w.entry) || local(w.hub, w.sends) || local(w.to, w.chase) || local(w.controls, w.off) || isScriptRunning(w.killed); };
++		auto playOut = [&](int frames) {
++			for (int frame = 0; frame < frames && !shouldQuit(); ++frame) {
++				_scummverseStepBudget = 8 * kRunSteps;
++				bool own = false; // (an object's script under way: a tap's)
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) own = own || (vm.slot[k].status != ssDead && (vm.slot[k].where == WIO_ROOM || vm.slot[k].where == WIO_INVENTORY || vm.slot[k].where == WIO_FLOBJECT) && vm.slot[k].number >= 100 && vm.slot[k].number < 1000);
++				if (frames > 1 && frame > 4 && !_sentenceNum && !own && !busy()) break;
++				scummverseSkipCutscene();
++				for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) if (vm.slot[k].status == ssPaused) { vm.slot[k].delay = 0; vm.slot[k].status = ssRunning; }
++				if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++				_talkDelay = 0;
++				checkAndRunSentenceScript(); runAllScripts(); walkActors(); _sound->stopAllSounds();
++				for (int n = 1; n < _numActors; ++n)
++					if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++				scummverseDropAnimCommands(); dropTexts();
++			}
++			_scummverseStepBudget = -1;
++		};
++		auto startIn = [&](int room) {
++			quiet();
++			if (VAR_EXIT_SCRIPT != 0xFF) VAR(VAR_EXIT_SCRIPT) = 0;
++			if (VAR_EXIT_SCRIPT2 != 0xFF) VAR(VAR_EXIT_SCRIPT2) = 0;
++			_EXCD_offs = 0;
++			_actors[me]->putActor(160, 150, room);
++			startScene(room, nullptr, 0); playOut(8000);
++		};
++		// (The story as a player has it there: the sixth light lit or not, the
++		// door's class, the guardian there or not, none of his bits else.)
++		auto setUp = [&](bool lit, bool doorSet, int guard, int first, int gone) {
++			putBack(); quiet();
++			putClass(sixth, sixthCls, lit); putClass(w.door, doorCls, doorSet);
++			writeVar(w.guard, guard); writeVar(w.first, first); writeVar(w.gone, gone); writeVar(w.walked, 0); writeVar(w.onBridge, 0); writeVar(w.chased, 0);
++			writeVar(w.came, w.hub);
++		};
++		// (The count, as 236 counts the bridges.)
++		{
++			int bridges = 0, counted = 0;
++			for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == gameIndex) ++bridges;
++			for (int shut = -1; shut < bridges; ++shut) {
++				putBack(); quiet();
++				int k = 0;
++				for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == gameIndex) putClass(b.light, kObjectClassUntouchable, k++ == shut);
++				writeVar(w.count, -1);
++				runScript(236, false, false, nullptr);
++				playOut(8000);
++				counted += readVar(w.count) == bridges - (shut >= 0);
++			}
++			if (counted != bridges + 1 || bridges + 1 != w.lit) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s script 236 not counting its %d bridges as its rules play it (%d of %d; lit at %d)", kWorldGames[gameIndex].gameid, bridges, counted, bridges + 1, w.lit);
++			}
++		}
++		// (The hub: without the sixth light; with it, the guardian's first
++		// coming; again with `first` set.)
++		for (int pass = 0; pass < 3; ++pass) {
++			setUp(pass != 0, pass == 2, pass == 2, pass == 2, 0);
++			startIn(w.hub);
++			const bool comes = readVar(w.guard) == 1 && getClass(w.door, doorCls) && readVar(w.first) == 1 && readVar(w.onBridge) == 1 && readVar(w.chased) == 0 &&
++				_currentRoom == w.to && isScriptRunning(w.clock);
++			const bool stays = readVar(w.guard) == 0 && !getClass(w.door, doorCls) && readVar(w.level) == w.lit - 1 && _currentRoom == w.hub;
++			if (pass == 0 ? !stays : !comes) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s room %d entered (sixth light %d, guardian %d): not as its rules play it: %d at %d, %d's class %d, %d at %d, %d at %d, %d at %d, %d at %d, in room %d, %d running %d", kWorldGames[gameIndex].gameid, w.hub, pass != 0, pass == 2,
++					w.guard, readVar(w.guard), w.door, getClass(w.door, doorCls) ? 1 : 0, w.first, readVar(w.first), w.onBridge, readVar(w.onBridge), w.chased, readVar(w.chased), w.level, readVar(w.level), _currentRoom, w.clock, isScriptRunning(w.clock) ? 1 : 0);
++				continue;
++			}
++			if (pass == 0) continue;
++			++guardians;
++			if (pass != 1) continue;
++			// (His while: `clock` begun afresh with `onBridge` set (the pass
++			// leaves it a few frames on), its frames until `onBridge` is clear.)
++			int frames = 0;
++			stopScript(w.clock);
++			writeVar(w.onBridge, 1);
++			runScript(w.clock, false, false, nullptr);
++			while (readVar(w.onBridge) == 1 && frames < 4 * w.frames && !shouldQuit()) { playOut(1); ++frames; }
++			if (frames < w.frames - 1 || frames > w.frames + 1 || isScriptRunning(w.clock)) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s script %d's while not as its rules play it: %d frames (%d), %d at %d", kWorldGames[gameIndex].gameid, w.clock, frames, w.frames, w.onBridge, readVar(w.onBridge));
++			}
++		}
++		// (The ticks a frame: global 1's first VAR_TIMER_NEXT, a constant pushed
++		// and written.)
++		{
++			int ticks = 0;
++			if (VAR_TIMER_NEXT != 0xFF && _res->_types[rtScript].size() > 1) {
++				ensureResourceLoaded(rtScript, 1);
++				const byte *p = getResourceAddress(rtScript, 1);
++				const int size = getResourceSize(rtScript, 1);
++				for (int at = 0; p && !ticks && at + 6 <= size; ++at) {
++					if (p[at] == 0x01 && p[at + 3] == 0x43 && READ_LE_UINT16(p + at + 4) == VAR_TIMER_NEXT) ticks = (int16)READ_LE_UINT16(p + at + 1);
++					else if (p[at] == 0x00 && p[at + 2] == 0x43 && READ_LE_UINT16(p + at + 3) == VAR_TIMER_NEXT) ticks = p[at + 1];
++				}
++			}
++			if (ticks != w.ticks) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s the ticks a frame (global 1's VAR_TIMER_NEXT) %d, not %d", kWorldGames[gameIndex].gameid, ticks, w.ticks);
++			}
++		}
++		// (The controls' switch off: inside his while; after it.)
++		for (int pass = 0; pass < 2; ++pass) {
++			setUp(true, true, 1, 1, 0);
++			startIn(w.controls);
++			if (_currentRoom != w.controls) { ++wrong; debug(1, "SCUMMVERSE world things: %s room %d not entered (%d)", kWorldGames[gameIndex].gameid, w.controls, _currentRoom); continue; }
++			putClass(w.light, kObjectClassUntouchable, false);
++			putState(w.sw, 1);
++			writeVar(w.onBridge, pass == 0);
++			if (pass == 0) runScript(w.clock, false, false, nullptr);
++			runScript(w.off, false, false, nullptr);
++			playOut(8000);
++			const bool sent = readVar(w.guard) == 0 && readVar(w.gone) == 1 && readVar(w.onBridge) == 0 && !isScriptRunning(w.clock);
++			const bool plain = readVar(w.guard) == 1 && readVar(w.gone) == 0;
++			if (!getClass(w.light, kObjectClassUntouchable) || (pass == 0 ? !sent : !plain)) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s room %d's %d (%d at %d): not as its rules play it: %d at %d, %d at %d, %d at %d, %d running %d, %d untouchable %d", kWorldGames[gameIndex].gameid, w.controls, w.off, w.onBridge, pass == 0,
++					w.guard, readVar(w.guard), w.gone, readVar(w.gone), w.onBridge, readVar(w.onBridge), w.clock, isScriptRunning(w.clock) ? 1 : 0, w.light, getClass(w.light, kObjectClassUntouchable) ? 1 : 0);
++				continue;
++			}
++			offs += pass == 0;
++		}
++		// (The door's verb 3: without the sixth light; with the guardian; with
++		// neither.)
++		for (int pass = 0; pass < 3; ++pass) {
++			setUp(pass != 0, pass != 0, 0, pass != 0, pass != 0);
++			startIn(w.hub);
++			if (_currentRoom != w.hub) { ++wrong; debug(1, "SCUMMVERSE world things: %s room %d not entered (%d)", kWorldGames[gameIndex].gameid, w.hub, _currentRoom); continue; }
++			if (pass == 1) writeVar(w.guard, 1);
++			int args[NUM_SCRIPT_LOCAL];
++			memset(args, 0, sizeof(args));
++			runObjectScript(w.door, 3, false, false, args);
++			playOut(8000);
++			const bool in = _currentRoom == w.far && readVar(w.walked) == 1, refused = _currentRoom == w.hub && readVar(w.walked) == 0;
++			if (pass == 2 ? !in : !refused) {
++				++wrong;
++				debug(1, "SCUMMVERSE world things: %s room %d's %d (sixth light %d, guardian %d): not as its rules play it: in room %d, %d at %d", kWorldGames[gameIndex].gameid, w.hub, w.door, pass != 0, pass == 1, _currentRoom, w.walked, readVar(w.walked));
++				continue;
++			}
++			ways += pass == 2;
++		}
++		bool linked = false;
++		if (const WorldMap *map = worldMap(gameIndex))
++			for (int i = 0; i < map->linkCount; ++i) linked = linked || (map->links[i].room == w.hub && map->links[i].object == w.door && map->links[i].target == w.far && map->links[i].arrival == w.farAt);
++		if (!linked) { ++wrong; debug(1, "SCUMMVERSE world things: %s room %d's %d not a way to room %d at %d (its map)", kWorldGames[gameIndex].gameid, w.hub, w.door, w.far, w.farAt); }
++		debug(1, "SCUMMVERSE world things: %s guardian: %d comings, %d sent away, %d ways in, %d wrong", kWorldGames[gameIndex].gameid, guardians, offs, ways, wrong);
++		quiet();
++		putBack();
++		_rnd.setSeed(seed);
++		const int off = wrong + (guardians != 2) + (offs != 1) + (ways != 1);
++		if (off) warning("SCUMMVERSE world things: %s guardian: %d not as its rules play it (kWorldGuardians)", kWorldGames[gameIndex].gameid, off);
++		else debug(1, "SCUMMVERSE world things: %s guardian as named", kWorldGames[gameIndex].gameid);
++	}
+ 	// (From 0483 a thing's untouchable runs against kWorldTouchRuns: its
+ 	// place entered with `var` at 1, `script` running from its entry (its
+ 	// first turn played as it begins, a run perhaps); its frames played
+@@ -16775,6 +16957,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		int locksSo = 0;
+ 		for (const WorldDoorLock &l : kWorldDoorLocks) {
+ 			if (l.game != gameIndex || old) continue;
++			if (worldGuardianDoor(l.game, l.room, l.door)) continue; // (from 0513 a guardian's door: checked with it, kWorldGuardians)
+ 			auto leaves = [&](int kind, int with, int value) {
+ 				for (const ScummverseValuedAnswer &a : valuedOut)
+ 					if (a.room == l.room && a.id == l.door && a.kind == kind && a.with == with && a.value == value) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index d13af5e7..605a24bb 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -3692,6 +3692,46 @@ void SandboxEngine::windowStep(int ticks) {
+ 	if (_window.left > 0 && (_window.left -= ticks) <= 0) _window = Window();
+ }
+ 
++// From 0513 a guardian's hub arrived at by a way of its game
++// (kWorldGuardians: The Dig's Eye, room 91): with the sixth light kept and
++// the door's class not, both the door's class and `guard` kept, as local
++// script 2000 leaves them; with `guard` kept, `first` kept and the one
++// played sent on to `to` at `at` (2005; the films, the cut-scene and the
++// chase, 2004, not shown), his while begun on this engine's clock as
++// global 233's, `frames` of `ticks`.
++void SandboxEngine::guardianArrive(int game, int room) {
++	const WorldGuardian *w = game >= 0 && !_touring.on ? worldGuardian(game) : nullptr;
++	if (!w || w->hub != room) return;
++	if (keptValue(game, w->sixth) && !keptValue(game, w->doorClass)) {
++		_kept[game * 65536 + w->doorClass] = 1;
++		_kept[game * 65536 + w->guard] = 1;
++	}
++	if (!keptValue(game, w->guard)) return;
++	_kept[game * 65536 + w->first] = 1;
++	_going = Going();
++	_going.game = game; _going.from = room; _going.id = w->door; _going.room = w->to; _going.at = w->at;
++	_guardian.game = game; _guardian.left = w->frames * w->ticks;
++	_dirty = true;
++}
++
++// (From 0513 a switch turned off at its controls (bridgeSwitch): the
++// guardian's, inside his while, `gone` kept and `guard` let go, the while
++// over, as 2002 starts global 235 while bit 174 is set. After it, nothing:
++// the plain answer, the bridge shut.)
++void SandboxEngine::guardianOff(int screen, int sw) {
++	const WorldGuardian *w = _game >= 0 ? worldGuardian(_game) : nullptr;
++	if (!w || w->controls != screen || w->sw != sw || _guardian.game != _game || _guardian.left <= 0 || !keptValue(_game, w->guard)) return;
++	_kept.erase(_game * 65536 + w->guard);
++	_kept[_game * 65536 + w->gone] = 1;
++	_guardian = GuardianWhile();
++	_dirty = true;
++}
++
++// (From 0513 the guardian's while's clock: over as 233 clears bit 174.)
++void SandboxEngine::guardianStep(int ticks) {
++	if (_guardian.left > 0 && (_guardian.left -= ticks) <= 0) _guardian = GuardianWhile();
++}
++
+ // From 0479 a thing used on an empty hole (its picture 0) of a tree of
+ // kWorldClimbs, in its place: the oar, put in and stood on, gives way
+ // (Monkey Island 2's room 60, local script 210): the oar used up, the
+@@ -3785,6 +3825,7 @@ bool SandboxEngine::bridgeSwitch(int id) {
+ 	if (!b || b->screen != _room || b->sw != id) return false;
+ 	const bool on = pictureIn(_game, b->screen, b->sw) == 1;
+ 	const bool open = !on && bridgeInLine(b->room);
++	if (on) guardianOff(b->screen, b->sw); // (from 0513: kWorldGuardians)
+ 	setPicture(b->screen, b->sw, open ? 1 : 0);
+ 	setPicture(b->screen, b->lamp, open ? 1 : 0);
+ 	_touched[thingKey(_game, b->room, b->light)] = open ? kTouchedTouchable : kTouchedUntouchable;
+@@ -9674,10 +9715,12 @@ void SandboxEngine::keptDraw(int game, int room) {
+ }
+ 
+ // (From 0374 the row of kWorldDoorLocks of a door of the place here, while
+-// its value is 0; null: none, or unlocked.)
++// its value is 0; null: none, or unlocked. From 0513 the first of its rows
++// that locks it: a door may have more than one, The Dig's Eye's.)
+ const WorldDoorLock *SandboxEngine::doorLocked(int room, int door) const {
+-	const WorldDoorLock *l = _game >= 0 ? worldDoorLock(_game, room, door) : nullptr;
+-	return l && keptValue(_game, l->var) == l->locked ? l : nullptr; // (from 0377 at its `locked`)
++	for (const WorldDoorLock *l = _game >= 0 ? worldDoorLock(_game, room, door) : nullptr; l; l = worldDoorLockAfter(_game, room, door, l))
++		if (keptValue(_game, l->var) == l->locked) return l; // (from 0377 at its `locked`)
++	return nullptr;
+ }
+ 
+ void SandboxEngine::entryValues(int game, int room, int from) {
+@@ -9762,6 +9805,7 @@ void SandboxEngine::entryValues(int game, int room, int from) {
+ 		_dirty = true;
+ 	}
+ 	if (arrivedRow) arrivalShown();
++	guardianArrive(game, room); // (from 0513: kWorldGuardians)
+ }
+ 
+ // From 0286 one of its game's cast on the stage here, by the costume its
+@@ -10320,9 +10364,19 @@ bool SandboxEngine::travel(int index) {
+ 		else if (valueReader(_game, _room, link.object, kWorldVerbWalk, from, 0, key) &&
+ 			PanelBridge::thingAnswer(_game, _room, link.object, kWorldVerbWalk, from, 0, after, flags, others, count, 64, lines, key) && lines > 0)
+ 			sayAnswer(_game, _room, link.object, kWorldVerbWalk, from, 0, lines, key);
++		// (From 0513 a guardian's door (kWorldGuardians): its own verb 3's
++		// answer as exported, the sixth light not lit: no way in.)
++		else if (worldGuardianDoor(_game, link.room, link.object) &&
++			PanelBridge::thingAnswer(_game, _room, link.object, kWorldVerbAct, from, 0, after, flags, others, count, 64, lines) && lines > 0)
++			sayAnswer(_game, _room, link.object, kWorldVerbAct, from, 0, lines);
+ 		else if (!_testing) g_system->displayMessageOnOSD(Common::U32String("That way is locked."));
+ 		return false;
+ 	}
++	// (From 0513 a guardian's door gone through, kWorldGuardians: `walked`
++	// kept, as its verb 3 sets it the first time (its cut-scene not shown).
++	// Not on the tour's way.)
++	if (!_touring.on || _touring.paused)
++		if (const WorldGuardian *gd = worldGuardianDoor(_game, link.room, link.object)) _kept[_game * 65536 + gd->walked] = 1;
+ 	// (From 0376 one its game leaves through into a catch, kWorldDoorCatches:
+ 	// not gone through, its talk begun (the Last Crusade's Henry's cell left
+ 	// with the alarm by it armed: his captor's). Not on the tour's way.)
+@@ -10676,6 +10730,7 @@ void SandboxEngine::step(int ticks) {
+ 	completionStep(); // (from 0336)
+ 	gatherStep(); // (from 0418)
+ 	windowStep(ticks); // (from 0453)
++	guardianStep(ticks); // (from 0513)
+ 	boxStep(); // (from 0348)
+ 	walkPastStep(); // (from 0366)
+ 	endingStep(); // (from 0482)
+@@ -13118,6 +13173,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+ 	if (kept) *kept = false;
+ 	_gather = Gather(); // (from 0418: gathered as loaded, not as just taken)
+ 	_window = Window(); // (from 0453: the bat creatures' while not kept through a load)
++	_guardian = GuardianWhile(); // (from 0513: nor the guardian's)
+ 	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(kStateFile));
+ 	const uint32 tag = in ? in->readUint32BE() : 0;
+ 	if (tag != MKTAG('S', 'V', 'S', '1') && tag != MKTAG('S', 'V', 'S', '2') && tag != MKTAG('S', 'V', 'S', '3') && tag != MKTAG('S', 'V', 'S', '4') && tag != MKTAG('S', 'V', 'S', '5') && tag != MKTAG('S', 'V', 'S', '6') &&
+@@ -22994,6 +23050,61 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+ 							"the life crystals used on her body not playing global script 229's revival (the body in its picture 0, the cathedral, room 75)");
+ 						good = good && step(saved() && pictureIn(g, 73, 501) == 0 && keptValue(g, kWorldClassValue + 70) == 1 && shownAsPlayed(73) && !there(501), "the revival not kept through a save and a load");
+ 						if (good) ++c.revival;
++						// (From 0513 the Eye's door and its guardian, kWorldGuardians: the
++						// Eye (room 91) arrived at from the map (77, 525) without the sixth
++						// light: no guardian, its door (611) refused; with it: the door's
++						// class 7 (+ 74), bit 121 and 209 kept, the one played sent on to
++						// the cathedral (75) at its bridge's device (510), the guardian's
++						// while begun; let run out, the controls' switch (room 76, 514)
++						// turned off is the plain one, the guardian stays; sent on again,
++						// the switch off inside the while: bit 236 kept, 121 let go; the
++						// Eye then stays, 611 refused while 121 is set (its second row of
++						// kWorldDoorLocks) and gone through to room 78, bit 186 kept; kept
++						// through a save and a load.)
++						what = "The Dig's Eye's door and its guardian (rooms 91, 75, 76 and 78)";
++						const WorldGuardian *eyeGuard = worldGuardian(g);
++						if (good && eyeGuard && installed(g, 77) && installed(g, eyeGuard->hub) && installed(g, eyeGuard->to) && installed(g, eyeGuard->far) && _closeUps.contains(g * 1024 + eyeGuard->controls)) {
++							const WorldGuardian &w = *eyeGuard;
++							auto through = [&](int id, int to) {
++								const int o = thingIn(id);
++								int oid, ox, oy, ow, oh, wx, wy, state, sx, sy;
++								if (o < 0 || !isDoor(o) || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++								StageBridge::lookAt(ox + ow / 2.0);
++								StageBridge::toScreen(ox + ow / 2.0, oy + oh / 2.0, sx, sy);
++								quiet(); tap(sx, sy); settle();
++								return _game == g && _room == to;
++							};
++							auto inWhile = [&]() { return _guardian.game == g && _guardian.left > 0; };
++							// (The controls shown by the device's tap, their switch tapped
++							// until it is at `to`: on first where it is off.)
++							auto switchTo = [&](int to) {
++								if (_closeUp.screen != w.controls && !(there(w.at) && tapIt(w.at) && _closeUp.screen == w.controls)) return false;
++								for (int n = 0; n < 2 && pictureIn(g, w.controls, w.sw) != to; ++n) tapIt(w.sw);
++								return pictureIn(g, w.controls, w.sw) == to;
++							};
++							// (The nest cleared, as its tap leaves it: the bridge can be
++							// switched on. Not this patch's: set so here.)
++							_touched[thingKey(g, w.to, 512)] = kTouchedUntouchable;
++							_kept.erase(g * 65536 + w.sixth);
++							good = good && step(shownAsPlayed(77) && through(525, w.hub) && !keptValue(g, w.guard) && !keptValue(g, w.doorClass) && !inWhile(), "the Eye arrived at without the sixth light not as room 91's entry leaves it: no guardian");
++							good = good && step(!through(w.door, w.far) && _room == w.hub, "the Eye's door (611) not refused without the sixth light (kWorldDoorLocks)");
++							_kept[g * 65536 + w.sixth] = 1;
++							good = good && step(shownAsPlayed(77) && through(525, w.to) && keptValue(g, w.guard) == 1 && keptValue(g, w.doorClass) == 1 && keptValue(g, w.first) == 1 && inWhile(),
++								"the Eye arrived at with the sixth light not bringing the guardian (611's class 7, bits 121 and 209 kept), the one played sent on to the cathedral, his while begun");
++							for (int t = 0; t < 4 * w.frames * w.ticks && inWhile(); ++t) this->step(1);
++							good = good && step(!inWhile() && switchTo(1) && switchTo(0) && keptValue(g, w.guard) == 1 && !keptValue(g, w.gone),
++								"the cathedral's switch turned off once the guardian's while is over not the plain one (the guardian gone without his while)");
++							good = good && step(switchTo(1) && shownAsPlayed(77) && through(525, w.to) && inWhile() && switchTo(0) && !keptValue(g, w.guard) && keptValue(g, w.gone) == 1 && !inWhile(),
++								"the cathedral's switch turned off inside the guardian's while not sending him away (bit 236 kept, 121 let go)");
++							good = good && step(shownAsPlayed(77) && through(525, w.hub) && !inWhile() && keptValue(g, w.doorClass) == 1, "the Eye arrived at with the guardian gone not staying there");
++							_kept[g * 65536 + w.guard] = 1;
++							good = good && step(!through(w.door, w.far) && _room == w.hub, "the Eye's door not refused while the guardian is there (kWorldDoorLocks' second row of 611)");
++							_kept.erase(g * 65536 + w.guard);
++							good = good && step(through(w.door, w.far) && keptValue(g, w.walked) == 1, "the Eye's door not gone through to room 78 with the guardian gone (bit 186 kept)");
++							good = good && step(saved() && keptValue(g, w.gone) == 1 && !keptValue(g, w.guard) && keptValue(g, w.doorClass) == 1 && keptValue(g, w.walked) == 1 && keptValue(g, w.first) == 1,
++								"the guardian gone and the Eye's door not kept through a save and a load");
++							if (good) ++c.guardian;
++						}
+ 					}
+ 				}
+ 			}
+@@ -38185,8 +38296,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// the arming key used on the tool chest, the wreck's device taken; from
+ 	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
+ 	const DigThings digThings = digThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave, %d of them arriving there as the plates leave it, %d of them on to Maggie taken, %d of them on to the crystals taken from the stash in the bat creatures' while, %d of them on to her freed by the nest's topics asked of Brink, %d of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, %d of them on to the lab's machine set from its panel's close-up and started by Maggie, %d of them on to her death and her revival with the life crystals",
+-		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved, digThings.arrived, digThings.taken, digThings.stashed, digThings.topics, digThings.slot, digThings.machine, digThings.revival); // (from 0498 the revival; from 0487 the slot and the machine; from 0463 the nest's topics; from 0453 the stash in the creatures' while; from 0452 Maggie taken; from 0435 the cave as the plates leave it; from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
++	warning("SCUMMVERSE sandbox selftest The Dig's things: %d of %d played as a player plays them (its start's three carried, held from its grid and drawn as the pointer, the arming key used on the tool chest, the wreck's device taken, the Pen Ultimate's screen shown from its grid and Miles called, the Flying Pig released and flown, its inside's things taken, the charges set), %d lines said in turn, %d kept through saves and loads; %d failed; %d other spires' light bridges opened at their controls, %d revivals of the pool creature played, %d beams over the canyon touchable, %d full revivals with the canister played, %d rides on the creature to the cave, %d wreck rod locks used, %d tombs opened with the rod, %d tomb guardians dealt with by the life crystals, %d bones' screens played, %d nexus door locks dialled, %d power rooms' programs run with the power found, %d alcoves' plates set, %d of them with the plates gathered, the tremor and Brink freed first, %d of them on to the nexus's second door, the tram ridden from room 94 and the crystal cave, %d of them arriving there as the plates leave it, %d of them on to Maggie taken, %d of them on to the crystals taken from the stash in the bat creatures' while, %d of them on to her freed by the nest's topics asked of Brink, %d of them on to the eye part taken, the lab entered with it and Brink dead at the crystal cave's slot, %d of them on to the lab's machine set from its panel's close-up and started by Maggie, %d of them on to her death and her revival with the life crystals, %d of them on to the Eye's guardian sent away inside his while and its door gone through",
++		digThings.played, digThings.cases, digThings.said, digThings.kept, digThings.failed, digThings.bridges, digThings.revived, digThings.beams, digThings.alive, digThings.rides, digThings.locks, digThings.tombs, digThings.guardians, digThings.dragged, digThings.dialled, digThings.powered, digThings.plated, digThings.freed, digThings.caved, digThings.arrived, digThings.taken, digThings.stashed, digThings.topics, digThings.slot, digThings.machine, digThings.revival, digThings.guardian); // (from 0513 the guardian; from 0498 the revival; from 0487 the slot and the machine; from 0463 the nest's topics; from 0453 the stash in the creatures' while; from 0452 Maggie taken; from 0435 the cave as the plates leave it; from 0434 on to the crystal cave; from 0418 the plates gathered and Brink freed; from 0367 the bridges and the revival; from 0368 the beams and the full revival; from 0371 the ride and the rod's lock; from 0372 the tomb; from 0404 its guardian; from 0405 the bones' screen; from 0416 the nexus door's lock; from 0417 the power room and the alcove's plates)
+ 	failed += digThings.failed;
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+@@ -41569,7 +41680,11 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				const bool needed = mansion && meetDoorNeed(link.room, link.object);
+ 				// (From 0374 one its game keeps locked, kWorldDoorLocks: unlocked
+ 				// first, as its key leaves it; the Last Crusade's cells.)
+-				if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) { if (locked->locked) _kept.erase(g * 65536 + locked->var); else _kept[g * 65536 + locked->var] = 1; } // (from 0377 one locked at 1 too)
++				// (From 0513 a guardian's door, kWorldGuardians: the guardian gone
++				// first, as the switch in his while leaves it; and every row of a
++				// door unlocked.)
++				if (const WorldGuardian *gd = worldGuardianDoor(g, link.room, link.object)) { _kept.erase(g * 65536 + gd->guard); _kept[g * 65536 + gd->gone] = 1; _kept[g * 65536 + gd->doorClass] = 1; }
++				for (int n = 0; n < 8; ++n) if (const WorldDoorLock *locked = doorLocked(link.room, link.object)) { if (locked->locked) _kept.erase(g * 65536 + locked->var); else _kept[g * 65536 + locked->var] = 1; } // (from 0377 one locked at 1 too)
+ 				// (From 0376 one a catch waits behind, kWorldDoorCatches: its alarm let
+ 				// go first (`armed` at 1), as a pass leaves it; else the catch, not
+ 				// the door's place: the Last Crusade's Henry's cell.)
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index dd78a54b..30528ed4 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -375,6 +375,13 @@ private:
+ 	void windowStep(int ticks);
+ 	struct Window { int game = -1, left = 0; };
+ 	Window _window;
++	// (From 0513 kWorldGuardians: the guardian's while, its ticks left on
++	// this engine's clock (0: over), of its game; not kept through a load.)
++	void guardianArrive(int game, int room);
++	void guardianOff(int screen, int sw);
++	void guardianStep(int ticks);
++	struct GuardianWhile { int game = -1, left = 0; };
++	GuardianWhile _guardian;
+ 	// (From 0479 kWorldClimbs: a tree's oar given way, its climb.)
+ 	bool climbUsed(const Pair &p);
+ 	bool climbTapped(int id, int kind);
+@@ -1277,7 +1284,7 @@ private:
+ 	// them: its start's three carried, held from its grid; the arming key used
+ 	// on the tool chest; the wreck's device taken; from 0317 the Pen
+ 	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)
+-	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0, arrived = 0, taken = 0, stashed = 0, topics = 0, slot = 0, machine = 0, revival = 0; }; // (from 0498 `revival`; from 0487 `slot`, `machine`; from 0463 `topics`; from 0453 `stashed`; from 0452 `taken`; from 0435 `arrived`; from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
++	struct DigThings { int cases = 0, played = 0, kept = 0, failed = 0, said = 0, bridges = 0, revived = 0, beams = 0, alive = 0, rides = 0, locks = 0, tombs = 0, guardians = 0, dragged = 0, dialled = 0, powered = 0, plated = 0, freed = 0, caved = 0, arrived = 0, taken = 0, stashed = 0, topics = 0, slot = 0, machine = 0, revival = 0, guardian = 0; }; // (from 0513 `guardian`; from 0498 `revival`; from 0487 `slot`, `machine`; from 0463 `topics`; from 0453 `stashed`; from 0452 `taken`; from 0435 `arrived`; from 0434 `caved`; from 0418 `freed`; from 0367 `bridges`, `revived`; from 0368 `beams`, `alive`; from 0371 `rides`, `locks`; from 0372 `tombs`; from 0404 `guardians`; from 0405 `dragged`; from 0416 `dialled`; from 0417 `powered`, `plated`)
+ 	DigThings digThingsPlayed();
+ 	// (From 0343 the "verbs" check's: Full Throttle's opening as a player
+ 	// plays it: the bartender's keys, the bike ridden out to Mo's garage.)
