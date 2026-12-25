@@ -36666,3 +36666,29 @@ the audit at a3accff. No export version changes: no exported byte changes.
   being diagnostics only); the data suite, 50 of 50 (test_sandbox_engine,
   the story play and the stock story differential among them);
   test_bootstrap. Not tested on an iPhone.
+- Unit tests by name (each passed): portrait, mobile_layout, seats,
+  conversation, text, net, net (TSan), world (with
+  common/scummverse_world.cpp), talk_runtime, camera, tour, tour (TSan),
+  stage, panel, the new catalog units (-O0 -fno-inline, and -O2),
+  custom_characters, wander, wander (TSan), restore, duel, duel (TSan),
+  fists, fists (TSan), talks, talks (TSan), echo, echo (TSan),
+  package_ipa: every test step of CI's build.yml among them.
+
+### Touched, for stacking
+- common/scummverse_world_catalog.h: every `inline` definition line gets
+  `static` in front (the only change to the existing helpers, door-lock
+  helpers such as worldDoorLock included: their bodies are untouched).
+  A patch that rewrites one of them merges by keeping its body and the
+  `static inline`; a helper added later is `static inline` too. New:
+  worldValueClockIndex (after worldValueClockAfter), worldGameIndex and
+  worldLinkIndex (after worldGame, at the header's end).
+- common/scummverse_story.h: `static` before its 8 helpers
+  (worldFolderNamed, worldFolder, addStoryTarget, storyMissing, storyMode,
+  setStoryMode, storyLacks, storyToResume).
+- engines/scummverse/sandbox.cpp: sentOut, tap, pondTap, valuesAfter,
+  reachDoor, touchedDoors, verbsTest (the padlock probe).
+- engines/scumm/scummverse_world_export.inc: scummverseExportScene,
+  scummverseSideViews, scummverseGraftGuest, scummverseExportGuest,
+  scummverseExportWorld, scummverseExportRide (its `play`),
+  scummverseActorObjects, scummverseTimedSpot, scummverseExportOwnAnswers.
+- engines/scumm/scummverse_world_play.inc: scummverseTravelPad.
