@@ -3904,6 +3904,14 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s gourd as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if gourdCases:
             print(f'PASS: {sgourd.group(1)} of Sam & Max\'s gourd played as a player plays it (the portrait given, out and back, the gourd taken), {sgourd.group(3)} lines said, {sgourd.group(4)} kept')
+        # (From 0537, where its export is 0537's (samnmax-v51): the tooth.)
+        stooth = re.search(r"selftest Sam & Max's tooth: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        toothCases = 1 if exported_since(worlds, 'samnmax', 51) and all((worlds/f'samnmax-{room}.svw').exists() for room in (32, 54, 55, 58, 59)) else 0
+        if (toothCases and not stooth) or (stooth and (stooth.group(5) != '0' or stooth.group(1) != stooth.group(2) or int(stooth.group(2)) < toothCases or
+                (toothCases and (int(stooth.group(3)) < 1 or int(stooth.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s tooth as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if toothCases:
+            print(f'PASS: {stooth.group(1)} of Sam & Max\'s tooth played as a player plays it (Rex\'s mouth stopped on its clock, the string tied, Max on it, the tooth carried and given), {stooth.group(3)} lines said, {stooth.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

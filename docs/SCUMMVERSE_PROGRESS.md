@@ -40690,3 +40690,213 @@ Not tested on an iPhone.
   42; maps: Tentacle 51 rooms/117 links on the stack's other counts;
   talk-begin total 23 (0507's and 0536's); arrival and talk-begin tails
   after 0522/0523's and 0507's rows.
+
+## Patch 0537 — Sam & Max's dinosaur's tooth: Rex's mouth on its clock and stopped by a tap, the loose end tied in it, Max on the string into room 58, the tooth carried and given to the hot tub (samnmax export version 51)
+
+Written on 0521 (samnmax export version 50), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506 and 0519 to 0521. Plan: S/snm10/design.md,
+D6. Checked against the original's scripts, read with descumm; nothing
+was copied.
+
+- What was wrong, traced (room 59; room 58's entry).
+  - Rex's box (564), verb 3:
+    - while the string (570) has class 32 (untouchable), and var151 is 0:
+      VAR_VERB_SCRIPT becomes local 201 and local 204 starts;
+    - otherwise a line.
+  - Local 204 holds Rex's lines and starts local 202, which draws his
+    mouth (569) in pictures 2, 3, 2, 1 in turn, each held
+    delayFrames(1 to 5 at random); 204 itself holds the mouth at 3 and
+    then 0 about his roars. While the string is untouchable it follows
+    the mouth's picture.
+  - Any tap while 204 runs goes first to local 201: 202 and 204 stopped,
+    and if the mouth is in picture 2 it is put in 1. So a tap at 3 leaves
+    the mouth wide open. Then the tap is played as usual (global 48).
+  - The loose end (315) used on the mouth: in picture 3, local 206 (a
+    cut-scene: the loose end used up, the string in picture 1 and
+    touchable, the mouth in 1); in another picture, lines (bit 227 the
+    first time).
+  - Max (35) used on the string: local 208 (a cut-scene: the string
+    untouchable again, bit 124, the string let go), then room 58, whose
+    entry (its local 201, by bit 124) gives the tooth (571).
+  - Local 206's and 208's texts are debug prints with sounds: neither
+    answer has lines.
+  - Before: the export played 564 from the start and it stopped at once.
+    The mouth was never open, the string never tied, the tooth never got,
+    so bit 170 (0520's hot tub gift) could not be set.
+- Catalog (common/scummverse_world_catalog.h).
+  - New table kWorldMachines, one row: {6, room 59, box 564, mouth 569,
+    script 204, cycle 202, stop 201, pictures {2, 3, 2, 1}, least 1, most
+    5, each 3, frameTicks 6, slip 2 -> slipTo 1, holdAt 3, unless
+    kWorldClassValue + 208}. Pure rules worldMachinePicture (the mouth's
+    picture `ticks` after the start) and worldMachineStop (2 -> 1, else
+    kept).
+  - kWorldKeptClasses: {6, 570, -32} at kWorldClassValue + 208 (1 while the
+    string is touchable). Slots + 209 to + 213 are not used.
+  - kWorldKeptValues: + 208 {1}; the mouth's picture, kWorldThingPicture +
+    569, {1, 2, 3}. Bit 170 is 0520's row (not added again).
+  - kWorldPictureValues: {6, 59, 569}.
+  - kWorldValueReaders, four rows: 564 used alone by + 208; 569 with 315 by
+    the mouth's picture; 570 with 35 by + 208; the hot tub (room 54, 515)
+    with 571 by bit 170.
+  - kWorldGoesOn: {6, 59, 570, 35}. kWorldLateCarried: {6, 571}.
+  - No ValueBits row is used (+ 27 stays free).
+  - samnmax 25 -> 26 (export version 51), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The machine row is checked against the game: the box used alone
+    starts 204 with 201 the verb script, at 6 ticks a frame; 202 run alone
+    draws 2, 3, 2, 1 in turn, each held 1 to 5 frames (both seen); 201 run
+    with the mouth in each of 0 to 3 leaves it as worldMachineStop has it,
+    and 204 stopped. Else a warning, and tools/export_worlds.py fails on
+    "(kWorldMachines)". The log: 137 frames of 6 ticks, held 1 to 5.
+  - A reader of its own thing's picture (kWorldPictureValues) is filed
+    under that picture at each value, as the new engine asks for it.
+  - An answer of two in kWorldGoesOn played on: what the entry of the
+    place it settles in gives is listed given too, with its inventory
+    code kept, so its picture in the box is exported (the tooth's icon).
+    If the code is missing, a warning "(kWorldGoesOn)", and
+    tools/export_worlds.py now fails on it.
+- New engine (engines/scummverse/sandbox.cpp, .h).
+  - The box's Use (or its pick up) with + 208 clear starts the clock. The
+    mouth is drawn in worldMachinePicture's picture each tick while the
+    one played is in room 59 and no close-up is shown: each picture 3
+    frames (the middle of 1 to 5); the roars' long holds are not played.
+  - The next tap in the place (also the back sign) stops it first, as
+    worldMachineStop has it, then is played as usual. A tap on the box
+    itself only stops it. Leaving or entering a place stops it.
+  - New verbs self-test case "Sam & Max's tooth" in samnmaxTalksPlayed:
+    1. The loose end carried into room 59 with Max; nothing kept, the
+       clock off.
+    2. The box used through the use pointer: its lines as recorded, the
+       clock on.
+    3. A tap with the mouth in 2: stopped, the mouth in 1, nothing said.
+    4. The loose end on the mouth in 1: its lines as recorded; nothing
+       kept, the loose end still carried.
+    5. The box again; the loose end on the mouth as it comes to 3: the
+       clock stopped there, the tie's answer as recorded (no lines). + 208
+       is 1, the loose end used up, the string touchable in its picture 1,
+       the mouth in 1.
+    6. The box with the string tied: its line, the clock not on.
+    7. A save and a load.
+    8. Max on the string: its answer as recorded (no lines), into room 58,
+       the tooth carried, + 208 0, Max kept.
+    9. A save and a load.
+    10. Into room 54: the tooth on the hot tub, its lines. Bit 170 is 1,
+        the tooth used up, totem 523 (room 55) drawn, room 54 not left.
+    11. A save and a load.
+  - New summary line "Sam & Max's tooth", checked by
+    tools/test_sandbox_engine.py from samnmax export 51.
+  - Sam & Max's two-things test: a thing carried late (kWorldLateCarried)
+    that only a row of kWorldValueReaders gives (at its values 0 to 3) is
+    now carryable for its records of two, from the place that answer
+    gives it in. These are the mood ring (286, 0496) and the tooth. Before,
+    their records of two (each given to a person, rooms 39 and 54) were
+    not tried and no reason was counted, which
+    tools/test_sandbox_engine.py fails on.
+- Tests (tools/test_panel.cpp, tools/test_sandbox_engine.py,
+  tools/export_worlds.py).
+  - New test_panel case: the machine row, the clock's picture, the stop
+    in three cases (3 kept, 2 put in 1, 1 and 0 kept), only a stop at 3
+    ties; the kept values and class; the four readers; the goes-on row;
+    the tooth carried late; each of Sam & Max's kept values listed once;
+    the version.
+  - Counts: kept classes 208 -> 209 (five asserts); late carried allows
+    571; the box-rows count leaves out room 59; the picture-values
+    allow-list gains room 59's 569.
+- Results.
+  - Build rc 0 (null backend, make -j2). Two build errors on the first
+    try (names in the new self-test case that an earlier case of the
+    same function already declares), renamed.
+  - ut/run-all.sh: 21 passed, 0 failed with the final tree (and with the
+    tree before the last sandbox change). test_panel
+    failed on the first try: 0436's allow-list of kWorldPictureValues rows
+    lacked room 59's 569 (added).
+  - Sam & Max-only export (with the mansion) against 0521's: only
+    samnmax-things.svo differs, and the marker (samnmax-v50.svx ->
+    samnmax-v51.svx). The machine check passed (137 frames of 6 ticks,
+    202's pictures held 1 to 5 frames). The tooth's icon is exported
+    ("571 given: icon 1039"). 86 answers of two by a value kept (76
+    before). No new export warning.
+  - Found and fixed on the way:
+    - bit 170 was listed twice in kWorldKeptValues (0520's row and a
+      new one): each reader of it was filed twice and the new engine
+      refused the things file ("an answer twice"). The new row was
+      dropped, and test_panel now checks that each of Sam & Max's kept
+      values is listed once;
+    - the goes-on give did not keep the tooth's inventory code, so its
+      icon was 0 and the new engine could not carry it (fixed as above).
+  - Verbs self-test: "Sam & Max's tooth: 1 of 1 ..., 10 lines said in
+    turn, 1 kept through saves and loads; 0 failed". Mood ring, mini
+    vortex, hot tub and gourd: still 1 of 1, the same lines.
+  - On the first runs the case asked for lines from the tie and from Max
+    on the string; both answers have none (their scripts' texts are
+    debug prints), so the case now checks those answers as recorded.
+  - Against 0521's verbs self-test, these lines changed:
+    - Sam & Max two things: 646 of 654 (8 not tried, 7 for a reason) ->
+      646 of 653 (7 not tried, all 7 away there); 168 -> 170 given to
+      someone, 46 -> 48 using up, 29 -> 31 of several lines, 76 -> 88
+      lines by someone else, 8 -> 9 giving one;
+    - two things held speakers: 64 -> 76 lines by someone else;
+    - Sam & Max: 1562 of 1578 -> 1560 of 1576 records (1943 -> 1941
+      lines);
+    - Sam & Max whole: 1897 -> 1895 lines drawn in their speakers' colours;
+    - the new tooth line.
+    The plain records of the box, the loose end on the mouth and Max on
+    the string are now filed by their values and played by the tooth
+    case; the ring's and the tooth's gifts to people are now tried and
+    pass. Every other line is the same; exit 17 as before (3 failed: the
+    mansion's and Fate of Atlantis's, which this two-game export lacks;
+    the same with the 0521 binary).
+  - Doors and tour self-tests: the same as 0521's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the stop's 2 -> 1 dropped (2 kept); holdAt 3 -> 2;
+      bit 170 listed twice;
+    - by the verbs self-test (the tooth case failing; the four engine-only
+      ones run again with the final binary, caught again): the stop's 2 -> 1
+      dropped; holdAt 3 -> 2; the tap no longer stopping the clock; the
+      clock not stepped; with the export rebuilt too: the own-picture
+      filing dropped (the case's records missing: 0 of 0, which
+      tools/test_sandbox_engine.py fails), the goes-on give dropped;
+    - by the export's warning: frameTicks 6 -> 5, the pictures' order
+      changed ("(kWorldMachines)"); the tooth's code not kept ("(kWorldGoesOn)").
+  - Two full exports of all 12 games with the 0537 binary (its export
+    code is the final one; the later change is the sandbox's only): byte
+    for byte the same as each other (1274 files). Against the live
+    baseline export (S/worlds-1, 8591b97), only Sam & Max files differ:
+    samnmax-things.svo, samnmax-talks.svq, samnmax-c296.svc (0521's) and
+    the marker (samnmax-v43.svx -> samnmax-v51.svx). Every Sam & Max file
+    of the full export (82) is the same as the Sam & Max-only export's.
+  - Full tools/test_sandbox_engine.py on that full export, with the
+    final binary:
+    - first run: failed at "Sam & Max's records of two things not each
+      tried ..." (9 not tried, 7 with a reason). The two without a reason
+      were the ring's and the tooth's gifts to people; the ring's was
+      already so at 0521. Fixed in the sandbox as above;
+    - then: failed at "Sam & Max's answers whole". This is not from 0537:
+      that line reads "152 of 154 of several lines said in turn, 315 of
+      321 lines by someone else", the same numbers the 0521 binary gives
+      on 0521's Sam & Max-only export, and the check asks for 154 of 154 and 321 of 321.
+      It needs its own fix (a question for the coordinator: which patch
+      left those 2 and 6);
+    - with only those two equalities relaxed, in a temporary copy of the
+      script (not part of the patch, deleted after), run from the tree
+      for the switch's probe build: exit 0, 219 PASS, among them "1 of
+      Sam & Max's tooth played as a player plays it ..., 10 lines said, 1
+      kept".
+  - The patches apply (git apply --cached) on 0521's trees (engine
+    c1274757, root 4ffc88fb) and give the tested trees exactly (engine
+    0cc6d138, root ad92a61c).
+- Not modelled.
+  - The string's picture following the mouth while it is untouchable
+    (cosmetic), and the roars' long holds of local 204.
+  - Room 58's other answers are its export's own, unchanged.
+  - With 0520, 0521 and this patch, all four hot tub gifts (bits 169 to
+    172) can now be given, so D12's ritual is reachable. The ritual itself
+    is not built here (D12).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0536: version samnmax 26; kept class + 208 (total
+  209, notes prepended to stack16's count comments); carried-picture union
+  in test_panel's picture-values assert (FT 573/648, Dig 73, Monkey 30/401,
+  Sam & Max 59/569); kWorldPictureValues tail; sandbox step calls both
+  (clock unless touring, then machineStep); members both.
