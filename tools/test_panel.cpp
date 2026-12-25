@@ -4467,6 +4467,43 @@ int main() {
 		assert(!worldEndTap(dig, 77) && !worldEndTap(0, 78) && !worldEnding(dig, 78));
 	}
 	std::puts("PASS: from 0514 The Dig's ending in the catalog: room 78's 535 by the body's picture, its two ends kept, Brink and Maggie there by it");
+	// (From 0515) The Dig's Brink placed: the lockup's (room 82) first entry
+	// keeping bits 57 and 170 (kWorldEntryValues, 170's row first, by 57 at
+	// 0); the pool creature's revival (room 32, the life crystals on
+	// 257) read by 170 too (kWorldValueAlsos), sending Brink to the crystal
+	// cave: bits 131 and 163 kept, his class 8 cleared (kWorldValueClasses),
+	// there by 131 until dead (kWorldCastWhiles).
+	{
+		using namespace WorldCatalog;
+		const int dig = 8;
+		assert(sameId(kWorldGames[dig].gameid, "dig") && worldExportVersion("dig") >= 64);
+		const int b57 = 0x8000 + 57, b170 = 0x8000 + 170, b131 = 0x8000 + 131, b163 = 0x8000 + 163;
+		for (int b : {b57, b170, b131, b163}) assert(worldKeptValue(dig, b) && worldKeptValueAs(dig, b, 1) == 1 && worldKeptValueAs(dig, b, 2) == -1);
+		int at170 = -1, at57 = -1, n = 0, entries = 0;
+		for (const WorldEntryValue &e : kWorldEntryValues) {
+			if (e.game == dig && e.room == 82) {
+				if (e.var == b170) { assert(e.value == 1 && e.unless == b57); at170 = n; }
+				else if (e.var == b57) { assert(e.value == 1 && !e.unless); at57 = n; }
+				++entries;
+			}
+			++n;
+		}
+		assert(entries == 2 && at170 >= 0 && at57 == at170 + 1);
+		int alsos = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos)
+			if (a.game == dig && a.also == b170) { assert(a.room == 32 && a.object == 257 && a.kind == kWorldVerbUse && a.with == 661 && a.reads == kWorldClassValue + 30); ++alsos; }
+		assert(alsos == 1);
+		int classes = 0;
+		for (const WorldValueClass &c : kWorldValueClasses) classes += c.game == dig && c.var == b131 && c.value == 1 && c.room == 105 && c.object == 5 && c.cls == 8 && !c.set;
+		assert(classes == 1);
+		int whiles = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles)
+			if (w.game == dig && w.var == b131) { assert(w.room == 105 && w.costume == 15 && w.unless == kWorldClassValue + 60); ++whiles; }
+		assert(whiles == 1);
+		const WorldKeptClass *dead = worldKeptClass(dig, kWorldClassValue + 60);
+		assert(dead && dead->object == 5);
+	}
+	std::puts("PASS: from 0515 The Dig's Brink placed in the catalog: the lockup's first entry, the revival by bit 170 sending him to the crystal cave");
 	// (From 0479) Monkey Island 2's great tree (kWorldClimbs): room 60, a
 	// place of the map, its holes 668 to 673 above the ground (667), the
 	// planks 685 to 689, the oar (691) giving way to the broken oar (690),
@@ -5935,7 +5972,7 @@ int main() {
 	// only while the ticket taker is not met (kWorldEntryValues' `unless`,
 	// 583's class kept, 40), kept at 1 to 3 (global 79's 2, room 40's 3),
 	// cleared by the airport's first entry (kWorldEntryClears' run); no other
-	// row has an `unless`; not a flight's value.
+	// row has an `unless` (from 0515 but The Dig's lockup's bit 170); not a flight's value.
 	{
 		using namespace WorldCatalog;
 		int indy3 = -1;
@@ -5947,7 +5984,7 @@ int main() {
 			unlessRows += e.unless != 0;
 			if (e.game == indy3 && e.room == 39) { assert(e.var == 116 && e.value == 1 && e.unless == kWorldClassValue + 42 && worldKeptValue(indy3, e.unless)); ++rows; }
 		}
-		assert(rows == 1 && unlessRows == 2); // (from 0505 2: Sam & Max's room 25's bit 67 too)
+		assert(rows == 1 && unlessRows == 3); // (from 0505 2: Sam & Max's room 25's bit 67 too; from 0515 3: The Dig's lockup's bit 170 too, by 57: see its own test)
 		assert(worldKeptValue(indy3, 116) && worldKeptValueAs(indy3, 116, 3) == 3 && worldKeptValueAs(indy3, 116, 4) < 0 && !worldKeptStart(indy3, 116) && !worldFlightValue(indy3, 116));
 		const WorldEntryClear *c = worldEntryClear(indy3, 35);
 		assert(c && c->first <= 116 && c->last >= 116);

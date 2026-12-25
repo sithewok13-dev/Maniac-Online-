@@ -38265,3 +38265,174 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0513: kWorldEndTaps after stack16's 0494 ending
   speakers; sandbox endTapVerb after 0494's ending functions. Review minor:
   catalog comment's state call rewritten as numbers.
+
+## Patch 0515 — The Dig: where Brink is placed, the lockup's first entry and the pool creature's revival by bit 170 (dig export version 64)
+
+Stacked on 0514.
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **Room 82's first entry** (the lockup) was not kept. While bit 57 is
+  clear, its entry sets 57 and starts local script 2000, Brink's scene
+  with the crystals. After its cut-scene, 2000 gives Brink (actor 5)
+  class 8 (following) and sets bit 170. Neither bit was kept.
+- **The pool creature's revival did not send Brink away.** Global script
+  181 is the revival's end (room 32, the life crystals 661 used on 257).
+  With bit 170 set it clears 170 and starts global 256. 256 puts Brink in
+  room 105 (the crystal cave) at (115,87), clears his class 8, plays a
+  cut-scene in rooms 77 and 32, sets bit 131, clears his class 5, starts
+  global 110 and sets bit 163. The export's runs of the revival never had
+  170 set, so they never reached that branch. Brink kept following.
+
+### What the export trace showed (a change from the design)
+The design expected 181's Brink branch at the end of the **full** revival
+(the one with the canister's class, `kWorldClassValue + 30` at 1). The
+export's debug lines for runs with an `also` value set show otherwise:
+- **The revival without the canister's class** (+30 at 0, 170 at 1)
+  reaches 181's end. It leaves var 315 at 11, 170 at 0, 131 at 1 and
+  163 at 1.
+- **The full revival** (+30 at 1, 170 at 1) does not reach that branch.
+  It leaves only +31 at 1.
+
+So the row reads the revival by 170 for both runs, as the scripts do.
+The self-test checks Brink on the plain revival (with 170 set), before
+the canister is used. The wording "full revival" was dropped from the
+catalog comments, test_panel, the sandbox summary and the regex in
+tools/test_sandbox_engine.py.
+
+No script reads bits 131 and 163 (a search of the extracted scripts).
+They are kept so that what 256 leaves survives a save and a load. Bit 131
+is the value the new rows key on.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 39 ("dig-v64").
+  - `kWorldKeptValues`: The Dig's bits 57, 170, 131 and 163 (each 0 or 1).
+  - `kWorldEntryValues`: room 82, bit 170 to 1 unless bit 57 is set, then
+    bit 57 to 1. 170's row comes first, so it is read while 57 is still
+    clear, and only the first entry sets it.
+  - `kWorldValueAlsos`: room 32's 257 used with 661 (read by
+    `kWorldClassValue + 30`) is also read by bit 170.
+  - `kWorldValueClasses`: {8, bit 131, 1, room 105, actor 5, class 8,
+    cleared}, the same form as 0435's row for bit 118.
+  - `kWorldCastWhiles`: Brink (costume 15) in room 105 while bit 131 is
+    set, unless he is dead (`kWorldClassValue + 60`, 0487's slot).
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - **New `castWhileSent`**, called from `valuesAfter`. Suppose an answer
+    sets a kept value that was 0, and a kWorldCastWhiles row of that
+    value puts someone in another room (and its `unless` is not set). That
+    person stops following, and is stopped and hidden on the stage here,
+    as the script sends them away. Existing rows: only kept values that
+    are newly set by a valued answer get here. Brink's row is the only
+    one of a value such an answer sets.
+  - The verbs self-test's Dig case, in the revival block. First the lockup
+    is entered, with 57 and 170 let go: both must be kept, and a second
+    entry must not set 170 again. Then, before the canister, the life
+    crystals are used on the dead creature with 170 set. The answer must
+    be recorded; 131 and 163 must be kept; 170 must be let go; Brink must
+    follow no more. Next comes a save and a load: Brink must be on the
+    stage in room 105 and not at the pool. The state is then put back
+    (131 and 163 let go, 170 kept, following as before, the crystals
+    taken again, the bones laid again), and the case goes on as before.
+    The new count is `brink`.
+  - **Added in finishing (digbuild):** the Dig cases' `tapThing` taps a
+    point of the thing that no person is drawn over. It still taps the
+    middle when no one is there; otherwise it taps the first of 80 points
+    over the thing that is the thing's alone, as the pair checks'
+    `thingPoint` does. Why: with every world exported, 0515's extra steps
+    leave the cliff creature (costume 202, a wanderer) over the
+    cathedral's strange device (room 75, 510) when the guardian's step
+    taps it. The tap then opened nothing, so the step "the cathedral's
+    switch turned off once the guardian's while is over" failed (guardian 0,
+    ending 0). 0514 passed only because its wanderers stood elsewhere at
+    that moment.
+- `engines/scumm/scummverse_world_export.inc`: two `debug(1)` lines for
+  a valued run whose `also` value is set: where the run ends, and what it
+  leaves. These are diagnostics only; they change no file.
+- `tools/test_panel.cpp`: a 0515 catalog test (the four kept bits, the
+  two entry rows and their order, the also row, the class row, the cast
+  row, +60 being Brink's). The 0427 block counts 2 entry rows with an
+  `unless` (it was 1).
+- `tools/test_sandbox_engine.py`: `check_dig_brink` from dig-v64.
+  **Added in finishing:** `dig-74.svw` in the tour's set of close-ups
+  that are not stops. 0487 made room 74 (the lab's panel's close-up) a
+  kWorldInsides screen but did not list it there. Since then the whole
+  suite has failed at the tour on any full export ("797 stops of 798
+  places"; 0514 the same), and no check after the tour has run.
+
+### Left out (as the design says)
+- Room 58's 402 (Brink stays there; it needs D6's bit 78 and D7's 388):
+  left to D7.
+- Global 232's Brink in rooms 109 and 105 (Maggie's death): 0498's.
+
+### Counts for the stacker
+- No new kept-class slots. D2 uses +74; +72 and +73 stay placeholders.
+  The kept-class count is 75 in all three trees.
+- No new pseudo-value base. 0514 took 0x5C00 (`kWorldEndTapValue`).
+- No kWorldBitsValue (ValueBits) rows in 0513 to 0515.
+- kWorldEntryValues rows with an `unless`: 2 (the 0427 block).
+
+### Tested
+- Delivered as digd made it, plus `d4_fix4.py` (two comments: "full revival"
+  to "revival" in a sandbox.cpp comment and a tools/test_sandbox_engine.py
+  comment); the patches regenerated against 0514 (only those two lines differ
+  from digd's). `git apply --cached` of 0487, 0498, 0513, 0514 and 0515 on the
+  live tree's alternate indexes: identical to the tested tree (21227 engine
+  files, 649 root files).
+- Build rc 0 (null backend). tools/test_panel.cpp (ASan/UBSan, in the unit
+  tests): 197 PASS, rc 0. Unit tests (AGENTS.md's portable contracts): 23 passed,
+  0 failed.
+- Dig-only export (dig and the mansion): 138 scenes, rc 0. Verbs self-test:
+  exit 17 as on 0514 (the two-game world's three Maniac pair checks); the Dig
+  case 5 of 5 played, 0 failed: topics 1, slot 1, machine 1, revival 1,
+  guardian 1, ending 1, brink 1. Doors and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels as 0513 (31:2571, 49:6623,
+  56:3429, 61:458, 75:2124, 77:1066, 91:29772).
+- Two full exports (every world): byte-identical (1275 files); against 0514's
+  full export only The Dig's files differ (dig-things.svo, dig-v63.svx to
+  dig-v64.svx). New log lines only: two "Local script 2006 is not in room 82"
+  and four more "film passed over".
+- Catalog mutations, each caught by test_panel: the also row gone (noalso),
+  bit 170 not kept (no170kept), the class row of 131 gone (noclass131), the
+  cast row gone (nowhile), the version not bumped (version).
+- Engine mutations (sandbox.cpp, bin/emut.py), each caught by the verbs
+  self-test's Dig case (failed 1, its feature's count 0), on a tree built on
+  its own: m1clock (the guardian's switch ignoring his clock: guardian 0),
+  m2lock (only a door's first lock row read: guardian 0), m3yield (the cast
+  gone never yielding to a cast-while: ending 0), m4sent (castWhileSent not
+  stopping the follower: brink 0), m5reads (an end tap's value test reversed:
+  ending 0). (A first run of these on a copied tree whose build still
+  compiled the original sources showed nothing caught; it was discarded.)
+- Full export, verbs self-test alone: before the tap fix, exit 17 with
+  guardian 0 and ending 0 (0514's build on 0514's full export: exit 0).
+  After it, exit 0: the Dig case 5 of 5, 0 failed, every count 1, no
+  line with a failure. On the Dig-only export after the fix: the Dig case
+  the same; exit 17 from the three Maniac pair checks, as before. Doors
+  and tour: rc 0.
+- tools/test_sandbox_engine.py on the full export:
+  - Before the fixes: stopped at the verbs self-test (41 PASS, 1 FAIL).
+  - With the tap fix: stopped at the tour (188 PASS, 1 FAIL). 0514 on
+    its own full export failed there the same way (188 PASS, 1 FAIL).
+  - With both fixes: **rc 0, 212 PASS, 0 FAIL** (1000 s).
+- The engine mutations and the two full exports ran before the two
+  fixes. The fixes are in the sandbox's self-test code and the test
+  script, which the exports do not run. The mutations were caught by
+  the Dig-only verbs run. That run's results are the same after the
+  fix; the mutations were not rerun with it.
+- Not run: the story differential (no stock 2.9.1 build here);
+  tools/test_story_engine.py; tools/test_playthrough_*.py.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0514: digbuild's final (its own branch); version dig
+  39; kWorldValueReaders/value-bits tails after 0499/0512's and 0505-0513's
+  rows; its castWhileSent after 0501's scriptUsesFirst; test_panel's
+  unless-rows total 3 (0505's and 0515's); its tour close-up list's dig-74
+  is stack16's 0487 entry (one, not two). Stacker fix, found by the unit
+  tests on the stack (test_world fails on 0515 as delivered, on its own
+  chain (0514 + 0515) too): test_world's rule that every kWorldValueClasses
+  row is read takes 0515's own kWorldCastWhiles rows as its reader (Brink's
+  in room 105 by bit 131), and its total is 12. Its class-row total asks >=
+  12 (a count of a shared table; digbuild and the coordinator agreed).

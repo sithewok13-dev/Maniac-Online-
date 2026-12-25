@@ -392,6 +392,14 @@ def check_dig_ending(output):
     return int(found.group(2))
 
 
+def check_dig_brink(output):
+    """(From 0515) The Dig's Brink sent to the crystal cave by the pool creature's revival with bit 170 (the lockup's first entry), by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the ending by the body's picture, (\d+) of them with Brink sent to the crystal cave by the pool creature's revival", output)
+    if not found or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s Brink not placed as its scripts place him (bits 57, 170, 131, 163; global scripts 181 and 256: kWorldEntryValues, kWorldValueAlsos, kWorldCastWhiles)\n' + output[-2000:])
+    return int(found.group(2))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -3935,6 +3943,10 @@ if __name__ == '__main__':
         # picture, kWorldEndTaps.)
         if armCase and exported_since(worlds, 'dig', 63):
             check_dig_ending(output)
+        # (From 0515, dig-v64: Brink sent to the crystal cave by the
+        # revival, bit 170 from the lockup's first entry.)
+        if armCase and exported_since(worlds, 'dig', 64):
+            check_dig_brink(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
@@ -5770,8 +5782,8 @@ if __name__ == '__main__':
         # Fred's office, no place; from 0475 Zak's markings' grid, room 48, the
         # close-up its markings show, no place; from 0483 The Curse's duelling
         # field, room 24, the screen shown from the clearing's way to it, 588,
-        # no place; from 0487 The Dig's lab's panel, room 74, the close-up its
-        # tap shows, no place.)
+        # no place; from 0487 The Dig's lab's panel's close-up, room 74, the
+        # close-up its tap shows (counted here from 0515).)
         insides = {'dig-17.svw', 'dig-35.svw', 'dig-36.svw', 'dig-51.svw', 'dig-59.svw', 'dig-69.svw', 'dig-76.svw', 'dig-79.svw', 'indy3-75.svw', 'zak-11.svw', 'zak-30.svw', 'maniac-43.svw', 'maniac-34.svw', 'maniac-35.svw', 'maniac-40.svw', 'maniac-32.svw', 'maniac-39.svw',
                    'maniac-42.svw', 'maniac-46.svw', 'maniac-48.svw', 'dig-50.svw', 'dig-96.svw', 'dig-107.svw', 'tentacle-35.svw', 'zak-48.svw', 'comi-24.svw', 'dig-74.svw'}
         svw = len([f for f in worlds.glob('*.svw') if f.stat().st_size and re.fullmatch(r'[a-z0-9]+-\d+\.svw', f.name) and f.name not in insides])
