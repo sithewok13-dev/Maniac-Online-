@@ -3896,6 +3896,15 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s hot tub as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if tubCases:
             print(f'PASS: {stub.group(1)} of Sam & Max\'s hot tub played as a player plays it (the globe and the pillow given, the totems), {stub.group(3)} lines said, {stub.group(4)} kept')
+        # (From 0539, where its export is 0539's (samnmax-v52): the hand freed
+        # and the bowling ball.)
+        sball = re.search(r"selftest Sam & Max's bowling ball: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        ballCases = 1 if exported_since(worlds, 'samnmax', 52) and all((worlds/f'samnmax-{room}.svw').exists() for room in (11, 16, 24, 45)) else 0
+        if (ballCases and not sball) or (sball and (sball.group(5) != '0' or sball.group(1) != sball.group(2) or int(sball.group(2)) < ballCases or
+                (ballCases and (int(sball.group(3)) < 1 or int(sball.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s bowling ball as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if ballCases:
+            print(f'PASS: {sball.group(1)} of Sam & Max\'s bowling ball played as a player plays it (the hand freed, on the retriever, the ball got), {sball.group(3)} lines said, {sball.group(4)} kept')
         # (From 0521, where its export is 0521's (samnmax-v50): the gourd.)
         sgourd = re.search(r"selftest Sam & Max's gourd: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         gourdCases = 1 if exported_since(worlds, 'samnmax', 50) and all((worlds/f'samnmax-{room}.svw').exists() for room in (44, 57)) else 0

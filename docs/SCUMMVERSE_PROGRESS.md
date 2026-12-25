@@ -41028,3 +41028,160 @@ Not tested on an iPhone.
   but the version block (kept value bit 47 by its kept-values row; kept
   class + 73 only read). Stacked in number order (bootstrap applies by
   name).
+
+## Patch 0539 — Sam & Max's hand freed by Snuckey's clerk's talk, put on the ball retriever, the bowling ball got (samnmax export version 52)
+
+Written on 0521 (samnmax export version 50), on the trees of snmb's final
+0521. Plan: Sam & Max plan item D7 (rooms 11, 24 and 45). Checked against the
+original's scripts, read with descumm. Nothing was copied: numbers only.
+
+- What was wrong, traced.
+  - The hand (152, room 16) starts with classes 2, 6 and 15. Class 6 is
+    "still in its jar".
+  - Snuckey's clerk (room 11, costume 63, global script 67):
+    - His talk opens with a greeting menu. Then comes his own menu, which
+      offers choice 1034 (the jar) only with bit 38 set, the hand carried
+      and its class 6 set.
+    - Bit 38 is set the first time one of his own questions (1001, 998,
+      997 or 1000) is asked with it clear. The talk then goes back to his
+      menu.
+    - Choosing 1034 clears the hand's class 6.
+  - The ball retriever (242, room 24), verb 3 with the hand:
+    - The hand out of its jar and carried, the retriever carried: class 12
+      set on the retriever, the hand used up (global 32). No line is said.
+    - Otherwise: its refusal's lines.
+  - The bowling ball (430, room 45), verb 3 with the retriever, the ball
+    not carried:
+    - With the retriever's class 12 set: local 210, a cut-scene. Bit 216 is
+      set while it runs. The retriever's classes 6 (the magnet, 176) and 7
+      (the cup, 135) are cleared and those two are given back. The ball is
+      given (global 54) and drawn in its state 3.
+    - Otherwise: lines.
+  - Before this patch:
+    - The talk was exported only from the game's start (the hand in its
+      jar). 1034 was never offered.
+    - Class 6 was not kept, so the hand never left its jar, the retriever
+      never got it, and the ball could never be had.
+  - The existing 0326 rows ({6, 24, 242, Use, 176/135}, read by
+    kWorldClassValue + 12) already give the magnet and the cup on the
+    retriever by its hand. This patch uses them unchanged.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldKeptClasses:
+    - +208 to +213 are rows of no game ({-1, 0, 0}), left for other
+      patches' slots (snmc uses +208).
+    - +214 is {6, 152, -6}: the hand's class 6, given as its negative, so
+      it is kept as 1 once it has been taken.
+    - 208 rows become 215.
+  - kWorldKeptValues: + 214 {1} and bit 38 {1}.
+  - kWorldValueBits:
+    - +27 to +45 are rows of no game.
+    - +46 is {kWorldClassValue + 12, + 13, + 14} at values 1, 3 and 5: the
+      retriever's hand, magnet and cup. The magnet and the cup only come
+      once the hand is on it, and never both.
+  - kWorldValueReaders:
+    - {6, 24, 242, Use, 152} read by + 214. It is a box use, filed under
+      room 24 as kWorldBoxUses files them.
+    - {6, 45, 430, Use, 242} read by kWorldBitsValue + 46.
+  - kWorldCarriedValues: 1 row, provisional index +12, renumber at stack.
+    - The row is {6, {16}, {152}}: the hand carried. Its only name is
+      `kWorldSamnmaxHandCarried` (kWorldCarriedValue + 12), so renumbering
+      is a single edit.
+    - The coordinator first approved +11. That was corrected to +12,
+      because +11 is Fate of Atlantis's figurine on this base.
+    - Coordinator's note: on the stacked tree, +12/+13 belong to MI1's 0491
+      and +14 to +16 to mi1a. The stacked index will be >= +17; renumber.
+  - kWorldTalks: the clerk's row {6, 11, kWorldPersonThing + 63, Talk, 63}
+    now reads kWorldSamnmaxHandCarried, with also bit 38 and + 214. The
+    talk export plays it with the hand carried and at each value of the
+    two.
+  - samnmax 25 -> 27 (export version 52), with its version note. That is 2
+    on 0521's 25, as allocated: 26 is snmc's 0537.
+- Export and new engine: no code change. The rows above use the existing
+  mechanisms (0326 box uses, 0379 value bits, 0401 talks, 0519 carried
+  values).
+- New verbs self-test case "Sam & Max's bowling ball" (samnmaxTalksPlayed),
+  played as a player plays it through the game's own controls:
+  1. The hand, the retriever and the magnet are carried; nothing is kept.
+  2. In room 45, the retriever on the ball: its lines; the ball is not
+     got.
+  3. In the box, the hand (in its jar) on the retriever: its lines; + 12
+     stays 0 and the hand stays carried.
+  4. The clerk talked to: 1034 is not offered.
+     - One of his questions is asked in his greeting, and one in his own
+       menu (2 asked). Now 1034 is offered.
+     - 1034 is chosen, its lines said in turn, then 999.
+     - + 214 and bit 38 are 1, and the hand is still carried.
+  5. Talked to again: no 1034.
+  6. In the box, the hand on the retriever: its recorded answer, which has
+     no lines (the game says nothing). + 12 is 1, the hand is used up and
+     the retriever is kept.
+  7. The magnet on the retriever: + 13 is 1 and the magnet is used up.
+     Then through a save and a load.
+  8. In room 45, the retriever on the ball: its lines in turn as recorded
+     at + 46's value 3. The ball and the magnet are carried, + 13 is taken
+     off and + 12 kept. Then through a save and a load.
+- Tests.
+  - tools/test_panel.cpp:
+    - The kept-class row counts go 208 -> 215.
+    - The no-game padding check allows + 208 to + 213.
+    - The 0324 box-rows count leaves out room 45 and the + 214 row.
+    - The 0401 talks loop leaves out room 11, 17 -> 16.
+    - 0521's version check becomes "at least".
+    - New case "from 0539": the rows above, the padding and the version
+      (52).
+  - tools/test_talks.cpp: room 11 is left out, people 13 -> 12.
+  - tools/test_sandbox_engine.py: the new summary line is checked from
+    samnmax v52.
+
+Count changes for the stacker:
+- kept classes +7 rows (+208 to +213 padding, +214);
+- ValueBits +20 rows (+27 to +45 padding, +46);
+- CarriedValues: 1 row, provisional index +12, renumber at stack (stacked
+  index >= +17);
+- KeptValues +2;
+- ValueReaders +2;
+- samnmax version +2 (shared with 0537's +1);
+- no new pseudo-values.
+
+Tested (null backend build, on this tree):
+- Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel passed.
+- Sam & Max-only debug export (exp-0539a) exit 0. Against snmc's 0521
+  export (same tree, same binary), only these changed: samnmax-talks.svq,
+  samnmax-things.svo, and v50.svx -> v52.svx. Talks: 1499 -> 1508 menus.
+  Valued answers: 76 -> 82.
+- Verbs self-test on it: "Sam & Max's bowling ball: 1 of 1, 31 lines said
+  in turn, 1 kept through saves and loads; 0 failed".
+  - Every other line is as at 0521, except Sam & Max's two-things records:
+    646 of 654 become 642 of 650. Those four records are now answered by
+    values kept. This was not traced record by record.
+  - The self-test's exit status is 17, as at 0521 (its old failing lines).
+- Doors and tour self-tests exit 0.
+- Mutations, each confirmed caught:
+  - In test_panel:
+    - the talk's also + 214 dropped;
+    - the ball's reader reading + 26;
+    - the hand's class 6 given as 6, not -6;
+    - the carried row's thing 153;
+    - + 46's values without 3.
+  - Exported and played (verbs self-test): the carried row's thing 153
+    makes the case fail.
+  - NOT caught by the self-test: the talk's also + 214 dropped (the case
+    still passes). It is caught only by test_panel.
+- Two full exports of all 12 games with the final 0539 binary (run after
+  0540 was built): byte-identical (1274 files). Against worlds-1 (0521's)
+  only samnmax files differ: things.svo, talks.svq, c296.svc, and the
+  marker v43 -> v52. Their 82 samnmax files are the same as the Sam &
+  Max-only export's.
+- The full tools/test_sandbox_engine.py was run only on 0540's full export
+  (see doc-0540), not on 0539's.
+- Not tested on an iPhone.
+
+- Stacked in stack17 on 0538: snmd's final; version samnmax 27 (0537's 26
+  before it, as snmd planned); kept class + 214 after + 209 to + 213 rows of
+  no game (+ 208 0537's), test_panel's kept-class totals 215 (0537's and
+  0538's asserts too); ValueBits + 46 after + 45 no game (+ 44 0536's: its
+  range check lets + 44 be Day of the Tentacle's); its carried row
+  renumbered kWorldCarriedValue + 17 (snmd's provisional + 12; + 12 to + 16
+  Monkey Island's 0491/0507/0508), by its name kWorldSamnmaxHandCarried;
+  value-readers rows after 0537's; test_panel's box-rows check skips both
+  0537's room 59 and 0539's; 0537's case asks its version >= 26.

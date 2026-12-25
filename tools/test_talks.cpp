@@ -1333,7 +1333,7 @@ int main() {
 		for (const WorldTalkIcons &i : kWorldTalkIcons) assert(worldTalkIcons(i.game) == &i && i.slots > 0 && i.blankFirst <= i.blankLast && i.choice > 0);
 		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0, gives = 0;
 		for (const WorldTalk &t : kWorldTalks) {
-			if (t.game != snm || t.room == 57) continue; // (from 0521 room 57's, by its bits and giving the gourd: tools/test_panel.cpp's case)
+			if (t.game != snm || t.room == 57 || t.room == 11) continue; // (from 0521 room 57's, by its bits and giving the gourd; from 0539 room 11's, by the hand carried: tools/test_panel.cpp's cases)
 			people += t.object == kWorldPersonThing + t.costume;
 			things += t.object < kWorldPersonThing;
 			cone += t.room == 17 && t.object == 174 && t.costume == 81;
@@ -1344,7 +1344,7 @@ int main() {
 			assert(t.kind == kWorldVerbTalk && !t.reads && (!t.gives || (t.room == 30 && t.costume == 158 && t.gives == 298) || (t.room == 52 && t.costume == 253 && t.gives == 485)));
 			gives += t.gives != 0;
 		}
-		assert(people == 13 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267; from 0462 13, the four whose strips page)
+		assert(people == 12 && things == 4 && cone == 1 && doug == 1 && freaks == 3 && gives == 2 && worldExportVersion("samnmax") >= 37); // (from 0401: 5 people before, none giving; from 0449 9, room 53's of costume 267; from 0462 13, the four whose strips page; from 0539 12, room 11's in its own case)
 	}
 	// (From 0330 things carried a talk reads, kWorldCarriedValues: of a later
 	// game, one to four things each of a place of it, once, none a value
