@@ -41532,3 +41532,158 @@ Not tested on an iPhone.
   check after 0531's; kWorldKeptDraws/state/arrival-class tails after
   stack16's and 0522/0523's rows; check_cat_picks placed before talk_steps
   (moneys= kept). No shared slots.
+
+## Patch 0542 — Fate of Atlantis's desert dig: the hatch, 1011 put in and taken back, 924 fixed by the powered figurine (atlantis export version 52)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 52 ("atlantis-v52", catalog `? 27`; the stacker renumbers).
+Incremental on 0541. Item 11 of S/atl13/design.md, wits and team paths, in
+part (see "Not covered"). Room 67's entry, its local scripts 216 and 218,
+and the object scripts of 917, 920, 922, 924 and 929 were read with
+descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **929** (the hatch) starts shut (state 0), with class 6. 917 and 924
+  start untouchable.
+  - Open from 0: 917 and 924 become touchable. The state is 1 while 931
+    has class 12 and 929 has class 6; 3 with 931's class 12 and without
+    929's class 6; 2 and 4 the same without 931's class 12. From a state
+    past 0: a line.
+  - Close from a state past 0: state 0; 917 and 924 untouchable.
+  - Room 67's entry on the wits path takes 931's class 12 on every
+    arrival, so on that path the hatch opens at 2 or 4.
+- **917 used with 1011**: 1011 to the room (owner 15), 929 loses class 6,
+  bit 353 set, 924 renamed; 929 from 1 to 3, else to 4. **924 used with
+  1011** hands on to it (doSentence). 917 used with 931 (team path, 931
+  given in room 73): 931 loses class 12, owner 0; 929 from 1 to 2, else 4.
+- **924 picked up**: 929 below 3, a line. On the wits path with 924's
+  class 12, a line. Else 1011 given back (pickupObject from room 73), 929
+  from 4 to 2, else to 1, bit 353 clear, 929 gets class 6.
+- **924 used with 1013**: with 1013's class 12 (powered, 0512's + 82) it
+  runs local 218: with 929 past 2, actor 3 in and out, 1013 loses class
+  12, 924 gets class 12, points [95, 7]; else a line. Without the power,
+  the default answer.
+- **920** in Explore is a door to the map (room 75) in the maps file, so
+  its Use (local 201: the repair checked, the flight) is not needed to go
+  on.
+- Before this patch, none of these were value readers: 929 always opened
+  to 1, 917 and 924 used with 1011 always left 4 (played from 929 at 0),
+  924 picked up and 924 with 1013 had no answer at all.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldKeptClasses`: + 83 to + 219 held ({-1, 0, 0}, as 0499 and
+    0512 did); + 220 `{4, 924, 12}` (924 fixed); + 221 `{4, 929, -6}`
+    (1011 in: 929 without class 6). 83 → 222 rows.
+  - `kWorldKeptValues`: + 220 and + 221 {1}; `0x7000 + 929` {1, 2, 3, 4}.
+  - `kWorldPictureValues`: `{4, 67, 929}`.
+  - `kWorldPastPictures`: 929 at 2, 3 and 4 (so its rows are played from
+    each).
+  - `kWorldValueRevealeds`: 917 and 924 (played touchable, as 929's Open
+    leaves them).
+  - `kWorldValueReaders`, six rows in room 67: 929 Open and Close (reading
+    + 221); 917 and 924 Use with 1011 (reading 929's picture); 924 Pick up
+    (929's picture, also + 221); 924 Use with 1013 (+ 82, also 929's
+    picture).
+  - `kWorldValueAlsos`: the two `also`s above.
+  - Version `? 27`, header "atlantis-v52".
+  - No ValueBits row (+48 and +49 not used), no new pseudo-value, no
+    engine code: the export and the sandbox already play these tables.
+- **Sandbox.** New self-test `atlantisHatchPlayed`, printed in "verbs":
+  1. Wits path (238 kept 1, played as off it): opened, 1, 917 and 924
+     shown; 1011 used on 917: taken, + 221 at 1, 929 at 3; 924 picked up:
+     1011 carried, + 221 at 0, 929 at 1; 1011 on 924: 3; 1013 powered on
+     924: + 82 at 0, + 220 at 1; through a save and a load, both kept and
+     929 at 3; shut: 0, 917 and 924 gone; opened again: 3.
+  2. Team path: opened 1; 1011 in, 3; 924 picked up, 1; 1013 powered on
+     924 with 929 at 1: nothing, + 82 still 1, + 220 still 0.
+- **Tools.**
+  - `tools/test_panel.cpp`: new 0542 case (rows, held slots, values,
+    pictures, readers, alsos, revealeds). Changed counts: kept classes 83
+    → 222 (five places); Atlantis readers 39 → 45; Atlantis alsos 3 → 5;
+    the picture-values game list; 0512's room 67 loop skips the new rows;
+    the kept-class filler ranges.
+  - `tools/test_sandbox_engine.py`: new `check_desert_dig` (v52 on): 929
+    opened from 0 at 1 and 3 by + 221, 917 and 924 touchable; shut from 2
+    to 4, at 0, both untouchable; 917 and 924 with 1011 from 1 to 3 and 2
+    to 4, + 221 at 1; 924 picked up from 3 and 4 gives 1011 and leaves 1
+    and 2 (+ 221 at 0 where it was 1), from 1 and 2 nothing; 924 with 1013
+    fixes only with + 82 at 1 and 929 at 3 or 4. The "verbs" regex for the
+    new line (2 cases, ≥ 2 put in, ≥ 1 fixed, ≥ 1 kept, 0 failed).
+
+### Design changes and why
+
+- 929 Open and Close read + 221 only, not the path. The export's arrival
+  in room 67 with 238 kept 1 (wits) ends in room 10 at once, every try
+  (seen with a temporary probe, removed). So no wits answers can be filed
+  there. The hatch is played as off the wits path: it opens at 1 or 3,
+  not the game's 2 or 4 on that path. The other answers follow from the
+  picture, so the repair still works on every path.
+- 924 Pick up reads 929's picture and + 221 (not + 220): the game reads
+  three things there (the picture, the path, 924's class). Reading + 221
+  lets the answer leave + 221 at 0. On the wits path with 924 fixed, the
+  game says a line; here 1011 comes back, as off that path.
+- 931 (team path, given in room 73 by 0531's work) and 917 used with 931
+  are not modelled. Bit 353 (read only by 920's Use) is not kept; 920 is a
+  door.
+
+### Counts for the stacker
+
+- kWorldKeptClasses + 139 (+ 83 to + 219 held, + 220, + 221): 83 → 222.
+- kWorldKeptValues + 3; kWorldPictureValues + 1; kWorldPastPictures + 3;
+  kWorldValueRevealeds + 2; kWorldValueReaders + 6 (Atlantis 39 → 45);
+  kWorldValueAlsos + 2 (Atlantis 3 → 5).
+- test_panel + 1 PASS line.
+- Version atlantis `? 27` (v52).
+
+### Tested
+All on the user's own DOS data, null backend, through S/fix/heavy.sh.
+
+- Build: `make -j2` rc 0 (binary u3). A clean rebuild after the mutations
+  (s42) rc 0; all mutated files restored (compared).
+- `ut/run-all.sh`: 21 of 21 PASS.
+- `tools/test_panel.cpp`: exit 0, 201 PASS lines (the new 0542 case
+  included).
+- Two full exports with u3: byte-identical (`diff -rq` empty). Against
+  0541's full export, only atlantis-things.svo and the marker
+  atlantis-v51.svx → atlantis-v52.svx differ. No "world things" warnings.
+- Python checks on the full export: check_desert_dig (22 rows),
+  check_dig_wits, check_cat_picks, check_statues, check_stones,
+  check_reading, check_lit73, check_fists, check_lost2, check_lost3 and
+  check_whole_vars: all PASS.
+- Sandbox self-tests "verbs", "doors" and "tour" on the full export with
+  u3: exit 0. The hatch 2 of 2, 2 put in, 1 fixed, 1 kept, 0 failed; 0512's
+  dig 4 of 4.
+- Full `tools/test_sandbox_engine.py` on the full export: exit 0, 229 PASS
+  lines.
+- `git apply --cached` of both patches onto 0541's trees gives the same
+  trees as this one's (engine c972266e…, root f5b95d0d…).
+- Mutations:
+  - catalog, each caught (test_panel aborts, rc 134): m1 + 220's class
+    12 → 11; m2 + 221's −6 → 6; m3 929's picture 4 not kept; m4 924's Pick
+    up reading bit 353; m5 924 with 1013 without its `also`; m6 917 not
+    revealed; m7 version `? 27` → `? 26`; m8 a past picture 4 → 5; m9 929's
+    picture value in room 66.
+  - export (check_desert_dig must fail): x1 the past pictures on 928, not
+    929: caught. x2 917 not revealed: NOT caught by check_desert_dig (917's
+    rows are still filed the same; that row is checked by test_panel only,
+    m6).
+  - sandbox: e1 929's picture value read as 0: caught by "verbs" (the hatch
+    0 of 2).
+- After the last run, only the wording of check_desert_dig's PASS print was
+  changed (it still said "by the path"); the file was re-parsed, not
+  re-run.
+- Not run: the iOS build; any device test.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0541: kept classes + 220/+ 221 placed into the rows
+  of no game (+ 216 to + 219 now, after 0539/0540's + 214/+ 215) (0542's own
+  + 83 to + 219 fillers dropped); its + 83..+ 219 loop asserts "not
+  Atlantis's"; kept-class totals 222; version atlantis 27;
+  kWorldKeptValues/value-readers/picture-values tails; its touchable-things
+  row without the 0478 Full Throttle 258 row (stack16's 0489 keeps it as
+  kept class + 61); 1010's row keeps + 21 (0512 as stacked); picture-values
+  assert union.

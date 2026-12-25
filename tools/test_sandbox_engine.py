@@ -902,6 +902,64 @@ def check_dig_wits(worlds):
     return len(jar) + len(tank) + len(part) + len(opened) + len(back) + len(bead) + len(mound)
 
 
+def check_desert_dig(worlds):
+    """(From 0542) Fate of Atlantis's desert dig's hatch (room 67's 929, 917
+    and 924), wherever its export is 0542's (atlantis-v52), as their object
+    scripts and room 67's local 218 have them (read with descumm): 929
+    opened from 0 makes 917 and 924 touchable and leaves 929 at 1, 3 with
+    1011 in (kWorldClassValue + 221; the wits path's 2 and 4 not filed);
+    shut from 2 to 4, at 0; 917 used with 1011 (924 too, handed on) takes it,
+    leaves + 221 at 1 and 929 from 1 at 3, from 2 at 4; 924 picked up with
+    929 at 3 or 4 gives 1011 (from room 73) and leaves + 221 at 0 (from 1) and 929 at
+    1 or 2, at 1 or 2 nothing; 924 used with 1013 powered (+ 82 at 1) with
+    929 at 3 or 4 leaves + 82 at 0 and 924 fixed (+ 220 at 1), else neither.
+    The number of rows."""
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 52) or not path.exists():
+        return 0
+    fixed, plugged, powered = 0x5000 + 220, 0x5000 + 221, 0x5000 + 82
+    hatch = 0x7000 + 929
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 67]
+    def of(obj, kind, with_=0, frm=0):
+        return {(a[5] & 0xFF, a[5] >> 8): a for a in rows if (a[1], a[2], a[4], a[3]) == (obj, kind, with_, frm)}
+    touch = lambda a, o: [x[3] for x in a[11] if x[1] == o and x[3] & 8]
+    gives = lambda a: [x[1] for x in a[11] if x[3] == 1]
+    wrong = []
+    opened = of(929, OPEN)
+    for put in (0, 1):
+        a = opened.get((put, 0))
+        if not a or a[7].get(hatch) != 1 + 2 * put or not all(any(b & 2 for b in touch(a, o)) for o in (917, 924)):
+            wrong.append(('929 open', put, a and (a[7], touch(a, 917), touch(a, 924))))
+    for frm in (2, 3, 4):
+        shut = of(929, 5, 0, frm)
+        if not shut or any(a[7].get(hatch) != 0 or not all(any(b & 4 for b in touch(a, o)) for o in (917, 924)) for a in shut.values()):
+            wrong.append(('929 shut', frm, {k: (a[7], touch(a, 917)) for k, a in shut.items()}))
+    for obj in (917, 924):
+        put = of(obj, 8, 1011)
+        for frm, to in ((1, 3), (2, 4)):
+            a = put.get((frm, 0))
+            if not a or a[7].get(hatch) != to or a[7].get(plugged) != 1:
+                wrong.append(('1011 on', obj, frm, a and a[7]))
+    back = of(924, 3)
+    for frm in (1, 2, 3, 4):
+        for put in (0, 1):
+            a = back.get((frm, put))
+            if frm < 3 and (not a or gives(a) or a[7]):
+                wrong.append(('924 up', frm, put, a and (gives(a), a[7])))
+            if frm >= 3 and (not a or gives(a) != [1011] or a[7].get(hatch) != frm - 2 or a[7].get(plugged) != (0 if put else None)):
+                wrong.append(('924 up', frm, put, a and (gives(a), a[7])))
+    fix = of(924, 8, 1013)
+    for on in (0, 1):
+        for frm in (1, 2, 3, 4):
+            a = fix.get((on, frm))
+            ok = a and ((a[7].get(fixed) == 1 and a[7].get(powered) == 0) if on and frm >= 3 else (fixed not in a[7] and powered not in a[7]))
+            if not ok:
+                wrong.append(('924 1013', on, frm, a and a[7]))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s desert dig\'s hatch not answered as room 67\'s scripts have it: {wrong} (export atlantis again: tools/export_worlds.py)')
+    return len(opened) + len(back) + len(fix)
+
+
 def check_reading(worlds):
     """(From 0530) Fate of Atlantis's book read on its own screen, wherever
     its export is 0530's (atlantis-v49): room 83 exported; its taps (local
@@ -2650,6 +2708,9 @@ if __name__ == '__main__':
         lock = check_stone_lock(worlds)
         if lock:
             print(f'PASS: Fate of Atlantis\'s stone lock: room 81\'s grid, its targets by the picks, room 73\'s arrival from it on each path, the pedestal and the stone: {lock} rows (from 0531)')
+        hatch = check_desert_dig(worlds)
+        if hatch:
+            print(f'PASS: Fate of Atlantis\'s desert dig\'s hatch answered by 1011 in, its pictures and 1013 powered: {hatch} rows (from 0542)')
         catPicks = check_cat_picks(worlds)
         if catPicks:
             print(f'PASS: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines answered by the ones the new engine draws (209 and 210): {catPicks} rows (from 0541)')
@@ -4676,6 +4737,15 @@ if __name__ == '__main__':
         dwCases = 4 if exported_since(worlds, 'atlantis', 48) and (worlds/'atlantis-67.svw').exists() else 0
         if dwCases and (not dw or dw.group(7) != '0' or dw.group(1) != dw.group(2) or int(dw.group(2)) < dwCases or any(int(dw.group(k)) < 1 for k in (3, 4, 5, 6))):
             raise SystemExit('FAIL: Fate of Atlantis\'s dig off the fists path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0542) Fate of Atlantis's desert dig's hatch, where its export
+        # is 0542's (atlantis-v52).
+        hd = re.search(r"selftest Fate of Atlantis's desert dig's hatch: (\d+) of (\d+) played as a player plays them .*?, (\d+) put in, (\d+) fixed, (\d+) kept through saves and loads; (\d+) failed", output)
+        hdCases = 2 if exported_since(worlds, 'atlantis', 52) and (worlds/'atlantis-67.svw').exists() else 0
+        if hdCases and (not hd or hd.group(6) != '0' or hd.group(1) != hd.group(2) or int(hd.group(2)) < hdCases or int(hd.group(3)) < 2 or int(hd.group(4)) < 1 or int(hd.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s desert dig\'s hatch (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if hd:
+            print(f'PASS: {hd.group(1)} of Fate of Atlantis\'s desert dig\'s hatch played as a player plays them (929 by 1011 in, 1011 put in and taken back, 924 fixed by 1013 powered), '
+                  f'{hd.group(3)} put in, {hd.group(4)} fixed, {hd.group(5)} kept')
         # (From 0530) Fate of Atlantis's book read, where its export is 0530's
         # (atlantis-v49).
         rb = re.search(r"selftest Fate of Atlantis's reading: (\d+) of (\d+) played as a player plays them .*?, (\d+) pages, (\d+) kept through saves and loads, (\d+) dark; (\d+) failed", output)
