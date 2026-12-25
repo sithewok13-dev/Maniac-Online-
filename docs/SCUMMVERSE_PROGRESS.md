@@ -37582,3 +37582,157 @@ exports, and catalog and engine mutations. Not tested on an iPhone.
   after monkey2's 36 from 0484; none were there before); its tables
   (kWorldCastBacks, kWorldTurnLocks, kWorldTurnLockValue 0x7DC0) merged
   clean; kept class + 54 only read.
+
+## Patch 0510 — Fate of Atlantis's room 7: the cat figurines drawn, the cat's gone once taken (atlantis export version 46)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 46 ("atlantis-v46", catalog `? 21`). It is incremental on 0499
+(v45; base live 8591b97 plus atlr's 0485, 0486 and 0499) and is item 1 of
+S/atl13/design.md. Room 7 was re-read with descumm on the DOS floppy
+edition. Nothing from the game's scripts or text is copied here; numbers
+only.
+
+### What the original does
+
+- Room 7's entry (in the game proper, bit 69 set) dresses actors 5 to 8 in
+  costume 128 (elevation 20, scale 255, facing 180) at the feet of the four
+  figurines 116 (70,158), 117 (88,153), 118 (111,149) and 119 (127,146).
+  The figurines themselves are objects with no picture of their own that
+  matters: what is seen are the actors.
+- The entry finds the trap's figurine (the one with class 17) and keeps it
+  in Var[209], its actor (figurine - 116 + 5) in Var[212]; the cat's (class
+  18) in Var[210], its actor in Var[213].
+- It takes the trap's actor out of the room, and the cat's once the wax cat
+  (112) is owned by 0 or 1.
+- The cat's figurine's Pick up (local 206, verb 11 on a class-18 statue)
+  picks up 112, takes actor Var[213] out of the room and makes figurine
+  Var[210] untouchable.
+- The intro (local 207) picks the trap and the cat; local 201 makes the
+  trap's figurine untouchable. 0486 fixed them as the export has them: the
+  trap 118, the cat 119.
+
+### Why the new engine did not show it
+
+- The export draws objects, not actors: 116 to 119 were listed in picture 0
+  (nothing drawn), touchable, and the trap's 118 was touchable too.
+- atlr's note: hiding 119 after the cat is taken needs Var[210], which room
+  7's entry sets and the things export never runs.
+
+### On Var[210] (the smallest faithful way)
+
+Var[209], [210], [212] and [213] are scratch variables that about 30 rooms
+reuse, so their value at the export's start says nothing about room 7. The
+entry sets them on every arrival in the game proper. The export already has
+the mechanism for exactly this: `kWorldArrivalVars` rows with `always` 1 are
+written on every arrival, in the scene export and in the things export's
+arrival. Two rows, as the entry sets them for 0486's fixed cat:
+`{4, 7, 210, 119, 1}` and `{4, 7, 213, 8, 1}` (119 - 116 + 5 = 8). No engine
+change is needed for the variable, and nothing outside room 7 reads it.
+
+The trap's figurine: one `kWorldArrivalClasses` row of `var` 0 (0464's
+"on every arrival"), `{4, 7, 0, 0, 118, 32}`: 118 untouchable, as local 201
+leaves it, and never drawn (no actor row).
+
+A probe build (removed before the patch) printed the values the things
+export starts room 7 with: Var[209], [210], [212] and [213] all 0, bit 69
+set (the game proper), 118 with class 17 only (not 32: touchable), 119 with
+class 18. So the cat's Pick up, as exported before, made object 0
+untouchable and moved actor 0: the figurine stayed. With the two arrival
+rows it is 119 and actor 8, as in the game.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldActorThings` gains `{4, 7, 116, 128, 70, 138, 180, 0, 0, 0}`,
+    `{4, 7, 117, 128, 88, 133, 180, 0, 0, 0}`,
+    `{4, 7, 119, 128, 127, 126, 180, 0, 0, 0}` (feet less the elevation of
+    20), appended after the last row. None for 118.
+  - `kWorldArrivalVars`: the two `always` rows above.
+  - `kWorldArrivalClasses`: the 118 row above.
+  - Version `? 21`, header "atlantis-v46".
+- **Export (engines/scumm/scummverse_world_export.inc).** One new rule in
+  the things listing: a thing of `kWorldActorThings` that is touchable and
+  in its place as the export starts is listed in picture 1, the costume, as
+  the new engine shows such a thing while touchable (pictureOf in
+  scummverseExportOwnAnswers already answers 1 for it). Every older actor
+  thing (other games) starts untouchable or already at picture 1, so their
+  files do not change (checked: the full exports differ from 0499's only in
+  Atlantis's files).
+- **Sandbox (engines/scummverse/sandbox.cpp, .h).** A verbs self-test,
+  `atlantisStatuesPlayed`, 3 cases: room 7 come into, 116, 117 and 119
+  drawn (picture 1 over picture 0) and 118 neither drawn nor touchable; 119
+  picked up, the wax cat carried, 119 neither drawn nor touchable, 116 and
+  117 still drawn; the same through a save and a load.
+- **Sandbox, the "unanswered" defaultQuiet check.** It now skips an answer
+  from picture 0 of a thing of `kWorldActorThings`. Such a thing is in its
+  picture 1 whenever it can be tapped, so the export's run "from 0" is its
+  run from 1 and ends at 1. With the figurines now shown, their Open, Close,
+  Push and Pull from 0 (no script entry) read as "changing it" in a
+  defaultQuiet game: 12 failures on the first run, none with the skip. The
+  same skip drops Full Throttle's 2 such records from its count of records
+  "changing it" (164 -> 162 counted, 2 -> 0 changing); Full Throttle is not
+  defaultQuiet, so that count never failed anything.
+- **Tools.** test_panel: a 0510 case (the three rows, costume 128, the
+  elevation, no row for 118 or 112, the 118 arrival class, the two arrival
+  variables, version 46), and two Loom asserts that counted every
+  `kWorldArrivalVars`/`kWorldArrivalClasses` row now skip room 7 of game 4.
+  test_sandbox_engine.py: `answer_effects`, `check_statues`, the statues
+  verbs line (3 cases from v46).
+
+### Tests
+
+All runs through S/fix/heavy.sh, make -j2, on a fresh configure of
+S/atla/root/build/null (absolute engine/configure path).
+
+- Build rc 0. ut/run-all.sh: 21/21 PASS. test_panel: 196 PASS, the 0510 case
+  among them.
+- Atlantis-only export rc 0, no world-things warning. Python on it and on
+  the full export: check_statues 4, check_stones 27, check_fists 15,
+  check_lost2 8, check_lost3 4; on the full export also check_whole_vars
+  565, check_arrivals 19, check_things 52. All PASS.
+- Two full exports (12 games) byte-identical (diff -rq: 0 lines). Against
+  0499's full export (atlr exp/s4-f1): 4 entries differ, all Atlantis's:
+  atlantis-7.svw, atlantis-things.svo, and the v45 marker replaced by v46.
+  No other game's file changed.
+- Room 7 in the full export: 116, 117 and 119 listed at picture 1,
+  touchable, each with two scene pictures; 118 at 0, untouchable, no scene
+  picture. 119's Pick up from 1 ends at 0, untouchable (flags bit 3), gives
+  112.
+- Self-tests on the full export: doors PASS (1873 tried, 0 failed), tour
+  PASS (796 stops, 0 failed). verbs: FAIL on the first binary (12, the
+  defaultQuiet check above); with the skip (bin-s2, its Atlantis export
+  byte-identical to the first binary's) PASS, statues "3 of 3 ... 3 drawn,
+  1 kept ...; 0 failed" (the test_sandbox_engine.py regex checked against
+  that output by hand: it matches). Against 0499's binary's verbs output
+  (atlr log-s6): one line more (statues); Atlantis's own-sentences line
+  3781 of 3894 -> 3765 of 3878 records of 258 -> 257 things (118's 16
+  answers gone: it is untouchable now), pictures changed 103 -> 127 (the
+  figurines' runs from 0 now end at 1); its two-things line 2758 -> 2748
+  (118's). Atlantis's fist fight (37 -> 64 turns), Full Throttle's ride and
+  Monkey Island's sword fighting (53 -> 41 fights) differ in their counts
+  only, all still "0 failed": the new self-test enters rooms, and each
+  entry draws from the sandbox's random stream, so later random-driven
+  tests run differently.
+- Mutations, each caught:
+  - test_panel (each aborts after 174 PASS): 119's row removed; a row for
+    118 added; version left at 20; 116's y off by 20; 118's arrival class
+    removed; the two arrival variables removed.
+  - Engine: the export's picture-1 rule disabled (rebuilt, Atlantis export
+    overlaid on the full export): check_statues FAIL, and the verbs statues
+    line "0 of 3 ...; 3 failed" (FAIL).
+- Not run: the story differential (Explore-only change; catalog, export and
+  sandbox code that story play never reaches), test_all_data.py.
+
+### Counts the stacker must fix
+
+- `kWorldActorThings` +3 (Atlantis's first rows).
+- `kWorldArrivalVars` +2, `kWorldArrivalClasses` +1 (Atlantis's first rows
+  of each); the Loom asserts in test_panel that counted them all now skip
+  game 4's room 7.
+- No kept class, no kept value, no new pseudo-value.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0509: arrival-class tail merged (Loom 682 row then
+  Atlantis 118); test_panel Loom golds loop and arrival loop keep both
+  exceptions (Loom room 46 and Atlantis room 7).

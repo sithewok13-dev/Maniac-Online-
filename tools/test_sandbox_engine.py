@@ -802,6 +802,58 @@ def check_stones(worlds):
     return len(rows) + 1
 
 
+def answer_effects(path):
+    """(From 0510) A things file's answers ("SVO9" and on) as
+    {(room, object, verb kind, the picture played from, the thing with it):
+    (its picture after, its flags, [(place, object, picture, byte) of each
+    of its others])}, read as answer_others reads them; none from an older
+    file."""
+    data = path.read_bytes() if path.exists() else b''
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
+    if data[:4] not in (b'SVO9', b'SVOA', b'SVOB', b'SVOC'):
+        return {}
+    p = 6
+    for _ in range(struct.unpack_from('<H', data, 4)[0]):
+        p += 4 + 5 * struct.unpack_from('<H', data, p + 2)[0]
+    count, p, found = struct.unpack_from('<H', data, p)[0], p + 2, {}
+    for _ in range(count):
+        key = struct.unpack_from('<HHBBH', data, p)
+        after, flags = data[p + 8], data[p + 9]
+        p += 10
+        found[key] = (after, flags, [struct.unpack_from('<HHBB', data, p + 1 + 6 * k) for k in range(data[p])])
+        p += 1 + 6 * data[p]
+        lines, p = data[p], p + 1
+        for _ in range(lines):
+            speaker, p = data[p], p + 1
+            p += (2 if speaker not in (0, 255) else 0) + (1 if speaker else 0)
+            p += 1 + data[p]
+    return found
+
+
+def check_statues(worlds):
+    # (From 0510) Fate of Atlantis's room 7's cat figurines, wherever its
+    # export is 0510's (atlantis-v46): 116, 117 and 119 drawn as their
+    # game's entry draws them (kWorldActorThings, costume 128): listed in
+    # their picture 1, touchable, each scene picture 1 drawn over its picture
+    # 0; the trap's, 118, never (listed at 0, untouchable, no picture of it); 119 picked up
+    # from its picture 1 gives the wax cat (112) and makes it untouchable (its
+    # flags' bit 3), after in its picture 0.
+    path, scene = worlds/'atlantis-things.svo', worlds/'atlantis-7.svw'
+    if not exported_since(worlds, 'atlantis', 46) or not path.exists() or not scene.exists():
+        return 0
+    room = things_of(path).get(7, {})
+    pictures = object_pictures(scene)
+    wrong = [o for o in (116, 117, 119) if o not in room or room[o][0] != 1 or room[o][1] & AWAY or o not in pictures or len(pictures[o][5]) < 2 or pictures[o][5][1] == pictures[o][5][0]]
+    if 118 not in room or room[118][0] != 0 or not room[118][1] & AWAY or (118 in pictures and len(pictures[118][5]) > 1):
+        wrong.append(118)
+    picked = answer_effects(path).get((7, 119, PICK_UP, 1, 0))
+    if wrong or not picked or picked[0] != 0 or not picked[1] & 8 or not any(o[1] == 112 and o[3] == 1 for o in picked[2]):
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s room 7\'s cat figurines not drawn as its entry draws them, or 119 not gone once picked up: {wrong} {picked} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return 4
+
+
 def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too; from 0508 "SVQ7") talk of that place, thing and verb kind: the
@@ -2337,6 +2389,9 @@ if __name__ == '__main__':
         stones = check_stones(worlds)
         if stones:
             print(f'PASS: Fate of Atlantis\'s Thera dig answered by its path and generator, the Sunstone under 1005, room 52\'s Worldstone: {stones} answers (from 0499)')
+        statues = check_statues(worlds)
+        if statues:
+            print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
         lost2 = check_lost2(worlds)
         lost3 = check_lost3(worlds)
         if lost3:
@@ -4216,6 +4271,16 @@ if __name__ == '__main__':
         if sn:
             print(f'PASS: {sn.group(1)} of Fate of Atlantis\'s stones played as a player plays them (the Thera dig\'s Sunstone by the generator, the labyrinth\'s Worldstone), '
                   f'{sn.group(3)} stones had, {sn.group(4)} kept')
+        # (From 0510) Fate of Atlantis's statues, where its export is 0510's
+        # (atlantis-v46): room 7's figurines drawn, the trap's never; 119
+        # picked up, the wax cat carried, 119 gone, through a save and a load.
+        su = re.search(r"selftest Fate of Atlantis's statues: (\d+) of (\d+) played as a player plays them .*?, (\d+) drawn, (\d+) kept through saves and loads; (\d+) failed", output)
+        suCases = 3 if exported_since(worlds, 'atlantis', 46) and (worlds/'atlantis-7.svw').exists() else 0
+        if suCases and (not su or su.group(5) != '0' or su.group(1) != su.group(2) or int(su.group(2)) < suCases or int(su.group(3)) < 3 or int(su.group(4)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s statues (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if su:
+            print(f'PASS: {su.group(1)} of Fate of Atlantis\'s statues played as a player plays them (room 7\'s figurines drawn, the trap\'s never, 119 gone once the wax cat is taken), '
+                  f'{su.group(3)} drawn, {su.group(4)} kept')
         # (From 0312) Leaving Loom Island as a player leaves it, where its
         # export is 0312's (loom-v28): Opening spun on the sky over the cliff
         # (room 2) calls the boat (bits 3493 and 3530 kept, no line); at the

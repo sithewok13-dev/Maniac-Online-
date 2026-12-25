@@ -6780,7 +6780,7 @@ int main() {
 		}
 		assert(arrivals == 2 && readers == 11);
 		int golds = 0;
-		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.room != 41 && c.room != 46) { golds += c.game == loom; assert(c.game == loom && c.room == 28 && c.var == 202 && c.value == 1 && (c.object == 471 || c.object == 472) && c.cls == 24); }
+		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.room != 41 && c.room != 46 && !(c.game == 4 && c.room == 7) /* (from 0510 Fate of Atlantis's trap figurine: see its case) */) { golds += c.game == loom; assert(c.game == loom && c.room == 28 && c.var == 202 && c.value == 1 && (c.object == 471 || c.object == 472) && c.cls == 24); }
 		assert(golds == 2);
 		assert(worldValueRevealed(loom, 28, 468) && !worldValueRevealed(loom, 28, 469) && !worldValueRevealed(loom, 28, 466));
 		for (int straw = 473; straw <= 475; ++straw) assert(worldDraftUse(loom, 28, straw, kWorldVerbDraft + 1));
@@ -6915,7 +6915,7 @@ int main() {
 		for (const WorldValueWith &w : kWorldValuesWith) if (w.game == loom) { assert(w.var == looks && !w.from && w.value == 1 && ((w.also == 119 && w.alsoValue == 103) || (w.also == 120 && w.alsoValue == 104))); dressed = &w; ++withs; }
 		assert(dressed && withs == 2);
 		int always = 0;
-		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44) { assert(a.game == loom && a.room == 38 && a.var == 0x8000 + 3482 && a.value == 1); ++always; } // (from 0464 room 41's too: see below; from 0481 room 44's)
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.game == loom && a.room == 38 && a.var == 0x8000 + 3482 && a.value == 1); ++always; } // (from 0464 room 41's too: see below; from 0481 room 44's)
 		assert(always == 1);
 		int halls = 0, straw = 0, corpse = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
@@ -6980,7 +6980,7 @@ int main() {
 		}
 		assert(spun == 2 && emptied == 3 && corpse == 29);
 		int always = 0;
-		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44) { assert(a.room == 38 && a.var == walkedIn); ++always; } // (from 0464 room 41's too; from 0481 room 44's)
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.always && a.room != 41 && a.room != 44 && a.game == loom /* (from 0510 not Fate of Atlantis's room 7: see its case) */) { assert(a.room == 38 && a.var == walkedIn); ++always; } // (from 0464 room 41's too; from 0481 room 44's)
 		assert(always == 1 && worldExportVersion("loom") >= 43);
 	}
 	std::puts("PASS: Loom's halls' first walk-in and the straw spun to gold in the catalog (bits 217.10, 217.12 and 217.5 kept, room 37's box 8 by 86 to room 38, its ways on shut and filed open, the straw's taps by three bits, 604's by 217.5, the corpse's other drafts; the version)");
@@ -7045,6 +7045,7 @@ int main() {
 		assert(arrivals == 2 && worldLiveEntry(loom, 41) && !worldLiveEntry(loom, 43));
 		int classed = 0;
 		for (const WorldArrivalClass &c : kWorldArrivalClasses) {
+			if (c.game == 4 && c.room == 7) continue; // (from 0510 Fate of Atlantis's trap figurine: see its case)
 			if (c.room != 41) { assert(c.var || (c.room == 46 && c.object == 682)); continue; } // (from 0493 room 46's 682 on every arrival too: see below)
 			assert(c.game == loom && !c.var && !c.value && c.cls == 3 && (c.object == 632 || c.object == 631));
 			++classed;
@@ -10104,6 +10105,33 @@ int main() {
 		assert(arrivals == 2);
 	}
 	std::puts("PASS: from 0499 Fate of Atlantis's stones (owned by none as the export starts, given from room 68), the Thera dig's generator (+ 72) and Sunstone, room 52 on the fists path, in the catalog");
+	// (From 0510) Fate of Atlantis's room 7's cat figurines drawn as its entry
+	// draws them (kWorldActorThings): 116, 117 and 119 in costume 128, turned
+	// to the front, each at its actor's feet less its lift of 20; the trap's,
+	// 118, never; version 46 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 46);
+		const int figurines[3] = {116, 117, 119}, x[3] = {70, 88, 127}, y[3] = {158, 153, 146};
+		for (int k = 0; k < 3; ++k) {
+			const WorldActorThing *t = worldActorThing(atlantis, 7, figurines[k]);
+			assert(t && t->costume == 128 && t->x == x[k] && t->y == y[k] - 20 && t->facing == 180 && !t->anim && !t->openAnim && !t->openClass);
+		}
+		int rows = 0;
+		for (const WorldActorThing &t : kWorldActorThings) rows += t.game == atlantis;
+		assert(rows == 3 && !worldActorThing(atlantis, 7, 118) && !worldActorThing(atlantis, 7, 112));
+		// (The trap's, 118, untouchable on every arrival: kWorldArrivalClasses' row of `var` 0.)
+		int trap = 0;
+		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.game == atlantis) { assert(c.room == 7 && !c.var && !c.value && c.object == 118 && c.cls == 32); ++trap; }
+		assert(trap == 1);
+		// (Room 7's entry's scratch values on every arrival: the cat's figurine
+		// 210 at 119, its actor 213 at 8, 119 less 116 plus 5.)
+		int entry = 0;
+		for (const WorldArrivalVar &a : kWorldArrivalVars) if (a.game == atlantis) { assert(a.room == 7 && a.always && ((a.var == 210 && a.value == 119) || (a.var == 213 && a.value == 119 - 116 + 5))); ++entry; }
+		assert(entry == 2);
+	}
+	std::puts("PASS: from 0510 Fate of Atlantis's room 7's cat figurines drawn as actors (116, 117 and 119; the trap's, 118, never), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
