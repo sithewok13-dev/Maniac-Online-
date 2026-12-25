@@ -41383,3 +41383,152 @@ Tested (null backend build, on this tree):
   check for kWorldPatrolPanels after 0537's machines check (each its own
   loop); its sandbox patrolGiven line after 0500's sent-out line;
   export_worlds.py's table names take both; test_panel totals 216.
+
+## Patch 0541 — Fate of Atlantis's room 7: the trap's and the cat's figurines drawn by the new engine, apart, as the game draws them (atlantis export version 51)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 51 ("atlantis-v51", catalog `? 26`; the stacker renumbers, 0531
+takes v50 in parallel). Incremental on 0530. Item 17 of S/atl13/design.md.
+Room 7's entry and its local scripts 201, 206, 207 and 216 were re-read
+with descumm. Nothing was copied: numbers only.
+
+### What the original does
+
+- **Room 7's entry** (the game proper, bit 69 set) puts actors 5 to 8 on
+  the four figurines 116-119. It finds the figurine with class 17 (the
+  trap) and stores it in Var 209, and the one with class 18 (the cat) in
+  Var 210. It sets Var 212 and Var 213 from them and takes the trap's actor
+  out.
+- **Local 216** (intro skipped) draws them: the trap is getRandomNr(3) +
+  116; the cat is drawn from 116-119 again and again while it equals the
+  trap. It gives the trap class 17 and the cat class 18 (and takes them from
+  the others).
+- **Local 207** (intro played) draws the cat as trap + 1 + getRandomNr(2),
+  wrapped. Local 201 makes the trap untouchable.
+- **Local 206** (each figurine's Pick up and Look): Pick up on the one with
+  class 18 gives the wax cat (112), takes actor Var 213 out and makes it
+  untouchable (setClass [160]). On another, a line. Look on the cat adds one
+  line.
+- Before this patch, 0486 and 0510 fixed the trap at 118 and the cat at 119
+  (kWorldArrivalVars), so every new game had the same pair.
+
+### What changes
+
+- **Catalog.**
+  - `WorldKeptDraw` gets two fields: `apart` (a kept value the draw must
+    differ from: drawn again while equal, up to 64 tries) and `cls` (a class
+    the export gives the drawn object and takes from the rest of the
+    range). Every older row has both at 0, so they draw as before.
+  - New helper `worldKeptDrawn(row, draw, apartValue)`: one draw with the
+    given random function, 0 if it cannot draw (a row with `apart` before
+    that value is drawn, or every try equal).
+  - Two draw rows: `{4, 209, 116, 4, 7, 0, 0, 0, 0, 17}` (the trap) and
+    `{4, 210, 116, 4, 7, 0, 0, 0, 209, 18}` (the cat, apart from 209). This
+    is local 216's draw. Local 207's is not used: it needs the intro.
+  - `kWorldKeptValues`: 209 and 210, each {116, 117, 118, 119}.
+  - `kWorldActorThings`: 118 added (the four are drawn as actors; 0510 had
+    three). The arrival hides the drawn trap.
+  - `kWorldArrivalClasses`: 0510's always-row (118 untouchable) is replaced
+    by four rows by 209 (116-119, each untouchable when it is the trap).
+  - `kWorldValueArrivals`: four rows, room 7 by 209 at 116-119.
+  - `kWorldValueReaders`: eight rows, Look and Pick up on each of 116-119,
+    reading 210.
+  - 0510's `kWorldArrivalVars` always-rows for 210 and 213 stay: they set
+    the start values the export arrives with.
+  - Version `? 26`, header "atlantis-v51".
+  - No kept class, no ValueBits row, no new pseudo-value. Var 212 is
+    already a kept value (another use), so it is not used.
+- **Export** (arriveOnce, after the 0436 slots): when an arrival sets a
+  drawn value (its var or its `also`) of a draw row with `cls`, every
+  object of the row's range gets that class if it is the drawn one, and
+  loses it otherwise. So each reader row plays with the cat's class 18 on
+  the drawn figurine, and each arrival with the trap's class 17.
+- **Sandbox.**
+  - `keptDraw` draws through `worldKeptDrawn` with the new engine's own
+    `_draws`, passing the kept `apart` value. A value is kept only when one
+    is drawn. Rows without `apart` draw exactly as before.
+  - The trap is drawn first (row order), the cat apart from it, on the
+    first arrival at room 7 while both are 0. They are kept from then on and
+    saved and loaded like any kept value.
+  - 0486's Lost Dialogue cases (wax cat on the furnace) and 0510's statues
+    test set 209 = 118 and 210 = 119 themselves, the pair they were written
+    for.
+  - New self-test `atlantisCatPicksPlayed`, printed in the "verbs" check:
+    1. 24 fresh arrivals with a fixed seed: both drawn, in range, distinct;
+       the trap not shown; each figurine is drawn as the trap and as the cat
+       at least once.
+    2. All 12 pairs: the trap not shown; another figurine's Pick up gives
+       nothing and leaves it shown; the cat's gives 112, and the cat is then
+       neither drawn nor touchable.
+    3. Drawn, the cat picked up, saved and loaded: the pair and the wax cat
+       kept; arriving again draws nothing new.
+- **Tools.**
+  - `tools/test_panel.cpp`: a new 0541 case (the rows, the four actors,
+    every base-4 draw sequence making each of the 12 pairs, no draw before
+    the trap's). Changed counts: kWorldKeptDraws 3 → 5; Atlantis value
+    arrivals 2 → 6; Atlantis actor things 3 → 4; Atlantis readers 31 → 39;
+    room 7 readers 2 → 10; 0510's case allows the drawn form.
+  - `tools/test_sandbox_engine.py`: new `check_cat_picks` (v51 on): for
+    each figurine and each value of 210, Pick up from picture 1 gives 112
+    exactly when they match; Look has fewer lines when they do not; each
+    arrival by 209 hides exactly that figurine. `check_statues` from v51:
+    all four listed at picture 1, touchable. The "verbs" regex for the new
+    line (3 cases, ≥ 6 picks, ≥ 24 figurines, ≥ 1 kept, 0 failed).
+
+### Counts for the stacker
+
+- kWorldKeptDraws 3 → 5 (struct: + `apart`, `cls`).
+- kWorldKeptValues + 2 (209, 210).
+- kWorldValueArrivals + 4 (Atlantis 2 → 6).
+- kWorldArrivalClasses − 1 (0510's var-0 row) + 4.
+- kWorldActorThings + 1 (Atlantis 3 → 4).
+- kWorldValueReaders + 8 (Atlantis 31 → 39).
+- test_panel + 1 PASS line.
+- Version atlantis `? 26` (v51).
+
+### Tested
+All on the user's own DOS data, null backend, through S/fix/heavy.sh.
+
+- Build: `make -j2` rc 0 (binary t2). A clean rebuild after the mutations
+  (s41) rc 0. Its bytes differ from t2, as 0530's did (atlb reported the
+  same).
+- `ut/run-all.sh`: 21 of 21 PASS.
+- `tools/test_panel.cpp`: exit 0, 200 PASS lines (the new 0541 case
+  included).
+- Two full exports with t2: byte-identical (`diff -rq` empty). Against
+  0530's full export (atlb f1-530), 4 entries differ, all Atlantis:
+  atlantis-7.svw, atlantis-things.svo, and the marker atlantis-v49.svx →
+  atlantis-v51.svx. No "world things" warnings.
+- Python checks on the full export: check_cat_picks (84 rows),
+  check_statues, check_stones, check_reading, check_dig_wits, check_lit73,
+  check_fists, check_lost2, check_lost3 and check_whole_vars: all PASS.
+- Sandbox self-tests "verbs", "doors" and "tour" on the full export with
+  t2: exit 0. "cat and trap" 3 of 3, 9 picks drawn, 24 figurines played, 1
+  kept, 0 failed; statues 3 of 3; Lost Dialogue 8 of 8.
+- Full `tools/test_sandbox_engine.py` on the full export: exit 0, 227 PASS
+  lines.
+- `git apply --cached` of both patches onto 0530's trees gives the same
+  trees as this one's (engine 06fe9943…, root 24ef659e…).
+- Mutations, each caught:
+  - catalog (test_panel aborts, rc 134): m1 the trap's draw count 4 → 3;
+    m2 the cat's `apart` 209 → 0; m3 the cat's `cls` 18 → 17; m4 210's
+    kept values without 119; m5 an arrival class row on the wrong
+    figurine; m6 a Look row reading 209; m7 version `? 26` → `? 25`; m8
+    118's actor costume; m9 a value arrival's last value.
+  - export (check_cat_picks fails): e1 the class rule in arriveOnce
+    disabled.
+  - sandbox ("verbs" fails, the cat-and-trap test): e2 `apart` ignored
+    (drawn alike); e3 a drawn pair not kept (drawn again on every
+    arrival; the statues test fails too).
+- Not run: the iOS build; any device test. The intro-played draw (local
+  207) is not modelled.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0540: 0510's arrival-class row of 118 removed as
+  0541 replaces it (left by the tail merge, found by test_panel); version
+  atlantis 26, after 0531's 25 (stacked before it, final since); its
+  value-readers total 45 with 0531's six; its case and its sandbox suite
+  check after 0531's; kWorldKeptDraws/state/arrival-class tails after
+  stack16's and 0522/0523's rows; check_cat_picks placed before talk_steps
+  (moneys= kept). No shared slots.

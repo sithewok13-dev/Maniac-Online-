@@ -1052,14 +1052,50 @@ def check_statues(worlds):
         return 0
     room = things_of(path).get(7, {})
     pictures = object_pictures(scene)
-    wrong = [o for o in (116, 117, 119) if o not in room or room[o][0] != 1 or room[o][1] & AWAY or o not in pictures or len(pictures[o][5]) < 2 or pictures[o][5][1] == pictures[o][5][0]]
-    if 118 not in room or room[118][0] != 0 or not room[118][1] & AWAY or (118 in pictures and len(pictures[118][5]) > 1):
+    # (From 0541, atlantis-v51, the trap's and the cat's drawn by the new
+    # engine: 118 listed so too; the trap's untouchable by its arrival, see
+    # check_cat_picks.)
+    drawn = (116, 117, 118, 119) if exported_since(worlds, 'atlantis', 51) else (116, 117, 119)
+    wrong = [o for o in drawn if o not in room or room[o][0] != 1 or room[o][1] & AWAY or o not in pictures or len(pictures[o][5]) < 2 or pictures[o][5][1] == pictures[o][5][0]]
+    if 118 not in drawn and (118 not in room or room[118][0] != 0 or not room[118][1] & AWAY or (118 in pictures and len(pictures[118][5]) > 1)):
         wrong.append(118)
     picked = answer_effects(path).get((7, 119, PICK_UP, 1, 0))
     if wrong or not picked or picked[0] != 0 or not picked[1] & 8 or not any(o[1] == 112 and o[3] == 1 for o in picked[2]):
         raise SystemExit(f'FAIL: Fate of Atlantis\'s room 7\'s cat figurines not drawn as its entry draws them, or 119 not gone once picked up: {wrong} {picked} '
                          '(export atlantis again: tools/export_worlds.py)')
     return 4
+
+
+def check_cat_picks(worlds):
+    # (From 0541) Fate of Atlantis's room 7's trap's and cat's figurines,
+    # drawn by the new engine (209 and 210, kWorldKeptDraws), wherever its
+    # export is 0541's (atlantis-v51), as room 7's entry and local scripts
+    # 216 and 206 have them (read with descumm): each figurine's Look and Pick
+    # up (from its picture 1) answered at each value of 210, 116 to 119; Pick
+    # up the wax cat (112) given only on the one 210 names, Look there its
+    # own line more than on the others; the place arrived at with each value
+    # of 209 filing that figurine (and no other) changed: untouchable.
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 51) or not path.exists() or not (worlds/'atlantis-7.svw').exists():
+        return 0
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] == 7 and (116 <= a[1] <= 119 or a[1] == 0xFFFE)]
+    by = {(a[1], a[2], a[3], a[5]): a for a in rows if a[4] == 0}
+    wrong = []
+    for s in range(116, 120):
+        own = by.get((s, LOOK, 1, s))
+        for v in range(116, 120):
+            pick, look = by.get((s, PICK_UP, 1, v)), by.get((s, LOOK, 1, v))
+            if not pick or any(o[1] == 112 and o[3] == 1 for o in pick[11]) != (s == v):
+                wrong.append((s, v, 'pick'))
+            if not look or not own or (v != s and look[10] >= own[10]):
+                wrong.append((s, v, 'look'))
+        arrived = by.get((0xFFFE, 1, 0, s))
+        if not arrived or sorted(o[1] for o in arrived[11] if 116 <= o[1] <= 119) != [s]:
+            wrong.append((s, 'arrival', arrived and arrived[11]))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines not answered by the ones drawn as its scripts have them: {wrong} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return len(rows)
 
 
 def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
@@ -2614,6 +2650,9 @@ if __name__ == '__main__':
         lock = check_stone_lock(worlds)
         if lock:
             print(f'PASS: Fate of Atlantis\'s stone lock: room 81\'s grid, its targets by the picks, room 73\'s arrival from it on each path, the pedestal and the stone: {lock} rows (from 0531)')
+        catPicks = check_cat_picks(worlds)
+        if catPicks:
+            print(f'PASS: Fate of Atlantis\'s room 7\'s trap\'s and cat\'s figurines answered by the ones the new engine draws (209 and 210): {catPicks} rows (from 0541)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4612,6 +4651,17 @@ if __name__ == '__main__':
         suCases = 3 if exported_since(worlds, 'atlantis', 46) and (worlds/'atlantis-7.svw').exists() else 0
         if suCases and (not su or su.group(5) != '0' or su.group(1) != su.group(2) or int(su.group(2)) < suCases or int(su.group(3)) < 3 or int(su.group(4)) < 1):
             raise SystemExit('FAIL: Fate of Atlantis\'s statues (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0541) Fate of Atlantis's cat and trap, where its export is
+        # 0541's (atlantis-v51): room 7's trap's and cat's figurines drawn
+        # apart by the new engine, each of the 12 picks played, kept through a
+        # save and a load.
+        ct = re.search(r"selftest Fate of Atlantis's cat and trap: (\d+) of (\d+) played as a player plays them .*?, (\d+) picks drawn, (\d+) figurines played, (\d+) kept through saves and loads; (\d+) failed", output)
+        ctCases = 3 if exported_since(worlds, 'atlantis', 51) and (worlds/'atlantis-7.svw').exists() else 0
+        if ctCases and (not ct or ct.group(6) != '0' or ct.group(1) != ct.group(2) or int(ct.group(2)) < ctCases or int(ct.group(3)) < 6 or int(ct.group(4)) < 24 or int(ct.group(5)) < 1):
+            raise SystemExit('FAIL: Fate of Atlantis\'s cat and trap (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if ct:
+            print(f'PASS: {ct.group(1)} of Fate of Atlantis\'s cat and trap played as a player plays them (room 7\'s trap\'s and cat\'s figurines drawn apart, the trap\'s never drawn, the cat\'s Pick up the wax cat), '
+                  f'{ct.group(3)} picks drawn, {ct.group(4)} figurines played, {ct.group(5)} kept')
         # (From 0511) Fate of Atlantis's Thera dig's lights, where its export
         # is 0511's (atlantis-v47): dimmed with the generator stopped, lit
         # with it running, through a save and a load, off the fists path

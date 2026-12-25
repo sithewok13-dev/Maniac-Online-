@@ -5867,7 +5867,7 @@ int main() {
 		assert(indy3 >= 0 && worldExportVersion("indy3") >= 41);
 		const WorldKeptDraw *d = worldKeptDraw(indy3, 181);
 		assert(d && d->first == 164 && d->count == 3 && d->room == 22 && d->actor == 2 && !worldKeptDraw(indy3, 180) && !worldKeptDraw(indy3 == 0 ? 1 : 0, 181));
-		assert((int)(sizeof(kWorldKeptDraws) / sizeof(kWorldKeptDraws[0])) == 3 && /* (from 0436 three: Monkey Island 2's two after) */ worldKeptValue(indy3, 181) && !worldKeptStart(indy3, 181) && !worldKeptCount(indy3, 181));
+		assert((int)(sizeof(kWorldKeptDraws) / sizeof(kWorldKeptDraws[0])) == 5 && /* (from 0436 three: Monkey Island 2's two after; from 0541 five: Fate of Atlantis's two) */ worldKeptValue(indy3, 181) && !worldKeptStart(indy3, 181) && !worldKeptCount(indy3, 181));
 		for (int v = 164; v <= 166; ++v) assert(worldKeptValueAs(indy3, 181, v) == v);
 		assert(worldKeptValueAs(indy3, 181, 0) == 0 && worldKeptValueAs(indy3, 181, 163) == -1 && worldKeptValueAs(indy3, 181, 167) == -1 && worldKeptValueAs(indy3, 181, 1) == -1);
 		const int found = 0x8000 + 1487;
@@ -6685,7 +6685,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 37 /* (from 0531 the stone lock's pedestal and stone, six; from 0512 the Thera dig off the fists path, six; from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 45 /* (from 0541 room 7's figurines' Look and Pick up by the cat's, eight; from 0531 the stone lock's pedestal and stone, six; from 0512 the Thera dig off the fists path, six; from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -10888,7 +10888,7 @@ int main() {
 			high += v.object == 132 && v.kind == kWorldVerbUse && v.with == 53 && !v.need && v.reads == book && !worldValueAlso(v) && !v.bare && !v.later;
 			fallen += v.object == 133 && v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == book && !worldValueAlso(v) && !v.bare && !v.later;
 		}
-		assert(high == 1 && fallen == 1 && seven == 2 && worldKeptValue(atlantis, book) && worldKeptValueAs(atlantis, book, 1) == 1 && worldTalkChance(atlantis, book));
+		assert(high == 1 && fallen == 1 && seven == 2 + 8 /* (from 0541 the figurines' Look and Pick up by the cat's: see its case) */ && worldKeptValue(atlantis, book) && worldKeptValueAs(atlantis, book, 1) == 1 && worldTalkChance(atlantis, book));
 		assert(worldValueRevealed(atlantis, 7, 133) && !worldValueRevealed(atlantis, 7, 132) && !worldHandsOn(atlantis, 7, 132, 53) && !worldHandsOn(atlantis, 7, 53, 132));
 		const WorldFistCatch *h = worldFistCatch(atlantis, 65);
 		assert(h && h == &kWorldFistCatches[1] && h->from == 78 && h->script == 203 && !h->set && h->path == 238 && h->pathAt == 1 && !h->unless && h->beaten == 0x8000 + 319 && h->result == 367 && !h->won);
@@ -10962,7 +10962,7 @@ int main() {
 		assert(w && w->var == 238 && w->first == 2 && w->last == 2 && !w->need && !w->also && worldKeptStart(atlantis, 238) == 3 && (1 ^ worldKeptStart(atlantis, 238)) == w->first);
 		int arrivals = 0;
 		for (const WorldValueArrival &a : kWorldValueArrivals) arrivals += a.game == atlantis;
-		assert(arrivals == 2);
+		assert(arrivals == 2 + 4 /* (from 0541 room 7's four by 209: see its case) */);
 	}
 	std::puts("PASS: from 0499 Fate of Atlantis's stones (owned by none as the export starts, given from room 68), the Thera dig's generator (+ 72) and Sunstone, room 52 on the fists path, in the catalog");
 	// (From 0510) Fate of Atlantis's room 7's cat figurines drawn as its entry
@@ -10980,11 +10980,12 @@ int main() {
 		}
 		int rows = 0;
 		for (const WorldActorThing &t : kWorldActorThings) rows += t.game == atlantis;
-		assert(rows == 3 && !worldActorThing(atlantis, 7, 118) && !worldActorThing(atlantis, 7, 112));
+		const bool drawnNow = worldKeptDraw(atlantis, 209) != nullptr; // (from 0541 the trap's and the cat's drawn: 118 drawn too, see its case)
+		assert(rows == (drawnNow ? 4 : 3) && !worldActorThing(atlantis, 7, 118) == !drawnNow && !worldActorThing(atlantis, 7, 112));
 		// (The trap's, 118, untouchable on every arrival: kWorldArrivalClasses' row of `var` 0.)
 		int trap = 0;
-		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.game == atlantis) { assert(c.room == 7 && !c.var && !c.value && c.object == 118 && c.cls == 32); ++trap; }
-		assert(trap == 1);
+		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.game == atlantis && !drawnNow) { assert(c.room == 7 && !c.var && !c.value && c.object == 118 && c.cls == 32); ++trap; }
+		assert(trap == (drawnNow ? 0 : 1));
 		// (Room 7's entry's scratch values on every arrival: the cat's figurine
 		// 210 at 119, its actor 213 at 8, 119 less 116 plus 5.)
 		int entry = 0;
@@ -11204,6 +11205,59 @@ int main() {
 		assert(worldValueRevealed(atlantis, 73, 1003) && worldValueRevealed(atlantis, 73, 1006) && !worldValueRevealed(atlantis, 73, 997));
 	}
 	std::puts("PASS: from 0531 Fate of Atlantis's stone lock (room 73's 1003 and 1006, its screen room 81: its pieces, turns, regions, targets and check as its scripts make them, kWorldStoneLocks), in the catalog");
+	// (From 0541) Fate of Atlantis's room 7's trap's and cat's figurines drawn
+	// by the new engine (kWorldKeptDraws): 209 (the trap's, class 17) and 210
+	// (the cat's, class 18, apart from 209), 116 to 119, drawn in room 7,
+	// kept with those values; the four drawn as actors; the trap's
+	// untouchable on each arrival by 209 (kWorldValueArrivals and
+	// kWorldArrivalClasses, no row of `var` 0 left); Look and Pick up on each
+	// read 210. Every draw of 216's port (worldKeptDrawn) apart, each of the
+	// 12 picks made; none before 209 is drawn. Version 51 on.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4;
+		assert(sameId(kWorldGames[atlantis].gameid, "atlantis") && worldExportVersion("atlantis") >= 51);
+		const WorldKeptDraw *trap = worldKeptDraw(atlantis, 209), *cat = worldKeptDraw(atlantis, 210);
+		assert(trap && cat && trap < cat && trap->first == 116 && trap->count == 4 && trap->room == 7 && !trap->actor && !trap->slots && !trap->done && !trap->apart && trap->cls == 17);
+		assert(cat->first == 116 && cat->count == 4 && cat->room == 7 && !cat->actor && !cat->slots && !cat->done && cat->apart == 209 && cat->cls == 18);
+		for (const WorldKeptDraw &d : kWorldKeptDraws) if (d.game != atlantis) assert(!d.apart && !d.cls);
+		for (int var : {209, 210}) {
+			assert(worldKeptValue(atlantis, var) && !worldKeptStart(atlantis, var) && !worldKeptCount(atlantis, var));
+			for (int v = 116; v <= 119; ++v) assert(worldKeptValueAs(atlantis, var, v) == v);
+			assert(worldKeptValueAs(atlantis, var, 115) == -1 && worldKeptValueAs(atlantis, var, 120) == -1);
+		}
+		const int x[4] = {70, 88, 111, 127}, y[4] = {158, 153, 149, 146};
+		for (int k = 0; k < 4; ++k) {
+			const WorldActorThing *t = worldActorThing(atlantis, 7, 116 + k);
+			assert(t && t->costume == 128 && t->x == x[k] && t->y == y[k] - 20 && t->facing == 180 && !t->anim && !t->openAnim && !t->openClass);
+		}
+		int arrivals = 0, classes = 0, looks = 0, picks = 0;
+		for (const WorldValueArrival &a : kWorldValueArrivals) if (a.game == atlantis && a.room == 7) { assert(a.var == 209 && a.first == a.last && a.first >= 116 && a.first <= 119 && !a.need && !a.also && !a.at && !worldArrivalNeed(a)); arrivals |= 1 << (a.first - 116); }
+		for (const WorldArrivalClass &c : kWorldArrivalClasses) if (c.game == atlantis) { assert(c.room == 7 && c.var == 209 && c.object == c.value && c.cls == 32); classes |= 1 << (c.value - 116); }
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != atlantis || v.room != 7 || v.object < 116 || v.object > 119) continue;
+			assert(v.reads == 210 && !v.with && !v.need && !v.bare && !v.powered && !v.later && !v.kids && !v.marks && (v.kind == kWorldVerbLook || v.kind == kWorldVerbPickUp));
+			(v.kind == kWorldVerbLook ? looks : picks) |= 1 << (v.object - 116);
+		}
+		assert(arrivals == 15 && classes == 15 && looks == 15 && picks == 15);
+		// (216's port: every way of four draws (0 to 3 each) apart from each
+		// trap's, at most four tries; each pick made, none alike.)
+		bool made[4][4] = {};
+		for (int t = 116; t <= 119; ++t)
+			for (int ways = 0; ways < 4 * 4 * 4 * 4; ++ways) {
+				int n = 0, w = ways;
+				const int got = worldKeptDrawn(*cat, [&](int most) { assert(most == 3); const int d = n < 4 ? w % 4 : t - 116; ++n; w /= 4; return d; }, t);
+				if (!got) continue;
+				assert(got >= 116 && got <= 119 && got != t);
+				made[t - 116][got - 116] = true;
+			}
+		for (int t = 0; t < 4; ++t) for (int k = 0; k < 4; ++k) assert(made[t][k] == (t != k));
+		int calls = 0;
+		assert(worldKeptDrawn(*cat, [&](int) { ++calls; return 0; }, 0) == 0 && calls == 0); // (none before the trap's is drawn)
+		assert(worldKeptDrawn(*trap, [&](int most) { assert(most == 3); return 2; }, 0) == 118);
+		assert(worldKeptDrawn(*cat, [&](int) { return 1; }, 117) == 0); // (always the trap's: given up)
+	}
+	std::puts("PASS: from 0541 Fate of Atlantis's room 7's trap's and cat's figurines drawn by the new engine (209 and 210 apart, kWorldKeptDraws), in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.
