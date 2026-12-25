@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index e51bd3f0..008f2dcf 100644
+index e31b6c8f..423983f3 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1029,9 +1029,15 @@ static const int kWorldExportVersion = 25;
+@@ -1039,9 +1039,15 @@ static const int kWorldExportVersion = 25;
  // local scripts 209 and 203, 217 at 2, 218 at 2, the cat by the fence,
  // 507 touchable; the squeaky toy, 163, used with 507, local 204, 218 at 3,
  // 508 carried): "tentacle-v66".
@@ -14,12 +14,12 @@ index e51bd3f0..008f2dcf 100644
 +// at 0, bit 196): "tentacle-v67".
  inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
--	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
-+	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
  		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
-@@ -3039,6 +3045,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+@@ -3049,6 +3055,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
  	{5, 533}, // (from 0517 the human show's name tag, room 52's 533, given only by the registrar's answer, bit 80: see kWorldValueReaders)
  	{5, 147}, {5, 185}, {5, 305}, // (from 0518 what the mummy's preparation backstage takes, rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an answer of its place's: see kWorldValueReaders)
  	{5, 508}, // (from 0535 the yard's cat caught, room 49's 508, given only by the squeaky toy used with 507: see kWorldValueReaders)
@@ -27,7 +27,7 @@ index e51bd3f0..008f2dcf 100644
  	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
  	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
  	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
-@@ -4042,6 +4049,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4061,6 +4068,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{5, 0x8000 + 24, {1, 0, 0, 0}}, {5, 0x8000 + 25, {1, 0, 0, 0}}, {5, 0x8000 + 80, {1, 0, 0, 0}}, {5, 0x8000 + 103, {1, 0, 0, 0}}, {5, 222, {47, 54, 0, 0}}, // (from 0517 the mummy's skates on, its name tag on, the tag given, the show begun, and where the mummy is: see kWorldValueReaders)
  	{5, 224, {1, 2, 0, 0}}, {5, 0x8000 + 26, {1, 0, 0, 0}}, {5, 0x8000 + 27, {1, 0, 0, 0}}, {5, 0x8000 + 84, {1, 0, 0, 0}}, // (from 0518 the mummy's preparation backstage, its first and second step, the show's host gone, and its other two steps: see kWorldValueReaders)
  	{5, 217, {2, 0, 0, 0}}, {5, 218, {2, 3, 0, 0}}, // (from 0535 the yard's fence (room 49's 506) opened, and where the cat is, 2 by the fence and 3 caught: see kWorldValueReaders)
@@ -36,7 +36,7 @@ index e51bd3f0..008f2dcf 100644
  	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
  	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
  	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
-@@ -4325,7 +4334,20 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+@@ -4344,7 +4353,20 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
  	// 1 + 206, bit 2 + 207 (kWorldKeptClasses); at 0 and the five its scripts
  	// come to (29 never without 12 uncorked): kWorldBitsValue + 26. Its class
  	// 18, which no script of the game sets on it, is not kept.)
@@ -58,7 +58,7 @@ index e51bd3f0..008f2dcf 100644
  inline const WorldValueBits *worldValueBits(int game, int var) {
  	const int n = var - kWorldBitsValue;
  	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
-@@ -6152,6 +6174,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+@@ -6240,6 +6262,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	{5, 23, 161, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, {5, 23, 159, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, // (from 0516 the toy's squeak by the cat off and 161 shown)
  	{5, 52, 534, kWorldVerbTalk, 0, 0x8000 + 16, 0x8000 + 80}, // (from 0517 the registrar by the disguise and the name tag given)
  	{5, 49, 506, kWorldVerbUse, 350, 0x8000 + 16, 217}, // (from 0535 the yard's fence by the disguise and the fence opened)
@@ -66,7 +66,7 @@ index e51bd3f0..008f2dcf 100644
  	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
  	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
  	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
-@@ -7049,6 +7072,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+@@ -7141,6 +7164,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
  	// untouchable with 220.5 before it starts 205, which then stops at once,
  	// so none is filed.)
  	{2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 1, 0}, {2, 47, 0x8000 + 3525, 1, 1, 0, 0, 0, kWorldClassValue + 128, 0, 0},
@@ -74,7 +74,7 @@ index e51bd3f0..008f2dcf 100644
  	{5, 49, 218, 2, 2, 0, 0, 0, 0x8000 + 16, 1, 0}, // (from 0535 the yard with the cat by the fence, Laverne disguised, bit 16: its entry's local script 206 puts the cat there, 507 touchable (local 202); with 218 at 3 the cat is out, all as its plain arrival)
  	{5, 49, 0x8000 + 16, 1, 1, 0, 0, 0, 218, 0, 0}}; // (from 0535 the yard with Laverne disguised and the cat not yet chased, 218 at 0 (its `also` at 0: only while it is clear): local 206 puts the cat in, 505 touchable (local 201))
  // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
-@@ -7126,6 +7150,20 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+@@ -7218,6 +7242,20 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
  		if (o.game == w.game && o.room == w.room && o.first == w.first) return o.var != w.var ? w.var : o.also == w.also && o.alsoValue == w.alsoValue ? 0 : w.also;
  	return 0;
  }
@@ -95,7 +95,7 @@ index e51bd3f0..008f2dcf 100644
  // From 0300 a class of a thing that the script setting a value kept to
  // `value` sets (`set` 1) or clears (0) with it, one its own answers read (not
  // its untouchable class: those are its touches): a row of kWorldValueReaders
-@@ -9272,6 +9310,19 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+@@ -9364,6 +9402,19 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
  	// kWorldTalkCutAways. Played as Hoagie, his idle left running:
  	// kWorldTalkIdles.)
  	{5, 13, 86, kWorldVerbTalk, 0, 0x8000 + 12, 0, {0x8000 + 188, 216, 0}},
@@ -115,7 +115,7 @@ index e51bd3f0..008f2dcf 100644
  	// (From 0463 The Dig's, its topics (kWorldTalkTopicsTable, kWorldTopics):
  	// Brink (costume 15) tapped in the nest (room 44), by bits 72 and 73; in
  	// the crystal cave (room 105), by 117.)
-@@ -9509,7 +9560,11 @@ inline int worldTalkLocalCounted(int game, int script, int local, int value) {
+@@ -9601,7 +9652,11 @@ inline int worldTalkLocalCounted(int game, int script, int local, int value) {
  // untouchable; it ends in room 11 (its 52 untouchable, 57 touchable), bit 12
  // cleared, 188 set. Before, its talk was none, and the test showed 600 so.
  struct WorldTalkCutAway { short game, script; };
@@ -128,7 +128,7 @@ index e51bd3f0..008f2dcf 100644
  inline bool worldTalkCutAway(int game, int script) {
  	for (const WorldTalkCutAway &c : kWorldTalkCutAways) if (c.game == game && c.script == script) return true;
  	return false;
-@@ -9656,6 +9711,7 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+@@ -9748,6 +9803,7 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
  	// Captain Smirk's talk only with his fee not paid (bit 107): paid, his
  	// training, the duel's, kWorldTalkHandOffs.)
  	{0, 30, 401, kWorldThingPicture + 401, 1, 0, 0}, {0, 43, 592, 0x8000 + 107, 0, 0, 0},
@@ -168,10 +168,10 @@ index 50ad5337..547c2499 100644
  	{kWorldMap_ftRooms, 51, kWorldMap_ftLinks, 103, kWorldMap_ftAreas, 10},
  	{kWorldMap_digRooms, 70, kWorldMap_digLinks, 164, kWorldMap_digAreas, 3},
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index e09d68c5..27b3d967 100644
+index 939c0d82..558a34b9 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -9685,6 +9685,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -9707,6 +9707,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		if (const WorldThingState *ts = worldThingState(gameIndex, var)) return (getState(ts->object) & kObjectStateLocked) ? 1 : 0; // (from 0460 a thing's state bit 4, kWorldThingStates)
  		if (const WorldSession *k = worldSession(gameIndex, var))
  			return _currentRoom == k->room && isScriptRunning(k->script) && VAR(VAR_VERB_SCRIPT) == k->verbs ? 1 : 0;
@@ -186,7 +186,7 @@ index e09d68c5..27b3d967 100644
  		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
  			bool all = true;
  			for (int k = 0; k < kWorldCarriedMost; ++k) all = all && (!w->things[k] || getOwner(w->things[k]) == ego);
-@@ -9721,6 +9729,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -9743,6 +9751,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		if (const WorldThingState *ts = worldThingState(gameIndex, var)) { putState(ts->object, value ? getState(ts->object) | kObjectStateLocked : getState(ts->object) & ~kObjectStateLocked); return; } // (from 0460)
  		int slot = 0;
  		if (worldSession(gameIndex, var)) return;
@@ -200,7 +200,7 @@ index e09d68c5..27b3d967 100644
  		if (const WorldCarriedValue *w = worldCarriedValue(gameIndex, var)) {
  			for (int k = 0; value && k < kWorldCarriedMost; ++k) if (w->things[k] > 0 && w->things[k] < _numGlobalObjects) putOwner(w->things[k], ego);
  			return;
-@@ -10923,6 +10938,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -10945,6 +10960,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			if (menuUp() || atWait) {
  				if (!taken) { r.failed = true; mismatch("a choice not taken as a tap takes it", t.object, tapped); break; }
  				tookHold = tookHold || taps; // (from 0407 a close-up's menu up: its own verb script's, kWorldTalkTaps)
@@ -214,7 +214,7 @@ index e09d68c5..27b3d967 100644
  				// (From 0431 waiting, as a player reads it, while a script of
  				// kWorldTalkSettles runs, up to 300 frames.)
  				bool settling = false;
-@@ -11640,6 +11662,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -11662,6 +11684,12 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			for (const WorldKeptValue &k : kWorldKeptValues)
  				if (k.game == gameIndex && var && k.var == var)
  					for (short x : k.values) if (x && x >= least && !worldTalkNever(gameIndex, t.room, t.object, var, x)) values.push_back(x); // (from 0421 not one of kWorldTalkNevers)
@@ -228,10 +228,10 @@ index e09d68c5..27b3d967 100644
  			// beaten, bit 20.)
  			if (var >= 0x8000 && worldDuelValue(gameIndex, var)) values.push_back(1);
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index df900811..c00aca8b 100644
+index 84712566..4e85dc03 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -6733,6 +6733,19 @@ bool SandboxEngine::arrivedWith(int game, int room, int *key) const {
+@@ -6769,6 +6769,19 @@ bool SandboxEngine::arrivedWith(int game, int room, int *key) const {
  // makes them; filled at the kitchen's barrel, kWorldHolders).
  void SandboxEngine::arrivalShown() {
  	int key[2], after, flags, others[4 * 64], count, lines, touched[3 * 64], touchedCount = 0, self = 0;
@@ -251,7 +251,7 @@ index df900811..c00aca8b 100644
  	if (!arrivedWith(_game, _room, key) ||
  		!PanelBridge::thingAnswer(_game, _room, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, after, flags, others, count, 64, lines, key)) return;
  	for (int k = 0; k < count; ++k)
-@@ -16787,6 +16800,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -16849,6 +16862,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  		ok = ok && check(!shown(507), "the yard entered again: 507 there still (local script 206 with 218 at 3)");
  		if (ok) { ++c.played; ++c.kept; }
  	}

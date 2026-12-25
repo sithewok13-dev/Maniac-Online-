@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 008f2dcf..fef1f7da 100644
+index 423983f3..5369d4d1 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -813,6 +813,14 @@ static const int kWorldExportVersion = 25;
@@ -17,7 +17,7 @@ index 008f2dcf..fef1f7da 100644
  // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
  // the library card issued, a book checked out by a card written down,
  // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
-@@ -1042,7 +1050,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1052,7 +1060,7 @@ inline int worldExportVersion(const char *gameid) {
  		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
  		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
@@ -26,7 +26,7 @@ index 008f2dcf..fef1f7da 100644
  		same(gameid, "atlantis") ? 25 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531)
  		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
  }
-@@ -3059,6 +3067,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+@@ -3069,6 +3077,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
  	{11, 49}, {11, 53},
  	{4, 68}, // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
  	{0, 893}, {0, 884}, {0, 889}, // (from 0491 Monkey Island's cake, given only by Otis given the gopher repellent once he has had the mints, its idol, taken only by the hole walked into with the file, and the repellent, given only by the foyer's first visit (0474's): kWorldValueReaders, kWorldTalks)
@@ -34,7 +34,7 @@ index 008f2dcf..fef1f7da 100644
  	{6, 286}, // (from 0496 Sam & Max's mood ring, given only by the ball retriever with the magnet on it used on the ball of twine, room 28's 285: kWorldValueReaders)
  	{1, 690}, {1, 692}, // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
  	{7, 471}, {7, 288}}; // (from 0527 Full Throttle's bunny and 288, taken in room 54 only by bits 241 and 118: see kWorldValueReaders)
-@@ -3626,7 +3635,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+@@ -3642,7 +3651,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
  	// kWorldClassValue + 206 and + 207. Room 40's exit clears 29 while 7 (the
  	// cork, + 205) is clear (kWorldLeftSets); the globe looked at carried
  	// with 7 clear and 12 set clears 12 and 29 (kWorldValueBits' 27th row).)
@@ -50,7 +50,7 @@ index 008f2dcf..fef1f7da 100644
  static const int kWorldClassValue = 0x5000;
  // From 0331 a script session: a place one of its game's local scripts
  // (`script`) holds the one played in while it runs, its verbs and sentences
-@@ -4091,7 +4107,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4110,7 +4126,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{8, 0x8000 + 57, {1, 0, 0, 0}}, {8, 0x8000 + 170, {1, 0, 0, 0}}, {8, 0x8000 + 131, {1, 0, 0, 0}}, {8, 0x8000 + 163, {1, 0, 0, 0}}, // (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
  	{6, kWorldSessionValue + 1, {1, 0, 0, 0}}, {6, kWorldClassValue + 206, {1, 0, 0, 0}}, {6, kWorldClassValue + 207, {1, 0, 0, 0}}, // (from 0519 Sam & Max's mini-vortex booth running, the snow globe charged, charged since looked at: kWorldSessions, kWorldKeptClasses)
  	{6, 0x8000 + 169, {1, 0, 0, 0}}, {6, 0x8000 + 170, {1, 0, 0, 0}}, {6, 0x8000 + 171, {1, 0, 0, 0}}, {6, 0x8000 + 172, {1, 0, 0, 0}}, // (from 0520 Sam & Max's hot tub's four gifts given: see kWorldValueReaders)
@@ -60,7 +60,7 @@ index 008f2dcf..fef1f7da 100644
  
  inline bool worldKeptValue(int game, int var) {
  	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
-@@ -5394,6 +5411,22 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5473,6 +5490,22 @@ static const WorldValueReader kWorldValueReaders[] = {
  	// pole 518 in their pictures 1, the gourd used up (global 32); read by
  	// its own bit, as 0520's pillow, for the bit to be filed.)
  	{6, 54, 515, kWorldVerbUse, 548, 0, 0, 0, 0x8000 + 171, 0, 0, 0},
@@ -83,7 +83,7 @@ index 008f2dcf..fef1f7da 100644
  	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
  	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
  	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
-@@ -7278,7 +7311,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+@@ -7370,7 +7403,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
  	{8, 73, 497}, {8, 73, 498}, {8, 73, 502}, {8, 73, 501}, // (from 0498 501, Maggie's body: see kWorldKeptClasses) (from 0487 The Dig's lab's machine's three parts set from its panel's close-up, room 74: see kWorldTalks)
  	{7, 131, 573}, // (from 0489 Full Throttle's fender, room 144's 648, at 2 once got: see kWorldValueReaders)
  	{0, 30, 401}, // (from 0507 Monkey Island's shop's door open: see kWorldTalkBegins)
@@ -93,7 +93,7 @@ index 008f2dcf..fef1f7da 100644
  inline const WorldPictureValue *worldPictureValue(int game, int var) {
  	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
  	return nullptr;
-@@ -11607,6 +11641,7 @@ struct WorldGoesOn { short game, room; int object, with; };
+@@ -11699,6 +11733,7 @@ struct WorldGoesOn { short game, room; int object, with; };
  static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
  	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
  	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
@@ -101,7 +101,7 @@ index 008f2dcf..fef1f7da 100644
  	{6, 37, 349, 0}, // (from 0504 Sam & Max's vortex's mirror (room 37), its pick up (verb 3), into room 38 by 355 through its cut-scene, local script 218: no door now; its things export's own, played on so)
  	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
  	{9, 12, 342, 344}, // (from 0415 The Curse's ring on the porthole, above)
-@@ -12309,6 +12344,48 @@ inline const WorldTouchRun *worldTouchRun(int game, int room) {
+@@ -12401,6 +12436,48 @@ inline const WorldTouchRun *worldTouchRun(int game, int room) {
  	for (const WorldTouchRun &r : kWorldTouchRuns) if (r.game == game && r.room == room) return &r;
  	return nullptr;
  }
@@ -151,10 +151,10 @@ index 008f2dcf..fef1f7da 100644
  // of the row's turns, one or more of them.)
  inline bool worldTouchTurns(const WorldTouchRun &r, int kinds, int frames) {
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 27b3d967..862e947d 100644
+index 558a34b9..2e34ba4b 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -6032,6 +6032,29 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6054,6 +6054,29 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  						if (now != keptBefore[kv++]) { presetLeaves.push_back(k.var); presetLeaves.push_back(now); }
  					}
  				}
@@ -184,7 +184,7 @@ index 27b3d967..862e947d 100644
  				if (settles) {
  					const Common::Point at = a->getRealPos();
  					const int dir = a->getFacing();
-@@ -6211,8 +6234,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6233,8 +6256,14 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  				for (uint k = 0; placeLook && k + 2 < a.answer.others.size(); k += 3)
  					if (a.answer.others[k] == v.room && a.answer.others[k + 1] == v.object && a.answer.others[k + 2] != kGiven && !(a.answer.others[k + 2] & kScummverseTouchOnly) &&
  						Common::find(froms.begin(), froms.end(), a.answer.others[k + 2] & 0xFF) == froms.end()) froms.push_back(a.answer.others[k + 2] & 0xFF);
@@ -200,7 +200,7 @@ index 27b3d967..862e947d 100644
  				// (From 0506 one of a person's (kWorldPersonThing and their
  				// costume): given to them where its people are found, as their
  				// answers of two are (heldOn's). Sam & Max's psychic repairman
-@@ -6290,6 +6319,70 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6312,6 +6341,70 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  				warning("SCUMMVERSE world things: %s room %d: %d not turned to %d by its exit while %d is %d, or turned otherwise (kWorldLeftSets: %d, %d)", kWorldGames[gameIndex].gameid, l.room, l.var, l.to, l.whileVar, l.whileValue, got[0], got[1]);
  			else debug(1, "SCUMMVERSE world things: %s room %d: %d turned to %d by its exit while %d is %d, else kept (kWorldLeftSets)", kWorldGames[gameIndex].gameid, l.room, l.var, l.to, l.whileVar, l.whileValue);
  		}
@@ -272,10 +272,10 @@ index 27b3d967..862e947d 100644
  		// (below): Sam & Max's mood ring. Before, none was pictured, and the
  		// new engine could not carry it.)
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index c00aca8b..7f914f0d 100644
+index 4e85dc03..145f2ccc 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -455,6 +455,7 @@ bool SandboxEngine::startElsewhere(int game, int room, Common::String &problem)
+@@ -460,6 +460,7 @@ bool SandboxEngine::startElsewhere(int game, int room, Common::String &problem)
  bool SandboxEngine::enter(int game, int room, int arrival, Common::String &problem) {
  	const WorldGame &g = kWorldGames[game];
  	_showing = Showing(); // (from 0419: one shown a while is over with their place)
@@ -283,7 +283,7 @@ index c00aca8b..7f914f0d 100644
  	// (A ride's inside only on the way, by rideInside; a close-up only as its
  	// thing shows it, by closeUpShow.)
  	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
-@@ -2162,7 +2163,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
+@@ -2198,7 +2199,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
  		int bx0, by0, bx1, by1;
  		// (From 0462 a value a tap there ends ended first, kWorldTapEnds: Sam
  		// & Max's Sam taken off the big fish as he leaves the World of Fish.)
@@ -292,7 +292,7 @@ index c00aca8b..7f914f0d 100644
  	}
  	// (From 0298 the master walked or talked to, or a pirate on the map:
  	// walked up to them, their talk.)
-@@ -2208,6 +2209,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
+@@ -2244,6 +2245,7 @@ void SandboxEngine::tap(int screenX, int screenY) {
  	// (Loom's lit note is no verb: its taps walk.)
  	const int verb = !PanelBridge::loaded() ? -1 : PanelBridge::over() ? PanelBridge::pointerVerb() : PanelBridge::distaff() ? -1 : PanelBridge::selected();
  	const int kind = verb >= 0 ? PanelBridge::verbKind(verb) : (int)kWorldVerbWalk;
@@ -300,7 +300,7 @@ index c00aca8b..7f914f0d 100644
  	tapEnds(screenX, screenY, x, y, kind); // (from 0449: kWorldTapEnds)
  	// (A panel's verb is used once; a pointer stays the verb it is.)
  	if (!PanelBridge::over()) PanelBridge::select(-1);
-@@ -5731,6 +5733,44 @@ bool SandboxEngine::runRefused(int id) {
+@@ -5767,6 +5769,44 @@ bool SandboxEngine::runRefused(int id) {
  	return r && r->thing == id && keptValue(_game, r->var) && _runTicks >= 0 && _runIn;
  }
  
@@ -345,7 +345,7 @@ index c00aca8b..7f914f0d 100644
  void SandboxEngine::act() {
  	int kind = _action;
  	const int target = _target;
-@@ -5827,6 +5867,9 @@ void SandboxEngine::act() {
+@@ -5863,6 +5903,9 @@ void SandboxEngine::act() {
  		return;
  	}
  	if (!looking && !near && !acting) { say("I can't reach that."); return; }
@@ -355,7 +355,7 @@ index c00aca8b..7f914f0d 100644
  	// (From 0298 the trainer's door: his training, as his script gives it.)
  	if (duelTrain(id, kind)) return;
  	// (From 0509 a turn lock's handle while its cast is away: its step,
-@@ -10836,6 +10879,7 @@ void SandboxEngine::step(int ticks) {
+@@ -10890,6 +10933,7 @@ void SandboxEngine::step(int ticks) {
  	sessionStep(ticks); // (from 0332)
  	runStep(ticks); // (from 0483)
  	if (!_touring.on) valueClockStep(ticks); // (from 0488)
@@ -363,7 +363,7 @@ index c00aca8b..7f914f0d 100644
  	dressPoses(); // (from 0313: as a value kept says now)
  	stepAwayStep(); // (from 0292)
  	completionStep(); // (from 0336)
-@@ -20988,6 +21032,83 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+@@ -21050,6 +21094,83 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
  		c.said = gourdSaidBefore; c.choices = gourdChoicesBefore; c.tubSaid = gourdTubBefore;
  		if (ok) { ++c.gourdPlayed; ++c.gourdKept; }
  	}
@@ -447,7 +447,7 @@ index c00aca8b..7f914f0d 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
-@@ -39720,6 +39841,10 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -39940,6 +40061,10 @@ Common::Error SandboxEngine::verbsTest() {
  	warning("SCUMMVERSE sandbox selftest Sam & Max's gourd: %d of %d played as a player plays it (John Muir's portrait given to room 57's person, bit 135; out and back, 137; the gourd offered then only, taken, 136; given to the hot tub, 171; through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
  		snmTalks.gourdPlayed, snmTalks.gourdCases, snmTalks.gourdSaid, snmTalks.gourdKept, snmTalks.gourdFailed);
  	failed += snmTalks.gourdFailed;
@@ -459,10 +459,10 @@ index c00aca8b..7f914f0d 100644
  	// see samnmaxBoxPlayed.
  	const SamnmaxBox snmBox = samnmaxBoxPlayed();
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index f308408a..52870a1b 100644
+index 60b4ce99..a64c0f96 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -1304,7 +1304,8 @@ private:
+@@ -1305,7 +1305,8 @@ private:
  		int corkCases = 0, corkPlayed = 0, corkSaid = 0, corkKept = 0, corkFailed = 0; // (from 0506: the ice pick, the cork and the globe corked)
  		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; // (from 0519: the mini-vortex booth)
  		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)
@@ -472,7 +472,7 @@ index f308408a..52870a1b 100644
  	SamnmaxTalks samnmaxTalksPlayed();
  	// (From 0324 the "verbs" check's: Sam & Max's things carried used on
  	// each other in its box, as a player plays them: see samnmaxBoxPlayed.)
-@@ -1538,6 +1539,11 @@ private:
+@@ -1539,6 +1540,11 @@ private:
  	int _clockAfter = -1, _clockAfterRow = -1; // (from 0488 the ticks since an answer's clock was begun, kWorldValueClocks, and its row; -1 none)
  	void valueClockStep(int ticks); // (from 0488: kWorldValueClocks)
  	void valueClockRunOut(int game, int var); // (from 0488: kWorldValueClocks)

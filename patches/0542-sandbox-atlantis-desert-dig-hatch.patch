@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 60c4dc17..0fc88458 100644
+index e07de7cf..cf840d98 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -755,6 +755,10 @@ static const int kWorldExportVersion = 25;
@@ -13,7 +13,7 @@ index 60c4dc17..0fc88458 100644
  // From 0401 Sam & Max's again (the World of Fish's deck, room 32, arrived at
  // through its first cut-scene, its loose end taken by Max and on to the ball
  // of twine; the psychic repairman's and the bouncer's talks, their icons
-@@ -1073,7 +1077,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1083,7 +1087,7 @@ inline int worldExportVersion(const char *gameid) {
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
  		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
@@ -22,7 +22,7 @@ index 60c4dc17..0fc88458 100644
  		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
  }
  // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
-@@ -3150,7 +3154,8 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
+@@ -3160,7 +3164,8 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
  	{5, 33, 289, 2}, // (from 0439 the present's dryer shut with the sweater in, as its Use with 275 leaves it: the quarters put in from it)
  	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
  	{1, 27, 263, 2}, // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
@@ -32,7 +32,7 @@ index 60c4dc17..0fc88458 100644
  inline int worldPastPicture(int game, int room, int object) {
  	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object) return p.picture;
  	return 0;
-@@ -3687,7 +3692,18 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+@@ -3703,7 +3708,18 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
  	// at waypoint 0, array 261's first, down by 80; its hole (471) tapped,
  	// 466's class 32 taken again. Kept as + 215, 1 while pulled out. See
  	// kWorldPatrolPanels.)
@@ -52,7 +52,7 @@ index 60c4dc17..0fc88458 100644
  static const int kWorldClassValue = 0x5000;
  // From 0331 a script session: a place one of its game's local scripts
  // (`script`) holds the one played in while it runs, its verbs and sentences
-@@ -4157,7 +4173,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4176,7 +4192,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{6, kWorldClassValue + 208, {1, 0, 0, 0}}, {6, 0x7000 + 569, {1, 2, 3, 0}}, // (from 0537 Sam & Max's string tied, Rex's mouth's picture (kWorldPictureValues); the tooth given to the hot tub is 0520's bit 170: see kWorldMachines, kWorldValueReaders)
  	{6, kWorldClassValue + 214, {1, 0, 0, 0}}, {6, 0x8000 + 38, {1, 0, 0, 0}}, // (from 0539 Sam & Max's hand out of its jar, Snuckey's clerk's training told: see kWorldTalks)
  	{6, kWorldClassValue + 215, {1, 0, 0, 0}}, {6, 0x8000 + 155, {1, 0, 0, 0}}, {6, 0x8000 + 213, {1, 0, 0, 0}}, {6, 0x8000 + 77, {1, 0, 0, 0}}, {6, 0x8000 + 206, {1, 0, 0, 0}}, // (from 0540 Sam & Max's patrol halted, the droid given the ball before, the alarm: see kWorldPatrolPanels)
@@ -64,7 +64,7 @@ index 60c4dc17..0fc88458 100644
  
  inline bool worldKeptValue(int game, int var) {
  	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
-@@ -4669,6 +4688,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+@@ -4688,6 +4707,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
  	{4, 73, 1005}, // (from 0499 the Thera dig's Sunstone in the ground, made touchable by 1004 pushed with the dig lit on the fists path)
  	{4, 67, 916}, {4, 73, 1007}, // (from 0512 the desert dig's 916, made touchable by 922 used with 1014; the generator's 1007, by 1002 opened)
  	{4, 73, 1003}, {4, 73, 1006}, // (from 0531 the Thera dig's pedestal, made touchable by 998 used with 1000; the Sunstone in it, by 1003 used with 934)
@@ -72,7 +72,7 @@ index 60c4dc17..0fc88458 100644
  	{2, 28, 468}, // (from 0413 Loom's dragon asleep, made touchable by Sleep on her awake, 466 and 467)
  	{5, 39, 377}, {5, 39, 381},
  	{2, 35, 588}, {2, 35, 596}, // (from 0428 Loom's gate's ways in, made touchable by Opening on it, 589, or by its guard to Bobbin in Rusty's look)
-@@ -4869,6 +4889,25 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -4948,6 +4968,25 @@ static const WorldValueReader kWorldValueReaders[] = {
  	{4, 73, 1003, kWorldVerbUse, 934, 0, 0, 0, 0, 0, 0, 0}, {4, 73, 1006, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 650, 0, 0, 0},
  	{4, 73, 1006, kWorldVerbPush, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0}, {4, 73, 1006, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0},
  	{4, 73, 1006, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0}, {4, 73, 1006, kWorldVerbLook, 0, 0, 0, 0, kWorldClassValue + 72, 0, 0, 0},
@@ -98,7 +98,7 @@ index 60c4dc17..0fc88458 100644
  	// (From 0400 the Lost Dialogue given in Barnett College where Costa's
  	// talk has it lie (bits 217 to 219, kWorldTalkChances): the urn (68,
  	// room 4) taken once its case (65) is open, its class 6 cleared
-@@ -6364,7 +6403,9 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+@@ -6452,7 +6491,9 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	{4, 73, 1009, kWorldVerbUse, 999, kWorldClassValue + 81, kWorldClassValue + 80}, // (from 0512 the jar emptied into the tank by the generator not yet fuelled: see kWorldValueReaders)
  	{8, 32, 257, kWorldVerbUse, 661, kWorldClassValue + 30, 0x8000 + 170}, // (from 0515 The Dig's life crystals on the pool's dead creature by bit 170 too: global script 181, the revival's end, with 170 set clears it and starts 256, which puts Brink (actor 5) in the crystal cave, room 105, clears his class 8 and sets bits 131 and 163; read with descumm, nothing copied) (from 0473 Monkey Island's poodles given the meat by them asleep too, their script's line then: see kWorldValueReaders)
  	{2, 47, 697, kWorldVerbLook, 0, kWorldClassValue + 127, 0x8000 + 3525}, {2, 47, 703, kWorldVerbWalk, 0, kWorldBitsValue + 20, kWorldClassValue + 69}, // (from 0523 Loom's room 47: see kWorldValueReaders)
@@ -109,7 +109,7 @@ index 60c4dc17..0fc88458 100644
  #undef SCUMMVERSE_LOOM_CORPSE_TOO
  // From 0396 a value kept while which its game's script stands one of its
  // cast at a thing (`at`, at its walk-to point), so that what its things'
-@@ -7431,7 +7472,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+@@ -7523,7 +7564,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
  	{7, 131, 573}, // (from 0489 Full Throttle's fender, room 144's 648, at 2 once got: see kWorldValueReaders)
  	{0, 30, 401}, // (from 0507 Monkey Island's shop's door open: see kWorldTalkBegins)
  	{7, 144, 648}, // (from 0478 Full Throttle's room 131's 573 moved aside (picture 1) by the pillow's hand, which takes the pillow then: see kWorldValueReaders)
@@ -120,10 +120,10 @@ index 60c4dc17..0fc88458 100644
  	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
  	return nullptr;
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 5d839680..4e3e0601 100644
+index 52b5812a..93298dba 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -26218,6 +26218,120 @@ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
+@@ -26280,6 +26280,120 @@ SandboxEngine::AtlantisDigWits SandboxEngine::atlantisDigWitsPlayed() {
  	return c;
  }
  
@@ -244,7 +244,7 @@ index 5d839680..4e3e0601 100644
  // From 0466 the "verbs" check's (see verbsTest): Fate of Atlantis's desert
  // chaser fought on the fists path (kWorldFistCatches, its fists file). Room
  // 32 come into from room 20 by its own way with 238 at 1: his catch due,
-@@ -40454,6 +40568,11 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -40674,6 +40788,11 @@ Common::Error SandboxEngine::verbsTest() {
  	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's dig off the fists path: %d of %d played as a player plays them (the jar filled and emptied into the tank, the generator started, 1013 shown, taken and powered by a bead, 1007 and 1011, 994 on the team's path), %d fuelled, %d powered, %d parts, %d kept through saves and loads; %d failed",
  		digWits.played, digWits.cases, digWits.fuelled, digWits.powered, digWits.parts, digWits.kept, digWits.failed);
  	failed += digWits.failed;
@@ -257,10 +257,10 @@ index 5d839680..4e3e0601 100644
  	const AtlantisReading reading = atlantisReadingPlayed();
  	warning("SCUMMVERSE sandbox selftest Fate of Atlantis's reading: %d of %d played as a player plays them (937 looked at carried: its screen, room 83, its picks drawn as 98 draws them, its pages' things and text as filed by them; a tap turning to page 3, one on nothing back; not in the dig unlit), %d pages, %d kept through saves and loads, %d dark; %d failed",
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 410c74ae..1fc5cda6 100644
+index a8a75644..8a17a179 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -1381,6 +1381,8 @@ private:
+@@ -1382,6 +1382,8 @@ private:
  	AtlantisLights atlantisLightsPlayed();
  	struct AtlantisDigWits { int cases = 0, played = 0, fuelled = 0, powered = 0, parts = 0, kept = 0, failed = 0; }; // (from 0512)
  	AtlantisDigWits atlantisDigWitsPlayed();

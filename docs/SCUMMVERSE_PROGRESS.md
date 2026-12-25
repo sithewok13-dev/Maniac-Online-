@@ -42132,3 +42132,12 @@ Not tested on an iPhone.
 - Stacked in stack18 on 0533: maniac 32; kManiacGuards' rescue field and
   kManiacValueDoors merged clean (only in sandbox.cpp; no stacked patch adds
   guard rows).
+
+### 0535 to 0542 regenerated over 0532 to 0534 (stack18)
+
+0532 to 0534 (the things-file format, Maniac Mansion) were written before
+0535 to 0542 landed, and patches apply in number order, so the landed 0535
+to 0542 are regenerated here against the tree 0532 to 0534 leave. Each
+keeps its own change; only context, catalog positions and the mansion's
+version note differ (maniac 30 to 32 come from 0532 to 0534). The patches
+bootstrap to the stacked tree. Not tested on an iPhone.

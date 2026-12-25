@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index c8d9cbc8..1db76972 100644
+index 7d5e908a..0068da1f 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -832,6 +832,13 @@ static const int kWorldExportVersion = 25;
@@ -16,7 +16,7 @@ index c8d9cbc8..1db76972 100644
  // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
  // the library card issued, a book checked out by a card written down,
  // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
-@@ -1061,7 +1068,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1071,7 +1078,7 @@ inline int worldExportVersion(const char *gameid) {
  		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
  		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
@@ -25,7 +25,7 @@ index c8d9cbc8..1db76972 100644
  		same(gameid, "atlantis") ? 25 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531)
  		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
  }
-@@ -3665,7 +3672,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+@@ -3681,7 +3688,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
  	// taken: kWorldClassValue + 214. The ball retriever (242) takes the hand
  	// only so (its verb 3 with 152: class 12, + 12). See kWorldTalks and
  	// kWorldValueReaders.)
@@ -41,7 +41,7 @@ index c8d9cbc8..1db76972 100644
  static const int kWorldClassValue = 0x5000;
  // From 0331 a script session: a place one of its game's local scripts
  // (`script`) holds the one played in while it runs, its verbs and sentences
-@@ -4133,7 +4147,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4152,7 +4166,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{6, 0x8000 + 169, {1, 0, 0, 0}}, {6, 0x8000 + 170, {1, 0, 0, 0}}, {6, 0x8000 + 171, {1, 0, 0, 0}}, {6, 0x8000 + 172, {1, 0, 0, 0}}, // (from 0520 Sam & Max's hot tub's four gifts given: see kWorldValueReaders)
  	{6, 0x8000 + 135, {1, 0, 0, 0}}, {6, 0x8000 + 136, {1, 0, 0, 0}}, {6, 0x8000 + 137, {1, 0, 0, 0}}, // (from 0521 Sam & Max's gourd: John Muir's portrait given, the gourd given, room 57 left since: see kWorldTalks)
  	{6, kWorldClassValue + 208, {1, 0, 0, 0}}, {6, 0x7000 + 569, {1, 2, 3, 0}}, // (from 0537 Sam & Max's string tied, Rex's mouth's picture (kWorldPictureValues); the tooth given to the hot tub is 0520's bit 170: see kWorldMachines, kWorldValueReaders)
@@ -51,7 +51,7 @@ index c8d9cbc8..1db76972 100644
  
  inline bool worldKeptValue(int game, int var) {
  	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
-@@ -13023,11 +13038,75 @@ enum { kWorldScene = 0, kWorldMapRoom = 1, kWorldFloorPlan = 2 };
+@@ -13115,11 +13130,75 @@ enum { kWorldScene = 0, kWorldMapRoom = 1, kWorldFloorPlan = 2 };
  // verb 8; room 18's local script 202 puts them in room 19 at -20, 180: its
  // spot filed at its edge).
  struct WorldAnswerScene { short game, room, costume; };
@@ -129,10 +129,10 @@ index c8d9cbc8..1db76972 100644
  // begun by a script (kWorldScriptTalks, `talk` its kWorldTalks object):
  // the new engine, its answer played, begins that talk there while the
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 589b87ca..4c031a32 100644
+index d04608e7..99e8f0ef 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -6383,6 +6383,101 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+@@ -6405,6 +6405,101 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
  			if (!bad.empty()) warning("SCUMMVERSE world things: %s room %d: its machine (%d, %d): %s (kWorldMachines)", kWorldGames[gameIndex].gameid, m.room, m.box, m.mouth, bad.c_str());
  			else debug(1, "SCUMMVERSE world things: %s room %d: its machine (%d, %d) as named: %d frames of %d ticks, %d's pictures held %d to %d frames (kWorldMachines)", kWorldGames[gameIndex].gameid, m.room, m.box, m.mouth, held, timer, m.cycle, shortest, longest);
  		}
@@ -235,10 +235,10 @@ index 589b87ca..4c031a32 100644
  		// (below): Sam & Max's mood ring. Before, none was pictured, and the
  		// new engine could not carry it.)
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 49bd8520..23168257 100644
+index c3d2e3a5..134e0605 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -743,6 +743,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+@@ -748,6 +748,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
  	duelMap(); // (from 0298: the map's pirates)
  	dressPoses(); // (from 0313)
  	tiedPlace(); // (from 0377)
@@ -246,7 +246,7 @@ index 49bd8520..23168257 100644
  	if (!_testing) saveState();
  	return true;
  }
-@@ -2740,6 +2741,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+@@ -2776,6 +2777,7 @@ void SandboxEngine::pairUp(const Pair &p) {
  		// (From 0500 Bernard giving the Green Tentacle at his post anything,
  		// or using anything on him: sent out, nothing given, kManiacSentOuts.)
  		if ((p.kind == kWorldVerbGive || p.kind == kWorldVerbUse) && worldAppearanceGame(_onStage[p.person]) == _game && sentOut(worldAppearanceCostume(_onStage[p.person]))) return;
@@ -254,7 +254,7 @@ index 49bd8520..23168257 100644
  		// (From 0298 the master or a pirate talked to: their talk.)
  		if (p.kind == kWorldVerbTalk && duelBegin(p.person)) return;
  		// (From 0302 someone whose talk its game plays: their talk. From 0316
-@@ -5799,6 +5801,7 @@ void SandboxEngine::act() {
+@@ -5835,6 +5837,7 @@ void SandboxEngine::act() {
  	StageBridge::objectName(target, name, sizeof(name));
  	const int pictures = StageBridge::objectPictures(target), shown = StageBridge::objectShown(target);
  	const bool door = worldLinkFrom(_game, _room, id) != nullptr;
@@ -262,7 +262,7 @@ index 49bd8520..23168257 100644
  	// (The oldest games show a thing taken in its "on" picture, there in 0.)
  	const bool takenShown = worldHome(_game);
  	const bool differs = pictures > 1 && StageBridge::picturesDiffer(target, 0, takenShown ? 1 : shown);
-@@ -10534,6 +10537,7 @@ void SandboxEngine::goBack() {
+@@ -10588,6 +10591,7 @@ void SandboxEngine::goBack() {
  // back in its reading room once out of the pit (from 0338 by any way: its
  // hole's capture too).
  void SandboxEngine::answerPlaceLeft(int game, int room) {
@@ -270,7 +270,7 @@ index 49bd8520..23168257 100644
  	for (const WorldAnswerPlace &p : kWorldAnswerPlaces)
  		if (p.game == game && p.room == room && p.back && !isCarried(p.game, p.backRoom, p.back)) {
  			_touched.erase(thingKey(p.game, p.backRoom, p.back));
-@@ -10541,6 +10545,69 @@ void SandboxEngine::answerPlaceLeft(int game, int room) {
+@@ -10595,6 +10599,69 @@ void SandboxEngine::answerPlaceLeft(int game, int room) {
  		}
  }
  
@@ -340,7 +340,7 @@ index 49bd8520..23168257 100644
  bool SandboxEngine::travel(int index) {
  	const WorldMap *map = worldMap(_game);
  	if (!map || index < 0 || index >= map->linkCount) return false;
-@@ -21021,6 +21088,55 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+@@ -21083,6 +21150,55 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
  			"the gifts' bits, the totems or the gifts gone not kept through a save and a load");
  		if (ok) { ++c.tubPlayed; ++c.tubKept; }
  	}
@@ -396,7 +396,7 @@ index 49bd8520..23168257 100644
  	// (From 0539 Sam & Max's bowling ball as a player plays it (rooms 45, 11
  	// and the box; read with descumm, nothing copied): the hand (152), the
  	// ball retriever (242) and the magnet (176) carried; in room 45 the
-@@ -37062,8 +37178,13 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -37272,8 +37388,13 @@ Common::Error SandboxEngine::verbsTest() {
  	const int ownCount = snm >= 0 ? PanelBridge::effectCount(snm) : 0;
  	// (From 0402 not one a row of kWorldValueReaders answers by a value kept:
  	// its own check's, the World of Fish's big fish used alone, samnmaxTalksPlayed.)
@@ -410,7 +410,7 @@ index 49bd8520..23168257 100644
  		return false;
  	};
  	int ownAll = 0;
-@@ -40058,6 +40179,10 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -40278,6 +40399,10 @@ Common::Error SandboxEngine::verbsTest() {
  	warning("SCUMMVERSE sandbox selftest Sam & Max's hot tub: %d of %d played as a player plays it (the globe uncharged refused, the globe charged and the pillow given, their bits kept and totems drawn, room 55's totems looked at by them, through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
  		snmTalks.tubPlayed, snmTalks.tubCases, snmTalks.tubSaid, snmTalks.tubKept, snmTalks.tubFailed);
  	failed += snmTalks.tubFailed;
@@ -422,7 +422,7 @@ index 49bd8520..23168257 100644
  	warning("SCUMMVERSE sandbox selftest Sam & Max's bowling ball: %d of %d played as a player plays it (the retriever refused on the ball and the hand in its jar refused; Snuckey's clerk's talk, the jar offered once his training is told, the hand freed; the hand and the magnet on the retriever; the ball got, the magnet back; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
  		snmTalks.ballPlayed, snmTalks.ballCases, snmTalks.ballSaid, snmTalks.ballKept, snmTalks.ballFailed);
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index e7a21383..ea3464a4 100644
+index a762c801..bd306f9e 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
 @@ -294,6 +294,10 @@ private:
@@ -436,7 +436,7 @@ index e7a21383..ea3464a4 100644
  	int _spreadGroup = -1;                  // the part of the place the others were put in
  	void spreadOthers();
  	void keepOthersNear();                  // (the one played moved to another part: the others too)
-@@ -1310,6 +1314,7 @@ private:
+@@ -1311,6 +1315,7 @@ private:
  		int corkCases = 0, corkPlayed = 0, corkSaid = 0, corkKept = 0, corkFailed = 0; // (from 0506: the ice pick, the cork and the globe corked)
  		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; // (from 0519: the mini-vortex booth)
  		int ballCases = 0, ballPlayed = 0, ballSaid = 0, ballKept = 0, ballFailed = 0; // (from 0539: the hand freed, the bowling ball)

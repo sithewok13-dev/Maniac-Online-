@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index ec6093d2..e51bd3f0 100644
+index 8f95a7c6..e31b6c8f 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1024,9 +1024,14 @@ static const int kWorldExportVersion = 25;
+@@ -1034,9 +1034,14 @@ static const int kWorldExportVersion = 25;
  // and touchable; the fork, 199, with 563, 224 at 2; 147 with 561 or 563,
  // bit 27; 185 with them, bit 84; 305 given to or used with 562, local
  // script 207 played on, bit 26): "tentacle-v65".
@@ -13,12 +13,12 @@ index ec6093d2..e51bd3f0 100644
 +// 508 carried): "tentacle-v66".
  inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
--	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
-+	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 41 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
  		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
  		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
-@@ -3033,6 +3038,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+@@ -3043,6 +3048,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
  	{5, 163}, // (from 0516 the past's squeaky toy, room 23's 163, taken only by its row of kWorldValueReaders: bit 51)
  	{5, 533}, // (from 0517 the human show's name tag, room 52's 533, given only by the registrar's answer, bit 80: see kWorldValueReaders)
  	{5, 147}, {5, 185}, {5, 305}, // (from 0518 what the mummy's preparation backstage takes, rooms 21, 26 and 34's 147, 185 and 305, each touchable only by an answer of its place's: see kWorldValueReaders)
@@ -26,7 +26,7 @@ index ec6093d2..e51bd3f0 100644
  	{5, 308}, // (from 0457 the chewed gum, room 34's 308, given only by global script 56, the gum (307) chewed: kWorldValueReaders)
  	{5, 394}, // (from 0423 Day of the Tentacle's rope of Dr. Fred's bedroom, room 39, shown only once his tape is played: kWorldValueArrivals)
  	// (From 0393 Zak's: its CashCard (18, given only by an answer of two),
-@@ -4035,6 +4041,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4054,6 +4060,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{5, 0x8000 + 49, {1, 0, 0, 0}}, {5, 0x8000 + 51, {1, 0, 0, 0}}, // (from 0516 room 23's 161 made touchable, and the cat off after the toy: see kWorldValueReaders)
  	{5, 0x8000 + 24, {1, 0, 0, 0}}, {5, 0x8000 + 25, {1, 0, 0, 0}}, {5, 0x8000 + 80, {1, 0, 0, 0}}, {5, 0x8000 + 103, {1, 0, 0, 0}}, {5, 222, {47, 54, 0, 0}}, // (from 0517 the mummy's skates on, its name tag on, the tag given, the show begun, and where the mummy is: see kWorldValueReaders)
  	{5, 224, {1, 2, 0, 0}}, {5, 0x8000 + 26, {1, 0, 0, 0}}, {5, 0x8000 + 27, {1, 0, 0, 0}}, {5, 0x8000 + 84, {1, 0, 0, 0}}, // (from 0518 the mummy's preparation backstage, its first and second step, the show's host gone, and its other two steps: see kWorldValueReaders)
@@ -34,7 +34,7 @@ index ec6093d2..e51bd3f0 100644
  	{5, 0x8000 + 20, {1, 0, 0, 0}}, {5, 0x8000 + 21, {1, 0, 0, 0}}, // (from 0457 the present's dryer running and the future's to stop, as global script 54 sets them: see kWorldValueReaders and kWorldValueArrivals)
  	{5, 0x8000 + 15, {1, 0, 0, 0}}, {5, 0x8000 + 16, {1, 0, 0, 0}}, {5, 0x8000 + 19, {1, 0, 0, 0}}, {5, 0x8000 + 192, {1, 0, 0, 0}}, // (from 0477 the tentacle flag sewn, Laverne disguised, the zoo's humans let out, the roof's flag taken: see kWorldValueReaders)
  	// (From 0391 the sweater: 220 at 1 (in the present's dryer, room 33's
-@@ -4542,7 +4549,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+@@ -4561,7 +4568,8 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
  	{5, 56, 584}, {5, 56, 586}, {8, 73, 501}, // (from 0498 Maggie's body, made touchable by the machine (global script 231): see kWorldValueReaders) (from 0477 the roof's crank, made touchable by the present's crank (room 40's 401) put in its box (587, local script 209), and its flag lowered, made touchable by the crank (local script 205): see kWorldValueReaders)
  	{5, 23, 160}, {5, 23, 161}, // (from 0516 room 23's 160, made touchable by 158 used (local script 204), and 161, by global script 27: see kWorldValueReaders)
  	{5, 45, 457}, // (from 0517 room 45's mummy on skates, made touchable by the skates put on (local script 200): see kWorldValueReaders)
@@ -44,7 +44,7 @@ index ec6093d2..e51bd3f0 100644
  inline bool worldValueRevealed(int game, int room, int object) {
  	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
  	return false;
-@@ -5175,6 +5183,20 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -5254,6 +5262,20 @@ static const WorldValueReader kWorldValueReaders[] = {
  	{5, 54, 561, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 147, 0, 0, 0, 222, 0, 0, 0},
  	{5, 54, 561, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 563, kWorldVerbUse, 185, 0, 0, 0, 222, 0, 0, 0},
  	{5, 54, 562, kWorldVerbGive, 305, 0, 0, 0, 222, 0, 0, 0}, {5, 54, 562, kWorldVerbUse, 305, 0, 0, 0, 222, 0, 0, 0},
@@ -65,7 +65,7 @@ index ec6093d2..e51bd3f0 100644
  	{5, 33, 289, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0}, {5, 33, 289, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
  	{5, 33, 289, kWorldVerbUse, 0, 0, 0, 0, 0x8000 + 20, 0, 0, 0},
  	// (From 0477 Laverne's disguise and the guards it passes (rooms 20, 50,
-@@ -6129,6 +6151,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+@@ -6217,6 +6239,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	{5, 41, 423, kWorldVerbPickUp, 0, 0x8000 + 186, 0x8000 + 185}, // (from 0480 the bowling ball by the finale and Bernard small)
  	{5, 23, 161, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, {5, 23, 159, kWorldVerbUse, 0, 0x8000 + 51, 0x8000 + 49}, // (from 0516 the toy's squeak by the cat off and 161 shown)
  	{5, 52, 534, kWorldVerbTalk, 0, 0x8000 + 16, 0x8000 + 80}, // (from 0517 the registrar by the disguise and the name tag given)
@@ -73,7 +73,7 @@ index ec6093d2..e51bd3f0 100644
  	{5, 33, 289, kWorldVerbUse, 0, 0x8000 + 20, 220}, // (from 0457 the present's dryer used, running or by the sweater in it)
  	{5, 47, 472, kWorldVerbWalk, 0, 0x8000 + 16, 0x8000 + 19}, // (from 0477 the lobby's door to the yard by the disguise and the zoo's humans let out)
  	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
-@@ -7025,7 +7048,9 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+@@ -7117,7 +7140,9 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
  	// with 220.5 (bit 220.6 and its lines) is not played: the entry makes 703
  	// untouchable with 220.5 before it starts 205, which then stops at once,
  	// so none is filed.)
@@ -84,7 +84,7 @@ index ec6093d2..e51bd3f0 100644
  // From 0457 a row of kWorldValueArrivals whose entry plays a cut-scene
  // longer than the export's arrival (16 frames) at that value: arrived at so,
  // played on while it lasts (at most 600 frames), as a player watches it to
-@@ -7342,7 +7367,12 @@ struct WorldLiveEntry { short game, room; };
+@@ -7434,7 +7459,12 @@ struct WorldLiveEntry { short game, room; };
  // turned by local 207, which its entry starts while bit 221.7 is set: see
  // kWorldArrivalVars) before its lines. Before, it waited on a stroke no
  // script turned, and the spin said and changed nothing.
@@ -99,10 +99,10 @@ index ec6093d2..e51bd3f0 100644
  // played walks into it, while a value kept is so (its game's local script
  // watching their walk box): the answer of `object` by `kind` there, as a tap
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 8a94f635..df900811 100644
+index 314e87d7..84712566 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -16752,6 +16752,41 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+@@ -16814,6 +16814,41 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
  			"the show's preparation not kept through a save and a load");
  		if (ok) { ++c.played; ++c.kept; }
  	}
