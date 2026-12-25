@@ -53814,3 +53814,161 @@ Not tested on an iPhone.
   after 0652's end test, where its own tree has it. Other lines merged 3-way
   (m3.py) and checked with addcmp.py: every line it adds is in, or merged
   into a stack line. Not tested on an iPhone.
+
+## Patch 0655 — Sam & Max's menagerie (rooms 44, 47): the key on the slot frees Bruno and Trixie, kept; its way in refused during the alarm (samnmax export version 57, provisional)
+
+Written on 0654 (samnmax v56). Plan item D10 of wip/dec22/snm11/design.md.
+Read with descumm from the user's copy; nothing was copied, numbers only.
+
+### What the original does
+- **The slot (436), event 3:**
+  - with the key (459), while 436 has class 6 (as the game starts it), it
+    clears that class, stops global 88 and starts local 202;
+  - with the class already clear, a line;
+  - with anything else, global 63.
+- **Local 202**, a long cut-scene:
+  - 436 goes to state 1;
+  - the door 451 goes to state 2, then 0;
+  - Bruno and Trixie (actors 11 and 12, costumes 228 and 229 among others)
+    are shown, then put away;
+  - the jungle inn is put on the map, the key is used up (g56 and owner 0),
+    Sam is walked to 435, and g88 is started again.
+- **Room 47's entry with bit 77 set (the alarm):** local 209 walks Sam
+  straight back out to room 44 at 406. The door 406 itself (room 44, event
+  7) just loads room 47.
+
+### Before
+- The key could not be carried there until 0654.
+- The slot's use was not kept.
+- Bruno and Trixie stood in the menagerie for good.
+- The way in was never refused.
+
+### Now
+**Catalog:**
+- Kept class + 344 {6, 436, -6} and its kept value.
+- Reader {6, 47, 436, Use, 459, read by + 344}.
+- kWorldCastGones {6, 228, + 344, 47} and {6, 229, + 344, 47}. Room 55's
+  Bruno (0449) is unchanged.
+- kWorldDoorLocks {6, 44, 406, 0x8000 + 77, 0, 1}: locked while bit 77 is
+  set, with no key.
+- samnmax version line: 32, "32 from 0655" (v57, provisional).
+
+**Export:** in the held-thing block (Sam & Max's things are exported there,
+not through scummverseExportOwnAnswers, whose lock check is 0374's), a
+held-thing game's keyless lock is checked against the place the door leads
+to.
+- That place is arrived at with `var` at `locked`, and its entry is run and
+  played on (its waits counted down). It must take the one played back to
+  the door's place within 3000 frames.
+- At the other value it must not.
+- A mismatch warns "not as its script has it (where it leads …;
+  kWorldDoorLocks)", which tools/export_worlds.py already fails on.
+
+**Engine:** no new mechanism.
+- The door lock, the cast-gones and the valued answer of two are existing
+  rules.
+- A locked door says "That way is locked." (this engine's words). The lines
+  of local 209 are not said, as the design's open question 4 defaults.
+- Self-test case "Sam & Max's menagerie" (counters men*).
+
+**Root:**
+- tools/test_panel.cpp: the case "from 0655 Sam & Max's menagerie".
+  Three older asserts were loosened:
+  - 0324's reader-row count also leaves room 47 out;
+  - 0377's count of locked door rows counts the Last Crusade's own only;
+  - 0422's cast-gone room rule allows the two new rows.
+- tools/test_sandbox_engine.py: a gate from export v57 (rooms 44 and 47).
+
+### Not modelled
+- The alarm and its beams (the user's decision) and g99's first visit.
+- The caged picture before the slot; the cast's 228 and 229 stand in for
+  it.
+- The attendant's lines of l209 (the door's refusal stands for them), and
+  var268.
+
+### Tests (final tree: 0540m + 0650 to 0655, null backend)
+- Build rc 0. ut 22 of 22. test_panel passes. test_startup rc 0.
+- The export's own check: "door 406's lock 32845 as its game has it:
+  turned back from room 47 at 1, not at 0 (kWorldDoorLocks)".
+  - The slot's freeing is filed with 12 lines, + 344 at 1, 436 in
+    picture 1, the key used up and 451 in picture 0.
+  - The key at + 344 = 1 is filed with its line.
+- Sam & Max-only exports:
+  - two are byte-identical;
+  - against 0654's, only samnmax-things.svo and v56.svx -> v57.svx change.
+- Verbs self-test:
+  - "Sam & Max's menagerie: 1 of 1 played as a player plays it … 13 lines
+    said in turn, 1 kept through saves and loads; 0 failed".
+  - Every other line is as at 0654, counts included. Exit 17, as at the
+    base.
+- Full all-game exports:
+  - two are byte-identical (833 scenes, 388 characters, 12 verb panels);
+  - against 0654's, only the samnmax things file and its marker change.
+- Doors self-test rc 0. Tour rc 0 (797 stops).
+- tools/test_sandbox_engine.py: rc 0, 225 PASS, which is 0654's 224 plus
+  this case.
+- Mutations, each caught by test_panel:
+  - + 344's class -6 -> -7;
+  - the reader's `with` 459 -> 458;
+  - a cast-gone's costume 228 -> 229 (two rows of 229). The first assert
+    counted the two costumes together and missed this; they are counted
+    apart now;
+  - the cast-gone's room 47 -> 55;
+  - the lock's var 77 -> 78;
+  - the lock's room 44 -> 47;
+  - the version 32 -> 31.
+- git apply --cached chain check: 0650 to 0655 (engine) and 0651, 0652,
+  0654, 0655 (root) on 0540m give this tree.
+
+### For the stacker
+- Kept class + 344 (my range).
+- kWorldValueReaders, kWorldCastGones (2) and kWorldDoorLocks (1): one row
+  or a few each.
+- samnmax version +1 (32; v57 provisional).
+- sandbox.h: one counters line after 0654's.
+- No new tables, session values, ValueBits or pseudo-values.
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+### E4b, left out (the coordinator's decision, from the user's "patrol only jack 0")
+What the original does, as numbers only (read with descumm, nothing
+copied), so it can be built later if the user asks:
+- Room 43's entry starts global script 89 when var166 (the room come from)
+  is 42 and bits 217 and 77 are both clear.
+- g89 sets array261[0..15] to 4, then array261[8] += 40 and
+  array261[0] += 80 (so 84 at waypoint 0, 44 at waypoint 8). It sets
+  var262 = 1 and var256 = 0, then starts global script 91, the walk.
+- Room 50's verb script (local 200):
+  - a jack pulled (466 to 470, k = jack - 466): the jack's class 160 and
+    state 0, its hole (471 + k) state 1 and class 32, its picture
+    (461 + k) state 0;
+  - for jack 0, array261[0] -= 80;
+  - a jack plugged back: the reverse, and for jack 0, array261[0] += 80.
+- g91 starts the alarm (global 92) at a waypoint whose count is under 20.
+- So in the original, every arrival from room 42 (bits 217 and 77 clear)
+  sets the patrol going again with jack 0 counted as plugged, whatever the
+  panel shows. Pulling it again takes 80 off a second time.
+- 0540 keeps the patrol as a `halted` flag (kWorldClassValue + 215), not a
+  count. Building E4b faithfully would mean keeping array261[0] as a count
+  (pull -80, plug +80, 84 again on that arrival), which goes past the
+  user's simple patrol model.
+
+- Stacked in stack20 on 0654: samnmax 32 as written. Its kept class + 344 at
+  its index (padding; 377 rows), its cast-gone rows after 0614's, its door
+  lock after 0636's, its cast exception merged 3-way after the stack's. Its
+  door-lock count's change (`d.game == indy3`) would leave 0508's circus
+  tent out of the count of 2 it keeps: stacked as "not Sam & Max's" beside
+  0513's "not The Dig's Eye's", the count still 2, noted on the line. Not
+  tested on an iPhone.

@@ -1,0 +1,228 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index ba89df28..f0c087a3 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -975,6 +975,10 @@ static const int kWorldExportVersion = 25;
+ // fight, a session begun by a walk into box 2, kWorldSessionEnds; the
+ // dragon beaten by the sword, the key, 459, picked up out to room 43):
+ // "samnmax-v56" (provisional).
++// From 0655 Sam & Max's again (the menagerie, room 47: the key, 459, used
++// on its slot, 436, while it has its class 6, its local script 202; Bruno
++// and Trixie freed; room 44's way in refused while bit 77 is set):
++// "samnmax-v57" (provisional).
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -1282,7 +1286,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+-		same(gameid, "samnmax") ? 31 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652, 31 from 0654)
++		same(gameid, "samnmax") ? 32 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651, 30 from 0652, 31 from 0654, 32 from 0655)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 35 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a, 35 from 0628b)
+ }
+@@ -4222,7 +4226,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// class 6 once the heart is taken (room 48's local 208), its use refused
+ 	// since. Kept as kWorldClassValue + 341 (459's 6 taken), + 342 (457's 6
+ 	// given) and + 343 (459's 32 taken).)
+-	{6, 459, -6}, {6, 457, 6}, {6, 459, -32}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	{6, 459, -6}, {6, 457, 6}, {6, 459, -32}, 
++	// (From 0655 Sam & Max's menagerie (room 47; read with descumm, nothing
++	// copied): its slot (436), which its game starts with class 6. The key
++	// (459) used on it while it has it (its event 3) takes it and starts
++	// local script 202, the freeing; without it, a line. Kept as
++	// kWorldClassValue + 344, 436's 6 taken.)
++	{6, 436, -6},
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
+ 	// 413, given class 32 by global script 142's reveal (its menu's 501
+ 	// with 412 carried): + 370, 1 once given; 410, which its game starts
+@@ -4977,7 +4988,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}, // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+ 	{6, kWorldClassValue + 340, {1, 0, 0, 0}}, {6, 267, {1, 2, 0, 0}}, // (from 0651 Sam & Max's head taken from the display; the head piece's catches, room 45's local script 207, by kWorldKeptCounts)
+ 	{6, kWorldClassValue + 341, {1, 0, 0, 0}}, {6, kWorldClassValue + 342, {1, 0, 0, 0}}, {6, kWorldClassValue + 343, {1, 0, 0, 0}}, // (from 0654 Sam & Max's dragon come, helmet broken, heart touchable: see kWorldKeptClasses)
+-	{6, kWorldSessionValue + 25, {1, 0, 0, 0}}, {6, 0x8000 + 217, {1, 0, 0, 0}}, {6, 322, {1, 0, 0, 0}}}; // (from 0654 its dragon's fight, kWorldSessions; the heart taken, bit 217; the fights lost, 322, by kWorldKeptCounts)
++	{6, kWorldSessionValue + 25, {1, 0, 0, 0}}, {6, 0x8000 + 217, {1, 0, 0, 0}}, {6, 322, {1, 0, 0, 0}},
++	{6, kWorldClassValue + 344, {1, 0, 0, 0}}}; // (from 0655 Sam & Max's menagerie's slot used) // (from 0654 its dragon's fight, kWorldSessions; the heart taken, bit 217; the fights lost, 322, by kWorldKeptCounts)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -6719,6 +6731,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// bit 217, the helmet's class 6, bit 77 0) out to room 43.)
+ 	{6, 48, 457, kWorldVerbPickUp, 0, 0, 0, 0, 0x8000 + 77, 0, 0, 0}, {6, 49, 458, kWorldVerbUse, 0, 0, 0, 0, kWorldSessionValue + 25, 0, 0, 0},
+ 	{6, 49, kWorldPersonThing + 248, kWorldVerbGive, 458, 0, 0, 0, kWorldSessionValue + 25, 0, 0, 0}, {6, 49, 459, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 343, 0, 0, 0},
++	{6, 47, 436, kWorldVerbUse, 459, 0, 0, 0, kWorldClassValue + 344, 0, 0, 0}, // (from 0655 Sam & Max's key on the menagerie's slot: at 0 its local script 202, the freeing; at 1 a line)
+ 	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
+ 	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
+ 	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
+@@ -9784,7 +9797,12 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+ 	{4, 67, 238, 29}, {4, 68, 238, 29}, {4, 97, 0, 29},
+ 	{4, 63, 238, 64}, {4, 64, 0, 64}, // (from 0557 Fate of Atlantis's shop keeper, costume 63, in room 64 on the team's path only, its servant, 64, only on the others' (kWorldCastGoneBacks): its entry's)
+ 	{4, 45, kWorldClassValue + 256, 49}, // (from 0564 Fate of Atlantis's port official, gone from Thera's dock once 594 and 591 are free: see kWorldCastGoneBacks)
+-	{5, 252, 0x8000 + 19, 51}, {5, 253, 0x8000 + 19, 51}}; // (from 0614 the zoo's humans, gone from room 51 once the cat is let loose (global script 75, bit 19))
++	{5, 252, 0x8000 + 19, 51}, {5, 253, 0x8000 + 19, 51}, // (from 0614 the zoo's humans, gone from room 51 once the cat is let loose (global script 75, bit 19))
++	// (From 0655 Sam & Max's Bruno and Trixie (costumes 228 and 229) out of the
++	// menagerie (room 47) once freed: its local script 202 puts its actors 11
++	// and 12 away at its end, and its entry puts the caged one in only while
++	// the slot (436) has its class 6. Room 55's Bruno (0449's row) stays.)
++	{6, 228, kWorldClassValue + 344, 47}, {6, 229, kWorldClassValue + 344, 47}};
+ // From 0550 a row of kWorldCastGones (by its game, costume and room) not
+ // so while `when` is (a value kept or things carried, kWorldCarriedValues)
+ // and `butNot` (0: none) is not: they back there then.
+@@ -13373,7 +13391,13 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
+ 	// descumm, nothing copied): its walk does nothing at all while 372 is
+ 	// without class 28 (kWorldClassValue + 326: local script 2006 gives it),
+ 	// its game's sentence going nowhere; no key.)
+-	{7, 70, 372, kWorldClassValue + 326, 0, 0}};
++	{7, 70, 372, kWorldClassValue + 326, 0, 0},
++	// (From 0655 Sam & Max's way from room 44 into the menagerie (406) while
++	// bit 77 (the alarm) is set: its game lets them in, and room 47's entry
++	// (its local script 209, read with descumm, nothing copied) walks them
++	// straight back out to room 44 at 406. Not gone through here, told so;
++	// no key. Checked by the export against that entry.)
++	{6, 44, 406, 0x8000 + 77, 0, 1}};
+ inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
+ 	for (const WorldDoorLock &l : kWorldDoorLocks) if (l.game == game && l.room == room && l.door == door) return &l;
+ 	return nullptr;
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 5f9668bb..ce81bd80 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -7555,6 +7555,45 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			}
+ 			debug(1, "SCUMMVERSE world things: %s room %d: the walk into box %d from box %d at %d: %d lines, %d values left, %d answers of its thing caught so (kWorldBoxAnswers)", kWorldGames[gameIndex].gameid, b.room, b.box, b.from, b.value, (int)e.lines.size(), (int)leaves.size() / 2, caught);
+ 		}
++		// (From 0655 a held-thing game's door lock with no key
++		// (kWorldDoorLocks), whose game does not lock the door but turns them
++		// back from where it leads (Sam & Max's menagerie during the alarm:
++		// room 47's entry, its local script 209): that place arrived at with
++		// `var` at `locked`, its entry run again and played on as frames play
++		// it (its waits counted down as its game counts them), must take the
++		// one played back to the door's place within 3000 frames; at the
++		// other value, must not. A mismatch told "not as its script has it"
++		// (tools/export_worlds.py fails on it).)
++		for (const WorldDoorLock &l : kWorldDoorLocks) {
++			if (l.game != gameIndex || !heldThing || l.key || shouldQuit()) continue;
++			const WorldLink *way = worldLinkFrom(gameIndex, l.room, l.door);
++			const int timer = VAR_TIMER_NEXT != 0xFF && VAR(VAR_TIMER_NEXT) > 0 ? VAR(VAR_TIMER_NEXT) : 1;
++			auto turnedBack = [&](int value) {
++				putBack();
++				_rnd.setSeed(0x5C0BE + way->target);
++				bool back = false;
++				if (arrive(way->target) && _currentRoom == way->target) {
++					keptWrite(l.var, value);
++					runEntryScript();
++					for (int f = 0; f < 3000 && !back && !shouldQuit(); ++f) {
++						if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
++						followed();
++						checkAndRunSentenceScript();
++						decreaseScriptDelay(timer);
++						_talkDelay = 0; _drawObjectQueNr = 0;
++						runAllScripts(); walkActors(); moveCamera(); _sound->stopAllSounds();
++						back = _currentRoom == l.room;
++					}
++				}
++				quiet();
++				putBack();
++				return back;
++			};
++			const bool refused = way && turnedBack(l.locked), let = way && !turnedBack(!l.locked);
++			if (refused && let) debug(1, "SCUMMVERSE world things: %s room %d: door %d's lock %d as its game has it: turned back from room %d at %d, not at %d (kWorldDoorLocks)", kWorldGames[gameIndex].gameid, l.room, l.door, l.var, way->target, l.locked, !l.locked);
++			else warning("SCUMMVERSE world things: %s room %d: door %d's lock %d not as its script has it (where it leads, at %d: %s; at %d: %s; kWorldDoorLocks)", kWorldGames[gameIndex].gameid, l.room, l.door, l.var,
++				l.locked, refused ? "turned back" : "not turned back", !l.locked, let ? "stays" : "turned back");
++		}
+ 		// (From 0654 each session its game ends lost (kWorldSessionEnds),
+ 		// played as its `patrol`'s alarm leaves things: begun by the walk of its
+ 		// row of kWorldBoxAnswers (the one played put in its box `from` for two
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 50245fdc..313df77c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -25548,6 +25548,63 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		ok = ok && lost();
+ 		if (ok) { ++c.vrPlayed; ++c.vrKept; }
+ 	}
++	// (From 0655 Sam & Max's menagerie as a player plays it (rooms 44 and 47;
++	// read with descumm, nothing copied): the key (459) carried; bit 77 set:
++	// room 44's way in (406) refused, still in room 44; clear: into room 47,
++	// Bruno and Trixie (228, 229) there; the key on the slot (436): its lines
++	// in turn as recorded, + 344 kept, the key used up, the slot in its
++	// picture 1, Bruno and Trixie gone; out by 435 and back: still gone; the
++	// slot used alone then: its record; through a save and a load. Before,
++	// the key could not be carried there, the slot's use was not kept, the
++	// two stood in the menagerie for good and the way in was never refused.)
++	auto menFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.menFailed; warning("SCUMMVERSE sandbox Sam & Max's menagerie: %s: %s", what, how); }
++		return ok;
++	};
++	auto menSaid = [&](int room, int id, int kind, int from, int with, int key) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int valuedKey[2] = {0, key}, *valued = key >= 0 ? valuedKey : nullptr; // (-1: its plain record)
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valued)) return -1;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kind, from, with, l, speaker, costume, color, text, sizeof(text), valued) && said == text;
++			c.menSaid += ok;
++		}
++		return ok ? lines : -1;
++	};
++	const int slot = 436, menDoor = 406, menOut = 435, freed = kWorldClassValue + 344, bruno = 228, trixie = 229, menKey = 459;
++	const WorldDoorLock *menLock = worldDoorLock(g, 44, menDoor);
++	const WorldLink *into47 = worldLinkFrom(g, 44, menDoor), *outOf47 = worldLinkFrom(g, 47, menOut);
++	int mnAfter, mnFlags, mnOthers[4 * 64], mnCount, freeLines = 0;
++	const int freeKey[2] = {0, worldValueKey(0, 0)};
++	if (menLock && !menLock->key && menLock->locked == 1 && into47 && into47->target == 47 && outOf47 && outOf47->target == 44 && installed(g, 44) && installed(g, 47) && worldKeptValue(g, freed) &&
++		hasCharacter(worldAppearanceKey(g, bruno)) && hasCharacter(worldAppearanceKey(g, trixie)) &&
++		PanelBridge::thingAnswer(g, 47, slot, kWorldVerbUse, pictureIn(g, 47, slot), menKey, mnAfter, mnFlags, mnOthers, mnCount, 64, freeLines, freeKey) && freeLines > 0) {
++		what = "the key (459) on the menagerie's slot (room 47, 436), its way in from room 44 (406) during the alarm";
++		++c.menCases;
++		fresh();
++		const int slotFrom = pictureIn(g, 47, slot);
++		bool ok = menFailed(carry(g, 49, menKey, "", 0, false) && (_kept[g * 65536 + menLock->var] = 1, shownAsPlayed(44)), "the key not carried into room 44");
++		ok = ok && menFailed(doorTapped(menDoor) && _game == g && _room == 44, "bit 77 set: room 44's way into the menagerie not refused (kWorldDoorLocks)");
++		if (ok) _kept.erase(g * 65536 + menLock->var);
++		ok = ok && menFailed(doorTapped(menDoor) && _game == g && _room == 47, "bit 77 clear: not into the menagerie by 406");
++		ok = ok && menFailed(personHere(bruno) >= 0 && personHere(trixie) >= 0 && !keptValue(g, freed), "Bruno and Trixie not in the menagerie before the slot, or + 344 kept");
++		ok = ok && menFailed(tapOn(carriedItem(menKey), slot, kWorldVerbUse) && menSaid(47, slot, kWorldVerbUse, slotFrom, menKey, worldValueKey(0, 0)) == freeLines, "the key on the slot: not its lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && menFailed(_game == g && _room == 47 && keptValue(g, freed) == 1 && !carriedAny(menKey) && pictureIn(g, 47, slot) == 1, "the key on the slot: + 344 not kept, the key not used up, the slot not in its picture 1, or room 47 left");
++		if (ok) step(1);
++		ok = ok && menFailed(personHere(bruno) < 0 && personHere(trixie) < 0, "Bruno or Trixie still in the menagerie once freed (kWorldCastGones)");
++		ok = ok && menFailed(doorTapped(menOut) && _room == 44 && doorTapped(menDoor) && _room == 47 && personHere(bruno) < 0 && personHere(trixie) < 0, "out by 435 and back: Bruno or Trixie there again");
++		ok = ok && menFailed(tapOn(-1, slot, kWorldVerbUse) && menSaid(47, slot, kWorldVerbUse, pictureIn(g, 47, slot), 0, -1) >= 0, "the slot used alone once freed: not its record");
++		if (ok) settle();
++		ok = ok && menFailed(saved() && keptValue(g, freed) == 1 && !carriedAny(menKey) && shownAsPlayed(47) && personHere(bruno) < 0 && personHere(trixie) < 0 && pictureIn(g, 47, slot) == 1,
++			"the freeing not kept through a save and a load");
++		if (ok) { ++c.menPlayed; ++c.menKept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -48225,6 +48282,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's virtual reality: %d of %d played as a player plays it (the attendant's catch, the helmet refused past him; on to room 49, the dragon's fight begun by its box, through a save and a load, won with the sword; lost by its clock and by a tap off him, the sword put back), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.vrPlayed, snmTalks.vrCases, snmTalks.vrSaid, snmTalks.vrKept, snmTalks.vrFailed);
+ 	failed += snmTalks.vrFailed;
++	// (From 0655) Sam & Max's menagerie: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's menagerie: %d of %d played as a player plays it (its way in refused during the alarm; the key on the slot, its lines, Bruno and Trixie freed and gone, the key used up; out and back; the slot alone), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.menPlayed, snmTalks.menCases, snmTalks.menSaid, snmTalks.menKept, snmTalks.menFailed);
++	failed += snmTalks.menFailed;
+ 	// (From 0521) Sam & Max's gourd: see samnmaxTalksPlayed.
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's gourd: %d of %d played as a player plays it (John Muir's portrait given to room 57's person, bit 135; out and back, 137; the gourd offered then only, taken, 136; given to the hot tub, 171; through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.gourdPlayed, snmTalks.gourdCases, snmTalks.gourdSaid, snmTalks.gourdKept, snmTalks.gourdFailed);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 924ef40b..91964f66 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1500,6 +1500,7 @@ private:
+ 		int patrolCases = 0, patrolPlayed = 0, patrolSaid = 0, patrolKept = 0, patrolFailed = 0; // (from 0540: the patrol's panel)
+ 		int headCases = 0, headPlayed = 0, headSaid = 0, headKept = 0, headFailed = 0; // (from 0651: the head piece)
+ 		int vrCases = 0, vrPlayed = 0, vrSaid = 0, vrKept = 0, vrFailed = 0; // (from 0654: virtual reality)
++		int menCases = 0, menPlayed = 0, menSaid = 0, menKept = 0, menFailed = 0; // (from 0655: the menagerie)
+ 		int endCases = 0, endPlayed = 0, endSaid = 0, endKept = 0, endFailed = 0; // (from 0652: the end)
+ 		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)
+ 		int gourdCases = 0, gourdPlayed = 0, gourdSaid = 0, gourdKept = 0, gourdFailed = 0; // (from 0521: the gourd)
