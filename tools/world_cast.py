@@ -44,6 +44,14 @@ EXTRA = {
          'lines': ['Behold! The mask of terror! It took me all week.', 'Monkey Island keeps its secrets. And its snacks.',
                    'Visitors come and go. Mostly go.']},
     ],
+    # (From 0571 the Last Crusade's dog in the castle's room 34, costume 77,
+    # whom 402 is given to: kWorldCastHomes, kWorldCastSpots.)
+    'indy3': [
+        {'costume': 77, 'name': 'Castle guard dog', 'rooms': [34], 'confidence': 'high', 'talkColor': 7,
+         'personality': 'a big guard dog kept in a passage of Castle Brunwald; loud, territorial and always hungry, '
+                        'he lets nobody near the far end of his passage, though a good meal soon has him dozing',
+         'lines': ['Woof!', 'Grrr...', '(sniffs the air for something to eat)']},
+    ],
     'comi': [
         {'costume': 949, 'name': 'Murray (green)', 'rooms': [29], 'confidence': 'high', 'talkColor': 10,
          'personality': 'Murray, the disembodied talking skull, in the eerie green glow of the flooded ship\'s hold where he first '

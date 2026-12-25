@@ -51396,3 +51396,207 @@ renumbering. replay.py appended its version note a third time ("35 from
 written). It fills kept + 133, so 0565's held-row total is one off at
 0570's own commit; set right in 0571's (148 + 27 + 1). The patches
 bootstrap to the stacked tree. Not tested on an iPhone.
+
+# Patch 0571 (I4a): the Last Crusade's kitchen and the dog
+
+Base (FINAL, stacked): a3accff with 0570 and 0572 (engine), a3accff with 0570 (root). The
+engine patch is incremental against the a3accff + 0570 + 0572 engine (its index), no new
+files; the root patch against a3accff + 0570's root files. The Last Crusade's export is
+indy3-v61 (after 0570's v60). Explore mode only; Story mode untouched (the new export check
+runs only while exporting; every engine change outside the export is in engines/scummverse).
+An unstacked version on a3accff alone came first (pushed in bc99a04); its checks are kept
+below, then the stacked version's.
+
+## What the original does (read with descumm; numbers only, nothing copied)
+
+- Room 26's 401, Use with a thing: needs the thing's classes 12 and 10 (a stamped pass: 337
+  or 520, stamped by room 26's 395) and 401 in its picture 0. Then: the pass's class 10
+  cleared, a cut-scene, 374 to 381 at 0, local 203 (398 to 400 drawn in turn, 402
+  untouchable), Var[118] -= 10, startScript 47. Unstamped: a line; 401 in picture 1: a line;
+  a thing not a pass: global 3.
+- Global 47: a delay of 60 ticks per step, Var[118] down one to 0; then 397 drawn, 397 to
+  400 at 0, 402 loses classes 6 and 24 and gains 7, 401 in picture 1, 398 untouchable,
+  local 208. The castle's start (global 54) sets Var[118] to 30, so 20 steps: 1200 ticks.
+- 402's Pick up (local 200): while 402 has class 6, a line; else picked up. Open, Pull and
+  Use with no second thing run local 200 too while 402 lies there (owner 15).
+- Room 34: actor 9 (costume 77), local 200: fed (his class 6) asleep at 341,111 (box 2 flag
+  128); else awake at 92,115 and VAR_VERB_SCRIPT 202, which moves the pointer right to x 144
+  and, not right of x 190, down to y 114: 517 to 520 (x 40 to 112, the pass among them) are
+  not tapped. Give on him (local 204, by global 2 for a give to an actor of class 133): 402 sets his class 6, 402 to owner 0, local 201
+  (he walks off with it and back); anything else a line.
+
+## Why Explore could not
+
+401's Use answers were filed with the pass unstamped only; 402 was never picked up; the dog
+was not fed, not placed by it, and barred nothing (the pass by him was taken while awake).
+
+## What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- kWorldKeptClasses: + 74 to + 129 padding {-1, 0, 0} (other patches' slots, the stacker's),
+  then + 130 = {3, 402, -6}: 131 rows.
+- kWorldKeptValues: kWorldClassValue + 130 {1} and kWorldThingOwned + 402 {1}.
+- kWorldValueReaders: 401 Use with 337 by + 26 and with 520 by + 27 (401's picture the row's
+  own `from`); 402 Pick up, Open, Pull and bare Use by + 130.
+- kWorldHeldStarts: {3, 26, 401, Use, 47} (the export holds 47 for rows with a second thing
+  too).
+- kWorldTimed: script 47 on 401, first 1200 ticks, sets 401 picture 1, + 130 at 1.
+- New kWorldTimedCounts {3, 47, 118, 54, 30, 10, 60}: the export reads 47's delay (60), 54's
+  start (30) and 401's step (10) from their bytes and checks (30 - 10) x 60 = 1200 and 47's
+  picture and class change; a mismatch fails tools/export_worlds.py.
+- kWorldThingOwners: struct gains `to`; {3, 402, 0, 77} (kept at 1 only as given to the cast
+  of costume 77); 402 in the late-carried list. The 8 rows: a3accff's 7 with `to` 0, then 402.
+- New kWorldCastSpots (the dog at 341,111 fed, 92,115 awake) and kWorldCastHomes {3, 77, 34},
+  kWorldCastPoses {3, 77, owned 402, pose 14} (asleep).
+- New kWorldWalkClamps {3, 34, 200, 202, 144, 190, 114, kWorldThingOwned + 402}; the export
+  checks every number against room 34's local 200 and 202 bytes.
+- Cast row for the dog in tools/world_cast.py's EXTRA (newly written name, personality and
+  lines, not game text) and the matching row in scummverse_world_cast.inc (room 34, slot 0).
+- indy3 export version 34 -> 35: "indy3-v60" in this tree; **v61 once stacked after 0570**
+  (the stacker renumbers; tools/test_sandbox_engine.py's kitchen check is gated at v61).
+
+Engine (engines/scummverse/sandbox.cpp/.h): the timed answer by a value kept that holds a
+script (never passed for saying nothing); a give that takes a `to` owner row keeps it at 1 and
+re-places and re-poses the cast (only rows with `to`, so a3accff's owner-0 rows behave as
+before); the cast spots; the tap bar; the verbs self-test case. Export
+(engines/scumm/scummverse_world_export.inc, scumm.h): scummverseCheckScripted (the timed
+count, the cast spots, the bar).
+
+Root: tools/test_panel.cpp (0571 case; counts 74 -> 131 at each kept-class count; a rule
+letting the padding + 74 to + 129 through; kWorldThingOwners 7 -> 8), tools/export_worlds.py
+(the two new failing warnings), tools/test_sandbox_engine.py (the kitchen check, v61),
+tools/world_cast.py (the dog's EXTRA row).
+
+## Review (adversarial, before the final checks) and what came of it
+
+- The bar walked past with a thing held (a tap on bare floor while choosing a second thing): **as the original**, not changed. Room 34's script 202 bars a tap only in its tap mode, and none while a second thing is chosen (it tests variables 59 and 62 first), so its game too walks Indy there. The pass itself stays barred: a Pick up is clamped.
+- Use of 402 on the dog not feeding him: **as the original**, not changed. Global 2 runs the dog's local 204 (through Var[52]) for a give to an actor of class 133; no Use path reaches it. (An earlier line of this doc said "Give/Use"; corrected to Give.)
+- The dog moved off his spot by a resume's spread of the others: **fixed**. keepOthersNear puts those with a spot (kWorldCastSpots) back on it after spreadOthers. The self-test's own save and load enters the place anew, so no self-test step covers this path.
+- From the data suite, first run on 0571 here: the fireplace (room 25's 363, walked into with Henry found) takes everything carried, 402 among them, to owner 0, and the export filed that as 402's owner kept (the dog fed). **Fixed in the export**: a kWorldThingOwners row with a `to` is never an answer's leave (the export's three value readers read it 0), since only the sandbox's give to its `to` sets it. As in the original, where the dog fed is his class 6, set by local 204 alone, not 402's owner. The things file changes; nothing else in the export does.
+- The kWorldCastSpots self-skip in the export compares indexes, not row addresses (the coordinator's rule).
+
+## Tests and result lines (on the a3accff tree with 0571)
+
+- Build `make -C build/null -j2`: rc 0 (and again after the mutations, the catalog restored: rc 0, the verbs self-test the same "35 of 35 ... 0 failed!", exit 17).
+- Unit tests (every one AGENTS.md lists, with their sanitizers, the banjo echo too):
+  "23 passed, 0 failed".
+- test_panel (ASan/UBSan): run=0.
+- indy3-only export (`tools/export_worlds.py game-data/mm-dos indy3=game-data/indy3-vga`):
+  "171 scenes, 37 characters, 2 verb panels exported", exit 0; indy3-v60.svx.
+- Verbs self-test on that export: "the Last Crusade's things: 35 of 35 played as a player
+  plays them ... 35 kept through saves and loads; 0 failed!" (34 before 0571), exit 17 as
+  expected on an indy3-only export. The new case: 401 with 337 unstamped (its line, nothing
+  begun), stamped at 395, used: stamp cleared, 47's wait 1200 ticks, 402 not yet ready (its
+  Pick up a line), kept through a save and a load; its time come: 401 in picture 1, 402 ready
+  and picked up; 401 again: its picture-1 line; through a save and a load; room 34: the dog
+  awake at 92,115, a tap on 520 with Pick up stops Indy at x 144, the pass not taken; 402
+  given: taken, fed, asleep at 341,111 and posed; 520 taken by a tap; through a save and a
+  load, asleep there still. Other lines as on the base: the Fate of Atlantis fist fight's
+  "1 failed!" and the verbs line's "3 failed!" are the same on the 0494 tree before 0571
+  (other games absent from an indy3-only export).
+
+## Final checks (after the review's fixes and the fireplace's, binary a3i; a3j only adds `static inline`)
+
+- indy3-only export: exit 0; against the export before the fireplace fix only indy3-things.svo differs. "verbs" on it: the Last Crusade's things 35 of 35, 35 kept, 0 failed (exit 17: other games absent).
+- test_panel (ASan/UBSan): run=0.
+- Two full exports (every game): exit 0, 1280 files each, byte-identical. Against a3accff's full export only the Last Crusade's differ: indy3-things.svo, the dog's indy3-c77.svc and indy3-c77-p14.svc (new), the marker v59 -> v60.
+- On the full export: "verbs" exit 0, PASS, the Last Crusade's things 35 of 35; "doors" exit 0, PASS; "tour" exit 0, PASS.
+- Data suite tools/test_sandbox_engine.py on the full export: exit 0, 224 PASS lines, "PASS: sandbox engine". For this run only, the kitchen check's gate was set to v60 (this tree's version; v61 in the patch, as stacked after 0570) and restored after: its line passed ("the kitchen's 402 ready in time and given to the dog, the pass by him then taken"), and room 25's fireplace check (from 0377) passed with the export's fix.
+- CI's build.yml list with its commands and flags: test_startup, test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime: all PASS. After `static inline` (a3j, rebuilt, build rc 0): test_panel run=0; the portable unit tests 23 passed; CI's list again all PASS, test_startup OK; test_bootstrap with 0571 in patches/: "PASS: clean source, every patch prefix, idempotence and preservation of local/conflicting edits".
+- git apply --cached: 0571-engine.patch on a3accff's engine index, 0571-root.patch on a3accff's root: OK. Not on top of 0570 + 0572: both were made on a3accff and meet in common/scummverse_world_catalog.h (the kept-class padding, the indy3 version, kWorldThingOwners), tools/test_panel.cpp's counts and tools/test_sandbox_engine.py's indy3 checks. A version of 0571 stacked on 0570 + 0572 (indy3 v61) follows.
+
+## Mutations (each in the catalog, rebuilt, then restored)
+
+1. + 130 not kept (its kWorldKeptValues row dropped): test_panel aborts (a reader's value
+   not kept: the kept-value assert); verbs self-test "34 of 35 ... 1 failed!": "402 ready and
+   carried not kept through a save and a load".
+2. The bar's 144 as 14: test_panel aborts (the bar's numbers); the indy3 export exit 1:
+   "room 34's bar (14, 190, 114 by script 202, ...) not as its scripts have it
+   (kWorldWalkClamps)" and its FAIL line; verbs self-test "34 of 35 ... 1 failed!": "the pass
+   tapped past the dog awake: taken, or Indy past x 144".
+3. The timer's 1200 as 120 (kWorldTimed): test_panel aborts (the timed row); the indy3 export
+   exit 1: "timed event 5 (script 47): its count not as its scripts have it (wait 60, start 30
+   by 54, step 10; 120 ticks named; kWorldTimedCounts)" and "FAIL: a timed event not as its
+   script waits it"; verbs self-test "34 of 35 ... 1 failed!": "401 used with the pass stamped:
+   the stamp not cleared, 47's wait not 1200 ticks, or 402 ready at once".
+
+Each mutation was applied with sed to the catalog, built (rc 0), checked, and the catalog
+restored byte for byte (cmp); the patches regenerated after are identical.
+
+## Counts for the stacker
+
+- kWorldKeptClasses: 131 rows here (+ 0 to + 73 a3accff's, + 74 to + 129 padding, + 130 this
+  patch's {3, 402, -6}). 0570 pads + 74 to + 132 and puts its row at + 133: stacked, + 130 is
+  0571's inside 0570's padding (replace 0570's padding row + 130 with {3, 402, -6}).
+- kWorldThingOwners: 8 rows (struct gains `to`; every older row `to` 0).
+- kWorldMoneys: untouched (3 here; 0570 adds a 4th).
+- New tables: kWorldTimedCounts (1), kWorldCastSpots (2), kWorldWalkClamps (1).
+- indy3 version: 35 here (v60); v61 after 0570.
+- No ValueBits, session values or pseudo-values used.
+- The cast .inc row was written to match tools/world_cast.py's output for the EXTRA entry
+  (room 34 had no guest, slot 0); build/foreign/ is not in this tree, so the generator was not
+  re-run: the stacker should regenerate where build/foreign/ exists and confirm the row.
+
+## FINAL: stacked on 0570 + 0572 (indy3 v61)
+
+The catalog's meeting points with 0570 resolved by hand: kept class + 130 {3, 402, -6} (0571)
+inside 0570's padding, + 131 and + 132 padding, + 133 {3, 513, 6} (0570); the padding comment
+"+ 74 to + 129, + 131 and + 132"; indy3 version 36 ("35 from 0570, 36 from 0571"), v61.
+tools/test_panel.cpp: the padding loops skip 130 (k < 133), 134 rows counted, the Last
+Crusade's readers counted `+ 2 /* 0570 */ + 6 /* 0571 */`; the data suite's kitchen gate v61.
+One more change in tools/test_panel.cpp since bc99a04: 0571's check of its kept-class row no
+longer compares the row's address (`kept == &kWorldKeptClasses[130]`, which the stacking
+rules forbid) but its fields and its index's fields (game 3, 402, -6).
+
+- Build rc 0. indy3-only export exit 0; "verbs" on it: the Last Crusade's things 36 of 36,
+  36 kept, 0 failed (exit 17: the other games absent, as every indy3-only run).
+- Two full exports: exit 0, 1280 files each, byte-identical. Against the a3accff + 0570 +
+  0572 full export only the Last Crusade's differ: indy3-things.svo, indy3-c77.svc and
+  indy3-c77-p14.svc (new), the marker v60 -> v61.
+- On the full export: "verbs", "doors" and "tour" exit 0, PASS; the Last Crusade's things
+  36 of 36, 36 kept, 0 failed.
+- Data suite tools/test_sandbox_engine.py: exit 0, 225 PASS lines, its kitchen line
+  ("the kitchen's 402 ready in time and given to the dog, the pass by him then taken") and
+  0570's marks line among them (gates as in the patch: v60 and v61).
+- CI's build.yml list with its commands and flags: test_startup, test_portrait,
+  test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and
+  TSan), test_world, test_talk_runtime: all PASS. test_panel (ASan/UBSan, -Werror) run=0,
+  again after the address fix.
+- git apply --cached: engine a3accff + 0570 + 0572 + 0571 OK; root a3accff + 0570 + 0571 OK
+  (and the result equal to the tree checked). test_bootstrap with 0570, 0571 and 0572 in
+  patches/: "PASS: clean source, every patch prefix, idempotence and preservation of
+  local/conflicting edits".
+- Mutations on the stacked tree (catalog, rebuilt, restored byte for byte, rebuilt):
+  1. + 130's kWorldKeptValues row dropped: test_panel aborts (line 2526); verbs "35 of 36 ...
+     1 failed!".
+  2. The bar's 144 as 14: test_panel aborts (4458); the indy3 export exit 1 (room 34's bar
+     not as its scripts have it, kWorldWalkClamps); verbs "35 of 36 ... 1 failed!".
+  3. The timer's 1200 as 120: test_panel aborts (4438); the indy3 export exit 1 (timed event
+     5: its count not as its scripts have it, kWorldTimedCounts); verbs "35 of 36 ... 1
+     failed!".
+  All three caught.
+- Story differential (tools/test_story_differential.py game-data/mm-dos --worlds <the stacked
+  tree's full export>, against stock 2.9.1 made here with --make-stock): "PASS: story
+  differential". All 12 games identical frame by frame for 3001 frames, and each again for
+  2001 frames on from its save (Sam & Max's copy protection answered 2 times in each build,
+  deliberate). A first run without --worlds failed (a sound difference from frame 0, three
+  games not started, Day of the Tentacle stopped); that was the method, not the patch: without
+  --worlds our build runs its launch-time export during the comparison (the coordinator's
+  note; patch 0685 makes the tool refuse to run without it). The same failure on the a3accff
+  base, run the same wrong way, agrees.
+
+## Not run
+
+The data suite beyond tools/test_sandbox_engine.py (tools/test_all_data.py's other suites), test_world_setup, test_world_visit, the story and playthrough suites; the keep and resume self-tests; the resume-spread fix has no self-test step (the self-test's load enters the place anew). On the unstacked version the mutations were not re-run after the review's changes (the catalog rows they change are untouched by them); on the stacked one they ran last.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0570: indy3 36 as written (v61): no renumbering.
+  Kept + 130 in the stack's padding (258 rows still; notes on each count).
+  Its held starts' row after 0516's; its taken-only row after 0527's; its
+  value readers after 0556's. The export's three owner lines take its
+  `!to->to` with the stack's blocks after them. export_worlds.py: its two
+  tells (kWorldCastSpots, kWorldWalkClamps) and message words added to the
+  stack's list after 0563's. Its + 74 to + 132 padding checks read "none the
+  Last Crusade's" (other games' rows there as stacked). Not tested on an
+  iPhone.

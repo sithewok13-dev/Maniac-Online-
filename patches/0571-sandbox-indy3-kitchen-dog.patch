@@ -1,0 +1,695 @@
+diff --git a/common/scummverse_world_cast.inc b/common/scummverse_world_cast.inc
+index dab47e62..b65749cd 100644
+--- a/common/scummverse_world_cast.inc
++++ b/common/scummverse_world_cast.inc
+@@ -320,6 +320,9 @@ static const WorldCastGuest kWorldCast[] = {
+ 	{3, 25, 0, {7, "Henry Jones",
+ 		"Henry Jones, a medieval scholar who has spent a lifetime chasing one legend and writes everything in a battered diary; absent-minded, prim, and quietly brave", 10,
+ 		{"Patience. The past is never in a hurry.", "Now where did I put my spectacles?", "Do mind the furniture, it's older than both of us."}}},
++	{3, 34, 0, {77, "Castle guard dog",
++		"a big guard dog kept in a passage of Castle Brunwald; loud, territorial and always hungry, he lets nobody near the far end of his passage, though a good meal soon has him dozing", 7,
++		{"Woof!", "Grrr...", "(sniffs the air for something to eat)"}}},
+ 	{3, 35, 0, {73, "Man with a newspaper",
+ 		"an elderly traveller waiting at the airport behind his newspaper; grumpy with strangers but delighted to talk about his many grandchildren", 12,
+ 		{"I'm busy reading, as you can see.", "My flight is late. Everything is late.", "Grandchildren? Oh, now you've done it."}}},
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 6214a521..bc863880 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1123,13 +1123,17 @@ static const int kWorldExportVersion = 25;
+ // 84, 81, 82 and 83 and 224, its three choices global script 82, won
+ // together: bit 154, the one played in room 45, 577 and 576 carried, 222
+ // at 0, bit 196): "tentacle-v67".
++// From 0571 the Last Crusade's again (the kitchen, room 26: 401 used with a
++// stamped pass, 402 ready 1200 ticks later and picked up; room 34's dog fed
++// with 402, asleep, and his bar on the room's left while awake): "indy3-v61",
++// after 0570's v60 (provisional: renumbered by the stacker).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+-		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 35 from 0570)
++		same(gameid, "indy3") ? 36 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 25 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524)
+@@ -1945,7 +1949,10 @@ static const WorldCastThing kWorldCastThings[] = {{10, 16, 51, 45}, {0, 31, 41,
+ // by nobody: no demo tape, no reply for him, no friend, and the Edsel's way
+ // past the Purple Tentacle lost.
+ struct WorldCastHome { short game, costume, room; };
+-static const WorldCastHome kWorldCastHomes[] = {{10, 14, 20}};
++// From 0571 the Last Crusade's dog (costume 77, actor 9) in room 34, as its
++// entry and local script 200 put him there every time (asleep or awake:
++// kWorldCastSpots).
++static const WorldCastHome kWorldCastHomes[] = {{10, 14, 20}, {3, 77, 34}};
+ // From 0308 a thing its game draws as an actor in a costume
+ // while it is touchable in its place, never in an image of its own (one it
+ // has is no picture of it): the export draws its picture 1 as that costume
+@@ -3178,7 +3185,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{6, 571}, // (from 0537 Sam & Max's dinosaur's tooth, given only as room 58's entry plays on from Max used on the string, room 59's 570: kWorldGoesOn)
+ 	{6, 286}, // (from 0496 Sam & Max's mood ring, given only by the ball retriever with the magnet on it used on the ball of twine, room 28's 285: kWorldValueReaders)
+ 	{1, 690}, {1, 692}, // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
+-	{7, 471}, {7, 288}}; // (from 0527 Full Throttle's bunny and 288, taken in room 54 only by bits 241 and 118: see kWorldValueReaders)
++	{7, 471}, {7, 288}, // (from 0527 Full Throttle's bunny and 288, taken in room 54 only by bits 241 and 118: see kWorldValueReaders)
++	{3, 402}}; // (from 0571 the Last Crusade's kitchen's 402, taken only by its rows of kWorldValueReaders once ready (+ 130): given to room 34's dog)
+ // From 0457 a thing its place lists that only an answer of two of its own
+ // carries (another thing used with it where it lies), played carried in
+ // its rows of kWorldCarriedNeed only, as the export carries one its place
+@@ -3718,7 +3726,7 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// 220.5 clears 703's class 24, so 703 is touchable: kWorldClassValue + 127
+ 	// (697's class 3) and + 128 (703's class 24, its negative: 1 while
+ 	// touchable).)
+-	{2, 697, 3}, {2, 703, -24}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, 
++	{2, 697, 3}, {2, 703, -24}, {-1, 0, 0}, {3, 402, -6}, {-1, 0, 0}, {-1, 0, 0}, 
+ 	// (From 0570 the Last Crusade's 513 opened in room 164 (its class 6, as
+ 	// its Open sets it once in the game), + 133: see kWorldMoneys.)
+ 	{3, 513, 6},
+@@ -4366,6 +4374,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
+ 	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
+ 	{3, kWorldThingOwned + 68, {1, 0, 0, 0}}, // (from 0410 the diary taken by Henry's captor: see kWorldThingOwners)
++	{3, kWorldClassValue + 130, {1, 0, 0, 0}}, {3, kWorldThingOwned + 402, {1, 0, 0, 0}}, // (from 0571 the kitchen's 402 ready, and given to room 34's dog: see kWorldTimed and kWorldThingOwners)
+ 	{3, kWorldClassValue + 42, {1, 0, 0, 0}}, // (from 0426 the zeppelin's ticket taker met, room 39's 583 given class 6: see kWorldCatches)
+ 	{3, 116, {1, 2, 3, 0}}, // (from 0427 the zeppelin's alarm, which room 71's car reads: see kWorldEntryValues)
+ 	{3, 0x8000 + 1477, {1, 0, 0, 0}}, {3, 0x8000 + 1478, {1, 0, 0, 0}}, {3, 0x8000 + 1479, {1, 0, 0, 0}}, {3, 0x8000 + 1480, {1, 0, 0, 0}}, // (from 0454 the bowl's four questions asked, room 38's local 202: see kWorldScriptTalks)
+@@ -6783,7 +6792,27 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// booth's curtain (308) pushed in the knife trick's session (local 208:
+ 	// 311 given; kWorldValueAlsos by the path, 306's performer's).)
+ 	{4, 29, 307, kWorldVerbGive, 309, 0, 0, 0, 238, 0, 0, 0},
+-	{4, 29, 308, kWorldVerbPush, 0, 0, 0, 0, kWorldAtlantisSession29, 0, 0, 0}};
++	{4, 29, 308, kWorldVerbPush, 0, 0, 0, 0, kWorldAtlantisSession29, 0, 0, 0},
++	// From 0571 the Last Crusade's kitchen (room 26; its 401's and 402's
++	// own scripts, its local scripts 200, 203 and 208 and global scripts 47
++	// and 54, read with descumm, nothing copied). 401 used with a pass that
++	// is stamped (classes 12 and 10: 337 or 520, kWorldClassValue + 26 and
++	// + 27, as the stamping machine, 395, leaves them) while 401 is in its
++	// picture 0 (the row's own `from`): the pass's class 10 cleared, a
++	// cut-scene, 374 to 381 at 0, local 203 (398 to 400 drawn in turn, 402
++	// made untouchable), Var[118] down 10 and global 47, which counts 118 down
++	// one every 60 ticks to 0 (the castle's start, global 54, sets 30: 20
++	// steps, 1200 ticks; held here as its game's clock holds it,
++	// kWorldHeldStarts), then 397 to 400 at 0, 402's classes 6 and 24
++	// cleared (7 set, read by nothing), 401 in its picture 1 and 398
++	// untouchable (kWorldTimed). Unstamped, or 401 in its picture 1: a line
++	// each. 402's Pick up, and its Open, Pull and Use alone (each its local
++	// script 200 while 402 lies there): while it has class 6 a line, else
++	// picked up (kWorldClassValue + 130). Before, 401's Use was filed with the
++	// pass unstamped only and 402 never picked up.
++	{3, 26, 401, kWorldVerbUse, 337, 0, 0, 0, kWorldClassValue + 26, 0, 0, 0}, {3, 26, 401, kWorldVerbUse, 520, 0, 0, 0, kWorldClassValue + 27, 0, 0, 0},
++	{3, 26, 402, kWorldVerbPickUp, 0, 0, 0, 0, kWorldClassValue + 130, 0, 0, 0}, {3, 26, 402, kWorldVerbOpen, 0, 0, 0, 0, kWorldClassValue + 130, 0, 0, 0},
++	{3, 26, 402, kWorldVerbPull, 0, 0, 0, 0, kWorldClassValue + 130, 0, 0, 0}, {3, 26, 402, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 130, 0, 0, 0}};
+ #undef SCUMMVERSE_INDY3_CELL
+ #undef SCUMMVERSE_LOOM_CORPSE
+ #undef SCUMMVERSE_LOOM_707
+@@ -6998,7 +7027,9 @@ struct WorldHeldStart { short game, room; int object; short kind, script; };
+ // brings the cat back and clears the bit. Held, its answer is filed with the
+ // cat away (as when a player leaves the room meanwhile, which stops that
+ // script with bit 51 left set). Read with descumm, nothing copied.
+-static const WorldHeldStart kWorldHeldStarts[] = {{11, 129, 55, kWorldVerbPickUp, 147}, {5, 23, 161, kWorldVerbUse, 205}, {5, 23, 159, kWorldVerbUse, 205}};
++// From 0571 one with a second thing too (any): the Last Crusade's kitchen's
++// 401 used with a stamped pass, global 47 (kWorldTimed's, 1200 ticks).
++static const WorldHeldStart kWorldHeldStarts[] = {{11, 129, 55, kWorldVerbPickUp, 147}, {5, 23, 161, kWorldVerbUse, 205}, {5, 23, 159, kWorldVerbUse, 205}, {3, 26, 401, kWorldVerbUse, 47}}; // (from 0571)
+ inline int worldHeldStart(int game, int room, int object, int kind) {
+ 	for (const WorldHeldStart &h : kWorldHeldStarts) if (h.game == game && h.room == room && h.object == object && h.kind == kind) return h.script;
+ 	return 0;
+@@ -8018,14 +8049,62 @@ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ // searched for), which room 77's motorcycle (847) reads for where the ride
+ // goes. Read with descumm, nothing copied. (kWorldThingOwned: before
+ // kWorldKeptValues.)
+-struct WorldThingOwner { short game; int object; short owner; };
++// (From 0571 `to`: one kept at 1 only as given to one of the cast of that
++// costume (their answer of two taking it), never as another answer's leave:
++// the Last Crusade's 402 given to room 34's dog; room 25's way out (363),
++// which takes every thing carried to none, leaves it fed no more than his
++// script does. 0: as any value.)
++struct WorldThingOwner { short game; int object; short owner, to; };
+ // From 0478 Full Throttle's goggles (249) given up, owner 0 (global script
+ // 139, the cave ramp's answer): the new engine no longer carries them once
+ // kept so (valuesAfter).
+ // From 0489 its fender (648) put on the bike (bit 142, any bike's verb 37),
+ // and the three weapons (99 to 101) and the fertilizer (553) the gorge's
+ // jump gives up (global script 125), owner 0 each.
+-static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7, 648, 0}, {7, 99, 0}, {7, 100, 0}, {7, 101, 0}, {7, 553, 0}};
++// From 0571 the Last Crusade's 402 (the kitchen's, room 26) given to room
++// 34's dog (actor 9, costume 77: his local script 204 sets his class 6 and
++// owns 402 to none, then 201 walks him off with it and back, asleep): read
++// by room 34's arrival (kWorldCastSpots, kWorldCastPoses) and its bar
++// (kWorldWalkClamps). The new engine keeps it at 1 once 402 is given to
++// him (his answer of two takes it). Read with descumm, nothing copied.
++static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77}};
++// From 0571 where one of a game's cast stands in a place while a value kept
++// is `value` (the first row so), as its entry's script puts their actor
++// there (`actor`): the new engine stands them there (else they are spread
++// out with the others), the export arrives with the value at each and
++// checks where its game has put them (else warned, tools/export_worlds.py
++// failing). The Last Crusade's dog (room 34, costume 77, actor 9: its local
++// script 200, read with descumm, nothing copied): fed (his class 6, which
++// his answer to 402 given sets: kWorldThingOwned + 402 at 1) asleep at
++// 341,111; else awake at 92,115.
++struct WorldCastSpot { short game, room, costume, actor; int var; short value, x, y; };
++static const WorldCastSpot kWorldCastSpots[] = {{3, 34, 77, 9, kWorldThingOwned + 402, 1, 341, 111}, {3, 34, 77, 9, kWorldThingOwned + 402, 0, 92, 115}};
++// From 0571 a place's own verb script's bar (its game's VAR_VERB_SCRIPT, set
++// by `script`, a local script of the place, to `verbs`): while `unless` is
++// not set, a tap in the place is moved right to `minX` where it is left of
++// it, then down to `minY` where it is above it and not right of `bandX`, as
++// that verb script moves the pointer before its game's own verb script runs
++// (but while a second thing is chosen: give or use with). The new engine
++// moves its taps so there (what lies left of minX is not tapped: a tap
++// there walks to minX); the export checks every number against the
++// scripts' bytes (else warned, tools/export_worlds.py failing). The Last
++// Crusade's dog awake in room 34 (local script 200 sets 202 while his class
++// 6 is clear, kWorldThingOwned + 402): 517 to 520 (x 40 to 112, the pass
++// among them) lie past him. Read with descumm, nothing copied.
++struct WorldWalkClamp { short game, room, script, verbs, minX, bandX, minY; int unless; };
++static const WorldWalkClamp kWorldWalkClamps[] = {{3, 34, 200, 202, 144, 190, 114, kWorldThingOwned + 402}};
++static inline const WorldWalkClamp *worldWalkClamp(int game, int room) {
++	for (const WorldWalkClamp &w : kWorldWalkClamps) if (w.game == game && w.room == room) return &w;
++	return nullptr;
++}
++// (A tap at x,y moved by its bar, as its verb script moves the pointer: right
++// to minX, then down to minY where not right of bandX. True: moved.)
++static inline bool worldWalkClampMoves(const WorldWalkClamp &c, double &x, double &y) {
++	const double wasX = x, wasY = y;
++	if (x <= c.minX) x = c.minX;
++	if (x <= c.bandX && y <= c.minY) y = c.minY;
++	return x != wasX || y != wasY;
++}
+ // From 0475 the markings (read with descumm, nothing copied): a close-up of
+ // `count` things from `first` on, each a mark drawn (its picture 1) or not,
+ // in its own screen (`screen`, a room no place: Zak's room 48, its things
+@@ -8573,7 +8652,10 @@ static const WorldCastGoneBack kWorldCastGoneBacks[] = {{4, 46, 27, kWorldAtlant
+ // as its local script 202 leaves it, the textbook read to it). Before, it
+ // stood as awake whatever it was read.
+ struct WorldCastPose { short game, costume; int var; short pose; };
+-static const WorldCastPose kWorldCastPoses[] = {{5, 89, 0x8000 + 104, 9}};
++// From 0571 the Last Crusade's dog (room 34, costume 77) asleep once fed
++// (402 given: kWorldThingOwned + 402), as local script 200 animates his actor
++// 9 then (its loop resting in animation 14).
++static const WorldCastPose kWorldCastPoses[] = {{5, 89, 0x8000 + 104, 9}, {3, 77, kWorldThingOwned + 402, 14}};
+ inline const WorldCastPose *worldCastPose(int game, int costume) {
+ 	for (const WorldCastPose &p : kWorldCastPoses) if (p.game == game && p.costume == costume) return &p;
+ 	return nullptr;
+@@ -12210,8 +12292,27 @@ static const WorldTimed kWorldTimed[] = {
+ 	{10, 1, 0, {{58, 1}, {50, 0}, {51, 1}}, kManiacMarkAddressed | kManiacMarkStamped, 5400, 1800, {1, 0, 0, 0}, 1, {{58, 1}, {0, 0}}, {{58, 0}, {51, 0}}, 0, 105, 0, 0, 0, {0, 0}, 0, 0, 0, 0},
+ 	{10, 21, 0, {{0, 0}, {0, 0}, {0, 0}}, 0, 21258, 0, {0, 0, 0, 0}, 4, {{160, 1}, {163, 1}}, {{214, 0}, {0, 0}}, 2, 42, 399, 162, 3, {51, 45}, 16, 0, 0, 0},
+ 	{10, 0, 0, {{0, 0}, {0, 0}, {0, 0}}, 0, 32502, 1800, {1, 0, 0, 0}, 1, {{0, 0}, {0, 0}}, {{60, 1}, {0, 0}}, 1, 105, 0, 0, 0, {0, 0}, 0, 105, 0, 0}, // (from 0286)
+-	{10, 15, 0, {{225, 1}, {0, 0}, {0, 0}}, 0, 14400, 3600, {18, 13, 19, 26}, 18, {{0, 0}, {0, 0}}, {{206, 0}, {0, 0}}, 2, 101, 225, 0, 0, {0, 0}, 0, 0, 1, 102}}; // (from 0287)
++	{10, 15, 0, {{225, 1}, {0, 0}, {0, 0}}, 0, 14400, 3600, {18, 13, 19, 26}, 18, {{0, 0}, {0, 0}}, {{206, 0}, {0, 0}}, 2, 101, 225, 0, 0, {0, 0}, 0, 0, 1, 102}, // (from 0287)
++	// (From 0571 the Last Crusade's kitchen's 402 ready, global 47: begun by
++	// 401's Use with a stamped pass from 401's picture 0 (its row of
++	// kWorldValueReaders at 1; kWorldHeldStarts), 1200 ticks later 401 in its
++	// picture 1 and 402 ready (kWorldClassValue + 130 at 1: its classes 6 and
++	// 24 cleared, touchable again), once for good. The export reads 47's wait
++	// and its step, 54's 30 and 401's 10 from their bytes. Explore's Var[118]
++	// is the radioman's later {1, 2} (kWorldKeptValues), so the wait is the
++	// castle's: (30 - 10) steps of 60 ticks.)
++	{3, 26, 0, {{401, 0}, {0, 0}, {0, 0}}, 0, 1200, 0, {0, 0, 0, 0}, 26, {{0, 0}, {0, 0}}, {{401, 1}, {0, 0}}, 2, 47, 401, kWorldClassValue + 130, 1, {0, 0}, 0, 0, 0, 0}};
+ static const int kWorldTimedCount = (int)(sizeof(kWorldTimed) / sizeof(kWorldTimed[0]));
++// From 0571 a timed event begun by an answer (its `on`, a row of
++// kWorldHeldStarts naming its script) whose script counts `var` down by one
++// each of its waits to 0: `var` set to `start` by `starter` (a global
++// script) and lowered by `step` by the answer's own code. The export reads
++// all four from their bytes and checks the event's `first` against them:
++// (start - step) waits. The Last Crusade's kitchen: global 47 counts Var[118]
++// by 60 ticks; global 54 (the castle's start) sets it to 30, 401's Use
++// takes 10: 20 waits, 1200 ticks.
++struct WorldTimedCount { short game, script; int var; short starter, start, step, wait; };
++static const WorldTimedCount kWorldTimedCounts[] = {{3, 47, 118, 54, 30, 10, 60}};
+ // (From 0263 a game's timed event by its script: its index, else -1. From
+ // 0286 not one another's happening starts, `after`: the same script's.)
+ inline int worldTimedOf(int game, int script) {
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index 79057ce7..79da7a98 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1665,6 +1665,7 @@ protected:
+ 	bool scummverseExportBoxing(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0426 a game's flight, kWorldFlights: "<game>-flight.svd".)
+ 	bool scummverseExportFlight(int game, const Common::Path &file, Common::String &problem);
++	void scummverseCheckScripted(int game); // (from 0571: kWorldTimedCounts, kWorldCastSpots, kWorldWalkClamps)
+ 	// (From 0466 a game's fist fights, kWorldFistFights: "<game>-fists.svd".)
+ 	bool scummverseExportFists(int game, const Common::Path &file, Common::String &problem);
+ 	bool scummverseExportTrials(int game, const Common::Path &file, Common::String &problem); // (from 0471)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 56763f89..a24d9348 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2213,6 +2213,7 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 		} else {
+ 			warning("SCUMMVERSE_WORLD_PANEL %s", game->gameid);
+ 			// Then, from that start, the things where the game puts them.
++			scummverseCheckScripted(gameIndex); // (from 0571)
+ 			if (scummverseExportThings(gameIndex, rooms, things, problem))
+ 				warning("SCUMMVERSE_WORLD_THINGS %s", game->gameid);
+ 			else {
+@@ -5873,7 +5874,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 		auto keptReadOne = [&](int var) {
+ 			if (const WorldSession *k = worldSession(gameIndex, var)) return sessionOn(k) ? 1 : 0;
+ 			if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return _game.version <= 2 ? (getState(pv->object) & kObjectStateIntrinsic ? 1 : 0) : (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+-			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++			if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return !to->to && getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners; from 0571 one kept only as given to its `to`, by the sandbox's give, never an answer's leave: the Last Crusade's 402, owned by none by the capture's strip too, the dog not fed by it, his class 6 his script's)
+ 			if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
+ 				const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
+ 				WorldTurnState ts;
+@@ -7709,6 +7710,135 @@ bool ScummEngine::scummverseExportDuel(int gameIndex, const Common::Path &file,
+ // setting the planes and the bit and loading a room, the flight's end as
+ // loading `to`. Each a mismatch told ("SCUMMVERSE world flight: ... not as
+ // its script has it", tools/export_worlds.py fails).
++// From 0571 the numbers of a game's rows of kWorldTimedCounts, kWorldCastSpots
++// and kWorldWalkClamps, each read from its scripts' bytes (a version 3 game's
++// small-header rooms and scripts): told where one is not so (warned,
++// tools/export_worlds.py failing). The Last Crusade's kitchen's 402 and room
++// 34's dog. Read with descumm, nothing copied.
++void ScummEngine::scummverseCheckScripted(int gameIndex) {
++	if (_game.version != 3 || !(_game.features & GF_SMALL_HEADER)) return;
++	const char *gameid = kWorldGames[gameIndex].gameid;
++	// (A room's block: its local script `id` ("LS"), or its object `id`'s
++	// code ("OC"); its bytes. A global script's bytes.)
++	auto block = [&](int room, bool local, int id, Common::Array<byte> &out) {
++		out.clear();
++		if (room <= 0 || room >= (int)_res->_types[rtRoom].size()) return false;
++		ensureResourceLoaded(rtRoom, room);
++		const byte *p = getResourceAddress(rtRoom, room);
++		const int size = getResourceSize(rtRoom, room);
++		for (int at = 6; p && at + 8 <= size;) {
++			const int n = (int)READ_LE_UINT32(p + at);
++			if (n < 6 || at + n > size) break;
++			if (local ? (p[at + 4] == 'L' && p[at + 5] == 'S' && p[at + 6] == id) : (p[at + 4] == 'O' && p[at + 5] == 'C' && (int)READ_LE_UINT16(p + at + 6) == id)) {
++				out.resize(n - 7); memcpy(out.data(), p + at + 7, n - 7);
++				return true;
++			}
++			at += n;
++		}
++		return false;
++	};
++	auto global = [&](int id, Common::Array<byte> &out) {
++		out.clear();
++		if (id <= 0 || id >= (int)_res->_types[rtScript].size()) return false;
++		ensureResourceLoaded(rtScript, id);
++		const byte *p = getResourceAddress(rtScript, id);
++		const int size = getResourceSize(rtScript, id);
++		if (!p || size <= 0) return false;
++		out.resize(size); memcpy(out.data(), p, size);
++		return true;
++	};
++	auto word = [](Common::Array<byte> &a, int v) { a.push_back((byte)(v & 0xFF)); a.push_back((byte)((v >> 8) & 0xFF)); };
++	auto find = [](const Common::Array<byte> &b, const Common::Array<byte> &want) {
++		for (uint at = 0; at + want.size() <= b.size(); ++at) if (!memcmp(b.data() + at, want.data(), want.size())) return (int)at;
++		return -1;
++	};
++	// (The word after the first `want`; -32768 none.)
++	auto after = [&](const Common::Array<byte> &b, const Common::Array<byte> &want) {
++		const int at = find(b, want);
++		return at >= 0 && at + (int)want.size() + 2 <= (int)b.size() ? (int)(int16)READ_LE_UINT16(b.data() + at + want.size()) : -32768;
++	};
++	// ---- kWorldTimedCounts: the event's wait by its script's count. ----
++	for (const WorldTimedCount &c : kWorldTimedCounts) {
++		if (c.game != gameIndex) continue;
++		const int event = worldTimedOf(gameIndex, c.script);
++		const WorldTimed *w = event >= 0 ? &kWorldTimed[event] : nullptr;
++		Common::Array<byte> counts, starts, answer;
++		if (!w || !w->on || worldHeldStart(gameIndex, w->from, w->on, kWorldVerbUse) != c.script || !global(c.script, counts) || !global(c.starter, starts) || !block(w->from, false, w->on, answer)) {
++			warning("SCUMMVERSE world things: %s timed event of script %d: its event, its answer's hold or its scripts not there (kWorldTimedCounts)", gameid, c.script);
++			continue;
++		}
++		Common::Array<int> waits;
++		for (uint at = 0; at + 4 <= counts.size(); ++at) if (counts[at] == 0x2E) { waits.push_back(counts[at + 1] | counts[at + 2] << 8 | counts[at + 3] << 16); at += 3; } // (delay, three bytes)
++		Common::Array<byte> down, set, take, starter;
++		down.push_back(0xC6); word(down, c.var); // (Var[var]--)
++		set.push_back(0x1A); word(set, c.var); // (Var[var] = ...)
++		take.push_back(0x3A); word(take, c.var); // (Var[var] -= ...)
++		starter.push_back(0x2A); starter.push_back((byte)c.script); // (startScript(script), as the answer starts it)
++		const int start = after(starts, set), step = after(answer, take);
++		const int wait = waits.size() == 1 ? waits[0] : -1;
++		const bool so = wait == c.wait && find(counts, down) >= 0 && start == c.start && step == c.step && find(answer, starter) >= 0 && w->first == (c.start - c.step) * c.wait;
++		if (so) debug(1, "SCUMMVERSE world things: %s timed event %d (script %d): %d waits of %d ticks, as named (%d)", gameid, event, c.script, c.start - c.step, c.wait, w->first);
++		else warning("SCUMMVERSE world things: %s timed event %d (script %d): its count not as its scripts have it (wait %d, start %d by %d, step %d; %d ticks named; kWorldTimedCounts)", gameid, event, c.script, wait, start, c.starter, step, w->first);
++		// (What it sets as it ends: its thing's picture (setState) and the
++		// kept class it clears (setClass), as the event's `sets` and `var`.)
++		Common::Array<byte> picture, cleared;
++		picture.push_back(0x07); word(picture, w->sets[0][0]); picture.push_back((byte)w->sets[0][1]);
++		const WorldKeptClass *kept = worldKeptClass(gameIndex, w->var);
++		if (kept) { cleared.push_back(0x5D); word(cleared, kept->object); cleared.push_back(0x01); word(cleared, worldKeptClassNumber(*kept)); }
++		if (find(counts, picture) < 0 || !kept || kept->cls > 0 || find(counts, cleared) < 0 || w->value != 1)
++			warning("SCUMMVERSE world things: %s timed event %d (script %d): what it leaves not as its script has it (%d in picture %d, class %d of %d; kWorldTimedCounts)", gameid, event, c.script,
++				w->sets[0][0], w->sets[0][1], kept ? worldKeptClassNumber(*kept) : -1, kept ? (int)kept->object : -1);
++	}
++	// ---- kWorldCastSpots: where its entry's script stands them, by their
++	// class the value is (the script's first test of the actor's class, its
++	// first putActor so, the other after). ----
++	for (uint ci = 0; ci < ARRAYSIZE(kWorldCastSpots); ++ci) {
++		const WorldCastSpot &c = kWorldCastSpots[ci];
++		if (c.game != gameIndex) continue;
++		bool so = false;
++		for (uint di = 0; di < ARRAYSIZE(kWorldCastSpots); ++di) {
++			const WorldCastSpot &d = kWorldCastSpots[di];
++			if (di == ci || d.game != c.game || d.room != c.room || d.costume != c.costume || d.var != c.var || d.value == c.value) continue;
++			const WorldWalkClamp *clamp = worldWalkClamp(gameIndex, c.room);
++			Common::Array<byte> entry;
++			if (!clamp || !block(c.room, true, clamp->script, entry)) break;
++			const WorldCastSpot &on = c.value ? c : d, &off = c.value ? d : c;
++			Common::Array<byte> putOn, putOff, test;
++			putOn.push_back(0x01); putOn.push_back((byte)on.actor); word(putOn, on.x); word(putOn, on.y);
++			putOff.push_back(0x01); putOff.push_back((byte)off.actor); word(putOff, off.x); word(putOff, off.y);
++			// (classOfIs(actor, [class | 0x80]): the class the given thing's
++			// answer sets, read by the place's script (the fed dog's 6).)
++			test.push_back(0x1D); word(test, on.actor); test.push_back(0x01); word(test, 0x80 | 6); test.push_back(0xFF);
++			const int t = find(entry, test), a = find(entry, putOn), b = find(entry, putOff);
++			so = t >= 0 && a > t && b > a;
++		}
++		if (!so) warning("SCUMMVERSE world things: %s room %d: costume %d at %d,%d by %d at %d not as its scripts have it (kWorldCastSpots)", gameid, c.room, c.costume, c.x, c.y, c.var, c.value);
++	}
++	// ---- kWorldWalkClamps: its verb script set by the place's script, its
++	// bounds by its own bytes. ----
++	for (const WorldWalkClamp &c : kWorldWalkClamps) {
++		if (c.game != gameIndex) continue;
++		Common::Array<byte> by, verbs, sets, x1, x2, x3, y1, y2, given;
++		const bool there = block(c.room, true, c.script, by) && block(c.room, true, c.verbs, verbs);
++		sets.push_back(0x1A); word(sets, VAR_VERB_SCRIPT); word(sets, c.verbs);
++		x1.push_back(0x04); word(x1, VAR_VIRT_MOUSE_X); word(x1, c.minX); // (if x <= minX)
++		x2.push_back(0x1A); word(x2, VAR_VIRT_MOUSE_X); word(x2, c.minX); // (x = minX)
++		x3.push_back(0x04); word(x3, VAR_VIRT_MOUSE_X); word(x3, c.bandX); // (if x <= bandX)
++		y1.push_back(0x04); word(y1, VAR_VIRT_MOUSE_Y); word(y1, c.minY);
++		y2.push_back(0x1A); word(y2, VAR_VIRT_MOUSE_Y); word(y2, c.minY);
++		// (`unless`: a thing's owner, the place's script reading the class
++		// the given thing's answer sets as it owns it to none.)
++		const WorldThingOwner *owner = nullptr;
++		for (const WorldThingOwner &o : kWorldThingOwners) if (o.game == gameIndex && c.unless == kWorldThingOwned + o.object) owner = &o;
++		if (owner) { given.push_back(0x29); word(given, owner->object); given.push_back((byte)owner->owner); } // (setOwnerOf(thing, owner))
++		bool givenSo = false;
++		for (int l = 200; owner && l < 256 && !givenSo; ++l) { Common::Array<byte> other; givenSo = block(c.room, true, l, other) && find(other, given) >= 0; }
++		if (there && find(by, sets) >= 0 && find(verbs, x1) >= 0 && find(verbs, x2) > find(verbs, x1) && find(verbs, x3) > find(verbs, x2) && find(verbs, y1) > find(verbs, x3) && find(verbs, y2) > find(verbs, y1) && givenSo)
++			debug(1, "SCUMMVERSE world things: %s room %d's bar (%d, %d, %d) as its script %d has it", gameid, c.room, c.minX, c.bandX, c.minY, c.verbs);
++		else warning("SCUMMVERSE world things: %s room %d's bar (%d, %d, %d by script %d, unless %d) not as its scripts have it (kWorldWalkClamps)", gameid, c.room, c.minX, c.bandX, c.minY, c.verbs, c.unless);
++	}
++}
++
+ bool ScummEngine::scummverseExportFlight(int gameIndex, const Common::Path &file, Common::String &problem) {
+ 	namespace DuelBridge = ::Scummverse::DuelBridge;
+ 	const WorldFlight *w = worldFlight(gameIndex);
+@@ -10095,7 +10225,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+ 	auto gameVar = [&](int var) { return scummverseGameVar(_game.version, var); }; // (from 0369)
+ 	auto keptRead = [&](int var) {
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+-		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return !to->to && getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners; from 0571 one kept only as given to its `to`, by the sandbox's give, never an answer's leave: the Last Crusade's 402, owned by none by the capture's strip too, the dog not fed by it, his class 6 his script's)
+ 		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
+ 			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
+ 			WorldTurnState ts;
+@@ -13194,7 +13324,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			return bits;
+ 		}
+ 		if (const WorldPictureValue *pv = worldPictureValue(gameIndex, var)) return (int)getState(pv->object); // (from 0385 a thing's picture, kWorldPictureValues)
+-		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners)
++		if (const WorldThingOwner *to = worldThingOwner(gameIndex, var)) return !to->to && getOwner(to->object) == to->owner ? 1 : 0; // (from 0410 a thing's owner, kWorldThingOwners; from 0571 one kept only as given to its `to`, by the sandbox's give, never an answer's leave: the Last Crusade's 402, owned by none by the capture's strip too, the dog not fed by it, his class 6 his script's)
+ 		if (const WorldTurnLock *tl = worldTurnLockOf(gameIndex, var)) { // (from 0509 a turn lock's state, kWorldTurnLocks: as its vars hold it)
+ 			const WorldCastAway *tc = worldCastAway(gameIndex, tl->away);
+ 			WorldTurnState ts;
+@@ -17961,8 +18091,9 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					if (session && session->late && (v.object == session->late || v.with == session->late ||
+ 						worldSessionLate(gameIndex, kWorldSessionValue + (int)(session - kWorldSessions), v.object, v.kind))) writeVar(session->lateVar, session->lateValue); // (from 0332 kWorldSessionLates too)
+ 					// (From 0447 a script it starts that waits long, kWorldHeldStarts: kept
+-					// waiting, as its game's clock keeps it. Zak's crystal's 147.)
+-					const int heldStart = v.with ? 0 : worldHeldStart(gameIndex, v.room, v.object, v.kind);
++					// waiting, as its game's clock keeps it. Zak's crystal's 147. From
++					// 0571 one with a second thing too: the Last Crusade's 401 and 47.)
++					const int heldStart = worldHeldStart(gameIndex, v.room, v.object, v.kind);
+ 					// (From 0488 the global script an answer of kWorldValueClocks starts
+ 					// that clears its value a while later: kept waiting likewise,
+ 					// checked below, the new engine's clock.)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 1411e643..45d1df7a 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -743,6 +743,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 		StageBridge::place(_player, xs[skip], ys[skip]);
+ 	}
+ 	spreadOthers();
++	castSpotsPlace(); // (from 0571)
+ 	_noWayOn = _wayBack.game >= 0;
+ 	StageBridge::follow(_player);
+ 	bringFollowers();
+@@ -2227,6 +2228,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+ 	if (PanelBridge::over()) { _pointerX = screenX; _pointerY = screenY; _dirty = true; }
+ 	double x, y;
+ 	StageBridge::toScene(screenX, screenY, x, y);
++	// (From 0571 a place's bar, kWorldWalkClamps: the tap moved so, there.)
++	if (walkClamped(x, y)) StageBridge::toScreen(x, y, screenX, screenY);
+ 	_beamX = x; _beamY = y; _beamSet = true; // (the flashlight where the pointer is)
+ 	// (From 0395 aboard the plane, a tap on the cabin: up from the seat
+ 	// first, where it was tapped read as the camera was.)
+@@ -3121,7 +3124,12 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		// that says nothing and changes nothing: the next, else the plain
+ 		// rules, as for one thing.)
+ 		if (!(flags & 8)) flags &= ~6;
+-		if (!(flags & 8) && !lines && !count && !touchedCount && !self && !(flags & 1) && (t.thing < 0 || after == from)) continue;
++		// (From 0571 one by a value kept that holds a script started, whose
++		// time it waits out (kWorldHeldStarts, kWorldTimed): never passed by
++		// for saying nothing, as what it leaves and starts is the change. The
++		// Last Crusade's 401 used with the pass stamped.)
++		const bool holds = reader && valued[1] && worldHeldStart(game, room, id, p.kind);
++		if (!(flags & 8) && !lines && !count && !touchedCount && !self && !(flags & 1) && (t.thing < 0 || after == from) && !holds) continue;
+ 		// (From 0260 a later game's one here taken: carried, as its one-thing
+ 		// answers take one. From 0393 Zak's too (ownSentences): its bobby pin
+ 		// sign (room 5, 31) cut down with the wire cutters, before left there.)
+@@ -3175,6 +3183,7 @@ bool SandboxEngine::pairOwn(const Pair &p) {
+ 		if (!marked) touchesAfter(game, room, id, p.kind, from, with, keyed);
+ 		leaveMarks(game, sets);
+ 		if (marked && t.thing >= 0) timedAnswered(game, room, id, from, after); // (from 0287)
++		if (reader) timedValued(game, room, id, p.kind, from, valued[1]); // (from 0571)
+ 		if (reader) valuesAfter(game, *reader, from, valued); // (from 0282)
+ 		if (held) holderAfter(game, room, id, p.kind, from, with, valued); // (from 0297)
+ 		// (From 0331 a later game's answer of two by a value kept that takes the
+@@ -3275,6 +3284,15 @@ bool SandboxEngine::pairPerson(const Pair &p) {
+ 	if (!(flags & 8) && !lines && !count && !touchedCount) return false;
+ 	sayAnswer(_game, room, id, kWorldVerbGive, 0, c.id, lines, keyed);
+ 	if (flags & 4) useUp(p.item); // (from 0276 untouchable where it was taken from)
++	// (From 0571 one whose owner none is kept (kWorldThingOwners, owner 0, `to` its taker),
++	// taken by the one given it: kept at 1, as their script owns it to none;
++	// who stands by it where then, and how (kWorldCastSpots, kWorldCastPoses).
++	// The Last Crusade's 402 given to room 34's dog.)
++	for (const WorldThingOwner &o : kWorldThingOwners)
++		if ((flags & 4) && o.game == _game && o.object == c.id && !o.owner && o.to && o.to == costume && worldKeptValue(_game, kWorldThingOwned + o.object)) {
++			_kept[_game * 65536 + kWorldThingOwned + o.object] = 1;
++			castSpotsPlace(); dressPoses();
++		}
+ 	for (int k = 0; k < count; ++k) {
+ 		const int r = others[4 * k], o = others[4 * k + 1], picture = others[4 * k + 2];
+ 		if (isCarried(_game, r, o)) continue;
+@@ -5115,12 +5133,48 @@ void SandboxEngine::spreadOthers() {
+ 	}
+ }
+ 
+-// (Moved to another part of the place after entering it: the others there too.)
++// From 0571 one of the cast here with a spot by a value kept (kWorldCastSpots,
++// the first row so): stood there, as its entry's script puts their actor
++// (the Last Crusade's dog in room 34, asleep at 341,111 once fed, else
++// awake at 92,115), and left there (no stroll).
++void SandboxEngine::castSpotsPlace() {
++	for (uint n = 0; _game >= 0 && n < _onStage.size(); ++n) {
++		if ((int)n == _player || worldAppearanceGame(_onStage[n]) != _game) continue;
++		const int costume = worldAppearanceCostume(_onStage[n]);
++		for (const WorldCastSpot &c : kWorldCastSpots) {
++			if (c.game != _game || c.room != _room || c.costume != costume || keptValue(_game, c.var) != c.value) continue;
++			StageBridge::stop(n);
++			StageBridge::place(n, c.x, c.y);
++			break;
++		}
++	}
++}
++
++bool SandboxEngine::castSpotted(int n) const {
++	if (_game < 0 || n < 0 || n >= (int)_onStage.size() || worldAppearanceGame(_onStage[n]) != _game) return false;
++	const int costume = worldAppearanceCostume(_onStage[n]);
++	for (const WorldCastSpot &c : kWorldCastSpots) if (c.game == _game && c.room == _room && c.costume == costume) return true;
++	return false;
++}
++
++// From 0571 a tap in a place with a bar (kWorldWalkClamps) while its
++// `unless` is clear and no second thing is chosen: moved right to its
++// `minX`, then down to its `minY` where it is not right of its `bandX`, as
++// its verb script moves the pointer (the Last Crusade's dog awake in room
++// 34: 517 to 520 not tapped, a tap there walks to x 144). True: moved.
++bool SandboxEngine::walkClamped(double &x, double &y) const {
++	const WorldWalkClamp *c = _game >= 0 ? worldWalkClamp(_game, _room) : nullptr;
++	if (!c || _holding.kind || keptValue(_game, c->unless)) return false;
++	return worldWalkClampMoves(*c, x, y);
++}
++
++// (Moved to another part of the place after entering it: the others there too;
++// from 0571 those with a spot, kWorldCastSpots, back on it.)
+ void SandboxEngine::keepOthersNear() {
+ 	double px, py;
+ 	if (_player < 0) return;
+ 	StageBridge::position(_player, px, py);
+-	if (StageBridge::group(px, py) != _spreadGroup) spreadOthers();
++	if (StageBridge::group(px, py) != _spreadGroup) { spreadOthers(); castSpotsPlace(); }
+ }
+ 
+ // Those following out of sight with the one played (a ride seen from
+@@ -10254,6 +10308,8 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+ 			continue;
+ 		}
+ 		const int var = leaves[2 * k], value = leaves[2 * k + 1] + (worldKeptCount(game, leaves[2 * k]) ? keptValue(game, leaves[2 * k]) : 0);
++		// (From 0571 not a thing's owner kept only as given to one, kWorldThingOwners' `to`.)
++		if (const WorldThingOwner *to = worldThingOwner(game, var)) if (to->to) continue;
+ 		bool held = !value;
+ 		for (const WorldKeptValue &kv : kWorldKeptValues)
+ 			for (short x : kv.values) held = held || (kv.game == game && kv.var == var && x && x == value);
+@@ -10522,6 +10578,23 @@ void SandboxEngine::timedAnswered(int game, int room, int id, int from, int afte
+ 	timedStart(events);
+ }
+ 
++// From 0571 one an answer by a value kept starts (`on` its thing, from the
++// picture its `need` names, the value read set), its script the one that
++// answer starts and the export holds (kWorldHeldStarts): never again once
++// under way or done (the Last Crusade's kitchen: 401 used with a stamped
++// pass, global 47, 402 ready 1200 ticks later).
++void SandboxEngine::timedValued(int game, int room, int id, int kind, int from, int value) {
++	int events = 0;
++	for (int i = 0; value && i < kWorldTimedCount && i < 31; ++i) {
++		const WorldTimed &w = kWorldTimed[i];
++		if (w.game != game || !w.on || w.on != id || w.from != room || w.need[0][0] != id || w.need[0][1] != from || worldHeldStart(game, room, id, kind) != w.script) continue;
++		bool ok = true;
++		for (const Timed &t : _timed) ok = ok && t.event != i;
++		if (ok) events |= 1 << i;
++	}
++	timedStart(events);
++}
++
+ void SandboxEngine::timedStart(int events) {
+ 	for (int i = 0; i < kWorldTimedCount && i < 31; ++i) {
+ 		if (!(events & 1 << i)) continue;
+@@ -10590,6 +10663,13 @@ void SandboxEngine::timedStep(int ticks) {
+ 			else _pictures[thingKey(w.game, w.room, set[0])] = set[1];
+ 		}
+ 		if (w.once == 2) t.phase = 2;
++		// (From 0571 a class kept it leaves (`var` a row of kWorldKeptClasses,
++		// at `value`), its thing touchable again in `room`, as its script
++		// clears its classes there: the Last Crusade's 402 ready.)
++		if (const WorldKeptClass *kept = w.once == 2 && w.var ? worldKeptClass(w.game, w.var) : nullptr) {
++			_kept[w.game * 65536 + w.var] = w.value;
++			_touched[thingKey(w.game, w.room, kept->object)] = kTouchedTouchable;
++		}
+ 		// (From 0264 one of the cast it takes away (`person`: the Purple Meteor)
+ 		// following the one played follows no more: shown where it is until
+ 		// that place is left, as one there, not brought along everywhere.)
+@@ -11147,7 +11227,9 @@ void SandboxEngine::stroll(int ticks) {
+ 	if ((_strollClock -= ticks) > 0 || _onStage.size() < 2 || _aboard) return;
+ 	_strollClock = 180 + _random.getRandomNumber(420);
+ 	const int n = 1 + _random.getRandomNumber(_onStage.size() - 2);
+-	// (From 0313 nor one of the cast posed, kWorldCastPoses: the horse asleep.)
++	// (From 0313 nor one of the cast posed, kWorldCastPoses: the horse asleep.
++	// From 0571 nor one standing at their spot, kWorldCastSpots: the dog.)
++	if (castSpotted(n)) return;
+ 	if (n == _player || n == tiedOther() || n == _showOff.actor || (_dressed.contains(n) && _dressed[n]) || StageBridge::moving(n) || StageBridge::acting(n) || StageBridge::switching(n) || following(_onStage[n]) || (actorSlot(n, _player) < kTalkSlots && (_chatting & (1ULL << (kTalkVisitor + actorSlot(n, _player)))))) return;
+ 	// (From 0298 nor the one in a talk or a fight with the one played, nor a
+ 	// pirate of the map: they stand where they are, off its places.)
+@@ -19022,6 +19104,81 @@ SandboxEngine::Indy3Things SandboxEngine::indy3ThingsPlayed() {
+ 		_kept.erase(g * 65536 + ends); _kept.erase(g * 65536 + end->fell); _kept.erase(g * 65536 + end->on);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0571 the kitchen and the dog (rooms 26 and 34): pass 337 used with
++	// 401 unstamped, its line, nothing begun; stamped at the machine (395),
++	// used with 401: the stamp cleared, 402 not yet ready (its Pick up its
++	// line), global 47's wait under way (1200 ticks), kept through a save
++	// and a load; its time come, 401 in its picture 1, 402 ready (+ 130),
++	// touchable and picked up; 401 used again, its picture-1 line. Room 34:
++	// the dog awake at 92,115, a tap on the pass (520) with Pick up moved to
++	// x 144 by his bar (kWorldWalkClamps), the pass not taken; 402 given to
++	// him: taken, the dog fed (kWorldThingOwned + 402), asleep at 341,111 and
++	// posed; the pass then taken by a tap; through a save and a load, the
++	// dog asleep there still.)
++	{
++		const int stamped = kWorldClassValue + 26, ready = kWorldClassValue + 130, fed = kWorldThingOwned + 402;
++		const int event = worldTimedOf(g, 47);
++		// (Its wait as its game counts it, kWorldTimedCounts: global 54's 30
++		// less 401's 10, a step each 60 ticks.)
++		int wait = 0;
++		for (const WorldTimedCount &n : kWorldTimedCounts) if (n.game == g && n.script == 47) wait = (n.start - n.step) * n.wait;
++		const WorldWalkClamp *bar = worldWalkClamp(g, 34);
++		what = "the kitchen's 401 and 402 and the dog (rooms 26 and 34: 401 used with the pass stamped, 402 ready 1200 ticks later, given to the dog, his bar on the pass)";
++		if (installed(g, 26) && installed(g, 34) && event >= 0 && bar && PanelBridge::valueAnswered(g, 26, 401, kWorldVerbUse, 0, 337, 0, 1) && PanelBridge::valueAnswered(g, 26, 402, kWorldVerbPickUp, 0, 0, 0, 1)) {
++			++c.cases;
++			fresh();
++			auto dog = [&]() { const int n = endingPerson(77); return n >= 0 && !StageBridge::hidden(n) ? n : -1; };
++			// (Where his script puts him, his feet moved into the walk boxes as
++			// the stage places anyone: 341,111 is 341,114 there.)
++			auto dogAt = [&](double x, double y) { double dx, dy; const int n = dog(); if (n < 0) return false; StageBridge::position(n, dx, dy); return fabs(dx - x) < 2 && fabs(dy - y) <= 4; };
++			auto waiting = [&]() { for (const Timed &t : _timed) if (t.event == event && t.phase == 1) return t.left; return -1; };
++			auto give = [&](int item, int n) {
++				Pair q;
++				q.kind = kWorldVerbGive; q.item = item; q.person = n;
++				if (item < 0 || n < 0) return false;
++				pairUp(q);
++				settle();
++				return true;
++			};
++			// (A tap on a thing's middle with a verb, as a player taps it. His
++			// bar, as room 34's local script 202 has it, is x 144: Indy stops
++			// there, not at the pass.)
++			auto tapWith = [&](int kind, int id) {
++				const int o = thingIn(id);
++				int oid, ox, oy, ow, oh, wx, wy, state, sx, sy, verb = -1;
++				if (o < 0 || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, state)) return false;
++				for (int v = 0; v < PanelBridge::verbCount() && verb < 0; ++v) if (PanelBridge::verbKind(v) == kind) verb = v;
++				if (verb < 0) return false;
++				quiet(); _holding = Pair(); _pairing = Pair();
++				chooseVerb(verb);
++				StageBridge::toScreen(ox + ow / 2.0, oy + oh / 2.0, sx, sy);
++				SandboxEngine::tap(sx, sy);
++				settle();
++				return true;
++			};
++			bool ok = check(carry(g, 23, 337, "", 0, false) && carriedAt(23, 337) >= 0 && enter(g, 26, 0, problem) && there(401) && thingIn(402) >= 0, "room 26 without 401 or 402, or pass 337 not carried");
++			ok = ok && check(useWith(carriedAt(23, 337), 401) && spoke(26, 401, kWorldVerbUse, 0, 337, 0, 0) && waiting() < 0 && !keptValue(g, stamped) && picture(401) == 0,
++				"401 used with the pass unstamped: not its line alone, or 47's wait begun");
++			ok = ok && check(useWith(carriedAt(23, 337), 395) && keptValue(g, stamped) == 1, "the pass not stamped at the machine (395)");
++			ok = ok && check(useWith(carriedAt(23, 337), 401) && !keptValue(g, stamped) && wait == 1200 && kWorldTimed[event].first == wait && waiting() > wait - 60 && waiting() <= wait && !keptValue(g, ready) && picture(401) == 0 && carriedAt(23, 337) >= 0,
++				"401 used with the pass stamped: the stamp not cleared, 47's wait not 1200 ticks, or 402 ready at once");
++			ok = ok && check((tap(kWorldVerbPickUp, 402), carriedAt(26, 402) < 0), "402 picked up before its time");
++			ok = ok && check(saved() && waiting() > 0 && waiting() <= kWorldTimed[event].first && !keptValue(g, ready) && enter(g, 26, 0, problem), "47's wait not kept through a save and a load");
++			for (int t = 0; ok && t < kWorldTimed[event].first + 60 && waiting() >= 0; ++t) step(1);
++			ok = ok && check(waiting() < 0 && keptValue(g, ready) == 1 && picture(401) == 1 && there(402), "its time come: 402 not ready (+ 130), not touchable, or 401 not in its picture 1");
++			ok = ok && check(tap(kWorldVerbPickUp, 402) && carriedAt(26, 402) >= 0 && !there(402), "402 ready: not picked up");
++			ok = ok && check(useWith(carriedAt(23, 337), 401) && spoke(26, 401, kWorldVerbUse, 1, 337, 0, 0) && waiting() < 0, "401 used again in its picture 1: not its line, or 47 begun again");
++			ok = ok && check(saved() && keptValue(g, ready) == 1 && carriedAt(26, 402) >= 0, "402 ready and carried not kept through a save and a load");
++			ok = ok && check(enter(g, 34, 0, problem) && dog() >= 0 && dogAt(92, 115) && thingIn(520) >= 0 && there(520) && !keptValue(g, fed), "room 34 without the dog awake at 92,115, or without the pass (520)");
++			double nx = 0, ny = 0;
++			ok = ok && check(tapWith(kWorldVerbPickUp, 520) && carriedAt(34, 520) < 0 && (StageBridge::position(_player, nx, ny), nx >= 144 - 4), "the pass tapped past the dog awake: taken, or Indy past x 144");
++			ok = ok && check(give(carriedAt(26, 402), dog()) && carriedAt(26, 402) < 0 && keptValue(g, fed) == 1 && dogAt(341, 111) && _dressed.contains(dog()) && _dressed[dog()],
++				"402 given to the dog: not taken, or the dog not fed, asleep at 341,111 and posed");
++			ok = ok && check(tapWith(kWorldVerbPickUp, 520) && carriedAt(34, 520) >= 0, "the dog asleep: the pass not taken by a tap");
++			ok = ok && check(saved() && keptValue(g, fed) == 1 && carriedAt(34, 520) >= 0 && enter(g, 34, 0, problem) && dogAt(341, 111), "the dog fed, or the pass, not kept through a save and a load, or not asleep there after");
++			if (ok) { ++c.played; ++c.kept; }
++		}
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index e6fde7ac..6fd70d86 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -305,6 +305,11 @@ private:
+ 	void patrolShown(); // (from 0540: kWorldSceneUnseen, the one played hidden)
+ 	int _spreadGroup = -1;                  // the part of the place the others were put in
+ 	void spreadOthers();
++	// (From 0571 those of the cast with a spot here by a value kept, kWorldCastSpots:
++	// stood there; whether one is so; a tap moved by the place's bar, kWorldWalkClamps.)
++	void castSpotsPlace();
++	bool castSpotted(int n) const;
++	bool walkClamped(double &x, double &y) const;
+ 	void keepOthersNear();                  // (the one played moved to another part: the others too)
+ 	void hideFollowers(bool hide);          // out of sight with the one played on a ride, or back
+ 	// Custom ones left here, not among the wanderers (they stay until the
+@@ -894,6 +899,7 @@ private:
+ 	int timedLeaving(int game, int room) const; // those leaving here for there starts (bit i: kWorldTimed[i])
+ 	void timedStart(int events);
+ 	void timedAnswered(int game, int room, int id, int from, int after); // (from 0287: those an answer of its thing starts)
++	void timedValued(int game, int room, int id, int kind, int from, int value); // (from 0571: those an answer by a value kept starts, its script held)
+ 	void timedStep(int ticks);
+ 	// From 0288 (kWorldTimedValues): the row of an event another's happening
+ 	// starts (by that other's script) as the values kept and the marks are
