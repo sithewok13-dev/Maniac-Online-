@@ -38436,3 +38436,120 @@ Not tested on an iPhone.
   row is read takes 0515's own kWorldCastWhiles rows as its reader (Brink's
   in room 105 by bit 131), and its total is 12. Its class-row total asks >=
   12 (a count of a shared table; digbuild and the coordinator agreed).
+
+## Patch 0516 — Day of the Tentacle's squeaky toy in the past (room 23): 160 used with 159, the cat sent off by 161, the toy taken only while the cat is away (tentacle export version 63)
+
+Written on live 8591b97 (0483) plus dottr's 0488 (tentacle v62). Built
+by dottd from dott16's design, section D1.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- Room 23 has things 158 to 163. 160 and 161 start untouchable.
+- **158 used** with bit 49 clear: local script 204 makes 160 touchable
+  (and sets bit 50).
+- **160 used with 159.** 160 has class 2: it is the one that asks "with".
+  Its verb 13 hands the sentence to 158's verb 22, which starts global
+  script 27. With bit 49 clear that is a cut-scene: it goes through
+  room 22 and comes back to room 23, sets bit 49, makes 161 touchable and
+  160 untouchable. With bit 49 set it is a line.
+- **161 used, or 159 used alone,** starts local script 205. With bit 49
+  set and bit 51 clear it sets bit 51 and makes the cat (162)
+  untouchable as it runs off. Without bit 49 it is a line. The script
+  then waits six seconds, brings the cat back and clears bit 51. A player
+  who leaves the room in that time stops the script, and bit 51 stays
+  set.
+- **The toy (163) picked up:** with bit 51 set, global script 107
+  carries it. With bit 51 clear, local script 203 has the cat stop it.
+
+### Before
+- None of this was in the catalog. The toy was a plain pick-up and the
+  pair was not played.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldThingPairs:** {23, 159, 160}. The export plays Use 160 with
+  159, and the new engine holds 160 when Use is tapped on it.
+- **kWorldValueReaders:** 159 used with 160, read by bit 49. 161 used
+  and 159 used alone, read by bit 51. The toy picked up, read by bit 51.
+- **kWorldValueAlsos:** the two bit-51 Use rows also read bit 49.
+- **kWorldKeptValues:** bits 49 and 51, none at the start.
+- **kWorldComesBacks:** global script 27, bit 49 at 1, back in room 23.
+- **kWorldValueRevealeds:** 160 and 161. **kWorldLateCarried:** 163.
+- **kWorldHeldStarts:** 161 Use and 159 Use, local script 205. The
+  export keeps that script waiting, so the answer is filed with the cat
+  away and bit 51 set.
+- tentacle export version 62 to 63.
+
+**Export (engines/scumm/scummverse_world_export.inc):**
+- One line: a kWorldHeldStarts script may now be a room's local script,
+  not only a global one. The two kinds are numbered apart (locals start
+  at 200), so a number matches only one.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):**
+one case more, the 33rd. It checks:
+- room 23 as the game starts it;
+- the toy refused while the cat is there;
+- 158 used, then 160 shown;
+- 160 used with 159: bit 49 set, 161 shown, 160 gone;
+- 161 used: bit 51 set, the cat gone;
+- the toy picked up and carried;
+- all of it the same after a save and a load.
+
+**Tests:**
+- tools/test_panel.cpp: a 0516 check. It covers the rows, the pair's
+  order, the kept bits (none at the start, no other readers), the
+  comes-back, the held starts and the version.
+- tools/test_sandbox_engine.py: 33 Day of the Tentacle cases from v63,
+  with room 23 in its list.
+
+### Design changes (found by tracing; please confirm)
+1. **The pair is {23, 159, 160}, not {23, 160, 159}.** 160 is the one
+   that asks "with". 159 has its own answer alone (local 205). With the
+   design's order the new engine would hold 159, and 159's own answer
+   would be lost.
+2. **160 starts untouchable.** Only 158 used (local 204) makes it
+   touchable, so 158's step is in the case. The design called it not
+   needed.
+3. **Local 205 is not a toggle.** It sets bit 51 and brings the cat back
+   six seconds later. The export would run that delay out at once, so I
+   added kWorldHeldStarts rows and the one-line export change above. The
+   answer is filed as a player who has left the room has it.
+   - **Question for the user:** should the new engine time the cat's
+     return, as 0488 does Bernard's clocks? Not done here. Bit 51 stays
+     set until the toy is taken.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0488's export, only tentacle-things.svo changed, and the
+    v62 marker became v63.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 33 of 33 (0488: 32 of 32).
+  - Day of the Tentacle two things: 8852 of 8970 records (0488: 8394 of
+    8509). The new pairs are the toy carried late.
+  - Fate of Atlantis's fist fight: 5 of 5 as before. Its turn count
+    changed (62 to 26), as it does whenever a case before it draws from
+    the shared random source.
+- Doors self-test: exit 0, the same as 0488 (1877 tried, 1865 through,
+  3 elsewhere, 9 short, 0 failed).
+- Tour self-test: exit 0, the same as 0488.
+- Mutations, each on the D1 tree with a debug tentacle export and the
+  verbs self-test:
+  - bit 51 not kept: caught by test_panel. The export files no answer,
+    so the self-test drops the case; test_sandbox_engine.py's count of
+    33 would catch that.
+  - the toy's row read by bit 49: caught by test_panel and by the
+    self-test (the toy not carried).
+  - the pair reversed: caught by test_panel. The export warns that
+    159-with-160 is not played, and the case drops as above.
+- Not run on this patch: the full tools/test_sandbox_engine.py (run once,
+  on 0518's export). Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0515: a touchable-things tail merged after stack16's
+  0498 row (Maggie's body); otherwise as written.

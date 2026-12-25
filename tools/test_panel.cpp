@@ -9044,6 +9044,42 @@ int main() {
 		assert(nones == 2 && !worldWalkNone(dott, 30, 247) && !worldWalkNone(dott, 41, 415) && !worldWalkNone(dott, 31, 258));
 	}
 	std::puts("PASS: from 0488 Day of the Tentacle's finale's mouse holes (rooms 30's 258 and 41's 425 walked by bit 185, not gone through unless so: kWorldWalkNones) and Bernard's growing back (kWorldValueClocks: rooms 30, 32, 41 and 31, and the bowling ball's answer) in the catalog");
+	// (From 0516) Day of the Tentacle's squeaky toy in the past (room 23) in
+	// the catalog: 160 used with 159, two things of a place, held 160 (it
+	// asks "with"), read by bit 49, global script 27 back in room 23 by its
+	// row of kWorldComesBacks; 161 and 159 used alone read by bit 51 with
+	// `also` bit 49; the toy (163) picked up read by bit 51, carried late;
+	// 160 and 161 played touchable; bits 49 and 51 kept, none at the start,
+	// read by no other row; export version 63.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 63);
+		const int shownToy = 0x8000 + 49, catOff = 0x8000 + 51;
+		assert(worldKeptValue(dott, shownToy) && !worldKeptStart(dott, shownToy) && worldKeptValue(dott, catOff) && !worldKeptStart(dott, catOff));
+		const WorldThingPair *pair = worldThingPair(dott, 23, 159, 160);
+		assert(pair && worldThingPair(dott, 23, 160, 0) == pair && !worldThingPair(dott, 23, 160, 159) && !worldThingPair(dott, 23, 159, 0));
+		int rows = 0, others = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott || (v.reads != shownToy && v.reads != catOff)) continue;
+			const bool mine = v.room == 23 && !v.need && ((v.object == 159 && v.kind == kWorldVerbUse && v.with == 160 && v.reads == shownToy && !worldValueAlso(v)) ||
+				((v.object == 161 || v.object == 159) && v.kind == kWorldVerbUse && !v.with && v.reads == catOff && worldValueAlso(v) == shownToy) ||
+				(v.object == 163 && v.kind == kWorldVerbPickUp && !v.with && v.reads == catOff && !worldValueAlso(v)));
+			rows += mine;
+			others += !mine;
+		}
+		assert(rows == 4 && others == 0);
+		for (const WorldValueAlso &a : kWorldValueAlsos) assert(a.game != dott || (a.also != shownToy && a.also != catOff) || (a.room == 23 && (a.object == 161 || a.object == 159)));
+		bool late = false;
+		for (const WorldLateCarried &l : kWorldLateCarried) late = late || (l.game == dott && l.thing == 163);
+		assert(late && worldValueRevealed(dott, 23, 160) && worldValueRevealed(dott, 23, 161) && !worldValueRevealed(dott, 23, 163));
+		const WorldComesBack *back = worldComesBack(dott, 27);
+		assert(back && back->var == shownToy && back->value == 1 && !back->to && !back->keeps && !back->plays);
+		assert(worldHeldStart(dott, 23, 161, kWorldVerbUse) == 205 && worldHeldStart(dott, 23, 159, kWorldVerbUse) == 205 && !worldHeldStart(dott, 23, 163, kWorldVerbPickUp)); // (the cat's return held: kWorldHeldStarts)
+	}
+	std::puts("PASS: from 0516 Day of the Tentacle's squeaky toy (room 23's 160 used with 159 by bit 49, global script 27 back in room 23; 161 and 159 used by bit 51 and 49; the toy picked up by bit 51, carried late) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
