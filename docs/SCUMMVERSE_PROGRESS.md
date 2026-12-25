@@ -45247,3 +45247,227 @@ Not tested on an iPhone.
   0531's game != 4 filter, takes room 5, boxes == 4); the cut-scenes table:
   0641's row after 0424's (0516/0517's rows before). replayed in stack18
   over 0550-0613: merged clean but for the version line.
+
+## Patch 0642 — Zak McKracken: Stonehenge (the sentry and the bottle, the switch, the fence and the wire cutters, the way in) (zak export version 45)
+
+Written on 8591b97 + 0495 + 0640 + 0641, as the design's Z3 (wip/dec22/zmm6/design.md, its
+"Verification" fixes taking precedence over its text). **Reduced scope:** the altar (648) with
+59, 33 and 56, Annie reading the scroll (79), the crystal (81) and the fence's twin (640) are
+not in this patch.
+
+Every number was read with descumm from the user's copy: LFL 44's entry (rooms 133 and 134 share
+it) and its things' code (639, 642, 643, 644, 652, 655, 656), and global script 76. Nothing was
+copied; the extracted scripts were kept in an ignored directory outside any repository and are
+deleted at the end.
+
+### What the original does
+- Room 133's entry:
+  - Box 4 is shut (128).
+  - Boxes 2 and 3 are open (0) once the fence (643) is in picture 1. Otherwise box 2 is at 64
+    and box 3 at 128.
+  - While the switch (642) is untouchable (its state bit 2, as at the start), the sentry
+    (actor 10, costume 24) is put in room 133 at (5,56) and box 1 is set to 96. A sentence
+    (event 0xFD) then starts 655's code, which watches for Gives.
+  - Otherwise 656's code moves him aside.
+- **Giving the bottle (46):**
+  - By Zak: a line only.
+  - By anyone else: global script 76. Its cut-scene shows room 0 for a while. Then bit 1562 is
+    set, 642 becomes touchable, 46 belongs to no one, and 656 runs.
+- **The switch (642), seven verbs:** Open, Close, Turn on, Turn off, Push, Pull and Use toggle
+  its picture (bit 8). Picture 1 is the power off.
+- **The fence (643), event 0xFF, so any verb:**
+  - While 642 is in picture 0: a shock.
+  - Use with the wire cutters (38) while 642 is in picture 1: 643 goes to picture 1 and becomes
+    untouchable, and boxes 2 and 3 are set to 0.
+  - Any other verb but Walk: global script 3.
+- **The way in (644):** Walk while 643 is in picture 0 does nothing. Once it is in picture 1, Walk
+  goes to room 134 at 652.
+
+### What was wrong
+- No Give to the sentry was recorded. The export's arrival ends with every script stopped, so
+  655's watcher was never running when the export played a Give.
+- 642's and 643's states were not kept. The fence's Use with 38 was never recorded as a cut.
+- 46 is given by someone the export has no answer of, so it could never be carried.
+- The generated cast put the sentry in room 134. Both scenes share LFL 44, and the entry puts
+  him in 133.
+- For an oldest game, the things export and the own-answers export read and wrote a picture value
+  (kWorldPictureValues) as the raw state. Their picture is state bit 8, as 0467's path already
+  reads it.
+- For an oldest game, the reader loop's cut-scene skip looked at the cut-scene stack, which an
+  oldest game never pushes (o2_beginOverride keeps its override at 0).
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **New kWorldGiveWatchers** {game, room, object, stand}: {11, 133, 655, 639},
+  {11, 133, 652, 639} and {11, 151, 585, 579}. Each is a place's watcher (event 0xFD, started by
+  its entry) that answers a Give there. `stand` is the door a player comes in by.
+  - The row for room 151 (the shaman's hut) is groundwork for Z4. Because of it, the pair
+    loop's Gives in room 151 now run with the shaman's watcher started (see below).
+- **kWorldValueReaders, +10 rows:**
+  - 133 Person+24 Give 46: one row for Zak (`kids` 1 << 1) and one for Annie, Melissa and
+    Leslie (1 << 2 | 1 << 3 | 1 << 4).
+  - 642 Open, Close, TurnOn, TurnOff, Push, Pull and Use, reading nothing.
+  - 643 Use 38, reading kWorldThingPicture + 642. It is written 0x7000 + 642 because the
+    constant is defined further down; the comment says so.
+- **kWorldKeptValues:** +1 (kWorldThingPicture + 642, kept 1 = the power off).
+- **kWorldPictureValues:** +1 ({11, 133, 642}).
+- **kWorldValueRevealeds:** +1 ({11, 133, 642}).
+- **kWorldDoorBoxes:** +2 ({11, 133, 2, 643} and {11, 133, 3, 643}).
+- **kWorldPresetBoxes:** +2 ({11, 133, 2, 0} and {11, 133, 3, 0}). The boxes are exported
+  walkable, and the door boxes shut them while 643 is uncut, as 0641 did for box 14.
+- **kWorldSkippeds:** +1 ({11, 133, Person+24, Give, 46}): global 76's cut-scene, skipped.
+- **kWorldGivenFroms:** +1 ({11, 143, 46}): the bum's room.
+- **worldExportVersion:** Zak from 44 to 45 (offset 19 to 20), marked provisional.
+
+**common/scummverse_world_cast.inc and tools/world_cast.py (EXTRA):**
+- The sentry's room changed from 134 to 133, by hand. build/foreign is not here to regenerate the
+  file; 0495 hand-edited the maps the same way.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Watchers recorded.** Before an arrival's final stop of every script, the oldest game's
+  running watchers (kWorldGiveWatchers) are recorded in `watching`.
+- **Watchers started again before a Give.** Before a Give to someone in a watched room (in the
+  pair loop and in the reader loop), each watcher is started again with its 0xFD sentence. Every
+  other room script is stopped and the text buffer cleared. The one played stands at `stand`:
+  beside the person, the walk boxes don't reach them.
+- **Watched rows in the reader loop.** An oldest game's Give rows to a person in a watched room
+  are played:
+  - The person is found by costume after arrival.
+  - They have no showAs, no revealed or laid-puzzle handling, and no picture after or taken
+    flag of their own.
+  - Their `with` is carried from its kWorldGivenFroms room.
+- **Revealed things in an oldest game.** Revealing a thing also clears its state bit 2.
+- **Oldest games' cut-scene skip.** An oldest game's cut-scenes are skipped by `cutScenePtr[0]`.
+- **kWorldGivenFroms for an oldest game.** Its thing is named in its room, which is arrived at
+  as kWorldHeldIns does. It gets a by-name icon (guarded to version <= 2, so Atlantis's 937 row is
+  unchanged).
+- **Picture values in an oldest game.** keptRead and keptWrite in the things export and the
+  own-answers export read and write state bit 8, as 0467's copy does. Later games are unchanged.
+
+**engines/scummverse/sandbox.cpp:**
+- A new verbs self-test case, "Stonehenge" (below), and its count in the Zak summary line.
+
+**tools/test_panel.cpp:**
+- **New 0642 block.** It checks:
+  - the watchers and their stand
+  - the two `kids` Give rows and their skip
+  - the seven switch rows and the fence row reading 642's picture
+  - the picture value, kept value and revealed row
+  - 46's kWorldGivenFroms row
+  - the two door boxes and two preset boxes
+  - the sentry cast in 133, not 134
+- **Older checks relaxed for 0642's rows:**
+  - Person-target reader rows are allowed in watched rooms.
+  - Room 133's door boxes and preset boxes are allowed.
+  - Room 133's `kids` rows are skipped in 0640's room 6 check.
+  - kWorldSkippeds rows must have at least one reader row (`>= 1`), and may be an oldest game's
+    in a watched room.
+  - Zak's 642 is allowed in kWorldPictureValues.
+  - kWorldGivenFroms must have at least one row (`>= 1`).
+
+**tools/test_sandbox_engine.py:**
+- Groups 33/34, "N of M of Stonehenge". They are required equal, and 1 where rooms 133 and 134
+  are exported, from zak-v45.
+
+### The verbs self-test case "Stonehenge"
+1. Zak is played, carrying 46, in room 133. The sentry and the fence are there. 642 is not
+   touchable, and boxes 2 and 3 are shut.
+2. Zak gives 46: a line. 642 stays untouchable, and 46 is still his.
+3. Annie is played, carrying 46 and 38. She gives 46: 642 becomes touchable, and 46 is gone.
+4. 643 used with 38 while the power is on: picture 0, and boxes 2 and 3 stay shut.
+5. 642 Turn off: picture 1.
+6. 643 used with 38 again: picture 1, and boxes 2 and 3 become walkable.
+7. Saved and loaded: 642 is in picture 1, 643 in picture 1, and 642 is touchable.
+8. Room 133 entered again: box 2 is walkable, and a tap on 644 takes the player into room 134.
+
+### Tests
+- Build: `make -C build/null` rc 0.
+- test_panel (-std=c++11, ASan/UBSan): rc 0, 196 PASS (0641: 195).
+- Zak-only export (Maniac + Zak) with this build: "148 scenes, 35 characters, 2 verb panels".
+  Answer keys against 0641's full export: 9148 to 9172, +24, none lost:
+  - 19 in room 133: 642's verbs from each picture, and the sentry's.
+  - 5 in room 151, the shaman's (Person+21) Gives of 18, 32, 33, 79 and any other thing. They
+    come from the pair loop now starting his watcher, 585, again. These are Z4's groundwork;
+    their lines are not checked by a test here.
+  - From the debug log: Annie's Give records "642 made touchable by 32792's answer" (1 other).
+    Zak's records his line.
+  - 643 Use 38 at 642 picture 0: 0 others; at picture 1: "643 made untouchable ... 1 others".
+- Verbs self-test on that export:
+  - "1 of 1 of Stonehenge", "1 of 1 of Annie joining" and "1 of 1 of its four players
+    switched between".
+  - Zak's records: "6042 of 6650 ... 1537 of 1946 of two things (Use) ... (409 not tried)".
+    0641 had 1537 of 1940 (403 not tried): no new pair failures; 6 new pairs, not tried.
+  - Exit 17, as for 0640 and 0641's Zak-only exports: the Atlantis fist-fight line has no
+    Atlantis files in a Zak-only export.
+- **Mutations.** Each one was applied, rebuilt, re-exported where it touches the export, run
+  through the verbs self-test, then reverted. After all of them the tree equals the snapshot.
+  - **Caught (9):**
+    - P1, the reader loop not starting the watchers again: "Annie's bottle given: 642 not
+      touchable, or 46 still hers".
+    - P2, the cut-scene skip row dropped: the same message.
+    - P3, the fence's row not reading 642's picture: "the fence (643) not cut with the power
+      off, or its boxes 2 and 3 not walkable".
+    - P4, the fence's door boxes dropped: "the switch (642) touchable, or the fence's boxes
+      walkable, at the start".
+    - P5, the preset boxes dropped: "the fence (643) not cut with the power off ...".
+    - P6, picture values raw for oldest games (both copies): the same message.
+    - P7, the sentry cast back in 134: "no sentry (costume 24) or fence (643) in room 133".
+    - P8, 46's kWorldGivenFroms row dropped: "the bottle (46) not carried".
+    - P9, oldest games' cut-scenes not skipped: "Annie's bottle given: 642 not touchable ...".
+  - **Not caught (2):**
+    - P10, the reader loop not putting the one played at the watchers' door: still "1 of 1".
+      This is kept on purpose. Without it the position comes from getObjectXYPos of a person id,
+      for which getObjectIndex is -1. That is an assert in a debug build and an out-of-range read
+      of `_objs` in a release build. The pair loop does need its stand: without it, the walk
+      stalled in box 4.
+    - P11, Zak's own `kids` row for the bottle dropped: still "1 of 1". Without it Zak's Give
+      falls back to the plain answer of two, which is the same line. The row is kept beside the
+      others' row, as in 0641's pattern. It is redundant, not tested apart.
+  - None of the mutations made a Zak pair fail ("zak pair failures 0" each).
+- **Two full exports** (every game folder here, the same binary), full-z3a and full-z3b:
+  identical (1273 files each, `diff -rq` empty, 2480 s and 2568 s). Against 0641's full export
+  only zak-133.svw, zak-things.svo and the mark (zak-v44.svx to zak-v45.svx) differ.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z3a>`, in a separate tree whose engine equals this patch's index: rc 0, 212 PASS lines,
+  0 FAIL, 12 "sandbox selftest PASS".
+  - From it: "1 of 1 of Stonehenge", "1 of 1 of Annie joining", and Zak's two things "1537 of
+    1946 ... (409 not tried)".
+  - Doors: "1873 tried, 1861 through (1762 of 1770 at the door back) ... 0 failed". 0641 had
+    1763 of 1770, so one arrival is no longer at its door back. That is most likely 134 to
+    133: its arrival, 644, stands in boxes 2 and 3, which are now shut until the fence is cut,
+    so the player is put at the nearest walkable spot. This is inferred from the numbers; no log
+    names the link.
+  - The first run of the suite tested a stale binary and failed (rc 1, "Zak's CashCard's place
+    once given ..."). Its build folder had been copied from 0641's, and a path rewrite also
+    touched the object files, so make rebuilt none of the four changed sources. The sources
+    were touched, the tree rebuilt (the binary now has the "of Stonehenge" count), and the
+    suite re-run: the result above.
+- **Chain:** 0641's index with 0642-engine.patch applied by `git apply --cached` gives tree
+  0618ea56, this patch's index's own (CHAIN_OK). The tests above ran on tree e7e69899. The only
+  difference is one comment in common/scummverse_world_catalog.h, where a quoted game line was
+  removed before delivery, so the code is the same. 0642-root.patch applied to the 0641 root
+  commit gives the 0642 root commit's tree (ROOT_OK).
+- Story mode: tools/test_story_differential.py was not run (no build/stock-2.9.1 here). The
+  suite's own Story checks of the mansion pass in the full suite above.
+- Not run: test_talk_runtime and the TSan unit builds (no change to their modules).
+
+### For the stacker
+- Patch number 0642 is provisional.
+- Zak's export version is 45 (offset 20), provisional.
+- New table kWorldGiveWatchers (3 rows, one of them groundwork for 0643's room 151).
+- kWorldValueReaders +10; kWorldKeptValues +1; kWorldPictureValues +1; kWorldValueRevealeds +1;
+  kWorldDoorBoxes +2; kWorldPresetBoxes +2; kWorldSkippeds +1; kWorldGivenFroms +1.
+- One cast row moved from room 134 to 133 (scummverse_world_cast.inc and tools/world_cast.py).
+- No new pseudo-values, value bits or session values. Kept classes +330..+339 are unused so far.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0641: zak 20; rows appended after the stack's in
+  kWorldDoorBoxes (before 0531's, test_panel boxes == 6), the
+  touchable-by-script table, kWorldPictureValues and kWorldGivenFroms (after
+  0499's stones: == 5); export.inc's picture-value write: 0642's
+  oldest-games form, then 0509's turn-lock block (both copies); test_panel's
+  give check: the stack's 0506 held things or 0642's give watchers. replayed
+  in stack18 over 0550-0613: its picture value after 0593's nexus doors;
+  test_panel's picture check after 0593's; its given-froms export after
+  0556's talk gifts.

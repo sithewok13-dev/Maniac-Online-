@@ -2528,8 +2528,9 @@ int main() {
 			// names the actor its entries make them. From 0313 one of the cast
 			// given to through a thing of the place: see below. From 0506 one
 			// of the people of a game of things held (kWorldHeldThings), given
-			// to as they stand: Sam & Max's psychic repairman, room 30.)
-			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && (worldGivenAs(v.game, v.room, v.object - kWorldPersonThing) || worldHeldThing(v.game)))) && (!v.kids || worldSwitchChooses(v.game)) /* (from 0640 a game whose switch chooses its players) */ && !v.marks && !v.powered && !v.later);
+			// to as they stand: Sam & Max's psychic repairman, room 30. From 0642 or in a place whose watchers answer Gives,
+			// kWorldGiveWatchers.)
+			assert((!worldValueNeedsPerson(v) || worldCastActor(v.game, v.need - kWorldPersonThing)) && (v.object < kWorldPersonThing || (v.kind == kWorldVerbGive && (worldGivenAs(v.game, v.room, v.object - kWorldPersonThing) || worldHeldThing(v.game) || worldGiveWatcherStand(v.game, v.room) > 0))) && (!v.kids || worldSwitchChooses(v.game)) /* (from 0640 a game whose switch chooses its players) */ && !v.marks && !v.powered && !v.later);
 		}
 		for (const WorldValueArrival &w : kWorldValueArrivals) {
 			// (From 0465 a game's money too, any count from `first`: Fate of
@@ -5153,8 +5154,8 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const int zak = 11;
 		int boxes = 0, stands = 0, starts = 0, readers = 0, bins = 0;
-		for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game != 4) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400) || (d.room == 5 && d.box == 14 && d.door == 162) /* (from 0641 the Society's) */)); } // (from 0495 the Sphinx's legs' too) (from 0531 Fate of Atlantis's two: see its case)
-		assert(boxes == 4 /* (from 0641 4) */ && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
+		for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game != 4) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400) || (d.room == 5 && d.box == 14 && d.door == 162) /* (from 0641 the Society's) */ || (d.room == 133 && (d.box == 2 || d.box == 3) && d.door == 643) /* (from 0642 past Stonehenge's fence) */)); } // (from 0495 the Sphinx's legs' too) (from 0531 Fate of Atlantis's two: see its case)
+		assert(boxes == 6 /* (from 0641 4; from 0642 6) */ && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
 		for (const WorldValueStand &w : kWorldValueStands) { ++stands; assert(w.game == zak && w.room == 11 && w.var == 0x8000 + 1575 && w.value == 1 && w.actor == 9 && w.at == 262); }
 		assert(stands == 1 && worldValueStand(zak, 11, 0x8000 + 1575, 1) && !worldValueStand(zak, 11, 0x8000 + 1575, 0) && !worldValueStand(zak, 11, 248, 1));
 		for (const WorldStartThing &st : kWorldStartThings) if (st.game == zak) { ++starts; assert(st.room == 11 && st.object == 51 && st.entry == 0x8000 + 1475 + 1 && !st.before0308); }
@@ -5318,7 +5319,7 @@ int main() {
 		const int zak = 11;
 		int covers = 0, boxes = 0, mars = 0, doorways = 0, shard = 0;
 		for (const WorldPresetState &p : kWorldPresetStates) if (p.game == zak) { assert((p.room == 139 || p.room == 140) && p.object == 402 && p.state == 0); ++covers; }
-		for (const WorldPresetBox &p : kWorldPresetBoxes) if (p.game == zak && p.room != 5) { assert((p.room == 139 || p.room == 140) && p.box == 2 && p.flags == 0); ++boxes; } // (from 0641 room 5's its own: see below)
+		for (const WorldPresetBox &p : kWorldPresetBoxes) if (p.game == zak && p.room != 5 && p.room != 133) { assert((p.room == 139 || p.room == 140) && p.box == 2 && p.flags == 0); ++boxes; } // (from 0641 room 5's its own, from 0642 room 133's: see below)
 		assert(covers == 2 && boxes == 2 && worldStagedRoom(zak, 139) && worldStagedRoom(zak, 140) && !worldStagedRoom(zak, 22) && !worldStagedRoom(zak, 193));
 		for (const WorldMarkedOpen &o : kWorldMarkedOpens) {
 			if (o.room != 193) continue;
@@ -6645,7 +6646,7 @@ int main() {
 		assert(lates == 1);
 		int annie = 0, others = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != zak || !v.kids || (v.room == 5 && v.object == 169)) continue; // (from 0641 the mail box's: see below)
+			if (v.game != zak || !v.kids || (v.room == 5 && v.object == 169) || v.room == 133) continue; // (from 0641 the mail box's, from 0642 the sentry's: see below)
 			assert(v.room == 6 && (v.object == 176 || v.object == 179) && !v.need && !v.reads && !v.with && worldValueNeed(v) == kWorldKidsNeed + v.kids);
 			for (int k = 0; k < 16; ++k) if (v.kids & 1 << k) assert(worldSwitchOfActor(zak, k));
 			if (v.kids == 1 << 2) ++annie; else if (v.kids == (1 << 1 | 1 << 3 | 1 << 4)) ++others; else assert(false);
@@ -6708,6 +6709,51 @@ int main() {
 		assert(lateCrystal == 0);
 	}
 	std::puts("PASS: from 0641 Annie joining Zak in the catalog: the mail box used with a shard or the blue crystal by who is played, the Society's door locked till then and its walk box, global script 62 played on into room 6");
+	// (From 0642) Zak's Stonehenge (room 133): the sentry's watchers
+	// (kWorldGiveWatchers, by the way back 639) answering Gives; the bottle
+	// (46) given him by Zak and by the others (`kids`), carried from room 143
+	// (kWorldGivenFroms), its cut-scene skipped (kWorldSkippeds); the switch
+	// (642) revealed, its seven verbs, its picture a value kept; the fence
+	// (643) used with the wire cutters (38) reading 642's picture; boxes 2
+	// and 3 exported on and switched by 643; the sentry cast in 133; zak-v45.
+	{
+		using namespace WorldCatalog;
+		int zak = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+		assert(zak >= 0 && worldExportVersion("zak") >= 45);
+		assert(worldGiveWatcher(zak, 133, 655) && worldGiveWatcher(zak, 133, 652) && !worldGiveWatcher(zak, 133, 656) && worldGiveWatcherStand(zak, 133) == 639 && !worldGiveWatcherStand(zak, 134));
+		const int sentry = kWorldPersonThing + 24;
+		int zakGives = 0, othersGives = 0, switchVerbs = 0, cuts = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.room != 133) continue;
+			if (v.object == sentry) {
+				assert(v.kind == kWorldVerbGive && v.with == 46 && !v.reads && !v.need && worldValueNeed(v) == kWorldKidsNeed + v.kids);
+				if (v.kids == 1 << 1) ++zakGives; else if (v.kids == (1 << 2 | 1 << 3 | 1 << 4)) ++othersGives; else assert(false);
+				assert(worldSkipped(zak, 133, sentry, kWorldVerbGive, 46));
+			} else if (v.object == 642) {
+				assert(!v.with && !v.reads && !v.kids);
+				++switchVerbs;
+			} else if (v.object == 643) {
+				assert(v.kind == kWorldVerbUse && v.with == 38 && v.reads == kWorldThingPicture + 642 && !v.kids);
+				++cuts;
+			}
+		}
+		assert(zakGives == 1 && othersGives == 1 && switchVerbs == 7 && cuts == 1);
+		const WorldPictureValue *power = worldPictureValue(zak, kWorldThingPicture + 642);
+		assert(power && power->room == 133 && power->object == 642 && worldKeptValue(zak, kWorldThingPicture + 642) && worldValueRevealed(zak, 133, 642));
+		int given = 0;
+		for (const WorldGivenFrom &f : kWorldGivenFroms) given += f.game == zak && f.room == 143 && f.thing == 46;
+		assert(given == 1);
+		int doorBox = 0, presetBox = 0;
+		for (const WorldDoorBox &d : kWorldDoorBoxes) doorBox += d.game == zak && d.room == 133 && (d.box == 2 || d.box == 3) && d.door == 643;
+		for (const WorldPresetBox &p : kWorldPresetBoxes) presetBox += p.game == zak && p.room == 133 && (p.box == 2 || p.box == 3) && p.flags == 0;
+		assert(doorBox == 2 && presetBox == 2 && worldDoorBoxes(zak, 133) && !worldDoorBoxes(zak, 134));
+		int in133 = 0, in134 = 0;
+		for (const WorldCastGuest &c : kWorldCast) if (c.game == zak && c.guest.costume == 24) { in133 += c.room == 133; in134 += c.room == 134; }
+		assert(in133 == 1 && in134 == 0);
+	}
+	std::puts("PASS: from 0642 Zak's Stonehenge in the catalog: the sentry's watchers answering the bottle by who is played, the switch revealed and its verbs, the fence cut reading the switch, its walk boxes, the sentry cast in room 133");
 	// (From 0454) The Last Crusade's zeppelin's bowl (room 38, 582): its talk,
 	// room 38's local 202 (a local script: 200 on, its game's globals fewer),
 	// begun by Henry's coins (843, of room 76) used on it (kWorldTalkUses),
@@ -8465,7 +8511,7 @@ int main() {
 			assert(w.game >= 0 && w.game < games && !worldHome(w.game) && w.script > 0 && w.clock > 0 && w.ticks > 1 && rows(w.game, w.room, w.object, w.kind, w.with) == 1);
 			assert(worldWaitedOn(w.game, w.room, w.object, w.kind, w.with) == &w && !worldSkipped(w.game, w.room, w.object, w.kind, w.with));
 		}
-		for (const WorldSkipped &w : kWorldSkippeds) assert(w.game >= 0 && w.game < games && !worldHome(w.game) && rows(w.game, w.room, w.object, w.kind, w.with) == 1);
+		for (const WorldSkipped &w : kWorldSkippeds) assert(w.game >= 0 && w.game < games && (!worldHome(w.game) || worldGiveWatcherStand(w.game, w.room) > 0) && rows(w.game, w.room, w.object, w.kind, w.with) >= 1); // (from 0642 one row or more, by who is played (`kids`), and an oldest game's in a place its watchers answer, kWorldGiveWatchers: Zak's sentry)
 		auto reads = [](int room, int object, int kind, int with) {
 			for (const WorldValueReader &v : kWorldValueReaders)
 				if (v.game == 1 && v.room == room && v.object == object && v.kind == kind && v.with == with && !v.need && !v.bare && !v.later && !v.kids && !v.marks) return v.reads;
@@ -9275,7 +9321,7 @@ int main() {
 		assert(worldThingPair(dott, 57, 594, 0) == worldThingPair(dott, 57, 600, 594) && worldThingPair(dott, 53, 540, 0) && worldThingPair(dott, 53, 543, 0));
 		assert(!worldThingPair(dott, 57, 600, 0) && !worldThingPair(dott, 53, 539, 0) && !worldThingPair(dott, 53, 541, 0) && !worldThingPair(dott, 53, 594, 0));
 		for (const WorldThingPair &t : kWorldThingPairs) assert(t.game == dott); // (no other game's: their exports as before)
-		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 74 && (t.object == 909 || t.object == 910)) /* (from 0590 The Dig's lab's machine's crystal holders, emptied by Brink at the lab) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 23 && (t.object == 183 || t.object == 177)) /* (from 0593 The Dig's nexus doors 183 and 177, read by their locks) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
+		for (const WorldPictureValue &t : kWorldPictureValues) assert(t.game == dott || (t.game == 1 && t.room == 39 && (t.object == 386 || t.object == 389)) || (t.game == 1 && t.room == 27 && t.object == 263) || (sameId(kWorldGames[t.game].gameid, "maniac") && t.room == 15 && t.object == 225) || (sameId(kWorldGames[t.game].gameid, "ft") && ((t.room == 131 && t.object == 573) || (t.room == 144 && t.object == 648))) || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 73 && (t.object == 497 || t.object == 498 || t.object == 502 || t.object == 501)) || (t.game == 0 && t.room == 30 && t.object == 401) || (sameId(kWorldGames[t.game].gameid, "samnmax") && t.room == 59 && t.object == 569) || (t.game == 4 && t.room == 67 && t.object == 929) /* (from 0542 Fate of Atlantis's desert dig's hatch) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 74 && (t.object == 909 || t.object == 910)) /* (from 0590 The Dig's lab's machine's crystal holders, emptied by Brink at the lab) */ || (sameId(kWorldGames[t.game].gameid, "dig") && t.room == 23 && (t.object == 183 || t.object == 177)) /* (from 0593 The Dig's nexus doors 183 and 177, read by their locks) */ || (sameId(kWorldGames[t.game].gameid, "zak") && t.room == 133 && t.object == 642) /* (from 0642 Stonehenge's switch) */); // (from 0507 Monkey Island's shop's door, read by its kWorldTalkBegins row) (from 0489 its fender too) (from 0487 The Dig's lab's machine's three parts, read by Maggie's talk; from 0498 her body) (from 0436 Monkey Island 2's shutters and mirror frame too, read by kWorldValueBits only; from 0456 its poster, room 27, an `also` of kWorldValueAlsos; from 0467 the mansion's arcade's wires; from 0478 Full Throttle's 573, read by the pillow's hand; from 0537 Sam & Max's Rex's mouth, read by the loose end used on it)
 	}
 	std::puts("PASS: from 0385 Day of the Tentacle's hamster and the Chron-o-John's plug, two things of a place, in the catalog");
 	// (From 0391) Day of the Tentacle's sweater and the vacuum's invention in
@@ -11430,7 +11476,7 @@ int main() {
 		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 3); // (from 0512 three: the figurine with a bead; from 0486 the furnace's too)
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 68;
-		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 4 /* (from 0499 the stones: see its case) */ && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
+		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 5 /* (from 0499 the stones: see its case; from 0642 Zak's 46) */ && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
 	}
 	std::puts("PASS: from 0400 where Fate of Atlantis's Lost Dialogue lies (Costa's talk, picked by chance, 217 to 219 kept) and Barnett College's urn on the dusty chest giving it, in the catalog");
 	// (From 0448) Fate of Atlantis's Sophia on the Azores: there always in

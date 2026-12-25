@@ -187,7 +187,7 @@ HOME = {
         {'costume': 25, 'name': 'Devotee', 'rooms': [145], 'talkColor': 8, 'tint': 9,
          'personality': 'a robed devotee who greets travellers at the San Francisco airport; serene, earnest and relentlessly cheerful, always hoping to share a flower and a few words about inner peace',
          'lines': ["Peace be with you, traveller.", "Would you like a flower? It's free.", "Every journey begins with a single step."]},
-        {'costume': 24, 'name': 'Sentry', 'rooms': [134], 'talkColor': 8, 'tint': 9,
+        {'costume': 24, 'name': 'Sentry', 'rooms': [133], 'talkColor': 8, 'tint': 9,
          'personality': 'a sentry who keeps watch at Stonehenge; stiff, serious and suspicious of anyone who comes near the stones, especially at night',
          'lines': ["Stay back from the stones, please.", "Nothing to see here. Just very old rocks.", "I've got my eye on you."]},
         {'costume': 29, 'name': 'Skolarian', 'rooms': [195], 'talkColor': 14, 'tint': 14,
