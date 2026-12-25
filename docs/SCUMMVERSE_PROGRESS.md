@@ -45937,3 +45937,48 @@ Not tested on an iPhone.
   (counted/scened) in place of the stack's one line (the same conditions);
   its skip tally inside the skip, with 0630's RC lines before and after
   kept. replayed in stack18 over 0550-0613: merged clean.
+
+### 0680 regenerated over 0504 to 0661 (stack18)
+
+As in stack17, 0680 stays the last of its numbers, so it is regenerated
+against the tree 0504 to 0661 leave (here 0532 to 0534, 0535 to 0542
+regenerated, 0550, 0556, 0562, 0570 to 0573, 0590 to 0593, 0610 to 0613,
+0630 to 0643, 0660 and 0661), keeping its intent:
+- Every helper of the catalog, the story header and the door-map header is
+  `static inline`, including those 0532 to 0661 add: 444 lines, among them
+  three templates, worldKeptDrawn, worldVortexDraw and worldReadingPick,
+  written `template<...> static inline` as 0680 writes them.
+- Its index helpers (worldGameIndex, worldLinkIndex,
+  worldValueClockIndex) are kept, and so are its sites, each defined once:
+  - 0562 adds a worldGameIndex word for word 0680's, before its first use;
+    that one is kept, and 0680's copy is not added again.
+  - 0610 adds worldValueClockIndex as 0680 has it; that one is kept, and
+    its note asking the stacker to keep one definition is dropped.
+- 0610's answer clocks already find their row by worldValueClockIndex.
+  0680's guards are added to them: a row not found begins no clock, and an
+  index is counted only within the table.
+- 0591's dial-screen static_assert compares with `(unsigned)`, not
+  `(size_t)`: the catalog includes no system header, and
+  tools/test_catalog_units builds it on its own.
+- Every line the landed 0680 adds to the engine (510) is in the
+  regenerated tree but 14, each accounted for, and none it deletes is left:
+  - 5 dial helpers, written for 0591's renamed dial structs;
+  - the dropped worldGameIndex copy's 2 note lines;
+  - 7 clock lines, merged into 0610's one-line forms.
+- None of the lines 0532 to 0661 add takes the difference of two rows'
+  addresses or compares rows by address across units.
+
+Cross-check: tools/regen_0680.py (from 0681), run as `--check` on the
+stacked engine, exits 0. It finds no plain inline helper in the catalog,
+story or door-map headers, and all 13 of the address lines it lists are
+its known same-unit ones.
+
+Root: its test_panel door-index case stays at main's end.
+tools/test_catalog_units{.cpp,_b.cpp,.h} are unchanged. In
+.github/workflows/build.yml, 0681's catalog-units step follows 0573's
+world-maps step, and 0631's mines step comes before them.
+
+Checked on the stacked tree: test_panel 268 PASS (269 with 0682).
+tools/test_catalog_units, built -O0 -fno-inline and -O2 (ASan/UBSan),
+passes, as it does after 0682. The patches bootstrap to the stacked tree.
+Not tested on an iPhone.
