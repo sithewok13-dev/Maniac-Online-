@@ -1,0 +1,155 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 468d7f26..121e952b 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1207,7 +1207,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 22 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644)
++		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 23 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495, 18 from 0640, 19 from 0641, 20 from 0642, 21 from 0643, 22 from 0644, 23 from 0645)
+ 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -3345,6 +3345,11 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	// class 2 used with it (275's code): each used with the fire there, by
+ 	// kWorldValueReaders' rows reading 153.)
+ 	{11, 49}, {11, 53},
++	// (From 0645 Zak's crystal of Kathmandu (room 17, 59), taken only by Zak
++	// through 358's code: put on Stonehenge's altar (room 134, 648; read
++	// with descumm, nothing copied). The shard of Mexico (56) is not: its
++	// row of kWorldValueReaders there carries it, as 0641's mail box's.)
++	{11, 59},
+ 	{4, 68}, // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
+ 	{0, 893}, {0, 884}, {0, 889}, // (from 0491 Monkey Island's cake, given only by Otis given the gopher repellent once he has had the mints, its idol, taken only by the hole walked into with the file, and the repellent, given only by the foyer's first visit (0474's): kWorldValueReaders, kWorldTalks)
+ 	{6, 571}, // (from 0537 Sam & Max's dinosaur's tooth, given only as room 58's entry plays on from Max used on the string, room 59's 570: kWorldGoesOn)
+@@ -4585,6 +4590,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{11, kWorldThingCharged + 81, {1, 0, 0, 0}}, // (from 0460 the yellow crystal charged: see kWorldThingStates)
+ 	{11, kWorldThingCharged + 169, {1, 0, 0, 0}}, // (from 0640 the mail box locked, Annie joined: kWorldSwitchGates)
+ 	{11, kWorldThingOwned + 44, {1, 0, 0, 0}}, // (from 0643 the golf club the shaman's, global script 70: see kWorldThingOwners)
++	{11, 0x7000 + 645, {1, 0, 0, 0}}, {11, 0x7000 + 646, {1, 0, 0, 0}}, // (from 0645 Stonehenge's altar's shards shown, 645 (33) and 646 (56): kWorldPictureValues below)
+ 	{11, 0x7000 + 642, {1, 0, 0, 0}}, // (from 0642 Stonehenge's switch off: 0x7000 is kWorldThingPicture, kWorldPictureValues below)
+ 	{11, kWorldThingCharged + 162, {1, 0, 0, 0}}, // (from 0641 the Society's door unlocked, kept 1: locked at Zak's start, kWorldKeptStarts)
+ 	{11, 153, {1, 2, 3, 4}}, // (from 0459 room 13's fire: 1 its logs laid, 2 the branch, 3 both, 4 burning; see kWorldValueReaders)
+@@ -7062,6 +7068,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{11, 151, kWorldPersonThing + 21, kWorldVerbGive, 18, 0, 0, 0, kWorldThingOwned + 44, 0, 0, 0}, {11, 151, kWorldPersonThing + 21, kWorldVerbGive, 32, 0, 0, 0, kWorldThingOwned + 44, 0, 0, 0},
+ 	{11, 151, kWorldPersonThing + 21, kWorldVerbGive, 81, 0, 0, 0, kWorldThingOwned + 44, 0, 1 << 1, 0}, {11, 151, kWorldPersonThing + 21, kWorldVerbGive, 81, 0, 0, 0, kWorldThingOwned + 44, 0, 1 << 2 | 1 << 3 | 1 << 4, 0},
+ 	{11, 133, 643, kWorldVerbUse, 38, 0, 0, 0, 0x7000 + 642, 0, 0, 0}, // (0x7000: kWorldThingPicture, below)
++	// (From 0645 Stonehenge's altar (room 134, 648's code; read with
++	// descumm, nothing copied): a crystal shard put on it (33 or 56), the
++	// altar's then (owner 14), reading the other's picture there (646 for
++	// 33, 645 for 56): at 0 its own shown (645 or 646); at 1 the other
++	// hidden and both shown together (653). Picking 645 or 646 up gives its
++	// shard back, 653 both (their plain answers).)
++	{11, 134, 648, kWorldVerbUse, 33, 0, 0, 0, 0x7000 + 646, 0, 0, 0}, {11, 134, 648, kWorldVerbUse, 56, 0, 0, 0, 0x7000 + 645, 0, 0, 0},
+ 	// From 0459 the fire inside Seattle's tree (room 13; its entry and exit,
+ 	// its things' code and global script 35, read with descumm, nothing
+ 	// copied), by 153 (kept): its fireplace (273) used with one of the room's
+@@ -8499,6 +8512,7 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+ 	{8, 74, 909}, {8, 74, 910}, // (from 0590 the lab's machine's crystal holders, room 74, emptied by Brink's taking the crystals at the lab: see kWorldEntryCarrieds)
+ 	{8, 23, 183}, {8, 23, 177}, // (from 0593 the nexus's doors 183 and 177 opened by their screens: kWorldDoorLocks)
+ 	{7, 66, 366}, // (from 0634 Full Throttle's switch 366 in room 66, read by 364's hand at the end of its clock: kWorldTimedChecks)
++	{11, 134, 645}, {11, 134, 646}, // (from 0645 Stonehenge's altar's shards, which the other shard put on it reads)
+ 	{11, 133, 642}}; // (from 0642 Stonehenge's switch: its picture 1 the power off, which the fence's Use with the wire cutters reads)
+ inline const WorldPictureValue *worldPictureValue(int game, int var) {
+ 	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 34bb0c7a..95aa8b6c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -41928,7 +41928,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	};
+ 	int zakSingles = 0, zakSeen = 0, zakAway = 0, zakLines = 0, zakPictures = 0, zakTaken = 0, zakGiven = 0, zakUnpictured = 0, zakPanel = 0;
+ 	int zakPairsWhy[6] = {0, 0, 0, 0, 0, 0}; // (from 0644: by who is played; nothing carryable to use it with; already carried; no answer filed; not shown here; not carried)
+-	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0, zakOthers = 0, zakOthersAll = 0;
++	int zakPairs = 0, zakPairsSeen = 0, zakPairsAway = 0, zakUsual = 0, zakUsedUp = 0, zakBothCarried = 0, zakKept = 0, zakPlaced = 0, zakPlacedAll = 0, zakArrived = 0, zakSold = 0, zakSoldAll = 0, zakGave = 0, zakGaveAll = 0, zakCabin = 0, zakCabinAll = 0, zakCrew = 0, zakCrewAll = 0, zakFed = 0, zakFedAll = 0, zakTree = 0, zakTreeAll = 0, zakCrystal = 0, zakCrystalAll = 0, zakFire = 0, zakFireAll = 0, zakMap = 0, zakMapAll = 0, zakTrips = 0, zakTripsAll = 0, zakTripRefused = 0, zakMarks = 0, zakMarksAll = 0, zakMatches = 0, zakMatchesAll = 0, zakPlayers = 0, zakPlayersAll = 0, zakJoins = 0, zakJoinsAll = 0, zakHenge = 0, zakHengeAll = 0, zakShaman = 0, zakShamanAll = 0, zakOthers = 0, zakOthersAll = 0, zakAltar = 0, zakAltarAll = 0;
+ 	Common::HashMap<int, bool> zakThings;
+ 	int zak = -1;
+ 	for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+@@ -43020,6 +43020,75 @@ Common::Error SandboxEngine::verbsTest() {
+ 				_playerKey = keyWas;
+ 				forget(); othersForget();
+ 			}
++			// (From 0645 Stonehenge's altar, room 134 (648's code, kWorldValueReaders
++			// reading the other shard's picture, kWorldPictureValues): 645, 646,
++			// 653 hidden at the start, 647 (the crystal's place) shown; the shard
++			// of 33 put on it: 33 the altar's, 645 shown; 645 picked up: 33 back,
++			// 645 hidden; 56 put on it: 646 shown; 33 then: 646 hidden, 653 shown,
++			// neither carried; 653 picked up: both back, 653 hidden; the crystal
++			// (59) put on it: 59 gone, 647 hidden; another thing (40): a line,
++			// still carried; 33 put back (645 shown), then 56: 645 hidden, 653
++			// shown; kept through a save and a load. Wherever Zak's export is of this version.)
++			if (exported && installed(zak, 134)) {
++				++zakAltarAll;
++				ok = true; missed.clear();
++				const int keyWas = _playerKey;
++				int zakKey = -1;
++				for (const WorldSwitch &w : kWorldSwitches) if (w.game == zak && w.actor == 1) zakKey = worldAppearanceKey(zak, w.costume);
++				auto altarForget = [&]() {
++					for (int id : {645, 646, 647, 653}) { _pictures.erase(thingKey(zak, 134, id)); _touched.erase(thingKey(zak, 134, id)); }
++					for (int k = 0; k < 16; ++k) _kept.erase(zak * 65536 + kWorldPlayerAt + k);
++					for (int k = 0; k < 0x400; ++k) _kept.erase(zak * 65536 + kWorldPlayerHeld + k);
++				};
++				forget(); altarForget();
++				auto carriedAt = [&](int id) { for (uint c = 0; c < _carried.size(); ++c) if (_carried[c].game == zak && _carried[c].id == id) return (int)c; return -1; };
++				auto put = [&](int id) {
++					Pair q;
++					q.kind = kWorldVerbUse; q.item = carriedAt(id); q.withThing = thingIn(648);
++					if (q.item < 0 || q.withThing < 0) return false;
++					_speech.clear();
++					pairUp(q);
++					settled();
++					for (int t = 0; t < 30000 && (_door >= 0 || _action || StageBridge::moving(_player)); ++t) step(1);
++					return true;
++				};
++				auto take = [&](int id) {
++					const int at = thingIn(id);
++					if (at < 0) return false;
++					doAt(kWorldVerbPickUp, at);
++					settled();
++					for (int t = 0; t < 30000 && (_door >= 0 || _action || StageBridge::moving(_player)); ++t) step(1);
++					return true;
++				};
++				auto shown = [&](int id) { return pictureOf(134, id) == 1 && touchOf(zak, 134, id) == kTouchedTouchable; };
++				auto hidden = [&](int id) { return pictureOf(134, id) == 0; };
++				so(zakKey >= 0, "no row of Zak in kWorldSwitches");
++				if (ok) _playerKey = zakKey;
++				struct Thing { int room, id; };
++				const Thing things[] = {{6, 33}, {130, 56}, {17, 59}, {7, 40}};
++				for (const Thing &t : things) so(carry(zak, t.room, t.id, "", 0, false), Common::String::format("%d (room %d) not carried", t.id, t.room).c_str());
++				so(enter(zak, 134, 0, problem) && thingIn(648) >= 0, "room 134 not entered, or no altar (648) there");
++				so(hidden(645) && hidden(646) && hidden(653) && pictureOf(134, 647) == 1, "645, 646 or 653 shown, or 647 not, at the start");
++				so(put(33) && carriedAt(33) < 0 && shown(645) && hidden(646) && hidden(653), "33 put on the altar: still carried, or 645 not shown");
++				so(take(645) && carriedAt(33) >= 0 && hidden(645), "645 picked up: 33 not back, or 645 still shown");
++				so(put(56) && carriedAt(56) < 0 && shown(646) && hidden(645), "56 put on the altar: still carried, or 646 not shown");
++				so(put(33) && carriedAt(33) < 0 && hidden(646) && hidden(645) && shown(653), "33 put on the altar with 56 there: 646 not hidden, or 653 not shown");
++				so(take(653) && carriedAt(33) >= 0 && carriedAt(56) >= 0 && hidden(653), "653 picked up: 33 and 56 not both back, or 653 still shown");
++				so(put(59) && carriedAt(59) < 0 && pictureOf(134, 647) == 0, "59 put on the altar: still carried, or 647 still shown");
++				so(put(40) && !_speech.empty() && carriedAt(40) >= 0 && hidden(645) && hidden(646) && hidden(653), "another thing (40) put on the altar: no line, not carried still, or a shard shown");
++				so(put(33) && shown(645) && put(56) && shown(653) && hidden(645) && hidden(646), "33 then 56 put back: 645 not hidden, or 653 not shown");
++				if (ok) {
++					saveState();
++					altarForget();
++					int sg, sr;
++					double sx, sy;
++					so(loadState(sg, sr, sx, sy) && pictureOf(134, 653) == 1 && pictureOf(134, 647) == 0 && pictureOf(134, 645) == 0, "the altar not kept through a save and a load");
++				}
++				if (ok) ++zakAltar;
++				else fail(Common::String::format("Stonehenge's altar not played as its game plays it: %s", missed.c_str()).c_str(), zak);
++				_playerKey = keyWas;
++				forget(); altarForget();
++			}
+ 		}
+ 		// (From 0395 the plane's cabin played aboard, cabinPlayed: boarded at
+ 		// its gate, the flight under way, the toilet paper (room 11, 47)
+@@ -43222,8 +43291,8 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Zak McKracken given and placed: %d of %d answers of two giving a thing they leave in a picture of its own where it lay, carried and its place so, entered again and read back; "
+ 		"%d living room answered past its first cut-scene; %d of %d of Lou's things sold with the CashCard only, the tool kit opened, the bobby pin sign cut; %d of %d given as its sentence gives; %d of %d of the plane's cabin played aboard; "
+ 		"%d of %d of its stewardess played as its scripts play her; %d of %d of the peanuts given to Seattle's squirrel; %d of %d of Seattle's tree climbed once the squirrel is fed; %d of %d of the blue crystal taken once lit; %d of %d of the fire in the tree lighting the way into the crystal's chamber; "
+-		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal; %d of %d of the shaman's other things",
+-		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll, zakOthers, zakOthersAll);
++		"%d of %d of the crystals' map drawn once seen; %d of %d of the yellow crystal travelled by (%d refused); %d of %d of the markings read and drawn; %d of %d of the markings' matches opening their ways; %d of %d of its four players switched between; %d of %d of Annie joining; %d of %d of Stonehenge; %d of %d of the shaman charging the crystal; %d of %d of the shaman's other things; %d of %d of Stonehenge's altar",
++		zakPlaced, zakPlacedAll, zakArrived, zakSold, zakSoldAll + (zakSoldAll ? 1 : 0), zakGave, zakGaveAll, zakCabin, zakCabinAll, zakCrew, zakCrewAll, zakFed, zakFedAll, zakTree, zakTreeAll, zakCrystal, zakCrystalAll, zakFire, zakFireAll, zakMap, zakMapAll, zakTrips, zakTripsAll, zakTripRefused, zakMarks, zakMarksAll, zakMatches, zakMatchesAll, zakPlayers, zakPlayersAll, zakJoins, zakJoinsAll, zakHenge, zakHengeAll, zakShaman, zakShamanAll, zakOthers, zakOthersAll, zakAltar, zakAltarAll);
+ 	// (From 0270 who says a line here, whatever the things files hold, in a
+ 	// place of a later game with someone of its own there: the one played
+ 	// their own lines; no one's the place; someone here's over them, the

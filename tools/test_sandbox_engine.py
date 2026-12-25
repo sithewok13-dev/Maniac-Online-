@@ -5404,7 +5404,7 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
                        r'(?:; (\d+) of (\d+) of the markings read and drawn)?'
                        r'(?:; (\d+) of (\d+) of the markings\' matches opening their ways)?'
-                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?(?:; (\d+) of (\d+) of the shaman charging the crystal)?(?:; (\d+) of (\d+) of the shaman.s other things)?', output)
+                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?(?:; (\d+) of (\d+) of the shaman charging the crystal)?(?:; (\d+) of (\d+) of the shaman.s other things)?(?:; (\d+) of (\d+) of Stonehenge.s altar)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -5483,6 +5483,21 @@ if __name__ == '__main__':
         if zakv >= 47 and (zp.group(37) is None or zp.group(37) != zp.group(38) or (shaman and zp.group(37) != '1')):  # (from 0644, provisional number)
             raise SystemExit('FAIL: the shaman\'s other things not answered as Zak\'s game answers them (33, 56, 55, 45 and 79 a line each, still carried; the CashCard a line, '
                              'then once the club is his global script 70 again into room 150; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0645 Stonehenge's altar (room 134): each shard put on it
+        # filed at both pictures of the other's (kWorldThingPicture + 646 for
+        # 33, + 645 for 56); 59 put on it; 646 and 653 picked up, revealed.)
+        if zakv >= 48:
+            keys = answer_keys(worlds/'zak-things.svo')
+            valued = {(r[0], r[1], r[2], r[4], r[5]) for r in valued_answers(worlds/'zak-things.svo', takes=True)}
+            want = [(134, 648, 8, 33, 0), (134, 648, 8, 33, 1), (134, 648, 8, 56, 0), (134, 648, 8, 56, 1)]
+            short = [w for w in want if w not in valued]
+            plainWant = [(134, 648, 8, 59), (134, 646, 3, 0), (134, 653, 3, 0), (134, 645, 3, 0)]
+            unfiled = [w for w in plainWant if not any((k[0], k[1], k[2], k[4]) == w for k in keys)]
+            if short or unfiled:
+                raise SystemExit(f'FAIL: Stonehenge\'s altar\'s answers not filed: valued {short}, plain {unfiled} (export Zak again: tools/export_worlds.py)')
+        if zakv >= 48 and (zp.group(39) is None or zp.group(39) != zp.group(40) or (henge and zp.group(39) != '1')):  # (from 0645, provisional number)
+            raise SystemExit('FAIL: Stonehenge\'s altar not played as Zak\'s game plays it (each shard shown put on it, picked up back, both shown together; '
+                             'the crystal 59 on it, 647 hidden; another thing a line; kept through a save and a load; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -5498,7 +5513,8 @@ if __name__ == '__main__':
               (f'; {zp.group(31)} of Annie joining' if zp.group(31) is not None else '') +
               (f'; {zp.group(33)} of Stonehenge' if zp.group(33) is not None else '') +
               (f'; {zp.group(35)} of the shaman charging the crystal' if zp.group(35) is not None else '') +
-              (f'; {zp.group(37)} of the shaman\'s other things' if zp.group(37) is not None else ''))
+              (f'; {zp.group(37)} of the shaman\'s other things' if zp.group(37) is not None else '') +
+              (f'; {zp.group(39)} of Stonehenge\'s altar' if zp.group(39) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

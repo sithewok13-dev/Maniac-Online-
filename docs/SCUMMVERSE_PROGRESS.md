@@ -49364,3 +49364,154 @@ Not tested on an iPhone.
 
 - Stacked in stack19 on 0643: zak 22 (v47); kWorldGivenFroms 11 (its 55, 56
   and 45). Not tested on an iPhone.
+
+## Patch 0645 (provisional number) — Zak McKracken: Stonehenge's altar (zak export version 48)
+
+Written on 8591b97 + 0495 + 0640 to 0644, as the part of the design's Z3 that 0642 left out
+(wip/dec22/zmm6/design.md, its "Verification" fixes taking precedence over its text): the altar
+(648) with the shards (33, 56) and the crystal (59), and 645, 646 and 653 picked up. **Not in
+it:** Annie reading the scroll (79) and the crystal (81) appearing, the next patch's; and 640,
+for the reason below.
+
+Every number was read with descumm from the user's copy: LFL 44's things' code (640, 645 to 649,
+651, 653) and its object headers (class bytes, positions), and the room's watcher 649. Nothing
+was copied; the extracted scripts were kept in an ignored directory outside any repository and
+are deleted at the end.
+
+### What the original does (648's code; 645, 646 and 653's)
+- **Use 59** on the altar: 59 is no one's (owner 0); 647 (its place there) is hidden and touchable.
+- **Use 33:** 33 becomes the altar's (owner 14).
+  - If 646 (56 there) is shown: 646 is hidden and 653 (both) is shown.
+  - Otherwise 645 is shown.
+- **Use 56:** the same, with 645 and 646 swapped.
+- **Anything else:** a line.
+- **Pick up** gives the shards back and hides the thing picked up: 645 gives 33, 646 gives 56,
+  653 gives both.
+
+### What was wrong
+- 56 and 59 were never used on the altar in the export. 56 is taken in room 130 only by a value
+  kept's answer, and no row used it at the altar. 59 is taken only by Zak through 358's code, so
+  it was not carried in Zak's answers of two.
+- 646 and 653 start untouchable. No answer that was played revealed them, so they had no
+  answers.
+- Use 33 was filed once, from the start state, as "645 shown". With 56 already there, the
+  original hides 646 and shows 653; the export never played that case.
+
+### What changed (common/scummverse_world_catalog.h only)
+- **kWorldLateCarried** += {11, 59}: carried in Zak's answers of two.
+- **kWorldValueReaders** += {11, 134, 648, Use, 33, reads kWorldThingPicture + 646} and {11, 134,
+  648, Use, 56, reads kWorldThingPicture + 645}: each shard reads the other's picture. 56 is
+  carried by its own row there, as at 0641's mail box. A first version also listed 56 in
+  kWorldLateCarried; mutation A1 showed the row changed nothing the case reads, so it was dropped.
+  That keeps 0641's contract (55 and 56 not late-carried) and 0644's (56 only given to people in
+  plain answers).
+- **kWorldKeptValues** += kWorldThingPicture + 645 and + 646 at {1}.
+- **kWorldPictureValues** += {11, 134, 645}, {11, 134, 646}: read from the place, as 0642's switch.
+- **worldExportVersion:** Zak from 47 to 48 (offset 22 to 23), marked provisional.
+- **engines/scummverse/sandbox.cpp:** the verbs case "Stonehenge's altar", counted in the summary
+  line ("; %d of %d of Stonehenge's altar"). As Zak, carrying 33, 56, 59 and 40, in room 134:
+  - At the start: 645, 646 and 653 hidden, 647 shown.
+  - 33 put on the altar: no longer carried, 645 shown. 645 picked up: 33 back, 645 hidden.
+  - 56 put on it: 646 shown. 33 then: 646 hidden, 653 shown, neither carried. 653 picked up: both
+    back, 653 hidden.
+  - 59 put on it: 59 gone, 647 hidden.
+  - 40 put on it: a line, 40 still carried, no shard shown.
+  - 33 again (645 shown), then 56: 645 hidden, 653 shown.
+  - Kept through a save and a load.
+- No export code changed, and no sandbox behaviour: sandbox.cpp gains only the self-test case.
+
+**Root:**
+- tools/test_panel.cpp, a 0645 block: the two rows, their reads, both pictures kept at 1 and read
+  from room 134, 59 late-carried and 56 not, v48. Two older blocks changed:
+  - 0393's Lou's Loans block listed Zak's kWorldLateCarried rows exactly (13). It now counts 59
+    apart (at most 1), and still asserts the 13 exactly.
+  - 0456's kWorldPictureValues whitelist (kept since 0642) gains room 134's 645 and 646.
+  - 0641's assert (55 and 56 not late-carried) is unchanged; only its comment adds the altar.
+- tools/test_sandbox_engine.py:
+  - Groups 39/40 "Stonehenge's altar", from zakv >= 48.
+  - The four valued answers (each shard at both pictures of the other) and the plain answers
+    (59 on the altar; 645, 646 and 653 picked up) asserted in zak-things.svo.
+  - 0644's check that kWorldGivenFroms' things are only given to people in plain answers is
+    unchanged and passes: the altar's answers with 56 are valued ones.
+
+### What it does to the export (Zak-only exports, 0644's against this patch's)
+- **Answer keys 9178 to 9242** (+65 added, 1 lost).
+  - Added:
+    - 646 and 653's verbs (22 each), 647's (11).
+    - 648 with 59, from both of its pictures.
+    - 59 used elsewhere: rooms 1 (106), 3 (142), 5 (169) and 12 (268).
+    - 32 used on 59 in room 17.
+  - Lost: (17, 59, Use, from picture 1, alone), a line with no other effect. Now that 59 is
+    carryable, a pair with it where it lies is tried as for any carried thing, as 33's in room 6
+    already was.
+- **Valued answers 404 to 412:** the 8 of 648, 33 and 56 each from both of 648's pictures at both
+  values. None lost.
+- **The export's own counts** (debug export, equal file for file to the plain one):
+  - Two things: 23914 runs became 24521. Firsts that can be carried: 37 became 38. Things used on
+    or given to: 647 became 646.
+  - Answers: 2073 became 2082. "Leaving the place or running on": 97 became 33. Pair runs are not
+    logged one by one, so that drop was not traced run by run. The one target lost is 59 where it
+    lies in room 17, whose own code there (358's) leaves for room 18 as a cut-scene, so the 64 fit
+    its pairs. That is consistent, not verified.
+  - Revealed things played on: 19 became 22.
+  - Valued: 416 runs became 424 (404 filed and 12 saying nothing, now 412 and 12).
+- **The untried-pair tally** (0644's): "424 not tried: 1 by who is played, 343 with nothing
+  carryable to use it with, 0 already carried, 0 with no answer filed for it, 80 not shown here,
+  0 not carried" (0644: 415 = 1 + 336 + 0 + 0 + 78 + 0).
+
+### 640, the fence's twin: not added
+- 640's Use 38 while the power is off and 643 is whole walks to 643 and runs Use 38 on 643. That
+  is the same cut 0642 plays on 643 itself, so 640 is not a dead end.
+- The export never plays 640: its scene has it away. Room 44's watcher 649 makes 640 touchable
+  only while the one played stands in walk box 0, 1 or 9. Touchability by the walk box the player
+  is in is not modelled, so 640 stays untouchable here.
+
+### Checks
+- **Mutations** (each applied alone, built, Zak exported again, the verbs self-test run on that
+  export, then reverted; afterwards the tree was checked equal to its snapshot: RESTORED):
+  - A2 (59's kWorldLateCarried row dropped): "59 put on the altar: still carried, or 647 still
+    shown".
+  - A3 (33's row dropped): "33 put on the altar with 56 there: 646 not hidden, or 653 not shown".
+  - A4 (56's row dropped): "56 put on the altar: still carried, or 646 not shown".
+  - A6 (the two kept pictures dropped): "33 put on the altar with 56 there: ...".
+  - A5 (the two kWorldPictureValues rows dropped): the export reads 0x7000 + 645 as a plain
+    variable, so the engine stops ("out of bounds", the debugger). Zak gets no things file and no
+    zak-v48 mark, and the case doesn't run ("0 of 0"). test_panel's 0645 block catches it on its
+    own (the worldPictureValue assert, run against that catalog).
+  - A1 (56 also in kWorldLateCarried, the first version's row, taken out again) passed the case:
+    the row changed nothing the case reads, so it was dropped. Mutation A1 is not a check of the
+    final patch.
+- **Two full exports** (every game folder here, the separate tree's binary, side by side),
+  full-z6a and full-z6b: identical (1273 files each, `diff -rq` empty). Against 0644's full
+  export only zak-things.svo and the mark (zak-v47.svx to zak-v48.svx) differ.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z6a>`, in the separate tree: rc 0, 212 PASS lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - "1 of 1 of Stonehenge's altar", with Stonehenge, the shaman's two and Annie joining each
+    still 1 of 1.
+  - Zak's two things: "424 not tried: 1 by who is played, 343 with nothing carryable to use it
+    with, 0 already carried, 0 with no answer filed for it, 80 not shown here, 0 not carried".
+  - Doors as before: "1873 tried, 1861 through (1762 of 1770 at the door back)".
+- **CI build.yml's list** on that separate tree, every one rc 0: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net
+  (ASan/UBSan), test_net (TSan), test_world, test_talk_runtime (6 PASS; its copied CMake cache
+  removed first, as for 0644).
+- **Story differential**, tools/test_story_differential.py with --ours set to the separate
+  tree's build and --worlds to full-z6a, against stock 2.9.1: PASS. All 12 game folders are
+  identical frame by frame (3001 frames each), and each is identical for 2001 frames gone on from
+  its save.
+- **Chain:** 0644's index with 0645-engine.patch applied by `git apply --cached` gives tree
+  3d3a331b, this patch's index's own and the working tree's (CHAIN_OK). 0645-root.patch applied
+  to the 0644 root commit gives the 0645 root commit's tree (ROOT_OK).
+- test_panel (ASan/UBSan): rc 0, 200 PASS.
+
+### Not done / not tested
+- Annie reading the scroll (79), 651's code to its end and the crystal (81) appearing: the next
+  patch.
+- 59 can't be had in play yet: Kathmandu's 358 and its guards are the design's Z5. The case
+  carries 59 by setup.
+- 640, above.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0644: zak 23 (v48); its picture-values rows and
+  clause after the stack's. Not tested on an iPhone.
