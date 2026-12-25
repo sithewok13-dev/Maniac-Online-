@@ -138,6 +138,12 @@ def main():
         if tieds:
             print('\n'.join(tieds) + '\nFAIL: a place tied up in not as its scripts have it (common/scummverse_world_catalog.h, kWorldTieds)')
             return 1
+        # (From 0630: a remote-controlled car (kWorldRcDrives) not as its
+        # scripts drive it, told by the export.)
+        rcs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world rc:' in line and 'not as its script' in line]
+        if rcs:
+            print('\n'.join(rcs) + '\nFAIL: a remote-controlled car not as its scripts drive it (common/scummverse_world_catalog.h, kWorldRcDrives)')
+            return 1
         # (From 0479: a climb (kWorldClimbs) not as its scripts play it.)
         climbs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldClimbs' in line and 'not as its scripts' in line]
         if climbs:

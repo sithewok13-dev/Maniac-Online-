@@ -44140,3 +44140,213 @@ tentacle-only debug export with the verbs self-test.
 Not tested on an iPhone.
 
 - Stacked in stack18 on 0612: no version change; merged clean.
+
+## Patch 0630 — Full Throttle's RC car (ft export version 51)
+
+Base: 0527 (out/0527-*.patch; 0525 + 0526 + 0527). First built on 0525 and
+rebased onto 0527 here: see "Rebase" below. The tests in "Tests (rebased on
+0527)" are the ones that count; the 0525-base section is kept as history.
+
+Design: wip/dec22/ft14/design.md, P2b, with its verified fixes. Coordinator's
+answer: drive the car as in the original (kWorldSwitches/switchTo's way plus the
+box set and routing). Story mode is untouched: every change is in the
+scummverse sandbox (Explore) and in the export.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- Room 54's 293, verb 39 with 482: 482 given up (owner 0), local 2026: 116 = 1,
+  197 = 1, 194 = 0, then 2006.
+- 287's hand: 2006 alone (no 197): the short drive.
+- 2006 drives only while 118 and 194 are both clear: boxes 13..23 on, 1..12 and
+  24 off; VAR_EGO 7; 287 and 284 class 160. With either set it plays a short
+  scene and does not drive.
+- g153 (the car's sentence script): a walk goes where tapped; 285 with 197 goes
+  to room 55 (script 28); 293 ends the drive: 2018 with 197, 2012 without (2012
+  sets 194). Both run 2007: 116 = 0, boxes back, box 12 off again, 287 and 284
+  class 32, 293 class 28.
+- 2023 (no 197): var461 >= 4 (taps counted by g152), or the car in box 21 or 22:
+  2012.
+- Room 55's entry with 116: boxes 8..15 on, 1..7 off. g158 waits for a walk box
+  above 9, then 2000: box 8 -> 2001 (115 = 0, 116 = 0, bit 4); box 15 -> 2002
+  (118 = 1, VAR_EGO 1).
+- Room 54's entry with 116 and 118: 2027 (116 = 0). The car's costume: 199
+  (2017). 284's walk loads room 51 only while 116 is clear.
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- New `kWorldRcDrives` (struct `WorldRcDrive`, `WorldRcBoxes`), one row:
+  game 7, room 54, starter 293 by verb 39, hand 287, item 482; bits 116 (keep),
+  197 (battery), 194 (ended), 118 (goal), 115 (off); costume 199; door 285 to
+  room 55; goal box 15, off box 8, deep box 9; limit var461 at 4, limit boxes
+  21 and 22; box sets {54: 13..23 on, 1..12 and 24 off, 12 off after} and
+  {55: 8..15 on, 1..7 off}; untouchable while driving 287 and 284.
+  `worldRcDrive(game, room)` finds it by either room.
+- kWorldKeptValues: 116, 197, 194 (1 only), var461 (1..4),
+  kWorldThingOwned + 482 (1). Bit 118 is kept by 0526 already, so this
+  patch's own 118 row was dropped on the rebase.
+- kWorldValueReaders: room 54's 284 walk read by 116.
+- kWorldThingOwners: {7, 482, 0}.
+- Export version: ft 26 ("ft-v51", provisional, after ftd's v49/v50 in chain
+  order; the stacker renumbers).
+
+Export (engine/engines/scumm/scummverse_world_export.inc):
+- Byte checks of the row against the scripts (scummverse_world_export.inc,
+  after the markings file): 2006's box sets (13..23 on; 1..12 and 24 off) and
+  class 160 on 287 and 284; 2007's class 32 on them and 116 = 0; room 55's
+  entry box sets (8..15 on, 1..7 off); 2023's limit (var461 against 4, boxes 21
+  and 22); 2000's boxes 8 and 15; g158's box above 9; 2002's 118 = 1; 2001's
+  116 = 0; 2026's 116 = 1, 197 = 1, 194 = 0; 2012's 194 = 1; 2017's costume 199.
+  Not checked in bytes: 293's verb 39 and 2006's 118/194 guard (traced with
+  descumm only). A mismatch warns `SCUMMVERSE world rc: ... not as its script
+  has it`, which tools/export_worlds.py fails on.
+- The car's costume exported as a character (ft-c199.svc).
+
+Sandbox (engine/engines/scummverse/sandbox.cpp, sandbox.h): a drive session.
+- Begun by 482 used on 293 (pairUp -> rcUsed) or by 287's hand (act -> rcAct),
+  as 2026/2006 begin it, only while 118 and 194 are clear.
+- switchTo's way: whoever is played stays standing at 287 (a stand-in added to
+  the stage), and the car (costume 199) is played from 293.
+- The walk-box sets applied in rooms 54 and 55 on each change (rcStep).
+- Taps walk the car (rcTap), counted in var461 without the battery. 285 takes
+  the car to room 55 only with 197 (travel). 284 is refused while driving (its
+  reader). 293 ends the drive once reached (2018 or 2012).
+- Box watches: room 55 box 15 past box 9 sets 118 (2002), box 8 ends the drive
+  (2001); room 54 without 197 ends at var461 4 or box 21/22 (2023 -> 2012,
+  194 set).
+- The end (rcEnd): 116 cleared, 287 and 284 touchable again, the stand-in gone,
+  the one played back at 287 (from room 55 by the way back to room 54).
+- Saved mid-drive: on load the drive is ended as 2007 ends it (116 cleared, 197
+  kept). This is the original's load-safe state. In the original a save
+  mid-drive restores the drive itself; here it doesn't (flagged).
+
+### Tests (first run, on the 0525 base: history)
+
+- Build (build/null, null backend) rc 0; no new warnings (69 shadow warnings
+  before and after).
+- tools run-all (unit suites incl. test_panel, ASan/TSan as listed): 21 passed,
+  0 failed. New test_panel block "from 0630 ... at version 51". 0525's
+  `worldExportVersion("ft") == +23` relaxed to `>=`. A shared-table exact count
+  (kWorldThingOwners == 7, from 0478/0489) relaxed to `>= 7`. A readers
+  exclusion list (from 0489/0501) now excludes room 54's 284.
+- FT-only export (bin e0): `world rc: ft room 54's car as its scripts have it`;
+  98 scenes, 32 characters (31 before, + ft-c199), ft-v51.svx.
+- Verbs self-test on the FT-only export: exit 17 as at the 0525 baseline (FT
+  alone: the other games' cases fail by design there; same 3 failures as the
+  baseline). Its selftest lines differ from 0525's only in:
+  - FT opening 16 of 16 (was 14 of 14), 29 lines said in turn, 16 kept through
+    saves and loads, 0 failed. The two new cases are below.
+  - FT records 1257 of 1309 as before, with the tally "1 played as its drive
+    refuses them, kWorldRcDrives" added. 287's hand's record is played with 194
+    set, the branch where 2006 refuses, so its recorded answer still applies
+    (tallied, not skipped).
+  - Touches 25/25, the reviewed cases 5 of 5, speakers 268, and the ride 6/6
+    are all as at 0525.
+- New self-test cases, each played through a save and a load:
+  1. "the RC car driven to room 55's goal": 482 on 293 -> driving (116, 197),
+     482 given up. Dressed as the car, with the one played standing in at 287.
+     284 refused. 285 -> room 55. Box 12 then box 15 -> 118 set, back in room
+     54, not dressed, no stand-in. Kept through a save and a load. 287's hand
+     then doesn't drive.
+  2. "the RC car's short drive, its limit and the drive saved": 287's hand ->
+     the short drive (no 197), with a stand-in. 285 refused. Box 21 -> ended,
+     194 set. 287's hand refused. 482 on 293 -> driving, 194 cleared. 293's
+     hand -> ended (2018: no 194, 197 kept). 287's hand -> driving. Saved
+     mid-drive -> ended as loaded, 197 kept. Room 54 again: not driving.
+- doors and tour self-tests: exit 0 (on the FT-only export).
+- `git apply --cached` chain check: the engine patch applies to the 0525 engine
+  tree 7c15a8d, and the root patch applies to the 0525 root tree c42b043.
+- (History, 0525 base.) **Not run then (stopped for the weekly pause):** the full exports (0525 base, and
+  0630 twice, to check they are byte-identical with only FT files changed), and
+  the full tools/test_sandbox_engine.py on the final export. All three exports
+  were stopped a few minutes in, so no output was kept. Two sandbox-only edits
+  came after the binary used for doors and tour: the 2018 check in case 2 and
+  a sandbox.h comment. The verbs self-test was rerun on the final sandbox
+  (16/16), but doors and tour were not rerun on it. These ran after the rebase: see below.
+
+### Tests (rebased on 0527)
+
+- Build (build/null) rc 0. The warning messages (file and text, line numbers
+  dropped) are a subset of 0525's full build: none are new.
+- Unit suites (21, incl. test_panel with its 0630 block): 21 passed, 0 failed.
+- FT-only export exit 0, 138 files (0527's 137 + ft-c199.svc).
+- verbs self-test: FT opening 18 of 18, 29 lines said in turn, 18 kept through
+  saves and loads, 0 failed; the overall "failed" tally 3, as at 0527. Its
+  selftest lines differ from 0527's only in the opening (18 of 18, and its
+  summary) and the FT records' tally "2 played as its drive refuses them,
+  kWorldRcDrives" (1257 of 1309 as at 0527). The ride's won/lost tallies vary
+  with the random draws.
+- doors and tour: exit 0, PASS, on the final binary.
+- Catalog mutations rerun on the rebased tree, each caught by test_panel: D1
+  limit 5 for 4, D2 goal box 14 for 15, D3 116's kept row dropped, D4 118's
+  kept row (now 0526's) dropped. The two sandbox-side mutations (285 without
+  197; the export's byte checks) were not rerun after the rebase: their code
+  is unchanged by it.
+- Two full exports (all 12 games) with the 0630 binary: both exit 0, 1274
+  files, byte-identical. Against 0527's full export only FT files differ:
+  ft-things.svo, ft-c199.svc new, ft-v50.svx replaced by ft-v51.svx.
+- Full tools/test_sandbox_engine.py on that export (--worlds): rc 0, "PASS:
+  sandbox engine", 212 PASS lines, 1025 s. The probe put scumm.cpp and the
+  binary back (the engine tree and the binary are as packaged).
+- The rest of the data suite (tools/test_all_data.py, one test at a time,
+  build/worlds = that export): all 49 others pass (rc 0), from the four
+  reference tests to test_story_engine (1034 s: every game opened, saved,
+  reopened from its save), both playthroughs and test_scene_authenticity.
+  test_story_differential first skipped for want of a stock build. It was
+  then made with --make-stock (a git archive of the pinned engine commit, no
+  network) and run: "PASS: story differential: every game in Story mode as in
+  stock ScummVM 2.9.1, frame by frame", 48 "identical" lines.
+- git apply --cached chain: 0525's trees + 0526 + 0527 + 0630 give exactly the
+  packaged trees (engine e074adf2, root 6a63db64).
+
+### Mutations (the design's, each confirmed caught on the 0525 base)
+
+- Goal box 14 for 15 (catalog): caught by the export check ("room 55's goal and
+  way off (local script 2000, global script 158) not as its script has it",
+  which export_worlds.py fails on).
+- 285 taken without 197 (sandbox travel's battery test removed): caught by the
+  self-test (case 2: "285 without the battery: room 55 reached", 15 of 16).
+- Limit 5 for 4 (catalog): caught by the export check ("the short drive's
+  limit (local script 2023) not as its script has it") and test_panel (the
+  0630 block's row assert).
+- 116 not kept (its kWorldKeptValues row removed): caught by test_panel (the
+  generic "a reader's value kept" assert, test_panel.cpp ~2432). **Not caught
+  by the self-test's save case.** A save that drops 116 loads as not driving,
+  the same state rcLoaded leaves on purpose, so the save case can't see the
+  difference.
+
+### Counts for the stacker
+
+- Patch 0630 (of 0630..0639). Export version: ft +26 (v51), provisional.
+- New table kWorldRcDrives: 1 row. kWorldKeptValues +6 rows (FT). kWorldValueReaders
+  +1. kWorldThingOwners +1 (now 8). No kept classes (kWorldClassValue+320..+329
+  unused), no ValueBits, no session values, no CarriedValues, no format
+  version bumps, no new pseudo-values.
+- FT opening cases: 18 at ft-v51 (tools/test_sandbox_engine.py: ftCases 16 at
+  v50 from 0527, then 18 at v51).
+- kWorldKeptValues: +5 FT rows after the rebase (118 is 0526's).
+
+### Rebase (done, onto 0527)
+
+- worldExportVersion ft: 0525 = 23, 0526 = 24, 0527 = 25, this = 26 (v51).
+- 118's kept row: dropped (0526 keeps it).
+- Three hunks were rejected and redone by hand: the version comment and
+  number, the new kept rows and 284's reader (their neighbours moved), the
+  sandbox case (now after 0527's case 16) and its summary line, the test_panel
+  block (now after 0527's), and test_sandbox_engine.py's ftCases step (`16 ->
+  18` at v51 after 0527's `15 -> 16` at v50). 0527 already excludes room 54
+  from the readers' `others` list, so 0630's change to it was dropped.
+
+### Not done / not run
+
+- Room 55's box 8 drive-off (2001) isn't covered by a self-test case. The
+  export checks its bytes, and the sandbox code path is there.
+- No two-player or wanderer run. Wanderers are off in the self-tests.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0613: ft 26; sandbox.cpp: four places where
+  0488/0484/0514 and 0630 add lines side by side, both kept (0630's after);
+  sandbox.h forward declarations merged (WorldRcDrive). replayed in stack18
+  over 0550-0613: its thing owner (the battery) after the stack's rows,
+  before 0610's kWorldValueOwners.

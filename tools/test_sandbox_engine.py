@@ -4611,6 +4611,12 @@ if __name__ == '__main__':
         # then, 241 cleared as the room is come into again.)
         if ftCases == 15 and exported_since(worlds, 'ft', 50) and all((worlds/f'ft-{room}.svw').exists() for room in (54, 55)):
             ftCases = 16
+        # (From 0630, where its export is 0630's (ft-v51, provisional), a
+        # seventeenth and eighteenth: the RC car (482 on room 54's 293) driven
+        # to room 55's goal, bit 118 kept; and 287's hand's short drive,
+        # ended by its limit (bit 194), a drive saved ended as loaded.)
+        if ftCases == 16 and exported_since(worlds, 'ft', 51):
+            ftCases = 18
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

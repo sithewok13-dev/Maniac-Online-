@@ -6274,7 +6274,7 @@ int main() {
 		assert(indy3 >= 0 && worldExportVersion("indy3") >= 46);
 		const int owned = kWorldThingOwned + 68, found = 0x8000 + 1487;
 		const WorldThingOwner *o = worldThingOwner(indy3, owned);
-		assert(o && o->object == 68 && o->owner == 14 && (int)(sizeof(kWorldThingOwners) / sizeof(kWorldThingOwners[0])) == 7); // (from 0478 Full Throttle's goggles too; from 0489 its fender, three weapons and the fertilizer)
+		assert(o && o->object == 68 && o->owner == 14 && (int)(sizeof(kWorldThingOwners) / sizeof(kWorldThingOwners[0])) >= 7); // (from 0478 Full Throttle's goggles too; from 0489 its fender, three weapons and the fertilizer; from 0630 a shared table: at least, the RC car's battery after)
 		assert(!worldThingOwner(indy3, owned + 1) && !worldThingOwner(indy3 == 0 ? 1 : 0, owned) && !worldThingOwner(indy3, kWorldThingPicture + 68));
 		assert(worldKeptValue(indy3, owned) && worldKeptValueAs(indy3, owned, 1) == 1 && !worldKeptStart(indy3, owned) && !worldKeptClass(indy3, owned) && !worldCarriedValue(indy3, owned) && !worldPictureValue(indy3, owned));
 		assert(kWorldThingOwned + 0x3FF < kWorldCarriedValue && kWorldThingOwned > kWorldAlsoCarried + 0xFF && kWorldThingOwned > kWorldSessionValue + 0xFF);
@@ -11013,6 +11013,41 @@ int main() {
 		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) >= 91 && worldExportVersion("ft") >= kWorldExportVersion + 25); // (later rows and versions after)
 	}
 	std::puts("PASS: from 0527 Full Throttle's room 54: the guard looking away (bit 241), the bunny and 288 by bit 118, the guard's talk, in the catalog, at version 50");
+	// (From 0630) Full Throttle's RC car (kWorldRcDrives): one row, room
+	// 54's 293 by verb 39 with 482, or 287's hand; bits 116, 197, 194 and
+	// 118 kept (only 1), var461 1 to 4; 482 given up (owner 0); 284's walk
+	// read by 116; its box sets those of 2006 and room 55's entry; version
+	// 51 (provisional).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0);
+		int rows = 0;
+		for (const WorldRcDrive &d : kWorldRcDrives) rows += d.game == ft;
+		assert(rows == 1 && worldRcDrive(ft, 54) && worldRcDrive(ft, 55) == worldRcDrive(ft, 54) && !worldRcDrive(ft, 53) && !worldRcDrive(ft + 1, 54));
+		const WorldRcDrive &d = *worldRcDrive(ft, 54);
+		assert(d.room == 54 && d.starter == 293 && d.starterVerb == 39 && d.hand == 287 && d.item == 482 && d.door == 285 && d.toRoom == 55 && d.costume == 199);
+		assert(d.keep == 0x8000 + 116 && d.battery == 0x8000 + 197 && d.ended == 0x8000 + 194 && d.goal == 0x8000 + 118 && d.off == 0x8000 + 115);
+		assert(d.goalBox == 15 && d.offBox == 8 && d.deepBox == 9 && d.limitVar == 461 && d.limit == 4 && d.limitBoxes[0] == 21 && d.limitBoxes[1] == 22);
+		assert(d.boxes[0].room == 54 && d.boxes[0].onFirst == 13 && d.boxes[0].onLast == 23 && d.boxes[0].offFirst == 1 && d.boxes[0].offLast == 12 && d.boxes[0].offToo == 24 && d.boxes[0].offAfter == 12);
+		assert(d.boxes[1].room == 55 && d.boxes[1].onFirst == 8 && d.boxes[1].onLast == 15 && d.boxes[1].offFirst == 1 && d.boxes[1].offLast == 7 && !d.boxes[1].offToo);
+		assert(d.untouched[0] == 287 && d.untouched[1] == 284);
+		for (int bit : {d.keep, d.battery, d.ended, d.goal, (int)kWorldThingOwned + d.item})
+			assert(worldKeptValue(ft, bit) && worldKeptValueAs(ft, bit, 1) == 1 && worldKeptValueAs(ft, bit, 2) < 0 && !worldKeptStart(ft, bit));
+		assert(worldKeptValue(ft, d.limitVar) && worldKeptValueAs(ft, d.limitVar, 4) == 4 && worldKeptValueAs(ft, d.limitVar, 5) < 0);
+		assert(worldThingOwner(ft, kWorldThingOwned + d.item) && worldThingOwner(ft, kWorldThingOwned + d.item)->owner == 0);
+		int refused = 0, other = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft) continue;
+			refused += v.room == 54 && v.object == 284 && v.kind == kWorldVerbWalk && !v.with && v.reads == d.keep && !v.need && !worldValueAlso(v);
+			other += (v.reads == d.keep || worldValueAlso(v) == d.keep) && !(v.room == 54 && v.object == 284);
+		}
+		assert(refused == 1 && !other);
+		assert(worldExportVersion("ft") >= kWorldExportVersion + 26);
+	}
+	std::puts("PASS: from 0630 Full Throttle's RC car (kWorldRcDrives: 293 with 482 or 287's hand; bits 116, 197, 194 and 118, var461 to 4 kept; 284 refused while driven), in the catalog, at version 51");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast
