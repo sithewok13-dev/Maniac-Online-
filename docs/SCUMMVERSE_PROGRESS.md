@@ -46286,3 +46286,157 @@ tools/test_export_worlds_timeout.py (no game data, a stand-in binary) checks
 both: a stopped export fails and is named; one that finishes is not. It is a
 CI step, and AGENTS.md says so. Root only: no engine change, no exported byte
 changed. Not tested on an iPhone.
+
+## Patch 0594 — The Dig: the crystal cave's machine's rounds (bit 109 kept, the eye part on the slot by it, the crystals shown again a round on; dig export version 68, provisional)
+
+Stacked on 0593 (0515, 0590, 0591, 0593 below it). Provisional numbers:
+patch 0594, dig-v68 (the stacker renumbers in chain order). This is D5b of
+wip/dec22/dig20/design.md ("The cave's cycle"); D5's count is 0590.
+
+Every number was read with descumm from the user's copy (scripts extracted
+into an ignored folder, deleted at the end). Nothing was copied.
+
+### What the original does
+- **The eye part (171) used on the slot (room 105, 791)**, its verb 3 with
+  171, reads Brink's class 12 (actor 5) and bit 109:
+  - Brink alive, 109 clear (the first time): local script 2000 (his scene),
+    which sets 109 and ends in 2001: two crystals counted, the machine's
+    crystals (792) untouchable in their picture 0, 2006 stopped;
+  - Brink alive, 109 set: local script 2006 alone;
+  - Brink dead: the slot made touchable, then 2006.
+  Either way 171 is taken, 790 goes to picture 3 and 791 to picture 1.
+- **2006** (the machine, actor 11, costume 314): after 21 frames, two
+  rounds; each makes 792 touchable in its picture 1 (62 frames into the
+  round) and the round lasts 84 frames. It never hides 792: one not tapped
+  stays shown. Then the machine is put away (frame 189).
+- **792 tapped**: two crystals (global 18 twice), 792 untouchable at 0.
+- **The slot tapped in its picture 1 with Brink dead**: 171 given back,
+  2006 stopped, the machine away, 791 to 0. With Brink alive: his death
+  (2002, 0487).
+- 2006 is a local script: it stops when its room is left.
+
+### Why the new engine couldn't
+- Bit 109 was not kept: every insertion with Brink alive played as the
+  first (two crystals, 2000's scene).
+- 792 was shown once per insertion; its second round was never played.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 43 ("dig-v68", provisional).
+  - `kWorldKeptValues {8, 0x8000 + 109, {1, 0, 0, 0}}`.
+  - `kWorldValueAlsos {8, 105, 791, Use, 171, kWorldClassValue + 60,
+    0x8000 + 109}`: the eye part on the slot read by bit 109 too (0487's
+    reader row reads Brink dead).
+  - **New `kWorldMachineRounds`** `{game, room, thing, machine, script,
+    rounds, first, period, ticks}`, one row `{8, 105, 792, 791, 2006, 2,
+    83, 84, 5}`, and `static inline worldMachineRounds(game, room, thing)`
+    (a field search; no addresses compared).
+- `engines/scumm/scummverse_world_export.inc`: a check of each rounds row
+  against its script:
+  - 171 used on the machine with Brink alive and 109 set starts the script;
+  - the script run afresh: its frames counted to each time the thing is
+    made touchable in its picture 1 (put back each time, as a tap leaves
+    it): the count, the first, the gaps (within 2 frames), and the script
+    over;
+  - with Brink dead, the machine tapped in its picture 1 stops it;
+  - the ticks a frame (global 1's first VAR_TIMER_NEXT).
+  A mismatch warns "(kWorldMachineRounds)" and `tools/export_worlds.py`
+  fails.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `roundsStep` (from `step`): while the machine is in its picture 1 and
+    the one played is in its room, the answer that leaves the thing shown
+    and touchable begins the rounds (that show is the first); each
+    `period` frames of `ticks` ticks later the thing is shown again
+    (picture 1, touchable), `rounds` in all, whether tapped or not. The
+    machine out of its picture 1 lets a next answer begin them again.
+  - `enter` ends the rounds (2006 is a local script of its place).
+  - `loadState` holds them over: none after a load (as 0513's guardian's
+    while).
+  - The verbs self-test's Dig case: a new count, `cycle` (see Tested).
+- `tools/test_panel.cpp`: a 0594 block (counts with `>=`, field searches
+  only).
+- `tools/test_sandbox_engine.py`: `check_dig_cycle` from dig-v68.
+- `tools/export_worlds.py`: fails on a "(kWorldMachineRounds)" warning.
+
+### Choices to confirm
+- **The rounds are real time** (the design's Q2): 84 frames of 5 ticks
+  apart on this engine's clock, as 2006 runs them, not one round per tap.
+  The faithful default.
+- Not kept through a save and a load, as 0513's while.
+- The first round is shown at once by the eye part's answer (as the
+  export records it), not 83 frames later.
+
+### Counts for the stacker
+- Kept values +1 (bit 109); kWorldValueAlsos +1; kWorldMachineRounds 1
+  (new table); kWorldClassValue rows, pseudo-values, sessions: none.
+- dig-things.svo: four valued answers more (791 used with 171 at 109
+  set, from pictures 0 and 1, with Brink alive and dead) and the two
+  first-time answers now leave bit 109 (key 0x8000 + 109 = 1). Nothing
+  else in it, and no other file but the marker, differs from 0593's
+  debug export.
+
+### Tested
+Base: 0593 (out/0593-*.patch), on 0515, 0590 and 0591.
+- Chain check (`git apply --cached`): 0487, 0498, 0513, 0514, 0515, 0590,
+  0591, 0593 and 0594 on the live tree's indexes give the tested tree
+  (engine 21227 files, root 649).
+- Build rc 0. tools/test_panel.cpp (ASan/UBSan): 201 PASS, rc 0 (the new
+  0594 block among them).
+- The 23 listed portable contracts (AGENTS.md): 23 of 23. tools/test_text.cpp
+  (CI's flags): rc 0. tools/test_world.cpp: fails at testMaps' class-row
+  assert from 0515 (bit 131), as everything above 0515 does; with
+  stack17's test-side fix (tried here as an equivalent edit) rc 0.
+- Dig-only export (debug): rc 0, no new warning against 0593's. Its
+  check: "2 shows of 792, the first at frame 83, 84 apart, over at 189",
+  "rounds as named". dig-things.svo: 791 used with 171 as listed under
+  "Counts"; nothing else differs.
+- Verbs self-test: the Dig case 5 of 5, 0 failed; topics, slot, machine,
+  revival, guardian, ending, brink, crystals 1; spire codes 5; nexus
+  screens 2; **cave cycle 1**. The steps:
+  - the first insertion (Brink alive): two crystals, bit 109 kept, 792 not
+    left shown;
+  - the second (Brink dead): 792 shown, tapped (+2); not shown again 80
+    frames on; shown again by 88 frames, tapped (+2); no third round in
+    3 rounds' time;
+  - the slot tapped: the eye part back; a third insertion: 792 shown,
+    tapped, the cave left and entered again: no second round;
+  - a fourth: 792 shown; **saved and loaded**: bit 109, the count, the slot
+    and 792 shown kept; tapped (+2); no second round after the load;
+  - the later steps (the lab, the revival, the museum's set) with the
+    larger count: the revival takes one, the museum's 265 sets 2.
+  The run exits 17 from the same 3 Maniac pair checks as 0590 to 0593.
+  Doors and tour: rc 0.
+- Catalog mutations, each caught by test_panel (6 of 6): C1 bit 109's kept
+  row gone; C2 the also's bit moved (190); C3 rounds 1; C4 period 60; C5
+  the version not bumped; C6 the machine 790.
+- Export side (a Dig export with the catalog mutated; tools/export_worlds.py
+  fails "kWorldMachineRounds"): period 60, three rounds, the machine 790:
+  3 of 3.
+- Engine mutations, by the verbs self-test (3 of 3):
+  - e1 the rounds never stepped: failed 1, cycle 0;
+  - e2 not held over after a load: failed 1, cycle 0;
+  - e3 going on after the cave is left: caught once the self-test step
+    that leaves the cave was added (the first run of e3 was missed: no step
+    left the cave; `enter` now ends the rounds, and e3 turns off both
+    checks).
+- Two full exports (every world) of the stack to 0594: rc 0,
+  byte-identical (1458 files). Against 0593's full export only
+  dig-things.svo and the marker (dig-v68.svx) differ; the log's warnings
+  are the same but the marker's name. The full exports were made with the
+  build before the cave-left step (a sandbox-only change; the export code
+  is the same).
+- tools/test_sandbox_engine.py on that export, with the final build:
+  **rc 0, 212 PASS, 0 FAIL** (1055 s); check_dig_cycle ran (dig-v68).
+- tools/test_story_differential.py on this tree (stock 2.9.1 from
+  --make-stock, --worlds the full export): "PASS: story differential",
+  rc 0, every game folder identical frame by frame and played on from its
+  save.
+- Not run: tools/test_story_engine.py, tools/test_playthrough_*.py,
+  test_startup. With Brink alive the second insertion (bit 109 set) is
+  checked by the export's valued answers and its rounds check, not by the
+  verbs self-test (Brink is dead by then in its story).
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0593: dig 43 (v68) as written. Not tested on an
+  iPhone.

@@ -312,6 +312,13 @@ def main():
         if guardians:
             print('\n'.join(guardians) + '\nFAIL: a guardian not as its scripts play him (common/scummverse_world_catalog.h, kWorldGuardians)')
             return 1
+        # (From 0594 a machine's rounds not as its script plays them: the
+        # eye part not starting it, its rounds, their frames, its stop,
+        # kWorldMachineRounds.)
+        rounds = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldMachineRounds)' in line]
+        if rounds:
+            print('\n'.join(rounds) + '\nFAIL: a machine\'s rounds not as its script plays them (common/scummverse_world_catalog.h, kWorldMachineRounds)')
+            return 1
         # (From 0514 an ending a tap begins not as its scripts play it: its
         # thing's verb not starting its script, its script not reading its
         # value, kWorldEndTaps.)

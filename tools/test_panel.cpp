@@ -4422,6 +4422,32 @@ int main() {
 		assert(worldDialLock(dig, 23, 178)->power == 0x8000 + 39 && !worldDialDoor(dig, 91, 611) && worldDialDoor(dig, 23, 175) == worldDialLock(dig, 23, 178));
 	}
 	std::puts("PASS: from 0593 The Dig's nexus screens 98 and 99 (doors 183 and 177 locked till their codes, no power) in the catalog");
+	// From 0594 The Dig's crystal cave's machine's rounds: bit 109 kept, the
+	// eye part on the slot (105, 791) read by Brink dead and by 109 (one
+	// reader row and its also), the crystals (792) tapped read (their count),
+	// one rounds row: 2 rounds, the first after 83 frames, 84 apart, 5 ticks
+	// a frame (the guardian's too), 792's place a value reader's.
+	{
+		using namespace WorldCatalog;
+		int dig = -1;
+		for (int i = 0; i < (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0])); ++i) if (sameId(kWorldGames[i].gameid, "dig")) dig = i;
+		assert(dig >= 0 && worldExportVersion("dig") >= 68);
+		assert(worldKeptValue(dig, 0x8000 + 109));
+		const WorldMachineRounds *r = worldMachineRounds(dig, 105, 792);
+		assert(r && r->machine == 791 && r->script == 2006 && r->rounds == 2 && r->first == 83 && r->period == 84 && r->ticks == 5);
+		assert(worldGuardian(dig) && worldGuardian(dig)->ticks == r->ticks);
+		int rows = 0, readers = 0, alsos = 0, taps = 0;
+		for (const WorldMachineRounds &m : kWorldMachineRounds) rows += m.game == dig;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			readers += v.game == dig && v.room == 105 && v.object == 791 && v.kind == kWorldVerbUse && v.with == 171 && v.reads == kWorldClassValue + 60;
+			taps += v.game == dig && v.room == 105 && v.object == 792 && v.kind == kWorldVerbAct;
+		}
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == dig && a.room == 105 && a.object == 791 && a.kind == kWorldVerbUse && a.with == 171 && a.reads == kWorldClassValue + 60 && a.also == 0x8000 + 109;
+		assert(rows >= 1 && readers == 1 && alsos == 1 && taps >= 1);
+		assert(worldKeptClass(dig, kWorldClassValue + 60) && worldKeptClass(dig, kWorldClassValue + 60)->object == 5 && worldKeptClass(dig, kWorldClassValue + 60)->cls == 12);
+		assert(!worldMachineRounds(dig, 105, 791) && !worldMachineRounds(dig, 104, 792));
+	}
+	std::puts("PASS: from 0594 The Dig's crystal cave's machine's rounds (bit 109 kept, its reader's also, 2 rounds 84 frames apart) in the catalog");
 	// (From 0417) The Dig's power room (kWorldProbes): a place of its door
 	// map, up the nexus's ramp (23, 185) and back by 229; its control panel
 	// (232) shows its program's screen (room 107, kWorldInsides), its buttons

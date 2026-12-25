@@ -425,6 +425,14 @@ def check_dig_nexus(output):
     return int(found.group(1))
 
 
+def check_dig_cycle(output):
+    """(From 0594) The Dig's crystal cave's machine's rounds (room 105's 792, local script 2006, kWorldMachineRounds): shown again a round on and tapped, no third, held over after a load; bit 109 kept, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?, cave cycle (\d+)", output)
+    if not found or found.group(1) != '1':
+        raise SystemExit('FAIL: The Dig\'s crystal cave\'s machine\'s rounds not as local script 2006 plays them (room 105\'s 792 shown twice, 84 frames apart; bit 109; kWorldMachineRounds, kWorldValueAlsos)\n' + output[-2000:])
+    return int(found.group(1))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -4496,6 +4504,11 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: The Dig\'s nexus screens (rooms 98 and 99) or their dials\' poses not exported (export The Dig again: tools/export_worlds.py)')
         if armCase and exported_since(worlds, 'dig', 67):
             check_dig_nexus(output)
+        # (From 0594, dig-v68: the crystal cave's machine's rounds played as
+        # local script 2006 plays them: the crystals shown again a round on,
+        # two rounds, held over after a load.)
+        if armCase and exported_since(worlds, 'dig', 68):
+            check_dig_cycle(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
