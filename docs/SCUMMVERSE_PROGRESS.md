@@ -41940,3 +41940,16 @@ after compressing (the engine never reads it), so the include is the same
 bytes on Python 3.11, 3.12 and 3.13 (checked: one md5 for all three, equal
 to 3.13's output). Root only: no engine patch, no exported or shown byte
 changed. Not tested on an iPhone.
+
+## Patch 0687 — The full export's timeout raised to 4 hours, and a stopped export an error
+
+The batch being checked for landing found that a full export of every game
+now takes over an hour, and tools/export_worlds.py's --timeout (1 h) stopped
+it quietly inside Curse of Monkey Island's conversations: the later games'
+version markers were simply missing, and the story differential then refused
+(0685's check) with nothing compared. The default is now 14400 s, and an export
+the timeout stops prints an ERROR and exits 1. New
+tools/test_export_worlds_timeout.py (no game data, a stand-in binary) checks
+both: a stopped export fails and is named; one that finishes is not. It is a
+CI step, and AGENTS.md says so. Root only: no engine change, no exported byte
+changed. Not tested on an iPhone.
