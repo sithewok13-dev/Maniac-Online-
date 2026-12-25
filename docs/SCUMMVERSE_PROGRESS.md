@@ -41773,3 +41773,41 @@ stamp stay at 0680).
   - The workflow parses as YAML.
   - Not run in CI yet. test_bootstrap was not rerun: no patch and no
     bootstrap file changed. Not tested on an iPhone.
+
+## Patch 0683 — The data suite's story differential no silent pass: without build/stock-2.9.1 a SKIP said out loud and summed up, a failure with --require-stock
+
+A root-only patch on e627f04 (PR #2's head): no engine patch, no change to
+Story mode or the engine (patches/ and the IPA stamp stay at 0680/0681's).
+
+- Before: tools/test_all_data.py ran test_story_differential, which, with
+  no stock ScummVM 2.9.1 build in build/stock-2.9.1, printed a SKIP line
+  and exited 0; the suite counted it a pass ("50/50"), so a run without
+  the stock build read as Story mode checked against stock.
+- Now, without build/stock-2.9.1/scummvm the differential is not run. The
+  suite prints `SKIP test_story_differential: SKIP: story differential (no
+  build/stock-2.9.1; run tools/test_story_differential.py <data>
+  --make-stock)`. Its summary counts it apart (`49/50 data tests passed;
+  SKIPPED: [...] (Story mode against stock ScummVM 2.9.1 NOT checked; see
+  the SKIP line above)`) and the exit stays 0. A differential that skips
+  itself for any other reason, printing a `SKIP:` line, counts the same.
+- `--require-stock` makes either a FAIL (exit 1), for builders whose report
+  says Story mode was proven against stock.
+- AGENTS.md (STORY vs STOCK) says both, and that a SKIPPED run has not
+  checked Story mode against stock.
+- tools/test_all_data_stock.py (no game data; run in CI's build.yml, null
+  backend, next to the dialogue runtime) gives test_all_data's main a fake
+  runner, a stock folder and a log folder. It checks the six cases:
+  missing, missing with --require-stock, built, built with
+  --require-stock, a differential skipping itself, and that with
+  --require-stock.
+
+### Tested
+- `python3 tools/test_all_data_stock.py`: PASS.
+- By hand, the real command line from a copy of the script whose root has
+  no build/stock-2.9.1, with `--only test_story_differential`: the SKIP
+  line and SKIPPED summary, exit 0; with `--require-stock`, FAIL, exit 1.
+- With a stock build, a full run's output is unchanged (`N/N data tests
+  passed`, no SKIP), as the fake-runner cases show. A real full data
+  suite was not rerun for this root-only change.
+- build.yml parses as YAML. CI has not run it (not pushed to
+  Maniac-Online-). Not tested on an iPhone.

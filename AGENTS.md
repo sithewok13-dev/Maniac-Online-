@@ -57,7 +57,10 @@ DAMAGED FILES AND SETTINGS: `python3 tools/test_damaged_engine.py game-data/mm-d
 data suite); the new engine's side is in test_startup.
 STORY vs STOCK: `python3 tools/test_story_differential.py game-data/mm-dos` (every game folder
 in Story mode frame by frame against stock 2.9.1 in build/stock-2.9.1; `--make-stock` once;
-in the data suite, which skips it without that build; about 2 minutes).
+in the data suite; about 2 minutes). Without that build the data suite (tools/test_all_data.py) prints
+"SKIP: story differential ..." and a SKIPPED summary: that run has NOT checked Story mode against stock,
+so do not report it as such. `--require-stock` makes a missing stock build a failure (from 0683;
+`python3 tools/test_all_data_stock.py` checks both without game data).
 RESTORE POINT: tools/test_restore.cpp with engine/common/scummverse_restore.cpp (-std=c++11,
 ASan/UBSan); the mansion's use of it is in test_startup and the sandbox suite's switch.
 SWORD FIGHTING: tools/test_duel.cpp with engine/common/scummverse_duel.cpp (-lpthread; ASan/UBSan, TSan).

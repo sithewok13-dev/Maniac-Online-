@@ -72,3 +72,6 @@ jobs:
       - name: Test dialogue runtime without model weights (ASan and TSan)
         if: matrix.backend == 'null'
         run: python3 tools/test_talk_runtime.py
+      - name: Test the data suite's stock-build skip (from 0683; no game data)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_all_data_stock.py
