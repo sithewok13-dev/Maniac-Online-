@@ -44592,3 +44592,257 @@ Not tested on an iPhone.
   over 0550-0613: its three kept classes stay at + 320 to + 322, now after
   0590's + 280 with + 281 to + 319 held (kept classes 323);
   kWorldPresetVars: 0562's Var 412, then its bit 195.
+
+## Patch 0633 — Full Throttle's Corley Motors lobby, the timed kick (ft export version 53)
+
+Base: 0631 (engine tree bf08506f, root tree 18b6fe6a). It was built on 0630 by
+an ftbuild subagent, then rebased on 0631 by ftbuild: the version comment and
+number, the kept-class rows (0631 pads + 91..+ 319 and fills + 320..+ 322, so
+0633 adds only + 323), the new struct, the sandbox members, step and the
+verbs line, and test_panel's block, merged by hand. The doors test change
+below was made in the rebase. Story mode is untouched:
+every change is in the catalog, the world export (export mode only), the
+scummverse sandbox (Explore) and tools/.
+
+### What the original does (read with descumm and the scripts' bytes, nothing copied; numbers only)
+
+- Room 61's entry starts local script 2000. 2000 sets vars 499..502 to 1 and
+  draws 330..333 by them. Each frame it steps var502 by 2 (past 5 back to 1,
+  carrying into 501, 500, 499: 3^4 = 81 steps). When all four are 3 it sets
+  bit 192 = 1, waits delayFrames(2) and delaySeconds(3), and then a break
+  clears 192 = 0. FT's script frame is 6 ticks of 60 Hz. So 192 is on for
+  2 + 30 + 2 = 34 frames of every 81 + 34 = 115, first at frame 40 after entry
+  (the all-3 step from all-1). The count starts again at each entry.
+- The kick is the sentence verb 5 (FT's push, `kWorldVerbPush`) on 322..327.
+  Their event 13 stops the sentence and starts local 2001 (no walk to the
+  thing). 2001 walks Ben to the press (vars 234, 235) less 23 and plus 17,
+  waits for him, then waits delayFrames(7). It acts only when Ben's x is from
+  52 to 61, bit 17 is clear and 192 is set: then 17 = 1, setClass(321, [32,
+  156]) (class 32 cleared, 28 set), 328 drawn at state 1 (drawObject 0), and
+  329 drawn through states 1..11. Every new press (2002) stops 2001.
+- 321's walk (event 11): with class 28 and bit 304, loadRoomWithEgo(337) into
+  room 62 at (48, 160). With class 28 and no 304, global 191: a scene in room
+  62, then 337's walk back to room 61 at 321. Without class 28: a line.
+- In the index, 321 starts with no classes. Its class-32 clear is a no-op, so
+  one kept class (28) is the whole of the kick's change to it.
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- New `kWorldBlinkWindows` (struct `WorldBlinkWindow`), one row: game 7, room
+  61, script 2000, vars 499..502, values 1/3/5, digits 330..333, bit 192; on
+  34, cycle 115, first 40, frameTicks 6, delayFrames 2, delaySeconds 3; kick
+  script 2001 on 322..327 by `kWorldVerbPush`, press vars 234/235, walk offset
+  (-23, +17), x 52..61, sample 7 frames, done bit 17, opened {328: 1, 329: 11};
+  door 321, its class `kWorldClassValue + 323`, door bit 304, away script 191,
+  ahead room 62 at 337. Helpers: `worldBlinkWindow`, `worldBlinkBit`,
+  `worldBlinkKick`, `worldBlinkStep` (frame -> count step and whether on),
+  `worldBlinkDigit`.
+- kWorldKeptClasses: rows +91..+322 padded `{-1, 0, 0}` (232 rows, for other
+  patches to fill; 0631 takes +320..+322), then +323 `{7, 321, 28}`.
+- kWorldKeptValues (FT, 1 only): 17, kWorldClassValue + 323, 304, and 192. 192
+  is listed only so the export plays the kick at 0 and 1. The sandbox never
+  keeps it, and the export doesn't record it as a leave.
+- kWorldValueReaders: 322..327 push read by 192 (also 17), 7 rows with 321's
+  walk read by its class (also 304). kWorldValueAlsos: the matching 7 rows.
+- kWorldRowVars: the press (234 = 80, 235 = 103) for each of 322..327, 12
+  rows (`SCUMMVERSE_FT_KICKED`). The walk then ends at x 57 on box 1.
+- kWorldComesBacks: `{7, 191, 0, 0, 0, 0, 0, 0}` (global 191's scene comes
+  back).
+- Export version: ft +28 ("ft-v53", provisional; 27 is 0631's).
+
+Export (engine/engines/scumm/scummverse_world_export.inc, export mode only):
+- Byte checks of the row against 2000, 2001, the entry, 322..327's and 321's
+  verb code and global 191:
+  - 2000's digits (init, all-3 test, +2 step, >5 wrap, draws).
+  - 192 set and cleared about delayFrames(2) and delaySeconds(3).
+  - on/cycle/first derived from those waits (34 = 2 + 3*60/6 + 2, 115 = 81 +
+    34, 40 = the all-3 step).
+  - The entry's start of 2000.
+  - 322..327's event 13 (verb 5 -> stopSentence, start 2001).
+  - 2001's -23/+17, delayFrames(7), x >= 52 and <= 61, the 17/192 test, 17 = 1,
+    setClass(321, [32, 156]), 328's draw, 329's last state 11.
+  - 321 without class 32 at game start, and its kept-class row class 28.
+  - 321's event 11 by class 28 and bit 304 (loadRoomWithEgo 337, 48, 160;
+    start 191).
+  - 191's loadRoom(62) and its startObject(337, 11).
+  A mismatch warns `SCUMMVERSE world blink: ... not as its scripts have it`,
+  which tools/export_worlds.py now fails on.
+- In room 61's valued runs, script 2000 is stopped after arrival. The bit
+  stays as the row plays it, and the digits stay as the entry drew them.
+- The blink bit is skipped among the leaves (both leave loops), like a kept
+  draw.
+
+Sandbox (engine/engines/scummverse/sandbox.cpp, sandbox.h): `BlinkState`.
+- The count runs by sandbox ticks from each entry (one step per 6 ticks).
+  330..333 are drawn by `worldBlinkDigit` through StageBridge::showObject, not
+  kept as pictures.
+- Every press or tap stops a kick under way and keeps the press in scene
+  pixels (as 2002).
+- Push on 322..327 doesn't walk to the thing. Ben walks to the press +
+  (-23, +17), the nearest walkable point. Once he stops, 7 frames (42 ticks)
+  are waited, then his x is sampled. At x 52..61, the things file's answer is
+  played by 192 as the count has it then, and 17 (ownAnswer). Elsewhere,
+  nothing. 192 is set only for that lookup and then erased.
+- The export doesn't file a silent answer (192 = 0, or 17 already set), so the
+  sandbox does nothing then, as 2001 does nothing more.
+- 321 walked through as an exit with 304 clear (191's scene, back in room 61):
+  the count restarts, as 2000 restarts on the re-entry.
+- New self-test case 19 in the FT opening, "Corley Motors' lobby: the
+  counter's blink and the timed kick (rooms 61 and 62)". It saves and restores
+  the random seed and stroll clock.
+
+Tools:
+- tools/test_panel.cpp: a 0633 block. It checks the row's fields; the derived
+  frames; worldBlinkStep at frames 0, 39, 40, 73, 74, 114, 115 and 155; the
+  digits; worldBlinkKick by thing and verb; kept class row 323 by fields (table
+  size >= 324); the kept values; readers, alsos, row vars and comes-back by
+  field counts; and version >= +28. Two existing asserts were adjusted: the
+  0355-era FT readers `others` list now excludes room 61, and a shared-table
+  exact count (kWorldComesBacks rows of no value `== 7`) was relaxed to
+  `>= 8`.
+- tools/test_sandbox_engine.py: `ftCases 18 -> 19` at ft v53 when ft-61.svw and
+  ft-62.svw exist.
+- tools/export_worlds.py: fails on `world blink:` ... `not as its script`.
+
+### Tests
+
+- Rebased (on 0631): bin/stage.sh p7a3 19: OK. ut 21 passed, FT export 140
+  files, opening 19 of 19, 29 lines, 19 kept, 0 failed; doors PASS (above);
+  tour PASS. The verbs selftest lines are the same as 0631's except the
+  opening line (18 -> 19). The warning set is a subset of 0525's full build's
+  (none new; one not recompiled). The numbers below
+  are from the 0630-based build where not said otherwise.
+- Full checks (rebased):
+  - two full 12-game exports: exit 0, 1276 files each, identical byte for
+    byte. Against 0631's: only ft-things.svo and ft-v52.svx to ft-v53.svx, 0
+    "not as its scripts have it".
+  - the full tools/test_sandbox_engine.py on that export: rc 0, 213 PASS
+    lines ("19 of Full Throttle's opening"), 986 s; its scumm.cpp and binary
+    restored (checked against 0633's tree and binary).
+- Build (build/null) rc 0. Final rebuild after the mutations (catalog
+  touched): 118 warning lines. The warning messages (file and text, line
+  numbers dropped, sorted unique) are a subset of build/make.log's: none new.
+- Unit suites (bin/run-all.sh, 21 incl. test_panel with its 0633 block): 21
+  passed, 0 failed. test_panel alone: 200 PASS lines, rc 0.
+- FT-only export (bin/e0.sh): exit 0, 138 files, ft-v53.svx. Log: `world
+  blink: ft room 61's blink and kick as its scripts have them`, and `321's verb
+  1 with 0 at 1: script 191's way through room 62 back after 68 frames`.
+- The things file's room 61 valued records (dumped with a scratch reader,
+  numbers only):
+  - 322..327 push at 192 = 1, 17 = 0, from pictures 0 and 1 (12): leaves 17 = 1
+    and +323 = 1; others 328 -> 1, 329 -> 11; no lines.
+  - 321 walk (8): class 1 / 304 1 -> room 62 at (48, 160). Class 1 / 304 0 ->
+    2 lines, back in room 61 (others: 330..333 at 1, 3, 1, 5). Class 0 -> 1
+    line either way.
+  - None at 192 = 0 or 17 = 1 (silent, not filed).
+- bin/stage.sh p7a 19: `p7a OK`, ut 21 passed, FT opening `19 of 19 played`,
+  `29 lines said in turn, 19 kept through saves and loads; 0 failed`. verbs
+  exit 17 (as the 0630 baseline st-p30: FT alone); doors exit 0 PASS; tour
+  exit 0 PASS.
+- Self-test lines against st-p30 ("N ticks" stripped):
+  - verbs: only the opening line differs (18 -> 19 of 19, 18 -> 19 kept, and
+    the summary's 0633 clause). FT records are 1257 of 1309 of 165 things, as
+    before. That tally counts unvalued records, and the new records are all
+    valued.
+  - doors (as first built on 0630): 174 -> 173 through, 1 -> 2 short; the new
+    short one was `ft-61 object 321`, refused before the kick, as the original.
+  - doors after the rebase on 0631: 0631 also adds a short one (ft-95's 467:
+    a mine stops the walk to the way back, as local script 2008 does). Together
+    the FT-only run fell under the doors test's 99% rule (172 + 1 < 174 of
+    176) and failed. So from 0633 the doors test tells those two apart:
+    a door its game holds then is counted on a new line, "doors held"
+    (321 while its kept class + 323 is not 1; kWorldMines' way back when a mine
+    stopped the walk to it during that try), and each is named in a warning.
+    The 99% rule counts them with those through. tools/test_sandbox_engine.py
+    reads the line, adds it the same way, and fails when more than 2 are
+    held (none before ft v53). Result: 176 tried, 172 through, 1 elsewhere,
+    1 short (as at 0630), "2 of them held" (ft-61 321, ft-95 467), PASS.
+  - tour: identical.
+  - The final binary's verbs run gives selftest lines identical to the staged
+    binary's.
+- Case 19 checks, in order:
+  1. Room 61 shown with 323 and 325, count at frame 0, off.
+  2. Digits drawn as 2000 draws them at frame 5.
+  3. A kick on 323 at x 52..61 sampled out of the window: 17 and +323 clear.
+  4. 321's walk refused, still room 61.
+  5. A kick on 325 in the window at x out of 52..61: nothing.
+  6. A kick on its way stopped by a tap on the floor: not sampled, still room
+     61.
+  7. A kick on 323 in the window at x 52..61: 17 = 1, +323 = 1, 192 not kept.
+  8. 328 at 1 and 329 at 11.
+  9. All of that through a save and a load.
+  10. Kicked again with 17 set: unchanged.
+  11. 321 with 304 clear: back in room 61.
+  12. With 304 set: room 62, kept through a save and a load.
+- git apply --cached: 0630's trees + 0631 + 0633 give exactly the packaged
+  trees (engine edbca529, root 49626a27).
+- Address rule: no catalog row addresses are compared and no pointer
+  differences are taken into kWorld* tables in the added lines. I checked the
+  patches' `+` lines for `== &`, `&kWorld` and `- kWorld`/`- &`: none.
+
+### Mutations (rerun on the rebased tree by ftbuild; catalog restored, rebuilt)
+
+| Mutation | test_panel | Export | Opening (FT-only) |
+|---|---|---|---|
+| Window on 20 for 34 | caught, :9339 | "blink's frames (on, cycle, first) not as its scripts have it" | 19 of 19 (it reads the row) |
+| 192's kept-value row dropped | caught, :2432 | no warning | 18 of 18: test_sandbox_engine.py fails (< 19) |
+| Kept class + 323 dropped | caught, :9361 | 3 warnings, then the export stops: it reads kWorldClassValue + 323 as a plain variable ("local variable 323 out of bounds", the debugger), 65 FT files | 2 of 2 (rooms missing): fails |
+| x bound 62 for 61 | caught, :9342 | "kick's walk from the press, its wait and its x bounds not as its scripts have it" | 19 of 19 |
+
+tools/export_worlds.py fails on "not as its scripts have it" (its filter, as
+the agent ran it on each log). The third row's stop is the generic value
+reader meeting a class value with no row: caught, but not a clean failure;
+noted, not changed here.
+
+### Counts for the stacker
+
+- Patch 0633. Export version: ft +28 ("ft-v53"), provisional.
+- New table kWorldBlinkWindows: 1 row.
+- kWorldKeptClasses: +232 pad rows (+91..+322, `{-1, 0, 0}`, for other patches)
+  and +323 `{7, 321, 28}` (array now 324 rows).
+- kWorldKeptValues +4 (FT: 17, +323, 304, 192). kWorldValueReaders +7.
+  kWorldValueAlsos +7. kWorldRowVars +12. kWorldComesBacks +1 (191).
+- No ValueBits, no session values, no new pseudo-value blocks.
+- A new doors line, "doors held" (at most 2).
+- FT opening cases: 19 at ft-v53 (`ftCases 18 -> 19` when rooms 61 and 62 are
+  exported).
+
+### Decisions and deviations
+
+- One kept-class row, not two: 321 has no class 32 at game start (index, and
+  an export check), so 2001's clear of it changes nothing.
+- 192 is in kWorldKeptValues only for the export's value list. The sandbox's
+  count owns it.
+- The blink isn't saved. A load re-enters room 61 with the count from its
+  start, and a kick under way at a save is lost. The original restores
+  mid-count.
+- Ben's kick isn't animated: he walks and waits 7 frames. 329 shows only its
+  last state 11, not states 1..11 in turn.
+- The kick's walk uses the nearest walkable point to the press + (-23, +17),
+  not the original's box clamping. x is sampled from the sandbox position,
+  rounded.
+- A kick isn't caught while a thing is held or a two-thing verb is pending
+  (useOn's earlier branches go first).
+- After 191's way back, the record's pictures for 330..333 are applied, and
+  the restarted count redraws them on its next step.
+
+### Not done / not run
+
+- The data suite (incl. test_story_differential and test_story_engine) was
+  not rerun for 0633 (it passed at 0630). Story mode is untouched by
+  construction, but that is not tested here.
+- No two-player or wanderer run (wanderers off in the self-tests).
+- The kick at x 52..61 in the window, but from one of 322 and 324..327 other
+  than 323, isn't covered by the self-test. Their records are in the things
+  file.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0631: ft 28; kept class + 323 {7, 321, 28} appended
+  (324 rows; asserts 323 -> 324); kWorldRowVars: 0633's 12 kick rows between
+  0525's row and 0532's (45 rows; test_panel >= 3 + 18 + 11 + 1 + 12);
+  test_panel's unvalued count 0633's >= 8 with 0493's note; sandbox.cpp:
+  0488's walk-none setup and 0633's minesStops both. replayed in stack18
+  over 0550-0613: kept classes 324; its blink bit skipped beside 0556's talk
+  numbers in the export.

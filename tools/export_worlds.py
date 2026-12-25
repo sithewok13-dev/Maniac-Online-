@@ -145,6 +145,12 @@ def main():
         if rcs:
             print('\n'.join(rcs) + '\nFAIL: a remote-controlled car not as its scripts drive it (common/scummverse_world_catalog.h, kWorldRcDrives)')
             return 1
+        # (From 0633: a counter's blink and the kick it times
+        # (kWorldBlinkWindows) not as its scripts have them, told by the export.)
+        blinks = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world blink:' in line and 'not as its script' in line]
+        if blinks:
+            print('\n'.join(blinks) + '\nFAIL: a counter\'s blink or its kick not as its scripts have them (common/scummverse_world_catalog.h, kWorldBlinkWindows)')
+            return 1
         # (From 0479: a climb (kWorldClimbs) not as its scripts play it.)
         climbs = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'kWorldClimbs' in line and 'not as its scripts' in line]
         if climbs:

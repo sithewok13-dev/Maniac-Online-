@@ -2991,7 +2991,14 @@ if __name__ == '__main__':
         # (From 0478 Full Throttle's cave ramp, room 49's 258, with the goggles
         # had: global script 139, then 129 into the gorge, room 45.)
         castle += 1 if exported_since(worlds, 'ft', 44) else 0
-        if not d or (int(d.group(2)) + int(d.group(3))) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
+        # (From 0633 doors held as their games hold them then, on their own
+        # line: Corley Motors' 321 before the kick, the minefield's way back
+        # where a mine stops the walk; two at most, none before ft v53.)
+        dh = re.search(r'selftest doors held: (\d+) of them held', output)
+        held = int(dh.group(1)) if dh else 0
+        if held > (2 if exported_since(worlds, 'ft', 53) else 0):
+            raise SystemExit(f'FAIL: {held} doors held as their games hold them, more than Corley Motors\' 321 and the minefield\'s way back\n' + output[-2000:])
+        if not d or (int(d.group(2)) + int(d.group(3)) + held) * 100 < int(d.group(1)) * 99 or not 0 < int(d.group(6)) * 10 < int(d.group(1)) \
                 or int(d.group(4)) * 100 > int(d.group(1)) or int(d.group(3)) > castle:
             raise SystemExit('FAIL: doors\n' + output[-2000:])
         # (The mansion's doors open as one goes through, where its game opens
@@ -4617,6 +4624,12 @@ if __name__ == '__main__':
         # ended by its limit (bit 194), a drive saved ended as loaded.)
         if ftCases == 16 and exported_since(worlds, 'ft', 51):
             ftCases = 18
+        # (From 0633, where its export is 0633's (ft-v53, provisional) and has
+        # rooms 61 and 62, a nineteenth: Corley Motors' lobby's counter's blink
+        # and the kick timed by it (bit 17, 321 an exit), 321 into room 62 by
+        # bit 304 or global script 191's scene and back.)
+        if ftCases == 18 and exported_since(worlds, 'ft', 53) and all((worlds/f'ft-{room}.svw').exists() for room in (61, 62)):
+            ftCases = 19
         fo = re.search(r"selftest Full Throttle's opening: (\d+) of (\d+) played as a player plays them .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
         if not fo or fo.group(5) != '0' or fo.group(1) != fo.group(2) or fo.group(4) != fo.group(1) or int(fo.group(2)) < ftCases or (ftCases and int(fo.group(3)) < (20 if ftCases > 2 else 10)):
             raise SystemExit('FAIL: Full Throttle\'s opening as a player plays it (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
