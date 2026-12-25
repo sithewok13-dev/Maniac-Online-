@@ -46106,3 +46106,158 @@ Not tested on an iPhone.
   0644 is not in this stack, so test_panel's 0682 case asserts the waits'
   range apart from each (kWorldKidsNeed and kScummverseGoes are not kept
   values). regen --check rc 0 after it; units PASS; test_panel 269 PASS.
+
+## Patch 0683 — The data suite's story differential no silent pass: without build/stock-2.9.1 a SKIP said out loud and summed up, a failure with --require-stock
+
+A root-only patch on e627f04 (PR #2's head): no engine patch, no change to
+Story mode or the engine (patches/ and the IPA stamp stay at 0680/0681's).
+
+- Before: tools/test_all_data.py ran test_story_differential, which, with
+  no stock ScummVM 2.9.1 build in build/stock-2.9.1, printed a SKIP line
+  and exited 0; the suite counted it a pass ("50/50"), so a run without
+  the stock build read as Story mode checked against stock.
+- Now, without build/stock-2.9.1/scummvm the differential is not run. The
+  suite prints `SKIP test_story_differential: SKIP: story differential (no
+  build/stock-2.9.1; run tools/test_story_differential.py <data>
+  --make-stock)`. Its summary counts it apart (`49/50 data tests passed;
+  SKIPPED: [...] (Story mode against stock ScummVM 2.9.1 NOT checked; see
+  the SKIP line above)`) and the exit stays 0. A differential that skips
+  itself for any other reason, printing a `SKIP:` line, counts the same.
+- `--require-stock` makes either a FAIL (exit 1), for builders whose report
+  says Story mode was proven against stock.
+- AGENTS.md (STORY vs STOCK) says both, and that a SKIPPED run has not
+  checked Story mode against stock.
+- tools/test_all_data_stock.py (no game data; run in CI's build.yml, null
+  backend, next to the dialogue runtime) gives test_all_data's main a fake
+  runner, a stock folder and a log folder. It checks the six cases:
+  missing, missing with --require-stock, built, built with
+  --require-stock, a differential skipping itself, and that with
+  --require-stock.
+
+### Tested
+- `python3 tools/test_all_data_stock.py`: PASS.
+- By hand, the real command line from a copy of the script whose root has
+  no build/stock-2.9.1, with `--only test_story_differential`: the SKIP
+  line and SKIPPED summary, exit 0; with `--require-stock`, FAIL, exit 1.
+- With a stock build, a full run's output is unchanged (`N/N data tests
+  passed`, no SKIP), as the fake-runner cases show. A real full data
+  suite was not rerun for this root-only change.
+- build.yml parses as YAML. CI has not run it (not pushed to
+  Maniac-Online-). Not tested on an iPhone.
+
+## Patch 0684 — CI runs every portable unit test: camera, tour, stage, panel, wanderers, restore point, sword and fist fights, the banjo challenge, conversations (TSan too where AGENTS.md says), custom characters, the IPA stamp
+
+A root-only patch on cd3f79f (claude/gameplay-fixes): no engine patch, no
+change to the engine or Story mode.
+
+- Before: CI's build.yml (null backend) ran 9 of the portable unit steps
+  (portrait, mobile_layout, seats, conversation, text, net and its TSan
+  build, world, talk_runtime), plus 0681's catalog-units and 0683's
+  stock-skip steps. The rest of AGENTS.md's unit list ran only by hand, so
+  a conversations (test_talks) regression in Loom got through CI.
+- Now 12 more steps, each `if: matrix.backend == 'null'`, one per area so a
+  failure names its test, and each with AGENTS.md's sources and flags
+  (`-Wall -Wextra -Werror`, ASan/UBSan, TSan where AGENTS.md says;
+  -std=c++11; -lpthread for the threaded ones):
+  - camera;
+  - tour (+TSan);
+  - stage (with scummverse_world.cpp);
+  - panel (with scummverse_panel.cpp and scummverse_world.cpp);
+  - wander (+TSan);
+  - restore;
+  - duel (+TSan);
+  - fists (+TSan);
+  - echo (+TSan; the banjo challenge, from 0503: on AGENTS.md's list,
+    not on the brief's, and included);
+  - talks (+TSan);
+  - test_custom_characters.py;
+  - test_package_ipa.py (AGENTS.md's IPA stamp test; not on the brief's
+    list either; included).
+- Skipped: none. None of these needs game data. Each needs only the
+  bootstrapped engine/ that CI's job already prepares (its bootstrap step
+  runs before them).
+- AGENTS.md (Validation): CI runs every portable unit test as its own step,
+  and a new unit test gets its build.yml step too.
+
+### Tested
+- On a bootstrapped tree at cd3f79f, each new step's `run` was read back
+  from the edited build.yml and run with `bash -e`, as CI runs it. All 12
+  passed. Times (4 cores, local):
+
+  | Step | Time |
+  |---|---|
+  | camera | 1.7 s |
+  | tour, both builds | 1.4 s |
+  | stage | 32.3 s |
+  | panel | 42.9 s |
+  | wander, both builds | 4.9 s |
+  | restore | 1.4 s |
+  | duel, both builds | 18.0 s |
+  | fists, both builds | 5.1 s |
+  | echo, both builds | 2.5 s |
+  | talks, both builds | 114.1 s |
+  | custom characters | 2.4 s |
+  | IPA stamp | 0.1 s |
+  | **Total** | **227 s, about 4 minutes** |
+
+  Expect somewhat more on CI's 2-core runner, mostly the talks and panel
+  compiles.
+- build.yml parses as YAML (28 steps in its job).
+- Not run in CI (not pushed to Maniac-Online-). Not tested on an iPhone.
+
+## Patch 0685 — The story differential stops at once without a full export of this tree in --worlds (each compared game's marker at this build's export version): exit 2, nothing compared
+
+A root-only patch on cd3f79f + 0684: no engine patch, no change to the
+engine or Story mode.
+
+- Before: tools/test_story_differential.py ran our build in Story mode
+  with the --worlds folder's markers copied in (default build/worlds).
+  Without that folder, or with markers of another tree's export versions,
+  our build ran its launch-time export before the story. That gave a
+  spurious FAIL: "differs from frame 0" on audio, or "did not start" for
+  monkey2, atlantis, samnmax and comi. Two builders lost hours to it.
+- Now, before anything else (before --make-stock, before the stock
+  build's SKIP), it reads each game's export version from the catalog of
+  the engine tree our build was configured from. The build's Makefile
+  srcdir gives that tree; ROOT/engine is the fallback. The catalog's
+  worldExportVersion is kWorldExportVersion plus a game's own, comments
+  ignored.
+- It then requires, in --worlds, "<game>-v<N>.svx" for every game it
+  would compare. An older export's marker does not count, matching how
+  the engine itself checks. Without them it prints `ERROR: story
+  differential: --worlds <a full export of this tree> is required (<the
+  folder missing, or "lacks X, Y (it has ...)">). Make one with
+  tools/export_worlds.py ... --out <worlds> using <build>/scummvm; nothing
+  was compared.` and exits 2.
+- The text at the top of the script (Usage) and the --worlds help say so;
+  so does AGENTS.md (STORY vs STOCK).
+- tools/test_story_differential_worlds.py (no game data; a CI step in
+  build.yml, null backend) checks:
+  - the versions read from a made-up catalog (comments with look-alike
+    entries ignored) and from this tree's engine/ when it is there (all
+    12);
+  - the build source taken from a Makefile;
+  - the check's cases: no catalog, no folder, no markers, only an older
+    marker, one game missing;
+  - the script run with a made-up build: exit 2 and the message, with no
+    folder and with a marker missing; with every marker, past the check
+    and on to the missing stock build's SKIP (nothing run).
+
+### Tested
+- test_story_differential_worlds.py: PASS. It is also run as written in
+  build.yml (`bash -e`), and reads 12 games' versions on a bootstrapped
+  cd3f79f tree. test_all_data_stock.py still passes.
+- Read from a3accff+0680's catalog, the versions equal that tree's export
+  markers exactly: maniac 54, zak 42, monkey 45, monkey2 61, loom 47,
+  indy3 59, atlantis 45, tentacle 62, samnmax 44, ft 47, dig 61, comi 45.
+  From cd3f79f's: monkey 48, loom 50, atlantis 52, tentacle 67,
+  samnmax 53, ft 50, dig 64, comi 46, the rest the same. So a3accff's
+  export is correctly refused for cd3f79f.
+- The real script, on a3accff+0680's build with real data (Maniac and
+  Zak):
+  - with no worlds folder, it stops in 0.05 s with exit 2;
+  - with only maniac's marker, exit 2, "lacks zak-v42.svx";
+  - with that tree's full export, it goes on and both games compare
+    identical, gone on from their saves too, exit 0.
+- build.yml parses as YAML (29 steps). The patch applies on cd3f79f +
+  0684-root.patch. Not run in CI. Not tested on an iPhone.

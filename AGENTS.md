@@ -19,6 +19,8 @@ be committed together to the project repository on a non-main branch.
 ## Validation
 
 Build: `make -C build/null -j3`. Startup: `python3 tools/test_startup.py build/null/scummvm`.
+CI's build.yml (null backend) runs every portable unit test below as its own step, with the flags given here
+(from 0684); a new unit test gets its build.yml step too.
 Portable contracts: compile tools/test_{portrait,mobile_layout,seats,conversation}.cpp
 with -Iengine and sanitizers, then run. CAMERA: tools/test_camera.cpp with
 engine/common/scummverse_camera.cpp (sanitizers); through the engine,
@@ -57,7 +59,14 @@ DAMAGED FILES AND SETTINGS: `python3 tools/test_damaged_engine.py game-data/mm-d
 data suite); the new engine's side is in test_startup.
 STORY vs STOCK: `python3 tools/test_story_differential.py game-data/mm-dos` (every game folder
 in Story mode frame by frame against stock 2.9.1 in build/stock-2.9.1; `--make-stock` once;
-in the data suite, which skips it without that build; about 2 minutes).
+in the data suite; about 2 minutes). Without that build the data suite (tools/test_all_data.py) prints
+"SKIP: story differential ..." and a SKIPPED summary: that run has NOT checked Story mode against stock,
+so do not report it as such. `--require-stock` makes a missing stock build a failure (from 0683;
+`python3 tools/test_all_data_stock.py` checks both without game data).
+It needs a full export of THIS tree in --worlds (default build/worlds: each compared game's
+"<game>-v<N>.svx" at the version the build's catalog gives it), or our build exports at launch, a
+spurious difference; from 0685 it stops at once without one (exit 2, nothing compared; checked without
+data by `python3 tools/test_story_differential_worlds.py`).
 RESTORE POINT: tools/test_restore.cpp with engine/common/scummverse_restore.cpp (-std=c++11,
 ASan/UBSan); the mansion's use of it is in test_startup and the sandbox suite's switch.
 SWORD FIGHTING: tools/test_duel.cpp with engine/common/scummverse_duel.cpp (-lpthread; ASan/UBSan, TSan).

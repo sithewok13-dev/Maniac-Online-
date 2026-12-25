@@ -82,3 +82,77 @@ jobs:
       - name: Test dialogue runtime without model weights (ASan and TSan)
         if: matrix.backend == 'null'
         run: python3 tools/test_talk_runtime.py
+      - name: Test the data suite's stock-build skip (from 0683; no game data)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_all_data_stock.py
+      - name: Test the story differential's worlds check (from 0685; no game data)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_story_differential_worlds.py
+      - name: Test the camera (from 0684; ASan/UBSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_camera.cpp engine/common/scummverse_camera.cpp -o build/test-camera
+          build/test-camera
+      - name: Test the room tour (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_tour.cpp engine/common/scummverse_tour.cpp -o build/test-tour -lpthread
+          build/test-tour
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_tour.cpp engine/common/scummverse_tour.cpp -o build/test-tour-tsan -lpthread
+          build/test-tour-tsan
+      - name: Test the sandbox stage (from 0684; ASan/UBSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_stage.cpp engine/common/scummverse_stage.cpp engine/common/scummverse_world.cpp -o build/test-stage
+          build/test-stage
+      - name: Test the verb panel and the catalog (from 0684; ASan/UBSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_panel.cpp engine/common/scummverse_panel.cpp engine/common/scummverse_world.cpp -o build/test-panel
+          build/test-panel
+      - name: Test the wanderers (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_wander.cpp engine/common/scummverse_wander.cpp -o build/test-wander -lpthread
+          build/test-wander
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_wander.cpp engine/common/scummverse_wander.cpp -o build/test-wander-tsan -lpthread
+          build/test-wander-tsan
+      - name: Test the restore point (from 0684; ASan/UBSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_restore.cpp engine/common/scummverse_restore.cpp -o build/test-restore
+          build/test-restore
+      - name: Test sword fighting (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_duel.cpp engine/common/scummverse_duel.cpp -o build/test-duel -lpthread
+          build/test-duel
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_duel.cpp engine/common/scummverse_duel.cpp -o build/test-duel-tsan -lpthread
+          build/test-duel-tsan
+      - name: Test fist fights (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_fists.cpp engine/common/scummverse_duel_fists.cpp -o build/test-fists -lpthread
+          build/test-fists
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_fists.cpp engine/common/scummverse_duel_fists.cpp -o build/test-fists-tsan -lpthread
+          build/test-fists-tsan
+      - name: Test the banjo challenge (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_echo.cpp engine/common/scummverse_duel_echo.cpp -o build/test-echo -lpthread
+          build/test-echo
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_echo.cpp engine/common/scummverse_duel_echo.cpp -o build/test-echo-tsan -lpthread
+          build/test-echo-tsan
+      - name: Test conversations (from 0684; ASan/UBSan and TSan)
+        if: matrix.backend == 'null'
+        run: |
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_talks.cpp engine/common/scummverse_talks.cpp -o build/test-talks -lpthread
+          build/test-talks
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=thread -Iengine tools/test_talks.cpp engine/common/scummverse_talks.cpp -o build/test-talks-tsan -lpthread
+          build/test-talks-tsan
+      - name: Test the custom characters' generated include (from 0684)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_custom_characters.py
+      - name: Test the IPA build stamp (from 0684)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_package_ipa.py
