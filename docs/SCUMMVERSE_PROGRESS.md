@@ -53336,3 +53336,164 @@ Not tested on an iPhone.
   377); its kept value after 0591's, its kept count after 0635's; its test
   count lines (>= 341) left as the stack's exact 377 ones. Not tested on an
   iPhone.
+
+## Patch 0652 — Sam & Max's ritual and the game's end (room 54): the four gifts given to the hot tub end the game, its ritual's lines said in turn, the end kept as a trial's value (samnmax export version 55, provisional)
+
+Written on 0651 (samnmax v54). Plan item D12 of wip/dec22/snm11/design.md.
+Read with descumm from the user's copy; nothing was copied, numbers only.
+
+### What the original does
+- **Room 54's hot tub (515)**, event 3 with each gift: the snow globe
+  (272, with class 29), 571, 548 and 428. Each sets its bit (169 to 172),
+  draws its totem (522 to 525) and its pole (516 to 519) in picture 1, and
+  uses the gift up (0520's trace). Each branch then starts local script
+  201.
+- **Local 201:** when 522, 523, 524 and 525 are all in picture 1:
+  - a cut-scene with actor 9 (costume 264), Max and Sam, and their lines;
+  - a handshake with Max's follow script (bit 2 set, then a wait on bit
+    3, which global 29 sets);
+  - then loadRoom(56).
+  Otherwise nothing.
+- After that the chain runs to the credits through rooms 56, 54 (entry
+  by 166 = 56, global 109 takes everything carried), 51, 87 to 89, 10,
+  86, 16 and 90. No variable records the end.
+
+### Before
+- Each gift's answer was filed with the other totems at their start, so
+  local 201 never ran its ritual in the export.
+- The new engine had no ending for Sam & Max: the fourth gift drew its
+  totem and nothing more.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **New struct and table kWorldEndGathers** {game, room, thing, kind,
+  script, needs[4], shows[4], ends}, with one row:
+  {6, 54, 515, kWorldVerbUse, 201, {0x8000 + 169 .. 172}, {522 .. 525},
+  kWorldEndTapValue + 6}.
+  - In `room`, an answer of `kind` on `thing` that leaves every `needs`
+    at 1 ends the game: `ends` goes to 1.
+  - `shows` are the things whose pictures the script reads; the export
+    checks them.
+- Lookups: worldEndGather(game, room) and worldEndGatherOf(game, var).
+- worldTrialValue includes `ends`, so it is kept through a save as
+  0482's and 0514's ends are. It is not a kWorldKeptValues row.
+- **kWorldEndTapValue = 0x5C00 (+ the game):** the same value as digd's
+  0514. It is guarded with `#ifndef SCUMMVERSE_WORLD_END_TAP_VALUE`;
+  shared with 0514, keep one definition at stack.
+- **kWorldEndKey = 1:** the valued key the ritual's lines are filed under.
+- samnmax version line: 30, "30 from 0652" (v55, provisional).
+
+**Export (engines/scumm/scummverse_world_export.inc):** a check against
+each kWorldEndGathers row, in S&M's held-thing block, before 0496's "what
+those give".
+- It needs at least four reader rows of 515 Use with a second thing (the
+  gifts).
+- Five runs of `script`, each from room 54 arrived at: four with one of
+  522 to 525 in picture 0 and the rest in 1 (each must give no cut-scene
+  and not leave the place), then one with all four in 1 (it must begin a
+  cut-scene and leave the place).
+- The follow handshake is answered as the game's follow script answers
+  it (`followed()`). Without it, the cut-scene waits for ever on bit 3.
+- The last run's lines, up to the room change, are filed as a valued
+  answer of 515 Use alone at key {0, kWorldEndKey}. So the things file
+  carries the ritual's lines, from the user's data at run time.
+- A mismatch warns "(kWorldEndGathers)", and tools/export_worlds.py
+  fails on it.
+
+**Engine (engines/scummverse/sandbox.cpp, sandbox.h):**
+- endGathered runs in valuesAfter, after a reader answer on `thing` by
+  `kind` in `room` (the gift's own answer is played first, as before).
+  When every `needs` is at 1 and `ends` is 0:
+  - `ends` goes to 1;
+  - the ritual's lines are queued in turn after the gift's;
+  - then a notice in this engine's own words: "The end: the ritual is
+    done. (The original's vision, its closing scene and its credits are
+    not played here.)";
+  - the game is saved.
+  The one played stays in room 54 with what they carry. As in the design,
+  rooms 56, 51, 87 to 89, 10, 86, 16 and 90 are not played, and neither
+  is global 109's taking.
+- On a load, an end value other than 0 or 1 is let go, as 0514 does.
+- Self-test case "Sam & Max's end":
+  - the four gifts are carried into room 54;
+  - three are given: their lines are said, no end, room 54 not left;
+  - the fourth: its lines, then the ritual's lines in turn as recorded,
+    then the end told; the end at 1, still in room 54;
+  - a save and a load: the end is kept, not told again, and room 55's
+    four totems are drawn;
+  - again from a fresh state, with the gifts in another order: it ends
+    too.
+  Counters endCases, endPlayed, endSaid, endKept, endFailed, and a summary
+  line.
+
+**Root:**
+- tools/test_panel.cpp: the case "from 0652 Sam & Max's end" checks the
+  row, its needs as kept values, its shows, that the end is a trial value
+  and not a kept value nor another game's, the key, the constant, four
+  gift rows of 515, and the version >= + 30.
+- tools/export_worlds.py fails on "(kWorldEndGathers)".
+- tools/test_sandbox_engine.py: a gate on the case's summary from export
+  v55 (rooms 54 and 55).
+
+### Tests (final tree: 0540m + 0650 + 0651 + 0652, null backend)
+- Build rc 0. ut 22 of 22 (my run-all of the AGENTS.md contracts, with
+  ASan/UBSan and TSan as listed). test_panel passes. test_startup rc 0.
+- Two Sam & Max-only exports are byte-identical. Against 0651's, only
+  samnmax-things.svo and v54.svx -> v55.svx change.
+- Verbs self-test:
+  - "Sam & Max's end: 1 of 1 played as a player plays it … 10 lines said
+    in turn, 1 kept through saves and loads; 0 failed".
+  - 0651's head piece is still 1 of 1. "Sam & Max whole" is 152/152 and
+    315/315.
+  - The summary's failures are the same 3 as at the base, and the exit
+    status is 17 as before.
+- Doors self-test: exit 0. Tour: exit 0, 83 stops.
+- Mutations, each caught:
+  - test_panel: need 172 -> 168; one need 0; script 201 -> 202; the end
+    not a trial value.
+  - Export: script 202 gives "its end by 515 gathered: 202 run with all
+    four in their picture 1: no cut-scene (kWorldEndGathers)", and
+    export_worlds.py exits 1.
+  - Self-test: need 168 gives "Sam & Max's end … the ritual's lines not
+    said in turn as recorded", 0 of 1.
+  - Not run: the design's "order check removed from the case". It changes
+    only the test, and the case plays both orders.
+  - The first export, before `followed()` was added, failed itself with
+    "201 run with all four in their picture 1: the place not left".
+- git apply --cached chain check: 0650, 0651 and 0652 on 0540m give this
+  tree (engine and root).
+- Full all-game exports and the full tools/test_sandbox_engine.py: see
+  "Final checks" below.
+
+### For the stacker
+- New table kWorldEndGathers (1 row) and struct WorldEndGather; forward
+  declared in sandbox.h's WorldCatalog list.
+- kWorldEndTapValue: shared with 0514 (digd), guarded by `#ifndef
+  SCUMMVERSE_WORLD_END_TAP_VALUE`. Keep one definition at stack; same
+  value 0x5C00.
+- kWorldEndKey = 1 (provisional, one named constant).
+- worldTrialValue: one more line.
+- samnmax version +1 (30; v55 provisional).
+- sandbox.h: one counters line after 0651's, one method declaration
+  after endingEnd.
+- No kept classes, ValueBits, session values or new pseudo-values.
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0651: samnmax +1; its kWorldEndGathers after 0514's
+  end taps; its guarded kWorldEndTapValue definition dropped (the stack's
+  0514 one kept, the same 0x5C00, as its note asks); its trial-value note
+  and test merged with 0514's; export_worlds.py list merged 3-way. Not
+  tested on an iPhone.
