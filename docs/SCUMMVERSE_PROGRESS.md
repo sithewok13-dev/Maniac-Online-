@@ -40519,3 +40519,174 @@ Not tested on an iPhone.
 - Stacked in stack17 on 0531: version tentacle 41; kWorldValueArrivals tail
   after 0522/0523's rows; test_panel's arrivals-also assert takes both Loom
   room 47 and Tentacle room 49 clauses.
+
+## Patch 0536 — Day of the Tentacle's human show's judging (room 55): room 55 a place, the judges by 222, their talk by the show's preparation, global script 82's win into room 45 with 577 and 576 carried (tentacle export version 67)
+
+Written on 0535 (tentacle v66), which sits on live 8591b97 (0483) plus
+0488, 0516, 0517 and 0518. Built by dotte (finished by dotte2) from
+dott16's design, section D5.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- **Room 54's 565 Walk** sets bit 126 and puts the one played in room 55
+  (at 23,129). **Room 55's 581 Walk** puts them back in room 54 (at
+  286,129). Neither is a loadRoomWithEgo, so the door map had no link.
+- **Room 55's entry** starts local script 201:
+  - with bit 154 set: the judges (actors 6 and 8) put out, 579 and 580
+    untouchable;
+  - else with 222 at 54 (the mummy backstage, 0517): the judges put in,
+    579 and 580 touchable.
+- **579's Talk** starts local script 202, the judges' menu (verbs 120 to
+  128, by 177). It takes the hold (verb script 101, input off) and puts
+  the menu up in the same frame:
+  - 120, 121 and 122 are offered by bits 143 to 145 (asked) and 81 to 83
+    (won). They set 146, 148 or 147;
+  - 123 sets 149 (a line); 128 ends the talk.
+  - At its end the script gives the hold back (verb script 120, global
+    87 with 2, input on), then starts global script 82 with 0, 2 or 1.
+- **Global script 82**, a cut-scene of room 54's stage:
+  - 0: bit 143; bit 81 if bit 26 and 224 at 2;
+  - 1: bit 145; bit 82 if bits 84 and 26;
+  - 2: bit 144; bit 83 if bits 26 and 27.
+  - With 81, 82 and 83 all set: bit 154, then through room 72: bit 103,
+    222 at 0, 577 and 576 given (global 107), the one played in room 45,
+    457 touchable again, bit 196.
+
+### Before
+- Room 55 was not a place, and no door reached it. The judges, their talk
+  and the win were never exported. 577 and 576 were never carried.
+
+### Now
+**Map (common/scummverse_world_maps.inc, tools/world_maps.py):**
+- HAND_ROOMS {('tentacle', 55)}; HAND_DOORS 54:565 to 55 and 55:581 to
+  54, arrival 0 (the script's own spot). The .inc is edited by hand to
+  match (room {55, 0, 55}, the two links; counts 51 rooms, 117 links).
+
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueBits + 44:** bits 26, 27, 84, 81, 82 and 83 (bit 0 to
+  bit 5). Values 0, 6, 7, 15, 23, 31, 39, 47 and 55: nothing prepared,
+  all but the host, all prepared, and all prepared with one or two won.
+  Rows +16 to +43 are padding rows of no game (-1), which other patches
+  of this round fill.
+- **kWorldTalks:** {55, 579, Talk, read by kWorldBitsValue + 44, also
+  224, gives 577}.
+- **kWorldTalkBegins:** {55, 579, 222, 54}.
+- **kWorldTalkCutAways:** global 82 (with 0421's 19).
+- **kWorldValueArrivals:** room 55 by 222 at 54..54.
+- **kWorldArrivalLetGos (new table):** room 55. See the engine.
+- **kWorldKeptValues:** bits 81, 82, 83, 143, 144, 145, 154 and 196 (1).
+  None at the start.
+- **kWorldLateCarried:** 577, 576.
+- **kWorldValueReaders:** 0517's 45:457 Push (by bit 25) gets `also`
+  bit 196. After the judging the push is a line.
+- tentacle export version 66 to 67.
+
+**Engine:**
+- **Talks export (engines/scumm/scummverse_world_export.inc):**
+  - a talk read by a kWorldValueBits value: its values are enumerated
+    (valuesOf), and keptRead and keptWrite read and write its bits one by
+    one. Before, such a value was written as one variable (0x5A2C as a
+    local: the run crashed).
+  - a game's of kWorldTalkCutAways (Day of the Tentacle only): its menu
+    up with the hold taken (input off, or another verb script) counts as
+    the hold taken. Local 202 takes the hold and puts its menu up in one
+    frame, and gives it back in the frame a choice is taken, so before
+    this the talk never ended (its UI loop, global 119, keeps running).
+- **Sandbox (engines/scummverse/sandbox.cpp, arrivalShown):** in a place
+  of kWorldArrivalLetGos, what each of its arrival rows that is not so
+  now made touchable or untouchable is let go first, as the entry runs
+  each time. Without it the judges stayed touchable after the win.
+
+**Self-test (sandbox.cpp, tentacleThingsPlayed):** one case more, the
+37th:
+- from the preparation's state (222 at 54, 224 at 2, bits 103, 24 to 27
+  and 84): room 55 by 565, the judges there; back by 581 and in again;
+- 120: bits 143 and 81, still in room 55; 122: bit 82; 121: bit 83, bit
+  154, room 45, 222 at 0, bits 196 and 103, 577 and 576 carried;
+- 457 there and its push a line;
+- through a save and a load: all kept, and room 55 shows neither judge;
+- unprepared (bit 26 clear): 120 asks (bit 143), nothing won, the talk
+  offered again.
+
+**Tests:**
+- tools/test_panel.cpp: a 0536 check of the map rows, kept values, the
+  bits row and its padding, the talk, its begin, the cut-away, the late
+  carried, the arrival (one row) and the let-go row, the push's `also`,
+  and no reader in room 55. Counts: kWorldTalkBegins 20 to 21, cut-aways
+  1 to 2.
+- tools/test_talks.cpp: two cut-aways; a talk's `reads` may be a
+  kWorldValueBits value.
+- tools/test_sandbox_engine.py: 37 Day of the Tentacle cases from v67;
+  room 55 in its list.
+
+### Design changes (please confirm)
+1. **The talk reads the bits row and 224, not 222.** kWorldTalkBegins
+   puts 222 at 54 instead.
+2. **The room 55 arrival is by 222 alone**, without `also` bit 154: bit
+   154 always comes with 222 at 0.
+3. **No row by bit 154 and a new table, kWorldArrivalLetGos.** With bit
+   154 the entry leaves the judges as at the start, so the export files
+   that row "as without it". The sandbox lets go the 222 row's touches
+   instead.
+4. **No kWorldComesBacks row.** The talks export plays global 82's end
+   into room 45 itself.
+5. **No Use row.** The export found no way of beginning it.
+6. **Bits row values:** {6, 7, 15, 23, 31, 39, 47, 55} and 0. A partial
+   preparation other than "all but the host" is not exported.
+7. **Engine:** the menu-up hold rule (above) was not in the design.
+
+### Known limits
+- Room 54 after the win (222 at 0): its entry then puts its backstage
+  things away. 0517's arrival touches there are not let go (room 54 is
+  not in kWorldArrivalLetGos), so the sandbox may still show them. Not
+  checked here. The self-test goes on in room 45.
+
+### What was tested
+On the 0535 tree plus this patch (build/null, make -j2), through the gate:
+- Unit tests (ut/run-all.sh): 21 of 21 pass, with test_panel's 0536 check
+  and test_talks.
+- Two full exports, each into an empty build/worlds: byte-identical
+  (1274 files). Against 0535's export only tentacle files differ:
+  tentacle-55.svw is new; tentacle-talks.svq and tentacle-things.svo
+  differ; tentacle-v66.svx is now tentacle-v67.svx; and tentacle-56.svw
+  differs in about 60 bytes near the start of its data (same length
+  unpacked). The last is a side effect of room 55 now being exported just
+  before room 56. It looks like colour data, but I did not look further.
+- **A/B on the engine change alone** (0535 plus this patch's export.inc
+  hunks only, a debug tentacle-only export): every tentacle file is
+  byte-identical to 0535's (5 talks, 812 menus, 2679 choices, both). So
+  the menu-up hold rule and the ValueBits handling change no earlier talk.
+- Self-tests on the first export, all exit 0:
+  - verbs: Day of the Tentacle's things 37 of 37, 37 kept through saves
+    and loads;
+  - doors;
+  - tour: 797 stops (one more, room 55), 0 failed.
+- tools/test_sandbox_engine.py on that export: exit 0.
+- tools/test_world_visit.py on that export: exit 0. Its output does not
+  name the two new links, so I can't say it walked them.
+- Mutations, each in turn (test_panel, make, a debug tentacle-only
+  export, the verbs self-test), then put back. All caught:
+  - bit 154 not kept: test_panel fails, the case fails (36 of 37);
+  - the bits row without bit 27: test_panel fails, the export fails, the
+    case fails (36 of 37);
+  - the 54:565 link gone (map): test_panel fails, the case fails (36 of
+    37). The doors self-test still passes;
+  - global 82 not a cut-away: test_panel fails, the case fails (36 of 37);
+  - the let-go row gone: test_panel fails, the case fails (36 of 37);
+  - the menu-up hold line gone (engine): the export fails ("never ends"),
+    and the self-test drops to 32 of 34. test_panel passes, since it
+    reads only the catalog.
+- The patches apply in turn with git apply --cached on 0518's trees
+  (0535, then 0536) and give this tree exactly (engine 7fd20015, root
+  a54f8067).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0535: ValueBits row placed at + 44 (+ 27 to + 43
+  rows of no game; 0536's own + 16 to + 43 padding dropped: + 16 to + 26 are
+  Loom's, Atlantis's and Sam & Max's), its comment says so; version tentacle
+  42; maps: Tentacle 51 rooms/117 links on the stack's other counts;
+  talk-begin total 23 (0507's and 0536's); arrival and talk-begin tails
+  after 0522/0523's and 0507's rows.

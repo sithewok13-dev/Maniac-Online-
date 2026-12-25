@@ -1093,7 +1093,7 @@ int main() {
 			if (t.game == tentacle && t.room == 13 && t.object == 86 && t.kind == kWorldVerbTalk) talk = t.reads == 0x8000 + 12 && t.also[0] == 0x8000 + 188 && t.also[1] == 216 && !t.also[2];
 		assert(talk && worldKeptValue(tentacle, 0x8000 + 12) && worldKeptValue(tentacle, 0x8000 + 188) && worldKeptValue(tentacle, 216));
 		for (const WorldTalkNever &n : kWorldTalkNevers) assert(worldKeptValue(n.game, n.var));
-		assert(sizeof(kWorldTalkCutAways) / sizeof(kWorldTalkCutAways[0]) == 1 && sizeof(kWorldTalkIdles) / sizeof(kWorldTalkIdles[0]) == 1);
+		assert(sizeof(kWorldTalkCutAways) / sizeof(kWorldTalkCutAways[0]) == 2 && worldTalkCutAway(tentacle, 82) && sizeof(kWorldTalkIdles) / sizeof(kWorldTalkIdles[0]) == 1);
 	}
 	std::puts("PASS: from 0421 a step's things of other places (\"SVQ5\" only where a step has any, with icons too; read as written, damaged ones refused, the bridge's, the builder's same bytes), the catalog's rows of the scripts that leave them (Day of the Tentacle's global script 19), of a talk's place's idle and of a value a talk is never begun at");
 	std::puts("PASS: from 0318 choices drawn by icons (\"SVQ3\": by place and number, read as written, an older file and one of texts as before, damaged ones refused, the bridge's pictures, the builder's same bytes, on four threads)");
@@ -1212,7 +1212,7 @@ int main() {
 			// is its place's talk script, kWorldTalkPeople: Fate of Atlantis's.)
 			assert(t.object < kWorldPersonThing || t.object == kWorldArrivalAnswer || ((worldTalkIcons(t.game) || worldTalkPerson(t.game) || worldTalkTopics(t.game)) && t.costume && t.object == kWorldPersonThing + t.costume));
 			assert(!worldTalkPerson(t.game) || (worldTalkChoices(t.game) && !worldTalkIcons(t.game)));
-			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried)
+			assert(!t.reads || worldKeptValue(t.game, t.reads) || worldDuelValue(t.game, t.reads) || worldCarriedValue(t.game, t.reads) || worldValueBits(t.game, t.reads)); // (from 0316 a fight's: the Sword Master beaten; from 0363 things carried; from 0536 several kept at once, kWorldValueBits: Day of the Tentacle's judges')
 			// (From 0316 one begun by arriving: Walk, nobody's, by a value kept.
 			// From 0445 or begun only by a value kept, kWorldTalkBegins: The
 			// Curse's swamp, Murray's, by bit 366.)

@@ -374,6 +374,14 @@ ANSWER_PLACES |= {('comi', 12)}
 # edited by hand to match.
 HAND_ROOMS |= {('dig', 27)}
 HAND_DOORS |= {('dig', 23, 185): (27, 229), ('dig', 27, 229): (23, 185)}
+# From 0536 Day of the Tentacle's judging room (room 55; read with descumm,
+# nothing copied), which the analysis left out (no loadRoomWithEgo into it:
+# build/foreign is gone): in by room 54's 565 (its walk puts the one played
+# there, at 23,129, and moves the camera; bit 126) and back by 581 (at
+# 286,129 in room 54). Arrival 0: the script's own spot.
+# engine/common/scummverse_world_maps.inc was edited by hand to match.
+HAND_ROOMS |= {('tentacle', 55)}
+HAND_DOORS |= {('tentacle', 54, 565): (55, 0), ('tentacle', 55, 581): (54, 0)}
 # From 0418 The Dig's Brink trapped in the crevice (room 64, 445; read with
 # descumm, nothing copied): the jaw bone used on him plays global script 220,
 # his rescue, which ends in the alcove (room 90); its tap otherwise his
