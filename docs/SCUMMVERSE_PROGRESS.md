@@ -50156,3 +50156,360 @@ Not tested on an iPhone.
 - 0663: tools/export_worlds.py, tools/test_panel.cpp
 - 0680: tools/test_catalog_units.cpp, tools/test_catalog_units.h, tools/test_catalog_units_b.cpp, tools/test_panel.cpp
 - 0682: tools/test_panel.cpp, tools/test_sandbox_engine.py
+
+## Patch 0551 — Fate of Atlantis's seance room: its arrival talk and Sophia's quiz, Indy's seance a session, the ghost and the Sunstone (atlantis export version 54, provisional)
+
+Explore mode only; Story mode is unchanged (catalog, the export's talk and
+reader passes, the sandbox engine and tests only). Fate of Atlantis's
+export goes to version 54 ("atlantis-v54", catalog `? 29`), provisional:
+the stacker renumbers. Incremental on 0550. Item 9b of
+wip/dec22/atl15/design.md (its Verification fixes applied). Room 28's
+entry, its locals 200, 201, 204, 205, 208-211, 227, 229 and 230, its
+things 292-298 and room 64's 863 were re-read with descumm. Nothing was
+copied: numbers only.
+
+### What the original does
+
+- **Entry (room 28)**: Var 211 = 1 (lights on), Vars 212-216 cleared, then
+  local 208; with Bit 228 (the seance set up in room 27) local 204's menu
+  by Var 215.
+- **Local 204 at 1**: 120 → Sophia's quiz (local 211); 121 → Indy's seance
+  (local 205); 123 → local 226.
+- **Local 211 (the quiz)**: Var 213 + 1 per try; three questions, the
+  choice (120-123) against Vars 381-383 (1-4) → Bits 246-248; a fourth
+  drawn each time (Var 444, getRandomNr) → Bit 249; Bits 259 and 229. All
+  four → points, 294 loses class 6 (+ 229 here), local 210 [2]: Bit 225,
+  Var 215 = 5, and the Sunstone (934) to Indy. Otherwise again while
+  Var 213 < 3, then local 210 [2] (the loss: 294 state 0, untouchable).
+  The bits are never cleared between tries.
+- **Local 205 (Indy's seance)**: Var 215 = 2, 294 shown; starts local 200
+  and loops 16 rounds (about 1 in 41 per frame each); ends on Var 212 ≥ 7
+  (Indy within 85 of actor 8 adds 1) or the rounds, then local 210 [1]
+  (Bit 229, Var 215 = 4, the stand away) and local 204 [205].
+- **Local 200** (in the dark, Var 211 = 0): 296 worn → 209 = 2, with 295 →
+  3, with 863 → 4: the ghost (local 210 [1,1]: Bits 225, 229, 261,
+  Var 215 = 6, points; the lights back, nothing worn; local 227: Bit 257,
+  934 to Indy).
+- **Things**: 297 (the switch, inside 298, shown only with 298 open)
+  toggles Var 211; 295 worn only dark with actor 8 there, off takes 863 or
+  else 296 off too; 296 (inside 293, shown only with 293 open) worn dark,
+  without 295 local 229's scene first (which takes it off again); 863 worn
+  only dark with 295 worn and 863's class 6 set; 294 Pick up with class 6
+  clear → pickupObject(934, 68).
+
+### What changes
+
+- **Catalog** (engine/common/scummverse_world_catalog.h):
+  - `kWorldSessions` row `{4, 28, 205, 4, 205, 0, 212, 7}` (session value
+    `kWorldAtlantisSeance = kWorldSessionValue + 2`; `verbs` 4 is Atlantis's
+    VAR_VERB_SCRIPT value; `clock` 205 = begun by its own script, past its
+    opening cut-scene); row +1 held as `{-1, …}`.
+  - `kWorldSessionClocks` `{4, 2, 0, 4152, 0, 0}` (measured in the
+    original interpreter: see "The seance's clock, measured").
+  - New table **`kWorldSessionNears {game, session, costume, x, y, near,
+    step, most, atX, atY}`**, row `{4, 2, 46, 217, 115, 85, 1, 7, 72, 98}`
+    (the design's question 1, faithful default: included).
+  - New table **`kWorldTalkPicks {game, room, object, var, value}`**: Vars
+    381-383 written as 2, 3, 1 when room 27's and room 28's talks begin
+    (never kept), until 10a's kWorldTalkNumbers.
+  - New table **`kWorldArrivalCostumes {game, room, actor, costume}`**,
+    row `{4, 28, 1, 2}`: Indy's costume in the export's arrivals there
+    (with costume 1 local 200 treated him as wearing the sheet).
+  - `kWorldTalkScratches` + `{4, 444}` (the quiz's draw, set just before
+    it is read).
+  - `kWorldKeptClasses` + 226 .. + 230: 295, 296, 863 class 17, 294 and
+    863 class -6; + 83 .. + 225 held (`{-1, 0, 0}`, 143 rows).
+  - `kWorldValueBits` + 50 `{211, +226, +227, +228}` and + 51 (with + 230);
+    + 17 .. + 49 held.
+  - `kWorldKeptValues`: 24 rows (S28, 211, + 226 .. + 230, Bits 229, 261,
+    244-252, 257, 258, 259, 265, Var 215 {1..6}, Var 213 {1, 2, 3}).
+  - `kWorldEntryValues` `{4, 28, 211, 1, 0}`, `{4, 28, 213, 0, 0}`,
+    `{4, 28, 212, 0, 0}`.
+  - `kWorldValueReaders` 11 (297 Push/Pull/Use, 295 Use, 296 Use, 863 Use
+    carried, 294 Pick up, 298 and 293 Open/Close) and `kWorldValueAlsos` 7.
+  - `kWorldTalks` 2 (the arrival `{4, 28, kWorldArrivalAnswer, Walk, 0,
+    0x8000 + 228, 0, {C934, 0x8000 + 229, 0x8000 + 225, 0x8000 + 244}}` and
+    the session's own end `{4, 28, S28, Walk, 0, 211, 0, {+226, +227, +228,
+    0x8000 + 229}}`); `kWorldTalkBegins` 1; `kWorldCastWhiles` 1;
+    `kWorldCastActors` `{4, 46, 8, 14}`; `kWorldCarriedIns` `{4, 28, 863,
+    Use, 0}`; `kWorldPairCarrieds` `{4, 64, 863}`.
+- **Export**: a session whose clock is its own script is begun past its
+  opening cut-scene (cast seated), its other value written after it and
+  played on unheard; TalkPicks and ArrivalCostumes applied; a talk's runs
+  limit is 0660's per-talk allowance, the same condition byte for byte
+  (`runs - talkRuns > kMostRuns * worldTalkRunTimes(gameIndex, t.room,
+  t.object)`); kMostRuns stays 72000.
+  - **`kWorldTalkRuns`** (0660's table, struct and helper byte for byte,
+    the helper `static inline` here, plain `inline` in 0660): only this
+    patch's row, `{4, 28, kWorldArrivalAnswer, 4}` (288000 runs suffice for
+    the arrival's 7197 menus). 0660 brings Monkey Island's
+    `{0, 59, kWorldArrivalAnswer, 4}`; the stacker merges the rows into one
+    table.
+- **Sandbox**: kWorldSessionNears (seat, count, end), the session's
+  carried-answer extension, a new verbs self-test case set
+  `atlantisSeancePlayed()` (5 cases); 0550's team case now expects room
+  28's arrival talk to begin.
+
+### Not as the design had it
+
+- **Kept classes** are + 226 .. + 230 (the allocation), not atl14a's + 136 /
+  + 137: + 226 295, + 227 296, + 228 863 (class 17, worn), + 229 294 and
+  + 230 863 (class -6: kept 1 once cleared).
+- **The session row** is `{4, 28, 205, 4, 205, 0, 212, 7}`, not `{4, 28,
+  205, 0, 0, …}`: its verb script is 4 (Atlantis's VAR_VERB_SCRIPT), and
+  `clock` = `script` (205) marks a session its own script begins and plays
+  (the export begins it past its opening cut-scene). Its clock is
+  4152 ticks, measured (below). The first version of this patch had
+  16 × (51 × 6 + 120) = 6816, estimated from the scripts.
+- **Var 211** is kept (`{1}`) with a room-28 kWorldEntryValues row resetting
+  it to 1 on each entry (no kWorldKeptStarts row), so room 80 is not
+  affected; 212 and 213 are reset by EntryValues too (212 stays 0397's
+  kept value).
+- **The quiz won** gives the Sunstone in the talk itself (the export's
+  record of local 211's end: Bits 225, 257, + 229, Var 215 = 5, 934 given);
+  the stand's Pick up reader (294, + 229) is exported but the self-test
+  checks the Sunstone at the talk's end.
+- **Vars 381-383** are fixed (2, 3, 1) by the new kWorldTalkPicks, written
+  when room 27's and room 28's talks begin (the export never reached room
+  27's own draw); 10a's kWorldTalkNumbers should replace it.
+- **Var 444** (the fourth question's draw) is a kWorldTalkScratches row;
+  with it and the bits kept from try to try the arrival talk has 7197
+  menus, so its runs are 4 × kMostRuns (kWorldTalkRuns, above). The Atlantis-only export takes
+  404 s (0550's: 80 s).
+- **The boxes**: 297 lies inside 298 and 296 inside 293 (shown only with
+  those open), so 298 and 293 Open/Close are readers of the session too
+  (otherwise opening them would end it). Not in the design.
+- **The ghost's answer changes ten kept values; a things-file answer holds
+  eight** (PanelBridge::kMostLeaves). Bit 261 is listed before 244 in
+  kWorldKeptValues so it is recorded; Bit 257 and Var 215 are not recorded
+  by that answer. Every reader of both is listed below ("What the ghost's
+  answer drops"); none of them can see the dropped value in Explore.
+- **Not modelled**: kWorldValueWays for 292 (the disk taken on the way
+  out); a kWorldGivenFroms `{4, 28, 934}` row (0499's `{4, 68, 934}` serves);
+  296's Pick up (not checked); the lights' Var 212 count (local 201); the
+  Nears step is always 1 (the original adds 2 or 3 with the flashlight or
+  the sheet in the dark); Trottier is on stage in room 28 only while the
+  session is on.
+- 0550's team case now expects room 28's arrival talk to begin when his
+  talk brings Indy in (its local 208 with Bit 228); the talk is let go by
+  the way back, as before.
+- Room 27's talk records the room-28 entry's values (211 = 1, 213 = 0,
+  215 = 5) on the step that goes there, as 211, 213 and 215 are kept now.
+
+### The seance's clock, measured
+
+A private, one-off probe timed the original interpreter (the reference
+launcher of tools/test_exploration.py's run_probe, `reference_game`
+atlantis, Fate of Atlantis DOS floppy, ScummVM's default text speed). It was
+not added to the patch; it is in (the builder's scratch)
+(seance_clock.inc, run.py). It does this:
+
+- sets the team's path (Var 238 = 3) and Bit 228;
+- enters room 28 and lets its entry (local 208) run to local 204's menu;
+- then starts room 28's local 205 itself, twelve times, each from the same
+  places: Indy at (265, 122), Sophia at (72, 98), the medium at (217, 115),
+  Var 211 = 1, Vars 212 and 209 = 0.
+
+Each frame is `scummLoop(6)` (Var VAR_TIMER_NEXT is 6, as global script 1
+sets it). Local 205 walks Indy to (72, 98), out of the medium's 85, so the
+Nears count stays 0 and the rounds run out (sixteen). Measured, in ticks
+from local 205's start:
+
+- Its opening cut-scene ends at 822 (1944 the first time, with its
+  first-time lines, Bit 267).
+- Its closing cut-scene (the rounds over) begins between 4188 and 6270.
+- Local 210 begins 396 ticks after the closing cut-scene begins, and
+  local 205 ends 726 to 870 ticks after it begins.
+
+The rounds alone, from the end of the opening cut-scene to the start of the
+closing one, which is what the sandbox's clock counts (the session is begun
+past the opening): 4296, 5448, 5238, 3690, 4410, 3366, 3918, 3372, 4590,
+4032, 3780 and 3684. That is 3366 to 5448, 4152 on average. The probe was
+run twice (its two settings) with one seed, 755991460, and printed the same
+twelve both times. The clock keeps 4152. The estimate, 6816, was about 64%
+too long: a round averages 260 ticks, not 426.
+
+Random draws decide the length (getRandomNr(40) each frame of a round's
+loop, getRandomNr(10) for a round's line), so this is a spread of twelve
+runs. The text speed setting changes the lines' share.
+
+### What the ghost's answer drops (every reader, from the descumm output)
+
+The ghost is three things-file answers in the full export: 296 Use with 295
+and 863 worn, and 863 Use with 295 and 296 worn, dark. Each has 8 leaves: Bit
+225; the session's value (0); Var 211 = 1; the other two worn classes cleared;
++ 229; Bit 229; Bit 261. 934 is given apart from the leaves. Dropped: Bit 257
+(= 1) and Var 215 (= 6). After the quiz has been tried, Bit 229 is already
+1. Then Bit 257 fits as well, and only Var 215 is dropped.
+
+**Bit 257.** Writers: room 27's entry, only when coming from room 75 (Var 224):
+by Bit 94 at offsets 0x110/0x118, and = 1 at 0x201 on the team's path with
+the Sunstone owned. Room 28's locals 226 and 227 write it too. Coming back
+from room 28 (Var 224 = 28), room 27's entry leaves 257 alone. Readers, all four:
+
+| Reader | When it runs in the original | In Explore |
+|---|---|---|
+| Room 27 local 210, offset 0x23 | Started by 287's verb 8 on the team's path (Var 238 = 3) | 287's answer is unvalued: no kept value is read by it (no valued answers for room 27's 287 in the things file). It cannot see 257. Safe. |
+| Room 28 local 204, offset 0x584 | Menus, started by room 28's entry (local 208 with Bit 228, and the Sunstone not owned) or by local 202 (Talk to Sophia, actor 2) | The arrival talk, with the Sunstone carried (the ghost gives it), opens at once with 0 lines. Its openings read 228, 934, 229, 225 and 244, not 257. No talk of Sophia in room 28 is exported. Safe. |
+| Room 28 local 216, offset 0x0C | Leaving by 292 (local 209, started by local 232 or 292's walk) with the flashlight worn | Not modelled: doors go straight through. In the original, once the Sunstone is owned, the owner test decides before 257 is read. Safe. |
+| Room 28 local 217, offset 0x0C | The same, with the sheet worn | Not modelled; same reason. Safe. |
+
+**Var 215.** Writers: room 27's entry (0 at 0x2D5) and its local 215 (0,
+started unconditionally by that entry); room 27's locals 201, 203 and 204;
+room 28's locals 205, 208, 210 and 211. Room 28's entry runs local 208,
+which sets 215 again on every entry: 1, or with the Sunstone 6 by Bit 261,
+else 5. Readers:
+
+| Reader | When | In Explore |
+|---|---|---|
+| Room 27 local 205 (0x01, 0x19) | Room 27, after its entry has cleared 215 | Cannot see 28's value. Safe. |
+| Room 28 local 202 (0x55, 0x7A) | Talk to Sophia while local 205 runs (the seance on) | No such talk exported. The seance is over once the ghost comes. Safe. |
+| Room 28 local 204 (0xFE .. 0x30B, six) | Menus (see above) | Not begun with the Sunstone carried. Sophia's talk is not exported. Safe. |
+| Room 28 local 209 (0x11A, == 2) | The way out, during the seance only | Not modelled; 2 is the seance's own value. Safe. |
+| Room 28 local 210 (0x281) | Inside the ghost/loss script itself, after it sets 215 | Part of the answer being recorded. Safe. |
+| Room 28 local 214 (0x75 .. 0x730, eight) | Started only by local 211, the quiz, inside the arrival talk | Not reachable after the ghost (the talk is not begun). Safe. |
+
+**Bit 261** (kept by the reorder): its only reader is room 28's local 208,
+at entry (215 = 6 rather than 5). Its only writer is local 210.
+
+So, in the original, the dropped values are seen only through talking to
+Sophia in room 28 after the ghost (local 202 → 204, by 215 = 6 and 257).
+No talk of Sophia there is exported. A later patch that exports one must
+record 257 and 215 for the ghost. It can do that by moving them before 244
+in kWorldKeptValues, or by splitting the answer.
+
+The session's own end talk explores two openings with all three worn in the
+dark (its openings 14 and 30). In opening 14, Bit 229 is clear: it records
+0397's Var 212 (= 7) first and drops 261, 257 and 215. Neither opening can
+be reached in Explore, because wearing the third is itself the ghost's
+answer (it clears the session; the clock never ends it with all three
+worn). If it were reachable, 212 would be the one to drop instead (room
+27's local 215 and room 76's entry both clear it). I tried moving 0397's
+212 row after 261 and reverted it: it would have changed the order in other
+patches' rows for an unreachable step.
+
+### Tests
+
+All on the final source: kWorldTalkRuns, helpers `static inline`, and the
+measured clock (4152). There are no debug lines (`grep DBG551` over the
+patch finds 0) and no row-address compares in added lines. The final
+re-run was made after the clock changed. That change is one constant that
+only the sandbox reads; the export never reads `over`.
+
+- **Build** (`make -C build/null`, through heavy.sh): rc 0.
+- **`run-all.sh`** (sanitizers, REPO = this tree): exit 0, 21 passed, 0 failed: portrait,
+  mobile_layout, seats, conversation, camera, tour, tour-tsan, stage, panel,
+  world, wander, wander-tsan, net, net-tsan, restore, duel, duel-tsan,
+  fists, fists-tsan, talks, talks-tsan.
+- **CI's list** (`(the builder's scratch)`, through heavy.sh): exit 0,
+  all 19 PASS: bootstrap, startup, portrait-build, portrait,
+  mobile_layout-build, mobile_layout, seats-build, seats,
+  conversation-build, conversation, text-build, text, net-build, net,
+  net-tsan-build, net-tsan, world-build, world, talk_runtime.
+- **`tools/test_panel.cpp`** (pq.sh): 201 PASS. This includes the new "from
+  0551 Fate of Atlantis's seance room" case, which also asserts
+  kWorldTalkRuns' row and the `{4, 444}` kWorldTalkScratches pad.
+- **Full exports** (fe.sh, final binary), twice (f-c, f-d): exit 0 both, 833
+  scenes, 387 characters, 12 verb panels, 2479 s and 2420 s.
+  - The two are byte-identical (1274 files, `diff -rq` empty).
+  - Both are byte-identical with the full exports made before the clock
+    changed (f-a, f-b).
+  - Against f-0550b, only atlantis-talks.svq, atlantis-things.svo and the
+    version file (v53 → v54) differ. The other 1167 non-Atlantis files are
+    byte-identical.
+  - The atlantis files are byte-identical with the earlier Atlantis-only
+    export a-x7 (made with kMostRuns 288000), so 4 × kMostRuns is enough.
+  - Room 28's arrival talk: 32 openings, 7197 menus. The session's own
+    end talk: 32 openings, 16 menus. Room 28's value answers: 182 rows
+    (0550: 0).
+- **Verbs self-test** (final binary), on f-a and again on f-c: 0 failed
+  overall both times.
+  - "Fate of Atlantis's seance": 5 of 5, 2 quizzes, 2 seances, 1 ghost,
+    2 lost, 1 near, 2 kept through saves and loads, 0 failed.
+  - "Fate of Atlantis's Monte Carlo" (0550): 4 of 4, 0 failed.
+
+  The five seance cases:
+  1. Quiz right (120 122 121 122 120 121 120): + 229 = 1, Bit 229, the
+     Sunstone carried. Save and load keep them.
+  2. Quiz wrong, three tries: the stand put away, + 229 = 0, no Sunstone,
+     Bit 229. Out by 292 (228 cleared), Trottier's talk again (121 120)
+     → room 28, its talk again.
+  3. Seance (121): Trottier seated.
+     - 298 opened → 297 shown; pushed (dark).
+     - 863 before 295: refused. 295 worn.
+     - Save and load inside the session.
+     - 863 worn. 293 opened → 296 shown, worn: the ghost (Sunstone, Bit
+       261, lights on, nothing worn, session over, + 229 = 1).
+  4. Seance, 295 and 296 worn, the clock (now 4152) run out: its end talk
+     (124): Bit 229, 225 clear, the stand put away, lights on, nothing worn.
+  5. Seance, Trottier come near 7 times: ended, its end talk.
+- **`tools/test_sandbox_engine.py game-data/mm-dos --worlds exp/f-c`**
+  (final binary, through heavy.sh): exit 0, 227 PASS, 0 FAIL. The
+  seance's and Monte Carlo's PASS lines are among them.
+  - An earlier run had failed one check: Fate of Atlantis's verbs with no
+    answer from where they were played, at least 3.
+  - That count is now 2 (0550's run: 4, all away), because room 28's
+    things are answered by their readers. The check's minimum is 2 where
+    the Atlantis export is 54.
+- **Story differential**, final binary:
+  `flock (the builder's scratch) python3 tools/test_story_differential.py game-data/mm-dos --stock (the builder's scratch) --worlds exp/f-c`.
+  Exit 0. Its line:
+  "PASS: story differential: every game in Story mode as in stock ScummVM
+  2.9.1, frame by frame (screen, palette, sound, variables, objects,
+  actors, scripts), the same inputs and seed". All 12 games (maniac, zak,
+  monkey, monkey2, loom, indy3, atlantis, tentacle, samnmax, ft, dig,
+  comi) were identical for 3001 frames, and again for 2001 frames from
+  their saves.
+- **Mutations**, each caught by test_panel's new case (it aborts before the
+  0551 PASS line):
+  - Nears near 85 → 0;
+  - session script 205 → 0;
+  - 294's reader + 229 → + 230;
+  - 863's also dropped;
+  - ValueBits + 50 without 211.
+
+  Near 85 → 0 was also caught by the self-test (on f-a, with a binary built
+  with the mutation): case 5 failed ("not ended by Trottier come near seven
+  times"; seance 4 of 5, 1 failed). Source and binary were restored after
+  it.
+- **Clock probe** (original interpreter): see "The seance's clock,
+  measured". PASS line printed for both settings; source, executable, game
+  data and saves unchanged (run_probe's own check).
+- **Chain check**: 0551-engine.patch applied with `git apply --cached` on a
+  copy of idx/e-0550 gives the same write-tree as the working tree
+  (`git add -u`; no new files): eaf9c1cf.
+
+### Not run
+
+- The other four mutations through the self-test (each needs its own
+  export; caught by test_panel only).
+
+### Counts for the stacker
+
+- Version: atlantis export 54 (`? 29`), provisional.
+- Kept classes: + 226 .. + 230 used, + 83 .. + 225 held (`{-1, 0, 0}`):
+  231 rows.
+- ValueBits: + 50, + 51 used, + 17 .. + 49 held: 52 rows.
+- Session values: kWorldSessionValue + 2 (kWorldAtlantisSeance); + 1 held
+  as a `{-1, …}` row; + 3 unused.
+- Carried rows: none new (+ 14 .. + 19 unused).
+- Rows: kWorldKeptValues 24, kWorldEntryValues 3, kWorldValueReaders 11,
+  kWorldValueAlsos 7, kWorldTalks 2, kWorldTalkBegins 1, kWorldCastWhiles 1,
+  kWorldCastActors 1, kWorldCarriedIns 1, kWorldPairCarrieds 1,
+  kWorldSessions 1 (+ 1 held), kWorldSessionClocks 1, kWorldTalkScratches 1;
+  new tables kWorldSessionNears 1, kWorldTalkPicks 6, kWorldArrivalCostumes 1; kWorldTalkRuns 1 (0660's table, its row merged).
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0550: atlantis 29 (v54), as written. Its kept
+  classes + 226 to + 230, ValueBits + 50 and + 51 and session + 2 are free
+  in the stack, so it keeps its numbers. Kept classes now 231 rows (+ 222 to
+  + 225 of no game); every kept-class count assert set to 231 with its note.
+  Its session row comes after Sam & Max's + 1 (0519), which its builder held
+  empty: its "+ 1 empty" check reads "+ 1 Sam & Max's". Joined to the
+  stack's 0519 holds: the session's tick keeps the holds' path, with 0551's
+  seating and nears steps for clocked sessions. The readers', alsos',
+  arrivals' and entry values' lists take its rows after the stack's. Its
+  counts kept by the stack's numbers (aloneUses 12, sessions' clocks 2, talk
+  begins 25). Two filler-range asserts now check that a padding row is
+  empty. 209: see the flags. Not tested on an iPhone.
