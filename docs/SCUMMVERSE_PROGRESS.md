@@ -48078,3 +48078,120 @@ From its builder's state notes ("Story differential, literal results"): the stac
 
 - Stacked in stack19 on 0626: loom 33 (v58); its export debug line after
   0556's. Not tested on an iPhone.
+
+## Patch 0628a: Loom, the end's closing scenes recorded (export side; loom export version 59)
+
+0628 (the epilogue, doc-0628-plan.md) is split, as the coordinator asked. 0628a is the first self-contained part: the closing scenes recorded by the export into a file the sandbox can read, checked against the original's script. 0628b (next week) plays them in the sandbox, with the costumes' poses.
+
+### What the original does
+
+Loom EGA, read with descumm into a private trace, which was deleted afterwards; nothing is copied:
+- Global script 106 (started by Transcendence on room 66's 833, kWorldGameEnds, 0624).
+- At 0x0354 it takes Bobbin off (putActorInRoom(1,0)), and at 0x0357 it sets bit 215.2.
+- It then loads rooms 2, 23, 34 and 2 in turn, with actors 12 (costume 87), 4, 7, 10 and 11 and others.
+- At 0x0506 it starts room 2's local script 203, which holds the closing lines. Then it unfreezes scripts, puts the user on, sets VAR_VERB_SCRIPT to 115 (which answers only F5) and stops (0x0512).
+
+Before this patch, the sandbox stopped at 0x0354, after 106's three lines in room 66, and told the end in its own words (0624). Nothing after 0x0354 was exported.
+
+### What changed
+
+Explore only; Story mode untouched (the export runs only when exporting; no Story code path changes).
+
+Portable module, common/scummverse_endscene.{h,cpp}:
+- Plain C++ with no ScummVM types, plus a bridge, common/scummverse_endscene_engine.h, of plain types only.
+- The format is "SVE1": the length in ticks, then the events in tick order (room, camera, actor, text, object picture, end), with kEnd last and once.
+- parse() refuses anything not whole: a file cut short, bytes after its end, ticks going back, a tick past its length, an unknown kind, too many limbs, no end, or events after the end.
+
+Catalog:
+- kWorldEndScenes: {2, 106, 0x0354, {2, 23, 34, 2}, 115}. It must belong to a kWorldGameEnds row with the same script and `at`.
+- Version loom-v59 (34).
+
+Export, ScummEngine::scummverseExportEndScene: "loom-end.svd", written from the same start as the other per-game files.
+- It checks that the bytes at `at` are putActorInRoom(1,0), as the row has them; otherwise it warns.
+- It starts 106 at `at`, by writing a jumpRelative into its first three bytes while it starts and putting them back at once.
+- It plays the scene as the loop plays it: VAR_TIMER_NEXT steps for script waits and talk time, displayDialog, runAllScripts, walkActors, moveCamera, and costume animation. One random seed is used throughout.
+- On each step it records what changed: the room loaded, the camera, each actor of the room (costume, feet, elevation, facing, frame, 16 limb positions), each thing's picture, and each page of a line shown and gone. Lines go only into the private cache.
+- It stops when 106 and every local script are done.
+- If the rooms in turn or the verb script left are not the row's, or the scene is not done within 36000 steps, it warns "... not as its script has it (kWorldEndScenes)". No file is written, and tools/export_worlds.py FAILs on that warning.
+- The engine is then restored (scummverseKeep/Restore, every script slot stopped).
+
+Sandbox:
+- A Loom level case, "the end's closing scenes". It reads the file through the bridge and checks its rooms in turn and its end (the row's verb script, in the row's last room), and that it has a length, actors, lines and object pictures.
+- The sandbox does not play the scene yet; 0624's end notice stays.
+
+Tools:
+- test_panel: the row, its kWorldGameEnds partner, and the version.
+- test_endscene.cpp: new; in CI (build.yml) and AGENTS.md.
+- test_sandbox_engine: levelCases is 28 from loom-v59. The file is wanted from that export version on, so a missing file FAILs the suite.
+- export_worlds: the warning above, and the SCUMMVERSE_WORLD_END line passed through.
+
+### Loom-only export, numbers only
+
+- 10524 ticks; 4871 events.
+- Event counts: rooms 4, actors 4753, text pages 58, object pictures 55, end 1.
+- Rooms in turn: 2 (tick 0), 23 (492), 34 (972), 2 (1506). The end is in room 2 with verb script 115.
+- Costumes seen: 5, 8, 68, 87, 103, 140, 141.
+- File: 240476 bytes, 22319 compressed.
+
+### Deviations and what is not done
+
+- 0628b, not this patch: the poses of costumes 87, 68, 140, 141 and 5 (only 103 is exported today), and the sandbox player that plays the file in place of 0624's notice, with its save/load case.
+- Sounds are not recorded (the export stops them, as the film export does).
+- The camera's x is recorded; its y is not (Loom's rooms do not scroll vertically).
+- Text colour and position come from string slot 0 as the loop prints the line.
+
+### Tested
+
+On the live tree = snap0628a (e0628a 5d15e0db, r0628a abb44348):
+- test_endscene (ASan/UBSan): PASS.
+- test_panel: PASS, with the new line.
+- Build: rc 0, with no new warnings in the new code (the existing -Wshadow lines are unchanged).
+- Loom-only end to end: export rc 0, no world warnings, tower 28 of 28, no new failure lines in verbs or doors against the 0627 baselines.
+
+Mutations, end to end, Loom-only. Each was built, exported and run alone:
+
+| Mutation | What | Caught by |
+|---|---|---|
+| e1 | the row's third room 34 -> 24 | export rc 1 (export_worlds FAIL, the warning names it); the case drops |
+| e2 | the row's verb script 115 -> 116 | export rc 1 |
+| e5 | the scene never seen done | export rc 1 ("not done after steps 36000") |
+| e3 | text pages not recorded | the case fails (tower 27 of 28) |
+| e6 | rooms not recorded in the file | the case fails (27 of 28) |
+| e4 | the file not written at all | escaped at first (27 of 27, since levelCases wanted the file); levelCases now wants 28 from loom-v59, so the suite FAILs. Confirmed through the suite in the gate below |
+
+Unit mutations (test_endscene, on a scratch copy):
+
+| Mutation | What | Result |
+|---|---|---|
+| u1 | trailing bytes accepted | caught |
+| u2 | ticks back accepted | caught |
+| u3 | limb limit gone | caught |
+| u4 | the u8 short-read flag gone | not caught; equivalent: a short u8 reads 0, an unknown kind, refused anyway |
+| u5 | rooms() repeats | caught |
+| u6 | magic not checked | caught |
+| u7 | limbs not written | caught |
+| u8 | text not read | caught |
+
+### Final checks
+
+Gate bin/g0628a.sh, 11:36-12:59 UTC, binary bins/f0628a = the live build (md5 f1faec8e), on snap0628a:
+
+| Check | Result |
+|---|---|
+| Two full exports (11 games and the mansion) | rc 0, rc 0; 1279 files each; IDENTICAL |
+| Against F-0627-1 | 3 lines: loom-end.svd new; loom-v58.svx -> loom-v59.svx; nothing else changed |
+| verbs, doors, tour self-tests on F-0628a-1 | PASS, PASS, PASS; Loom's tower and workers 28 of 28 |
+| ut (all tools/test_*.cpp, ASan/UBSan, TSan set, python units) | 26 passed, 0 failed; 6 skipped (llama, not run) |
+| test_sandbox_engine.py --worlds F-0628a-1 | PASS (212 PASS, 0 FAIL) |
+| test_story_differential.py --worlds F-0628a-1 vs stock 2.9.1 | PASS, every game identical frame by frame |
+| e4 through the suite (F-0628a-1 with loom-end.svd removed) | FAIL as wanted ("Loom's tower's doors by its level or its workers") |
+
+Not run: iOS device, CI itself (its new step was compiled and run locally), the llama tests.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): `--worlds F-0628a-1`, log g-0628a-story.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0627: loom 34 (v59); its end-scene module's
+  build.yml step after 0573's, its AGENTS.md line after BANJO CHALLENGE; its
+  export block after 0503's banjo block. Not tested on an iPhone.

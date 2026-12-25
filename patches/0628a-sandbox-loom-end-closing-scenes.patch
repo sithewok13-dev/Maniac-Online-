@@ -1,0 +1,621 @@
+diff --git a/common/module.mk b/common/module.mk
+index 2f1910c5..37ec3b33 100644
+--- a/common/module.mk
++++ b/common/module.mk
+@@ -40,6 +40,7 @@ MODULE_OBJS := \
+ 	scummverse_duel_fists.o \
+ 	scummverse_duel_echo.o \
+ 	scummverse_talks.o \
++	scummverse_endscene.o \
+ 	rational.o \
+ 	rendermode.o \
+ 	rotationmode.o \
+diff --git a/common/scummverse_endscene.cpp b/common/scummverse_endscene.cpp
+new file mode 100644
+index 00000000..3c92ca6a
+--- /dev/null
++++ b/common/scummverse_endscene.cpp
+@@ -0,0 +1,174 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: a game's closing scenes (from 0628a): see
++// common/scummverse_endscene.h.
++
++#define FORBIDDEN_SYMBOL_ALLOW_ALL
++
++#include "common/scummverse_endscene.h"
++#include "common/scummverse_endscene_engine.h"
++
++#include <cstring>
++
++namespace Scummverse {
++namespace EndScene {
++
++namespace {
++
++struct Reader {
++	const unsigned char *p;
++	size_t size, at = 0;
++	bool ok = true;
++	Reader(const unsigned char *data, size_t n) : p(data), size(n) {}
++	unsigned u8() { if (at + 1 > size) { ok = false; return 0; } return p[at++]; }
++	unsigned u16() { if (at + 2 > size) { ok = false; return 0; } const unsigned v = p[at] | p[at + 1] << 8; at += 2; return v; }
++	int i16() { return (int16_t)u16(); }
++	uint32_t u32() { if (at + 4 > size) { ok = false; return 0; } const uint32_t v = (uint32_t)p[at] | (uint32_t)p[at + 1] << 8 | (uint32_t)p[at + 2] << 16 | (uint32_t)p[at + 3] << 24; at += 4; return v; }
++};
++
++void put16(std::vector<unsigned char> &b, int v) { b.push_back(v & 0xFF); b.push_back((v >> 8) & 0xFF); }
++void put32(std::vector<unsigned char> &b, uint32_t v) { for (int k = 0; k < 4; ++k) b.push_back((v >> (8 * k)) & 0xFF); }
++
++std::vector<unsigned char> bytesOf(const Scene &scene) {
++	std::vector<unsigned char> b = {'S', 'V', 'E', '1'};
++	put32(b, scene.length);
++	put32(b, (uint32_t)scene.events.size());
++	for (const Event &e : scene.events) {
++		put32(b, e.tick);
++		b.push_back((unsigned char)e.kind);
++		switch (e.kind) {
++		case kRoom: put16(b, e.room); put16(b, e.camera); break;
++		case kCamera: put16(b, e.camera); break;
++		case kActor:
++			b.push_back((unsigned char)e.actor); put16(b, e.costume); put16(b, e.x); put16(b, e.y); put16(b, e.elevation); put16(b, e.facing);
++			b.push_back((unsigned char)e.frame); b.push_back((unsigned char)e.limbs.size());
++			for (int l : e.limbs) put16(b, l);
++			break;
++		case kText: {
++			b.push_back((unsigned char)e.color); put16(b, e.x); put16(b, e.y);
++			const size_t n = e.text.size() < (size_t)kMostTextBytes ? e.text.size() : (size_t)kMostTextBytes;
++			put16(b, (int)n);
++			b.insert(b.end(), e.text.begin(), e.text.begin() + n);
++			break;
++		}
++		case kObject: put16(b, e.object); b.push_back((unsigned char)e.picture); break;
++		case kEnd: put16(b, e.room); put16(b, e.verbScript); break;
++		default: break;
++		}
++	}
++	return b;
++}
++
++Scene writing, reading;
++bool haveRead = false;
++
++} // End of anonymous namespace
++
++bool parse(const unsigned char *data, size_t size, Scene &out) {
++	out = Scene();
++	if (!data || size < 12 || memcmp(data, "SVE1", 4)) return false;
++	Reader r(data, size);
++	r.at = 4;
++	out.length = r.u32();
++	const uint32_t count = r.u32();
++	if (count > kMostEvents) return false;
++	uint32_t last = 0;
++	bool ended = false;
++	for (uint32_t n = 0; n < count && r.ok; ++n) {
++		Event e;
++		e.tick = r.u32();
++		e.kind = (int)r.u8();
++		if (ended || e.tick < last || e.tick > out.length) return false;
++		last = e.tick;
++		switch (e.kind) {
++		case kRoom: e.room = (int)r.u16(); e.camera = r.i16(); break;
++		case kCamera: e.camera = r.i16(); break;
++		case kActor: {
++			e.actor = (int)r.u8(); e.costume = (int)r.u16(); e.x = r.i16(); e.y = r.i16(); e.elevation = r.i16(); e.facing = (int)r.u16();
++			e.frame = (int)r.u8();
++			const int limbs = (int)r.u8();
++			if (limbs > kMostLimbs) return false;
++			for (int l = 0; l < limbs; ++l) e.limbs.push_back((int)r.u16());
++			break;
++		}
++		case kText: {
++			e.color = (int)r.u8(); e.x = r.i16(); e.y = r.i16();
++			const unsigned bytes = r.u16();
++			if (bytes > (unsigned)kMostTextBytes || r.at + bytes > size) return false;
++			e.text.assign((const char *)data + r.at, bytes);
++			r.at += bytes;
++			break;
++		}
++		case kObject: e.object = (int)r.u16(); e.picture = (int)r.u8(); break;
++		case kEnd: e.room = (int)r.u16(); e.verbScript = (int)r.u16(); ended = true; break;
++		default: return false;
++		}
++		out.events.push_back(e);
++	}
++	return r.ok && ended && r.at == size;
++}
++
++size_t write(const Scene &scene, unsigned char *out, size_t most) {
++	const std::vector<unsigned char> b = bytesOf(scene);
++	if (out && b.size() <= most) memcpy(out, b.data(), b.size());
++	return b.size();
++}
++
++std::vector<int> rooms(const Scene &scene) {
++	std::vector<int> r;
++	for (const Event &e : scene.events)
++		if (e.kind == kRoom && (r.empty() || r.back() != e.room)) r.push_back(e.room);
++	return r;
++}
++
++} // End of namespace EndScene
++
++namespace EndSceneBridge {
++
++using namespace EndScene;
++
++void begin() { writing = Scene(); }
++
++static void add(const Event &e) {
++	if (writing.events.size() >= kMostEvents) return;
++	writing.events.push_back(e);
++	if (e.tick > writing.length) writing.length = e.tick;
++}
++
++void room(unsigned tick, int room, int camera) { Event e; e.tick = tick; e.kind = kRoom; e.room = room; e.camera = camera; add(e); }
++void camera(unsigned tick, int camera) { Event e; e.tick = tick; e.kind = kCamera; e.camera = camera; add(e); }
++void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount) {
++	Event e; e.tick = tick; e.kind = kActor; e.actor = actor; e.costume = costume; e.x = x; e.y = y; e.elevation = elevation; e.facing = facing; e.frame = frame;
++	for (int l = 0; limbs && l < limbCount && l < kMostLimbs; ++l) e.limbs.push_back(limbs[l]);
++	add(e);
++}
++void text(unsigned tick, int color, int x, int y, const char *text) {
++	Event e; e.tick = tick; e.kind = kText; e.color = color; e.x = x; e.y = y;
++	if (text) e.text.assign(text, strnlen(text, kMostTextBytes));
++	add(e);
++}
++void object(unsigned tick, int object, int picture) { Event e; e.tick = tick; e.kind = kObject; e.object = object; e.picture = picture; add(e); }
++void end(unsigned tick, int room, int verbScript) { Event e; e.tick = tick; e.kind = kEnd; e.room = room; e.verbScript = verbScript; add(e); }
++
++int written(unsigned char *out, int most) { return (int)write(writing, out, most < 0 ? 0 : (size_t)most); }
++
++bool read(const unsigned char *data, int size) { haveRead = size > 0 && parse(data, (size_t)size, reading); return haveRead; }
++int eventCount() { return haveRead ? (int)reading.events.size() : 0; }
++unsigned length() { return haveRead ? reading.length : 0; }
++int rooms(int *out, int most) {
++	const std::vector<int> r = haveRead ? EndScene::rooms(reading) : std::vector<int>();
++	for (int k = 0; out && k < most && k < (int)r.size(); ++k) out[k] = r[k];
++	return (int)r.size();
++}
++bool ending(int &room, int &verbScript) {
++	if (!haveRead || reading.events.empty() || reading.events.back().kind != kEnd) return false;
++	room = reading.events.back().room; verbScript = reading.events.back().verbScript;
++	return true;
++}
++int countOf(int kind) {
++	int n = 0;
++	for (const Event &e : reading.events) n += haveRead && e.kind == kind;
++	return n;
++}
++
++} // End of namespace EndSceneBridge
++} // End of namespace Scummverse
+diff --git a/common/scummverse_endscene.h b/common/scummverse_endscene.h
+new file mode 100644
+index 00000000..19887ce2
+--- /dev/null
++++ b/common/scummverse_endscene.h
+@@ -0,0 +1,65 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: a game's closing scenes as its scripts play them (from 0628a),
++// for the new engine (engines/scummverse). Plain C++, no ScummVM types;
++// tools/test_endscene.cpp.
++//
++// An end scene file ("<game>-end.svd", "SVE1", written by the game's own SCUMM
++// engine as it exports its places: see ScummEngine::scummverseExportEndScene)
++// is what the script that ends the game (kWorldEndScenes, after its
++// kWorldGameEnds answer) plays from where that answer stops, tick by tick of
++// the game's own loop, until it and the scripts it started are done: each
++// change as it happens. Its texts are the game's own, from its data at export
++// time (none are written here).
++//
++// The file, little-endian: "SVE1", u32 its length in ticks, u32 the number of
++// events, then each event: u32 its tick, u8 its kind, and
++//   kRoom:   u16 room, i16 the camera's x (a room loaded);
++//   kCamera: i16 the camera's x;
++//   kActor:  u8 actor, u16 costume (0: gone from the room), i16 x, i16 y,
++//            i16 elevation, u16 facing, u8 animation frame, u8 limbs (at
++//            most kMostLimbs), u16 per limb its costume position;
++//   kText:   u8 colour, i16 x, i16 y, u16 bytes, the bytes (none: gone);
++//   kObject: u16 object, u8 picture (its state as drawn);
++//   kEnd:    u16 room, u16 verb script (as its scripts leave the game).
++// Ticks never go back; kEnd is the last event, once.
++#ifndef COMMON_SCUMMVERSE_ENDSCENE_H
++#define COMMON_SCUMMVERSE_ENDSCENE_H
++
++#include <stddef.h>
++#include <stdint.h>
++#include <string>
++#include <vector>
++
++#include "common/scummverse_endscene_engine.h"
++
++namespace Scummverse {
++namespace EndScene {
++
++struct Event {
++	uint32_t tick = 0;
++	int kind = 0;
++	int room = 0, camera = 0;                  // kRoom, kCamera; kEnd's room
++	int actor = 0, costume = 0, x = 0, y = 0, elevation = 0, facing = 0, frame = 0; // kActor; kText's x, y
++	std::vector<int> limbs;                    // kActor
++	int color = 0;                             // kText
++	std::string text;                          // kText
++	int object = 0, picture = 0;               // kObject
++	int verbScript = 0;                        // kEnd
++};
++
++struct Scene {
++	uint32_t length = 0;
++	std::vector<Event> events;
++};
++
++// The file's bytes as a scene (false: not a whole "SVE1" file as above).
++bool parse(const unsigned char *data, size_t size, Scene &out);
++// The scene's bytes (its size; written only where `out` holds them all).
++size_t write(const Scene &scene, unsigned char *out, size_t most);
++// The rooms it loads in turn, one each time it loads another.
++std::vector<int> rooms(const Scene &scene);
++
++} // End of namespace EndScene
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_endscene_engine.h b/common/scummverse_endscene_engine.h
+new file mode 100644
+index 00000000..46c8a629
+--- /dev/null
++++ b/common/scummverse_endscene_engine.h
+@@ -0,0 +1,46 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Scummverse: the engine's side of common/scummverse_endscene.h (from 0628a):
++// its constants, and a bridge of plain types only, for ScummVM code (no
++// standard library there). One scene at a time is being written, one read.
++#ifndef COMMON_SCUMMVERSE_ENDSCENE_ENGINE_H
++#define COMMON_SCUMMVERSE_ENDSCENE_ENGINE_H
++
++#include <stddef.h>
++
++namespace Scummverse {
++namespace EndScene {
++
++enum Kind { kRoom = 1, kCamera = 2, kActor = 3, kText = 4, kObject = 5, kEnd = 6 };
++static const int kMostLimbs = 16, kMostTextBytes = 255;
++static const unsigned kMostEvents = 1u << 20;
++
++} // End of namespace EndScene
++
++namespace EndSceneBridge {
++
++// Writing (the export): begun afresh, then events in their ticks' order.
++void begin();
++void room(unsigned tick, int room, int camera);
++void camera(unsigned tick, int camera);
++void actor(unsigned tick, int actor, int costume, int x, int y, int elevation, int facing, int frame, const int *limbs, int limbCount);
++void text(unsigned tick, int color, int x, int y, const char *text); // (empty or null: gone)
++void object(unsigned tick, int object, int picture);
++void end(unsigned tick, int room, int verbScript);
++// The file's bytes (its size; written only where `out` holds them all).
++int written(unsigned char *out, int most);
++
++// Reading: a file's bytes (false: not a whole one).
++bool read(const unsigned char *data, int size);
++int eventCount();
++unsigned length();
++// Its rooms in turn into `out` (at most `most`; how many in all).
++int rooms(int *out, int most);
++// Its end: the room and the verb script (false: none read).
++bool ending(int &room, int &verbScript);
++// Its events of a kind (how many).
++int countOf(int kind);
++
++} // End of namespace EndSceneBridge
++} // End of namespace Scummverse
++
++#endif
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 40a5edcb..e46a6dcd 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -712,7 +712,9 @@ static const int kWorldExportVersion = 25;
+ // "loom-v56"; from 0626 again (room 4's owls flown kept, 177's view, room
+ // 64 an answer's scene, kWorldAnswerScenes): "loom-v57"; from 0627 again
+ // (room 47's first walk-in, local script 205, its arrival talk: Loom's
+-// first talks file, Var[211] kept): "loom-v58".
++// first talks file, Var[211] kept): "loom-v58"; from 0628a again (the end's
++// closing scenes, global script 106 on from where its answer stops, recorded
++// as its loop plays them: "loom-end.svd", kWorldEndScenes): "loom-v59".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1182,7 +1184,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+-		same(gameid, "loom") ? 33 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627)
++		same(gameid, "loom") ? 34 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -12146,6 +12148,22 @@ static inline const WorldGameEnd *worldGameEnd(int game, int room, int object, i
+ 	for (const WorldGameEnd &e : kWorldGameEnds) if (e.game == game && e.room == room && e.object == object && e.kind == kind) return &e;
+ 	return nullptr;
+ }
++// From 0628a the closing scenes of an end of kWorldGameEnds (read with
++// descumm, nothing copied): its `script` played on from its `at`, as its
++// game's loop plays it, until the script and those it started are done
++// ("<game>-end.svd", common/scummverse_endscene.h, written by
++// ScummEngine::scummverseExportEndScene). It must load `rooms` in turn (0
++// ends them) and leave the game with verb script `verbs`; else told, no
++// file, and tools/export_worlds.py fails. Loom's global 106 from 0x354:
++// rooms 2, 23, 34 and 2, then room 2's local 203 (its closing lines), and
++// verb script 115, which answers only F5 (the save/load menu). The sandbox
++// does not play it yet (0628b); 0624's end notice stays.
++struct WorldEndScene { short game, script, at; short rooms[6]; short verbs; };
++static const WorldEndScene kWorldEndScenes[] = {{2, 106, 0x0354, {2, 23, 34, 2, 0, 0}, 115}};
++static inline const WorldEndScene *worldEndScene(int game) {
++	for (const WorldEndScene &e : kWorldEndScenes) if (e.game == game) return &e;
++	return nullptr;
++}
+ inline const WorldEnding *worldEnding(int game, int room) {
+ 	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.room == room) return &e;
+ 	return nullptr;
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index d2c42cf8..c570aed3 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -29,6 +29,7 @@
+ #include "common/scummverse_duel_fists_engine.h" // (from 0466: the export of fist fights)
+ #include "common/scummverse_duel_echo_engine.h" // (from 0503: the export of the banjo challenge)
+ #include "common/scummverse_talks_engine.h" // (from 0302: the export of conversations)
++#include "common/scummverse_endscene_engine.h" // (from 0628a: the export of an end's closing scenes)
+ 
+ #include "common/endian.h"
+ #include "common/events.h"
+@@ -1680,6 +1681,8 @@ protected:
+ 	int _scummverseRideGame = -1;
+ 	// (From 0302 a game's conversations, kWorldTalks: "<game>-talks.svq".)
+ 	bool scummverseExportTalks(int game, const Common::Path &file, Common::String &problem);
++	// (From 0628a an end's closing scenes, kWorldEndScenes: "<game>-end.svd".)
++	bool scummverseExportEndScene(int game, const Common::Path &file, Common::String &problem);
+ 	// (From 0251, The Dig's and Full Throttle's things as their own verbs
+ 	// answer: each answer, from a picture, its line, picture after, taken,
+ 	// and others (room, object, picture; 2: given). From 0256 Zak's too, and
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index b783d3d0..7dab8a59 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -2365,6 +2365,13 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 				if (scummverseExportEcho(gameIndex, echo, problem)) warning("SCUMMVERSE_WORLD_DUEL %s echo", game->gameid);
+ 				else { warning("SCUMMVERSE world export: %s banjo challenge skipped (%s)", game->gameid, problem.c_str()); empty(echo); }
+ 			}
++			// (From 0628a an end's closing scenes, kWorldEndScenes, from the same
++			// start: "<game>-end.svd".)
++			const Common::Path endScene = dir.appendComponent(Common::String::format("%s-end.svd", game->gameid));
++			if (worldEndScene(gameIndex)) {
++				if (scummverseExportEndScene(gameIndex, endScene, problem)) warning("SCUMMVERSE_WORLD_END %s", game->gameid);
++				else { warning("SCUMMVERSE world export: %s end scene skipped (%s)", game->gameid, problem.c_str()); empty(endScene); }
++			}
+ 			// (From 0389 its road ridden, kWorldRoadRides, from the same start,
+ 			// last: "<game>-ride.svd".)
+ 			const Common::Path ride = dir.appendComponent(Common::String::format("%s-ride.svd", game->gameid));
+@@ -2377,6 +2384,179 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+ 	return written;
+ }
+ 
++// From 0628a an end's closing scenes (kWorldEndScenes; "<game>-end.svd",
++// "SVE1": common/scummverse_endscene.h), from the game's own start: its
++// script (one of kWorldGameEnds, the bytes at `at` as that row has them)
++// started at `at` (a jump there put in its first bytes while it starts,
++// put back at once), every other script stopped, the user off as its first
++// part leaves them; then played as the game's own loop plays it (its
++// scripts' waits and its lines' time a step of VAR_TIMER_NEXT, the camera
++// moved, its actors animated), the random numbers drawn from one seed. Each
++// step, what changed: the room loaded and the camera, each actor of the
++// room (costume, feet, elevation, facing, animation, its limbs'
++// positions), each thing's picture, each page of a line shown and gone;
++// until the script and every local script are done. Its rooms in turn and
++// the verb script it leaves must be the row's, else told ("SCUMMVERSE world
++// things: ... not as its script has it (kWorldEndScenes)",
++// tools/export_worlds.py fails) and no file.
++bool ScummEngine::scummverseExportEndScene(int gameIndex, const Common::Path &file, Common::String &problem) {
++	namespace B = ::Scummverse::EndSceneBridge;
++	const WorldEndScene *w = worldEndScene(gameIndex);
++	const char *gameid = kWorldGames[gameIndex].gameid;
++	if (!w || _game.version != 3 || VAR_VERB_SCRIPT == 0xFF || VAR_HAVE_MSG == 0xFF || VAR_CAMERA_POS_X == 0xFF) { problem = "no end scene"; return false; }
++	const int s = w->script;
++	bool row = false;
++	for (const WorldGameEnd &e : kWorldGameEnds) row = row || (e.game == gameIndex && e.script == s && e.at == w->at);
++	if (!row || s <= 0 || s >= (int)_res->_types[rtScript].size()) { problem = "no end of kWorldGameEnds"; return false; }
++	ScummverseKept kept;
++	scummverseKeep(kept);
++	const int cursorState = _cursor.state, userPut = _userPut;
++	auto quiet = [&]() {
++		for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) { vm.slot[k].status = ssDead; vm.slot[k].freezeCount = 0; vm.slot[k].cutsceneOverride = 0; }
++		_currentScript = 0xFF; vm.numNestedScripts = 0; vm.cutSceneStackPointer = 0; _sentenceNum = 0;
++		for (int k = 0; k < kMaxCutsceneNum; ++k) vm.cutScenePtr[k] = 0;
++		stopTalk(); _sound->stopAllSounds(); scummverseDropAnimCommands();
++		_cursor.state = cursorState; _userPut = userPut;
++	};
++	auto mismatch = [&](const char *what, int a, int b) {
++		warning("SCUMMVERSE world things: %s end scene of global script %d: %s %d (%d) not as its script has it (kWorldEndScenes)", gameid, s, what, a, b);
++	};
++	ensureResourceLoaded(rtScript, s);
++	byte *p = getResourceAddress(rtScript, s);
++	const int size = getResourceSize(rtScript, s) - _resourceHeaderSize;
++	if (!p || w->at < 3 || w->at + 3 > size) { scummverseRestore(kept); problem = "its script not there"; return false; }
++	p += _resourceHeaderSize;
++	if (p[w->at] != 0x2D || p[w->at + 1] != 1 || p[w->at + 2] != 0) { mismatch("the one played taken off at", w->at, p[w->at]); scummverseRestore(kept); problem = "not as its script"; return false; }
++	quiet();
++	_rnd.setSeed(0x5C0BE + s);
++	_userPut = 0;
++	_res->lock(rtScript, s);
++	byte head[3];
++	memcpy(head, p, 3);
++	p[0] = 0x18; WRITE_LE_UINT16(p + 1, w->at - 3); // (jumpRelative to `at`)
++	int none[NUM_SCRIPT_LOCAL];
++	memset(none, 0, sizeof(none));
++	runScript(s, false, false, none);
++	memcpy(p, head, 3);
++	_res->unlock(rtScript, s);
++	auto loopStep = [&]() {
++		int delta = VAR_TIMER_NEXT != 0xFF ? VAR(VAR_TIMER_NEXT) : 4;
++		delta = CLIP(delta, 1, 15);
++		decreaseScriptDelay(delta);
++		_talkDelay = MAX(0, _talkDelay - delta);
++		displayDialog();
++		runAllScripts(); walkActors(); _sound->stopAllSounds();
++		moveCamera();
++		VAR(VAR_CAMERA_POS_X) = camera._cur.x;
++		for (int n = 1; n < _numActors; ++n)
++			if (_actors[n]->isInCurrentRoom() && _actors[n]->_costume) { _actors[n]->animateCostume(); _actors[n]->_needRedraw = false; }
++		VAR(VAR_HAVE_MSG) = _haveMsg;
++		_drawObjectQueNr = 0;
++		return delta;
++	};
++	auto textOf = [&](int from, int to) {
++		Common::String line;
++		for (int i = MAX(0, from); i < to && _charsetBuffer[i] && line.size() < 255; ++i) {
++			const byte c = _charsetBuffer[i];
++			if (c >= 32 && c < 127) line += (char)c;
++			else if (!line.empty() && line.lastChar() != ' ') line += ' ';
++			if ((c == 0xFF || c == 0xFE) && i + 1 < to && _charsetBuffer[i + 1]) ++i;
++		}
++		while (!line.empty() && line.lastChar() == ' ') line.deleteLastChar();
++		return line;
++	};
++	struct Seen { int costume = -1, x = 0, y = 0, elevation = 0, facing = 0, frame = 0; int limbs[16]; };
++	Common::Array<Seen> seen;
++	seen.resize(_numActors);
++	Common::HashMap<int, int> pictures;
++	Common::Array<int> rooms;
++	int room = -1, cam = -32768, pos = -1;
++	bool shown = false;
++	Common::String message;
++	unsigned tick = 0;
++	B::begin();
++	auto record = [&]() {
++		if (_currentRoom != room) {
++			room = _currentRoom; cam = camera._cur.x;
++			B::room(tick, room, cam);
++			if (rooms.empty() || rooms.back() != room) rooms.push_back(room);
++			pictures.clear();
++			for (Seen &a : seen) a.costume = -1;
++			for (int i = 1; i < _numLocalObjects; ++i)
++				if (_objs[i].obj_nr) { const int pic = getState(_objs[i].obj_nr); pictures[_objs[i].obj_nr] = pic; B::object(tick, _objs[i].obj_nr, pic); }
++		} else if (camera._cur.x != cam) {
++			cam = camera._cur.x;
++			B::camera(tick, cam);
++		}
++		for (Common::HashMap<int, int>::iterator i = pictures.begin(); i != pictures.end(); ++i) {
++			const int pic = getState(i->_key);
++			if (pic != i->_value) { i->_value = pic; B::object(tick, i->_key, pic); }
++		}
++		for (int n = 1; n < _numActors; ++n) {
++			Actor *a = _actors[n];
++			Seen &was = seen[n];
++			const bool here = a->isInCurrentRoom() && a->_visible && a->_costume;
++			if (!here) {
++				if (was.costume > 0) { B::actor(tick, n, 0, 0, 0, 0, 0, 0, nullptr, 0); was.costume = 0; }
++				continue;
++			}
++			Seen now;
++			now.costume = a->_costume; now.x = a->getPos().x; now.y = a->getPos().y; now.elevation = a->getElevation(); now.facing = a->getFacing(); now.frame = a->_frame;
++			for (int l = 0; l < 16; ++l) now.limbs[l] = a->_cost.curpos[l];
++			if (was.costume == now.costume && was.x == now.x && was.y == now.y && was.elevation == now.elevation && was.facing == now.facing && was.frame == now.frame &&
++				!memcmp(was.limbs, now.limbs, sizeof(now.limbs))) continue;
++			was = now;
++			B::actor(tick, n, now.costume, now.x, now.y, now.elevation, now.facing, now.frame, now.limbs, 16);
++		}
++		const Common::String text((const char *)_charsetBuffer);
++		if (_haveMsg && (text != message || _charsetBufPos != pos) && _charsetBufPos > 0) {
++			const int from = text == message && _charsetBufPos > pos ? pos : 0;
++			message = text; pos = _charsetBufPos;
++			const Common::String page = textOf(from, pos);
++			if (!page.empty()) { B::text(tick, _string[0].color, _string[0].xpos, _string[0].ypos, page.c_str()); shown = true; }
++		} else if (!_haveMsg && shown) {
++			B::text(tick, 0, 0, 0, "");
++			shown = false; message.clear(); pos = -1;
++		}
++	};
++	record();
++	bool done = false;
++	for (int n = 0; n < 60 * 60 * 10 && !shouldQuit(); ++n) {
++		tick += loopStep();
++		record();
++		bool locals = false;
++		for (uint k = 0; k < NUM_SCRIPT_SLOT; ++k) locals = locals || (vm.slot[k].status != ssDead && vm.slot[k].number >= _numGlobalScripts);
++		if (!isScriptRunning(s) && !locals) { done = true; break; }
++	}
++	const int verbs = VAR(VAR_VERB_SCRIPT), endRoom = _currentRoom;
++	B::end(tick, endRoom, verbs);
++	quiet();
++	scummverseRestore(kept);
++	_sentenceNum = 0; _drawObjectQueNr = 0;
++	if (shouldQuit()) { problem = "stopped"; return false; }
++	bool as = done && verbs == w->verbs;
++	if (!done) mismatch("its scripts not done after steps", 60 * 60 * 10, tick);
++	if (verbs != w->verbs) mismatch("the verb script it leaves", verbs, w->verbs);
++	int want = 0;
++	while (want < 6 && w->rooms[want]) ++want;
++	if ((int)rooms.size() != want) { mismatch("its rooms in turn, how many", rooms.size(), want); as = false; }
++	for (int k = 0; k < want && k < (int)rooms.size(); ++k) if (rooms[k] != w->rooms[k]) { mismatch("a room in turn", rooms[k], w->rooms[k]); as = false; }
++	if (!as) { problem = "not as its script"; return false; }
++	const int bytes = B::written(nullptr, 0);
++	if (bytes <= 0) { problem = "not a whole end scene file"; return false; }
++	Common::Array<byte> data;
++	data.resize(bytes);
++	B::written(data.data(), bytes);
++	Common::DumpFile *dump = new Common::DumpFile();
++	if (!dump->open(file, true)) { delete dump; problem = "cannot write cache"; return false; }
++	Common::ScopedPtr<Common::WriteStream> compressed(Common::wrapCompressedWriteStream(dump));
++	compressed->write(data.data(), data.size());
++	compressed->finalize();
++	if (compressed->err()) { problem = "cannot write cache"; return false; }
++	debug(1, "SCUMMVERSE world things: %s end scene of global script %d: %u ticks, %d bytes, rooms %d, ends in room %d with verb script %d", gameid, s, tick, bytes, rooms.size(), endRoom, verbs);
++	return true;
++}
++
+ // The things where the game puts them ("<game>-things.svo", the new
+ // engine's step 2d): from the game's own start (after its verb panel),
+ // each room set up again and its entry script run, as on arriving; the
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0fee308e..b088387f 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -36,6 +36,7 @@
+ #include "common/scummverse_duel_fists_engine.h"
+ #include "common/scummverse_duel_echo_engine.h"
+ #include "common/scummverse_talks_engine.h"
++#include "common/scummverse_endscene_engine.h" // (from 0628a)
+ #include "common/scummverse_stage_engine.h"
+ #include "common/scummverse_story.h"
+ #include "common/scummverse_tour.h"
+@@ -30335,6 +30336,27 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone, theEnd->ends}) _kept.erase(g * 65536 + v);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0628a the end's closing scenes, kWorldEndScenes: its file read
++	// whole (common/scummverse_endscene.h), its rooms in turn the row's, its
++	// end the row's verb script in the last of them, with lines, people and
++	// things in it; not played yet (0628b), so 0624's end still told.)
++	const WorldEndScene *closing = theEnd ? worldEndScene(g) : nullptr;
++	Common::Array<byte> endData;
++	if (closing && worldExportVersion("loom") >= 59 && read(Common::String::format("%s-end.svd", kWorldGames[g].gameid), endData)) {
++		what = "the end's closing scenes: global script 106 from 0x354, recorded (rooms 2, 23, 34, 2)";
++		++c.cases;
++		int want = 0;
++		while (want < 6 && closing->rooms[want]) ++want;
++		int rooms[8], endRoom = 0, endVerbs = 0;
++		bool ok = check(EndSceneBridge::read(endData.data(), endData.size()), "the end scene file not read whole");
++		const int count = ok ? EndSceneBridge::rooms(rooms, 8) : 0;
++		bool inTurn = count == want;
++		for (int k = 0; inTurn && k < want; ++k) inTurn = rooms[k] == closing->rooms[k];
++		ok = ok && check(inTurn, "the end scene's rooms not in the row's turn");
++		ok = ok && check(EndSceneBridge::ending(endRoom, endVerbs) && endVerbs == closing->verbs && endRoom == closing->rooms[want - 1], "the end scene not ending with the row's verb script in its last room");
++		ok = ok && check(EndSceneBridge::length() > 0 && EndSceneBridge::countOf(EndScene::kActor) > 0 && EndSceneBridge::countOf(EndScene::kText) > 0 && EndSceneBridge::countOf(EndScene::kObject) > 0, "the end scene without time, people, lines or things");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (From 0626 the view from room 4: 177 tapped twice before the owls have
+ 	// flown, its two lines, its class 4 kept (+ 311), in room 4; 176 tapped
+ 	// twice: local script 202, the owls' scene, bit 216.5 kept, 175
