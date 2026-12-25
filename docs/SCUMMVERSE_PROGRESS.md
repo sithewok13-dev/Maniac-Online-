@@ -45834,3 +45834,106 @@ Not tested on an iPhone.
   0507's moneys and 0660's goes. replayed in stack18 over 0550-0613:
   kWorldTalkBegins 38 (its 2 on the stack's 36, 0550's and 0556's); its
   arrival rows after 0556's; Sam & Max's row 55 kept once.
+
+## Patch 0661 — the own-answers sum, with 0484's scene records left out (fix in landed code)
+
+Base: 0660 (live + the final 0491, 0507, 0508 and 0509, with 0484, + 0660). Sandbox and its suite
+only; the export, catalog and Story mode are untouched. No version change.
+
+### What was wrong
+- The verbs self-test counts each game's records of one thing as its own sentences answer
+  (`OwnRecords::all`), then plays them, and requires seen + away + unshown == all.
+- 0424 left one kind of record out of both: one whose kWorldValueReaders row takes the one played
+  elsewhere at its game's start (`goesValued`).
+- 0484 added a second kind: a record with a row read in its place's scene, kWorldRowScenes
+  (`sceneValued`; Monkey Island 2's bar's stool, played by mi2LargoPlayed instead). Its comment
+  calls it an exclusion like 0424's ("nor a record ..."). But it was only skipped where the
+  records are played (the loop's `continue`), not left out of `all`.
+- So in Monkey Island 2, 3 records were counted in `all` and in no bucket: 6115 seen + 62 away +
+  0 unshown = 6177, against all = 6180. The verbs self-test exited 17 on every stack with 0484
+  since it landed. test_sandbox_engine.py stopped at "FAIL: sandbox verbs", and its own check of
+  the same printed line ("Monkey Island 2's things as its own sentences answer") failed after it.
+
+### What changed
+- engines/scummverse/sandbox.cpp:
+  - `all` now leaves out a `sceneValued` record, as it leaves out 0424's `goesValued`.
+  - Leaving it out is a tallied skip. Each such record is counted (`scened`) and listed by
+    room/thing/verb. Each record the play loop skips for sceneValued (and for no earlier reason)
+    is counted and listed too (`scenedSkipped`). The self-test fails ("its records played in
+    their place's scene not exactly those skipped (kWorldRowScenes)") unless the two counts and
+    lists are the same.
+  - A new line names them: "selftest Monkey Island 2: 3 records of one thing played in their
+    place's scene instead, not among them (kWorldRowScenes; room/thing/verb: 39/391/3 39/422/8
+    39/422/8), 3 skipped so".
+- tools/test_sandbox_engine.py: in the own-records loop, wherever Monkey Island 2's export is
+  0484's or later (v61), that line must be there, its two counts equal, and the stool (39/422)
+  among the records. The checks are lower bounds, not exact counts, so a later kWorldRowScenes
+  row needs no edit here. New PASS line: "Monkey Island 2's 3 records played in their place's
+  scene instead, left out of its sum and skipped as one (from 0661)".
+
+### Where the three records are checked instead
+- 39/391/3, the grog mug picked up in the bar: played in mi2LargoPlayed's 0437 case, twice
+  ("the grog mug (391) not picked up once served", and again after the contest is lost).
+- 39/422/8, the stool used (its two records, by the picture it is used from): played in the same
+  case, which checks the contest lost with 458 left at 2, the mug put back and not carried, and
+  bit 33 clear. Their exported answers, by every value of 458 and with the mug carried, are
+  check_bar_stool's (from 0484).
+- So nothing that was checked before is now unchecked. The sum only stops counting 3 records that
+  were never played in the records loop.
+
+### Tests
+All on this machine; Linux, native build/null; numbers from the logs.
+- Build: make exit 0. Unit tests, 27 of 27 pass, all by name:
+  - CI's build.yml list, with its flags: test_bootstrap, test_startup, test_portrait,
+    test_mobile_layout, test_seats, test_conversation, test_text, test_net (ASan/UBSan and TSan),
+    test_world (with scummverse_world.cpp) and test_talk_runtime.
+  - AGENTS.md's extra tests: test_camera, test_tour (ASan, TSan), test_stage, test_panel,
+    test_custom_characters, test_wander (ASan, TSan), test_package_ipa, test_restore, test_duel
+    (ASan, TSan), test_fists (ASan, TSan) and test_talks (ASan, TSan).
+- Full export G1 with 0661: exit 0, 1273 files, 3523 s. It is **byte-identical** to 0660's F1 and
+  F2 (diff -rq), as a sandbox-only change should be. So the two-export check is G1 against F1 and
+  F2, which are themselves identical.
+- Self-tests on G1: **verbs exit 0** (with 0660 alone it was 17), doors exit 0, tour exit 0.
+  - Verbs' Monkey Island 2 line: "6115 of 6177 records ... (62 away ...)".
+  - The new line: "3 records of one thing played in their place's scene instead ...
+    (kWorldRowScenes; room/thing/verb: 39/391/3 39/422/8 39/422/8), 3 skipped so".
+  - 0660's "ship tour: 4 of 4" and 0509's "safe: 5 of 5" still pass.
+- **Full tools/test_sandbox_engine.py on G1, unmodified: exit 0, "PASS: sandbox engine", 222 PASS
+  lines.** These include check_bar_stool, check_stan_tour, the two self-test lines above and
+  0661's new line.
+  - A first run was cut off by a container restart at 216 PASS lines with no FAIL. It was
+    rerun from the start; the numbers here are the rerun's.
+  - On 0660 alone, or any base with 0484, the suite stopped at "FAIL: sandbox verbs" after 45
+    PASS lines.
+- Mutations, each built and run through the verbs self-test on the same export:
+  - M1, `all` counting the scene records again (`c->all += counted`): "6115 of 6180 records",
+    exit 17. The sum check catches it.
+  - M2, the play loop's skip not tallied: "its records played in their place's scene not
+    exactly those skipped (kWorldRowScenes)", "0 skipped so", exit 17.
+  - Not run as a mutation: the root check's own failure (the line missing or the counts apart).
+    It is plain Python over the same line; its PASS was seen.
+- Chain check: `git apply --cached` of 0661-engine.patch on 0660's engine index: OK, and base +
+  0660 + 0661 rebuilds this tree's engine exactly. `git apply --check` of 0661-root.patch on 0660's
+  root: OK.
+- **Story differential** (tools/test_story_differential.py, `--make-stock`, `--worlds` set to 0661's
+  full export G1, on the 0661 tree, so 0660 included): exit 0, "PASS: story differential: every game
+  in Story mode as in stock ScummVM 2.9.1, frame by frame". All 12 folders were identical:
+  - maniac, zak, monkey, monkey2, loom, indy3, atlantis, tentacle, samnmax, ft, dig and comi;
+  - 3001 frames each, then 2001 more from its save;
+  - each game's main loop left and resumed.
+- Not run: test_story_engine, test_playthrough_engine and the other data suites; Story mode is
+  untouched. No iOS build and no device.
+
+### Stacker counts
+- Patch 0661: sandbox.cpp and tools/test_sandbox_engine.py. No catalog rows, no version, no kept classes, ValueBits,
+  session values or CarriedValues.
+- Monkey Island 2's own-records line now reads "6115 of 6177 records" (before, "of 6180"). Any
+  later patch that adds Monkey Island 2 scene rows to kWorldRowScenes will see its records left
+  out of `all` too, as intended.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0660: no version change; its counting split
+  (counted/scened) in place of the stack's one line (the same conditions);
+  its skip tally inside the skip, with 0630's RC lines before and after
+  kept. replayed in stack18 over 0550-0613: merged clean.

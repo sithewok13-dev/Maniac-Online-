@@ -6292,6 +6292,16 @@ if __name__ == '__main__':
                                                               or (gameid == 'comi' and (worlds/'comi-65.svw').exists() and own.group(15) == '0')
                                                               or (ninth and (int(own.group(16)) < least_several.get(gameid, 1) or int(own.group(16)) > most_several.get(gameid, int(own.group(16))) or own.group(17) == '0' or int(own.group(18)) < least_past.get(gameid, 0)))):
                 raise SystemExit(f'FAIL: {title}\'s things as its own sentences answer (export {title} again: tools/export_worlds.py)\n' + output[-2000:])
+            # (From 0661 the records played in their place's scene instead,
+            # kWorldRowScenes: left out of the sum above, but counted, listed
+            # and the same as those skipped. Monkey Island 2's bar's stool among
+            # them since 0484; its answers are check_bar_stool's.)
+            scened = re.search(re.escape(f"selftest {title}: ") + r"(\d+) records of one thing played in their place's scene instead, not among them \(kWorldRowScenes; room/thing/verb:([ \d/]*)\), (\d+) skipped so", output)
+            if gameid == 'monkey2' and answers.exists() and exported_since(worlds, 'monkey2', 61) and (not scened or scened.group(1) != scened.group(3)
+                                                                                          or not any(t.split('/')[:2] == ['39', '422'] for t in scened.group(2).split())):
+                raise SystemExit(f'FAIL: {title}\'s records played in their bar\'s scene not counted and skipped as one (kWorldRowScenes; from 0661)\n' + output[-2000:])
+            if scened:
+                print(f'PASS: {title}\'s {scened.group(1)} records played in their place\'s scene instead, left out of its sum and skipped as one (from 0661)')
             # (From 0267, its things file "SVOA" (its export from 0267's
             # version on writes it): what its answers make touchable or
             # untouchable, as its game's scripts set or clear their classes,
