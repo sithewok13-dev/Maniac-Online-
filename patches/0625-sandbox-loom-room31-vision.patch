@@ -1,0 +1,124 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index d1e0580d..c2f1613e 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -707,7 +707,9 @@ static const int kWorldExportVersion = 25;
+ // 0623 again (room 51 arrived at, 743 and global script 105, 742's
+ // drafts, 741 and global script 102 on to room 66, a place now):
+ // "loom-v54"; from 0624 again (Transcendence on room 66's 833, global
+-// script 106 played to its end's lines, kWorldGameEnds): "loom-v55".
++// script 106 played to its end's lines, kWorldGameEnds): "loom-v55"; from
++// 0625 again (room 31's way across kept, 525's vision, global script 111):
++// "loom-v56".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1177,7 +1179,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+-		same(gameid, "loom") ? 30 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624)
++		same(gameid, "loom") ? 31 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -4339,6 +4341,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// script 105, 274's tap); 275's class 3: see kWorldKeptClasses.)
+ 	{2, 0x8000 + 3502, {1, 0, 0, 0}}, {2, 0x8000 + 3503, {1, 0, 0, 0}}, {2, 0x8000 + 3531, {1, 0, 0, 0}},
+ 	{2, kWorldDraftHeard + 13, {1, 0, 0, 0}}, {2, kWorldDraftHeard + 14, {1, 0, 0, 0}}, {2, kWorldClassValue + 310, {1, 0, 0, 0}},
++	{2, 0x8000 + 3506, {1, 0, 0, 0}}, // (from 0625 room 31's way across, bit 219.2, set by Emptying on 523, local script 201, cleared by 202: see kWorldValueArrivals)
+ 	{2, 0x8000 + 3442, {1, 0, 0, 0}}, // (from 0624 the end: bit 215.2 as global script 106 leaves it, kWorldGameEnds)
+ 	{2, 0x8000 + 3537, {1, 0, 0, 0}}, // (from 0622 Unmaking on the sanctuary's 272, global script 104, bit 221.1, on to room 51: see kWorldComesBacks)
+ 	{2, kWorldClassValue + 127, {1, 0, 0, 0}}, {2, kWorldClassValue + 128, {1, 0, 0, 0}}, // (from 0523 room 47's vision seen, 697's class 3, and 703 touchable: see kWorldKeptClasses)
+@@ -5394,6 +5397,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// (From 0356 Loom's sphere and chalice, each in a level of its room: see
+ 	// kWorldValueAlsos.)
+ 	{2, 18, 370, kWorldVerbLook, 0, 0, 0, 0, 198, 0, 0, 0},
++	// (From 0625 room 31's 525 tapped twice: global script 111, a vision
++	// through room 86 and back by Var[198], as the sphere's: see
++	// kWorldValueAlsos.)
++	{2, 31, 525, kWorldVerbLook, 0, 0, 0, 0, 198, 0, 0, 0},
++	// (And Emptying on 523 and backwards on 524, local script 203, by bit
++	// 219.2, which it toggles (201 sets it, 202 clears it), as the chalice's.)
++	{2, 31, 523, 38, 0, 0, 0, 0, 0x8000 + 3506, 0, 0, 0}, {2, 31, 524, 54, 0, 0, 0, 0, 0x8000 + 3506, 0, 0, 0}, // (38 and 54: Emptying, and backwards)
+ 	// (From 0362 room 16's workers: see below.)
+ 	{2, 16, 350, 39, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 16, 350, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (39 and 55: Invisibility, and backwards)
+ 	{2, 20, 390, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, {2, 20, 391, 55, 0, 0, 0, 0, 0x8000 + 3471, 0, 0, 0}, // (from 0378 room 20's glassmakers: see below)
+@@ -6883,6 +6893,9 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	// (From 0356 Loom's sphere by the level its room is shown at, 113 (room
+ 	// 18's upper hall, 369), and its chalice so (room 22's top, 353).)
+ 	{2, 18, 370, kWorldVerbLook, 0, 198, 113}, {2, 22, 405, kWorldVerbLook, 0, 0x8000 + 3514, 113},
++	// (From 0625 room 31's 525 likewise by bit 219.2, which shows it: global
++	// script 111's vision, as the sphere's 65.)
++	{2, 31, 525, kWorldVerbLook, 0, 198, 0x8000 + 3506},
+ 	// (From 0396 Zak's cabin's bins by how many were opened, and its oxygen
+ 	// tank by the stewardess at the galley: see kWorldValueReaders.)
+ 	{11, 11, 249, kWorldVerbOpen, 0, 248, 101}, {11, 11, 250, kWorldVerbOpen, 0, 248, 101}, {11, 11, 251, kWorldVerbOpen, 0, 248, 101},
+@@ -7667,6 +7680,11 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	// played already, in room 9 or here, 743 untouchable
+ 	// (kWorldArrivalClasses), actor 5 not there.)
+ 	{2, 51, 0x8000 + 3531, 1, 1, 0, 0, 0, 0, 0, 0},
++	// (From 0625 Loom's room 31 by bit 219.2 (its entry, read with descumm,
++	// nothing copied: local script 201 with it, 202 without): 523
++	// untouchable, 524 and 525 touchable, 530 to 533 drawn (`drawn`), box 7
++	// open.)
++	{2, 31, 0x8000 + 3506, 1, 1, 0, 0, 1, 0, 0, 0},
+ 	{3, 61, 118, 2, 2, 0, 0, 1, 0, 0, 0}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
+ 	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
+ 	{2, 18, 113, 369, 369, 0, 0, 0, 0, 0, 0}, // (from 0353 its upper hall, first: see kWorldEntriesFrom)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 5c5c22cc..9fbe463c 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -29147,6 +29147,42 @@ SandboxEngine::LoomIsland SandboxEngine::loomGlassTowerPlayed() {
+ 		}
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0625 room 31's way across, bit 219.2 kept (kWorldValueArrivals):
++	// Emptying on 523, local script 201: 219.2 set, 523 untouchable, 524 and
++	// 525 touchable; so through a save and a load and come into again; 525
++	// tapped twice three times and once more: global script 111's visions by
++	// Var[198] in turn; Emptying backwards on 524, 202: 219.2 clear, 525
++	// untouchable, 523 touchable; so come into again.)
++	const int across = 0x8000 + 3506;
++	if (g >= 0 && installed(g, 31) && worldKeptValue(g, across)) {
++		what = "room 31's way across and 525's visions: Emptying on 523, 525 tapped twice in turn, Emptying backwards on 524 (room 31)";
++		++c.cases;
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++		_kept[g * 65536 + kWorldDraftHeard + emptying] = 1;
++		bool ok = check(PanelBridge::valueAnswered(g, 31, 525, kWorldVerbLook, 0, 0, 0, worldValueKey(0, 1)), "525 tapped twice not filed by Var[198] with bit 219.2 (kWorldValueReaders, kWorldValueAlsos)");
++		ok = ok && check(enter(g, 31, 0, problem) && shown(523) && !shown(524) && !shown(525) && keptValue(g, across) == 0, "room 31 not as its entry shows it without bit 219.2 (523 touchable, 524 and 525 not)");
++		ok = ok && check(tapMiddle(523) && _chosen == thingIn(523) && (settle(), spun(emptying)) && _room == 31 && keptValue(g, across) == 1 && shown(524) && shown(525) && !shown(523), "Emptying on 523 not playing local script 201 (219.2 kept, 524 and 525 touchable, 523 not)");
++		_chosen = -1; PanelBridge::unchoose();
++		ok = ok && check(saved() && _room == 31 && keptValue(g, across) == 1 && enter(g, 31, 0, problem) && shown(525) && shown(524) && !shown(523), "bit 219.2 and room 31 by it not kept through a save and a load and come into again");
++		// (Come into with 219.2 kept and nothing touched here yet: as its entry
++		// shows it, kWorldValueArrivals.)
++		fresh();
++		_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++		_kept[g * 65536 + kWorldDraftHeard + emptying] = 1;
++		_kept[g * 65536 + across] = 1;
++		ok = ok && check(enter(g, 31, 0, problem) && shown(525) && shown(524) && !shown(523), "room 31 come into with bit 219.2 kept not as its entry shows it (local script 201: 524 and 525 touchable, 523 not)");
++		const int counts[4] = {1, 2, 0, 1};
++		for (int n = 0; ok && n < 4; ++n) {
++			ok = check(twice(525) && _game == g && _room == 31 && keptValue(g, 198) == counts[n], "a vision of 525 not as its count has it (198 after it)");
++			_chosen = -1; PanelBridge::unchoose();
++		}
++		ok = ok && check(tapMiddle(524) && _chosen == thingIn(524) && (settle(), spun(emptying + 16)) && _room == 31 && keptValue(g, across) == 0 && !shown(525) && shown(523), "Emptying backwards on 524 not playing local script 202 (219.2 clear, 525 untouchable, 523 touchable)");
++		_chosen = -1; PanelBridge::unchoose();
++		ok = ok && check(enter(g, 31, 0, problem) && !shown(525) && shown(523), "room 31 come into again with 219.2 clear showing 525");
++		_kept.erase(g * 65536 + across); _kept.erase(g * 65536 + 198);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	const bool tower = g >= 0 && installed(g, 16) && installed(g, 17) && installed(g, 22) && worldLinkFrom(g, 17, 353) && worldLinkFrom(g, 16, 348) && worldKeptValue(g, full) && worldKeptValue(g, told) &&
+ 		PanelBridge::valueAnswered(g, 22, 405, kWorldVerbLook, 0, 0, 0, worldValueKey(0, 353));
+ 	if (tower) {
+@@ -42979,7 +43015,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0356) Loom's sphere's visions and its glass tower, as a player
+ 	// plays them (loomGlassTowerPlayed).
+ 	const LoomIsland tower = loomGlassTowerPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's glass tower: %d of %d played as a player plays them (the sphere's visions in turn; room 22's top from room 17, its chalice told of, filled and emptied; its middle from room 16; the castle's way in before and after one has been past it), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's glass tower: %d of %d played as a player plays them (the sphere's visions in turn; room 31's way across and 525's visions; room 22's top from room 17, its chalice told of, filled and emptied; its middle from room 16; the castle's way in before and after one has been past it), %d kept through saves and loads; %d failed",
+ 		tower.played, tower.cases, tower.kept, tower.failed);
+ 	failed += tower.failed;
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366

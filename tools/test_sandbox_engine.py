@@ -5194,6 +5194,8 @@ if __name__ == '__main__':
         # then to 45 once room 47 is come into; through saves and loads.
         tm = re.search(r"selftest Loom's glass tower: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         towerCases = 3 if exported_since(worlds, 'loom', 33) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 18, 20, 22, 43, 44, 45, 46, 47)) else 0
+        if towerCases and exported_since(worlds, 'loom', 56) and (worlds/'loom-31.svw').exists():  # (from 0625 room 31's way across and 525's visions)
+            towerCases = 4
         if not tm or tm.group(4) != '0' or tm.group(1) != tm.group(2) or int(tm.group(2)) < towerCases or (towerCases and int(tm.group(3)) < 3):
             raise SystemExit('FAIL: Loom\'s sphere\'s visions or its glass tower (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {tm.group(1)} of Loom\'s sphere\'s visions and glass tower played as a player plays them, {tm.group(3)} kept')

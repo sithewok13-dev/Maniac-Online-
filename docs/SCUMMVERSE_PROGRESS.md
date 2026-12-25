@@ -47701,3 +47701,92 @@ From its builder's state notes ("Story differential, literal results"): the stac
 - Stacked in stack19 on 0623: loom 30 (v55); kWorldGameEnds after the
   stack's endings; its export_worlds check after 0590's moneys check. Not
   tested on an iPhone.
+
+## Patch 0625 — Loom: room 31's way across and 525's vision (loom export version 56)
+
+What the original does (Loom EGA, read with descumm, nothing copied):
+- Emptying (kind 38) on 523 and Emptying backwards (kind 54) on 524 start local 203, a cut-scene that toggles by bit 219.2 (3506).
+  - Clear: it runs 201, which sets 3506, makes 523 untouchable and 524 and 525 touchable, draws 530-533 and opens box 7.
+  - Set: it runs 202, the reverse, drawing 526-529 and shutting box 7.
+- The entry runs 201 with 3506 set, else 202.
+- 525 tapped twice is global 111, a vision through room 86 and back to room 31, by Var[198] (0 to 1 to 2 to 0; kept since 0356, as the sphere's). 525's drafts are local 204.
+
+Before this patch, 3506 was not kept: room 31 came into again always ran 202, and 525 had no answers.
+
+What changed (Explore only; Story mode untouched):
+- Catalog:
+  - kWorldKeptValues {3506, {1}};
+  - kWorldValueArrivals {2, 31, 3506, 1, 1, 0, 0, drawn 1, ...};
+  - readers {2, 31, 525, Look, ..., 198} and also {2, 31, 525, Look, 0, 198, 3506}, as the sphere's;
+  - readers {2, 31, 523, 38, ..., 3506} and {2, 31, 524, 54, ..., 3506}, approved by the coordinator. These two are a deviation from the design: without them Emptying's 219.2 is never kept, because plain answers carry no kept values. The chalice works the same way.
+  - The version is loom-v56.
+- Not added: the design's kWorldValueRevealeds row {2, 31, 525}. The export was byte-identical without it (525's reader already runs it), so it is redundant.
+- Sandbox: a case in the glass tower check, "room 31's way across and 525's visions":
+  - 525's vision filed by Var[198] with 219.2;
+  - room 31 without 219.2 as its entry shows it;
+  - Emptying on 523: 219.2 kept, 524 and 525 touchable, 523 not;
+  - through a save and a load, and come into again;
+  - come into fresh with 219.2 kept, as the entry shows it;
+  - 525 tapped twice four times: Var[198] at 1, 2, 0 and 1;
+  - Emptying backwards on 524: 219.2 clear, 525 untouchable, 523 touchable;
+  - come into again.
+- Tests:
+  - test_panel 0625 case;
+  - the Last Crusade check's "no other arrival draws" assert narrowed to that game. It was an exclusive assert on a shared table.
+  - test_sandbox_engine.py: towerCases 4 at loom-v56 with loom-31.svw. The case lives in the glass tower check, not the levels check the design named (26).
+
+For the stacker: kept values +1 (3506); value arrivals +1 (room 31, drawn); readers +3; alsos +1. The version is Loom export 31 (loom-v56), provisional. No kept classes, ValueBits, session values, CarriedValues or format bumps.
+
+Tested:
+- build; test_panel 202 PASS;
+- Loom-only export: rc 0, no warnings in its full log; only room 31's records changed vs 0624 (525's visions; 524's from both pictures);
+- verbs: Loom glass tower 4 of 4, tower and workers 25 of 25;
+- doors as before.
+
+Mutations:
+
+| Mutation | Caught by |
+|---|---|
+| 525's reader by 3506 | test_panel, verbs |
+| arrival dropped | test_panel, verbs |
+| kept value dropped | test_panel only; the verbs case is then skipped, and test_sandbox_engine's towerCases 4 counts that |
+| 523's reader dropped | test_panel, verbs |
+| the also dropped | test_panel, verbs |
+| 524's reader dropped | test_panel only. The verbs case still sees 219.2 clear after Emptying backwards, cause not traced |
+
+Chain check from the final loomd base (e6a3c9776, r971bc3a0) is OK: e0625 cdcb2e77, r0625 532ce6ca.
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1276 files).
+  - Against 0624's full export only Loom's files changed: loom-things.svo and loom-v56.svx.
+  - Full verbs, doors and tour self-tests PASS (Loom's tower and workers 25 of 25).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+  - Rerun after the fixes (see 0624's fix A): one new full export with the fixed binary, identical to the earlier complete one (1 and 3). The self-tests and ut ran with the fixed binary and snapshot.
+- Final trees: e0625 f8766bb2, r0625 532ce6ca. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0624: loom 31 (v56); applied without conflict. Not
+  tested on an iPhone.
