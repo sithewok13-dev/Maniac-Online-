@@ -47017,3 +47017,88 @@ Not tested on an iPhone.
   373 (+ 293 to + 369 held): 374 rows. Its count asserts still read 293, as
   its builder's table had; 0621's commit sets them to 374, each with its
   rows' history. Not tested on an iPhone.
+
+## Patch 0605 — every kWorldDoorLocks row of a door read (locked while any is so), by fields; no game's behaviour changes yet
+
+Written on the live tree at 8591b97 plus 0497, 0503, 0538 (FINAL) and 0600, as an increment on 0600. It touches none of 0601–0604's code: the stacker can put it anywhere after 0600, before The Curse's ship patch (D5). The coordinator ruled (2026-12-25) that it be its own patch.
+
+Story mode is untouched: this changes only the Explore sandbox and its catalog helper.
+
+### Why
+The Curse's ship (D5, comi15's design) shuts room 18's door 479 while either of two bits (53, 54) is set: two rows for one door. Until now `worldDoorLock` returned only a door's first row, and the sandbox's `doorLocked` read only that row.
+
+### What this patch changes
+- **Catalog**: `worldDoorLockAt(game, room, door, at)` gives the at-th row of a door, matched by its fields (game, room, door). It never compares or subtracts row addresses: these tables are static const in a header, one copy per translation unit. `worldDoorLock` is now the first row, `worldDoorLockAt(..., 0)`, as before.
+- **Sandbox**:
+  - `doorLocked` reads every row of the door and returns the first one at its `locked` value. A door is locked while any of its rows is so.
+  - The tour's way through a locked door clears each of its rows in turn, at most 64.
+- **Export**: unchanged; its lock check already loops over every row.
+- **test_panel**:
+  - Each row is found as the at-th of its door by fields, rows follow in their order, and nothing is past them.
+  - It prints the count of doors with more than one row: 0 at this patch, in every game.
+
+### Every door with more than one row
+None in any game at 0605 (test_panel: 8 rows, 0 doors with more than one). So every door reads exactly as before, and no export or self-test can differ. D5 will add the first such door (comi room 18, door 479).
+
+### Tests
+### Rebased onto 0538 (FINAL) — these are the results for the patches in this folder
+The tree was 8591b97 + 0497 + 0503 + 0538 (comid1's FINAL, persist/comid1/0538/) + 0600 + 0605.
+- 0600 was 3-way applied, with conflicts only in:
+  - the comi version comment and line (now 21 from 0538, 22 from 0600);
+  - comiThingsPlayed's summary string (both kept);
+  - test_panel's version asserts and blocks (both kept; 0538's exact `== + 21` made `>= + 21`);
+  - test_sandbox_engine's comi case (both kept).
+- The 0680 rule: 0600's helpers (worldBlinkAt, worldBlink, worldBlinkDelay) and 0605's worldDoorLockAt are `static inline`.
+- **Build**: make 0.
+- **CI's build.yml list, with CI's flags**, on 0538+0600 (built in a separate tree) and on 0538+0600+0605:
+  - test_startup PASS
+  - test_portrait PASS
+  - test_mobile_layout PASS
+  - test_seats PASS
+  - test_conversation PASS
+  - test_text PASS
+  - test_net PASS (ASan/UBSan)
+  - test_net-tsan PASS
+  - test_world PASS (with scummverse_world.cpp)
+  - test_talk_runtime PASS
+  - test_bootstrap: not applicable in a work tree whose engine HEAD is a local commit. On the original checkout it had not finished after 20 minutes, so it was not run to completion.
+- **Further unit tests** (run-all.sh, ASan/UBSan and TSan): camera, tour (+tsan), stage, panel, world, wander (+tsan), net (+tsan), restore, duel (+tsan), fists (+tsan), echo (+tsan), talks (+tsan), and portrait, mobile_layout, seats, conversation again. All PASS.
+- **Full exports** (0538+0600+0605): f1 with the binary before the `static inline` change, f2 with the final binary.
+  - Both exit 0, with 1274 files each, and are byte-identical to each other.
+  - Against 0538's full export (bin-0538), only comi files differ: comi-things.svo, comi-talks.svq, and comi-v46.svx → comi-v47.svx.
+  - No kWorldBlinks or kWorldLeftSets warnings.
+- **Self-tests** (final binary): verbs, doors and tour exit 0. The Curse's things: 23 of 23 (0538's way in and 0600's chain among them).
+- **Data suite**: `tools/test_sandbox_engine.py game-data/mm-dos --worlds <the export>` exits 0 on the rebased tree (the run 0538 alone didn't have).
+- **Not repeated on the rebased tree**: the mutations, which were run on 0503+0600 (below); only the base changed under them.
+- **git apply --cached**: 0538 → 0600 → 0605 apply in turn, engine and root, on "0503".
+
+### Earlier results (before the rebase)
+All runs were on the 0600 tree plus this patch.
+- **Build**: make 0. Unit tests: 23 of 23.
+- **test_panel**: passes. New line: "from 0605 every row of a door's locks read (kWorldDoorLocks: 8 rows, 0 doors of more than one)".
+- **Full exports**: twice, exit 0, 1274 files each, byte-identical to each other and to 0600's export in every game, comi included. No export warnings.
+- **Self-tests** on that export: verbs, doors and tour exit 0. The Curse's things: 22 of 22.
+- **Data suite**: tools/test_sandbox_engine.py exits 0 (213 PASS lines).
+- **Mutation**: `worldDoorLockAt` matching a row without its room is caught by test_panel (the indy3 corridor rows, 0374's block).
+- **Not testable yet**: whether the sandbox reads a door's second row, because no game has one until D5. Reverting `doorLocked` to the first row only gives identical results today. D5's self-test will cover it, on room 18's 479.
+- **git apply --cached --check**: the engine patch applies to "0600 engine" and also to "0503 engine"; the root patch applies to "0600 root".
+
+### For the stacker
+- Expected neighbours touching the same helpers:
+  - digbuild's D8a, which turns 0513's worldDoorLockAfter from an address compare into a field compare;
+  - stack16's 0680, the root fix for the bug class (static inline helpers).
+- This patch only adds a field-matched lookup and loops over it. It stays correct under either change.
+- test_panel's 0374 block still contains `worldDoorLock(indy3, l.room, l.door) == &l`, an address compare in one translation unit, left for 0680. Under 0605 it still holds, because no indy3 door has two rows.
+- 0377's `locked == 1` count is over all games: D5 must narrow it to indy3.
+
+- **Story differential**: tools/test_story_differential.py game-data/mm-dos on 0538 + 0600 + 0605, engine "0605 engine" dbaa3717 (a clean clone built with its own configure), --ours that build, --stock (the builder's scratch) (built from the pin 9d9b9e93), --worlds (the builder's scratch) (this tree's full export, comi-v47): rc 0. All 12 games identical, and 12 of 12 continue runs identical. It was first run at about 06:30Z and re-run at about 16:15Z for the line below.
+  - The literal line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:" (followed by its per-game list).
+  - Run on the 0601 merge too: the 0602 and 0604 gates ran on 0538 + 0600 + 0601 + 0605, both "PASS: story differential", rc 0.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0603: its root did not apply on the stacked
+  test_panel at once; its case went in by hand after 0600's PASS line, word
+  for word. Its multi-row door locks duplicate 0513's (in the stack): 0513's
+  loop (worldDoorLockAfter) is kept, and only 0605's `static inline
+  worldDoorLockAt` helper is added. Not tested on an iPhone.
