@@ -49515,3 +49515,143 @@ Not tested on an iPhone.
 
 - Stacked in stack19 on 0644: zak 23 (v48); its picture-values rows and
   clause after the stack's. Not tested on an iPhone.
+
+## Patch 0646 (provisional number) — Zak McKracken: the scroll read at Stonehenge's altar; the yellow crystal appears (zak export version 49)
+
+Written on 8591b97 + 0495 + 0640 to 0645, as the last part of the design's Z3 that 0642 left out
+(wip/dec22/zmm6/design.md, its "Verification" fixes taking precedence over its text): Annie
+reading the scroll (79) at the altar, 651's code to its end, the yellow crystal (81) appearing
+and picked up.
+
+Every number was read with descumm from the user's copy: global script 136 (the scroll read),
+LFL 44's 651 (its code, event 0xFD) and 81's. Nothing was copied; the extracted scripts were kept
+in an ignored directory outside any repository and are deleted at the end.
+
+### What the original does
+- **79 Read** runs global script 136.
+  - By Annie (VAR_EGO 2): a cut-scene; 79 marked read (its state bit 4). In room 134 it then runs
+    651's code (a sentence, event 0xFD). Elsewhere, a delay and a line.
+  - By anyone else: a line.
+- **651's code:**
+  - While 647 is shown (the crystal of Kathmandu, 59, not on the altar): actor 12's flash and a
+    line; nothing changes.
+  - With 647 hidden, the circle is drawn (649, 650, 656, 651, 654). If 653 is shown (both
+    shards on the altar) as well:
+    - 653 and 655 are drawn while a sound plays, then hidden.
+    - 81 is drawn and made touchable.
+    - 33, 56 and 79 become no one's (owner 0).
+    - Annie walks to 81, Zak to 649 if he is there, and there is a line.
+- **81** picked up: carried.
+
+### What was wrong
+- 79's Read was filed only where it lies (room 136), as played there. Read anywhere else,
+  carried, it gave that plain line.
+- 651's code was never run, so 81 never appeared and had no answers.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders** += {11, 134, 79, Read, need kWorldCarriedNeed, reads kWorldThingPicture +
+  647, kids Annie (1 << 2)}.
+- **kWorldValueAlsos** += that row's `also`, kWorldThingPicture + 653.
+- **kWorldCarriedIns** += {11, 134, 79, Read, screen 0}: answered carried in room 134, as 0447's
+  21 in room 129. Without it the export logged the row's four runs as "not arrived at" (79 lies
+  in 136), and filed nothing.
+- **kWorldKeptValues** += kWorldThingPicture + 647 and + 653 at {1}.
+- **kWorldPictureValues** += {11, 134, 647}, {11, 134, 653}.
+- **worldExportVersion:** Zak from 48 to 49 (offset 23 to 24), marked provisional.
+
+**engines/scummverse/sandbox.cpp:**
+- **useItem:** a carried thing read now first tries the row of the place it is read in, where
+  kWorldCarriedIns has one: `valueCarried(item, Read, 1, _room)`, as carriedAnswer already does
+  for other verbs (0340, 0447). Before, Read had its own branch ahead of carriedAnswer and looked
+  only in the room the thing came from.
+  - Only this row is a Read row of kWorldCarriedIns; Indiana Jones's diary is Open and Zak's 21
+    is Use. Everything else goes on as before.
+- **The verbs case "the scroll read at the altar",** counted in the summary line ("; %d of %d of
+  the scroll read at the altar"):
+  - As Annie, carrying 33, 56, 59 and 79 in room 134, both shards put on the altar (653 shown,
+    647 still shown):
+    - 79 read: a line, 79 still hers, 81 not shown, 653 still shown.
+    - 59 put on it (647 hidden), then 79 read: 79 no longer carried, 81 shown and touchable, 653
+      hidden.
+    - 81 picked up: carried, kept through a save and a load.
+  - As Zak, the same setup with all three on the altar: 79 read gives his line, 79 is still his,
+    81 is not shown.
+
+**Root:**
+- tools/test_panel.cpp, a 0646 block: the one row (room 134, Read, kWorldCarriedNeed, Annie,
+  reading 647's picture, `also` 653's), its kWorldCarriedIns row (screen 0, none in 136 or for
+  Use), both pictures kept at 1 and read from room 134, v49. Five older blocks changed:
+  - 0340's kWorldCarriedIns block asserted the table's size exactly (6). Now at least 6; each row
+    still needs exactly one reader, as before.
+  - 0640's whitelist of Zak's `kids` rows by room gains room 134's 79 (its own block).
+  - 0307/0393's kWorldCarriedNeed contract held that Zak's such rows read nothing and have no
+    `kids`. The scroll's row is let through by name: it must read a value kept.
+  - 0322's contract that rows with an `also` have no `kids` (0396 let Zak's rows into it) lets the same row through by name.
+  - 0456's kWorldPictureValues whitelist gains 647 and 653.
+- tools/test_sandbox_engine.py:
+  - Groups 41/42 "the scroll read at the altar", from zakv >= 49.
+  - The scroll's four valued answers (carried, from picture 1, at keys 0, 1, 256 and 257:
+    647 | 653 << 8) and 81's Pick up from its picture 1, asserted in zak-things.svo.
+
+### What it does to the export (Zak-only exports, 0645's against this patch's)
+- **Answer keys 9242 to 9253:** +11, 81's verbs from its picture 1 (the picture 651's code
+  leaves it in). None lost.
+- **Valued answers 412 to 416**, read as the test suite reads them:
+  - The scroll's four (carried, from picture 1) were added.
+  - The altar's eight (0645's) are still there with the same keys. Four of them now also list 653's
+    picture among the values they leave, since 653 is a kept value now (653 shown at 1). That's why
+    a plain set comparison shows 4 "changed".
+- **The export's own counts** (debug export, equal file for file to the plain one): valued 424
+  runs became 428, 0 not arrived at (4 before the kWorldCarriedIns row); revealed things played
+  on: 22 became 23 (81).
+- **The untried-pair tally:** "424 not tried: 1 by who is played, 342 with nothing carryable to
+  use it with, 0 already carried, 0 with no answer filed for it, 81 not shown here, 0 not
+  carried" (0645: 424 = 1 + 343 + 0 + 0 + 80 + 0). One pair moved from "nothing carryable" to
+  "not shown here"; which pair was not traced.
+
+### Checks
+- **Mutations** (each applied alone, built, Zak exported again where the catalog changed, the
+  verbs self-test run, then reverted; afterwards the tree was checked equal to its snapshot:
+  RESTORED). All five were caught, each by "79 read by Annie with 59 and both shards there: 79
+  hers still, 81 not shown and touchable, or 653 shown":
+  - S1: the kWorldCarriedIns row dropped.
+  - S2: the sandbox's new Read lookup removed (no export).
+  - S3: the `also` (653) dropped.
+  - S4: the row made anyone's (no `kids`). The export then plays it as Zak, whose read is only a
+    line.
+  - S5: 653 not kept at 1.
+- **Two full exports** (every game folder here, the separate tree's binary, side by side),
+  full-z7a and full-z7b: identical (1273 files each). Against 0645's full export only
+  zak-things.svo and the mark (zak-v48.svx to zak-v49.svx) differ. Zak's file is byte-equal to
+  the Zak-only export.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z7a>`, in the separate tree: rc 0, 212 PASS lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - "1 of 1 of the scroll read at the altar".
+  - Stonehenge, its altar, the shaman's two and Annie joining each still 1 of 1.
+  - Doors as before: "1873 tried, 1861 through (1762 of 1770 at the door back)".
+- **CI build.yml's list** on that separate tree, every one rc 0: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net
+  (ASan/UBSan), test_net (TSan), test_world, test_talk_runtime (6 PASS).
+- **Story differential**, --ours the separate tree's build, --worlds full-z7a, against stock
+  2.9.1: PASS. All 12 game folders are identical frame by frame, and each is identical gone on
+  from its save.
+- **Chain:** 0645's index with 0646-engine.patch applied by `git apply --cached` gives tree
+  2681bf6d, this patch's index's own and the working tree's (CHAIN_OK). 0646-root.patch applied
+  to the 0645 root commit gives the 0646 root commit's tree (ROOT_OK).
+- test_panel (ASan/UBSan): rc 0, 201 PASS.
+
+### Not done / not tested
+- Annie reading 79 anywhere but room 134 gives the plain line filed in room 136 (as played
+  there), not global 136's own "elsewhere" line. 79's read mark (state bit 4) is not kept; in the
+  original it only stops the first-read lines from repeating.
+- In play the chain still needs 59 (Kathmandu, Z5) and 79 (Peru, reached only in the bird's
+  mind, Z6). The case carries both by setup.
+- 81 drawn while sound 31 plays: the export stops sounds, so its loop ends at once. Its end
+  state is the one filed.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0645: zak 24 (v49); its value-reader row after
+  0621's Loom rows; kWorldCarriedIns 10; its scroll exception in the stack's
+  asserts. Not tested on an iPhone.
