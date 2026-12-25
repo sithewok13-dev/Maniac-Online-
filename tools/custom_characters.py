@@ -10344,6 +10344,10 @@ def write_inc(path):
         # above it mostly empty.)
         frames = art()
         data = gzip.compress(svc(frames, colours, costume, *light, trim=bool(light)), compresslevel=9, mtime=0)
+        # (From 0686 the gzip header's OS byte fixed at 255, "unknown", as
+        # Python 3.13 writes it: 3.12 writes 3 (Unix), so the include was
+        # not the same bytes on every Python. The engine never reads it.)
+        data = data[:9] + b'\xff' + data[10:]
         tallest = frames[0][3].height
         ident = 'kWorldCustom' + name.replace(' ', '')
         lines.append(f'static const unsigned char {ident}[] = {{')

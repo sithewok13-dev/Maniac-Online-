@@ -41928,3 +41928,15 @@ engine or Story mode.
     identical, gone on from their saves too, exit 0.
 - build.yml parses as YAML (29 steps). The patch applies on cd3f79f +
   0684-root.patch. Not run in CI. Not tested on an iPhone.
+
+## Patch 0686 — The custom characters' include the same bytes on every Python: the gzip header's OS byte fixed
+
+0684 made tools/test_custom_characters.py a CI step, and it failed there:
+CI's Python 3.12 writes the gzip header's OS byte as 3 (Unix), where 3.13,
+which made the committed engine/common/scummverse_custom_cast.inc, writes
+255 ("unknown"). The compressed data was the same; only that header byte,
+once per character, differed. tools/custom_characters.py now sets it to 255
+after compressing (the engine never reads it), so the include is the same
+bytes on Python 3.11, 3.12 and 3.13 (checked: one md5 for all three, equal
+to 3.13's output). Root only: no engine patch, no exported or shown byte
+changed. Not tested on an iPhone.
