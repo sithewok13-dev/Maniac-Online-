@@ -63,6 +63,10 @@ in the data suite; about 2 minutes). Without that build the data suite (tools/te
 "SKIP: story differential ..." and a SKIPPED summary: that run has NOT checked Story mode against stock,
 so do not report it as such. `--require-stock` makes a missing stock build a failure (from 0683;
 `python3 tools/test_all_data_stock.py` checks both without game data).
+It needs a full export of THIS tree in --worlds (default build/worlds: each compared game's
+"<game>-v<N>.svx" at the version the build's catalog gives it), or our build exports at launch, a
+spurious difference; from 0685 it stops at once without one (exit 2, nothing compared; checked without
+data by `python3 tools/test_story_differential_worlds.py`).
 RESTORE POINT: tools/test_restore.cpp with engine/common/scummverse_restore.cpp (-std=c++11,
 ASan/UBSan); the mansion's use of it is in test_startup and the sandbox suite's switch.
 SWORD FIGHTING: tools/test_duel.cpp with engine/common/scummverse_duel.cpp (-lpthread; ASan/UBSan, TSan).

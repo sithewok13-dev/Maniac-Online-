@@ -75,6 +75,9 @@ jobs:
       - name: Test the data suite's stock-build skip (from 0683; no game data)
         if: matrix.backend == 'null'
         run: python3 tools/test_all_data_stock.py
+      - name: Test the story differential's worlds check (from 0685; no game data)
+        if: matrix.backend == 'null'
+        run: python3 tools/test_story_differential_worlds.py
       - name: Test the camera (from 0684; ASan/UBSan)
         if: matrix.backend == 'null'
         run: |

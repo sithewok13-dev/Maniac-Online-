@@ -54,6 +54,14 @@ closely (both run again, the frames around it written out): what differs
 entries). Screens are written as PNG files in --out only.
 
 Usage: tools/test_story_differential.py game-data/mm-dos [monkey=game-data/monkey1-vga atlantis=game-data/atlantis-dos ...]
+  --worlds DIR: REQUIRED to hold a full export of this tree (default
+  build/worlds; made by tools/export_worlds.py ... --out build/worlds with
+  this tree's build): for each game compared, the marker
+  "<game>-v<N>.svx" at the export version this build's catalog gives it
+  (worldExportVersion). Without it our build would run its launch-time
+  export before the story (a spurious "differs from frame 0", or "did not
+  start"), so from 0685 the test stops at once, before any comparison,
+  with exit 2 and the markers missing named.
   --stock DIR: a built stock ScummVM 2.9.1 null-backend build (default
   build/stock-2.9.1; with --make-stock it is made there when missing:
   git archive of engine/'s pinned HEAD, configured with build/null's options
@@ -434,6 +442,45 @@ def compare_shots(a_shot, b_shot):
     return said
 
 
+def export_versions(source):
+    """Each game's export version as the catalog in `source` (an engine/ tree) gives it
+    (worldExportVersion: kWorldExportVersion plus a game's own); {} if it cannot be read."""
+    try:
+        text = (Path(source)/'common/scummverse_world_catalog.h').read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return {}
+    base = re.search(r'static const int kWorldExportVersion\s*=\s*(\d+)\s*;', text)
+    body = re.search(r'int worldExportVersion\(const char \*gameid\)\s*\{(.*?)\n\}', text, re.S)
+    if not base or not body:
+        return {}
+    code = re.sub(r'/\*.*?\*/', '', body.group(1), flags=re.S)
+    code = re.sub(r'//[^\n]*', '', code)
+    own = {g: int(n) for g, n in re.findall(r'same\(gameid,\s*"(\w+)"\)\s*\?\s*(\d+)', code)}
+    return {g: int(base.group(1)) + own.get(g, 0) for g in ORDER}
+
+
+def build_source(build):
+    """The engine/ tree a configured build was made from (its Makefile's srcdir), else ROOT/engine."""
+    try:
+        m = re.search(r'^srcdir\s*=\s*(.+)$', (Path(build)/'Makefile').read_text(errors='replace'), re.M)
+    except OSError:
+        m = None
+    return Path(m.group(1).strip()) if m else ROOT/'engine'
+
+
+def worlds_problem(worlds, games, versions):
+    """None when `worlds` holds, for each game, the marker of its export version; else what is wrong (from 0685)."""
+    if not versions:
+        return 'the export versions of this build could not be read from its catalog (common/scummverse_world_catalog.h)'
+    if not Path(worlds).is_dir():
+        return f'no worlds folder {worlds}'
+    missing = [f'{g}-v{versions[g]}.svx' for g in games if not (Path(worlds)/f'{g}-v{versions[g]}.svx').is_file()]
+    if missing:
+        found = sorted(p.name for p in Path(worlds).glob('*.svx'))
+        return f'{worlds} lacks {", ".join(missing)} (it has {", ".join(found) if found else "no markers"})'
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('maniac', type=Path, help="the mansion's folder (Maniac Mansion's own story)")
@@ -444,7 +491,8 @@ def main():
                    "source (engine/'s git HEAD, through git archive: its working tree and git state untouched) in STOCK/source, "
                    "configured with build/null's options for the SCUMM engines, built with nice make -j2")
     p.add_argument('--ours', type=Path, default=ROOT/'build/null', help='our null-backend build (default build/null)')
-    p.add_argument('--worlds', type=Path, default=ROOT/'build/worlds', help="the worlds cache (its markers: nothing set up first)")
+    p.add_argument('--worlds', type=Path, default=ROOT/'build/worlds', help="the worlds cache: a full export of this tree, each game's marker at "
+                   "this build's export version (from 0685 required: exit 2 without it)")
     p.add_argument('--frames', type=int, default=3000)
     p.add_argument('--every', type=int, default=500, help='full dumps and screens every this many frames')
     p.add_argument('--seed', type=int, default=20250101)
@@ -466,6 +514,14 @@ def main():
     if not a.no_maniac:
         games.insert(0, ('maniac', a.maniac.resolve()))
     games.sort(key=lambda g: ORDER.index(g[0]))
+    # (From 0685 a full export of this tree first, or nothing is compared:
+    # without each game's marker at the version this build's catalog gives
+    # it, our build would export at launch, a spurious difference.)
+    problem = worlds_problem(a.worlds, [g for g, _ in games], export_versions(build_source(a.ours)))
+    if problem:
+        print(f'ERROR: story differential: --worlds <a full export of this tree> is required ({problem}). '
+              f'Make one with tools/export_worlds.py ... --out {a.worlds} using {a.ours}/scummvm; nothing was compared.')
+        raise SystemExit(2)
     if a.make_stock and not (a.stock/'scummvm').exists():
         make_stock(a.stock.resolve(), a.ours.resolve())
     if not (a.stock/'scummvm').exists():

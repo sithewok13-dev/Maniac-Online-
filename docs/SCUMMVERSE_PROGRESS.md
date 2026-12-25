@@ -41871,3 +41871,60 @@ change to the engine or Story mode.
   compiles.
 - build.yml parses as YAML (28 steps in its job).
 - Not run in CI (not pushed to Maniac-Online-). Not tested on an iPhone.
+
+## Patch 0685 — The story differential stops at once without a full export of this tree in --worlds (each compared game's marker at this build's export version): exit 2, nothing compared
+
+A root-only patch on cd3f79f + 0684: no engine patch, no change to the
+engine or Story mode.
+
+- Before: tools/test_story_differential.py ran our build in Story mode
+  with the --worlds folder's markers copied in (default build/worlds).
+  Without that folder, or with markers of another tree's export versions,
+  our build ran its launch-time export before the story. That gave a
+  spurious FAIL: "differs from frame 0" on audio, or "did not start" for
+  monkey2, atlantis, samnmax and comi. Two builders lost hours to it.
+- Now, before anything else (before --make-stock, before the stock
+  build's SKIP), it reads each game's export version from the catalog of
+  the engine tree our build was configured from. The build's Makefile
+  srcdir gives that tree; ROOT/engine is the fallback. The catalog's
+  worldExportVersion is kWorldExportVersion plus a game's own, comments
+  ignored.
+- It then requires, in --worlds, "<game>-v<N>.svx" for every game it
+  would compare. An older export's marker does not count, matching how
+  the engine itself checks. Without them it prints `ERROR: story
+  differential: --worlds <a full export of this tree> is required (<the
+  folder missing, or "lacks X, Y (it has ...)">). Make one with
+  tools/export_worlds.py ... --out <worlds> using <build>/scummvm; nothing
+  was compared.` and exits 2.
+- The text at the top of the script (Usage) and the --worlds help say so;
+  so does AGENTS.md (STORY vs STOCK).
+- tools/test_story_differential_worlds.py (no game data; a CI step in
+  build.yml, null backend) checks:
+  - the versions read from a made-up catalog (comments with look-alike
+    entries ignored) and from this tree's engine/ when it is there (all
+    12);
+  - the build source taken from a Makefile;
+  - the check's cases: no catalog, no folder, no markers, only an older
+    marker, one game missing;
+  - the script run with a made-up build: exit 2 and the message, with no
+    folder and with a marker missing; with every marker, past the check
+    and on to the missing stock build's SKIP (nothing run).
+
+### Tested
+- test_story_differential_worlds.py: PASS. It is also run as written in
+  build.yml (`bash -e`), and reads 12 games' versions on a bootstrapped
+  cd3f79f tree. test_all_data_stock.py still passes.
+- Read from a3accff+0680's catalog, the versions equal that tree's export
+  markers exactly: maniac 54, zak 42, monkey 45, monkey2 61, loom 47,
+  indy3 59, atlantis 45, tentacle 62, samnmax 44, ft 47, dig 61, comi 45.
+  From cd3f79f's: monkey 48, loom 50, atlantis 52, tentacle 67,
+  samnmax 53, ft 50, dig 64, comi 46, the rest the same. So a3accff's
+  export is correctly refused for cd3f79f.
+- The real script, on a3accff+0680's build with real data (Maniac and
+  Zak):
+  - with no worlds folder, it stops in 0.05 s with exit 2;
+  - with only maniac's marker, exit 2, "lacks zak-v42.svx";
+  - with that tree's full export, it goes on and both games compare
+    identical, gone on from their saves too, exit 0.
+- build.yml parses as YAML (29 steps). The patch applies on cd3f79f +
+  0684-root.patch. Not run in CI. Not tested on an iPhone.
