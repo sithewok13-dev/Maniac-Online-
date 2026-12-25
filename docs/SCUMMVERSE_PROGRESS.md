@@ -48770,3 +48770,230 @@ Not tested on an iPhone.
   kWorldKeptCounts (looked up by game and value, not by position), past
   pictures and picture values: its rows appended. test_sandbox_engine: ft-63
   with the stack's insides. Not tested on an iPhone.
+
+# 0635: Full Throttle's Corley Motors offices, rooms 64 and 65, and the map corrections (P7b, the rest; ft v55)
+
+Patch 0635 is in ftbuild's range. It builds on 0639 (engine 3a40114e, root
+ec169b12) and gives engine 0f99936e, root 66eaa9d3 (reissued; was
+3594d781). Its changes are limited
+to Explore mode, the export and the tests. Story mode is unchanged: the
+Story differential below passes. The FT export version goes from 29 (v54)
+to 30 (v55), marker "ft-v55" (provisional). An agent built it in its own
+tree; ftbuild then checked it on full exports, cut the patches and wrote
+this doc.
+
+## What the original does (read with descumm, nothing copied; numbers only)
+
+Room 64:
+- 344 used on 353 (verb 29) runs local script 2003. That sets bit 308, gives
+  up 344, and goes on through 2000 into room 66 at 363. 353 is at
+  picture 2 when this happens.
+- 350's walk (local script 2000) goes to room 66 at 363 only with bit 308
+  set and bit 58 clear. Otherwise Ben says a line and stays.
+- 351's walk without bit 58 goes into room 65. Room 65's entry (local
+  script 2007) and global script 201 then throw Ben out to room 62 at 337
+  and add one to var 463. Room 66's 2002 sets bit 56. With bit 58, 351 goes
+  into room 65 and Ben stays there.
+
+Room 65:
+- Without bit 58, the verbs on 359, 357 and 360 start global script 201.
+  360 is untouchable on every arrival, as global script 203 leaves it.
+- Three ways start the meeting (local scripts 2001 and 2002, then global
+  scripts 199 and 239, into room 70):
+  - 359's hand with 358 carried;
+  - 340 used on 357 (verb 46);
+  - 358 used on 359 (verb 48).
+  The meeting gives up 340 and 358, sets bits 311, 312 and 16, and puts Ben
+  in room 70.
+- Bit 58 decides whether 356 and room 66's 362 can be crossed.
+- Room 70's global script 236 waits a minute of the player's time.
+
+## What changed
+
+Map (tools/world_maps.py; engine/common/scummverse_world_maps.inc edited
+by hand to match, since build/foreign is gone):
+- 64:350 now leads to 66:363. In world_maps.py this is a RETARGETS row,
+  `RETARGETS[('ft', 64, 350)] = (66, 363, 0)` (reissued root; the first
+  root had a HAND_DOORS row, which only adds a door the analysis lacks and
+  so kept its 64:350 -> 65:355).
+- 64:353, 65:357, 65:359 and 65:360 are no longer doors.
+- FT links go from 102 to 98.
+
+Catalog (engine/common/scummverse_world_catalog.h):
+- New kept values:
+  - bits 308, 311, 312, 16, 313 and 56;
+  - var 463, values 1 to 4, which is also in kWorldKeptCounts;
+  - 340, 344 and 358 owned.
+- Rows added to shared tables:
+  - kWorldValueReaders +8;
+  - kWorldValueAlsos +2;
+  - kWorldGoesOn +4 (none of them a door);
+  - kWorldPastPictures +1 (64:353 at picture 2);
+  - kWorldRowVars +1 (358 at picture 0 for 359's hand);
+  - kWorldEntryValues +1 (room 66 sets bit 56);
+  - kWorldArrivalClasses +1 (65:360 untouchable);
+  - kWorldThingOwners +3;
+  - kWorldLateCarried +3;
+  - kWorldGivenFroms +2;
+  - kWorldKeptCounts +1.
+- One new table, kWorldUnhurrieds {7, 236}, with `static inline bool
+  worldUnhurried(int, int)`. The export does not hurry room 70's
+  minute-long wait, so the meeting settles as it does for a player.
+- No new kept classes, value bits, session values or pseudo-value blocks.
+  The spare kept classes +326..+329, value bits +68..+69 and session
+  values +21..+22 are still free.
+
+Export (engine/engines/scumm/scummverse_world_export.inc, export mode only):
+- Paused slots of kWorldUnhurrieds scripts are not woken when Ben arrives.
+- A kWorldRowVars var in the thing-picture range is set with putState.
+  Other vars are still set with writeVar.
+- A kept count on a door's walk (463) is filed as an increase.
+- New check: every FT kWorldGoesOn row played by a kWorldValueReaders row
+  must be filed as going on at least once. If not, the export warns "not as
+  its scripts have it (kWorldGoesOn)", and tools/export_worlds.py fails.
+
+Sandbox (engine/engines/scummverse/sandbox.cpp, Explore mode only):
+- Doors selftest: an FT door whose walk the things file refuses at the
+  current values is counted as held.
+- The Corley Motors selftest has six new cases, 10 to 15:
+  - 344 on 353;
+  - 350's walk by bits 308 and 58;
+  - 351's throw-out (463 counted), then going through with 58;
+  - 362's and 356's walks by bit 58;
+  - 359's hand, without and then with 358 carried;
+  - 340 on 357, and 358 on 359.
+  Saves and loads are checked where values are kept. Each skip is counted
+  with its reason.
+
+Tools:
+- test_sandbox_engine.py, from ft v55:
+  - the castle allowance is one more;
+  - the FT cap on held doors is 5;
+  - a new Corley check needs at least 15 cases, at least 7 kept, and the
+    0635 clause.
+- test_panel.cpp has a new 0635 block. Its FT link check is >= 98, and
+  kWorldGivenFroms is checked as >= 1 plus a field check, not an exact
+  count.
+- export_worlds.py fails on the new kWorldGoesOn warning.
+
+## Deviations (faithful defaults)
+
+- 358's look and bit 310 are not modelled. 310 only picks which line 358's
+  look says first.
+- Entering room 65 from the place menu without bit 58 does not throw Ben
+  out. The throw-out is modelled on 351's walk only.
+- 356's walk without bit 58 uses the map's door. Its record is never
+  reached, and that is counted.
+- 313 and bit 4 stay unset, as they are when a player skips global
+  script 199's cut-scene.
+- Room 70's timer (global script 236) is not modelled; it is the next part.
+  The export only leaves it unhurried.
+
+## Tests
+
+ftbuild's checks on the final trees (logs in the private work dir):
+- Build `make -C build/null -j3`: rc 0, with no new warnings.
+- Two full 12-game exports, one per binary: both exit 0 with "832 scenes,
+  449 characters, 12 verb panels" and 0 "not as its scripts have it".
+  - The two exports are identical (1336 files).
+  - Against 0639's full export, only ft-things.svo differs, plus
+    ft-v54.svx becoming ft-v55.svx. Every other game's files are byte for
+    byte the same.
+- Full test_sandbox_engine.py on the second export: rc 0, "PASS: sandbox
+  engine", 217 PASS lines, 20 min 32 s. Its PASS lines are identical to
+  the agent's run on the first export, timings aside. The lines that
+  differ from 0639's are all Full Throttle's:
+  - "from 0634 15 of 15 cases of ... Corley Motors played ..., 7 kept"
+    (was 9 of 9, 4 kept);
+  - new: "from 0635 the offices of Full Throttle's Corley Motors played
+    among them ..., 15 of 15 in all";
+  - doors of every place: 1861 of 1878 through, 4 elsewhere, 8 short (was
+    1868 of 1882, 3, 9; 4 fewer links, 3 more held);
+  - "1290 of 1342 answers of Full Throttle's 169 things" (was 1262 of 1314
+    of 166; the same 52 away);
+  - "55 of 55" answers of two things (was 49 of 49); "4 of someone not
+    here told over the place in their colour" (was 2);
+  - "2 of 173 records of such a verb" (was 2 of 169).
+- Story differential (`--stock .../stock-2.9.1 --ours build/null --worlds
+  <second full export>`): rc 0, "PASS: story differential: every game in
+  Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette,
+  sound, variables, objects, actors, scripts), the same inputs and seed".
+  Full Throttle: "3001 frames ...: identical".
+- CI's build.yml list: all PASS (test_startup, test_portrait,
+  test_mobile_layout, test_seats, test_conversation, test_text, test_net,
+  test_net TSan, test_world, test_talk_runtime, test_mines, test_mines
+  TSan). test_bootstrap NOT RUN: this tree has no engine git.
+- run-all: 21 passed, 0 failed, including test_panel's 0635 block.
+- Apply chain: both patches apply onto the 0639 trees and reproduce
+  engine 0f99936e and root 66eaa9d3.
+- No temporary prints remain, in the sources or in the binary's strings.
+- No catalog row-address compares were added. The new helper is `static
+  inline`.
+
+The agent's checks, on an FT-only export:
+- The export is clean, with "ft 8 rows of kWorldGoesOn played by values
+  kept filed going on".
+- The doors selftest passed: 171 tried, 164 through, 0 short, 5 held.
+- The tour passed: 87 stops, 0 failed.
+- The verbs selftest's FT line reads "Corley Motors: 15 of 15 played ...,
+  7 kept through saves and loads, 0 skipped; 0 failed". The verbs run as a
+  whole exits 17, as on every FT-only export, because of the mansion's own
+  check.
+
+Mutations (by the agent; each restored and rebuilt):
+- M1, kWorldUnhurrieds pointed at a wrong script: the export warns three
+  times (kWorldGoesOn), and export_worlds.py returns rc 1.
+- M2, the doors selftest's held check disabled: the doors selftest fails
+  (3 short).
+- M3, 65:359's hand reader row removed: the Corley cases report 14 of 15,
+  1 failed.
+
+## The map script's check (reissued root)
+
+At the coordinator's request, world_maps.py was run with 0573's import fix
+(lines 205 `=` and 311 `|=`, applied by hand: its hunk does not apply at
+a3accff's line numbers). Input was the persisted private analysis (fitted
+to 8591b97) and the full export. It was run on the 0639 tree and the 0635
+tree, rc 0 both.
+- Generated against committed: 298 diff lines at 0639, 297 at 0635. They
+  are the inherent differences that analysis lists (row wrapping, some
+  story areas, loom and comi order). Every game but FT has the same rooms
+  and links as committed.
+- FT, the first 0635 root: generated 64:350 -> 65:355, committed -> 66:363
+  (the HAND_DOORS row above). With the RETARGETS row, the generated
+  0639-to-0635 change matches the committed one: links 103 -> 99 (committed
+  102 -> 98), the 4 NOT_DOORS rows gone, 64:350 -> 66:363. Only wrapping
+  differs.
+- FT, already at 0639, left for a later root-only patch: 95:467 (generated
+  54/0, committed 51/278, 0526's HAND_DOORS row); an extra generated
+  46:245 -> 45:232; story areas 49 and 95 (committed 10 areas, generated 8).
+- After the reissue: CI's list PASS (test_bootstrap NOT RUN), run-all 21
+  passed including test_panel. The engine and the exports are unchanged.
+
+## Bug found (not fixed here): tools/world_maps.py stops with a NameError
+
+tools/world_maps.py line 205 (`HAND_ROOMS |= {('ft', 46)}`) runs before
+`HAND_ROOMS` is defined, at line 311. The line came in with 0526's root
+patch, so the script has not been able to run end to end since 0526.
+0635 does not touch that line. indybuild's 0573 fixes it.
+
+## Not done / not run
+
+- Room 70's own timer and anything after the meeting.
+- Bit 310 (358's look), and the throw-out on entering room 65 directly.
+- tools/world_maps.py end to end (the NameError above; build/foreign is
+  also gone).
+- test_bootstrap was not run here. test_world_visit.py, the playthroughs,
+  test_story_engine.py and the damaged-files suite were not run either.
+
+Local NPC tests are not multiplayer tests. Native compilation is not iOS
+device acceptance.
+
+Not tested on an iPhone.
+
+- Stacked in stack19 on 0634: ft 30 (v55). Kept counts, door verbs, arrival
+  classes, owners: its rows appended; kWorldGivenFroms: its two after the
+  stack's stones (size 6). Door map: Full Throttle's links 98. Export:
+  worldUnhurried with 0488's clock exception. export_worlds: its goes-on
+  check with the stack's. test_panel: its room 65 exception with the stack's
+  Loom filters. Not tested on an iPhone.

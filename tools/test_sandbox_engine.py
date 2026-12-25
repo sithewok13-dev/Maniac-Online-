@@ -3033,6 +3033,10 @@ if __name__ == '__main__':
         # (From 0478 Full Throttle's cave ramp, room 49's 258, with the goggles
         # had: global script 139, then 129 into the gorge, room 45.)
         castle += 1 if exported_since(worlds, 'ft', 44) else 0
+        # (From 0635 Full Throttle's room 64's 351 walked without bit 58: room
+        # 65's local script 2007 and global script 201 throw the one played
+        # out to room 62.)
+        castle += 1 if exported_since(worlds, 'ft', 55) else 0
         # (From 0633 doors held as their games hold them then, on their own
         # line: Corley Motors' 321 before the kick, the minefield's way back
         # where a mine stops the walk; two at most, none before ft v53.)
@@ -3047,7 +3051,10 @@ if __name__ == '__main__':
         heldBy = {}
         for gid in re.findall(r'SCUMMVERSE sandbox door ([a-z0-9]+)-\d+ object \d+: held as its game holds it then', output):
             heldBy[gid] = heldBy.get(gid, 0) + 1
-        heldCaps = {'ft': 2 if exported_since(worlds, 'ft', 53) else 0}
+        # (From 0635 Full Throttle's walks its things file refuses then, by
+        # values kept: 45's 237 off the bike, 64's 350 without bit 308, 66's 362
+        # without 58; 5 from ft v55.)
+        heldCaps = {'ft': 5 if exported_since(worlds, 'ft', 55) else 2 if exported_since(worlds, 'ft', 53) else 0}
         overHeld = sorted(gid for gid, n in heldBy.items() if n > heldCaps.get(gid, 0))
         if overHeld or sum(heldBy.values()) != held:
             raise SystemExit(f'FAIL: doors held as their games hold them: {heldBy} (caps {heldCaps}, every other game none), '
@@ -4743,6 +4750,14 @@ if __name__ == '__main__':
                     or not fl or sum(int(fl.group(k)) for k in range(1, 5)) != int(fl.group(5)):
                 raise SystemExit('FAIL: Full Throttle\'s Corley Motors (the safe and the switches) not played as a player plays them (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
             print(f'PASS: from 0634 {fc.group(1)} of {fc.group(2)} cases of Full Throttle\'s Corley Motors played (the safe\'s dials and codes, the switches\' clock), {fc.group(3)} kept through saves and loads; {fl.group(5)} left to them by the other checks, each counted')
+            # (From 0635 the rest of its offices too, rooms 64 and 65, where
+            # room 70 is exported as well: 344 used on 353, 350's, 351's, 362's
+            # and 356's walks by bits 308 and 58, the meeting by 359's hand and by
+            # 340 and 358 used: six cases more, at least three more kept.)
+            if exported_since(worlds, 'ft', 55) and (worlds/'ft-70.svw').exists():
+                if int(fc.group(2)) < 15 or int(fc.group(3)) < 7 or "from 0635 344 used on 353" not in output:
+                    raise SystemExit('FAIL: Full Throttle\'s Corley Motors\' offices (rooms 64 and 65) not played as a player plays them (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])
+                print(f'PASS: from 0635 the offices of Full Throttle\'s Corley Motors played among them (344 on 353, the walks by bits 308 and 58, the meeting), {fc.group(1)} of {fc.group(2)} in all')
         ft_things = re.search(r"selftest Full Throttle: (\d+) of (\d+) records of (\d+) things", output)
         if ftCars and (not ft_things or int(ft_things.group(3)) < 155 or 'the dog put in car 11 by the meat' not in output):
             raise SystemExit('FAIL: Full Throttle\'s cars not things of the yard, or the dog not put in a car by the meat (export Full Throttle again: tools/export_worlds.py)\n' + output[-2000:])

@@ -1,0 +1,486 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index fc7b6f00..cd01950f 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1142,6 +1142,14 @@ static const int kWorldExportVersion = 25;
+ // kWorldClassValue + 324, 339 untouchable, + 325, room 62's box 4 shut),
+ // the second's 195 (back at the safe), any other's line): "ft-v54"
+ // (provisional).
++// From 0635 Full Throttle's again (the rest of Corley Motors' offices,
++// rooms 64 and 65: 344 used on 353, local script 2003, bit 308 and on into
++// room 66; 350's walk by 308 and 58; 351's walk without 58 thrown out to
++// room 62 by 337, global script 201, 463 one on; 362's and 356's walks by
++// 58; 359's hand with 358 carried, 340 used on 357 and 358 on 359, local
++// scripts 2001 and 2002, both given up, global script 199 on to 239's
++// room 70; 360 untouchable in room 65; the map's 64:350 to 66:363, 64:353
++// and 65:357, 359 and 360 no doors): "ft-v55" (provisional).
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -1199,7 +1207,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
+-		same(gameid, "ft") ? 29 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 30 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630, 27 from 0631, 28 from 0633, 29 from 0634, 30 from 0635; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+@@ -3219,6 +3227,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{1, 118}, // (from 0342 the pins, given with the doll by the voodoo lady's talk)
+ 	{7, 59}, // (from 0343 Full Throttle's keys, given only by its bartender's row)
+ 	{7, 571}, // (from 0478 its pillow, taken only by the hand once 573 is moved aside, kWorldValueReaders)
++	{7, 340}, {7, 344}, {7, 358}, // (from 0635 the safe's two (global script 194, kWorldDialPads) and the hideout's photograph (room 90's 452 walked): used at Corley Motors, rooms 64 and 65)
+ 	{7, 648}, // (from 0489 its fender, taken only by 571 used with 647 in room 144, kWorldValueReaders)
+ 	{1, 231}, // (from 0347 the juju bag, given by the voodoo lady's talk by 341)
+ 	{1, 700}, // (from 0359 the dog's piece, given only by room 62's maps by 43)
+@@ -3313,6 +3322,7 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
+ 	{5, 58, 613, 2}, // (from 0391 Day of the Tentacle's sweater dried, room 58's entry's local script 203 by 220)
+ 	{5, 33, 289, 2}, // (from 0439 the present's dryer shut with the sweater in, as its Use with 275 leaves it: the quarters put in from it)
+ 	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
++	{7, 64, 353, 2}, // (from 0635 Full Throttle's room 64's 353 as its place shows it, picture 2 (local script 2003 draws it 3, then 1): 344 used on it from there, kWorldValueReaders)
+ 	{1, 27, 263, 2}, // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
+ 	{4, 26, 277, 2}, {4, 26, 277, 3}, // (from 0465 Iceland's ice-obscured object: 2 with beads arrived with, 3 melted; a thing's rows are played from each of its rows here)
+ 	{4, 67, 929, 2}, {4, 67, 929, 3}, {4, 67, 929, 4}, // (from 0542 the desert dig's hatch open: shut from each)
+@@ -4285,6 +4295,16 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// pictures, 366's read by 364's hand (kWorldPictureValues), at each.)
+ 	{7, 0x8000 + 58, {1, 0, 0, 0}}, {7, 0x8000 + 220, {1, 0, 0, 0}}, {7, 465, {1, 2, 3, 4}},
+ 	{7, 0x7000 + 366, {1, 2, 3, 0}}, // (0x7000: kWorldThingPicture, below)
++	// (From 0635 the rest of Corley Motors' offices, rooms 64 and 65 (their
++	// things' verbs, local scripts 2000 to 2003 of room 64 and 2001, 2002 and
++	// 2007 of room 65, global scripts 199 and 201; read with descumm, nothing
++	// copied): bit 308, 344 used on 353 (2003: 350 opens into room 66); 463,
++	// the times thrown out (201 adds one, kWorldKeptCounts); bits 311 and 312,
++	// 358 and 340 given at the meeting (2001, 2002), and 16 and 313, which
++	// 199 sets; 340, 344 and 358 given up, owner 0 (kWorldThingOwners).)
++	{7, 0x8000 + 308, {1, 0, 0, 0}}, {7, 463, {1, 2, 3, 4}}, {7, 0x8000 + 311, {1, 0, 0, 0}}, {7, 0x8000 + 312, {1, 0, 0, 0}},
++	{7, 0x8000 + 16, {1, 0, 0, 0}}, {7, 0x8000 + 313, {1, 0, 0, 0}}, {7, 0x8000 + 56, {1, 0, 0, 0}},
++	{7, kWorldThingOwned + 340, {1, 0, 0, 0}}, {7, kWorldThingOwned + 344, {1, 0, 0, 0}}, {7, kWorldThingOwned + 358, {1, 0, 0, 0}},
+ 	{7, 0x8000 + 304, {1, 0, 0, 0}}, // (from 0633 the bit 321's walk reads (global script 264 sets it at the end of 174's chain; room 64's entry too), not var304, the hover cursor)
+ 	// (From 0633 the blink's bit, kWorldBlinkWindows: never kept by the new
+ 	// engine, which sets it only as a kick is sampled; listed so that the
+@@ -4934,7 +4954,8 @@ struct WorldKeptCount { short game; int var; };
+ // From 0484 Monkey Island 2's pieces of the map got (532: global script 109
+ // adds one for each, global 47 takes one as the gardener takes 613).
+ static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}, {3, 182}, {1, 532},
+-	{7, 465}}; // (from 0634 Full Throttle's times caught at Corley Motors' switches, global script 206)
++	{7, 465}, // (from 0634 Full Throttle's times caught at Corley Motors' switches, global script 206)
++	{7, 463}}; // (from 0635 its times thrown out of room 65 without bit 58, global script 201)
+ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -6393,6 +6414,26 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// of 364's: the end of the clock, the new engine looking it up by the
+ 	// pictures then.)
+ 	{7, 66, 364, kWorldVerbHand, 0, 0, 0, 0, 0x7000 + 366, 0, 0, 0}, // (0x7000: kWorldThingPicture)
++	// (From 0635 the rest of Corley Motors' offices, rooms 64 to 66 (their
++	// things' verbs, local scripts 2000 and 2003 of room 64, global script
++	// 201; read with descumm, nothing copied). Room 64's 350 walked: with
++	// bit 308 and without 58, local script 2000 with 350 (its door drawn
++	// open in a cut-scene, then room 66 at 363); else a line (kWorldValueAlsos:
++	// 58). 351 walked: with 58, 2000 with 351 (room 65 at 355); without it,
++	// room 65 at 355, whose entry (2007) plays its guard's scene and global
++	// script 201: thrown out to room 62 at 337 (by 48,160), 463 one on, as
++	// a player is there without 58 (kWorldGoesOn: played on). Room 66's 362
++	// walked: with 58 room 65 at 356, else a line; room 65's 356 with 58 a
++	// line. Room 65's 359 by the hand with 58: with 358 carried (and at its
++	// picture 0, as room 65's entry puts it) local script 2001: 358 given
++	// up, bit 311, then 2002 (340 given up, 312) and global script 199, the
++	// meeting, on to 239's room 70 (kWorldGoesOn); else a line. 357 and 359
++	// used with 340 and 358 (their verbs 46 and 48) run 2002 and 2001 with
++	// no check: rows of two, kWorldGoesOn.)
++	{7, 64, 350, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 308, 0, 0, 0}, {7, 64, 351, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 58, 0, 0, 0},
++	{7, 66, 362, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 58, 0, 0, 0}, {7, 65, 356, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 58, 0, 0, 0},
++	{7, 65, 359, kWorldVerbHand, 0, kWorldAlsoCarried + 358, 0, 0, 0, 0, 0, 0},
++	{7, 64, 353, kWorldVerbUse, 344, 0, 0, 0, 0, 0, 0, 0}, {7, 65, 357, kWorldVerbUse, 340, 0, 0, 0, 0, 0, 0, 0}, {7, 65, 359, kWorldVerbUse, 358, 0, 0, 0, 0, 0, 0, 0},
+ 	// (From 0526 room 51's bike and the road out (read with descumm, nothing
+ 	// copied): the bike (278) by the hand while parked (kWorldClassValue +
+ 	// 90), local script 2003: got on, bit 54, the bike shut; 271 ridden (its
+@@ -7018,6 +7059,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{7, 61, 322, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, {7, 61, 323, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, {7, 61, 324, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, // (from 0633 room 61's kick by the blink and bit 17,
+ 	{7, 61, 325, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, {7, 61, 326, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, {7, 61, 327, kWorldVerbPush, 0, 0x8000 + 192, 0x8000 + 17}, // and 321's walk by its class and bit 304:
+ 	{7, 61, 321, kWorldVerbWalk, 0, kWorldClassValue + 323, 0x8000 + 304}, // see kWorldValueReaders)
++	{7, 64, 350, kWorldVerbWalk, 0, 0x8000 + 308, 0x8000 + 58}, {7, 64, 351, kWorldVerbWalk, 0, 0x8000 + 58, 0x8000 + 56}, // (from 0635 room 64's 350 by bit 308 and 58, 351 by 58 and 56: see kWorldValueReaders)
+ 	{7, 51, 271, kWorldVerbWalk, 0, 0x8000 + 54, 0x8000 + 65}, {7, 95, 467, kWorldVerbWalk, 0, 0x8000 + 302, 0x8000 + 303}, // (from 0526 room 51's road out by the bike got on and bit 65; the minefield's way back by 302 and 303: see kWorldValueReaders)
+ 	{7, 49, 255, kWorldVerbWalk, 0, 439, 0x8000 + 239}, {7, 49, 261, kWorldVerbWalk, 0, 439, 0x8000 + 239}, // (from 0525 room 49's ways into the cave by the ramp on the bike and the cave's lever: see kWorldValueReaders)
+ 	{7, 46, 245, kWorldVerbLook, 0, kWorldBitsValue + 15, 0x8000 + 193}, // (from 0501 the plaque, the gorge's look and walk, by the three and bit 193: see kWorldValueReaders)
+@@ -7291,7 +7333,8 @@ static const WorldRowVar kWorldRowVars[] = {{3, 19, 278, kWorldVerbWalk, 133, 18
+ 	// (From 0532 the mansion's microwave turned on with the jar in it alone:
+ 	// its count, 85, at 4, as the jar put in leaves it; the mansion's export
+ 	// plays these too.)
+-	{10, 7, 85, kWorldVerbTurnOn, 85, 4}};
++	{10, 7, 85, kWorldVerbTurnOn, 85, 4},
++	{7, 65, 359, kWorldVerbHand, 0x7000 + 358, 0}}; // (from 0635 room 65's 359 by the hand with 358 carried: 358 at picture 0 (0x7000: kWorldThingPicture), as room 65's entry draws it unless global script 199 runs, the one picked up drawn 1)
+ #undef SCUMMVERSE_INDY3_PASSED
+ #undef SCUMMVERSE_FT_KICKED
+ // From 0377 the things carried by the one played as a row of
+@@ -8240,7 +8283,12 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+ 	{2, 51, 0x8000 + 3531, 1, 743, 24},
+ 	// (From 0626 room 4's 175 untouchable by bit 216.5, as local script 202
+ 	// leaves it.)
+-	{2, 4, 0x8000 + 3461, 1, 175, 24}};
++	{2, 4, 0x8000 + 3461, 1, 175, 24},
++	// (From 0635 Full Throttle's room 65's 360 untouchable (class 32), which
++	// global script 203 gives it as it sets bit 58: room 65 is had in control
++	// only with 58 (without it, its entry's local script 2007 throws the one
++	// played out, global script 201). Read with descumm, nothing copied.)
++	{7, 65, 0, 0, 360, 32}};
+ // From 0319 the variables of its game that the script setting a value kept
+ // from `from` to `value` sets with it (`also` to `alsoValue`), which no
+ // answer reads alone (kWorldValueClasses' kind, for variables): the export's
+@@ -8327,7 +8375,8 @@ struct WorldThingOwner { short game; int object; short owner; };
+ // and the three weapons (99 to 101) and the fertilizer (553) the gorge's
+ // jump gives up (global script 125), owner 0 each.
+ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7, 648, 0}, {7, 99, 0}, {7, 100, 0}, {7, 101, 0}, {7, 553, 0},
+-	{7, 482, 0}}; // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
++	{7, 482, 0}, // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
++	{7, 344, 0}, {7, 340, 0}, {7, 358, 0}}; // (from 0635 344 used on room 64's 353, local script 2003; 340 and 358 at the meeting, room 65's local scripts 2002 and 2001)
+ // From 0610 a value kept that its game sets only as it takes a thing from
+ // `owner` (a place's own, 15): the export, writing it at 1 (as a row's value
+ // or one of kWorldValueBits'), gives the thing to the one played, and at 0
+@@ -10152,7 +10201,8 @@ struct WorldGivenFrom { short game, room; int thing; };
+ // From 0499 its stones too (room 68's 934, the Sunstone, 935 and 936, the
+ // Worldstone: kWorldUnownedStarts), given by the Thera dig's 1005 and the
+ // labyrinth's 703 (room 52).
+-static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}, {4, 68, 934}, {4, 68, 935}, {4, 68, 936}};
++static const WorldGivenFrom kWorldGivenFroms[] = {{4, 68, 937}, {4, 68, 934}, {4, 68, 935}, {4, 68, 936},
++	{7, 62, 340}, {7, 62, 344}}; // (from 0635 Full Throttle's safe's two, room 62's, which its scene lists not (global script 194 gives them, kWorldDialPads): used at Corley Motors, rooms 64 and 65, kWorldLateCarried)
+ // From 0499 a thing its game's start leaves owned by a room no place
+ // exports, its code there (OF_OWNER_ROOM), that the export starts owned by
+ // none, as its game has it until an answer gives it (its scripts read only
+@@ -12744,6 +12794,7 @@ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0, 0},
+ 	// to 67,120. Once the tomb is opened, 174 has him gone whatever 167 holds,
+ 	// so the row clears it each time; the export checks it as it arrives.)
+ 	{4, 77, 0x8000 + 167, 0, 0},
++	{7, 66, 0x8000 + 56, 1, 0}, // (from 0635 Full Throttle's room 66 come into: its local script 2002 sets bit 56 (skipped, or by global script 196 at its end), which room 64's 351 reads: see kWorldValueReaders)
+ 	{7, 54, 0x8000 + 241, 0, 0}, // (from 0527 Full Throttle's room 54 come into: its local script 2009 clears bit 241, the guard looking away)
+ 	{5, 58, 0x8000 + 21, 0, 0}, // (from 0457 the future's dryer stopped: room 58's entry's local script 202 clears bit 21, which it reads)
+ 	// (From 0505 Sam & Max's Gator Golf (room 25; its entry and global script
+@@ -13478,7 +13529,14 @@ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	// (From 0634 Corley Motors' switch 364 (room 66, kWorldTimedChecks): its
+ 	// clock's end, global script 203 or 206, played on through their
+ 	// cut-scenes into room 64.)
+-	{7, 66, 364, 0}};
++	{7, 66, 364, 0},
++	// (From 0635 the rest of Corley Motors' offices (rooms 64 and 65; see
++	// kWorldValueReaders): 344 used on 353 and 350 walked, local script 2000's
++	// cut-scene into room 66; 351 walked without bit 58, room 65's guard's
++	// scene and global script 201's into room 62; 359 by the hand and 357
++	// and 359 used with 340 and 358, local scripts 2001 and 2002 and global
++	// script 199's cut-scenes, then 239's films, into room 70.)
++	{7, 64, 353, 344}, {7, 65, 359, 0}, {7, 65, 357, 340}, {7, 65, 359, 358}};
+ // From 0490 a place where an answer's run settles with the one played
+ // shown as another actor of it (`actor`), its own put nowhere: Full
+ // Throttle's road stop (room 130), where global script 296 shows Ben on his
+@@ -13515,6 +13573,19 @@ inline bool worldGoesSettled(int game, int room, int object, int kind) {
+ 	for (const WorldGoesSettled &w : kWorldGoesSettleds) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return true;
+ 	return false;
+ }
++// From 0635 a script whose wait is a player's own time, minutes of it:
++// never hurried as the export plays a run on to where it settles (its other
++// waits are). Full Throttle's room 70's (its entry starts global script 236,
++// which waits a minute before it plays on; read with descumm, nothing
++// copied): Corley Motors' meeting (room 65's local scripts 2001 and 2002,
++// global scripts 199 and 239, kWorldGoesOn) settles there, as a player has
++// it, before that minute is up.
++struct WorldUnhurried { short game, script; };
++static const WorldUnhurried kWorldUnhurrieds[] = {{7, 236}};
++static inline bool worldUnhurried(int game, int script) {
++	for (const WorldUnhurried &w : kWorldUnhurrieds) if (w.game == game && w.script == script) return true;
++	return false;
++}
+ struct WorldRiderPlace { short game, room, actor; };
+ static const WorldRiderPlace kWorldRiderPlaces[] = {{7, 130, 5}};
+ inline const WorldRiderPlace *worldRiderPlace(int game, int room) {
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index 035480ea..ad15b8cf 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -369,8 +369,8 @@ static const WorldLink kWorldMap_ftLinks[] = {
+ 	{51, 273, 61, 320, 0}, {51, 275, 60, 315, 0}, {51, 276, 54, 284, 0}, {53, 280, 90, 452, 0}, {53, 281, 51, 278, 0}, {54, 284, 51, 272, 0},
+ 	{54, 285, 55, 296, 0}, {55, 296, 54, 285, 0}, {56, 304, 57, 0, 0}, {57, 312, 56, 0, 0}, {57, 313, 56, 0, 0}, {60, 315, 51, 275, 0},
+ 	{60, 316, 51, 275, 0}, {61, 320, 51, 273, 0}, {61, 321, 62, 337, 0}, {62, 337, 61, 321, 0}, {62, 338, 64, 349, 0},
+-	{64, 349, 62, 338, 0}, {64, 350, 65, 355, 0}, {64, 351, 65, 355, 0}, {64, 353, 66, 363, 0}, {65, 355, 64, 351, 0}, {65, 356, 66, 362, 0},
+-	{65, 357, 62, 337, 0}, {65, 359, 62, 337, 0}, {65, 360, 62, 337, 0}, {66, 362, 65, 356, 0}, {66, 363, 64, 350, 0}, {70, 372, 99, 0, 0},
++	{64, 349, 62, 338, 0}, {64, 350, 66, 363, 0}, {64, 351, 65, 355, 0}, {65, 355, 64, 351, 0}, {65, 356, 66, 362, 0},
++	{66, 362, 65, 356, 0}, {66, 363, 64, 350, 0}, {70, 372, 99, 0, 0},
+ 	{70, 373, 99, 0, 0}, {70, 374, 99, 0, 0}, {76, 396, 26, 175, 0}, {90, 452, 51, 278, 0}, {91, 454, 27, 187, 0}, {91, 460, 28, 192, 0}, {91, 462, 28, 195, 0},
+ 	{95, 467, 51, 278, 0}, {99, 487, 70, 0, 0}, {99, 488, 123, 0, 0}, {99, 493, 123, 0, 0}, {107, 499, 7, 63, 0}, {107, 500, 115, 515, 0},
+ 	{107, 501, 115, 515, 0}, {115, 510, 7, 63, 0}, {115, 514, 116, 517, 0}, {116, 517, 115, 514, 0}, {117, 524, 45, 0, 0}, {117, 526, 130, 0, 0},
+@@ -569,7 +569,7 @@ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_atlantisRooms, 107, kWorldMap_atlantisLinks, 333, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 51, kWorldMap_tentacleLinks, 117, nullptr, 0},
+ 	{kWorldMap_samnmaxRooms, 45, kWorldMap_samnmaxLinks, 92, kWorldMap_samnmaxAreas, 3},
+-	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 102, kWorldMap_ftAreas, 10},
++	{kWorldMap_ftRooms, 50, kWorldMap_ftLinks, 98, kWorldMap_ftAreas, 10},
+ 	{kWorldMap_digRooms, 70, kWorldMap_digLinks, 164, kWorldMap_digAreas, 3},
+ 	{kWorldMap_comiRooms, 53, kWorldMap_comiLinks, 140, kWorldMap_comiAreas, 6},
+ 	{kWorldMap_maniacRooms, 37, kWorldMap_maniacLinks, 73, kWorldMap_maniacAreas, 1},
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 63f4e5d3..19cee746 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -14762,7 +14762,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			// arrives before it runs out.)
+ 			const WorldValueClock *clockThere = worldValueClockIn(gameIndex, _currentRoom);
+ 			for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
+-				if (vm.slot[s].status == ssPaused && !(clockThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockThere->script)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; }
++				if (vm.slot[s].status == ssPaused && !(clockThere && vm.slot[s].where == WIO_LOCAL && vm.slot[s].number == clockThere->script) && !worldUnhurried(gameIndex, vm.slot[s].number)) { vm.slot[s].delay = 0; vm.slot[s].status = ssRunning; } // (from 0635 nor one of kWorldUnhurrieds)
+ 			if (VAR_HAVE_MSG != 0xFF) VAR(VAR_HAVE_MSG) = 0;
+ 			_talkDelay = 0; _drawObjectQueNr = 0;
+ 			runAllScripts(); walkActors(); _sound->stopAllSounds();
+@@ -19145,7 +19145,12 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0338 what its script reads that another place's leaves,
+ 					// kWorldRowVars: the Last Crusade's slab last broken open.)
+ 					for (const WorldRowVar &r : kWorldRowVars)
+-						if (r.game == gameIndex && r.room == v.room && r.object == v.object && r.kind == v.kind && !v.with) writeVar(r.var, r.value);
++						if (r.game == gameIndex && r.room == v.room && r.object == v.object && r.kind == v.kind && !v.with) {
++							// (From 0635 a thing's picture, kWorldThingPicture: as the place's
++							// entry draws it, Full Throttle's 358 in room 65.)
++							if (r.var >= kWorldThingPicture && r.var < kWorldThingPicture + _numGlobalObjects) putState(r.var - kWorldThingPicture, r.value);
++							else writeVar(r.var, r.value);
++						}
+ 					// (From 0633 a counter's blink, kWorldBlinkWindows, the new engine's
+ 					// own clock: its script stopped once there, so that the bit it blinks
+ 					// stays as the row plays it, and its digits as its entry drew them.)
+@@ -19760,7 +19765,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 								// (From 0634 a count a timed check's end adds to once played on,
+ 								// kWorldTimedChecks: what it added, global script 206's 465.)
+ 								const WorldTimedCheck *timedEnd = worldTimedCheck(gameIndex, v.room);
+-								const bool counted = timedEnd && v.object == timedEnd->checked[1] && k.var == timedEnd->count;
++								// (From 0635 so too a count a door's run adds to on its way, as
++								// it settles: global script 201's 463, as room 64's 351 is walked
++								// without bit 58; what it added.)
++								const bool counted = (timedEnd && v.object == timedEnd->checked[1] && k.var == timedEnd->count) || (worldKeptCount(gameIndex, k.var) && worldLinkFrom(gameIndex, v.room, v.object));
+ 								if (worldKeptDraw(gameIndex, k.var) || worldBlinkBit(gameIndex, k.var) || worldDialPadOutcome(gameIndex, k.var) || (worldKeptCount(gameIndex, k.var) && !counted) || now == before) continue; // (from 0633 nor a blink's; from 0634 nor a safe's outcome)
+ 								bool listed = false;
+ 								for (uint n = 0; n + 1 < leaves.size(); n += 2) if (leaves[n] == k.var) { leaves[n + 1] = counted ? now - before : now; listed = true; }
+@@ -20511,6 +20519,26 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 			else warning("SCUMMVERSE world things: %s room %d: %d's class %d not checked: no run set %d to %d (kWorldValueClasses)", kWorldGames[gameIndex].gameid, c.room, c.object, c.cls, c.var, c.value);
+ 		}
+ 		for (const ScummverseValuedAnswer &a : valuedOut) revealedBy(a.others);
++		// (From 0635 Full Throttle's rows of kWorldGoesOn that rows of
++		// kWorldValueReaders play (Corley Motors' offices', rooms 64 and 65,
++		// among them): each filed going on at least once, as its scripts take
++		// the one played on (into rooms 62, 66 and 70); one never so told
++		// ("not as its scripts have it", tools/export_worlds.py fails).)
++		if (_game.id == GID_FT && !old) {
++			int goesRows = 0, goesBad = 0;
++			for (const WorldGoesOn &g : kWorldGoesOn) {
++				if (g.game != gameIndex) continue;
++				bool read = false;
++				for (const WorldValueReader &v : kWorldValueReaders) read = read || (v.game == gameIndex && v.room == g.room && v.object == g.object && v.with == g.with);
++				if (!read) continue;
++				bool going = false;
++				for (const ScummverseValuedAnswer &a : valuedOut)
++					for (uint k = 0; a.room == g.room && a.id == g.object && a.with == g.with && k + 2 < a.others.size(); k += 3) going = going || (a.others[k + 2] & kScummverseGoes);
++				++goesRows;
++				if (!going) { ++goesBad; warning("SCUMMVERSE world things: %s room %d: %d with %d never filed going on, not as its scripts have it (kWorldGoesOn)", kWorldGames[gameIndex].gameid, g.room, g.object, g.with); }
++			}
++			if (!goesBad) debug(1, "SCUMMVERSE world things: %s %d rows of kWorldGoesOn played by values kept filed going on, as their scripts have them", kWorldGames[gameIndex].gameid, goesRows);
++		}
+ 		// (From 0354 a game whose grid holds things too: The Dig's canyon; no
+ 		// other such game has rows.)
+ 		for (uint wn = 0; !old && wn < ARRAYSIZE(kWorldValueArrivals) && !shouldQuit(); ++wn) {
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 62265f4b..e3388815 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -21357,6 +21357,150 @@ SandboxEngine::FtCorley SandboxEngine::ftCorleyPlayed() {
+ 		ok = ok && check(_switches.game < 0 && at(sw->room) && !keptValue(g, sw->count) && !keptValue(g, sw->notBit), "both at 2 at its end: something happened (global script 206 stops then)");
+ 		if (ok) ++c.played;
+ 	}
++	// From 0635 the rest of its offices (rooms 64 and 65), by the things
++	// file's records of kWorldValueReaders' rows: 344 used on 353 (local
++	// script 2003: bit 308, 344 given up, on through 350 into room 66);
++	// 350's walk by 308 (and 58); 351's walk without 58 (room 65's guard's
++	// scene and global script 201: out to room 62, 463 one on); 362's and
++	// 356's walks by 58; the meeting (local scripts 2001 and 2002, global
++	// scripts 199 and 239: 340 and 358 given up, bits 311 and 312, room 70)
++	// by 359's hand with 358 carried, 340 used on 357 and 358 on 359; 359's
++	// hand without 358 its line. Each through a save and a load where its
++	// values are kept.
++	static const int kOfficeCases = 6;
++	const int bit308 = 0x8000 + 308, bit58 = 0x8000 + 58, bit56 = 0x8000 + 56, thrown = 463;
++	auto doorOf = [&](int from, int door) {
++		const WorldMap *map = worldMap(g);
++		for (int i = 0; map && i < map->linkCount; ++i) if (map->links[i].room == from && map->links[i].object == door) return i;
++		return -1;
++	};
++	auto itemOf = [&](int id) { for (uint n = 0; n < _carried.size(); ++n) if (_carried[n].game == g && _carried[n].id == id) return (int)n; return -1; };
++	auto settled = [&]() { for (int t = 0; t < 4000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room); ++t) step(1); return true; };
++	// (A point of a thing's where a tap finds it, as ftThingsPlayed's.)
++	auto thingPoint = [&](int id, int &sx, int &sy) {
++		int oid, ox, oy, ow, oh, wx, wy, st;
++		const int o = thingIn(id);
++		if (o < 0 || !isThing(o) || !StageBridge::object(o, oid, ox, oy, ow, oh, wx, wy, st)) return false;
++		StageBridge::lookAt(ox + ow / 2.0);
++		Common::Array<int> things;
++		for (int i = 0; i < StageBridge::objectCount(); ++i) if (isThing(i)) things.push_back(i);
++		for (int a = 0; a < 81; ++a) {
++			const double x = a ? ox + ow * (a % 9 + 0.5) / 9.0 : ox + ow / 2.0, y = a ? oy + oh * (a / 9 + 0.5) / 9.0 : oy + oh / 2.0;
++			StageBridge::toScreen(x, y, sx, sy);
++			if (sx < 0 || sx >= _width || sy < 0 || sy >= _height || personAt(sx, sy) >= 0) continue;
++			double tx, ty;
++			StageBridge::toScene(sx, sy, tx, ty);
++			if (StageBridge::objectAt(tx, ty, things.data(), things.size(), 2) == o) return true;
++		}
++		return false;
++	};
++	// (Held from the skull and tapped on a thing, as ftThingsPlayed's.)
++	auto holdOn = [&](int item, int id) {
++		int x, y, w, h, sx, sy;
++		_holding = Pair(); _pairing = Pair(); PanelBridge::open(false); PanelBridge::select(-1);
++		if (item < 0) return false;
++		rightClick(_width / 2, _height / 2);
++		if (!PanelBridge::isOpen()) return false;
++		for (int turn = 0; turn < 64 && item - PanelBridge::firstItem() >= PanelBridge::slotCount(); ++turn) PanelBridge::scroll(1);
++		if (!PanelBridge::slotRect(item - PanelBridge::firstItem(), x, y, w, h)) return false;
++		press(x + w / 2, y + h / 2); release(x + w / 2, y + h / 2);
++		if (_holding.item != item || PanelBridge::heldItem() != item || PanelBridge::isOpen() || !thingPoint(id, sx, sy)) return false;
++		_speech.clear(); _notice.clear(); _saying.clear();
++		press(sx, sy); release(sx, sy);
++		return settled();
++	};
++	auto set = [&](int var, int value) { _kept[g * 65536 + var] = value; };
++	// (The one played put by a thing's walk-to point, as its game's sentence
++	// walks them there first; then the verb on it.)
++	auto verbBy = [&](int kind, int id) {
++		const int o = thingIn(id);
++		double tx, ty;
++		if (o < 0 || !isThing(o)) return false;
++		doorPoint(o, tx, ty);
++		StageBridge::walkable(tx, ty);
++		StageBridge::stop(_player); StageBridge::place(_player, tx, ty); _action = 0; _target = -1; _door = -1;
++		return verbOn(kind, id);
++	};
++	// (The meeting's end, as its scripts leave it: 340 and 358 given up,
++	// 311, 312 and 16 set, in room 70.)
++	auto met = [&]() {
++		return at(70) && !carrying(340) && !carrying(358) && keptValue(g, kWorldThingOwned + 340) == 1 && keptValue(g, kWorldThingOwned + 358) == 1 &&
++			keptValue(g, 0x8000 + 311) == 1 && keptValue(g, 0x8000 + 312) == 1 && keptValue(g, 0x8000 + 16) == 1;
++	};
++	if (g < 0 || !installed(g, 62) || !installed(g, 64) || !installed(g, 65) || !installed(g, 66) || !installed(g, 70) || doorOf(64, 350) < 0 || doorOf(64, 351) < 0 || doorOf(66, 362) < 0 || doorOf(65, 356) < 0) {
++		c.cases += kOfficeCases; c.skipped += kOfficeCases;
++		warning("SCUMMVERSE sandbox Full Throttle's Corley Motors: the offices' %d cases skipped (rooms 62, 64 to 66 and 70 not installed, or their doors not on its map)", kOfficeCases);
++	} else if ((loadThings(g), !PanelBridge::valueAnswered(g, 64, 353, kWorldVerbUse, 0, 344, 0, worldValueKey(0, 0)) && !PanelBridge::valueAnswered(g, 64, 353, kWorldVerbUse, 1, 344, 0, worldValueKey(0, 0)))) {
++		c.cases += kOfficeCases; c.skipped += kOfficeCases;
++		warning("SCUMMVERSE sandbox Full Throttle's Corley Motors: the offices' %d cases skipped (no record of 344 used on 353: an export of before 0635)", kOfficeCases);
++	} else {
++		// 10. 344 used on 353: bit 308, 344 given up, 350 drawn open, room 66.
++		what = "344 used on 353 (rooms 64 and 66)";
++		++c.cases;
++		fresh();
++		bool ok = check(carry(g, 62, 344, Common::String(), 0, false) && itemOf(344) >= 0 && enter(g, 64, 0, problem) && there(353), "344 not carried, or room 64 not shown with 353");
++		ok = ok && check(holdOn(itemOf(344), 353) && at(66) && keptValue(g, bit308) == 1 && !carrying(344) && keptValue(g, kWorldThingOwned + 344) == 1 && pictureIn(g, 64, 350) == 3,
++			"344 held on 353: not on into room 66 (local scripts 2003 and 2000), or 308 not set, or 344 still carried, or 350 not drawn open (picture 3)");
++		ok = ok && check(saved() && at(66) && keptValue(g, bit308) == 1 && !carrying(344) && keptValue(g, kWorldThingOwned + 344) == 1, "bit 308 or 344 given up not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++		// 11. 350's walk: refused without 308; with it (58 clear) room 66 at
++		// 363; with 58 too, refused.
++		what = "350's walk by bits 308 and 58 (rooms 64 and 66)";
++		++c.cases;
++		fresh();
++		ok = check(enter(g, 64, 0, problem) && !travel(doorOf(64, 350)) && at(64), "350 walked without bit 308: not refused (its line)");
++		set(bit308, 1);
++		ok = ok && check(enter(g, 64, 0, problem) && travel(doorOf(64, 350)) && settled() && at(66), "350 walked with bit 308: not room 66 (local script 2000)");
++		set(bit58, 1);
++		ok = ok && check(enter(g, 64, 0, problem) && !travel(doorOf(64, 350)) && at(64), "350 walked with bits 308 and 58: not refused (its line)");
++		if (ok) ++c.played;
++		// 12. 351's walk without 58: thrown out to room 62 (at 337), 463 one
++		// on each time, 56 set; with 58 and 56, room 65.
++		what = "351's walk without bit 58 (rooms 64, 65 and 62)";
++		++c.cases;
++		fresh();
++		ok = check(enter(g, 64, 0, problem) && travel(doorOf(64, 351)) && settled() && at(62) && keptValue(g, thrown) == 1 && keptValue(g, bit56) == 1,
++			"351 walked without bit 58: not thrown out to room 62 (room 65's local script 2007, global scripts 196 and 201), or 463 not one on, or 56 not set");
++		ok = ok && check(saved() && at(62) && keptValue(g, thrown) == 1, "463 not kept through a save and a load");
++		ok = ok && check(enter(g, 64, 0, problem) && travel(doorOf(64, 351)) && settled() && at(62) && keptValue(g, thrown) == 2, "351 walked again without bit 58: 463 not one on again");
++		set(bit58, 1);
++		ok = ok && check(enter(g, 64, 0, problem) && travel(doorOf(64, 351)) && settled() && at(65) && keptValue(g, thrown) == 2, "351 walked with bits 58 and 56: not room 65 (local script 2000)");
++		if (ok) { ++c.played; ++c.kept; }
++		// 13. 362's walk: refused without 58, room 65 with it; 356's walk with
++		// 58 refused.
++		what = "362's and 356's walks by bit 58 (rooms 66 and 65)";
++		++c.cases;
++		fresh();
++		ok = check(enter(g, 66, 0, problem) && !travel(doorOf(66, 362)) && at(66), "362 walked without bit 58: not refused (its line)");
++		set(bit58, 1); set(bit56, 1);
++		ok = ok && check(enter(g, 66, 0, problem) && travel(doorOf(66, 362)) && settled() && at(65), "362 walked with bit 58: not room 65 at 356");
++		ok = ok && check(!travel(doorOf(65, 356)) && at(65), "356 walked with bit 58: not refused (its line)");
++		if (ok) ++c.played;
++		// 14. 359's hand with 58: without 358 its line; with 358 carried the
++		// meeting, room 70; kept.
++		what = "359's hand with 358 carried (rooms 65 and 70)";
++		++c.cases;
++		fresh();
++		set(bit58, 1); set(bit56, 1);
++		ok = check(carry(g, 62, 340, Common::String(), 0, false) && enter(g, 65, 0, problem) && there(359) && verbBy(kWorldVerbHand, 359) && (!_speech.empty() || !_saying.empty()) && settled() && at(65) && carrying(340) && !keptValue(g, 0x8000 + 311),
++			"359's hand without 358: not its line (local script 40), or 340 not carried");
++		ok = ok && check(carry(g, 65, 358, Common::String(), 1, false) && carrying(358) && verbBy(kWorldVerbHand, 359) && settled() && met(),
++			"359's hand with 358 carried: not the meeting (local scripts 2001 and 2002, global scripts 199 and 239: 340 and 358 given up, bits 311, 312 and 16, room 70)");
++		ok = ok && check(saved() && met(), "the meeting's end not kept through a save and a load");
++		if (ok) { ++c.played; ++c.kept; }
++		// 15. 340 used on 357, and 358 on 359: the meeting either way.
++		what = "340 used on 357 and 358 on 359 (rooms 65 and 70)";
++		++c.cases;
++		fresh();
++		set(bit58, 1); set(bit56, 1);
++		ok = check(carry(g, 62, 340, Common::String(), 0, false) && carry(g, 65, 358, Common::String(), 1, false) && enter(g, 65, 0, problem) && holdOn(itemOf(340), 357) && met(),
++			"340 held on 357: not the meeting (local script 2002 first)");
++		fresh();
++		set(bit58, 1); set(bit56, 1);
++		ok = ok && check(carry(g, 62, 340, Common::String(), 0, false) && carry(g, 65, 358, Common::String(), 1, false) && enter(g, 65, 0, problem) && holdOn(itemOf(358), 359) && met(),
++			"358 held on 359: not the meeting (local script 2001 first)");
++		if (ok) ++c.played;
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -44302,7 +44446,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	failed += ftMines.failed;
+ 	// (From 0634) Full Throttle's Corley Motors' offices: see ftCorleyPlayed.
+ 	const FtCorley ftCorley = ftCorleyPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's Corley Motors: %d of %d played as a player plays them, run by sandbox steps (the safe's screen by 339's look and hand, its six dials stepped round 6 to 15 by their boxes; a wrong code its line, the screen still shown; the second code nothing kept; the right code 340 and 344 carried, the safe open, 339 untouchable, back at its door in room 62, box 4 shut; the dials and the safe kept through saves and loads; a leave back where the one played stood; a tap on nothing, nothing; the switches' clock of 81 frames begun by the first press: wrong, caught, 465 one on, both back at 2, room 64; right within it, bit 58, room 64; ended at once by room 65; both at 2, nothing; with 58 a press steps only), %d kept through saves and loads, %d skipped; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's Corley Motors: %d of %d played as a player plays them, run by sandbox steps (the safe's screen by 339's look and hand, its six dials stepped round 6 to 15 by their boxes; a wrong code its line, the screen still shown; the second code nothing kept; the right code 340 and 344 carried, the safe open, 339 untouchable, back at its door in room 62, box 4 shut; the dials and the safe kept through saves and loads; a leave back where the one played stood; a tap on nothing, nothing; the switches' clock of 81 frames begun by the first press: wrong, caught, 465 one on, both back at 2, room 64; right within it, bit 58, room 64; ended at once by room 65; both at 2, nothing; with 58 a press steps only; from 0635 344 used on 353: bit 308, 344 given up, room 66; 350's walk by bits 308 and 58; 351's walk without 58 thrown out to room 62, 463 one on; 362's and 356's walks by 58; the meeting by 359's hand with 358 carried, by 340 on 357 and by 358 on 359: both given up, bits 311 and 312, room 70), %d kept through saves and loads, %d skipped; %d failed",
+ 		ftCorley.played, ftCorley.cases, ftCorley.kept, ftCorley.skipped, ftCorley.failed);
+ 	failed += ftCorley.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see
+@@ -47704,6 +47848,15 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 		// Counted: went through to its place (and arrived at its door back),
+ 		// to another door's (under the tap first), stopped short.
+ 		int held = 0, minesStops = 0; // (from 0633: short as its game holds them; see below)
++		// (From 0635 a door of Full Throttle's whose own walk its things file
++		// answers, at the values kept then, with no way on (kWorldValueReaders):
++		// Corley Motors' 350 without bit 308, 362 without 58, 356 with it.)
++		auto walkHeld = [&](int g, int doorRoom, int object) {
++			int key[2] = {0, 0}, after, flags, others[4 * 64], count, lines = 0, place, gx, gy, facing;
++			const int kind = worldDoorVerb(g, doorRoom, object), from = pictureIn(g, doorRoom, object);
++			return sameId(kWorldGames[g].gameid, "ft") && valueReader(g, doorRoom, object, kind, from, 0, key) &&
++				PanelBridge::thingAnswer(g, doorRoom, object, kind, from, 0, after, flags, others, count, 64, lines, key) && !PanelBridge::answerGoes(g, doorRoom, object, kind, from, 0, place, gx, gy, facing, key);
++		};
+ 		int tried = 0, through = 0, atDoor = 0, withDoor = 0, elsewhere = 0, short_ = 0, absent = 0, cars = 0, covered = 0, failed = 0, insideOpened = 0, sameWay = 0, answeredFirst = 0, openedFirst = 0;
+ 		int seenOpening = 0, openBehind = 0, openBack = 0, opensCount = 0, stays = 0, staysCount = 0, backCount = 0, stuck = 0, wentBack = 0, deeper = 0, deeperBack = 0;
+ 		const int acrossBefore = _doorsAcross;
+@@ -47967,9 +48120,10 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 				// apart from one short of it: Corley Motors' 321 (kWorldBlinkWindows)
+ 				// before the kick makes it an exit, and the minefield's way back
+ 				// (kWorldMines' 467) where a mine stopped the walk to it, as local
+-				// script 2008 does. Counted on their own line, not as short.)
++				// script 2008 does. Counted on their own line, not as short. From
++				// 0635 so too a walk its things file refuses then: walkHeld.)
+ 				else if ((worldBlinkWindow(g, link.room) && link.object == worldBlinkWindow(g, link.room)->door && keptValue(g, worldBlinkWindow(g, link.room)->doorClass) != 1) ||
+-					(worldMines(g, link.room) && link.object == worldMines(g, link.room)->wayBack && _mines.stops > minesStops)) {
++					(worldMines(g, link.room) && link.object == worldMines(g, link.room)->wayBack && _mines.stops > minesStops) || walkHeld(g, link.room, link.object)) {
+ 					++held;
+ 					warning("SCUMMVERSE sandbox door %s-%d object %d: held as its game holds it then", kWorldGames[g].gameid, (int)link.room, (int)link.object);
+ 				}
+@@ -47989,7 +48143,7 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+ 		}
+ 		warning("SCUMMVERSE sandbox selftest doors: %d tried, %d through (%d of %d at the door back), %d elsewhere, %d short (farthest %.0f), %d not shown here, %d tram cars, %d with no spot a tap finds them, %d from as near as the walk boxes allow, %d failed, %d inside something opened first, %d under things with another door the same way, %d shown first by another thing's answer, %d its game starts shut opened first by the answer there",
+ 			tried, through, atDoor, withDoor, elsewhere, short_, farthest, absent, cars, covered, _doorsAcross - acrossBefore, failed, insideOpened, sameWay, answeredFirst, openedFirst);
+-		warning("SCUMMVERSE sandbox selftest doors held: %d of them held shut or out of reach as their games hold them then (from 0633: Corley Motors' 321 before the kick, the minefield's way back where a mine stops the walk)", held);
++		warning("SCUMMVERSE sandbox selftest doors held: %d of them held shut or out of reach as their games hold them then (from 0633: Corley Motors' 321 before the kick, the minefield's way back where a mine stops the walk; from 0635 its walks refused then)", held);
+ 		warning("SCUMMVERSE sandbox selftest doors opening: %d of %d seen opening, %d of %d left open behind, %d of %d doors back open on arrival, %d of %d the game does not open left as they were",
+ 			seenOpening, opensCount, openBehind, opensCount, openBack, backCount, stays, staysCount);
+ 		warning("SCUMMVERSE sandbox selftest doors with no way on: %d arrived at, %d back by a tap on the arrow at the left (%d of %d from a place further in)", stuck, wentBack, deeperBack, deeper);

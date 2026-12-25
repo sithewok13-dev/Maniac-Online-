@@ -254,6 +254,20 @@ HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 95, 467): (51, 278), ('ft', 53
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
 NOT_DOORS |= {('ft', 62, 339)}
+# From 0635 the rest of Corley Motors' offices (rooms 64 and 65; their
+# things' verbs, local scripts 2000 and 2003 of room 64, global script 201,
+# read with descumm, nothing copied): room 64's 350 leads to room 66 by 363
+# (RETARGETS, below: the analysis has it into room 65, and HAND_DOORS only
+# adds a door the analysis lacks)
+# (its walk: local script 2000, once bit 308 is set, the catalog's
+# kWorldValueReaders), not to room 65; its 353 is no door (344 used on it,
+# local script 2003, sets 308 and goes on through 350); room 65's 357, 359
+# and 360 are no doors (their verbs start global script 201, the throw-out
+# to room 62 by 337, or 2001 and 2002 to the meeting; 360 untouchable once
+# bit 58 is set, the only way room 65 is had). engine/common/
+# scummverse_world_maps.inc was edited by hand to match (build/foreign is
+# gone).
+NOT_DOORS |= {('ft', 64, 353), ('ft', 65, 357), ('ft', 65, 359), ('ft', 65, 360)}
 # From 0370 The Curse of Monkey Island's gunport on LeChuck's ship (room 9,
 # 278: its verb 9 starts global script 133, which puts the one played into
 # room 11, outside the hull) and room 11's way back (333: global script 134,
@@ -494,6 +508,7 @@ NOT_DOORS |= {('samnmax', 37, 349)}
 # by hand to match (build/foreign is gone).
 RETARGETS = {('monkey', 34, 441): (32, 433, 0), ('monkey', 34, 442): (35, 459, 0), ('monkey', 34, 443): (31, 413, 0),
              ('monkey', 34, 446): (30, 401, 1)}
+RETARGETS[('ft', 64, 350)] = (66, 363, 0)  # (from 0635 room 64's 350: see above)
 NOT_DOORS |= {('monkey', 34, 445)}
 # From 0483 The Curse of Monkey Island's banjo player in the clearing (room
 # 22, 590; read with descumm, nothing copied): his verb 11 with the pistol
