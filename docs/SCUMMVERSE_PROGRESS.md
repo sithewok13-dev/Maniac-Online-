@@ -54346,3 +54346,85 @@ and kWorldEndTapValue; the 13 address lines it lists are its known
 same-unit ones, as in stack19. its load line merged 3-way with 0574's
 cockpit-value clause. The patches bootstrap to the stacked tree. Not
 tested on an iPhone.
+
+### stack20 root files
+
+The root changes below are those of landed patches regenerated or replayed
+in this stack, and of new patches whose files meet them; they are made
+here at once, as the stacked tree has them. AGENTS.md takes this stack's
+changes by a 3-way merge. After this commit every root file the stack
+holds is as in the stacked tree, and the patches bootstrap to its engine.
+Not tested on an iPhone.
+
+- 0550: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0551: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0556: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0557: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0562: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_maps.py
+- 0563: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0564: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0565: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0570: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0571: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0573: .github/workflows/build.yml, tools/test_world_maps.py, tools/world_maps.py
+- 0574: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0575: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0590: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0591: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0593: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0594: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0600: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0601: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0602: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0603: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0604: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0605: tools/test_panel.cpp
+- 0610: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_cast.py
+- 0611: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0612: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0613: tools/test_panel.cpp
+- 0614: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0620: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0621: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0622: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_maps.py
+- 0623: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_maps.py
+- 0624: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0625: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0626: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0627: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/test_talks.cpp
+- 0628a: .github/workflows/build.yml, AGENTS.md, tools/export_worlds.py, tools/test_endscene.cpp, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0628b: tools/test_endscene.cpp, tools/test_panel.cpp
+- 0630: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0631: .github/workflows/build.yml, tools/export_worlds.py, tools/test_mines.cpp, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0633: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0634: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_maps.py
+- 0635: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_maps.py
+- 0636: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0638: tools/test_panel.cpp
+- 0639: tools/test_sandbox_engine.py
+- 0640: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0641: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0642: tools/test_panel.cpp, tools/test_sandbox_engine.py, tools/world_cast.py
+- 0643: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0644: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0645: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0646: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0647: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0648: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0651: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0652: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0654: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0655: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0656: tools/test_sandbox_engine.py
+- 0657: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0660: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0661: tools/test_sandbox_engine.py
+- 0662: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0663: tools/export_worlds.py, tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0670: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0680: tools/test_catalog_units.cpp, tools/test_catalog_units.h, tools/test_catalog_units_b.cpp, tools/test_panel.cpp
+- 0681: .github/workflows/build.yml, tools/regen_0680.py
+- 0682: tools/test_panel.cpp, tools/test_sandbox_engine.py
+- 0683-0685: .github/workflows/build.yml, tools/test_all_data.py, tools/test_all_data_stock.py, tools/test_story_differential.py, tools/test_story_differential_worlds.py
+- 0686: tools/custom_characters.py
+- 0687: .github/workflows/build.yml, tools/export_worlds.py, tools/test_export_worlds_timeout.py
