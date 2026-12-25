@@ -50795,3 +50795,13 @@ Not tested on an iPhone.
   named kWorldCastGoneBacks (two lines). Both amended into their commits,
   every later one replayed (one 3-way merge, 0562's lines beside 0557's).
   Not tested on an iPhone.
+
+### 0562 regenerated (stack20)
+
+Landed 0562 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0557. Each keeps its own change;
+context, catalog positions, counts and export-version notes differ
+(conflict and renumbering only). atlantis 32 (v57; v55 as landed): its "as
+stacked" notes, test_panel floor, sandbox-test floors and its verb-panel
+row (cell 161) read 57. Its selftest and sandbox.h case after 0557's. The
+patches bootstrap to the stacked tree. Not tested on an iPhone.
