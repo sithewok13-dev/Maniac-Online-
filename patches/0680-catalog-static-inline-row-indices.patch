@@ -69,19 +69,19 @@ index d3796037..2a6e5198 100644
  	const Common::String target = ConfMan.get(kStoryPlayingKey, Common::ConfigManager::kApplicationDomain);
  	if (!target.hasPrefixIgnoreCase(WorldCatalog::kWorldStoryPrefix) || !ConfMan.hasGameDomain(target)) return Common::String();
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index a8393c13..319b0dfd 100644
+index 0fc88458..338cbe6f 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -901,7 +901,7 @@ static const int kWorldExportVersion = 25;
- // box walkable only once the secret entry 400 shows, kWorldDoorBoxes; Mars's
- // chamber's doorways, room 193, kWorldMarkedOpens; Mexico's shard, room
- // 130's 56, picked up by 307, kWorldValueReaders): "zak-v42".
+@@ -1069,7 +1069,7 @@ static const int kWorldExportVersion = 25;
+ // 84, 81, 82 and 83 and 224, its three choices global script 82, won
+ // together: bit 154, the one played in room 45, 577 and 576 carried, 222
+ // at 0, bit 196): "tentacle-v67".
 -inline int worldExportVersion(const char *gameid) {
 +static inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
- 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 20 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 37 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488) */
- 		same(gameid, "ft") ? 22 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
-@@ -1000,7 +1000,7 @@ static const WorldGame kWorldGames[] = {
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+@@ -1168,7 +1168,7 @@ static const WorldGame kWorldGames[] = {
  	SCUMMVERSE_WORLD("zak", "Zak McKracken", "zak", 1, kWorldZak, 62),
  };
  #undef SCUMMVERSE_WORLD
@@ -90,7 +90,7 @@ index a8393c13..319b0dfd 100644
  	while (*a && *a == *b) { ++a; ++b; }
  	return *a == *b;
  }
-@@ -1008,28 +1008,28 @@ inline bool sameId(const char *a, const char *b) {
+@@ -1176,28 +1176,28 @@ inline bool sameId(const char *a, const char *b) {
  // appends) and that game's own room number. Dialogue context names places
  // by key, 10000 + game * 1000 + room.
  static const int kWorldPlaceKeyBase = 10000;
@@ -127,7 +127,7 @@ index a8393c13..319b0dfd 100644
  	if (game < 0 || game >= worldGameCount()) return nullptr;
  	for (int i = 0; i < kWorldGames[game].sceneCount; ++i)
  		if (kWorldGames[game].scenes[i].room == room) return &kWorldGames[game].scenes[i];
-@@ -1039,12 +1039,12 @@ inline const WorldScene *worldLandmark(int game, int room) {
+@@ -1207,12 +1207,12 @@ inline const WorldScene *worldLandmark(int game, int room) {
  // (its V1 colour; kWorldOwnTints, generated with the cast).
  struct WorldOwnTint { short game, costume, color; };
  #include "common/scummverse_world_cast.inc"
@@ -142,7 +142,7 @@ index a8393c13..319b0dfd 100644
  	int game, room;
  	if (slot < 0 || slot >= kWorldMaxGuests || !worldPlaceOfKey(key, game, room)) return nullptr;
  	for (const auto &cast : kWorldCast)
-@@ -1069,7 +1069,7 @@ static const WorldCostumeVariant kWorldCostumeVariants[] = {
+@@ -1237,7 +1237,7 @@ static const WorldCostumeVariant kWorldCostumeVariants[] = {
  	// (animation 13), and walks on swinging legs (kWorldLegSwings).
  	{8, 321, 321, 1, 2, 3, 13, 3, 0},
  };
@@ -151,7 +151,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &v : kWorldCostumeVariants) if (v.game == game && v.costume == costume) return &v;
  	return nullptr;
  }
-@@ -1082,7 +1082,7 @@ static const WorldSideWalk kWorldSideWalks[] = {
+@@ -1250,7 +1250,7 @@ static const WorldSideWalk kWorldSideWalks[] = {
  	{6, 201, 180, false}, // Sam & Max's Shuv-Oohl, under the front facing
  	{8, 128, 180, true},  // The Dig's nest monster
  };
@@ -160,7 +160,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &w : kWorldSideWalks) if (w.game == game && w.costume == costume) return &w;
  	return nullptr;
  }
-@@ -1098,7 +1098,7 @@ static const WorldCostumeGraft kWorldCostumeGrafts[] = {
+@@ -1266,7 +1266,7 @@ static const WorldCostumeGraft kWorldCostumeGrafts[] = {
  	// browns; Doug's head faces right, Shuv-Oohl's body left.
  	{6, 102, 201, 3, 4, 6, true, {{228, 208}, {229, 210}, {230, 213}}},
  };
@@ -169,7 +169,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &g : kWorldCostumeGrafts) if (g.game == game && g.costume == costume) return &g;
  	return nullptr;
  }
-@@ -1109,7 +1109,7 @@ struct WorldOneFacing { short game, costume; bool right; };
+@@ -1277,7 +1277,7 @@ struct WorldOneFacing { short game, costume; bool right; };
  static const WorldOneFacing kWorldOneFacings[] = {
  	{8, 321, true}, // The Dig's Creator
  };
@@ -178,7 +178,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &f : kWorldOneFacings) if (f.game == game && f.costume == costume) return &f;
  	return nullptr;
  }
-@@ -1129,7 +1129,7 @@ static const WorldSeatFit kWorldSeatFits[] = {
+@@ -1297,7 +1297,7 @@ static const WorldSeatFit kWorldSeatFits[] = {
  	{6, 248, 22, 14, 130, 58, 4}, // Sam & Max's virtual reality dragon
  	{0, 34, 10, 28, 100, 44, 4},  // Monkey Island's three-headed monkey, facing the front
  };
@@ -187,7 +187,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &f : kWorldSeatFits) if (f.game == game && f.costume == costume) return &f;
  	return nullptr;
  }
-@@ -1171,7 +1171,7 @@ static const WorldSeatPose kWorldSeatPoses[] = {
+@@ -1339,7 +1339,7 @@ static const WorldSeatPose kWorldSeatPoses[] = {
  	// furry body under its three heads.
  	{0, 34, {}, 0},
  };
@@ -196,7 +196,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldSeatPoses) if (p.game == game && p.costume == costume) return &p;
  	return nullptr;
  }
-@@ -1212,7 +1212,7 @@ static const WorldSideView kWorldSideViews[] = {
+@@ -1380,7 +1380,7 @@ static const WorldSideView kWorldSideViews[] = {
  	{0, 34, 6, 3, 120, 7, 5, 15, 0, {{7, 0}, {243, 246}, {246, 0}, {15, 245}, {241, 245}, {244, 246}, {9, 0}},
  		kWorldMonkeyHead, 12, "KDBLWRE", {0, 246, 252, 237, 242, 236, 0}},
  };
@@ -205,7 +205,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &v : kWorldSideViews) if (v.game == game && v.costume == costume) return &v;
  	return nullptr;
  }
-@@ -1225,7 +1225,7 @@ static const WorldLegSwing kWorldLegSwings[] = {
+@@ -1393,7 +1393,7 @@ static const WorldLegSwing kWorldLegSwings[] = {
  	{8, 321, 76, 6}, // The Dig's Creator, mid-stride in its picture
  };
  static const int kWorldLegSwingFrames = 8;
@@ -214,7 +214,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &s : kWorldLegSwings) if (s.game == game && s.costume == costume) return &s;
  	return nullptr;
  }
-@@ -1274,7 +1274,7 @@ static const WorldPresetTint kWorldPresetTints[] = {
+@@ -1448,7 +1448,7 @@ static const WorldPresetTint kWorldPresetTints[] = {
  };
  // Animation steps run before a preset room is captured.
  static const int kWorldPresetFrames = 60;
@@ -223,7 +223,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldPresetScripts) if (p.game == game && p.room == room) return true;
  	return false;
  }
-@@ -1361,7 +1361,7 @@ static const WorldPresetInstanceVar kWorldPresetInstanceVars[] = {
+@@ -1535,7 +1535,7 @@ static const WorldPresetInstanceVar kWorldPresetInstanceVars[] = {
  	{4, 20, 250, 138}, {4, 20, 238, 2}, {4, 20, 0x8000 + 360, 1},
  };
  static const WorldPresetRoomClass kWorldPresetInstanceClassesOn[] = {{4, 51, 641, 19}};
@@ -232,7 +232,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldPresetInstances) if (p.game == game && p.room == room) return p.instance;
  	return 0;
  }
-@@ -1373,11 +1373,11 @@ inline int worldPresetInstance(int game, int room) {
+@@ -1547,11 +1547,11 @@ inline int worldPresetInstance(int game, int room) {
  // only once Night Vision is spun on its 828.
  struct WorldDarkPlace { short game, room; };
  static const WorldDarkPlace kWorldDarkPlaces[] = {{2, 65}};
@@ -246,7 +246,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldPresetStates) if (p.game == game && p.room == room) return true;
  	for (const auto &p : kWorldPresetPlaces) if (p.game == game && p.room == room) return true;
  	for (const auto &p : kWorldPresetBoxes) if (p.game == game && p.room == room) return true;
-@@ -1457,7 +1457,7 @@ static const WorldTripPlace kWorldTripPlaces[] = {
+@@ -1631,7 +1631,7 @@ static const WorldTripPlace kWorldTripPlaces[] = {
  	{11, 81, 129, 309, 1, "Seattle"}, {11, 81, 130, 309, 1, "Mexico"}, {11, 81, 137, 632, 1, "Peru"},
  	{11, 81, 25, 437, 1, "Egypt"}, {11, 81, 193, 296, 2, "Mars"}};
  static const int kWorldTripPlaceCount = sizeof(kWorldTripPlaces) / sizeof(kWorldTripPlaces[0]);
@@ -255,7 +255,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTripThing &t : kWorldTripThings) if (t.game == game && t.thing == thing) return &t;
  	return nullptr;
  }
-@@ -1467,13 +1467,13 @@ inline const WorldTripThing *worldTripThing(int game, int thing) {
+@@ -1641,13 +1641,13 @@ inline const WorldTripThing *worldTripThing(int game, int thing) {
  // the Shuttle Bug's cockpit.
  struct WorldRideScene { short game, room, kind; };
  static const WorldRideScene kWorldRideScenes[] = {{11, 11, kWorldRidePlane}, {11, 30, kWorldRideVan}};
@@ -271,10 +271,10 @@ index a8393c13..319b0dfd 100644
  	const WorldRideScene *s = worldRideScene(game, room);
  	return s && s->kind == kWorldRidePlane;
  }
-@@ -1490,11 +1490,11 @@ inline bool worldRidePlayed(int game, int room) {
- // box was never walkable.
+@@ -1665,11 +1665,11 @@ inline bool worldRidePlayed(int game, int room) {
  struct WorldDoorBox { short game, room, box, door; };
- static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}, {11, 139, 2, 400}, {11, 140, 2, 400}};
+ static const WorldDoorBox kWorldDoorBoxes[] = {{11, 11, 1, 246}, {11, 139, 2, 400}, {11, 140, 2, 400},
+ 	{4, 73, 10, 997}, {4, 73, 11, 997}}; // (from 0531 the Thera dig's way down (room 73; 1003 pulled or picked up locks them and shuts 997, the stone lock's arrival, local 211, opens both: kWorldStoneLocks)
 -inline bool worldDoorBoxes(int game, int room) {
 +static inline bool worldDoorBoxes(int game, int room) {
  	for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game == game && d.room == room) return true;
@@ -285,7 +285,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldRideScene &s : kWorldRideScenes) if (s.game == game && s.kind == kind) return &s;
  	return nullptr;
  }
-@@ -1764,7 +1764,7 @@ static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139,
+@@ -1953,7 +1953,7 @@ static const WorldActorThing kWorldActorThings[] = {{5, 26, 185, 116, 115, 139,
  // nothing copied): the meat used on one puts the dog in it (392).
  struct WorldActorObject { short game, room, actor, x, y, width, height; };
  static const WorldActorObject kWorldActorObjects[] = {{7, 28, 11, 0, 82, 71, 30}, {7, 28, 13, 41, 116, 84, 30}};
@@ -294,7 +294,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldActorObject &a : kWorldActorObjects) if (a.game == game && a.room == room && a.actor == actor) return &a;
  	return nullptr;
  }
-@@ -1778,24 +1778,24 @@ inline const WorldActorObject *worldActorObject(int game, int room, int actor) {
+@@ -1967,24 +1967,24 @@ inline const WorldActorObject *worldActorObject(int game, int room, int actor) {
  // Read with descumm, nothing copied.
  struct WorldTimedSpot { short game, room; int script; short box; };
  static const WorldTimedSpot kWorldTimedSpots[] = {{7, 76, 262, 13}};
@@ -324,7 +324,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCloseUp &c : kWorldCloseUps)
  		if (c.game == game && c.room == room && c.object == object && (c.closeUp == closeUp || (c.also && c.also == closeUp)) && nth-- == 0) return &c;
  	return nullptr;
-@@ -1809,21 +1809,21 @@ inline const WorldCloseUp *worldCloseUpOf(int game, int room, int object, int cl
+@@ -1998,21 +1998,21 @@ inline const WorldCloseUp *worldCloseUpOf(int game, int room, int object, int cl
  // taken off then, kWorldMarkReaders).
  struct WorldVarThing { short game, room, object, var; };
  static const WorldVarThing kWorldVarThings[] = {{10, 21, 399, 172}, {10, 17, 366, 167}};
@@ -350,7 +350,7 @@ index a8393c13..319b0dfd 100644
  	for (int l = 0; l < kWorldTramLineCount; ++l)
  		for (int e = 0; e < 2; ++e)
  			if (kWorldTramLines[l].game == game && kWorldTramLines[l].ends[e].room == room) { line = l; end = e; return true; }
-@@ -1946,12 +1946,12 @@ static const int kWorldManiacPlaces = kWorldManiacLooks, kWorldZakPlaces = kWorl
+@@ -2135,12 +2135,12 @@ static const int kWorldManiacPlaces = kWorldManiacLooks, kWorldZakPlaces = kWorl
  // The colour each one's costume is drawn in (the original scripts').
  struct WorldTint { short costume, color; };
  static const WorldTint kWorldZakTints[] = {{44, 1}, {45, 3}, {50, 9}, {46, 9}, {47, 9}, {42, 4}, {43, 1}, {48, 9}, {49, 14}, {41, 9}, {52, 9}};
@@ -365,7 +365,7 @@ index a8393c13..319b0dfd 100644
  // A game's main power: the mansion's circuit breakers (in its basement).
  // Turned off by their own script, the house's own room scripts leave much
  // of it dark; the export measures which places (lit with it on, dark with
-@@ -1975,14 +1975,14 @@ static const WorldAirless kWorldAirless[] = {
+@@ -2164,14 +2164,14 @@ static const WorldAirless kWorldAirless[] = {
  	{kWorldZakLooks, 49},                                   // the Skolarian (a projection)
  	{kWorldZakLooks, 52},                                   // the broom
  };
@@ -382,7 +382,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &h : kWorldHoverers) if (h.game == game && h.costume == costume) return true;
  	return false;
  }
-@@ -1993,7 +1993,7 @@ inline bool worldHovers(int game, int costume) {
+@@ -2182,7 +2182,7 @@ inline bool worldHovers(int game, int costume) {
  // frames barely move at this size).
  struct WorldBouncer { short game, costume, jaw; };
  static const WorldBouncer kWorldBouncers[] = {{9, 49, 54}, {9, 949, 54}, {kWorldZakLooks, 52, 0}}; // (Zak's broom hops on its handle)
@@ -391,7 +391,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &b : kWorldBouncers) if (b.game == game && b.costume == costume) return &b;
  	return nullptr;
  }
-@@ -2014,7 +2014,7 @@ static const WorldSmall kWorldSmall[] = {
+@@ -2203,7 +2203,7 @@ static const WorldSmall kWorldSmall[] = {
  	{9, 49}, {9, 949}, {9, 67}, {9, 202},                   // Curse: Murray (both), feral chicken, monkey deckhand
  	{10, 16},                                               // Maniac Mansion: the Purple Meteor
  };
@@ -400,7 +400,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &s : kWorldSmall) if (s.game == game && s.costume == costume) return true;
  	return false;
  }
-@@ -2022,7 +2022,7 @@ inline bool worldSmall(int game, int costume) {
+@@ -2211,7 +2211,7 @@ inline bool worldSmall(int game, int costume) {
  // in the user's reference picture), on Mars too: it is his helmet.
  struct WorldDomed { short game, costume; };
  static const WorldDomed kWorldDomed[] = {{kWorldManiacLooks, 15}};
@@ -409,7 +409,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &d : kWorldDomed) if (d.game == game && d.costume == costume) return true;
  	return false;
  }
-@@ -2038,7 +2038,7 @@ static const WorldRoller kWorldRollers[] = {
+@@ -2227,7 +2227,7 @@ static const WorldRoller kWorldRollers[] = {
  	{kWorldManiacLooks, 19, 0, kWorldPot, -16},
  	{kWorldManiacLooks, 12, -1, kWorldSkates, -10},
  };
@@ -418,7 +418,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &r : kWorldRollers) if (r.game == game && r.costume == costume) return &r;
  	return nullptr;
  }
-@@ -2051,7 +2051,7 @@ static const WorldProfile kWorldProfiles[] = {
+@@ -2240,7 +2240,7 @@ static const WorldProfile kWorldProfiles[] = {
  	{kWorldManiacLooks, 12, false}, // Dead Cousin Ted
  	{kWorldManiacLooks, 19, true},  // the man-eating plant, facing the front of the plane
  };
@@ -427,7 +427,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldProfiles) if (p.game == game && p.costume == costume) return &p;
  	return nullptr;
  }
-@@ -2062,14 +2062,14 @@ inline const WorldProfile *worldProfile(int game, int costume) {
+@@ -2251,14 +2251,14 @@ inline const WorldProfile *worldProfile(int game, int costume) {
  // facing left shows them mirrored.
  struct WorldGlider { short game, costume; bool dressUp, oneWay; };
  static const WorldGlider kWorldGliders[] = {{5, 235, true, true}};
@@ -444,7 +444,7 @@ index a8393c13..319b0dfd 100644
  // The character screen (one box per game): play kWorldCastRequest + an
  // appearance key there (the look, and off to where that character lives),
  // or kWorldCastActorRequest + a Maniac or Zak character (1..24), as
-@@ -2086,12 +2086,12 @@ static const WorldLead kWorldLeads[] = {
+@@ -2275,12 +2275,12 @@ static const WorldLead kWorldLeads[] = {
  };
  // The mansion's seven kids (its costumes 1..7): the party played there, its
  // own actors, taken along to other worlds, so never among the wanderers.
@@ -461,7 +461,7 @@ index a8393c13..319b0dfd 100644
  	const int game = worldAppearanceGame(key), costume = worldAppearanceCostume(key);
  	if (game == kWorldManiacLooks) {
  		for (const auto &look : kWorldManiacCast) if (look.costume == costume) return &look;
-@@ -2114,7 +2114,7 @@ inline const WorldGuest *worldAppearance(int key) {
+@@ -2303,7 +2303,7 @@ inline const WorldGuest *worldAppearance(int key) {
  // kWorldAppearanceRequest + key (key 0: be themselves again). Above place
  // requests.
  static const int kWorldAppearanceRequest = 1 << 25;
@@ -470,7 +470,7 @@ index a8393c13..319b0dfd 100644
  // Where Melissa and Leslie's van (the Shuttle Bug) can land: outdoor places
  // only, never interiors, catacombs or castle halls. Game -1: a sandbox room
  // (Zak's or the mansion's), else an other-world place (that game's room).
-@@ -2146,7 +2146,7 @@ struct WorldVanPlace { short site, game, room; };
+@@ -2335,7 +2335,7 @@ struct WorldVanPlace { short site, game, room; };
  static const WorldVanPlace kWorldVanPlaces[] = {
  	{0, 11, 185}, {2, 11, 183}, {3, 10, 44}, {4, 11, 3}, {6, 11, 12}, {7, 11, 150}, {8, 11, 17}, {9, 11, 20}, {10, 11, 134},
  };
@@ -479,7 +479,7 @@ index a8393c13..319b0dfd 100644
  	if (site < 0 || site >= kWorldVanSiteCount) return false;
  	if (kWorldVanSites[site].game >= 0) { game = kWorldVanSites[site].game; room = kWorldVanSites[site].room; return true; }
  	for (const WorldVanPlace &p : kWorldVanPlaces) if (p.site == site) { game = p.game; room = p.room; return true; }
-@@ -2201,7 +2201,7 @@ static const WorldStoryNeeds kWorldStoryNeeds[] = {
+@@ -2390,7 +2390,7 @@ static const WorldStoryNeeds kWorldStoryNeeds[] = {
  	        "minedriv.flu", "minefite.flu", "bensgogg.nut", "bencut.nut", nullptr}},
  	{"comi", {"font0.nut", "font1.nut", "font2.nut", "font3.nut", "font4.nut", nullptr}},
  };
@@ -488,7 +488,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &n : kWorldStoryNeeds) if (sameId(n.gameid, gameid)) return n.files;
  	return nullptr;
  }
-@@ -2215,7 +2215,7 @@ static const WorldStoryWants kWorldStoryWants[] = {
+@@ -2404,7 +2404,7 @@ static const WorldStoryWants kWorldStoryWants[] = {
  	{"dig", "digvoice.bun", "digmusic.bun", "video"},
  	{"comi", "voxdisk1.bun", "musdisk1.bun", "resource"},
  };
@@ -497,7 +497,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &w : kWorldStoryWants) if (sameId(w.gameid, gameid)) return &w;
  	return nullptr;
  }
-@@ -2257,7 +2257,7 @@ enum WorldVerbKind {
+@@ -2446,7 +2446,7 @@ enum WorldVerbKind {
  };
  // The verb a things file's answers count one under (bit k: kind k, 1..13):
  // the oldest games' own verbs as the nearest of those.
@@ -506,7 +506,7 @@ index a8393c13..319b0dfd 100644
  	switch (kind) {
  	case kWorldVerbRead: return kWorldVerbLook;
  	case kWorldVerbUnlock: return kWorldVerbOpen;
-@@ -2348,7 +2348,7 @@ static const WorldSoldThing kWorldSoldThings[] = {{11, 7, 34, kWorldVerbPickUp,
+@@ -2537,7 +2537,7 @@ static const WorldSoldThing kWorldSoldThings[] = {{11, 7, 34, kWorldVerbPickUp,
  // hands each held so to the one played.
  struct WorldHeldIn { short game; int thing; short first, last, owner; };
  static const WorldHeldIn kWorldHeldIns[] = {{11, 34, 35, 38, 12}};
@@ -515,7 +515,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSoldThing &t : kWorldSoldThings) if (t.game == game && t.room == room && t.object == object && t.kind == kind) return t.verb;
  	return 0;
  }
-@@ -2365,7 +2365,7 @@ inline int worldSoldVerb(int game, int room, int object, int kind) {
+@@ -2554,7 +2554,7 @@ inline int worldSoldVerb(int game, int room, int object, int kind) {
  struct WorldPlayedIn { short game, first, last, actor; };
  static const WorldPlayedIn kWorldPlayedIn[] = {{5, 7, 24, 3}, {5, 25, 43, 1}, {5, 89, 89, 1}, {5, 44, 59, 2},
  	{11, 32, 32, 3}, {11, 34, 34, 3}, {11, 180, 205, 3}};
@@ -524,7 +524,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPlayedIn &p : kWorldPlayedIn) if (p.game == game && room >= p.first && room <= p.last) return p.actor;
  	return 0;
  }
-@@ -2389,19 +2389,19 @@ struct WorldSwitch { short game, verb, actor, costume; int holds; };
+@@ -2578,19 +2578,19 @@ struct WorldSwitch { short game, verb, actor, costume; int holds; };
  static const WorldSwitch kWorldSwitches[] = {{3, 33, 1, 2, 0}, {3, 34, 2, 7, 843}};
  struct WorldSwitchPlace { short game, first, last; };
  static const WorldSwitchPlace kWorldSwitchPlaces[] = {{3, 35, 35}, {3, 38, 40}};
@@ -548,7 +548,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSwitchPlace &p : kWorldSwitchPlaces) if (p.game == game && room >= p.first && room <= p.last) return true;
  	return false;
  }
-@@ -2497,13 +2497,13 @@ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 6
+@@ -2686,13 +2686,13 @@ static const WorldStartThing kWorldStartThings[] = {{5, 61, 709, true, 0}, {5, 6
  	{11, 11, 51, false, 0x8000 + 1476}, // (from 0396: Zak's peanuts, see below)
  	{3, 76, 843, false, 0}}; // (from 0442: the Last Crusade's coins, Henry's, kWorldSwitches)
  static const int kWorldStartGiven = 0x4002, kWorldStartGivenRows = 0x4003;
@@ -564,7 +564,7 @@ index a8393c13..319b0dfd 100644
  	int k = 0;
  	for (const WorldStartThing &s : kWorldStartThings) {
  		if (s.game != game) continue;
-@@ -2512,13 +2512,13 @@ inline int worldStartBit(int game, int object) {
+@@ -2701,13 +2701,13 @@ inline int worldStartBit(int game, int object) {
  	}
  	return -1;
  }
@@ -580,7 +580,7 @@ index a8393c13..319b0dfd 100644
  // From 0314 one its game's scripts give things to for the one played, to
  // keep for them until they ask for them back (`actor`, an owner its scripts
  // give to, of no cast, never shown): a thing an answer of two gives it that
-@@ -2536,7 +2536,7 @@ inline bool worldStartGivenValue(int game, int var) { return (var == kWorldStart
+@@ -2725,7 +2725,7 @@ inline bool worldStartGivenValue(int game, int var) { return (var == kWorldStart
  // ride gave nothing, and the magnet was never carried.
  struct WorldKeeper { short game, actor; };
  static const WorldKeeper kWorldKeepers[] = {{6, 14}};
@@ -589,7 +589,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldKeeper &k : kWorldKeepers) if (k.game == game) return k.actor;
  	return 0;
  }
-@@ -2601,7 +2601,7 @@ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65,
+@@ -2806,7 +2806,7 @@ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65,
  // red cordon (270), which that entry lets be touched in the room its start
  // chose (variable 120), untouchable, never played nor carried.
  static const short kWorldEntriesWithPlayed[] = {3};
@@ -598,7 +598,7 @@ index a8393c13..319b0dfd 100644
  	for (short g : kWorldEntriesWithPlayed) if (g == game) return true;
  	return false;
  }
-@@ -2616,7 +2616,7 @@ inline bool worldEntryWithPlayed(int game) {
+@@ -2821,7 +2821,7 @@ inline bool worldEntryWithPlayed(int game) {
  // every Sam & Max place so lost the answers of rooms 15, 16, 25, 45 and 53.
  struct WorldEntryPlayed { short game, room; };
  static const WorldEntryPlayed kWorldEntriesPlayed[] = {{6, 39}};
@@ -607,16 +607,16 @@ index a8393c13..319b0dfd 100644
  	for (const WorldEntryPlayed &e : kWorldEntriesPlayed) if (e.game == game && e.room == room) return true;
  	return false;
  }
-@@ -2678,7 +2678,7 @@ struct WorldThingPair { short game, room; int object, with; };
- static const WorldThingPair kWorldThingPairs[] = {{5, 57, 600, 594}, {5, 53, 539, 540}, {5, 53, 541, 543},
+@@ -2884,7 +2884,7 @@ static const WorldThingPair kWorldThingPairs[] = {{5, 57, 600, 594}, {5, 53, 539
  	{5, 39, 378, 379}, // (from 0422 the chimney's rope's end, room 39's 379, tied to Dr. Fred in his bed, 378: see kWorldValueReaders)
- 	{5, 36, 333, 335}, {5, 39, 377, 381}}; // (from 0423 the rope's end tied to Dead Cousin Ted, and him put in Dr. Fred's bed: see kWorldValueReaders)
+ 	{5, 36, 333, 335}, {5, 39, 377, 381}, // (from 0423 the rope's end tied to Dead Cousin Ted, and him put in Dr. Fred's bed: see kWorldValueReaders)
+ 	{5, 23, 159, 160}}; // (from 0516 the past's room 23: 160, which asks "with", used with 159: see kWorldValueReaders)
 -inline const WorldThingPair *worldThingPair(int game, int room, int object, int with) {
 +static inline const WorldThingPair *worldThingPair(int game, int room, int object, int with) {
  	for (const WorldThingPair &p : kWorldThingPairs)
  		if (p.game == game && p.room == room && (with ? p.object == object && p.with == with : p.with == object)) return &p;
  	return nullptr;
-@@ -2710,13 +2710,13 @@ struct WorldStepAway { short game, room, spot, thing, kind, need, reach, again,
+@@ -2916,13 +2916,13 @@ struct WorldStepAway { short game, room, spot, thing, kind, need, reach, again,
  static const WorldStepAway kWorldStepAways[] = {{0, 41, 902, 378, kWorldVerbPickUp, 324, 3, 2, 31, {72, 102, 246, 378, 510}}};
  static const int kWorldStepAwayCount = (int)(sizeof(kWorldStepAways) / sizeof(kWorldStepAways[0]));
  // (The row whose thing and verb these are, else -1.)
@@ -632,7 +632,7 @@ index a8393c13..319b0dfd 100644
  	const int span = 5 - w.again;
  	return w.whiles[nth < 5 || span <= 0 ? (nth < 5 ? nth : 4) : w.again + (nth - 5) % span];
  }
-@@ -2738,7 +2738,7 @@ inline int worldStepAwayWhile(const WorldStepAway &w, int nth) {
+@@ -2944,7 +2944,7 @@ inline int worldStepAwayWhile(const WorldStepAway &w, int nth) {
  // 204; 119 there) and Dead Cousin Ted (room 36, 333; 187 there).
  struct WorldGivenAs { short game, room, costume, object; };
  static const WorldGivenAs kWorldGivenAs[] = {{0, 57, 20, 637}, {0, 31, 13, 418}, {5, 16, 83, 113}, {5, 28, 330, 204}, {5, 36, 235, 333}};
@@ -641,7 +641,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldGivenAs &g : kWorldGivenAs) if (g.game == game && g.room == room && g.costume == costume) return &g;
  	return nullptr;
  }
-@@ -2790,7 +2790,7 @@ static const WorldGivesThrough kWorldGivesThrough[] = {{0, 80, 5}, {1, 80, 5}, {
+@@ -2996,7 +2996,7 @@ static const WorldGivesThrough kWorldGivesThrough[] = {{0, 80, 5}, {1, 80, 5}, {
  // as the answers of two list one.
  struct WorldPutBack { short game, room; int thing; };
  static const WorldPutBack kWorldPutBacks[] = {{0, 41, 331}, {1, 14, 132}, {1, 14, 133}, {1, 14, 134}};
@@ -650,7 +650,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPutBack &p : kWorldPutBacks) if (p.game == game && p.room == room && p.thing == thing) return true;
  	return false;
  }
-@@ -2802,7 +2802,7 @@ inline bool worldPutBack(int game, int room, int thing) {
+@@ -3008,7 +3008,7 @@ inline bool worldPutBack(int game, int room, int thing) {
  // verb script to 203, which sets 476's state 0 before handing the verb on.
  struct WorldPassingPicture { short game, room; int object; };
  static const WorldPassingPicture kWorldPassingPictures[] = {{0, 36, 476}};
@@ -659,7 +659,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPassingPicture &p : kWorldPassingPictures) if (p.game == game && p.room == room && p.object == object) return true;
  	return false;
  }
-@@ -2814,7 +2814,7 @@ inline bool worldPassingPicture(int game, int room, int object) {
+@@ -3020,7 +3020,7 @@ inline bool worldPassingPicture(int game, int room, int object) {
  // its first visit's cut-scene (local script 210). Before, a walk to it.
  struct WorldWalkedTo { short game, room; int object; short from; };
  static const WorldWalkedTo kWorldWalkedTos[] = {{0, 53, 632, 1}};
@@ -668,7 +668,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldWalkedTo &w : kWorldWalkedTos) if (w.game == game && w.room == room && w.object == object && w.from == from) return true;
  	return false;
  }
-@@ -2899,7 +2899,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+@@ -3113,7 +3113,7 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
  // the start, so that 364 was never used with it lying there.
  struct WorldPairCarried { short game, room; int thing; };
  static const WorldPairCarried kWorldPairCarrieds[] = {{5, 34, 307}};
@@ -677,7 +677,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPairCarried &p : kWorldPairCarrieds) if (p.game == game && p.thing == thing) return p.room;
  	return 0;
  }
-@@ -2913,7 +2913,7 @@ inline int worldPairCarried(int game, int thing) {
+@@ -3127,7 +3127,7 @@ inline int worldPairCarried(int game, int thing) {
  // before he had turned, and only that line was recorded.
  struct WorldSentenceAfter { short game, room; int object; short kind, with; };
  static const WorldSentenceAfter kWorldSentenceAfters[] = {{5, 34, 307, kWorldVerbUse, 0}};
@@ -686,7 +686,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSentenceAfter &a : kWorldSentenceAfters) if (a.game == game && a.room == room && a.object == object && a.kind == kind && a.with == with) return true;
  	return false;
  }
-@@ -2926,7 +2926,7 @@ inline bool worldSentenceAfter(int game, int room, int object, int kind, int wit
+@@ -3140,7 +3140,7 @@ inline bool worldSentenceAfter(int game, int room, int object, int kind, int wit
  // Before, they were never carried: no picture to carry them by, no name.
  struct WorldNamedAs { short game; int thing; short room; int as; };
  static const WorldNamedAs kWorldNamedAs[] = {{7, 59, 7, 83}};
@@ -695,10 +695,10 @@ index a8393c13..319b0dfd 100644
  	for (const WorldNamedAs &n : kWorldNamedAs) if (n.game == game && n.thing == thing) return &n;
  	return nullptr;
  }
-@@ -2941,13 +2941,13 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
- 	{7, 76, 400, 2}, // (from 0365 Full Throttle's gas cap with the hose in, its local script 2008: talked into, the siphon)
+@@ -3156,13 +3156,13 @@ static const WorldPastPicture kWorldPastPictures[] = {{1, 14, 131, 2},
  	{1, 27, 263, 2}, // (from 0456 Monkey Island 2's poster in room 27 with the leaflet on it, its verb 7)
- 	{4, 26, 277, 2}, {4, 26, 277, 3}}; // (from 0465 Iceland's ice-obscured object: 2 with beads arrived with, 3 melted; a thing's rows are played from each of its rows here)
+ 	{4, 26, 277, 2}, {4, 26, 277, 3}, // (from 0465 Iceland's ice-obscured object: 2 with beads arrived with, 3 melted; a thing's rows are played from each of its rows here)
+ 	{4, 67, 929, 2}, {4, 67, 929, 3}, {4, 67, 929, 4}}; // (from 0542 the desert dig's hatch open: shut from each)
 -inline int worldPastPicture(int game, int room, int object) {
 +static inline int worldPastPicture(int game, int room, int object) {
  	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object) return p.picture;
@@ -711,7 +711,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPastPicture &p : kWorldPastPictures) if (p.game == game && p.room == room && p.object == object && nth-- == 0) return p.picture;
  	return 0;
  }
-@@ -2992,15 +2992,15 @@ static const WorldWaitedOn kWorldWaitedOns[] = {{1, 13, 123, kWorldVerbUse, 124,
+@@ -3207,15 +3207,15 @@ static const WorldWaitedOn kWorldWaitedOns[] = {{1, 13, 123, kWorldVerbUse, 124,
  // Before, no answer of it was filed, and the bone was never got.
  struct WorldSkipped { short game, room; int object; short kind; int with; };
  static const WorldSkipped kWorldSkippeds[] = {{1, 17, 175, kWorldVerbUse, 45}};
@@ -730,7 +730,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldGivesThrough &g : kWorldGivesThrough) if (g.game == game) return &g;
  	return nullptr;
  }
-@@ -3008,7 +3008,7 @@ inline const WorldGivesThrough *worldGivesThrough(int game) {
+@@ -3223,7 +3223,7 @@ inline const WorldGivesThrough *worldGivesThrough(int game) {
  // by h, as its game draws the thing over them: no more than 16 pixels to
  // either side of it, 32 above or below it; how far from it (0 within it),
  // else -1.)
@@ -739,7 +739,7 @@ index a8393c13..319b0dfd 100644
  	const int dx = x < bx ? bx - x : x > bx + w ? x - bx - w : 0;
  	const int dy = y < by ? by - y : y > by + h ? y - by - h : 0;
  	return dx <= 16 && dy <= 32 ? dx + dy : -1;
-@@ -3149,7 +3149,7 @@ static const WorldMarkReader kWorldMarkReaders[] = {
+@@ -3364,7 +3364,7 @@ static const WorldMarkReader kWorldMarkReaders[] = {
  	{10, 17, 365, kWorldVerbUse, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // (from 0286: the piano, for those its music is not: kWorldValueReaders' `kids`)
  	{10, 15, 225, kWorldVerbFix, 152, 0, 0, 156, 1, 0, 0, 0, 0, 0, 84, 1}, // (from 0287: the arcade's wires)
  	{10, 15, 225, kWorldVerbUse, 152, 0, 0, 156, 1, 0, 0, 0, 0, 0, 84, 1}}; // (from 0287: the tools used on them)
@@ -748,7 +748,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldMarkReader &r : kWorldMarkReaders)
  		if (r.game == game && r.room == room && r.object == object && r.kind == kind && r.with == with) return &r;
  	return nullptr;
-@@ -3269,7 +3269,7 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
+@@ -3484,7 +3484,7 @@ inline const WorldMarkReader *worldMarkReader(int game, int room, int object, in
  // script 2003, rides the creature to room 33's 259). From 0371 that tap
  // read by it: kWorldValueReaders.
  struct WorldKeptClass { short game; int object; short cls; };
@@ -757,9 +757,9 @@ index a8393c13..319b0dfd 100644
  static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1, 135, 6}, // (from 0302 the peg leg sawn; from 0304 the rat trapped)
  	{3, 133, 6}, {3, 135, -6}, {3, 203, 6}, // (from 0305)
  	{4, 1050, -6}, {4, 1056, -6}, // (from 0307)
-@@ -3396,12 +3396,12 @@ static const int kWorldClassValue = 0x5000;
- struct WorldSession { short game, room, script, verbs, clock; int late, lateVar; short lateValue; };
- static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1}};
+@@ -3738,12 +3738,12 @@ struct WorldSession { short game, room, script, verbs, clock; int late, lateVar;
+ // whenever he is moved). See kWorldSessionHolds.
+ static const WorldSession kWorldSessions[] = {{5, 9, 203, 204, 202, 33, 157, 1}, {6, 40, 204, 0, 0, 0, 0, 0}};
  static const int kWorldSessionValue = 0x5800;
 -inline const WorldSession *worldSession(int game, int var) {
 +static inline const WorldSession *worldSession(int game, int var) {
@@ -772,7 +772,16 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < (int)(sizeof(kWorldSessions) / sizeof(kWorldSessions[0])); ++k) if (kWorldSessions[k].game == game && kWorldSessions[k].room == room) return kWorldSessionValue + k;
  	return 0;
  }
-@@ -3430,7 +3430,7 @@ inline int worldSessionIn(int game, int room) {
+@@ -3760,7 +3760,7 @@ inline int worldSessionIn(int game, int room) {
+ // frames, as the export counts them (it tells a mismatch).
+ struct WorldSessionHold { short game, session; int start, over; };
+ static const WorldSessionHold kWorldSessionHolds[] = {{6, 1, 378, 780}};
+-inline const WorldSessionHold *worldSessionHold(int game, int var) {
++static inline const WorldSessionHold *worldSessionHold(int game, int var) {
+ 	for (const WorldSessionHold &h : kWorldSessionHolds) if (h.game == game && kWorldSessionValue + h.session == var) return &h;
+ 	return nullptr;
+ }
+@@ -3789,7 +3789,7 @@ inline const WorldSessionHold *worldSessionHold(int game, int var) {
  // answer or talk says them.)
  struct WorldSessionClock { short game, session; int late, over, waited, overVar; };
  static const WorldSessionClock kWorldSessionClocks[] = {{5, 0, 5 * 60, 20 * 60, 158, 159}};
@@ -781,7 +790,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSessionClock &c : kWorldSessionClocks) if (c.game == game && kWorldSessionValue + c.session == var) return &c;
  	return nullptr;
  }
-@@ -3441,7 +3441,7 @@ inline const WorldSessionClock *worldSessionClock(int game, int var) {
+@@ -3800,7 +3800,7 @@ inline const WorldSessionClock *worldSessionClock(int game, int var) {
  // (local 201). (Before, played with the clock not run out: the kite let go.)
  struct WorldSessionLate { short game, session; int object; short kind; };
  static const WorldSessionLate kWorldSessionLates[] = {{5, 0, 34, kWorldVerbPush}};
@@ -790,7 +799,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSessionLate &l : kWorldSessionLates) if (l.game == game && kWorldSessionValue + l.session == var && l.object == object && l.kind == kind) return true;
  	return false;
  }
-@@ -3454,17 +3454,17 @@ inline bool worldSessionLate(int game, int var, int object, int kind) {
+@@ -3813,17 +3813,17 @@ inline bool worldSessionLate(int game, int var, int object, int kind) {
  // notes played spin it, as its game's own matcher (global script 22) does:
  // heard, it is in the book and its notes are told.
  static const int kWorldDraftHeard = 0x5900;
@@ -813,16 +822,16 @@ index a8393c13..319b0dfd 100644
  // From 0303 Day of the Tentacle's wine put in the time capsule (bit 6: see
  // kWorldValueReaders); from 0308 its horse asleep (bit 104:
  // likewise). From 0312 Loom's sky opened over the cliff (bit 3493) and its
-@@ -3770,7 +3770,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
- 	{6, 0x8000 + 220, {1, 0, 0, 0}}, // (from 0496 Sam & Max's mood ring given by the ball of twine: see kWorldValueReaders)
- 	{8, kWorldClassValue + 70, {1, 0, 0, 0}}, {8, kWorldClassValue + 71, {1, 0, 0, 0}}, {8, 0x7000 + 501, {1, 0, 0, 0}}}; // (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+@@ -4178,7 +4178,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	// kWorldPictureValues.)
+ 	{4, kWorldClassValue + 220, {1, 0, 0, 0}}, {4, kWorldClassValue + 221, {1, 0, 0, 0}}, {4, 0x7000 + 929, {1, 2, 3, 4}}}; // (from 0541 Fate of Atlantis's room 7's trap's and cat's figurines, drawn: see kWorldKeptDraws)
  
 -inline bool worldKeptValue(int game, int var) {
 +static inline bool worldKeptValue(int game, int var) {
  	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
  	return false;
  }
-@@ -3797,7 +3797,7 @@ static const WorldKeptArray kWorldKeptArrays[] = {{9, 443, 1, 36, 0, 0, 0, 1}, {
+@@ -4205,7 +4205,7 @@ static const WorldKeptArray kWorldKeptArrays[] = {{9, 443, 1, 36, 0, 0, 0, 1}, {
  static const int kWorldArrayValue = 0x4800, kWorldArrayMost = 64, kWorldArrayRows = 32; // (0x4800 to 0x4FFF: no other value's)
  static const int kWorldKeptArrayCount = (int)(sizeof(kWorldKeptArrays) / sizeof(kWorldKeptArrays[0]));
  // (A value kept's row and element, null when none of `game`'s.)
@@ -831,7 +840,7 @@ index a8393c13..319b0dfd 100644
  	const int k = (var - kWorldArrayValue) / kWorldArrayMost, at = var - kWorldArrayValue - k * kWorldArrayMost;
  	if (var < kWorldArrayValue || k >= kWorldKeptArrayCount || k >= kWorldArrayRows || kWorldKeptArrays[k].game != game) return nullptr;
  	const WorldKeptArray &a = kWorldKeptArrays[k];
-@@ -3806,15 +3806,15 @@ inline const WorldKeptArray *worldKeptArrayOf(int game, int var, int &element) {
+@@ -4214,15 +4214,15 @@ inline const WorldKeptArray *worldKeptArrayOf(int game, int var, int &element) {
  	return &a;
  }
  // (The value kept for an element of a game's array: -1 none.)
@@ -850,7 +859,7 @@ index a8393c13..319b0dfd 100644
  // From 0349 a value kept that its game starts otherwise than at 0 (`value`,
  // its start's): kept as it differs from that, bit by bit (the game's value
  // exclusive-or'd with it), as a class its game starts a thing with is kept
-@@ -3844,7 +3844,7 @@ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180
+@@ -4252,7 +4252,7 @@ static const WorldKeptStart kWorldKeptStarts[] = {{3, 0x8000 + 1493, 1}, {3, 180
  	// on it (617, 203) sets it again and Closing (on 616) clears it. Kept 1
  	// shut.)
  	{2, 0x8000 + 3459, 1}};
@@ -859,25 +868,34 @@ index a8393c13..319b0dfd 100644
  	for (const WorldKeptStart &k : kWorldKeptStarts) if (k.game == game && k.var == var) return k.value;
  	return 0;
  }
-@@ -3875,7 +3875,7 @@ inline int worldKeptStart(int game, int var) {
- // 38's statue, which draws it while it is 0), drawn in rooms 38 and 39.
- struct WorldKeptDraw { short game; int var; short first, count, room, actor; int slots, done; };
- static const WorldKeptDraw kWorldKeptDraws[] = {{3, 181, 164, 3, 22, 2, 0, 0}, {1, 522, 182, 5, 18, 0, 499, 0x8000 + 524}, {1, 251, 392, 5, 38, 0, 0, 0}};
+@@ -4300,7 +4300,7 @@ inline int worldKeptStart(int game, int var) {
+ struct WorldKeptDraw { short game; int var; short first, count, room, actor; int slots, done; int apart; short cls; };
+ static const WorldKeptDraw kWorldKeptDraws[] = {{3, 181, 164, 3, 22, 2, 0, 0, 0, 0}, {1, 522, 182, 5, 18, 0, 499, 0x8000 + 524, 0, 0}, {1, 251, 392, 5, 38, 0, 0, 0, 0, 0},
+ 	{4, 209, 116, 4, 7, 0, 0, 0, 0, 17}, {4, 210, 116, 4, 7, 0, 0, 0, 209, 18}}; // (from 0541 room 7's trap's and cat's figurines)
 -inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
 +static inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
  	for (const WorldKeptDraw &k : kWorldKeptDraws) if (k.game == game && k.var == var) return &k;
  	return nullptr;
  }
-@@ -3984,7 +3984,7 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
- 	{2, {kWorldClassValue + 64, kWorldClassValue + 66, kWorldClassValue + 68, kWorldClassValue + 69, 0, 0}, {1, 3, 5, 7, 9, 11, 13, 15}},
- 	{2, {kWorldClassValue + 65, kWorldClassValue + 66, kWorldClassValue + 67, kWorldClassValue + 69, 0, 0}, {1, 3, 5, 7, 9, 11, 13, 15}},
- 	{2, {kWorldClassValue + 66, kWorldClassValue + 67, kWorldClassValue + 68, 0, 0, 0}, {1, 2, 3, 4, 5, 6, 7, 0}}};
+@@ -4308,7 +4308,7 @@ inline const WorldKeptDraw *worldKeptDraw(int game, int var) {
+ // getRandomNr(n)), its `apart` kept at `apartValue` (0: not drawn yet):
+ // drawn again while it is that, at most 64 times (0: none drawn, not drawn
+ // yet).)
+-template<typename Draw> inline int worldKeptDrawn(const WorldKeptDraw &d, Draw draw, int apartValue) {
++template<typename Draw> static inline int worldKeptDrawn(const WorldKeptDraw &d, Draw draw, int apartValue) {
+ 	if (d.count <= 0 || (d.apart && !apartValue)) return 0;
+ 	for (int tries = 0; tries < 64; ++tries) {
+ 		const int v = d.first + draw(d.count - 1);
+@@ -4476,7 +4476,7 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+ 	// + 45 rows of no game, + 44 Day of the Tentacle's, 0536, as
+ 	// stacked).)
+ 	{6, {kWorldClassValue + 12, kWorldClassValue + 13, kWorldClassValue + 14, 0, 0, 0}, {1, 3, 5, 0, 0, 0, 0, 0}}};
 -inline const WorldValueBits *worldValueBits(int game, int var) {
 +static inline const WorldValueBits *worldValueBits(int game, int var) {
  	const int n = var - kWorldBitsValue;
  	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
  }
-@@ -4007,7 +4007,7 @@ struct WorldKeptCount { short game; int var; };
+@@ -4499,7 +4499,7 @@ struct WorldKeptCount { short game; int var; };
  // From 0484 Monkey Island 2's pieces of the map got (532: global script 109
  // adds one for each, global 47 takes one as the gardener takes 613).
  static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}, {3, 182}, {1, 532}};
@@ -886,7 +904,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
  	return false;
  }
-@@ -4030,7 +4030,7 @@ static const WorldKeptLater kWorldKeptLaters[] = {{3, 183, 182}};
+@@ -4522,7 +4522,7 @@ static const WorldKeptLater kWorldKeptLaters[] = {{3, 183, 182}};
  // From 0308 a game's start's things given too: as
  // kWorldStartGivenRows, bits of its rows only; as kWorldStartGiven, of
  // before 0308, only 1.
@@ -895,7 +913,7 @@ index a8393c13..319b0dfd 100644
  	if (worldStartGivenValue(game, var))
  		return var == kWorldStartGiven ? (value == 1 ? 1 : -1) : value >= 0 && !(value & ~worldStartRows(game)) ? value : -1;
  	int most = 0;
-@@ -4179,7 +4179,7 @@ static const int kWorldAlsoCarried = 0x6000;
+@@ -4671,7 +4671,7 @@ static const int kWorldAlsoCarried = 0x6000;
  // (From 0330, below, kWorldCarriedValues; from 0347 here, a row of kWorldValueReaders reading one.)
  static const int kWorldCarriedValue = 0x6800, kWorldCarriedMost = 4; // (not kWorldAlsoCarried's 0x6000)
  struct WorldValueReader { short game, room; int object; short kind, with; int need; short bare, powered; int reads; short later, kids, marks; }; // (from 0296 `reads` an int, as kWorldKeptValues' `var`)
@@ -904,16 +922,16 @@ index a8393c13..319b0dfd 100644
  // From 0397 a row's thing its place starts untouchable that another's
  // answer makes touchable (0281's revealed): the export plays its rows with
  // it touchable, as that answer leaves it (else its game refuses it there:
-@@ -4201,7 +4201,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
- 	{5, 31, 267}, // (from 0439 the quarters, made touchable by global script 52: see kWorldValueReaders)
- 	{4, 26, 278}, // (from 0465 Iceland's exposed eel head, made touchable by the ice cave's entry with beads)
- 	{5, 56, 584}, {5, 56, 586}, {8, 73, 501}}; // (from 0498 Maggie's body, made touchable by the machine (global script 231): see kWorldValueReaders) (from 0477 the roof's crank, made touchable by the present's crank (room 40's 401) put in its box (587, local script 209), and its flag lowered, made touchable by the crank (local script 205): see kWorldValueReaders)
+@@ -4702,7 +4702,7 @@ static const WorldValueRevealed kWorldValueRevealeds[] = {{4, 77, 1054}, {4, 5,
+ 	{5, 45, 457}, // (from 0517 room 45's mummy on skates, made touchable by the skates put on (local script 200): see kWorldValueReaders)
+ 	{5, 54, 563}, // (from 0518 room 54's 563, drawn and made touchable by 100 used with 561 (local script 201): see kWorldValueReaders)
+ 	{5, 49, 507}}; // (from 0535 room 49's 507, the cat by the fence, made touchable by local script 202 once 350 is used with 506: see kWorldValueReaders)
 -inline bool worldValueRevealed(int game, int room, int object) {
 +static inline bool worldValueRevealed(int game, int room, int object) {
  	for (const WorldValueRevealed &r : kWorldValueRevealeds) if (r.game == game && r.room == room && r.object == object) return true;
  	return false;
  }
-@@ -5532,7 +5532,7 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -6312,7 +6312,7 @@ static const WorldValueReader kWorldValueReaders[] = {
  // 2009; read with descumm, nothing copied): Wally (288) and his hook (280).
  struct WorldTalkShown { short game, room; int object; };
  static const WorldTalkShown kWorldTalkShowns[] = {{9, 9, 280}, {9, 9, 288}, {9, 9, 289}}; // (from 0370 the cannon he leaves too: its rows of kWorldValueReaders)
@@ -922,7 +940,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkShown &w : kWorldTalkShowns) if (w.game == game && w.room == room && w.object == object) return true;
  	return false;
  }
-@@ -5624,7 +5624,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+@@ -6418,7 +6418,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  // puts her (91, 54: 4 from it, too far).
  struct WorldValueStand { short game, room; int var; short value, actor, at; };
  static const WorldValueStand kWorldValueStands[] = {{11, 11, 0x8000 + 1575, 1, 9, 262}};
@@ -931,10 +949,10 @@ index a8393c13..319b0dfd 100644
  	for (const WorldValueStand &w : kWorldValueStands) if (w.game == game && w.room == room && w.var == var && w.value == value && var) return &w;
  	return nullptr;
  }
-@@ -5667,14 +5667,14 @@ struct WorldDoorVerb { short game, room; int door; short kind; };
- // run leaves them there; the new engine goes there.
+@@ -6462,14 +6462,14 @@ struct WorldDoorVerb { short game, room; int door; short kind; };
  struct WorldValueAway { short game, room; int object; short kind, to; };
- static const WorldValueAway kWorldValueAways[] = {{3, 77, 847, kWorldVerbUse, 185}, {3, 77, 847, kWorldVerbTurnOn, 185}};
+ static const WorldValueAway kWorldValueAways[] = {{3, 77, 847, kWorldVerbUse, 185}, {3, 77, 847, kWorldVerbTurnOn, 185},
+ 	{4, 73, 1006, kWorldVerbPush, 81}, {4, 73, 1006, kWorldVerbPull, 81}, {4, 73, 1006, kWorldVerbUse, 81}, {4, 73, 1006, kWorldVerbLook, 81}}; // (from 0531 the Sunstone in its pedestal, with the dig lit: the stone lock's screen, kWorldStoneLocks)
 -inline const WorldValueAway *worldValueAway(int game, int room, int object, int kind, int to) {
 +static inline const WorldValueAway *worldValueAway(int game, int room, int object, int kind, int to) {
  	for (const WorldValueAway &w : kWorldValueAways) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.to == to) return &w;
@@ -948,10 +966,10 @@ index a8393c13..319b0dfd 100644
  	for (const WorldDoorVerb &d : kWorldDoorVerbs) if (d.game == game && d.room == room && d.door == door) return d.kind;
  	return kWorldVerbWalk;
  }
-@@ -5699,11 +5699,11 @@ static const WorldLedge kWorldLedges[] = {{3, 13, 164, kWorldVerbUse, 202}};
- // an hour of play, then (148) Annie comes to the Society (rooms 5 and 6).
- struct WorldHeldStart { short game, room; int object; short kind, script; };
- static const WorldHeldStart kWorldHeldStarts[] = {{11, 129, 55, kWorldVerbPickUp, 147}};
+@@ -6501,11 +6501,11 @@ struct WorldHeldStart { short game, room; int object; short kind, script; };
+ // cat away (as when a player leaves the room meanwhile, which stops that
+ // script with bit 51 left set). Read with descumm, nothing copied.
+ static const WorldHeldStart kWorldHeldStarts[] = {{11, 129, 55, kWorldVerbPickUp, 147}, {5, 23, 161, kWorldVerbUse, 205}, {5, 23, 159, kWorldVerbUse, 205}};
 -inline int worldHeldStart(int game, int room, int object, int kind) {
 +static inline int worldHeldStart(int game, int room, int object, int kind) {
  	for (const WorldHeldStart &h : kWorldHeldStarts) if (h.game == game && h.room == room && h.object == object && h.kind == kind) return h.script;
@@ -962,7 +980,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLedge &l : kWorldLedges) if (l.game == game && l.room == room && l.object == object && l.kind == kind && l.with == with) return true;
  	return false;
  }
-@@ -5726,11 +5726,11 @@ struct WorldCarriedIn { short game, room; int object; short kind, screen; };
+@@ -6528,11 +6528,11 @@ struct WorldCarriedIn { short game, room; int object; short kind, screen; };
  static const WorldCarriedIn kWorldCarriedIns[] = {{3, 179, 68, kWorldVerbOpen, 75}, {3, 180, 68, kWorldVerbOpen, 75}, {3, 181, 68, kWorldVerbOpen, 75},
  	{3, 182, 68, kWorldVerbOpen, 75}, {3, 183, 68, kWorldVerbOpen, 75},
  	{11, 129, 21, kWorldVerbUse, 0}}; // (from 0447 Zak's 21 used alone in the crystal's chamber: see kWorldValueReaders)
@@ -976,7 +994,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCarriedIn &c : kWorldCarriedIns) if (c.game == game && c.screen && c.screen == screen) return true;
  	return false;
  }
-@@ -5793,11 +5793,11 @@ struct WorldRowCarried { short game, room; int object; short kind; int things[kW
+@@ -6598,11 +6598,11 @@ struct WorldRowCarried { short game, room; int object; short kind; int things[kW
  // the one played holds it, so it is taken from them every way.
  static const WorldRowCarried kWorldRowCarries[] = {{3, 25, 363, kWorldVerbWalk, {403, 405, 406, 337, 520, 402, 359, 357}, 2, 7}, {9, 9, 289, kWorldVerbHand, {335, 281}, 0, 0},
  	{1, 39, 422, kWorldVerbUse, {391}, 0, 0}};
@@ -990,7 +1008,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldValueAlso &a : kWorldValueAlsos)
  		if (a.game == v.game && a.room == v.room && a.object == v.object && a.kind == v.kind && a.with == v.with && a.reads == v.reads) return a.also;
  	return 0;
-@@ -6121,20 +6121,20 @@ inline int worldValueAlso(const WorldValueReader &v) {
+@@ -6926,20 +6926,20 @@ inline int worldValueAlso(const WorldValueReader &v) {
  // controls: Loom's): a thing though it has no name, chosen before a door
  // under it (the Elders' sanctuary as they hold it, room 8, 255, over its
  // door, 254, which their meeting makes touchable).
@@ -1015,7 +1033,7 @@ index a8393c13..319b0dfd 100644
  // From 0296 a place whose entry reads a value its game keeps
  // (kWorldKeptValues): with it from `first` to `last` the place is as its
  // entry leaves it at `first`. The export arrives there so, files what that
-@@ -6224,7 +6224,7 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
+@@ -7029,7 +7029,7 @@ inline int worldValueNeed(const WorldValueReader &v) { return v.need || !v.kids
  // 394): picked up, its local script 217 clears bit 329.)
  struct WorldArrivalLeave { short game, room; int object; };
  static const WorldArrivalLeave kWorldArrivalLeaves[] = {{5, 39, 394}};
@@ -1024,7 +1042,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldArrivalLeave &a : kWorldArrivalLeaves) if (a.game == game && a.room == room && a.object == object) return true;
  	return false;
  }
-@@ -6433,7 +6433,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+@@ -7271,7 +7271,7 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
  // are set). Before, its arrival was filed partway, 612 in its picture 3.
  struct WorldLongArrival { short game, room; int var; };
  static const WorldLongArrival kWorldLongArrivals[] = {{5, 58, 0x8000 + 21}};
@@ -1033,18 +1051,23 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLongArrival &l : kWorldLongArrivals) if (l.game == game && l.room == room && l.var == var) return true;
  	return false;
  }
-@@ -6460,15 +6460,15 @@ static const int kWorldArrivalAnswer = 0xFFFE;
- // (his grog served), not only the talk's own.
- struct WorldRowScene { short game, room; int var, unless; short begins, waits; };
- static const WorldRowScene kWorldRowScenes[] = {{1, 39, 458, 0x8000 + 33, 205, 207}};
+@@ -7308,19 +7308,19 @@ static const int kWorldArrivalAnswer = 0xFFFE;
+ // bunny, the guard never turning back.
+ struct WorldRowScene { short game, room; int var, unless; short begins, waits, until; };
+ static const WorldRowScene kWorldRowScenes[] = {{1, 39, 458, 0x8000 + 33, 205, 207, 0}, {7, 54, 0x8000 + 241, 0, 2013, 2013, 1}};
 -inline const WorldRowScene *worldRowScene(int game, int room, int var) {
 +static inline const WorldRowScene *worldRowScene(int game, int room, int var) {
- 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var) return &w;
+ 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var && !w.until) return &w;
+ 	return nullptr;
+ }
+-inline const WorldRowScene *worldRowSceneAlso(int game, int room, int also, int value) {
++static inline const WorldRowScene *worldRowSceneAlso(int game, int room, int also, int value) {
+ 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && also && w.var == also && w.until && value == 1) return &w;
  	return nullptr;
  }
 -inline const WorldRowScene *worldRowSceneIn(int game, int room) {
 +static inline const WorldRowScene *worldRowSceneIn(int game, int room) {
- 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room) return &w;
+ 	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && !w.until) return &w; // (from 0527 not one `until` its value is set)
  	return nullptr;
  }
 -inline const WorldValueArrival *worldValueArrival(int game, int room) {
@@ -1052,7 +1075,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == game && w.room == room) return &w;
  	return nullptr;
  }
-@@ -6481,7 +6481,7 @@ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+@@ -7333,7 +7333,7 @@ inline const WorldValueArrival *worldValueArrival(int game, int room) {
  // (From 0424 one whose earlier row is of the same value too but of its
  // `also` at another: that `also`, so that each is its own: Day of the
  // Tentacle's lab by 223 at 29 with bit 36 clear, after its row with it set.)
@@ -1061,16 +1084,25 @@ index a8393c13..319b0dfd 100644
  	for (const WorldValueArrival &o : kWorldValueArrivals)
  		if (o.game == w.game && o.room == w.room && o.first == w.first) return o.var != w.var ? w.var : o.also == w.also && o.alsoValue == w.alsoValue ? 0 : w.also;
  	return 0;
-@@ -6590,7 +6590,7 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
- 	{8, 73, 497}, {8, 73, 498}, {8, 73, 502}, {8, 73, 501}, // (from 0498 501, Maggie's body: see kWorldKeptClasses) (from 0487 The Dig's lab's machine's three parts set from its panel's close-up, room 74: see kWorldTalks)
- 	{7, 131, 573}, // (from 0489 Full Throttle's fender, room 144's 648, at 2 once got: see kWorldValueReaders)
- 	{7, 144, 648}}; // (from 0478 Full Throttle's room 131's 573 moved aside (picture 1) by the pillow's hand, which takes the pillow then: see kWorldValueReaders)
+@@ -7348,7 +7348,7 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+ // (the start's arrival the same), so none.
+ struct WorldArrivalLetGo { short game, room; };
+ static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}};
+-inline bool worldArrivalLetGo(int game, int room) {
++static inline bool worldArrivalLetGo(int game, int room) {
+ 	for (const WorldArrivalLetGo &l : kWorldArrivalLetGos) if (l.game == game && l.room == room) return true;
+ 	return false;
+ }
+@@ -7474,7 +7474,7 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+ 	{7, 144, 648}, // (from 0478 Full Throttle's room 131's 573 moved aside (picture 1) by the pillow's hand, which takes the pillow then: see kWorldValueReaders)
+ 	{6, 59, 569}, // (from 0537 Sam & Max's Rex's mouth, room 59's 569, open (picture 3) or not as its clock is stopped: kWorldMachines, kWorldValueReaders)
+ 	{4, 67, 929}}; // (from 0542 the desert dig's hatch: 1 and 3 opened, 3 and 4 with 1011 in, 2 and 4 by 931 placed; see kWorldValueReaders)
 -inline const WorldPictureValue *worldPictureValue(int game, int var) {
 +static inline const WorldPictureValue *worldPictureValue(int game, int var) {
  	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
  	return nullptr;
  }
-@@ -6632,17 +6632,17 @@ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7
+@@ -7516,17 +7516,17 @@ static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7
  static const int kWorldMarksValue = 0x7800; // (not kWorldThingCharged's 0x7400 to 0x77FF, nor kWorldPieceValue's 0x7A00)
  struct WorldMarkings { short game, screen, first, count, script, var, patterns; };
  static const WorldMarkings kWorldMarkings[] = {{11, 48, 672, 24, 48, 53, 33}};
@@ -1091,7 +1123,7 @@ index a8393c13..319b0dfd 100644
  // The markings read or drawn on: by `kind` (Read; Use with `with`, the
  // crayons), showing the game's pattern `pattern` (0 to 2: its 104/105,
  // 106/107, 108/109), a drawing kept in `slot` (-1: read only), only while
-@@ -6655,7 +6655,7 @@ static const WorldMarked kWorldMarkeds[] = {
+@@ -7539,7 +7539,7 @@ static const WorldMarked kWorldMarkeds[] = {
  	{11, 32, 513, kWorldVerbRead, 0, 1, -1, 0, 0}, {11, 34, 541, kWorldVerbRead, 0, 0, -1, 0, 0}, {11, 152, 310, kWorldVerbRead, 0, 2, -1, 0, 0},
  	{11, 130, 294, kWorldVerbUse, 25, 1, 0, 307, 0}, {11, 139, 399, kWorldVerbUse, 25, 0, 1, 0, 0}, {11, 140, 399, kWorldVerbUse, 25, 0, 1, 0, 0},
  	{11, 193, 293, kWorldVerbUse, 25, 2, 2, 0, 0}};
@@ -1100,7 +1132,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldMarked &m : kWorldMarkeds) if (m.game == game && m.room == room && m.object == object && m.kind == kind && m.with == with) return &m;
  	return nullptr;
  }
-@@ -6684,11 +6684,11 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
+@@ -7568,11 +7568,11 @@ static const WorldMarkedOpen kWorldMarkedOpens[] = {{11, 130, 307, 1, 2},
  // script 60, kWorldTripThings). Read with descumm, nothing copied.
  struct WorldThingState { short game; int object; };
  static const WorldThingState kWorldThingStates[] = {{11, 81}};
@@ -1114,7 +1146,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldThingOwner &o : kWorldThingOwners) if (o.game == game && var == kWorldThingOwned + o.object) return &o;
  	return nullptr;
  }
-@@ -6752,7 +6752,7 @@ static const WorldBoxAnswer kWorldBoxAnswers[] = {{2, 13, 2, 323, kWorldVerbWalk
+@@ -7641,7 +7641,7 @@ static const WorldBoxAnswer kWorldBoxAnswers[] = {{2, 13, 2, 323, kWorldVerbWalk
  	// 202), sets 217.10 and ends in the straw room (38), Bobbin at 196,132
  	// (kWorldComesBacks' `to`). Filed under 604, a thing of the place.)
  	{2, 37, 8, 604, kWorldVerbWalk, 0x8000 + 3482, 0, 1, 0}};
@@ -1123,7 +1155,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldBoxAnswer &b : kWorldBoxAnswers) if (b.game == game && b.room == room && b.box == box) return &b;
  	return nullptr;
  }
-@@ -6773,7 +6773,7 @@ inline const WorldBoxAnswer *worldBoxAnswer(int game, int room, int box) {
+@@ -7662,7 +7662,7 @@ inline const WorldBoxAnswer *worldBoxAnswer(int game, int room, int box) {
  struct WorldWalkPast { short game, room, x, dir; int var; short value; int unless; short unlessValue; };
  static const WorldWalkPast kWorldWalkPasts[] = {{2, 23, 125, -1, kWorldClassValue + 28, 1, kWorldClassValue + 29, 1}, {2, 23, 242, 1, kWorldClassValue + 28, 0, kWorldClassValue + 29, 1}};
  // (Whether one walked from `was` to `now` walks past `p` its way.)
@@ -1132,10 +1164,10 @@ index a8393c13..319b0dfd 100644
  	return p.dir < 0 ? was >= p.x && now < p.x : was <= p.x && now > p.x;
  }
  // From 0366 a door its game starts untouchable that only the answer of a
-@@ -6806,23 +6806,23 @@ static const WorldShutDoor kWorldShutDoors[] = {{2, 23, 419, 422, 40, kWorldClas
- 	// until Cob's scene, 650's tap, sets bit 3510; the arrival by it files it
- 	// open.)
- 	{2, 43, 639, 650, kWorldVerbWalk, 0, 0, 0x8000 + 3510, 1}};
+@@ -7701,23 +7701,23 @@ static const WorldShutDoor kWorldShutDoors[] = {{2, 23, 419, 422, 40, kWorldClas
+ 	// sealed, local script 204, no thing of this place); the arrival by it
+ 	// files it open.)
+ 	{2, 47, 695, 0, 0, 0, 0, 0x8000 + 3525, 1}};
 -inline const WorldShutDoor *worldShutDoor(int game, int room, int door) {
 +static inline const WorldShutDoor *worldShutDoor(int game, int room, int door) {
  	for (const WorldShutDoor &d : kWorldShutDoors) if (d.game == game && d.room == room && d.door == door) return &d;
@@ -1160,9 +1192,9 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLiveEntry &l : kWorldLiveEntries) if (l.game == game && l.room == room) return true;
  	return false;
  }
-@@ -6969,11 +6969,11 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
- 	{5, 25, 0x8000 + 15, 1, 20, 0, 0, 0}, // (from 0477 the tentacle chart on Betsy Ross's patterns: global script 25, through the future's roof, room 56, back to 20, bit 15)
- 	{5, 83, 0x8000 + 16, 1, 0, 0, 0, 0}, // (from 0477 the tentacle flag put on: global script 83, Laverne in the costume where she is, bit 16)
+@@ -7869,11 +7869,11 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+ 	{5, 27, 0x8000 + 49, 1, 0, 0, 0, 0}, // (from 0516 the past's room 23: 160 used with 159, global script 27, through room 22 and back to 23, bit 49: see kWorldValueReaders)
+ 	{5, 67, 222, 47, 0, 0, 0, 0}, {5, 70, 0x8000 + 103, 1, 0, 0, 0, 0}, // (from 0517 the mummy pushed: global script 67, through the lobby, room 47, and back, 222 at 47; on, or the tag on the lobby's mummy: global 70, through room 54 and back, bit 103)
  	{5, 44, 0, 0, 11, 0, 0, 3}}; // (from 0424 the opening's end: global script 44, room 29's 218 picked up, ending in room 11 with Hoagie played, 223 at 29: see kWorldValueReaders)
 -inline const WorldComesBack *worldComesBackVia(int game, int via) {
 +static inline const WorldComesBack *worldComesBackVia(int game, int via) {
@@ -1174,7 +1206,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldComesBack &c : kWorldComesBacks) if (c.game == game && c.script && c.script == script) return &c;
  	return nullptr;
  }
-@@ -7017,21 +7017,21 @@ static const WorldHolder kWorldHolders[] = {{0, 28, 373, 377, 41, 380, 65, 300,
+@@ -7917,21 +7917,21 @@ static const WorldHolder kWorldHolders[] = {{0, 28, 373, 377, 41, 380, 65, 300,
  // its clock, in ticks as at `rate`: its wait, then `amount` frames, its near
  // and wad waits.)
  static const int kWorldHeld = 0x4000, kWorldHeldFor = 0x4001, kWorldHolderAnswer = 0xFFFD;
@@ -1202,7 +1234,7 @@ index a8393c13..319b0dfd 100644
  // The things one of them is used with that answer by what they hold (and
  // the fill by `reads` too, a value kept: its first time, bit 421, as script
  // 65 says its line only then). (From 0300 a lock's too, by its prisoner
-@@ -7044,7 +7044,7 @@ inline bool worldHeldValue(int game, int var) { return worldHolderOf(game) && (v
+@@ -7944,7 +7944,7 @@ inline bool worldHeldValue(int game, int var) { return worldHolderOf(game) && (v
  struct WorldHolderUse { short game, room; int object, reads; };
  static const WorldHolderUse kWorldHolderUses[] = {{0, 41, 380, 0x8000 + 421}, {0, 31, 414, 0x8000 + 76}, {0, 31, 416, 0x8000 + 76}, {0, 31, 415, 0x8000 + 134}, {0, 31, 417, 0x8000 + 134},
  	{0, 31, 418, 0}};
@@ -1211,7 +1243,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldHolderUse &u : kWorldHolderUses) if (u.game == game && u.room == room && u.object == object) return &u;
  	return nullptr;
  }
-@@ -7052,7 +7052,7 @@ inline const WorldHolderUse *worldHolderUse(int game, int room, int object) {
+@@ -7952,7 +7952,7 @@ inline const WorldHolderUse *worldHolderUse(int game, int room, int object) {
  // an answer is filed under: the one used's, the other's (0 not one of them)
  // times 4, 16 where a third is held (its clock on), 32 where `reads` is set.)
  enum { kWorldHolderEmpty = 1, kWorldHolderHolds = 2, kWorldHolderWad = 3 };
@@ -1220,7 +1252,7 @@ index a8393c13..319b0dfd 100644
  // From 0297 one of a game's cast gone for good once a value kept is set
  // (Monkey Island's Otis, costume 13, freed from the jail by grog on his
  // cell's lock: bit 76, as its jail's entry puts him in only while it is
-@@ -7114,7 +7114,7 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
+@@ -8015,7 +8015,7 @@ static const WorldCastGone kWorldCastGones[] = {{0, 13, 0x8000 + 76, 0}, {0, 42,
  // stood as awake whatever it was read.
  struct WorldCastPose { short game, costume; int var; short pose; };
  static const WorldCastPose kWorldCastPoses[] = {{5, 89, 0x8000 + 104, 9}};
@@ -1229,7 +1261,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCastPose &p : kWorldCastPoses) if (p.game == game && p.costume == costume) return &p;
  	return nullptr;
  }
-@@ -7130,7 +7130,7 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+@@ -8031,7 +8031,7 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
  // there whatever the bit.
  struct WorldLeadDress { short game, room, lead; int var; short value, costume; };
  static const WorldLeadDress kWorldLeadDresses[] = {{2, 20, 1, 0x8000 + 3471, 1, 88}, {2, 0, 1, 0x8000 + 3480, 1, 103}};
@@ -1238,7 +1270,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && d.room == room && d.lead == lead) return &d;
  	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && !d.room && d.lead == lead) return &d; // (from 0428 `room` 0: any place)
  	return nullptr;
-@@ -7239,11 +7239,11 @@ static const WorldEntryFrom kWorldEntriesFrom[] = {{0, 48, kWorldClassValue + 9,
+@@ -8143,11 +8143,11 @@ static const WorldEntryFrom kWorldEntriesFrom[] = {{0, 48, kWorldClassValue + 9,
  // (From 0362 a place of levels: rows of `prev` 0 and no `opens`, its doors
  // as each level's arrival leaves them, every one filed (kWorldValueArrivals);
  // a place come into not by a way of its game shown at its first row's value.)
@@ -1252,7 +1284,7 @@ index a8393c13..319b0dfd 100644
  	if (door <= 0) return false; // (from 0362: rows of no doors of their own)
  	for (const WorldEntryFrom &f : kWorldEntriesFrom) if (f.game == game && f.room == room && (f.opens == door || f.shuts == door)) return true;
  	return worldEntryLevels(game, room); // (from 0362 any door of a place of levels)
-@@ -7269,7 +7269,7 @@ static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive,
+@@ -8173,7 +8173,7 @@ static const WorldAwayAnswer kWorldAwayAnswers[] = {{0, 61, 720, kWorldVerbGive,
  	{3, 19, 278, kWorldVerbWalk, 0, 180}, // (from 0338)
  	{3, 179, 68, kWorldVerbOpen, 0, 75}, {3, 180, 68, kWorldVerbOpen, 0, 75}, {3, 181, 68, kWorldVerbOpen, 0, 75}, {3, 182, 68, kWorldVerbOpen, 0, 75}, {3, 183, 68, kWorldVerbOpen, 0, 75}, // (from 0340 the diary's page)
  	{3, 58, 718, kWorldVerbLook, 0, 78}}; // (from 0340 the knight's shield)
@@ -1261,7 +1293,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldAwayAnswer &w : kWorldAwayAnswers) if (w.game == game && w.room == room && w.object == object && w.kind == kind && w.with == with) return &w;
  	return nullptr;
  }
-@@ -7328,7 +7328,7 @@ static const WorldValueWay kWorldValueWays[] = {
+@@ -8237,7 +8237,7 @@ static const WorldValueWay kWorldValueWays[] = {
  	// cut-scene (an answer that goes there, as 0283's: no kWorldComesBacks
  	// row); kept as kWorldClassValue + 40, its touch.)
  	{2, 28, 465, 30, 507, kWorldClassValue + 40, 1, {kWorldClassValue + 40}, {1}}};
@@ -1270,7 +1302,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldValueWay &w : kWorldValueWays) if (w.game == game && w.room == room && w.door == door) return true;
  	return false;
  }
-@@ -7348,7 +7348,7 @@ inline bool worldValueWayDoor(int game, int room, int door) {
+@@ -8257,7 +8257,7 @@ inline bool worldValueWayDoor(int game, int room, int door) {
  // 126, 125 and 145): no arrow back into it.
  struct WorldLeftForGood { short game, room; };
  static const WorldLeftForGood kWorldLeftForGoods[] = {{7, 46}};
@@ -1279,7 +1311,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLeftForGood &l : kWorldLeftForGoods) if (l.game == game && l.room == room) return true; // (from 0501)
  	for (const WorldStoryPlace &p : kWorldStoryPlaces) if (p.game == game && (p.room == room || p.from == room)) return true;
  	for (const WorldAnswerPlace &p : kWorldAnswerPlaces) if (p.game == game && p.room == room) return true;
-@@ -7440,15 +7440,15 @@ static const WorldDuel kWorldDuels[] = {{0, 37, 21, 1, 16, 17, 33, 17, 20, 21, 3
+@@ -8349,15 +8349,15 @@ static const WorldDuel kWorldDuels[] = {{0, 37, 21, 1, 16, 17, 33, 17, 20, 21, 3
  // other.
  struct WorldDuelPurse { short game; int purse, aside; short option, below, reply; };
  static const WorldDuelPurse kWorldDuelPurses[] = {{0, 194, 0x8000 + 420, 6, 2, 8}};
@@ -1298,7 +1330,7 @@ index a8393c13..319b0dfd 100644
  	const WorldDuel *d = worldDuel(game);
  	if (!d) return false;
  	const int bit = var - 0x8000;
-@@ -7483,7 +7483,7 @@ struct WorldSwords {
+@@ -8392,7 +8392,7 @@ struct WorldSwords {
  	short insults, comebacks, loot, lootFrom, lootTo, beaten;
  };
  static const WorldSwords kWorldSwords[] = {{9, 44, 7, 65, 680, 130, 452, 10, 443, 444, 402, 1, 6, 99}};
@@ -1307,13 +1339,22 @@ index a8393c13..319b0dfd 100644
  	for (const WorldSwords &w : kWorldSwords) if (w.game == game) return &w;
  	return nullptr;
  }
-@@ -7516,13 +7516,13 @@ inline const WorldSwords *worldSwords(int game) {
+@@ -8425,7 +8425,7 @@ inline const WorldSwords *worldSwords(int game) {
  // the rounds to 5, the clock 60).
  struct WorldEcho { short game, room, script, easyBit; int wonBit; short won, wonRoom, wonX, wonY, fromRoom; int person; };
  static const WorldEcho kWorldEchoes[] = {{9, 25, 216, 65, 0x8000 + 59, 191, 22, 700, 402, 21, 556}};
 -inline const WorldEcho *worldEcho(int game) {
 +static inline const WorldEcho *worldEcho(int game) {
  	for (const WorldEcho &e : kWorldEchoes) if (e.game == game) return &e;
+ 	return nullptr;
+ }
+@@ -8453,13 +8453,13 @@ struct WorldEchoWay {
+ static const WorldEchoWay kWorldEchoWays[] = {
+ 	{9, 21, 556, 474, 64, 183, 184, 193, 212, 195, 192, kWorldClassValue + 73, 0x8000 + 47, 0x8000 + 50, 0x8000 + 406, 24, 651, 7, {646, 647, 663}},
+ };
+-inline const WorldEchoWay *worldEchoWay(int game) {
++static inline const WorldEchoWay *worldEchoWay(int game) {
+ 	for (const WorldEchoWay &w : kWorldEchoWays) if (w.game == game) return &w;
  	return nullptr;
  }
  // (Its values kept apart from its arrays: the wins, the rival beaten, the
@@ -1323,7 +1364,7 @@ index a8393c13..319b0dfd 100644
  	const WorldSwords *w = worldSwords(game);
  	return w && (var == w->wins || var == 0x8000 + w->beatenBit || var == 0x8000 + w->bonusBit);
  }
-@@ -7626,7 +7626,7 @@ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193
+@@ -8563,7 +8563,7 @@ static const WorldTalkChoices kWorldTalkChoices[] = {{1, 175, 120, 128}, {0, 193
  	{7, 255, 120, 128}, // (from 0350 Full Throttle's, a version 7 game's: see kWorldTalks)
  	{9, 255, 500, 515}, // (from 0369 The Curse of Monkey Island's: its menus' choices numbered from 500, the small pirate's to 507, within a menu's most)
  	{4, 165, 120, 128}}; // (from 0397 Fate of Atlantis's: its talk verb script, 17, puts the verb chosen in 165)
@@ -1332,7 +1373,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkChoices &c : kWorldTalkChoices) if (c.game == game) return &c;
  	return nullptr;
  }
-@@ -7641,7 +7641,7 @@ inline const WorldTalkChoices *worldTalkChoices(int game) {
+@@ -8578,7 +8578,7 @@ inline const WorldTalkChoices *worldTalkChoices(int game) {
  // Sternhart's, 204, by 176).
  struct WorldTalkPerson { short game; int with, script; };
  static const WorldTalkPerson kWorldTalkPeople[] = {{4, 176, 164}};
@@ -1341,7 +1382,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkPerson &p : kWorldTalkPeople) if (p.game == game) return &p;
  	return nullptr;
  }
-@@ -7681,7 +7681,7 @@ static const WorldTalkClear kWorldTalkClears[] = {{4, 77, 0x8000 + 167, 205}};
+@@ -8618,7 +8618,7 @@ static const WorldTalkClear kWorldTalkClears[] = {{4, 77, 0x8000 + 167, 205}};
  // only by a self-test.
  struct WorldTalkSwitch { short game, room; int object; short actor, kind; int on; short script, back; };
  static const WorldTalkSwitch kWorldTalkSwitches[] = {{4, 19, kWorldPersonThing + 12, 2, kWorldVerbOpen, 209, 80, 1}};
@@ -1350,7 +1391,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkSwitch &w : kWorldTalkSwitches) if (w.game == game && w.room == room && w.object == object) return &w;
  	return nullptr;
  }
-@@ -7709,7 +7709,7 @@ inline const WorldTalkSwitch *worldTalkSwitch(int game, int room, int object) {
+@@ -8646,7 +8646,7 @@ inline const WorldTalkSwitch *worldTalkSwitch(int game, int room, int object) {
  // talked to (`object` kWorldPersonThing and their costume).
  struct WorldTalkIcons { short game; int choice; short icons, slots, stripY, slotWidth, before, after, blankFirst, blankLast; int with, script; };
  static const WorldTalkIcons kWorldTalkIcons[] = {{6, 171, 190, 8, 176, 40, 1005, 1004, 1064, 1067, 224, 194}};
@@ -1359,7 +1400,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkIcons &c : kWorldTalkIcons) if (c.game == game) return &c;
  	return nullptr;
  }
-@@ -7741,7 +7741,7 @@ inline const WorldTalkIcons *worldTalkIcons(int game) {
+@@ -8678,7 +8678,7 @@ inline const WorldTalkIcons *worldTalkIcons(int game) {
  // topic's lines are said in them).
  struct WorldTalkTopics { short game; int talk, who, scripts, topics, count, choice, goodbye, add, remove; };
  static const WorldTalkTopics kWorldTalkTopicsTable[] = {{8, 124, 263, 228, 229, 230, 226, 656, 122, 123}};
@@ -1368,7 +1409,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkTopics &c : kWorldTalkTopicsTable) if (c.game == game) return &c;
  	return nullptr;
  }
-@@ -7851,11 +7851,11 @@ static const WorldTalkBoxes kWorldTalkBoxesTable[] = {{7, 28, 2009, {1, 2, 3, 4,
+@@ -8788,11 +8788,11 @@ static const WorldTalkBoxes kWorldTalkBoxesTable[] = {{7, 28, 2009, {1, 2, 3, 4,
  // (462, on foot: bit 95 set), each as its own script sets bit 95.
  struct WorldTalkDoor { short game, room, from; int door; };
  static const WorldTalkDoor kWorldTalkDoors[] = {{7, 28, 91, 460}};
@@ -1382,7 +1423,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkBoxes &b : kWorldTalkBoxesTable) if (b.game == game && b.room == room) return &b;
  	return nullptr;
  }
-@@ -7896,7 +7896,7 @@ struct WorldTalkTaps {
+@@ -8833,7 +8833,7 @@ struct WorldTalkTaps {
  	int state[2];
  };
  static const WorldTalkTaps kWorldTalkTapsTable[] = {{1, 30, 301, kWorldVerbUse, {31, 32}, 200, 307, 318, "Drawer", 999, "Back to the library", 204, 106, 20, "Card", {329, 160}}};
@@ -1391,16 +1432,16 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkTaps &t : kWorldTalkTapsTable) if (t.game == game && t.room == room && t.object == object && t.kind == kind) return &t;
  	return nullptr;
  }
-@@ -8000,7 +8000,7 @@ static const WorldUnownedStart kWorldUnownedStarts[] = {{4, 934}, {4, 935}, {4,
- // traced).
- struct WorldHandsOn { short game, room; int object, with; };
- static const WorldHandsOn kWorldHandsOns[] = {{4, 5, 83, 68}, {4, 3, 52, 112}}; // (from 0486 the wax cat, 112, on room 3's furnace)
+@@ -8954,7 +8954,7 @@ static const WorldHandsOn kWorldHandsOns[] = {{4, 5, 83, 68}, {4, 3, 52, 112}, /
+ 	// sentence script's reach check reads the beads' owner, and the export leaves them owned by none, 14: its default line, as the urn's above.
+ 	// The clay jar's Use hands itself on likewise, on 916 and on the tank, but is played its own way: the export carries it owned by the one
+ 	// played, so the check passes.)
 -inline bool worldHandsOn(int game, int room, int object, int with) {
 +static inline bool worldHandsOn(int game, int room, int object, int with) {
  	for (const WorldHandsOn &h : kWorldHandsOns) if (h.game == game && h.room == room && h.object == object && h.with == with) return true;
  	return false;
  }
-@@ -8013,7 +8013,7 @@ inline bool worldHandsOn(int game, int room, int object, int with) {
+@@ -8967,7 +8967,7 @@ inline bool worldHandsOn(int game, int room, int object, int with) {
  struct WorldCarriedTake { short game; int carried, var; short value; };
  static const WorldCarriedTake kWorldCarriedTakes[] = {{1, kWorldCarriedValue + 4, 0x8000 + 341, 1}};
  // (From 0342 the room a row here has a thing of: 0 none.)
@@ -1409,16 +1450,16 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCarriedValue &w : kWorldCarriedValues)
  		for (int k = 0; w.game == game && k < kWorldCarriedMost; ++k) if (w.things[k] == object) return w.rooms[k];
  	return 0;
-@@ -8057,7 +8057,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
- 	{1, 46, 78, 0, 0x8000 + 373}, // (from 0468, before 0448's row, which its check wants last: Monkey Island 2's Kate in room 46, as its entry puts her in (local script 205) until the postman has been (bit 373: kWorldTalks))
- 	{3, 82, 7, 0x8000 + 1504, 0}, {3, 82, 6, 0x8000 + 1504, 0}, {3, 82, 84, 0x8000 + 1504, 0}, {3, 82, 12, 0x8000 + 1504, 0x8000 + 1497}, // (from 0482 the Last Crusade's room 82 once the right cup is chosen (bit 1504), as local 201 puts them in: Henry, Marcus, the knight and Elsa, she until she falls (1497), kWorldEndings; Marcus and Elsa in the cast's costumes, 6 and 12, not the 15 and 19 room 82 dresses them in, which no place exports)
+@@ -9013,7 +9013,7 @@ static const WorldCastWhile kWorldCastWhiles[] = {{1, 13, 16, kWorldCarriedValue
+ 	{8, 105, 15, 0x8000 + 131, kWorldClassValue + 60}, // (from 0515 The Dig's Brink in the crystal cave once sent there (bit 131: global script 256 puts him there, his class 8 cleared, following no more), until dead at its slot (+ 60))
+ 	{8, 78, 15, kWorldEndTapValue + 8, 0}, {8, 78, 18, kWorldEndTapValue + 8, 0}, // (from 0514 The Dig's Brink and Maggie (the cast's costumes, 15 and 18, not the 215 and 18 global 237 dresses them in there) in room 78 once it has ended, as 237 puts them in, though dead: kWorldCastGones yield to them there, kWorldEndTaps)
  	{4, 19, 12, 0, 0}}; // (from 0448 Sophia on the Azores, room 19, as its entry puts her actor beside Indy each time)
 -inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
 +static inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
  	const int k = var - kWorldCarriedValue;
  	if (k < 0 || k >= (int)(sizeof(kWorldCarriedValues) / sizeof(kWorldCarriedValues[0]))) return nullptr;
  	return kWorldCarriedValues[k].game == game ? &kWorldCarriedValues[k] : nullptr;
-@@ -8070,7 +8070,7 @@ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
+@@ -9026,7 +9026,7 @@ inline const WorldCarriedValue *worldCarriedValue(int game, int var) {
  // talk, 205, or 207 once the juju bag is given, bit 259).
  struct WorldArrivalSpot { short game, room, x, y; };
  static const WorldArrivalSpot kWorldArrivalSpots[] = {{1, 21, 212, 112}, {1, 53, 152, 120}}; // (from 0363 room 53's: past y 112, by the dog)
@@ -1427,7 +1468,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldArrivalSpot &w : kWorldArrivalSpots) if (w.game == game && w.room == room) return &w;
  	return nullptr;
  }
-@@ -8228,19 +8228,19 @@ static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112,
+@@ -9184,19 +9184,19 @@ static const WorldScriptTalk kWorldScriptTalks[] = {{3, 1, 10, 32, 12, 172, 112,
  	// a thing shown, the bribe by the marks, 246) is not played. Begun here
  	// as a catch in his place while he is away: kWorldCastAways.)
  	{3, 0, 7, 37, 12, 145, 110, 177, 110, {78, 0, 0}, {0, 0, 0}, 115, {0, 0}, {0, 0}, {0, 0}}};
@@ -1450,7 +1491,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldScriptTalk &s : kWorldScriptTalks)
  		for (int k = 0; s.game == game && thing > 0 && k < kWorldScriptTalkCarries; ++k) if (s.carries[k] == thing) return s.from[k];
  	return 0;
-@@ -8257,7 +8257,7 @@ inline int worldScriptTalkFrom(int game, int thing) {
+@@ -9213,7 +9213,7 @@ inline int worldScriptTalkFrom(int game, int thing) {
  // its verb script (18) puts the slot's thing (or 14) in 114.
  struct WorldTalkShow { short game, cancel, first, last, slots; };
  static const WorldTalkShow kWorldTalkShows[] = {{3, 14, 101, 106, 83}};
@@ -1459,7 +1500,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkShow &s : kWorldTalkShows) if (s.game == game) return &s;
  	return nullptr;
  }
-@@ -8282,12 +8282,12 @@ struct WorldTalkGameEnd { short game, room, script; };
+@@ -9238,12 +9238,12 @@ struct WorldTalkGameEnd { short game, room, script; };
  // the export plays it. Berlin's (global 117 pans to 248 and waits there).
  struct WorldTalkCamera { short game, room; int object; };
  static const WorldTalkCamera kWorldTalkCameras[] = {{3, 46, kWorldScriptTalk + 10}};
@@ -1474,7 +1515,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkGameEnd &e : kWorldTalkGameEnds) if (e.game == game && e.room == room) return &e;
  	return nullptr;
  }
-@@ -8612,7 +8612,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+@@ -9629,7 +9629,7 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
  static const int kWorldTalkChanceMost = 4;
  struct WorldTalkChance { short game; int vars[kWorldTalkChanceMost]; };
  static const WorldTalkChance kWorldTalkChances[] = {{4, {0x8000 + 217, 0x8000 + 218, 0x8000 + 219, 0}}};
@@ -1483,7 +1524,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkChance &c : kWorldTalkChances)
  		for (int v : c.vars) if (c.game == game && v && v == var) return &c;
  	return nullptr;
-@@ -8638,7 +8638,7 @@ inline const WorldTalkChance *worldTalkChance(int game, int var) {
+@@ -9655,7 +9655,7 @@ inline const WorldTalkChance *worldTalkChance(int game, int var) {
  // Monkey Island 2's (its spit). Every other game's talks file as before.
  struct WorldTalkTouches { short game; };
  static const WorldTalkTouches kWorldTalkTouches[] = {{1}, {9}, {8}}; // (from 0369 The Curse of Monkey Island's; from 0463 The Dig's)
@@ -1492,16 +1533,16 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkTouches &t : kWorldTalkTouches) if (t.game == game) return true;
  	return false;
  }
-@@ -8647,7 +8647,7 @@ static const WorldTalkOnce kWorldTalkOnces[] = {{1, 0x8000 + 112}, {1, 0x8000 +
+@@ -9664,7 +9664,7 @@ static const WorldTalkOnce kWorldTalkOnces[] = {{1, 0x8000 + 112}, {1, 0x8000 +
  	{1, 0x8000 + 117}, {1, 0x8000 + 118}, {1, 0x8000 + 119}, {1, 0x8000 + 120}, {1, 0x8000 + 121},
  	{9, 0x8000 + 115}, {9, 0x8000 + 119}, {9, 0x8000 + 186}, {9, 0x8000 + 189}, {9, 0x8000 + 193}, {9, 0x8000 + 197}, // (from 0369)
- 	{1, 0x8000 + 376}, {1, 0x8000 + 380}, {1, 0x8000 + 611}}; // (from 0468 the woman in the big hat's: see kWorldTalks)
+ 	{1, 0x8000 + 376}, {1, 0x8000 + 380}, {1, 0x8000 + 611}}; // (from 0468 the woman in the big hat's: see kWorldTalks) (from 0527 none of Full Throttle's guard's: see kWorldTalks)
 -inline bool worldTalkOnce(int game, int var) {
 +static inline bool worldTalkOnce(int game, int var) {
  	for (const WorldTalkOnce &o : kWorldTalkOnces) if (o.game == game && o.var == var) return true;
  	return false;
  }
-@@ -8666,7 +8666,7 @@ inline bool worldTalkOnce(int game, int var) {
+@@ -9683,7 +9683,7 @@ inline bool worldTalkOnce(int game, int var) {
  // the cut-scene then waits for: its scene never ended.
  struct WorldTalkSettle { short game; int script; };
  static const WorldTalkSettle kWorldTalkSettles[] = {{9, 170}, {9, 171}};
@@ -1510,7 +1551,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkSettle &w : kWorldTalkSettles) if (w.game == game) return true;
  	return false;
  }
-@@ -8676,7 +8676,7 @@ inline bool worldTalkSettles(int game) {
+@@ -9693,7 +9693,7 @@ inline bool worldTalkSettles(int game) {
  // 53's, 54's and 55's, otherwise told their menus apart ten times over.
  struct WorldTalkScratch { short game; int var; };
  static const WorldTalkScratch kWorldTalkScratches[] = {{9, 14}, {9, 235}, {9, 598}, {6, 25}, {6, 301}};
@@ -1519,7 +1560,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkScratch &o : kWorldTalkScratches) if (o.game == game && o.var == var) return true;
  	return false;
  }
-@@ -8715,7 +8715,7 @@ static const WorldTalkPhase kWorldTalkPhases[] = {
+@@ -9732,7 +9732,7 @@ static const WorldTalkPhase kWorldTalkPhases[] = {
  // before (a way shares only a whole graph, its opening too).
  struct WorldTalkResume { short game; };
  static const WorldTalkResume kWorldTalkResumes[] = {{9}};
@@ -1528,7 +1569,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkResume &r : kWorldTalkResumes) if (r.game == game) return true;
  	return false;
  }
-@@ -8732,11 +8732,11 @@ inline bool worldTalkResumes(int game) {
+@@ -9749,11 +9749,11 @@ inline bool worldTalkResumes(int game) {
  // asked: no end to his talk's menus.
  struct WorldTalkCount { short game; int var; short most, script, local; };
  static const WorldTalkCount kWorldTalkCounts[] = {{1, 534, 6, 0, 0}, {3, 0, 1, 93, 2}};
@@ -1542,10 +1583,10 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkCount &c : kWorldTalkCounts) if (c.game == game && !c.var && c.script == script && c.local == local) return value < c.most ? value : c.most;
  	return value;
  }
-@@ -8780,29 +8780,29 @@ inline int worldTalkLocalCounted(int game, int script, int local, int value) {
- // cleared, 188 set. Before, its talk was none, and the test showed 600 so.
- struct WorldTalkCutAway { short game, script; };
- static const WorldTalkCutAway kWorldTalkCutAways[] = {{5, 19}};
+@@ -9801,17 +9801,17 @@ struct WorldTalkCutAway { short game, script; };
+ // shows room 54's stage, then room 72, and ends in room 45 with the mummy
+ // on skates (457) touchable again.
+ static const WorldTalkCutAway kWorldTalkCutAways[] = {{5, 19}, {5, 82}};
 -inline bool worldTalkCutAway(int game, int script) {
 +static inline bool worldTalkCutAway(int game, int script) {
  	for (const WorldTalkCutAway &c : kWorldTalkCutAways) if (c.game == game && c.script == script) return true;
@@ -1563,6 +1604,15 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkNever &n : kWorldTalkNevers) if (n.game == game && n.room == room && n.object == object && n.var == var && n.value == value) return true;
  	return false;
  }
+@@ -9826,19 +9826,19 @@ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
+ // lines were not its record's.
+ struct WorldIdleLines { short game, room, script; };
+ static const WorldIdleLines kWorldIdleLines[] = {{7, 54, 2019}};
+-inline bool worldIdleLines(int game, int room, int script) {
++static inline bool worldIdleLines(int game, int room, int script) {
+ 	for (const WorldIdleLines &i : kWorldIdleLines) if (i.game == game && i.room == room && i.script == script) return true;
+ 	return false;
+ }
  struct WorldTalkIdle { short game, room, script; };
  static const WorldTalkIdle kWorldTalkIdles[] = {{5, 13, 206}};
 -inline bool worldTalkIdle(int game, int room, int script) {
@@ -1577,16 +1627,16 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkAnimated &a : kWorldTalkAnimated) if (a.game == game && a.room == room && object >= a.first && object <= a.last) return true;
  	return false;
  }
-@@ -8824,7 +8824,7 @@ static const WorldTalkElsewhere kWorldTalksElsewhere[] = {{0, 61, 720, kWorldVer
- static const int kWorldTalkMoneyCuts = 3;
- struct WorldTalkMoneyCount { short game, room; int object; short kind; int counts[kWorldTalkMoneyCuts]; };
- static const WorldTalkMoneyCount kWorldTalkMoneyCounts[] = {{1, 46, 480, kWorldVerbTalk, {6000, 0, 0}}};
+@@ -9868,7 +9868,7 @@ struct WorldTalkMoneyCount { short game, room; int object; short kind; int count
+ // asks his fee with more than 30). From 0507 six counts a row, was three.
+ static const WorldTalkMoneyCount kWorldTalkMoneyCounts[] = {{1, 46, 480, kWorldVerbTalk, {6000, 0, 0, 0, 0, 0}},
+ 	{0, 30, 408, kWorldVerbTalk, {75, 76, 100, 101, 175, 176}}, {0, 30, 401, kWorldVerbWalk, {75, 76, 100, 101, 175, 176}}, {0, 43, 592, kWorldVerbOpen, {31, 0, 0, 0, 0, 0}}};
 -inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int object, int kind) {
 +static inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int object, int kind) {
  	for (const WorldTalkMoneyCount &m : kWorldTalkMoneyCounts) if (m.game == game && m.room == room && m.object == object && m.kind == kind) return &m;
  	return nullptr;
  }
-@@ -8839,11 +8839,11 @@ inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int ob
+@@ -9883,11 +9883,11 @@ inline const WorldTalkMoneyCount *worldTalkMoneyCount(int game, int room, int ob
  // is not got so.
  struct WorldTalkVoyage { short game, room; int object; short place; };
  static const WorldTalkVoyage kWorldTalkVoyages[] = {{1, 46, 480, 82}};
@@ -1600,7 +1650,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
  	return nullptr;
  }
-@@ -8858,7 +8858,7 @@ struct WorldPlaceVerbs { short game, room, verbs; };
+@@ -9902,7 +9902,7 @@ struct WorldPlaceVerbs { short game, room, verbs; };
  // local script 205, begun by her jar picked up there too) given back to 4
  // at its end. Before, that talk by her jar never ended so.
  static const WorldPlaceVerbs kWorldPlaceVerbs[] = {{5, 29, 207}, {1, 21, 4}};
@@ -1609,7 +1659,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPlaceVerbs &v : kWorldPlaceVerbs) if (v.game == game && v.room == room) return v.verbs;
  	return -1;
  }
-@@ -8868,7 +8868,7 @@ inline int worldPlaceVerbs(int game, int room) {
+@@ -9912,7 +9912,7 @@ inline int worldPlaceVerbs(int game, int room) {
  // descumm, nothing copied): its talks played on as loaded back at once, the
  // card not shown, as a game of icons' are (0318).
  static const short kWorldTalkReloads[] = {5, 4};
@@ -1618,7 +1668,7 @@ index a8393c13..319b0dfd 100644
  	for (short g : kWorldTalkReloads) if (g == game) return true;
  	return false;
  }
-@@ -8880,7 +8880,7 @@ inline bool worldTalkReloads(int game) {
+@@ -9924,7 +9924,7 @@ inline bool worldTalkReloads(int game) {
  // copied).
  struct WorldTalkCursor { short game, room; };
  static const WorldTalkCursor kWorldTalkCursors[] = {{4, 1}};
@@ -1627,7 +1677,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkCursor &c : kWorldTalkCursors) if (c.game == game && c.room == room) return true;
  	return false;
  }
-@@ -8934,11 +8934,11 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
+@@ -9984,11 +9984,11 @@ static const WorldTalkBegin kWorldTalkBegins[] = {{5, 9, kWorldArrivalAnswer, 0x
  // librarian's talk asks for by that name.
  struct WorldTalkName { short game; int var, object; short from, owner; int script; };
  static const WorldTalkName kWorldTalkNames[] = {{1, 333, 324, 32, 14, 63}};
@@ -1641,7 +1691,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkBegin &b : kWorldTalkBegins) if (b.game == game && b.room == room && b.object == object) return &b;
  	return nullptr;
  }
-@@ -8961,35 +8961,35 @@ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
+@@ -10011,35 +10011,35 @@ inline const WorldTalkBegin *worldTalkBegin(int game, int room, int object) {
  // lines drawn anew each time it is come to.)
  struct WorldTalkDraws { short game, room; int object, score; short loop; };
  static const WorldTalkDraws kWorldTalkDrawsTable[] = {{1, 56, kWorldArrivalAnswer, 311, 208}};
@@ -1684,7 +1734,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalk &t : kWorldTalks) if (t.game == game && t.object == object && worldScriptTalk(game, object)) return &t;
  	return nullptr;
  }
-@@ -9091,16 +9091,16 @@ static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172
+@@ -10141,16 +10141,16 @@ static const WorldBoxing kWorldBoxings[] = {{3, 62, 6, 107, 35, 60, 54, 140, 172
  // it (not kept). Room 71's car reads 117 and 1499 (not played here).
  struct WorldFlight { short game, room; int object; short kind, flight, begins, ends, to; int planes, planesAt, bit, shot; };
  static const WorldFlight kWorldFlights[] = {{3, 41, 601, kWorldVerbWalk, 70, 201, 209, 71, 117, 9, 0x8000 + 1499, 99}};
@@ -1704,7 +1754,7 @@ index a8393c13..319b0dfd 100644
  	const WorldFlight *w = worldFlight(game);
  	return w && (var == w->planes || var == w->shot || var == w->bit);
  }
-@@ -9142,7 +9142,7 @@ static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325, 0, 0
+@@ -10192,7 +10192,7 @@ static const WorldRoadBoxer kWorldRoadBoxers[] = {{3, 185, 94, 8, 293, 325, 0, 0
  	{3, 186, 94, 10, 293, 325, 0, 0}, {3, 187, 94, 11, 293, 325, 0, 0}, {3, 188, 94, 12, 293, 325, 0, 0}, {3, 189, 94, 13, 293, 325, 0, 0},
  	{3, 190, 94, 14, 293, 325, 0, 0}, {3, 191, 94, 15, 293, 325, 0, 0}, {3, 192, 94, 16, 293, 325, 0, 0},
  	{3, 40, 67, 17, 177, 145, 124, 68}}; // (from 0455)
@@ -1713,7 +1763,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldRoadBoxer &r : kWorldRoadBoxers) if (r.game == game && r.room == room) return &r;
  	return nullptr;
  }
-@@ -9176,7 +9176,7 @@ static const WorldFistFight kWorldFistFights[] = {
+@@ -10226,7 +10226,7 @@ static const WorldFistFight kWorldFistFights[] = {
  	{4, 67, 213, 0, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 67, 213, 1, kWorldFistsDefaults, 0, 5, 0, 0}, {4, 97, 202, 0, kWorldFistsInline, 0, 11, 0, 0},
  	{4, 0, 186, 0, kWorldFistsInline, 0, 6, 0, 0}, {4, 0, 187, 0, kWorldFistsInline, 0, 7, 0, 0}, {4, 0, 188, 0, kWorldFistsInline, 0, 8, 0, 0},
  	{4, 0, 189, 0, kWorldFistsInline, 0, 9, 0, 0}, {4, 0, 190, 0, kWorldFistsInline, 0, 10, 0, 0}, {4, 0, 191, 0, kWorldFistsInline, 0, 11, 0, 0}};
@@ -1722,7 +1772,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldFistFight &f : kWorldFistFights) if (f.game == game) return true;
  	return false;
  }
-@@ -9211,7 +9211,7 @@ inline bool worldFistFights(int game) {
+@@ -10261,7 +10261,7 @@ inline bool worldFistFights(int game) {
  struct WorldFistCatch { short game, room, from, script, set; int path; short pathAt, unless; int beaten, result; short won; };
  static const WorldFistCatch kWorldFistCatches[] = {{4, 32, 20, 212, 0, 238, 1, 934, 0x8000 + 52, 367, 20},
  	{4, 65, 78, 203, 0, 238, 1, 0, 0x8000 + 319, 367, 0}}; // (from 0485)
@@ -1731,7 +1781,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldFistCatch &c : kWorldFistCatches) if (c.game == game && c.room == room) return &c;
  	return nullptr;
  }
-@@ -9245,7 +9245,7 @@ inline const WorldFistCatch *worldFistCatch(int game, int room) {
+@@ -10295,7 +10295,7 @@ inline const WorldFistCatch *worldFistCatch(int game, int room) {
  // (2 or 3) as talked past, else (-1 or 1) a fight.
  struct WorldCatchEnd { short game, room, script, at; };
  static const WorldCatchEnd kWorldCatchEnds[] = {{3, 39, 92, 2}};
@@ -1740,7 +1790,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCatchEnd &e : kWorldCatchEnds) if (e.game == game && e.room == room) return &e;
  	return nullptr;
  }
-@@ -9261,7 +9261,7 @@ static const WorldCatchOnward kWorldCatchOnwards[] = {{3, 185, 94, 117, 46, 0, 1
+@@ -10311,7 +10311,7 @@ static const WorldCatchOnward kWorldCatchOnwards[] = {{3, 185, 94, 117, 46, 0, 1
  	{3, 186, 94, 110, 187, 0, 192, 114, 0, 0, 0}, {3, 187, 94, 110, 188, 0, 192, 114, 0, 0, 0}, {3, 188, 94, 110, 189, 0, 192, 114, 0, 0, 0},
  	{3, 189, 94, 110, 190, 0, 192, 114, 0, 0, 0}, {3, 190, 94, 110, 191, 0, 192, 114, 0, 0, 0}, {3, 191, 94, 110, 192, 0, 192, 114, 0, 0, 0},
  	{3, 192, 94, 110, 81, 0, 140, 108, 0, 0, 0}};
@@ -1749,7 +1799,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCatchOnward &o : kWorldCatchOnwards) if (o.game == game && o.room == room) return &o;
  	return nullptr;
  }
-@@ -9288,33 +9288,33 @@ inline const WorldCatchOnward *worldCatchOnward(int game, int room) {
+@@ -10338,33 +10338,33 @@ inline const WorldCatchOnward *worldCatchOnward(int game, int room) {
  // map's drawing, the points global 125 adds at each checkpoint.
  struct WorldRoadCar { short game, room; int object; short kind, picture; int planes, bit, alarm; short most, least, per, withBit, without, map; int health; short healthAt, gain, healthMost, first, last, end, x, y; };
  static const WorldRoadCar kWorldRoadCars[] = {{3, 71, 793, kWorldVerbWalk, 1, 117, 0x8000 + 1499, 116, 18, 3, 3, 189, 192, 110, 193, 1000, 250, 1000, 186, 192, 81, 192, 114}};
@@ -1791,7 +1841,7 @@ index a8393c13..319b0dfd 100644
  	const WorldRoadCar *c = worldRoadCar(game);
  	return c && var == c->health;
  }
-@@ -9349,7 +9349,7 @@ struct WorldDoorCatch { short game, room; int door, var; short value; int armed,
+@@ -10399,7 +10399,7 @@ struct WorldDoorCatch { short game, room; int door, var; short value; int armed,
  	{3, corridor, 311, 181, cell, kWorldClassValue + 34, kWorldScriptTalk + 7, 0x8000 + 1487}
  static const WorldDoorCatch kWorldDoorCatches[] = {SCUMMVERSE_INDY3_CAUGHT(164, 131), SCUMMVERSE_INDY3_CAUGHT(165, 130), SCUMMVERSE_INDY3_CAUGHT(166, 129)};
  #undef SCUMMVERSE_INDY3_CAUGHT
@@ -1800,7 +1850,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldDoorCatch &d : kWorldDoorCatches) if (d.game == game && d.room == room && d.door == door) return &d;
  	return nullptr;
  }
-@@ -9407,7 +9407,7 @@ static const WorldCapture kWorldCaptures[] = {{3, kWorldScriptTalk + 7, 2, 85, 2
+@@ -10457,7 +10457,7 @@ static const WorldCapture kWorldCaptures[] = {{3, kWorldScriptTalk + 7, 2, 85, 2
  // line.
  struct WorldTied { short game, room; int bit, also; short costume, rock, verbVar, step, least, most, y; int thing; short fire, freeX, burnFirst, burnLast, freedX, otherX, freedY; int shows; };
  static const WorldTied kWorldTieds[] = {{3, 25, 0x8000 + 1430, 0x8000 + 1431, 7, 202, 59, 4, 137, 477, 103, 365, 204, 397, 389, 405, 410, 375, 107, 367}};
@@ -1809,7 +1859,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTied &t : kWorldTieds) if (t.game == game && t.room == room) return &t;
  	return nullptr;
  }
-@@ -9426,15 +9426,15 @@ static const int kWorldTiedNeed = 0x7FE0;
+@@ -10476,15 +10476,15 @@ static const int kWorldTiedNeed = 0x7FE0;
  enum WorldTiedLine { kWorldTiedTooFar = 0, kWorldTiedFreed, kWorldTiedRefusedOther, kWorldTiedRefusedThing, kWorldTiedLines };
  struct WorldTiedRefuse { short game, room, refuse, objectVar; int refused; };
  static const WorldTiedRefuse kWorldTiedRefuses[] = {{3, 25, 201, 60, 362}};
@@ -1828,7 +1878,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldBoxing &b : kWorldBoxings) if (b.game == game) return &b;
  	return nullptr;
  }
-@@ -9446,7 +9446,7 @@ inline const WorldBoxing *worldBoxing(int game) {
+@@ -10496,7 +10496,7 @@ inline const WorldBoxing *worldBoxing(int game) {
  // (233).
  struct WorldRoad { short game, script, array, handlers, seeds, frames; };
  static const WorldRoad kWorldRoads[] = {{7, 82, 233, 5, 8, 400}};
@@ -1837,7 +1887,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldRoad &r : kWorldRoads) if (r.game == game) return &r;
  	return nullptr;
  }
-@@ -9518,7 +9518,7 @@ static const WorldRoadEnd kWorldRoadEnds[] = {{7, 130, 43, 0, 1, false, 0, 0}, {
+@@ -10568,7 +10568,7 @@ static const WorldRoadEnd kWorldRoadEnds[] = {{7, 130, 43, 0, 1, false, 0, 0}, {
  // for [4 + k].
  struct WorldRoadGates { short game; int vars[3]; };
  static const WorldRoadGates kWorldRoadGates[] = {{7, {0x8000 + 179, 0x8000 + 187, 0x8000 + 186}}};
@@ -1846,7 +1896,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldRoadGates &g : kWorldRoadGates) if (g.game == game) return &g;
  	return nullptr;
  }
-@@ -9526,14 +9526,14 @@ inline const WorldRoadGates *worldRoadGates(int game) {
+@@ -10576,14 +10576,14 @@ inline const WorldRoadGates *worldRoadGates(int game) {
  // `gates` kept: [5] and [6] as it needs them; [4] set while [5] is clear
  // (the chase sets it) or already set, clear always (a mine turn clears
  // it); [8] had or won on the way, as above.)
@@ -1863,7 +1913,7 @@ index a8393c13..319b0dfd 100644
  	int now = (gates | (e.set & 1) | (e.set & 16)) & ~(e.clear & 1);
  	return (now | e.gives) & ~e.takes;
  }
-@@ -9572,40 +9572,40 @@ static const int kWorldRoadMet = 0x7E00;
+@@ -10622,40 +10622,40 @@ static const int kWorldRoadMet = 0x7E00;
  // by [3] (the ranch road's, 45, set).
  struct WorldRoadMark { short game; int var; };
  static const WorldRoadMark kWorldRoadMarks[] = {{7, 0x8000 + 288}};
@@ -1912,7 +1962,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCatch &c : kWorldCatches) {
  		const WorldTalk *t = c.game == game ? worldScriptTalkRow(game, c.talk) : nullptr;
  		if (t && t->room == room && t->room != c.room) return true; // (from 0373 not one caught in his own place)
-@@ -9618,7 +9618,7 @@ inline bool worldCatchScreen(int game, int room) {
+@@ -10668,7 +10668,7 @@ inline bool worldCatchScreen(int game, int room) {
  }
  // (From 0373 the bit a catch's guard is beaten by: his own, else the
  // boxing's and his type; 0 none.)
@@ -1921,7 +1971,7 @@ index a8393c13..319b0dfd 100644
  	if (c.beaten) return c.beaten;
  	if (!c.type && !c.passed) return 0; // (from 0440 one passed by none, the road's checkpoints')
  	const WorldBoxing *b = worldBoxing(game);
-@@ -9642,11 +9642,11 @@ struct WorldMoney { short game; int var; short room; int object; short names; };
+@@ -10692,11 +10692,11 @@ struct WorldMoney { short game; int var; short room; int object; short names; };
  // the count, given to 14 at none; read with descumm, nothing copied): the
  // storekeeper's talk sells the breath mints for one.
  static const WorldMoney kWorldMoneys[] = {{1, 305, 9, 76, 250}, {4, 229, 68, 933, 250}, {0, 194, 38, 497, 250}};
@@ -1935,7 +1985,7 @@ index a8393c13..319b0dfd 100644
  // From 0302 a value kept that leaving a place by a door with it so changes, as
  // that door's own script does as the one played goes through (`var` at
  // `value`: `sets` to `to`, `var` back to 0), and one a place's entry sets each
-@@ -9673,7 +9673,7 @@ inline bool worldMoneyValue(int game, int var) { const WorldMoney *m = worldMone
+@@ -10723,7 +10723,7 @@ inline bool worldMoneyValue(int game, int var) { const WorldMoney *m = worldMone
  // 0307: its entry makes the sub, actor 11, the one played; none given to).
  struct WorldScrollStart { short game; };
  static const WorldScrollStart kWorldScrollStarts[] = {{1}, {4}}; // (from 0307 Fate of Atlantis's)
@@ -1944,19 +1994,26 @@ index a8393c13..319b0dfd 100644
  	for (const WorldScrollStart &w : kWorldScrollStarts) if (w.game == game) return true;
  	return false;
  }
-@@ -9704,7 +9704,7 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
- 	{3, 164, 500, 0x8000 + 1437, 359, 0}, {3, 165, 500, 0x8000 + 1438, 359, 0}, {3, 166, 500, 0x8000 + 1439, 359, 0},
- 	{3, 25, 361, kWorldClassValue + 35, 0, 1},
- 	{3, 39, 584, kWorldCastAway + 7, 0, 0}}; // (from 0455 the zeppelin's radio room, locked while the radioman is there: kWorldCastAways)
+@@ -10766,13 +10766,13 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
+ 	// lines, then on to room 78 by 534. Two rows: a door is locked while any
+ 	// row of it locks it. See kWorldGuardians.)
+ 	{8, 91, 611, kWorldClassValue + 71, 0, 0}, {8, 91, 611, 0x8000 + 121, 0, 1}};
 -inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
 +static inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
  	for (const WorldDoorLock &l : kWorldDoorLocks) if (l.game == game && l.room == room && l.door == door) return &l;
  	return nullptr;
  }
-@@ -9735,11 +9735,11 @@ inline const WorldDoorLock *worldDoorLock(int game, int room, int door) {
- // 100), room 39's catch on his way back (Indy there), the hatch (586).
- struct WorldCastAway { short game, actor, room, away; int talk, unless; short door, after; int raises; short to; };
- static const WorldCastAway kWorldCastAways[] = {{3, 7, 40, 38, kWorldScriptTalk + 19, kWorldClassValue + 54, 592, 79, 116, 2}};
+ // (From 0513 the next row of that door after `after`, null: none; a door
+ // may have more than one, locked while any of them locks it.)
+-inline const WorldDoorLock *worldDoorLockAfter(int game, int room, int door, const WorldDoorLock *after) {
++static inline const WorldDoorLock *worldDoorLockAfter(int game, int room, int door, const WorldDoorLock *after) {
+ 	bool past = false;
+ 	for (const WorldDoorLock &l : kWorldDoorLocks) {
+ 		if (past && l.game == game && l.room == room && l.door == door) return &l;
+@@ -10813,11 +10813,11 @@ struct WorldCastAway { short game, actor, room, away; int talk, unless; short do
+ // global script 64 then walks him on (not played: the Sword Master's way is
+ // 0298's). Back as kWorldCastBacks has it.
+ static const WorldCastAway kWorldCastAways[] = {{3, 7, 40, 38, kWorldScriptTalk + 19, kWorldClassValue + 54, 592, 79, 116, 2}, {0, 11, 30, 0, 408, 0, 0, 0, 0, 0}};
 -inline const WorldCastAway *worldCastAway(int game, int var) {
 +static inline const WorldCastAway *worldCastAway(int game, int var) {
  	for (const WorldCastAway &a : kWorldCastAways) if (a.game == game && var == kWorldCastAway + a.actor) return &a;
@@ -1967,7 +2024,50 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCastAway &a : kWorldCastAways) if (a.game == game && a.room == room) return &a;
  	return nullptr;
  }
-@@ -9797,7 +9797,7 @@ static const WorldTrial kWorldTrials[] = {{3, 82, kWorldTrialThrough, 200, 861,
+@@ -10831,7 +10831,7 @@ inline const WorldCastAway *worldCastAwayIn(int game, int room) {
+ // while global script 64 runs.
+ struct WorldCastBack { short game, actor, costume; int shown[2], untouched; };
+ static const WorldCastBack kWorldCastBacks[] = {{0, 11, 28, {412, 932}, 408}};
+-inline const WorldCastBack *worldCastBack(int game, int actor) {
++static inline const WorldCastBack *worldCastBack(int game, int actor) {
+ 	for (const WorldCastBack &b : kWorldCastBacks) if (b.game == game && b.actor == actor) return &b;
+ 	return nullptr;
+ }
+@@ -10863,18 +10863,18 @@ inline const WorldCastBack *worldCastBack(int game, int actor) {
+ struct WorldTurnLock { short game, room; int handle; short pull, push, code[4]; int codeVar, turnVar, countVar, lastVar, right, shownVar; short reset, draw, draws, step; int away, thing, once; };
+ static const WorldTurnLock kWorldTurnLocks[] = {{0, 30, 404, kWorldVerbPull, kWorldVerbPush, {3, 1, 4, 2}, 220, 225, 226, 227, 0x8000 + 73, 224, 203, 205, 4, 202, kWorldCastAway + 11, 411, 0x8000 + 320}};
+ struct WorldTurnState { short turn = 0, count = 0, last = 0, shown = 0; bool right = true; };
+-inline const WorldTurnLock *worldTurnLock(int game, int room, int object) {
++static inline const WorldTurnLock *worldTurnLock(int game, int room, int object) {
+ 	for (const WorldTurnLock &l : kWorldTurnLocks) if (l.game == game && l.room == room && object >= l.handle && object < l.handle + 4) return &l;
+ 	return nullptr;
+ }
+-inline const WorldTurnLock *worldTurnLockOf(int game, int var) {
++static inline const WorldTurnLock *worldTurnLockOf(int game, int var) {
+ 	const int k = var - kWorldTurnLockValue;
+ 	if (k < 0 || k >= (int)(sizeof(kWorldTurnLocks) / sizeof(kWorldTurnLocks[0]))) return nullptr;
+ 	return kWorldTurnLocks[k].game == game ? &kWorldTurnLocks[k] : nullptr;
+ }
+ // A step (`dir` 1 its push, 0 its pull), as its step script plays it: 0
+ // on, 1 reset, 2 opened (and reset).
+-inline int worldTurnStep(const WorldTurnLock &l, WorldTurnState &s, int dir) {
++static inline int worldTurnStep(const WorldTurnLock &l, WorldTurnState &s, int dir) {
+ 	const WorldTurnState reset;
+ 	s.shown = (s.shown + (dir ? 1 : 3)) % 4;
+ 	if (dir == s.last) {
+@@ -10889,9 +10889,9 @@ inline int worldTurnStep(const WorldTurnLock &l, WorldTurnState &s, int dir) {
+ 	return 0;
+ }
+ // Whether its next push opens it.
+-inline bool worldTurnOpensNext(const WorldTurnLock &l, WorldTurnState s) { return worldTurnStep(l, s, 1) == 2; }
++static inline bool worldTurnOpensNext(const WorldTurnLock &l, WorldTurnState s) { return worldTurnStep(l, s, 1) == 2; }
+ // Its state with every step of its code taken but the last.
+-inline WorldTurnState worldTurnBeforeLast(const WorldTurnLock &l) {
++static inline WorldTurnState worldTurnBeforeLast(const WorldTurnLock &l) {
+ 	WorldTurnState s;
+ 	for (int t = 0; t < 4; ++t) for (int n = 0; n < l.code[t] - (t == 3); ++n) worldTurnStep(l, s, t & 1);
+ 	return s;
+@@ -10950,7 +10950,7 @@ static const WorldTrial kWorldTrials[] = {{3, 82, kWorldTrialThrough, 200, 861,
  	{3, 84, kWorldTrialGrid, 202, 0, 21, 85, 45, 94, 82, 861, 0x8000 + 1506},
  	{3, 85, kWorldTrialLeap, 200, 880, 94, 86, 522, 90, 82, 861, 0x8000 + 1506},
  	{3, 86, kWorldTrialChoice, 122, 898, 0, 82, 523, 117, 82, 861, 0x8000 + 1506}}; // (from 0472)
@@ -1976,7 +2076,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.room == room) return &t;
  	return nullptr;
  }
-@@ -9816,7 +9816,7 @@ inline const WorldTrial *worldTrial(int game, int room) {
+@@ -10969,7 +10969,7 @@ inline const WorldTrial *worldTrial(int game, int room) {
  // local 203's test of the letter against 46; its entry's six words by 116.
  struct WorldTrialGrid { short game, room, left, top, cell, cols, first, rows, startCol, startRow, strings, word, words, safe; int by; };
  static const WorldTrialGrid kWorldTrialGrids[] = {{3, 84, 120, 0, 24, 22, 1, 7, 0, 4, 25, 32, 6, 46, 116}};
@@ -1985,7 +2085,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && g.room == room) return &g;
  	return nullptr;
  }
-@@ -9836,7 +9836,7 @@ static const int kWorldTrialWord = 0x7D80; // (from 0471 the word a grid trial d
+@@ -10989,7 +10989,7 @@ static const int kWorldTrialWord = 0x7D80; // (from 0471 the word a grid trial d
  // plays the choice; read with descumm, nothing copied).
  struct WorldTrialChoice { short game, room, first, count, verb; int var; short draws; int right; short by; };
  static const WorldTrialChoice kWorldTrialChoices[] = {{3, 86, 888, 10, kWorldVerbUse, 253, 119, 0x8000 + 1504, 862}};
@@ -1994,7 +2094,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTrialChoice &c : kWorldTrialChoices) if (c.game == game && c.room == room) return &c;
  	return nullptr;
  }
-@@ -9888,12 +9888,12 @@ struct WorldEnding { short game, room; int on, thing; short near, keeper, taker,
+@@ -11041,12 +11041,12 @@ struct WorldEnding { short game, room; int on, thing; short near, keeper, taker,
  	short down, downX, downY; int ledge, with, up; short lines, credits; }; // (from 0494 `down` to `credits`)
  static const int kWorldEndGiven = 1, kWorldEndCarried = 2, kWorldEndWatched = 3, kWorldEndWithout = 4;
  static const WorldEnding kWorldEndings[] = {{3, 82, 0x8000 + 1504, 873, 50, 84, 12, 863, 872, 864, 0x8000 + 1497, 300, 99, 93, 136, 101, 945, 202, 944, 65, 94}};
@@ -2009,7 +2109,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldEnding &e : kWorldEndings) if (e.game == game && e.down && e.down == room) return &e;
  	return nullptr;
  }
-@@ -9904,18 +9904,18 @@ inline const WorldEnding *worldEndingDown(int game, int room) {
+@@ -11057,11 +11057,11 @@ inline const WorldEnding *worldEndingDown(int game, int room) {
  // knight (10) in 84. Actor 1, Indy, is the one played; any other, no one.
  struct WorldEndingSpeaker { short game, actor, costume; };
  static const WorldEndingSpeaker kWorldEndingSpeakers[] = {{3, 2, 7}, {3, 3, 12}, {3, 4, 6}, {3, 10, 84}};
@@ -2023,15 +2123,30 @@ index a8393c13..319b0dfd 100644
  	for (const WorldEndingSpeaker &s : kWorldEndingSpeakers) if (s.game == game && s.costume == costume) return s.actor;
  	return 0;
  }
- // (A value a game's trials keep through a save: a grid's word, and a
+@@ -11084,11 +11084,11 @@ inline int worldEndingActor(int game, int costume) {
+ // that `script` reads `reads`' thing's state, once, against 0.
+ struct WorldEndTap { short game, room; int thing; short kind, verb, script, readsRoom; int reads; short atZero, otherwise; int ends; };
+ static const WorldEndTap kWorldEndTaps[] = {{8, 78, 535, kWorldVerbAct, 3, 237, 73, kWorldThingPicture + 501, 1, 2, kWorldEndTapValue + 8}};
+-inline const WorldEndTap *worldEndTap(int game, int room) {
++static inline const WorldEndTap *worldEndTap(int game, int room) {
+ 	for (const WorldEndTap &e : kWorldEndTaps) if (e.game == game && e.room == room) return &e;
+ 	return nullptr;
+ }
+-inline const WorldEndTap *worldEndTapOf(int game, int var) {
++static inline const WorldEndTap *worldEndTapOf(int game, int var) {
+ 	for (const WorldEndTap &e : kWorldEndTaps) if (e.game == game && e.ends == var) return &e;
+ 	return nullptr;
+ }
+@@ -11096,7 +11096,7 @@ inline const WorldEndTap *worldEndTapOf(int game, int var) {
  // trial's fall's bit, 1506 for the Last Crusade; from 0472 a choice's
- // `right`, 1504; from 0482 an ending's `ends`, 1 to 4, and `fell`.)
+ // `right`, 1504; from 0482 an ending's `ends`, 1 to 4, and `fell`; from
+ // 0514 an ending's of kWorldEndTaps, `atZero` or `otherwise`.)
 -inline bool worldTrialValue(int game, int var) {
 +static inline bool worldTrialValue(int game, int var) {
  	for (const WorldTrialGrid &g : kWorldTrialGrids) if (g.game == game && var == kWorldTrialWord) return true;
  	for (const WorldTrial &t : kWorldTrials) if (t.game == game && t.bit && var == t.bit) return true;
  	for (const WorldTrialChoice &c : kWorldTrialChoices) if (c.game == game && c.right && var == c.right) return true;
-@@ -9943,11 +9943,11 @@ struct WorldEntryValue { short game, room; int var; short value; int unless; };
+@@ -11125,11 +11125,11 @@ struct WorldEntryValue { short game, room; int var; short value; int unless; };
  // the knock-outs, the pit's and the water's counts among them).
  struct WorldEntryClear { short game, room; int gate; short first, last; };
  static const WorldEntryClear kWorldEntryClears[] = {{3, 35, 0x8000 + 1494, 116, 189}};
@@ -2045,7 +2160,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldEntryClear &e : kWorldEntryClears) if (e.game == game && e.gate == var) return true;
  	return false;
  }
-@@ -9966,15 +9966,15 @@ inline bool worldEntryClearGate(int game, int var) {
+@@ -11148,15 +11148,15 @@ inline bool worldEntryClearGate(int game, int var) {
  static const int kWorldEntryTakeKeeps = 2;
  struct WorldEntryTake { short game, room; int gate; int keeps[kWorldEntryTakeKeeps]; };
  static const WorldEntryTake kWorldEntryTakes[] = {{3, 81, 0x8000 + 1502, {202, 68}}};
@@ -2064,7 +2179,7 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < kWorldEntryTakeKeeps; ++k) if (thing > 0 && e.keeps[k] == thing) return true;
  	return false;
  }
-@@ -10121,13 +10121,13 @@ static const WorldTimed kWorldTimed[] = {
+@@ -11331,13 +11331,13 @@ static const WorldTimed kWorldTimed[] = {
  static const int kWorldTimedCount = (int)(sizeof(kWorldTimed) / sizeof(kWorldTimed[0]));
  // (From 0263 a game's timed event by its script: its index, else -1. From
  // 0286 not one another's happening starts, `after`: the same script's.)
@@ -2080,7 +2195,7 @@ index a8393c13..319b0dfd 100644
  	for (int i = 0; i < kWorldTimedCount; ++i) if (script && kWorldTimed[i].game == game && kWorldTimed[i].after == script) return i;
  	return -1;
  }
-@@ -10154,7 +10154,7 @@ static const WorldTimedValue kWorldTimedValues[] = {{10, 105, 157, 50, 82, 2, 10
+@@ -11364,7 +11364,7 @@ static const WorldTimedValue kWorldTimedValues[] = {{10, 105, 157, 50, 82, 2, 10
  	{10, 105, 160, 2, 82, 1, 101, 1, 32304}}; // (from 0288)
  // (From 0288 a mark of its game that is a variable at a value (kWorldMarks:
  // not a kid's own): its index among its game's marks, else -1.)
@@ -2089,7 +2204,7 @@ index a8393c13..319b0dfd 100644
  	int k = 0;
  	for (const WorldMark &m : kWorldMarks) {
  		if (m.game != game) continue;
-@@ -10192,7 +10192,7 @@ static const WorldLaterLine kWorldLaterLines[] = {{10, 3, 228, 21, 34 * 8, 46 *
+@@ -11402,7 +11402,7 @@ static const WorldLaterLine kWorldLaterLines[] = {{10, 3, 228, 21, 34 * 8, 46 *
  // export's runs otherwise leave them out (Explore mode's own safety).
  struct WorldPostLine { short game, room; int door; short costume, script, also, kid; int reads; short near; };
  static const WorldPostLine kWorldPostLines[] = {{10, 12, 457, 14, 51, 161, 0, 98, 3}, {10, 12, 457, 14, 51, 161, 5, 0, 5}};
@@ -2098,7 +2213,7 @@ index a8393c13..319b0dfd 100644
  // (start: a global script that sets the verbs up, run instead of the game's
  // own start: the mansion's, as the original engine's sandbox does; the
  // oldest games' sentence line and inventory are the engine's own.)
-@@ -10206,7 +10206,7 @@ static const WorldPanel kWorldPanels[] = {
+@@ -11416,7 +11416,7 @@ static const WorldPanel kWorldPanels[] = {
  	{10, 0, 0, 0, 0, 0, 0, 0, 164},
  	{11, 0, 0, 0, 0, 0, 0, 0, 0},
  };
@@ -2107,7 +2222,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &p : kWorldPanels) if (p.game == game) return &p;
  	return nullptr;
  }
-@@ -10245,7 +10245,7 @@ static const WorldOverlay kWorldOverlays[] = {
+@@ -11455,7 +11455,7 @@ static const WorldOverlay kWorldOverlays[] = {
  	{6, 1, 995, 888, 40, 48, 40, 24, 40, 24, 6, 5, false, {7, 4, 5, 6, 3, 0}, {0, 879, 880, 881, 882, 0}, 3, 0x8000 + 2, 0x8000 + 3},
  	{8, 2, 627, 0, 32, 30, 32, 24, 32, 25, 8, 5, true, {1, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, 0, 0, 0},
  };
@@ -2116,7 +2231,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &o : kWorldOverlays) if (o.game == game) return &o;
  	return nullptr;
  }
-@@ -10263,7 +10263,7 @@ static const WorldSpeaker kWorldSpeakers[] = {
+@@ -11473,7 +11473,7 @@ static const WorldSpeaker kWorldSpeakers[] = {
  	{8, 5, 15}, // The Dig: Ludger Brink
  	{8, 4, 18}, // The Dig: Maggie Robbins
  };
@@ -2125,7 +2240,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &s : kWorldSpeakers) if (s.game == game && s.actor == actor) return s.costume;
  	return wearing;
  }
-@@ -10286,13 +10286,13 @@ struct WorldCastActor { short game, costume, actor, color; };
+@@ -11496,13 +11496,13 @@ struct WorldCastActor { short game, costume, actor, color; };
  static const WorldCastActor kWorldCastActors[] = {{4, 62, 11, 11}, {1, 16, 6, 10}, {4, 12, 2, 13}, {1, 78, 5, 229}};
  // (From 0397 the cast's costume of a talk's speaker: as kWorldSpeakers has
  // it, or, where that is none of its cast's, kWorldCastActors' of its actor.)
@@ -2141,7 +2256,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCastActor &c : kWorldCastActors) if (c.game == game && c.costume == costume) return &c;
  	return nullptr;
  }
-@@ -10324,7 +10324,7 @@ static const WorldHeldThing kWorldHeldThings[] = {
+@@ -11534,7 +11534,7 @@ static const WorldHeldThing kWorldHeldThings[] = {
  	{7, 7, true, 290, 0, 0, 1 << kWorldVerbWalk},
  	{9, 5, true, 291, 0, 0, 1 << kWorldVerbWalk},
  };
@@ -2150,7 +2265,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &h : kWorldHeldThings) if (h.game == game) return &h;
  	return nullptr;
  }
-@@ -10344,7 +10344,7 @@ inline const WorldHeldThing *worldHeldThing(int game) {
+@@ -11554,7 +11554,7 @@ inline const WorldHeldThing *worldHeldThing(int game) {
  struct WorldBoxUse { short game, verb, generic; int held, target; };
  static const WorldBoxUse kWorldBoxUses[] = {{6, 3, 63, 181, 7}};
  static const int kWorldInBox = 255;
@@ -2159,7 +2274,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &b : kWorldBoxUses) if (b.game == game) return &b;
  	return nullptr;
  }
-@@ -10357,7 +10357,7 @@ inline const WorldBoxUse *worldBoxUse(int game) {
+@@ -11567,7 +11567,7 @@ inline const WorldBoxUse *worldBoxUse(int game) {
  // picked up. Before, those answers were recorded as leaving the place.
  struct WorldTemporarySave { short game; };
  static const WorldTemporarySave kWorldTemporarySaves[] = {{6}};
@@ -2168,7 +2283,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &t : kWorldTemporarySaves) if (t.game == game) return true;
  	return false;
  }
-@@ -10372,7 +10372,7 @@ inline bool worldTemporarySave(int game) {
+@@ -11582,7 +11582,7 @@ inline bool worldTemporarySave(int game) {
  // carried, and its screen never shown.
  struct WorldOwnTap { short game; int object; short screen; };
  static const WorldOwnTap kWorldOwnTaps[] = {{8, 40, 79}};
@@ -2177,7 +2292,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldOwnTap &t : kWorldOwnTaps) if (t.game == game && t.object == object) return &t;
  	return nullptr;
  }
-@@ -10403,7 +10403,7 @@ inline const WorldOwnTap *worldOwnTap(int game, int object) {
+@@ -11613,7 +11613,7 @@ inline const WorldOwnTap *worldOwnTap(int game, int object) {
  // takes the bracelet: before, neither was ever played.
  struct WorldAskedBetween { short game; };
  static const WorldAskedBetween kWorldAskedBetween[] = {{8}};
@@ -2186,7 +2301,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldAskedBetween &w : kWorldAskedBetween) if (w.game == game) return true;
  	return false;
  }
-@@ -10460,30 +10460,30 @@ static const WorldGators kWorldGatorsRows[] = {{6, 25, 252, 244, 322, {253, 254,
+@@ -11670,30 +11670,30 @@ static const WorldGators kWorldGatorsRows[] = {{6, 25, 252, 244, 322, {253, 254,
  	{{37, 80, 268}, {11, 190, 252}, {0, 174, 174}, {70, 100, 208}, {40, 170, 213}}, {108, 97, 69, 58, 46},
  	{{0, 0, 1}, {0, 1, 1}, {0, 1, 1}, {0, 0, 1}, {0, 1, 1}}, {1, 3, 3, 1, 3}, {1 << 2, 1 << 2, 1 << 2 | 1 << 3, 1 << 2, 1 << 2}}};
  static const int kWorldGatorValue = 0x7900; // (from 0469: + k a gator's state, + 5 the fish on the tee; not kWorldDialValue's 0x7B00 nor kWorldProbeValue's 0x7C00, nor kWorldCastAway's 0x7D00 to 0x7D7F)
@@ -2223,7 +2338,7 @@ index a8393c13..319b0dfd 100644
  	if (k < 0 || k >= 5 || !(x > g.x[k][0] && x < g.x[k][2])) return false;
  	int &s = p.state[k];
  	if (x < p.x[k]) {
-@@ -10503,7 +10503,7 @@ inline bool worldGatorLane(const WorldGators &g, WorldPond &p, int k, int x) {
+@@ -11713,7 +11713,7 @@ inline bool worldGatorLane(const WorldGators &g, WorldPond &p, int k, int x) {
  	return true;
  }
  // Whether the walk across goes on (local 206's check).
@@ -2232,7 +2347,7 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < 5; ++k) if (!(g.need[k] >> p.state[k] & 1)) return false;
  	return true;
  }
-@@ -10537,39 +10537,39 @@ struct WorldVortex { short game, hall, magnets; int doors[4], levers[3], mirror;
+@@ -11747,39 +11747,39 @@ struct WorldVortex { short game, hall, magnets; int doors[4], levers[3], mirror;
  static const WorldVortex kWorldVortexRows[] = {{6, 37, 38, {345, 346, 347, 348}, {359, 360, 361}, 349, {1, 3}}};
  static const int kWorldVortexValue = 0x7F00; // (from 0470: + 0 the door drawn, + 1 and + 2 the codes drawn, + 3 the doors open; not kWorldRoadMet's 0x7E00 nor kWorldGatorValue's 0x7900)
  static const char *const kWorldVortexColours[8] = {"dark", "red", "yellow", "orange", "blue", "purple", "green", "white"}; // (as local 221 paints a code and local 202 lights it; 0, none set, room 38 dimmed)
@@ -2280,7 +2395,7 @@ index a8393c13..319b0dfd 100644
  	int open = 0;
  	for (int k = 0; k < 4; ++k) if (codes[k] == code) open |= 1 << k;
  	return open;
-@@ -10577,13 +10577,13 @@ inline int worldVortexOpen(const int *codes, int code) {
+@@ -11787,13 +11787,13 @@ inline int worldVortexOpen(const int *codes, int code) {
  // What a door's walk-through does (local 216 by class 6 and var252): 0
  // shut, 1 turned round into the hall, 2 on into room 39. `drawn` the door
  // that goes on, 1 to 4.
@@ -2296,7 +2411,7 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < 4; ++k) {
  		int c;
  		bool again;
-@@ -10599,7 +10599,7 @@ struct WorldPlayerArrival { short game, room; };
+@@ -11809,7 +11809,7 @@ struct WorldPlayerArrival { short game, room; };
  static const WorldPlayerArrival kWorldPlayerArrivals[] = {{8, 15}, {8, 31}, // (from 0361 the MU spire's, room 31: its strange device's tap walks them to it)
  	{8, 90}, // (from 0417 the alcove's: its plates' script (global 262, kWorldCompletions) has the camera follow the one played, actorFollowCamera, which took the export back to the room it began in, 2)
  	{6, 36}, {6, 51}, {6, 60}}; // (from 0402 Sam & Max's vortex, jungle inn and tar slide, its things export's own: its camera follows them)
@@ -2305,7 +2420,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPlayerArrival &w : kWorldPlayerArrivals) if (w.game == game && w.room == room) return true;
  	return false;
  }
-@@ -10668,21 +10668,21 @@ static const WorldScriptUse kWorldScriptUses[] = {{7, 45, 237, kWorldVerbWalk, 6
+@@ -11880,21 +11880,21 @@ static const WorldScriptUse kWorldScriptUses[] = {{7, 45, 237, kWorldVerbWalk, 6
  // and walk (room 45, 236).
  struct WorldGoesSettled { short game, room; int object; short kind; };
  static const WorldGoesSettled kWorldGoesSettleds[] = {{7, 46, 245, kWorldVerbLook}, {7, 45, 236, kWorldVerbLook}, {7, 45, 236, kWorldVerbWalk}};
@@ -2331,10 +2446,10 @@ index a8393c13..319b0dfd 100644
  	for (const WorldGoesOn &w : kWorldGoesOn) if (w.game == game && w.room == room && w.object == object && w.with == with) return true;
  	return false;
  }
-@@ -10701,14 +10701,14 @@ struct WorldPlaysOn { short game, room; int object, with; };
- // and 241 touchable, then global scripts 31 and 32, Bernard shrunk (bit 185,
- // global script 113). Read with descumm, nothing copied.
- static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}, {5, 29, 240, 423}};
+@@ -11917,14 +11917,14 @@ struct WorldPlaysOn { short game, room; int object, with; };
+ // off (global script 71), bit 26 at its end, 562 untouchable. Read with
+ // descumm, nothing copied.
+ static const WorldPlaysOn kWorldPlaysOn[] = {{8, 32, 257, 661}, {8, 32, 256, 661}, {5, 29, 240, 423}, {5, 54, 562, 305}};
 -inline bool worldPlaysOn(int game, int room, int object, int with) {
 +static inline bool worldPlaysOn(int game, int room, int object, int with) {
  	for (const WorldPlaysOn &w : kWorldPlaysOn) if (w.game == game && w.room == room && w.object == object && w.with == with) return true;
@@ -2348,7 +2463,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPlaysOn &w : kWorldPlaysOn) if (w.game == game && w.with == with) return true;
  	return false;
  }
-@@ -10767,15 +10767,15 @@ struct WorldLaidPuzzle { short game, room; int thing; short from, screen; int va
+@@ -11983,15 +11983,15 @@ struct WorldLaidPuzzle { short game, room; int thing; short from, screen; int va
  static const WorldLaidPuzzle kWorldLaidPuzzles[] = {{8, 32, 256, 1, 36, 0x8000 + 129, 257, 2002, 13, 6, {289, 290, 291, 292, 293, 294, 295, 296, 310, 311, 312, 313, 314},
  	121, {297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309}, {270, 90, 90, 180, 270, 0, 0, 180, 90, 90, 270, 90, 180}, {288, 286, 287, 834}, 180, -90, {4, 6, 9, 11}, 441}};
  static const int kWorldPieceValue = 0x7A00, kWorldPiecesMost = 13; // (from 0405; not kWorldRoadMet's 0x7E00)
@@ -2367,7 +2482,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLaidPuzzle &p : kWorldLaidPuzzles) if (p.game == game && p.screen == screen) return &p;
  	return nullptr;
  }
-@@ -10785,16 +10785,16 @@ inline const WorldLaidPuzzle *worldLaidPuzzleScreen(int game, int screen) {
+@@ -12001,16 +12001,16 @@ inline const WorldLaidPuzzle *worldLaidPuzzleScreen(int game, int screen) {
  // its kept values, `kept`: one per piece, the spots taken, the one held.)
  struct WorldPieces { int spotX[kWorldPiecesMost], spotY[kWorldPiecesMost], startX[kWorldPiecesMost], startY[kWorldPiecesMost];
  	int x[kWorldPiecesMost], y[kWorldPiecesMost], facing[kWorldPiecesMost], taken, held; };
@@ -2388,7 +2503,7 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < p.pieces && k < kWorldPiecesMost; ++k) {
  		const int v = kept[k];
  		if (v <= 0) { s.x[k] = s.startX[k]; s.y[k] = s.startY[k]; s.facing[k] = p.facings[k]; continue; }
-@@ -10802,27 +10802,27 @@ inline void worldPiecesSet(const WorldLaidPuzzle &p, WorldPieces &s, const int *
+@@ -12018,27 +12018,27 @@ inline void worldPiecesSet(const WorldLaidPuzzle &p, WorldPieces &s, const int *
  	}
  	s.taken = kept[13]; s.held = kept[14] > 0 && kept[14] <= p.pieces ? kept[14] - 1 : -1;
  }
@@ -2420,7 +2535,7 @@ index a8393c13..319b0dfd 100644
  	int picture = 1;
  	for (short step : p.steps) picture += step && right >= step;
  	return picture;
-@@ -10832,7 +10832,7 @@ inline int worldPiecesPicture(const WorldLaidPuzzle &p, int right) {
+@@ -12048,7 +12048,7 @@ inline int worldPiecesPicture(const WorldLaidPuzzle &p, int right) {
  // taken up; 2: put on a spot; 3: let go there; 4: the screen left; 0
  // nothing. The check runs after 2 and 3 (and after a tap with one held on a
  // taken spot or an exit: nothing changes then).
@@ -2429,7 +2544,7 @@ index a8393c13..319b0dfd 100644
  	int spot = -1;
  	for (int j = 0; j < p.pieces && j < kWorldPiecesMost; ++j) if (object && p.spots[j] == object) spot = j;
  	if (s.held >= 0) {
-@@ -10862,7 +10862,7 @@ inline int worldPiecesTap(const WorldLaidPuzzle &p, WorldPieces &s, int x, int y
+@@ -12078,7 +12078,7 @@ inline int worldPiecesTap(const WorldLaidPuzzle &p, WorldPieces &s, int x, int y
  	return 0;
  }
  // A right click: the one held turned a quarter (`turn`); false: none held.
@@ -2438,7 +2553,7 @@ index a8393c13..319b0dfd 100644
  	if (s.held < 0) return false;
  	s.facing[s.held] = ((s.facing[s.held] + p.turn) % 360 + 360) % 360;
  	return true;
-@@ -10898,37 +10898,37 @@ struct WorldDialLock { short game, room; int panel; short screen; int buttons[4]
+@@ -12114,37 +12114,37 @@ struct WorldDialLock { short game, room; int panel; short screen; int buttons[4]
  static const WorldDialLock kWorldDialLocks[] = {{8, 23, 178, 96, {706, 707, 708, 709}, 6, {282, 283, 284, 285}, {449, 450, 451, 452}, {337, 338, 339, 340}, 15, 0x8000 + 39, 175, 0x8000 + 47,
  	50, 182, 653, 319, {162, 205, 249, 293}, {93, 67, 41, 15}, {2, 7, 12}, 175, 155, {349, 344, 360, 364}}};
  static const int kWorldDialValue = 0x7B00, kWorldDialsMost = 4; // (from 0416; not kWorldPieceValue's 0x7A00)
@@ -2484,7 +2599,7 @@ index a8393c13..319b0dfd 100644
  	for (int c = 0; c < 5; ++c) if (draw[0] == known[c][0] && draw[1] == known[c][1] && draw[2] == known[c][2] && draw[3] == known[c][3]) return true;
  	return draw[0] == 1 && draw[1] == 1 && draw[2] == 1 && draw[3] == 1;
  }
-@@ -10936,7 +10936,7 @@ inline bool worldDialRefused(const int draw[4], const int known[5][4]) {
+@@ -12152,7 +12152,7 @@ inline bool worldDialRefused(const int draw[4], const int known[5][4]) {
  // code not drawn, -1): its dial turned on, then 2 right with the power on
  // (the panel lit, the door opened); 1 right with it off (the panel lit); 0
  // wrong.
@@ -2493,7 +2608,7 @@ index a8393c13..319b0dfd 100644
  	if (button >= 0 && button < kWorldDialsMost) dials[button] = dials[button] % l.values + 1;
  	bool right = true;
  	for (int k = 0; k < kWorldDialsMost; ++k) right = right && dials[k] == code[k];
-@@ -10982,29 +10982,29 @@ static const WorldProbe kWorldProbes[] = {{8, 27, 232, 107, {800, 799, 797, 798,
+@@ -12198,29 +12198,29 @@ static const WorldProbe kWorldProbes[] = {{8, 27, 232, 107, {800, 799, 797, 798,
  	401, 402, 67, 238, 237, {168, 736, 24, 16}, {160, 640, 32, 24}, 251, 1115, 15, 16, 511, 900, 1154, 400, 175, 1135,
  	0x8000 + 171, 0x8000 + 195, 0x8000 + 39, {191, 187}, 23, 0x8000 + 218}};
  static const int kWorldProbeValue = 0x7C00, kWorldProbeAct = 6; // (from 0417; not kWorldDialValue's 0x7B00)
@@ -2528,7 +2643,7 @@ index a8393c13..319b0dfd 100644
  	if (move == -2) { for (int k = 0; k <= p.most; ++k) program[k] = 0; count = 0; return true; }
  	if (move == -1) { count = count > 0 ? count - 1 : 0; return true; }
  	if (move <= 0 || count < 0 || count >= p.most || (count > 0 && move == kWorldProbeAct && program[count] == move)) return false;
-@@ -11013,12 +11013,12 @@ inline bool worldProbePress(const WorldProbe &p, int *program, int &count, int m
+@@ -12229,12 +12229,12 @@ inline bool worldProbePress(const WorldProbe &p, int *program, int &count, int m
  }
  // (A place on a thing's rectangle as The Dig's findObject finds it: its
  // right and bottom edges on it too.)
@@ -2543,7 +2658,7 @@ index a8393c13..319b0dfd 100644
  	x = p.startX; y = p.startY;
  	bool found = false;
  	for (int i = 1; i <= count && i <= p.most;) {
-@@ -11051,11 +11051,11 @@ inline bool worldProbeRun(const WorldProbe &p, const int *program, int count, bo
+@@ -12267,11 +12267,11 @@ inline bool worldProbeRun(const WorldProbe &p, const int *program, int count, bo
  // the same for the Pen's key, which the new engine has not.
  struct WorldOwnTapPlace { short game; int object; short room, from; int var; };
  static const WorldOwnTapPlace kWorldOwnTapPlaces[] = {{8, 155, 21, 19, 0}, {8, 40, 90, 1, 0x8000 + 206}, {8, 155, 90, 19, 0x8000 + 206}};
@@ -2557,7 +2672,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldOwnTap &t : kWorldOwnTaps) if (t.game == game && t.screen == screen) return &t;
  	return nullptr;
  }
-@@ -11102,7 +11102,7 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
+@@ -12318,7 +12318,7 @@ inline const WorldOwnTap *worldOwnTapScreen(int game, int screen) {
  struct WorldCall { short game, screen; int button; short var, who; int topic; short from; int needs[2]; short sets, setsValue; int takes; };
  static const WorldCall kWorldCalls[] = {{8, 79, 543, 263, 13, 91, 2, {0, 0}, 0, 0, 0},
  	{8, 79, 544, 263, 12, 93, 2, {kWorldClassValue + 16, kWorldClassValue + 17}, 315, 1, 43}}; // (from 0327; from 0329 the key taken)
@@ -2566,7 +2681,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCall &c : kWorldCalls) if (c.game == game && c.screen == screen && c.button == button) return &c;
  	return nullptr;
  }
-@@ -11138,7 +11138,7 @@ inline const WorldCall *worldCall(int game, int screen, int button) {
+@@ -12354,7 +12354,7 @@ inline const WorldCall *worldCall(int game, int screen, int button) {
  struct WorldCompletion { short game, room; short things[4]; int script; int takes; };
  static const WorldCompletion kWorldCompletions[] = {{8, 14, {115, 116, 117, 118}, 158, 140}, // (from 0337 the digger taken)
  	{8, 90, {601, 602, 603, 604}, 2000, 0}}; // (from 0417 the alcove's plates: see below)
@@ -2575,7 +2690,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldCompletion &w : kWorldCompletions) if (w.game == game && w.room == room && (script < 0 || w.script == script)) return &w;
  	return nullptr;
  }
-@@ -11183,16 +11183,16 @@ struct WorldGathering { short game; int things[4]; short rooms[4]; int shown[4];
+@@ -12399,16 +12399,16 @@ struct WorldGathering { short game; int things[4]; short rooms[4]; int shown[4];
  static const WorldGathering kWorldGatherings[] = {{8, {212, 452, 52, 192}, {24, 65, 3, 23}, {601, 602, 603, 604}, 90, 0x8000 + 189, 0x8000 + 20,
  	{39, 61, 80, 83, 94, 0}, 0x8000 + 207, kWorldClassValue + 41, {0x8000 + 206, 0x8000 + 118}, {0, 1},
  	64, 445, 164, 20, {{94, 698, 1}, {94, 938, 1}, {60, 841, 0}, {60, 896, 0}}, {{94, 697, 1}, {60, 420, 0}, {64, 445, 0}}}};
@@ -2595,7 +2710,7 @@ index a8393c13..319b0dfd 100644
  	for (short r : g.tremorRooms) if (r && r == room) return true;
  	return false;
  }
-@@ -11223,7 +11223,7 @@ struct WorldTaking { short game, room; int thing, with, opened; short openedPict
+@@ -12439,7 +12439,7 @@ struct WorldTaking { short game, room; int thing, with, opened; short openedPict
  static const WorldTaking kWorldTakings[] = {{8, 46, 889, 661, 886, 1, 2004, 263, 20, 305, kWorldClassValue + 53, 4, 44,
  	{{46, 886, 0}, {89, 592, 0}, {89, 590, 1}, {105, 789, 1}, {105, 790, 2}, {43, 349, 1}, {44, 355, 1}},
  	{{89, 592, 0}, {89, 590, 1}, {46, 888, 1}, {105, 789, 1}, {43, 349, 1}, {44, 354, 1}}}};
@@ -2604,7 +2719,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTaking &t : kWorldTakings) if (t.game == game) return &t;
  	return nullptr;
  }
-@@ -11256,7 +11256,7 @@ inline const WorldTaking *worldTaking(int game) {
+@@ -12472,7 +12472,7 @@ inline const WorldTaking *worldTaking(int game) {
  // taken, had no answer.
  struct WorldWindow { short game, room; int thing, with, taken, apart, back, shut, open; short seconds; int opens, closes; short stashRoom; int stash; short takenPicture; int takes, misses, crystals; };
  static const WorldWindow kWorldWindows[] = {{8, 57, 398, 139, kWorldClassValue + 53, 0x8000 + 118, 0x8000 + 105, 0x8000 + 184, 0x8000 + 106, 25, 209, 210, 105, 789, 3, 2019, 2017, 661}};
@@ -2613,7 +2728,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldWindow &w : kWorldWindows) if (w.game == game) return &w;
  	return nullptr;
  }
-@@ -11299,7 +11299,7 @@ static const WorldTakingLeave kWorldTakingLeaves[] = {{8, 0x8000 + 72, 1}};
+@@ -12515,7 +12515,7 @@ static const WorldTakingLeave kWorldTakingLeaves[] = {{8, 0x8000 + 72, 1}};
  // (no door leads up): the telescope there (696) was got by no player.
  struct WorldClimb { short game, room; int ground, first, last, planks[2], oar, broken, holds, bit; short to; int at; };
  static const WorldClimb kWorldClimbs[] = {{1, 60, 667, 668, 673, {685, 689}, 691, 690, 692, 0x8000 + 97, 61, 693}};
@@ -2622,7 +2737,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldClimb &c : kWorldClimbs) if (c.game == game && c.room == room) return &c;
  	return nullptr;
  }
-@@ -11326,13 +11326,13 @@ inline const WorldClimb *worldClimb(int game, int room) {
+@@ -12542,7 +12542,7 @@ inline const WorldClimb *worldClimb(int game, int room) {
  struct WorldTouchTurn { short each, least, most, extra; };
  struct WorldTouchRun { short game, room; int thing; short script; int var; short frameTicks; WorldTouchTurn turns[3]; short run; };
  static const WorldTouchRun kWorldTouchRuns[] = {{9, 22, 590, 2004, 0x8000 + 59, 5, {{12, 2, 4, 0}, {4, 2, 4, 12}, {3, 2, 6, 12}}, 2}};
@@ -2631,6 +2746,25 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTouchRun &r : kWorldTouchRuns) if (r.game == game && r.room == room) return &r;
  	return nullptr;
  }
+@@ -12576,21 +12576,21 @@ inline const WorldTouchRun *worldTouchRun(int game, int room) {
+ // end, the string never tied, the tooth never got.
+ struct WorldMachine { short game, room; int box, mouth; short script, cycle, stop; short pictures[4]; short least, most, each, frameTicks, slip, slipTo, holdAt; int unless; };
+ static const WorldMachine kWorldMachines[] = {{6, 59, 564, 569, 204, 202, 201, {2, 3, 2, 1}, 1, 5, 3, 6, 2, 1, 3, kWorldClassValue + 208}};
+-inline const WorldMachine *worldMachine(int game, int room) {
++static inline const WorldMachine *worldMachine(int game, int room) {
+ 	for (const WorldMachine &m : kWorldMachines) if (m.game == game && m.room == room) return &m;
+ 	return nullptr;
+ }
+ // (The mouth's picture `ticks` after the box starts it: each of `pictures`
+ // in turn, `each` frames of `frameTicks` ticks.)
+-inline int worldMachinePicture(const WorldMachine &m, int ticks) {
++static inline int worldMachinePicture(const WorldMachine &m, int ticks) {
+ 	const int frames = (ticks < 0 ? 0 : ticks) / (m.frameTicks > 0 ? m.frameTicks : 1);
+ 	return m.pictures[(frames / (m.each > 0 ? m.each : 1)) % 4];
+ }
+ // (Its picture once a tap stops it there: `stop`'s rule.)
+-inline int worldMachineStop(const WorldMachine &m, int picture) { return picture == m.slip ? m.slipTo : picture; }
++static inline int worldMachineStop(const WorldMachine &m, int picture) { return picture == m.slip ? m.slipTo : picture; }
  // (A turn's frames: whether `frames` is a sum of turns of `kinds`, a mask
  // of the row's turns, one or more of them.)
 -inline bool worldTouchTurns(const WorldTouchRun &r, int kinds, int frames) {
@@ -2638,7 +2772,7 @@ index a8393c13..319b0dfd 100644
  	if (frames <= 0 || frames > 4096) return false;
  	bool sums[4097] = {true};
  	for (int f = 1; f <= frames; ++f)
-@@ -11378,15 +11378,26 @@ static const WorldValueClock kWorldValueClocks[] = {
+@@ -12636,15 +12636,26 @@ static const WorldValueClock kWorldValueClocks[] = {
  	{5, 30, 0x8000 + 185, 207, 10 * 60, 0, 0, 0x8000 + 41}, {5, 32, 0x8000 + 185, 207, 10 * 60, 0, 0, 0}, {5, 41, 0x8000 + 185, 204, 10 * 60, 0, 0, 0},
  	{5, 31, 0x8000 + 185, 203, 3 * 60, 0, 0, 0}, {5, 29, 0x8000 + 185, 34, 10 * 60, 240, 423, 0}};
  // (A place's row: its clock begun by its entry.)
@@ -2667,7 +2801,7 @@ index a8393c13..319b0dfd 100644
  // From 0488 a door whose own walk its game answers with nothing at all
  // unless a value kept is at `value` (its rows of kWorldValueReaders by
  // `var` file that answer, the way through; at any other value the walk
-@@ -11397,7 +11408,7 @@ inline const WorldValueClock *worldValueClockAfter(int game, int room, int objec
+@@ -12655,7 +12666,7 @@ inline const WorldValueClock *worldValueClockAfter(int game, int room, int objec
  // descumm, nothing copied): walked only while Bernard is small, bit 185.
  struct WorldWalkNone { short game, room; int door, var; short value; };
  static const WorldWalkNone kWorldWalkNones[] = {{5, 30, 258, 0x8000 + 185, 1}, {5, 41, 425, 0x8000 + 185, 1}};
@@ -2676,7 +2810,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldWalkNone &w : kWorldWalkNones) if (w.game == game && w.room == room && w.door == door) return &w;
  	return nullptr;
  }
-@@ -11416,7 +11427,7 @@ inline const WorldWalkNone *worldWalkNone(int game, int room, int door) {
+@@ -12674,7 +12685,7 @@ inline const WorldWalkNone *worldWalkNone(int game, int room, int door) {
  // touchable.
  struct WorldDoorTap { short game, room; int object; short from; };
  static const WorldDoorTap kWorldDoorTaps[] = {{8, 2, 44, 1}};
@@ -2685,7 +2819,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldDoorTap &d : kWorldDoorTaps) if (d.game == game && d.room == room && d.object == object) return &d;
  	return nullptr;
  }
-@@ -11449,7 +11460,7 @@ struct WorldPairPicture { short game, room; int object; short picture; };
+@@ -12707,7 +12718,7 @@ struct WorldPairPicture { short game, room; int object; short picture; };
  static const WorldPairPicture kWorldPairPictures[] = {{8, 5, 63, 3}, {8, 6, 68, 0}, {8, 6, 68, 1},
  	{8, 15, 121, 0}, // (from 0354 the canyon's small hole, dug with the shovel: see kWorldValueArrivals)
  	{8, 32, 257, 0}}; // (from 0367 the pool's dead creature, once its bones are laid: see kWorldLaidPuzzles)
@@ -2694,7 +2828,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldPairPicture &w : kWorldPairPictures) if (w.game == game && w.room == room && w.object == object && (picture < 0 || w.picture == picture)) return &w;
  	return nullptr;
  }
-@@ -11463,7 +11474,7 @@ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
+@@ -12721,7 +12732,7 @@ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
  	{8, 73, 911, 74}, // (from 0487 the lab's panel, its close-up: see kWorldEntryCarrieds)
  	{5, 28, 205, 35}, {5, 28, 207, 35}, // (from 0424 Day of the Tentacle's VCR's close-up, not taken there: see kWorldInsideVerbs)
  	{9, 22, 588, 24}}; // (from 0483 The Curse's duelling field, shown from the clearing's way to it: see kWorldInsideVerbs)
@@ -2703,7 +2837,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.room == room && i.object == object) return &i;
  	return nullptr;
  }
-@@ -11513,11 +11524,11 @@ struct WorldLightBridge { short game, room; int device, lens, light; short scree
+@@ -12771,11 +12782,11 @@ struct WorldLightBridge { short game, room; int device, lens, light; short scree
  static const WorldLightBridge kWorldLightBridges[] = {{8, 31, 250, 253, 252, 35, 275, 281, 336, 281, 0, 15, 959},
  	{8, 49, 369, 368, 367, 51, 371, 376, 343, 281, 0, 15, 960}, {8, 56, 392, 395, 394, 59, 410, 415, 356, 281, 0, 15, 962}, // (from 0367)
  	{8, 61, 425, 426, 427, 69, 483, 488, 348, 281, 0, 15, 961}, {8, 75, 510, 0, 511, 76, 514, 522, 0, 0, 512, 15, 958}};
@@ -2717,7 +2851,21 @@ index a8393c13..319b0dfd 100644
  	for (const WorldLightBridge &b : kWorldLightBridges) if (b.game == game && b.light == light) return &b;
  	return nullptr;
  }
-@@ -11533,7 +11544,7 @@ static const WorldBridgeLamp kWorldBridgeLamps[] = {
+@@ -12821,11 +12832,11 @@ inline const WorldLightBridge *worldLightBridgeOf(int game, int light) {
+ struct WorldGuardian { short game, hub; int door, doorClass, sixth; short level, count, lit; int guard, onBridge, chased, first, gone, walked; short came, entry, shows, sends, to; int at; short chase, clock, frames, ticks, controls; int sw, light; short off, killed, far; int farAt; };
+ static const WorldGuardian kWorldGuardians[] = {{8, 91, 611, kWorldClassValue + 74, kWorldClassValue + 71, 203, 430, 6, 0x8000 + 121, 0x8000 + 174, 0x8000 + 175, 0x8000 + 209, 0x8000 + 236, 0x8000 + 186,
+ 	218, 2000, 2001, 2005, 75, 510, 2004, 233, 300, 5, 76, 514, 511, 2002, 235, 78, 534}};
+-inline const WorldGuardian *worldGuardian(int game) {
++static inline const WorldGuardian *worldGuardian(int game) {
+ 	for (const WorldGuardian &w : kWorldGuardians) if (w.game == game) return &w;
+ 	return nullptr;
+ }
+-inline const WorldGuardian *worldGuardianDoor(int game, int room, int door) {
++static inline const WorldGuardian *worldGuardianDoor(int game, int room, int door) {
+ 	for (const WorldGuardian &w : kWorldGuardians) if (w.game == game && w.hub == room && w.door == door) return &w;
+ 	return nullptr;
+ }
+@@ -12841,7 +12852,7 @@ static const WorldBridgeLamp kWorldBridgeLamps[] = {
  	{8, 69, 489, 252}, {8, 69, 490, 367}, {8, 69, 491, 394}, {8, 69, 492, 511},
  	{8, 76, 518, 252}, {8, 76, 519, 367}, {8, 76, 520, 394}, {8, 76, 521, 427},
  };
@@ -2726,7 +2874,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldInside &i : kWorldInsides) if (i.game == game && i.screen == screen) return &i;
  	return nullptr;
  }
-@@ -11575,12 +11586,12 @@ inline const WorldInside *worldInsideScreen(int game, int screen) {
+@@ -12883,12 +12894,12 @@ inline const WorldInside *worldInsideScreen(int game, int screen) {
  struct WorldInsideVerb { short game, room; int object; short kind; int var; short tap; int unless; };
  static const WorldInsideVerb kWorldInsideVerbs[] = {{5, 28, 205, kWorldVerbUse, 0x8000 + 30, kWorldVerbUse, 0}, {5, 28, 207, kWorldVerbLook, 0x8000 + 30, kWorldVerbUse, 0},
  	{9, 22, 588, kWorldVerbHand, 0x8000 + 59, kWorldVerbHand, 649}}; // (from 0483)
@@ -2741,7 +2889,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldInside &i : kWorldInsides)
  		if (i.game == game && i.screen == screen) for (const WorldInsideVerb &v : kWorldInsideVerbs) if (v.game == game && v.room == i.room && v.object == i.object) return v.tap;
  	return 0;
-@@ -11618,7 +11629,7 @@ static const WorldCoin kWorldCoins[] = {
+@@ -12926,7 +12937,7 @@ static const WorldCoin kWorldCoins[] = {
  	 0, 0, 0, 0, 100, 180, 80, 56, 80, 6, {0, 0, 0, 0}, {0, 0, 0, 0}, 0, 0,
  	 56, 4, 114, 1365, 320, 440},
  };
@@ -2750,7 +2898,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &c : kWorldCoins) if (c.game == game) return &c;
  	return nullptr;
  }
-@@ -11646,7 +11657,7 @@ struct WorldDistaff { short game, choice, drafts, learned, redraw, glow; short i
+@@ -12954,7 +12965,7 @@ struct WorldDistaff { short game, choice, drafts, learned, redraw, glow; short i
  static const WorldDistaff kWorldDistaffs[] = {
  	{2, 877, 50, 122, 18, 12, {248, 152, 48, 40}, 6, 103, 3425, 2},
  };
@@ -2759,7 +2907,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &d : kWorldDistaffs) if (d.game == game) return &d;
  	return nullptr;
  }
-@@ -11771,17 +11782,17 @@ static const WorldDraftUse kWorldDraftUses[] = {
+@@ -13080,17 +13091,17 @@ static const WorldDraftUse kWorldDraftUses[] = {
  	{2, 23, 422, kWorldVerbDraft + 7}, {2, 23, 422, kWorldVerbDraft + 8}, {2, 23, 423, kWorldVerbDraft + 7}, {2, 23, 423, kWorldVerbDraft + 8}, // (from 0366 Invisibility and Terror
  	{2, 23, 424, kWorldVerbDraft + 7}, {2, 23, 424, kWorldVerbDraft + 8}, {2, 23, 425, kWorldVerbDraft + 7}, {2, 23, 425, kWorldVerbDraft + 8}}; // on the shepherds out, kWorldWalkPasts)
  static const int kWorldNotesKnown = 0x5910, kWorldDraftUsed = 0x5920;
@@ -2781,7 +2929,7 @@ index a8393c13..319b0dfd 100644
  	for (const auto &v : kWorldVerbs) if (v.game == game && v.verb == verb) return v.kind;
  	return 0;
  }
-@@ -11791,19 +11802,19 @@ inline int worldVerbKind(int game, int verb) {
+@@ -13100,19 +13111,19 @@ inline int worldVerbKind(int game, int verb) {
  namespace Scummverse {
  namespace WorldCatalog {
  // The door map of a game, or null when it has none.
@@ -2804,16 +2952,40 @@ index a8393c13..319b0dfd 100644
  	const WorldMap *map = worldMap(game);
  	if (map) for (int i = 0; i < map->linkCount; ++i)
  		if (map->links[i].room == room && map->links[i].target == target) return &map->links[i];
-@@ -11830,7 +11841,7 @@ enum { kWorldScene = 0, kWorldMapRoom = 1, kWorldFloorPlan = 2 };
- // spot filed at its edge).
- struct WorldAnswerScene { short game, room, costume; };
- static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}};
+@@ -13145,7 +13156,7 @@ struct WorldAnswerScene { short game, room, costume; };
+ // 50: see kWorldPatrolPanels).
+ static const int kWorldSceneUnseen = -2;
+ static const WorldAnswerScene kWorldAnswerScenes[] = {{1, 28, 105}, {1, 19, 0}, {6, 50, kWorldSceneUnseen}};
 -inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
 +static inline const WorldAnswerScene *worldAnswerScene(int game, int room) {
  	for (const WorldAnswerScene &a : kWorldAnswerScenes) if (a.game == game && a.room == room) return &a;
  	return nullptr;
  }
-@@ -11845,7 +11856,7 @@ struct WorldTalkUse { short game, room; int object; short kind; int with, talk;
+@@ -13193,20 +13204,20 @@ struct WorldPatrolPanel {
+ 	short counts, start, step, threshold, setup, walk, alarm; int sets, also;
+ };
+ static const WorldPatrolPanel kWorldPatrolPanels[] = {{6, 50, 43, kWorldPersonThing + 219, 7, 94, 3, 430, 0x8000 + 155, 0x8000 + 213, 0x8000 + 3, 200, 466, 5, 461, 0, kWorldClassValue + 215, 261, 84, 80, 20, 89, 91, 92, 0x8000 + 77, 0x8000 + 206}};
+-inline const WorldPatrolPanel *worldPatrolPanel(int game, int room) {
++static inline const WorldPatrolPanel *worldPatrolPanel(int game, int room) {
+ 	for (const WorldPatrolPanel &p : kWorldPatrolPanels) if (p.game == game && p.room == room) return &p;
+ 	return nullptr;
+ }
+ // (A thing's jack of the panel: its index, `plugged` if one of the jacks,
+ // else one of their holes; -1 none.)
+-inline int worldPatrolJack(const WorldPatrolPanel &p, int id, bool &plugged) {
++static inline int worldPatrolJack(const WorldPatrolPanel &p, int id, bool &plugged) {
+ 	plugged = id >= p.first && id < p.first + p.jacks;
+ 	if (plugged) return id - p.first;
+ 	return id >= p.first + p.jacks && id < p.first + 2 * p.jacks ? id - p.first - p.jacks : -1;
+ }
+ // (The patrol halted by `halted` (1: jack `haltJack` pulled out), as its
+ // walk reads the count: `start`, less `step` while pulled, under `threshold`.)
+-inline bool worldPatrolHalted(const WorldPatrolPanel &p, int pulled) { return p.start - (pulled ? p.step : 0) < p.threshold; }
++static inline bool worldPatrolHalted(const WorldPatrolPanel &p, int pulled) { return p.start - (pulled ? p.step : 0) < p.threshold; }
+ // From 0383 an answer of two whose record its game follows with a talk
+ // begun by a script (kWorldScriptTalks, `talk` its kWorldTalks object):
+ // the new engine, its answer played, begins that talk there while the
+@@ -13218,7 +13229,7 @@ struct WorldTalkUse { short game, room; int object; short kind; int with, talk;
  // From 0454 the Last Crusade's coins (843) used on room 38's bowl (582):
  // its local 202, the bowl's talk.
  static const WorldTalkUse kWorldTalkUses[] = {{1, 19, 191, kWorldVerbUse, 229, kWorldScriptTalk + 8}, {3, 38, 582, kWorldVerbUse, 843, kWorldScriptTalk + 19}};
@@ -2822,7 +2994,7 @@ index a8393c13..319b0dfd 100644
  	for (const WorldTalkUse &t : kWorldTalkUses) if (t.game == game && t.room == room && t.object == object && t.kind == kind && t.with == with) return &t;
  	return nullptr;
  }
-@@ -11858,7 +11869,7 @@ inline const WorldTalkUse *worldTalkUse(int game, int room, int object, int kind
+@@ -13231,7 +13242,7 @@ inline const WorldTalkUse *worldTalkUse(int game, int room, int object, int kind
  // carried. Before, no row read his class, nor began his talk after it.
  struct WorldGiveTalk { short game, room, costume; int with; };
  static const WorldGiveTalk kWorldGiveTalks[] = {{0, 31, 13, 409}};
@@ -2831,16 +3003,34 @@ index a8393c13..319b0dfd 100644
  	for (const WorldGiveTalk &g : kWorldGiveTalks) if (g.game == game && g.room == room && g.costume == costume && g.with == with) return true;
  	return false;
  }
-@@ -11875,7 +11886,7 @@ inline bool worldGiveTalk(int game, int room, int costume, int with) {
- // up to it, the cake never used).
- struct WorldTapTalk { short game, room; int object; short kind; };
- static const WorldTapTalk kWorldTapTalks[] = {{0, 53, 633, kWorldVerbOpen}, {0, 53, 886, kWorldVerbWalk}};
+@@ -13255,7 +13266,7 @@ struct WorldTapTalk { short game, room; int object; short kind; };
+ // (room 30, 401; its local script 204): with the sword or the shovel
+ // carried and not paid for, the storekeeper's sale; else out.
+ static const WorldTapTalk kWorldTapTalks[] = {{0, 53, 633, kWorldVerbOpen}, {0, 53, 886, kWorldVerbWalk}, {0, 30, 401, kWorldVerbWalk}};
 -inline int worldTapTalk(int game, int room, int object) {
 +static inline int worldTapTalk(int game, int room, int object) {
  	for (const WorldTapTalk &d : kWorldTapTalks) if (d.game == game && d.room == room && d.object == object) return d.kind;
  	return 0;
  }
-@@ -11928,19 +11939,19 @@ static const WorldAnswerShow kWorldAnswerShows[] = {{1, 19, 191, kWorldVerbUse,
+@@ -13280,7 +13291,7 @@ inline int worldTapTalk(int game, int room, int object) {
+ // talk, and its 478 pieces of eight were never had.
+ struct WorldTalkWait { short game, room; int object; short kind, verbs, verbVar, objectVar, withVar; int thing; short costume; int bit; };
+ static const WorldTalkWait kWorldTalkWaits[] = {{0, 51, kWorldArrivalAnswer, kWorldVerbWalk, 200, 107, 108, 110, 333, 27, 0x8000 + 103}};
+-inline const WorldTalkWait *worldTalkWait(int game, int room, int object, int kind) {
++static inline const WorldTalkWait *worldTalkWait(int game, int room, int object, int kind) {
+ 	for (const WorldTalkWait &w : kWorldTalkWaits) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
+ 	return nullptr;
+ }
+@@ -13296,7 +13307,7 @@ inline const WorldTalkWait *worldTalkWait(int game, int room, int object, int ki
+ // he trained for nothing.
+ struct WorldTalkHandOff { short game, room; int object; short kind; int var; };
+ static const WorldTalkHandOff kWorldTalkHandOffs[] = {{0, 43, 592, kWorldVerbOpen, 0x8000 + 107}};
+-inline const WorldTalkHandOff *worldTalkHandOff(int game, int room, int object, int kind) {
++static inline const WorldTalkHandOff *worldTalkHandOff(int game, int room, int object, int kind) {
+ 	for (const WorldTalkHandOff &h : kWorldTalkHandOffs) if (h.game == game && h.room == room && h.object == object && h.kind == kind) return &h;
+ 	return nullptr;
+ }
+@@ -13349,19 +13360,19 @@ static const WorldAnswerShow kWorldAnswerShows[] = {{1, 19, 191, kWorldVerbUse,
  	{94, 141, 190, 240, 293}, {108, 115, 105, 129, 133}}};
  // (Its row's index, -1 none: kept by index, the same in every file that
  // reads this table, where each has its own copy of it.)
@@ -2863,7 +3053,7 @@ index a8393c13..319b0dfd 100644
  	for (int k = 0; k < kWorldAnswerShowBys; ++k) if (s.by[k] && s.by[k] == by) return k;
  	return -1;
  }
-@@ -11952,21 +11963,37 @@ inline int worldAnswerShowBy(const WorldAnswerShow &s, int by) {
+@@ -13373,18 +13384,18 @@ inline int worldAnswerShowBy(const WorldAnswerShow &s, int by) {
  // Before, a walk there, as anywhere.
  struct WorldTapOut { short game, room; };
  static const WorldTapOut kWorldTapOuts[] = {{1, 19}};
@@ -2885,6 +3075,127 @@ index a8393c13..319b0dfd 100644
  	for (const auto &game : kWorldGames) if (sameId(game.gameid, gameid)) return &game;
  	return nullptr;
  }
+@@ -13401,7 +13412,7 @@ inline const WorldGame *worldGame(const char *gameid) {
+ // lights them. Before, drawn lit whatever the generator.
+ struct WorldLitPlace { short game, room; int var; short scale, count; short ranges[4][2]; };
+ static const WorldLitPlace kWorldLitPlaces[] = {{4, 73, kWorldClassValue + 72, 25, 3, {{16, 116}, {144, 148}, {192, 255}, {0, 0}}}};
+-inline const WorldLitPlace *worldLitPlace(int game, int room) {
++static inline const WorldLitPlace *worldLitPlace(int game, int room) {
+ 	for (const WorldLitPlace &l : kWorldLitPlaces) if (l.game == game && l.room == room) return &l;
+ 	return nullptr;
+ }
+@@ -13440,29 +13451,29 @@ inline const WorldLitPlace *worldLitPlace(int game, int room) {
+ static const int kWorldReadingPicks = 5;
+ struct WorldReading { short game; int book; short screen; int picks; int vars[kWorldReadingPicks]; short taps, first, pages, darkRoom; int dark; };
+ static const WorldReading kWorldReadings[] = {{4, 937, 83, 98, {239, 240, 241, 242, 243}, 200, 201, 5, 73, kWorldClassValue + 72}};
+-inline const WorldReading *worldReadingOf(int game, int book) {
++static inline const WorldReading *worldReadingOf(int game, int book) {
+ 	for (const WorldReading &r : kWorldReadings) if (r.game == game && r.book == book) return &r;
+ 	return nullptr;
+ }
+-inline const WorldReading *worldReadingScreen(int game, int screen) {
++static inline const WorldReading *worldReadingScreen(int game, int screen) {
+ 	for (const WorldReading &r : kWorldReadings) if (r.game == game && r.screen == screen) return &r;
+ 	return nullptr;
+ }
+ // (A pick's values: the k-th of `vars`, its i-th value; how many; the
+ // index of a value, else -1.)
+-inline int worldReadingCount(int k) { return k == 0 ? 12 : k == 1 ? 3 : k == 4 ? 8 : k >= 2 && k <= 3 ? 4 : 0; }
+-inline int worldReadingValueAt(int k, int i) { return k == 0 ? 10 * (15 + 9 * (i / 4) + i % 4) : i + 1; }
+-inline int worldReadingIndex(int k, int value) {
++static inline int worldReadingCount(int k) { return k == 0 ? 12 : k == 1 ? 3 : k == 4 ? 8 : k >= 2 && k <= 3 ? 4 : 0; }
++static inline int worldReadingValueAt(int k, int i) { return k == 0 ? 10 * (15 + 9 * (i / 4) + i % 4) : i + 1; }
++static inline int worldReadingIndex(int k, int value) {
+ 	for (int i = 0; i < worldReadingCount(k); ++i) if (worldReadingValueAt(k, i) == value) return i;
+ 	return -1;
+ }
+ // (Five values one draw of 98 can leave.)
+-inline bool worldReadingPicked(const int v[kWorldReadingPicks]) {
++static inline bool worldReadingPicked(const int v[kWorldReadingPicks]) {
+ 	for (int k = 0; k < kWorldReadingPicks; ++k) if (worldReadingIndex(k, v[k]) < 0) return false;
+ 	return (v[4] + 1) / 2 == v[3];
+ }
+ // 98's draw, `draw(n)` as its getRandomNr(n) (0 to n, each as likely).
+-template<class Draw> inline void worldReadingPick(Draw draw, int v[kWorldReadingPicks]) {
++template<class Draw> static inline void worldReadingPick(Draw draw, int v[kWorldReadingPicks]) {
+ 	const int group = draw(2);
+ 	v[0] = 10 * (draw(3) + (group == 0 ? 15 : group == 1 ? 24 : 33));
+ 	v[1] = draw(2) + 1;
+@@ -13472,7 +13483,7 @@ template<class Draw> inline void worldReadingPick(Draw draw, int v[kWorldReading
+ }
+ // (A print's key: the picks it turns on (`mask`, bit k: the k-th), each by
+ // its index, the first lowest. -1: a value not one 98 draws.)
+-inline int worldReadingKey(int mask, const int v[kWorldReadingPicks]) {
++static inline int worldReadingKey(int mask, const int v[kWorldReadingPicks]) {
+ 	int key = 0, scale = 1;
+ 	for (int k = 0; k < kWorldReadingPicks; ++k) {
+ 		if (!(mask >> k & 1)) continue;
+@@ -13483,7 +13494,7 @@ inline int worldReadingKey(int mask, const int v[kWorldReadingPicks]) {
+ 	return key;
+ }
+ // (Whether a game's variable is one of its picks; `value` one 98 draws.)
+-inline bool worldReadingValue(int game, int var, int value) {
++static inline bool worldReadingValue(int game, int var, int value) {
+ 	for (const WorldReading &r : kWorldReadings)
+ 		for (int k = 0; r.game == game && k < kWorldReadingPicks; ++k) if (r.vars[k] == var) return worldReadingIndex(k, value) >= 0;
+ 	return false;
+@@ -13540,22 +13551,22 @@ static const WorldStoneLock kWorldStoneLocks[] = {{4, 73, 1003, 1006, 81, {934,
+ 	{218, 219, 220}, 0x8000 + 653, 5, 9, {119, 123}, 1092, 1093, 1094, 1, 2, 35, 53, 21, 16, 10, 13, kWorldClassValue + 72, 224, 200, 201, 202, 204, 205, 207, 211, 238, 997}};
+ // (The sun's ring: its eight spots, as 202 puts the pieces.)
+ static const short kWorldStoneRing[kWorldStoneSpots][2] = {{161, 172}, {225, 151}, {247, 103}, {222, 57}, {158, 35}, {103, 51}, {68, 100}, {92, 150}};
+-inline const WorldStoneLock *worldStoneLock(int game, int room) {
++static inline const WorldStoneLock *worldStoneLock(int game, int room) {
+ 	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.room == room) return &l;
+ 	return nullptr;
+ }
+-inline const WorldStoneLock *worldStoneScreen(int game, int screen) {
++static inline const WorldStoneLock *worldStoneScreen(int game, int screen) {
+ 	for (const WorldStoneLock &l : kWorldStoneLocks) if (l.game == game && l.screen == screen) return &l;
+ 	return nullptr;
+ }
+ // (A piece, 0 to 3, at a value, 1 to 8: its spot, its pose.)
+-inline void worldStoneSeat(int piece, int value, int &x, int &y, int &pose) {
++static inline void worldStoneSeat(int piece, int value, int &x, int &y, int &pose) {
+ 	const int spot = ((value - 1 + 2 * piece) % kWorldStoneSpots + kWorldStoneSpots) % kWorldStoneSpots;
+ 	x = kWorldStoneRing[spot][0]; y = kWorldStoneRing[spot][1]; pose = spot + 1;
+ }
+ // (A dial turned by a tap (205, wrapped by 206): the sun's and the moon's one
+ // back, the world's two.)
+-inline int worldStoneTurn(int dial, int value) {
++static inline int worldStoneTurn(int dial, int value) {
+ 	int v = value - (dial == 2 ? 2 : 1);
+ 	while (v < 1) v += kWorldStoneSpots;
+ 	while (v > kWorldStoneSpots) v -= kWorldStoneSpots;
+@@ -13565,7 +13576,7 @@ inline int worldStoneTurn(int dial, int value) {
+ // '2', the moon's, only with the moon in; '3', the world's, only with the
+ // world in, else the moon's or the sun's; '5' to '8', the world's quarters,
+ // the world's, else as '3'.)
+-inline int worldStoneRegion(int code, bool moon, bool world) {
++static inline int worldStoneRegion(int code, bool moon, bool world) {
+ 	if (code == '2' && !moon) return '1';
+ 	if (code == '3' && !world) return moon ? '2' : '1';
+ 	if (code >= '5' && code <= '8') return world ? '3' : moon ? '2' : '1';
+@@ -13573,7 +13584,7 @@ inline int worldStoneRegion(int code, bool moon, bool world) {
+ }
+ // (201's targets for the room left, by 241 to 243: 0 where it sets none,
+ // the offset by 241 added to the second and third but where it stops first.)
+-inline void worldStoneTargets(int room, int v241, int v242, int v243, int t[kWorldStoneDials]) {
++static inline void worldStoneTargets(int room, int v241, int v242, int v243, int t[kWorldStoneDials]) {
+ 	static const short kBy243[8][2] = {{1, 1}, {1, 5}, {5, 5}, {5, 7}, {7, 7}, {7, 5}, {3, 5}, {3, 1}};
+ 	static const short kBy242[4] = {1, 5, 7, 3};
+ 	t[0] = t[1] = t[2] = 0;
+@@ -13588,12 +13599,28 @@ inline void worldStoneTargets(int room, int v241, int v242, int v243, int t[kWor
+ // (207's check for the room left: how many dials it compares with the
+ // targets, the first ones; room 23's compares with other values, not one
+ // of these.)
+-inline int worldStoneChecks(int room) { return room == 73 || room == 178 ? 1 : room == 33 ? 2 : room == 59 || room == 48 ? 3 : 0; }
+-inline bool worldStoneOpens(int room, const int dials[kWorldStoneDials], const int targets[kWorldStoneDials]) {
++static inline int worldStoneChecks(int room) { return room == 73 || room == 178 ? 1 : room == 33 ? 2 : room == 59 || room == 48 ? 3 : 0; }
++static inline bool worldStoneOpens(int room, const int dials[kWorldStoneDials], const int targets[kWorldStoneDials]) {
+ 	const int n = worldStoneChecks(room);
+ 	for (int k = 0; k < n; ++k) if (dials[k] != targets[k]) return false;
+ 	return n > 0;
+ }
 +// From 0680 a game's index in kWorldGames, by its gameid, never by its
 +// row's address (see worldValueClockIndex); -1 if none.
 +static inline int worldGameIndex(const WorldGame *g) {
@@ -2905,10 +3216,10 @@ index a8393c13..319b0dfd 100644
  } // End of namespace WorldCatalog
  } // End of namespace Scummverse
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 0a0baeb1..e349f7b1 100644
+index 0d4fdb8c..952a00e9 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -486,12 +486,12 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -493,12 +493,12 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// Floor plans (Castle Brunwald's floors) reveal their sections as the hero
  	// explores them; the scene shows every section.
  	const WorldGame *game = worldGame(_game.gameid);
@@ -2923,7 +3234,7 @@ index 0a0baeb1..e349f7b1 100644
  	const int logical = instance ? instance : room;
  	scripted = scripted || pseudo || floorPlan || instance || (_game.id == GID_ZAK && _game.version <= 2);
  	// (No script, cutscene or override left from the last room: a script
-@@ -611,10 +611,10 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -618,10 +618,10 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// A staged room's pictures are set before its scripts run too, so they
  	// see them (Fate of Atlantis's pit room reads its pit: open, as after
  	// the digger, its things touchable); put back after, like the rest.
@@ -2936,7 +3247,7 @@ index 0a0baeb1..e349f7b1 100644
  	}
  	if (scripted) {
  		if (_game.version <= 2) {
-@@ -633,7 +633,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -640,7 +640,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  		if (instance) {
  			if (!keep.vm) keep.take(this);
  			_rnd.setSeed(0x5C0BE + logical);
@@ -2945,7 +3256,7 @@ index 0a0baeb1..e349f7b1 100644
  			for (const auto &p : kWorldPresetInstanceVars) if (p.game == gameIndex && p.room == room) writeVar(p.var, p.value);
  			for (const auto &p : kWorldPresetInstanceClassesOn) if (p.game == gameIndex && p.room == room) putClass(p.object, p.cls, true);
  		}
-@@ -645,7 +645,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -652,7 +652,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  		// the hammering, the sword untouchable, which its answers there with
  		// the grinding then left unfound.)
  		if (game && !instance) {
@@ -2954,7 +3265,7 @@ index 0a0baeb1..e349f7b1 100644
  			for (const WorldArrivalVar &v : kWorldArrivalVars) if (v.always && v.game == gameIndex && v.room == room) { if (!keep.vm) keep.take(this); writeVar(v.var, v.value); }
  			for (const WorldArrivalClass &c : kWorldArrivalClasses)
  				if (!c.var && c.game == gameIndex && c.room == room && c.object > 0 && c.object < _numGlobalObjects) { if (!keep.vm) keep.take(this); putClass(c.object, c.cls, true); }
-@@ -655,7 +655,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -662,7 +662,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  		// runs: a cut-scene's end whose camera follows them no longer takes
  		// the room to where its start left them. Put back with the rest before
  		// each run.)
@@ -2963,7 +3274,7 @@ index 0a0baeb1..e349f7b1 100644
  			_actors[VAR(VAR_EGO)]->putActor(logical);
  		// The room's own entry script draws its objects (doors, furniture, a
  		// template's instance). Only that stays: its threads, any actors it
-@@ -730,7 +730,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -737,7 +737,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// A room exported in one of its run-time looks (catalog): its objects
  	// at the places and in the pictures that state's scripts give them.
  	if (staged) {
@@ -2972,7 +3283,7 @@ index 0a0baeb1..e349f7b1 100644
  		for (const auto &p : kWorldPresetPlaces) {
  			const int idx = p.game == gameIndex && p.room == room ? getObjectIndex(p.object) : -1;
  			if (idx <= 0) continue;
-@@ -760,7 +760,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -767,7 +767,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	if (things) {
  		things->clear();
  		updateObjectStates();
@@ -2981,7 +3292,7 @@ index 0a0baeb1..e349f7b1 100644
  		for (int i = 1; i < _numLocalObjects; ++i) {
  			const ObjectData &o = _objs[i];
  			if (!o.obj_nr || o.width <= 0 || o.height <= 0) continue;
-@@ -790,13 +790,13 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -797,13 +797,13 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// An exploration preset's room scripts draw what the preset switched on
  	// (the Dig's light bridges are actors) and set walk boxes to match. Only
  	// their actors stay; nothing else in the game is in this room.
@@ -2998,7 +3309,7 @@ index 0a0baeb1..e349f7b1 100644
  		for (int cycle = 0; cycle < 16 && _currentRoom == logical; ++cycle) {
  			bool running = false;
  			for (uint i = 0; i < NUM_SCRIPT_SLOT; ++i) {
-@@ -859,7 +859,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -866,7 +866,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// screen's backdrop).
  	// (From 0414 not one its game draws dark all over, kWorldDarkPlaces:
  	// Loom's dark path.)
@@ -3007,7 +3318,7 @@ index 0a0baeb1..e349f7b1 100644
  		if (_game.version <= 6 && !scripted) return scummverseExportScene(room, file, problem, true, shown, shownCount, depths);
  		problem = "blank room";
  		return false;
-@@ -970,7 +970,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -977,7 +977,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  	// where the original's view does.
  	int shownHeight = _game.id == GID_TENTACLE && room == 11 && H > 144 ? 144 : H;
  	for (const auto &p : kWorldPresetHeights)
@@ -3016,7 +3327,7 @@ index 0a0baeb1..e349f7b1 100644
  	// Each object's pictures: its rectangle without it, then in each of its
  	// states, and which of them the scene shows, and its name. Each is the
  	// scene with what that state changes: the rectangle drawn in it against
-@@ -1109,7 +1109,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -1116,7 +1116,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  		// scene's pixels are put back below. Day of the Tentacle's Oozo's
  		// box, room 26, 185.)
  		for (const WorldActorThing &t : kWorldActorThings) {
@@ -3025,7 +3336,7 @@ index 0a0baeb1..e349f7b1 100644
  			int at = -1, index = 0;
  			for (int k = 1, n = 0; k < _numLocalObjects && at < 0; ++k) {
  				if (!_objs[k].obj_nr || _objs[k].width <= 0 || _objs[k].height <= 0) continue;
-@@ -1246,7 +1246,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
+@@ -1253,7 +1253,7 @@ bool ScummEngine::scummverseExportScene(int room, const Common::Path &file, Comm
  		int fields[8] = {o.obj_nr, o.x_pos - left, o.y_pos, o.width, o.height, o.walk_x || o.walk_y ? o.walk_x - left : 0, o.walk_y, state};
  		// (From 0405 a puzzle's spots and starts, kWorldLaidPuzzles: where its
  		// game puts an actor at them, its hotspot.)
@@ -3034,7 +3345,7 @@ index 0a0baeb1..e349f7b1 100644
  			for (int k = 0; k < laid->pieces; ++k)
  				if (laid->spots[k] == o.obj_nr || laid->starts[k] == o.obj_nr) {
  					int hx, hy, hdir, hw;
-@@ -1411,7 +1411,7 @@ void ScummEngine::scummverseCapturePose(int costume, int facing, int kind, int m
+@@ -1418,7 +1418,7 @@ void ScummEngine::scummverseCapturePose(int costume, int facing, int kind, int m
  // talk standing.
  void ScummEngine::scummverseSideViews(int costume, Common::Array<ScummverseGuestFrame> &frames) {
  	const WorldGame *game = worldGame(_game.gameid);
@@ -3043,7 +3354,7 @@ index 0a0baeb1..e349f7b1 100644
  	if (!view || !view->head || view->headRows <= 0 || view->body <= 0 || view->body >= _numCostumes ||
  		(_game.version >= 4 && !_res->_types[rtCostume][view->body]._roomno)) return;
  	auto paint = [&](byte c) {
-@@ -1619,7 +1619,7 @@ static int scummverseSeatPose(const WorldSeatPose &pose, const ScummverseGuestFr
+@@ -1626,7 +1626,7 @@ static int scummverseSeatPose(const WorldSeatPose &pose, const ScummverseGuestFr
  // of it faces left as drawn, mirrored to face right.
  bool ScummEngine::scummverseGraftGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, Common::String &problem) {
  	const WorldGame *game = worldGame(_game.gameid);
@@ -3052,7 +3363,7 @@ index 0a0baeb1..e349f7b1 100644
  	const WorldCostumeGraft *graft = worldCostumeGraft(gameIndex, costume);
  	if (!graft) { problem = "no graft"; return false; }
  	for (int c : {(int)graft->costume, (int)graft->body})
-@@ -1703,7 +1703,7 @@ bool ScummEngine::scummverseGraftGuest(int costume, Common::Array<ScummverseGues
+@@ -1710,7 +1710,7 @@ bool ScummEngine::scummverseGraftGuest(int costume, Common::Array<ScummverseGues
  // own bottom (a puzzle's piece, kWorldLaidPuzzles).
  bool ScummEngine::scummverseExportGuest(int costume, const Common::Path &file, Common::String &problem, int pose, bool asDrawn) {
  	const WorldGame *game = worldGame(_game.gameid);
@@ -3061,7 +3372,7 @@ index 0a0baeb1..e349f7b1 100644
  	// (The oldest games draw their people in their colours only while the
  	// lights say so; a scripted room's variables, put back, may not: lit
  	// while they are drawn, then as they were.)
-@@ -1928,7 +1928,7 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+@@ -1935,7 +1935,7 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
  	}
  	// Every named place and every room of the game's door map; characters
  	// right after the first room they live in (in that room's palette).
@@ -3070,7 +3381,7 @@ index 0a0baeb1..e349f7b1 100644
  	// Started: if the app keeps stopping before the finished marker, later
  	// launches stop trying (see base/main.cpp).
  	const Common::Path tryPath = dir.appendComponent(Common::String::format("%s-v%d.try", game->gameid, worldExportVersion(game->gameid)));
-@@ -8496,7 +8496,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9598,7 +9598,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  	// (From 0451 `gates` the gates kept as it begins, kWorldRoadGates' bits
  	// set so first; -1 as they are.)
  	const WorldRoadGates *gateVars = worldRoadGates(gameIndex);
@@ -3079,7 +3390,7 @@ index 0a0baeb1..e349f7b1 100644
  		out = Settled();
  		quiet();
  		scummverseRestore(kept);
-@@ -8514,7 +8514,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9616,7 +9616,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  		}
  		ScummverseRide &r = _scummverseRide;
  		r = ScummverseRide();
@@ -3088,7 +3399,7 @@ index 0a0baeb1..e349f7b1 100644
  		int args[NUM_SCRIPT_LOCAL];
  		memset(args, 0, sizeof(args));
  		args[0] = row.first; args[1] = row.second;
-@@ -8574,7 +8574,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9676,7 +9676,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  			const Common::Array<int> before = keptNow();
  			const Common::Array<bool> touchWas = untouchables();
  			Settled at;
@@ -3097,7 +3408,7 @@ index 0a0baeb1..e349f7b1 100644
  				if (!at.gated) debug(1, "SCUMMVERSE world ride: %s room %d's %d [%d,%d] end %d (gates %d) not settling", gameid, row.room, row.object, row.first, row.second, n, gates);
  				continue;
  			}
-@@ -8597,9 +8597,10 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9699,9 +9699,10 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  	// that settles.)
  	Common::Array<int> named;
  	const WorldRoadEnd *first = nullptr;
@@ -3109,7 +3420,7 @@ index 0a0baeb1..e349f7b1 100644
  	}
  	if (!first) mismatch("the results' check: no end of room", rows.empty() ? 0 : rows[0]->room, 0);
  	// (Each row given and not, apart from the others: all, none, then by
-@@ -8609,7 +8610,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9711,7 +9712,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  		if (rows.empty() || !first) break;
  		Settled at;
  		int ins[16];
@@ -3118,7 +3429,7 @@ index 0a0baeb1..e349f7b1 100644
  		memcpy(ins, _scummverseRide.ins, sizeof(ins));
  		if (!ran) { mismatch("the results' check: its ride not settling, its pattern", pattern, 0); continue; }
  		int n = 0;
-@@ -8673,7 +8674,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
+@@ -9775,7 +9776,7 @@ bool ScummEngine::scummverseExportRide(int gameIndex, const Common::Path &dir, c
  void ScummEngine::scummverseActorObjects() {
  	const WorldGame *game = worldGame(_game.gameid);
  	if (!game) return;
@@ -3127,7 +3438,7 @@ index 0a0baeb1..e349f7b1 100644
  	for (const WorldActorObject &a : kWorldActorObjects) {
  		if (a.game != g || a.room != _currentRoom || a.actor <= 0 || a.actor >= _numGlobalObjects || getObjectIndex(a.actor) >= 0) continue;
  		int slot = 0;
-@@ -8696,7 +8697,7 @@ void ScummEngine::scummverseActorObjects() {
+@@ -9798,7 +9799,7 @@ void ScummEngine::scummverseActorObjects() {
  void ScummEngine::scummverseTimedSpot(int script) {
  	const WorldGame *game = worldGame(_game.gameid);
  	if (!game || VAR_EGO == 0xFF) return;
@@ -3136,7 +3447,7 @@ index 0a0baeb1..e349f7b1 100644
  	if (!t || _currentRoom != t->room || t->box >= getNumBoxes()) return;
  	const BoxCoords bc = getBoxCoordinates(t->box);
  	const int left = MIN(MIN(bc.ul.x, bc.ur.x), MIN(bc.ll.x, bc.lr.x)), right = MAX(MAX(bc.ul.x, bc.ur.x), MAX(bc.ll.x, bc.lr.x));
-@@ -15790,10 +15791,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -17417,10 +17418,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  					}
  					// (From 0331 in a session, kWorldSessions: its clock left to its
  					// own waits; its `late` thing's verbs with its clock run out.)
@@ -3153,7 +3464,7 @@ index 0a0baeb1..e349f7b1 100644
  					// (From 0447 a script it starts that waits long, kWorldHeldStarts: kept
  					// waiting, as its game's clock keeps it. Zak's crystal's 147.)
  					const int heldStart = v.with ? 0 : worldHeldStart(gameIndex, v.room, v.object, v.kind);
-@@ -15944,7 +15948,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -17571,7 +17575,10 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  						// walks, past the shrink, its steps run out): its value left
  						// set all the same, for the new engine's clock to clear.)
  						if (keptRead(clockAfter->var)) {
@@ -3179,10 +3490,10 @@ index 2fb60ec6..0790af8a 100644
  	return ok;
  }
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 81d9894f..8958e925 100644
+index 4e3e0601..5d4195f2 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -1974,7 +1974,9 @@ bool SandboxEngine::sentOut(int costume) {
+@@ -1993,7 +1993,9 @@ bool SandboxEngine::sentOut(int costume) {
  			int id, ox, oy, w, h, wx, wy, state;
  			double dx, dy;
  			if (!StageBridge::object(i, id, ox, oy, w, h, wx, wy, state) || id != s.door || !doorPoint(i, dx, dy)) continue;
@@ -3193,7 +3504,7 @@ index 81d9894f..8958e925 100644
  			walkToDoor(_door, dx, dy);
  			break;
  		}
-@@ -2238,7 +2240,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
+@@ -2271,7 +2273,9 @@ void SandboxEngine::tap(int screenX, int screenY) {
  		StageBridge::object(hit, id, ox, oy, w, h, wx, wy, state);
  		const WorldMap *map = worldMap(_game);
  		const WorldLink *link = worldLinkFrom(_game, _room, id);
@@ -3203,8 +3514,8 @@ index 81d9894f..8958e925 100644
 +		if (index < 0) { StageBridge::walkTo(_player, x, y); return; }
  		// (Tapped again as it opens: it goes on opening, then through.)
  		if (wasOpening > 0 && index == wasDoor) { _door = index; _opening = wasOpening; return; }
- 		// (The Dig's tram car: walked to the ledge, where it is called and
-@@ -5451,7 +5455,9 @@ bool SandboxEngine::pondTap(double x, double y) {
+ 		// (From 0507 one whose Walk begins its talk now, kWorldTapTalks: walked
+@@ -5548,7 +5552,9 @@ bool SandboxEngine::pondTap(double x, double y) {
  	for (int i = 0; link && i < StageBridge::objectCount(); ++i) {
  		double dx, dy;
  		if (!StageBridge::object(i, id, ox, oy, w, h, wx, wy, state) || id != g->door || !doorPoint(i, dx, dy)) continue;
@@ -3215,7 +3526,7 @@ index 81d9894f..8958e925 100644
  		walkToDoor(_door, dx, dy);
  		break;
  	}
-@@ -9710,7 +9716,11 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
+@@ -10118,7 +10124,11 @@ void SandboxEngine::valuesAfter(int game, const WorldValueReader &v, int from, c
  	// (From 0488 an answer that begins a clock of its value, kWorldValueClocks:
  	// begun, its value left kept.)
  	if (const WorldValueClock *c = v.with ? worldValueClockAfter(game, v.room, v.object, v.with) : nullptr)
@@ -3228,7 +3539,7 @@ index 81d9894f..8958e925 100644
  	// (From 0347 things carried it reads that it takes, kWorldCarriedTakes:
  	// Monkey Island 2's four pieces of the map, given to Wally.)
  	for (const WorldCarriedTake &t : kWorldCarriedTakes) {
-@@ -10352,6 +10362,7 @@ bool SandboxEngine::goThere() {
+@@ -10851,6 +10861,7 @@ bool SandboxEngine::goThere() {
  void SandboxEngine::reachDoor() {
  	const WorldMap *map = worldMap(_game);
  	if (_door < 0 || !map || StageBridge::moving(_player)) return;
@@ -3236,7 +3547,7 @@ index 81d9894f..8958e925 100644
  	const WorldLink &link = map->links[_door];
  	double x = 0, y = 0, px, py;
  	bool found = false;
-@@ -13515,9 +13526,10 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
+@@ -14021,9 +14032,10 @@ SandboxEngine::TouchedDoors SandboxEngine::touchedDoors(bool verbs) {
  					if (StageBridge::object(i, oid, ox, oy, w, h, wx, wy, state) && oid == door) o = i;
  				}
  				if (o < 0 || insideShut(o) || !isDoor(o)) continue;
@@ -3248,7 +3559,7 @@ index 81d9894f..8958e925 100644
  				bool apart = false;
  				for (const Apart &a : kApart) apart = apart || (sameId(kWorldGames[g].gameid, a.gameid) && a.room == r && a.object == door);
  				const bool blocks = touch == kTouchedUntouchable && !apart, thing = isThing(o);
-@@ -29837,7 +29849,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -33273,7 +33285,7 @@ Common::Error SandboxEngine::verbsTest() {
  			ok = ok && unlock(162) && doAt(kWorldVerbOpen, thingIn(160)) && pictureOf(4, 160) == 1;
  			const WorldLink *way = worldLinkTo(maniac, 4, 31);
  			int index = -1;

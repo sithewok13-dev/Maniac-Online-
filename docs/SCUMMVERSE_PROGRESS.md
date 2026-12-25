@@ -41687,3 +41687,30 @@ Not tested on an iPhone.
   row without the 0478 Full Throttle 258 row (stack16's 0489 keeps it as
   kept class + 61); 1010's row keeps + 21 (0512 as stacked); picture-values
   assert union.
+
+### 0680 regenerated over 0504 to 0542 (stack17)
+
+0680 landed on a3accff (0503), but patches apply in number order, so
+0504 to 0542 come before it. Its patch is regenerated here against the
+tree they leave, keeping its intent:
+- Every helper of the catalog and of the story header is `static inline`,
+  including those 0504 to 0542 add: 43 lines more than the landed patch,
+  among them two templates, worldKeptDrawn and worldReadingPick, written
+  `template<...> static inline` as 0680 writes them.
+- Its index helpers (worldGameIndex, worldLinkIndex,
+  worldValueClockIndex) are kept, and so are its sites. Every line 0680
+  adds is in the regenerated patch, and none it deletes is left.
+- None of the lines 0504 to 0542 add takes the difference of two rows'
+  addresses or compares rows by address across units.
+
+Cross-check: stack16's tools/regen_0680.py (from 0681), run as `--check`
+on the stacked engine, exits 0. It finds no plain inline helper in the
+catalog, story or door-map headers, and all 13 of the address lines it
+lists are its known same-unit ones.
+
+Root: its test_panel door-index case stays at main's end, after 0509's
+case. tools/test_catalog_units{.cpp,_b.cpp,.h} are unchanged.
+
+Checked on the stacked tree: test_panel 246 PASS. tools/test_catalog_units,
+built -O0 -fno-inline and -O2 (ASan/UBSan), passes. The patches bootstrap
+to the stacked tree. Not tested on an iPhone.
