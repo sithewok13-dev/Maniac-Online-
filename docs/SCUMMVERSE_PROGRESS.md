@@ -52829,3 +52829,243 @@ after 0614's (11: count with notes); its test lines merged 3-way. its
 carried-in row after 0614's (11: count with notes); its test lines merged
 3-way (m3.py). The patches bootstrap to the stacked tree. Not tested on an
 iPhone.
+
+## Patch 0648 (provisional number) — Zak McKracken: Kathmandu's crystal past its guard (zak export version 51)
+
+Written on 8591b97 + 0495 + 0640 to 0647. This is the design's Z5 (wip/dec22/zmm6/design.md),
+done as option B, as the coordinator asked. The way past the guard is played and the catch is
+not: 59 is had once the guard is drawn off, and picking it up as he watches gets his lines
+only. Option C, the catch itself and getting the things back, is the planned follow-up for
+next week. It is not dropped.
+
+Every number was read with descumm from the user's copy: room 17 (its entry and things 59, 350
+to 362), room 18 (things 363 and 365 to 368), thing 49 and global scripts 112, 113, 114, 118 and
+124. Nothing was copied. The extracted scripts were kept in an ignored directory outside any
+repository and are deleted at the end.
+
+### What the original does
+- **59's Pick up** (room 17) runs 358's code:
+  - Zak only (VAR_EGO 1): 59 picked up, 357's flicker stopped, 357 and 358 hidden.
+  - Unless global script 124 is running, global script 112 starts (the chase).
+  - Anyone else: a line, then STOP.
+- **Global script 112, the chase.** The guard (actor 8) follows through rooms 17 and 18 (19 is
+  safe). When he is in the same room, his lines are said (bit 1541). Within distance 2 it chains
+  to 113.
+- **Global script 113, the catch.** A cut-scene with VAR_EGO 8.
+  - **59 noted.** If 59 has state bit 8 and is owned by 2, a line.
+  - **What is taken.** setOwnerOf(82, 14). Then:
+    - 169's state bit 4 clear: nothing is taken. Var[48] is counted if 372's state bit 4 is clear
+      (a first catch), else Var[49] (a later one).
+    - 169's bit set: bit 1541 is set, and every thing 14 to 81 owned by 1 (except 49) is given
+      to actor 8. Var[45] counts them (59 not counted), and 368 gets state bit 4.
+  - **Into room 18.** Both are put there (1 at 15,48 or 22,40; 8 at 5,48 or 10,60), with lines.
+  - **Room 18's things.** It runs 366's and 368's verb 2, and 365's code for 59 or 60 when actor
+    8 owns them.
+  - **The ending.** 372 gets state bit 4, VAR_EGO goes back to 1, global script 19 starts, and
+    the cut-scene ends. With Var[49] set, Var[166] = 4 and it chains to global script 78.
+- **Room 18's 368** (its event 0xFD): with its state bit 4 set, it clears that bit. After lines,
+  every thing from 14 up that actor 8 owns goes back to VAR_EGO.
+  - **Untraced:** what starts that event, the rest of 365, 366 and 367, global scripts 19 and 78,
+    and so how and when the things come back in play.
+- **The way past.** Use 49 with 359 (359's event B). Annie needs bit 1475; the others go straight
+  on. It sets 359's state bit 4, runs 360's code (flicker, sound 80) and starts global script 114.
+- **Global script 114:**
+  - It stops 112 and waits until actor 7 has left room 17.
+  - Then a cut-scene with actor 10, through room 18 and back to 17.
+  - Then it chains to 124.
+- **Global script 124:**
+  - It sets 359's state bit 8 and runs 361's code (the guard pacing).
+  - It waits (delay 18000) and chains to 118.
+  - 118 clears 359's bit 4. If bit 1541 is set and bit 1475 is not, it starts the chase again
+    when Zak is in room 17 or 18.
+- **Room 17's entry:** 360's code if 359 has state bit 4; 361's too if the guard is in 17.
+
+### What was wrong
+59 had no way to be had in play. Its Pick up was filed as a run that leaves for room 18 in a
+cut-scene, which the export does not record. Use 49 with 359 likewise left for room 18 and was
+not filed. 59 is one of the altar's three things (0645), so Stonehenge's way to Mars was had
+only with 59 carried by setup.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldThingStates** += {11, 359}: 359's state bit 4 kept (kWorldThingCharged + 359).
+  **kWorldKeptValues** += its values {1}.
+- **kWorldValueReaders** += two rows:
+  - {11, 17, 359, Use, 49}, which sets it.
+  - {11, 17, 59, Pick up}, which reads it.
+- **New table kWorldValueStarts** {game, room, var, value, script, chase, caught}, with the
+  static inline lookup worldValueStart(), one row {11, 17, Charged + 359, 1, 124, 112, 113}.
+  - At `value`, the export begins `script` before the play.
+  - In every row of the room reading the value, it is kept at its waits, as kWorldHeldStarts'
+    scripts are. (The row that sets the value starts it too, through 114.)
+  - At any other value, the play is cut where `caught` begins (see below).
+- **kWorldAwayAnswers** += {11, 17, 359, Use, 49, 18}: the drawing off is played through room 18
+  and back.
+  - A first try with a kWorldComesBacks row for 114 (with and without `via`) changed nothing;
+    the run was still not filed. That try was dropped.
+- **worldExportVersion:** Zak from 50 to 51 (offset 25 to 26), marked provisional.
+
+**engines/scumm/scummverse_world_export.inc** (the valued answers' loop):
+- **At a row's `value`:** `script` is begun (runScript) before the sentence, unless already
+  running.
+- **Its waits held.** `held` keeps `script` waiting in every row whose value read has a row of
+  kWorldValueStarts.
+- **At any other value:** after each frame, if `caught` is running, the play is cut.
+  - `caught` and `chase` are stopped.
+  - Every owner is put back from the loop's own snapshot (`owned`), and every thing's state from
+    one taken before the play.
+  - The set states are dropped, and VAR_EGO is put back.
+  - The cut-scene is let go as o2_endCutscene lets it go (stack, override, cursor state, user
+    state and the cursor put back).
+  - A debug(2) line says so. The lines said until then are what is filed.
+
+**engines/scummverse/sandbox.cpp:**
+- **The verbs case "Kathmandu's crystal past its guard",** counted in the summary line ("; %d of
+  %d of Kathmandu's crystal past its guard"). As Zak with 49, in room 17:
+  - 59 picked up as the guard watches: a line; 59 not carried, still there; Zak still in 17; no
+    way past kept.
+  - 49 used with 359: 359's bit 4 kept at 1; 49 carried still; Zak back in 17.
+  - 59 picked up then: carried; 357 and 358 hidden.
+  - 49 used again: a line; the way past still kept.
+  - 59 and the way past kept through a save and a load.
+- **A change to shared sandbox code: the verbs sweep's plain rules.** The sweep runs over every
+  game's places. It covers every place's things and every changing verb, and skips a verb on a
+  thing a value answers (valuedNow). valuedNow answers none in a home game, and Zak is one. Until
+  now every Zak thing with a valued answer also had a plain record, so the sweep skipped it as
+  recorded. 59's Pick up has only its valued answers (its plain run leaves for room 18), so the
+  sweep tried the plain rules on it and failed: the guard's line was said where they expected
+  theirs. The skip now also covers, in a home game, a verb that a row of kWorldValueReaders answers
+  now (valueReader), in that loop only.
+- No other change to sandbox behaviour.
+
+**Root:**
+- tools/test_panel.cpp, a 0648 block:
+  - 359's state kept and its value {1}; the two reader rows (one sets it, one reads it).
+  - The one row of kWorldValueStarts and its lookups; for every row: distinct scripts, its value
+    read by some row in its room, no duplicates.
+  - The away row; v51.
+  - No older block needed a change.
+- tools/test_sandbox_engine.py, from zakv >= 51:
+  - Groups 45/46 "Kathmandu's crystal past its guard".
+  - From zak-things.svo:
+    - 49 used with 359 at 0 leaves Charged + 359 at 1.
+    - 59 picked up at 0 is lines only (not gone, no value left, a line).
+    - At 1 it is played past the guard.
+  - This check passes on this patch's export and fails on 0647's (all three short).
+
+### Deviations from the original (named, as the coordinator asked)
+1. **59's Pick up without the way past** files the guard's lines and nothing else: 59 stays,
+   nothing is taken, and Zak is not put in room 18. In the original this begins the chase and
+   then the catch. It is the original's not-yet-caught state (his lines as he sees you), so it
+   is not a dead end. The catch is option C.
+2. **The guard's window is untimed.** In the original, 124 waits 18000 ticks after the drawing
+   off, then 118 clears 359's bit 4 and the chase can begin again. Here the way past, once kept,
+   is kept for good.
+3. **Annie's bit 1475** (her Use with 359 needs it) is not modelled. Every player's Use of 49 with
+   359 is filed alike.
+4. **The second Use.** Once 359's bit is set, Use 49 with 359 gives a line, as the export's play
+   gives it at 1. Whether that line is what the original says then was not checked.
+
+### What it does to the export (Zak-only debug exports, 0647's against this patch's)
+- **Room 17's valued answers:**
+  - 59's Pick up at 0 (from 0 and 1): its lines only (2), no others, no value left.
+  - At 1: 59 picked up with 357, 358 and 359's pictures as others (3), no line.
+  - Use 49 with 359 at 0 (from 0 and 1): 10 others, Charged + 359 left at 1.
+  - At 1: a line.
+- **The export's own count:** "422 answers with a value kept (436 runs; 0 not arrived at, 2
+  leaving the place or running on)" became "424 ... (436 runs; 0 not arrived at, 0 leaving the
+  place or running on)".
+- **Answer keys:** 9269, unchanged and identical (none lost, none new, none changed).
+- **Valued answers:** 416 became 424, none lost. The 8 new ones are room 17's above: 59's Pick up
+  and 359's Use with 49, each from 0 and 1, at 0 and 1.
+- **Unchanged:** answers of two 2098, runs 24521, answers in all 9272.
+
+### Checks
+- **Mutations** (each applied alone, built, Zak exported again, the verbs self-test run, then
+  reverted; each mutated string checked back afterwards). Each is shown with the sandbox case's
+  message and the Python check's three parts (set, caught, past):
+  - **K1,** the row's value 1 to 2 (124 not begun at 1): "59 picked up past the guard: not
+    carried ..."; Python past short.
+  - **K2,** `caught` 113 to 0 (the catch not cut): "59 picked up with the guard not drawn off: no
+    line, carried, gone ..."; Python caught short.
+  - **K3,** the away row dropped: "49 used with 359: the way past not kept ..."; Python set short.
+  - **K4,** 59's reader row dropped: "59 picked up past the guard: not carried ..."; Python
+    caught and past short.
+  - **K5,** the owners not put back at the cut: "59 picked up with the guard not drawn off ...".
+    **Not caught by the Python check** (its three parts pass), only by the sandbox case.
+  - **K6,** 124 not held at its waits: "49 used with 359: the way past not kept ..."; Python set
+    and past short.
+  - **K7, the sweep's valueReader skip removed** (asked by the coordinator; run after the fix,
+    then reverted and checked byte-equal). The verbs self-test against full-z9a exits 17, against
+    0 for the fixed binary, with "zak 59 in room 17, verb 3 from 1 (played there, the plain rules'
+    line)" and "a verb a thing has no answer to whose plain rules change nothing not answered by
+    their line". On the Zak-only export the same two warnings appear.
+- **Other games' self-test lines, unchanged by the fix** (every sandbox-*.log of the full suite,
+  0647's against this patch's, the self-test lines compared):
+  - 18 of the 20 logs have identical lines.
+  - In the camera log, only a shot's timing differs (1965 against 1981).
+  - In the verbs log, Zak's own lines differ: the new case in the summary, and unanswered 25 of 29
+    becoming 24 of 28 (59 now answered).
+  - Two counts from fights differ: Fate of Atlantis's fist-fight turns (25 against 23) and Full
+    Throttle's road fights (met/won 2/3 against 6/10). They vary from run to run without any
+    change to those games: across 0644 to 0647's suites they were 39, 22, 25 and 25, and 4/7,
+    2/1, 1/1 and 2/3.
+  - No root test was added for the fix, so the root patch is unchanged.
+  - K1 to K6 were run before the sweep's fix and not again after it. The fix changes none of
+    the lines they mutate.
+- **test_panel** (ASan/UBSan): rc 0, 203 PASS.
+- **The verbs self-test** (Zak-only export): "1 of 1 of Kathmandu's crystal past its guard"; exit
+  17. Its warnings are now the same set as 0647's Zak-only run, apart from the longer summary line.
+  - **My mistake, caught by the full gate.** Before the sweep's fix, this run's exit 17 hid a new
+    failure: "zak 59 in room 17, verb 3 from 1 (played there, the plain rules' line)". I took the
+    exit code for the known single failure without comparing the warnings. The first full suite
+    on the rebuilt binary failed "sandbox verbs" on it (rc 1, 41 PASS lines). The fix above was
+    made, and the whole gate below was run again on it.
+- **A first full gate, discarded.** The separate tree was made by copying 0647's, and its build
+  directory still compiled 0647's sources (its Makefile's srcdir and dependency files named the old
+  tree). Its two full exports came out equal to 0647's, mark included, which showed it. Those
+  exports and that first CI run were discarded. The build directory was pointed at its own tree
+  and rebuilt; its binary now has this patch's case, and its Zak-only export is byte-equal to the
+  debug export above (zak-v51).
+- **A second gate, discarded:** its full suite failed on the sweep (see the verbs self-test
+  below). The checks below are from the binary with the sweep's fix.
+- **Two full exports** (every game folder here, the rebuilt binary, side by side), full-z9a and
+  full-z9b: identical (1273 files each). Against 0647's full export only zak-things.svo and the
+  mark (zak-v50.svx to zak-v51.svx) differ. Zak's file is byte-equal to the Zak-only debug export
+  the numbers above come from.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z9a>`, in the separate tree: rc 0, 212 PASS lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - "1 of 1 of Kathmandu's crystal past its guard", in the case and in the Python check's PASS line.
+  - The airports, the scroll, the altar, Stonehenge, the shaman's two and Annie joining each still
+    1 of 1.
+  - Doors as before: "1873 tried, 1861 through (1762 of 1770 at the door back)".
+- **CI build.yml's list** on that separate tree, every one rc 0: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation, test_text, test_net
+  (ASan/UBSan), test_net (TSan), test_world, test_talk_runtime (6 PASS).
+  - This run is on the binary with the sweep's fix (see the discarded gates). In the very
+    first, test_talk_runtime had failed (rc 1): its llama CMake build directory, copied likewise,
+    still named 0647's tree. Removed, it was configured afresh and has passed since.
+- **Story differential**, --ours the separate tree's build, --worlds full-z9a, against stock
+  2.9.1: PASS. All 12 game folders are identical frame by frame, and each is identical gone on
+  from its save.
+  - The export used: `--worlds <full-z9a>`. Its summary line, as printed:
+    `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+- **Chain:** 0647's index with 0648-engine.patch applied by `git apply --cached` gives tree
+  98b91805, this patch's index's own and the working tree's (CHAIN_OK). The separate tree was 0647's
+  with both of this patch's files applied. Its engine and tools sources equal the working tree's.
+  0648-root.patch applied to the 0647 root commit gives the 0648 root commit's tree (ROOT_OK).
+
+### Not done / not tested
+- **The catch (option C):** the things given to the guard, Zak in room 18, and getting them back
+  (368's code and what starts it). Planned for next week.
+- The timed window and Annie's bit (Deviations 2 and 3).
+- Where the guard stands while drawn off (361's pacing) is not drawn in the sandbox; only the
+  kept value is.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0647: zak 26 as written (its v51 note kept). Its
+  version note after the stack's list, its kWorldValueStarts after 0571's
+  held starts, its export lines merged 3-way with 0571's held start (m3.py).
+  From here zak is one past stack19's numbers (0648 comes before stack19's
+  later Zak patches, if any). Not tested on an iPhone.
