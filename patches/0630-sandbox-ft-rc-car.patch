@@ -1,8 +1,8 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 6c4468ab..f16bfaa0 100644
+index b0b1cf7f..c3d48cc4 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
-@@ -1123,6 +1123,10 @@ static const int kWorldExportVersion = 25;
+@@ -1155,6 +1155,10 @@ static const int kWorldExportVersion = 25;
  // 2004 (bit 119 its first line); the guard's talk, 292, local 2020, its
  // questions asked once, bits 120 to 129 and 206; the entry's scripts run
  // again as a value is played, kWorldLiveEntries): "ft-v50".
@@ -13,16 +13,16 @@ index 6c4468ab..f16bfaa0 100644
  // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
  // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
  // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
-@@ -1180,7 +1184,7 @@ static const int kWorldExportVersion = 25;
+@@ -1221,7 +1225,7 @@ static const int kWorldExportVersion = 25;
  inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 46 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611, 45 from 0612, 46 from 0614) */
 -		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
 +		same(gameid, "ft") ? 26 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527, 26 from 0630; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
- 		same(gameid, "comi") ? 25 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603)
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
-@@ -4213,6 +4217,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+@@ -4367,6 +4371,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{7, 0x8000 + 111, {1, 0, 0, 0}}, // (from 0490 the Mink Ranch's alarm set off once: room 131's 569 and 572)
  	{7, 0x8000 + 193, {1, 0, 0, 0}}, // (from 0501 room 46's plaque read: global script 126)
  	{7, 0x8000 + 239, {1, 0, 0, 0}}, // (from 0525 the cave's lever pulled, room 50's 265 by the hand: local script 2008)
@@ -31,7 +31,7 @@ index 6c4468ab..f16bfaa0 100644
  	{7, kWorldClassValue + 90, {1, 0, 0, 0}}, {7, 0x8000 + 54, {1, 0, 0, 0}}, // (from 0526 room 51's bike parked (+ 90) and got on, bit 54: local script 2003, global scripts 145 and 144)
  	{7, 0x8000 + 65, {1, 0, 0, 0}}, // (from 0526 the road's end, the hideout once the minefield is crossed: global script 147 reads it, 149 sets it)
  	{7, 0x8000 + 302, {1, 0, 0, 0}}, {7, 0x8000 + 303, {1, 0, 0, 0}}, {7, 0x8000 + 118, {1, 0, 0, 0}}, // (from 0526 the minefield's way back: 467 by 302 and 303, global script 150 sets 303 and 118)
-@@ -6270,6 +6276,10 @@ static const WorldValueReader kWorldValueReaders[] = {
+@@ -6565,6 +6571,10 @@ static const WorldValueReader kWorldValueReaders[] = {
  	// copied), by bit 239, kept: room 49's 255 and 261 refuse the cave with
  	// it set, as with var439 (kWorldValueAlsos), and 254 clears it.)
  	{7, 50, 265, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 239, 0, 0, 0},
@@ -42,17 +42,17 @@ index 6c4468ab..f16bfaa0 100644
  	// (From 0526 room 51's bike and the road out (read with descumm, nothing
  	// copied): the bike (278) by the hand while parked (kWorldClassValue +
  	// 90), local script 2003: got on, bit 54, the bike shut; 271 ridden (its
-@@ -8193,7 +8203,8 @@ struct WorldThingOwner { short game; int object; short owner; };
- // From 0489 its fender (648) put on the bike (bit 142, any bike's verb 37),
- // and the three weapons (99 to 101) and the fertilizer (553) the gorge's
- // jump gives up (global script 125), owner 0 each.
--static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7, 648, 0}, {7, 99, 0}, {7, 100, 0}, {7, 101, 0}, {7, 553, 0}};
-+static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14}, {7, 249, 0}, {7, 648, 0}, {7, 99, 0}, {7, 100, 0}, {7, 101, 0}, {7, 553, 0},
-+	{7, 482, 0}}; // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
- // From 0610 a value kept that its game sets only as it takes a thing from
- // `owner` (a place's own, 15): the export, writing it at 1 (as a row's value
- // or one of kWorldValueBits'), gives the thing to the one played, and at 0
-@@ -8805,6 +8816,52 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
+@@ -8581,7 +8591,8 @@ struct WorldThingOwner { short game; int object; short owner, to; };
+ // by room 34's arrival (kWorldCastSpots, kWorldCastPoses) and its bar
+ // (kWorldWalkClamps). The new engine keeps it at 1 once 402 is given to
+ // him (his answer of two takes it). Read with descumm, nothing copied.
+-static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77}};
++static const WorldThingOwner kWorldThingOwners[] = {{3, 68, 14, 0}, {7, 249, 0, 0}, {7, 648, 0, 0}, {7, 99, 0, 0}, {7, 100, 0, 0}, {7, 101, 0, 0}, {7, 553, 0, 0}, {3, 402, 0, 77},
++	{7, 482, 0, 0}}; // (from 0630 the RC car's battery given up at room 54's 293: kWorldRcDrives)
+ // From 0571 where one of a game's cast stands in a place while a value kept
+ // is `value` (the first row so), as its entry's script puts their actor
+ // there (`actor`): the new engine stands them there (else they are spread
+@@ -9241,6 +9252,52 @@ inline const WorldCastPose *worldCastPose(int game, int costume) {
  // there whatever the bit.
  struct WorldLeadDress { short game, room, lead; int var; short value, costume; };
  static const WorldLeadDress kWorldLeadDresses[] = {{2, 20, 1, 0x8000 + 3471, 1, 88}, {2, 0, 1, 0x8000 + 3480, 1, 103}};
@@ -106,7 +106,7 @@ index 6c4468ab..f16bfaa0 100644
  	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && d.room == room && d.lead == lead) return &d;
  	for (const WorldLeadDress &d : kWorldLeadDresses) if (d.game == game && !d.room && d.lead == lead) return &d; // (from 0428 `room` 0: any place)
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 6929c29e..c320bf33 100644
+index ec1ee7d5..84082596 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
 @@ -2156,6 +2156,85 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
@@ -215,18 +215,18 @@ index 6929c29e..c320bf33 100644
  	// kWorldAnswerShows: Rapp Scallion's ghost, as a guest's.)
  	for (const WorldAnswerShow &d : kWorldAnswerShows) {
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index 93b7f1b7..990f1f0d 100644
+index 46e024df..31411a96 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -607,6 +607,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
- 			if (kWorldSessions[k].game == game && kWorldSessions[k].room != room) _kept.erase(game * 65536 + kWorldSessionValue + k);
+@@ -615,6 +615,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
+ 	_cockpitSaying = false; _cockpitShown = false; // (from 0575: its controls shown again)
  	_game = game; _room = room; _player = -1; _door = -1; _doorGoalLink = -1; _opening = 0; _onStage.clear(); _aboard = false; _cabinUp = false; _seatedActors.clear(); _dressed.clear();
  	_clockTicks = -1; // (from 0488 a place's clock begun again as it is entered, kWorldValueClocks)
 +	{ const bool on = _rc.on && worldRcDrive(game, room); _rc = RcState(); _rc.on = on; } // (from 0630: its walk boxes as the place's again, a drive on into its other place, kWorldRcDrives)
  	// (From 0396 the cabin's stewardess let go, as its exit script stops her
  	// round (script 106) and clears 248 once the one played is out of the
  	// cabin: aboard again, at rest, out of the bathroom (its sign, 248, which
-@@ -2234,6 +2235,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
+@@ -2245,6 +2246,8 @@ void SandboxEngine::tap(int screenX, int screenY) {
  	// (From 0395 aboard the plane, a tap on the cabin: up from the seat
  	// first, where it was tapped read as the camera was.)
  	cabinStand();
@@ -235,7 +235,7 @@ index 93b7f1b7..990f1f0d 100644
  	// (From 0471 a walk in a trial's place, kWorldTrials: its own verb
  	// script's.)
  	if (!_holding.kind && PanelBridge::loaded() && !PanelBridge::distaff()) {
-@@ -2794,6 +2797,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+@@ -2805,6 +2808,7 @@ void SandboxEngine::pairUp(const Pair &p) {
  			markingsVerb(sid, p.kind, _carried[carried].id)) return;
  	}
  	if (climbUsed(p)) { if (!_testing) saveState(); return; } // (from 0479: a tree's oar given way, its climb, kWorldClimbs)
@@ -243,7 +243,7 @@ index 93b7f1b7..990f1f0d 100644
  	if (endingGive(p)) return; // (from 0482: an ending's give, kWorldEndings)
  	if (endingUse(p)) return; // (from 0494: the whip on the Grail down the crack, kWorldEndings' `down`)
  	if (p.person >= 0 && p.kind == kWorldVerbGive && dialogWaitGiven(p.item, p.person)) return; // (from 0508: a talk's wait, kWorldTalkWaits)
-@@ -3901,6 +3905,176 @@ void SandboxEngine::climbUp(int row, int id) {
+@@ -3934,6 +3938,176 @@ void SandboxEngine::climbUp(int row, int id) {
  	_dirty = true;
  }
  
@@ -420,7 +420,7 @@ index 93b7f1b7..990f1f0d 100644
  // From 0418 things gathered (kWorldGatherings: The Dig's map plates): as
  // a tap takes the last of them, the others carried or shown where they are
  // set (global script 223), 260's bits set: the holders refuse them, and the
-@@ -6038,6 +6212,7 @@ void SandboxEngine::act() {
+@@ -6161,6 +6335,7 @@ void SandboxEngine::act() {
  	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst)) cabinNoticed(sid, kind); } // (from 0396)
  	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endingVerb(target, sid, kind)) return; } // (from 0482: kWorldEndings)
  	{ int sid, sx, sy, sw, sh, swx, swy, sst; if (StageBridge::object(target, sid, sx, sy, sw, sh, swx, swy, sst) && endTapVerb(sid, kind)) return; } // (from 0514: kWorldEndTaps)
@@ -428,7 +428,7 @@ index 93b7f1b7..990f1f0d 100644
  	sentence(waitingLine());
  	int id, ox, oy, w, h, wx, wy, state;
  	if (!StageBridge::object(target, id, ox, oy, w, h, wx, wy, state)) return;
-@@ -7224,10 +7399,13 @@ void SandboxEngine::dressPoses() {
+@@ -7467,10 +7642,13 @@ void SandboxEngine::dressPoses() {
  		const WorldLeadDress *d = game >= 0 && game == _game ? worldLeadDress(game, _room, worldAppearanceCostume(key)) : nullptr;
  		bool lead = false;
  		for (const WorldLead &l : kWorldLeads) lead = lead || (d && l.game == game && l.costume == d->lead);
@@ -444,7 +444,7 @@ index 93b7f1b7..990f1f0d 100644
  			char error[128];
  			if (read && StageBridge::dress(_player, data.data(), data.size(), error, sizeof(error))) { _dressed[_player] = want; _dirty = true; }
  		}
-@@ -11070,6 +11248,14 @@ bool SandboxEngine::travel(int index) {
+@@ -11613,6 +11791,14 @@ bool SandboxEngine::travel(int index) {
  	// through.)
  	if (const WorldWalkNone *none = !_touring.on || _touring.paused ? worldWalkNone(_game, _room, link.object) : nullptr)
  		if (keptValue(_game, none->var) != none->value) return false;
@@ -459,7 +459,7 @@ index 93b7f1b7..990f1f0d 100644
  	// (From 0316 one whose script takes the one played elsewhere by values
  	// kept, kWorldValueWays: there, the value its place's entry reads set
  	// first; not on the tour's way.)
-@@ -11451,6 +11637,7 @@ void SandboxEngine::step(int ticks) {
+@@ -12006,6 +12192,7 @@ void SandboxEngine::step(int ticks) {
  	cabinPan(ticks);
  	cabinStep(ticks); // (from 0396)
  	doorBoxStep(); // (from 0396)
@@ -467,7 +467,7 @@ index 93b7f1b7..990f1f0d 100644
  	if (_wanderers) wanderStanding();
  	if (_wanderers && WanderBridge::advance(ticks, placeHere())) arrivals();
  	stroll(ticks);
-@@ -14147,6 +14334,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
+@@ -14703,6 +14890,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
  			}
  		}
  	}
@@ -475,7 +475,7 @@ index 93b7f1b7..990f1f0d 100644
  	return usable;
  }
  
-@@ -20362,6 +20550,84 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+@@ -21284,6 +21472,84 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
  			"288 and 286 by the hand with the guard sent off (bit 118): not both carried (local scripts 2004 and 2005)");
  		if (ok) { ++c.played; ++c.kept; }
  	}
@@ -560,7 +560,7 @@ index 93b7f1b7..990f1f0d 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
-@@ -41227,7 +41493,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43282,7 +43548,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// a thing then or not; one its game starts untouchable that an answer
  	// makes touchable, its own records answered once made so.)
  	struct OwnRecords {
@@ -569,20 +569,20 @@ index 93b7f1b7..990f1f0d 100644
  		int count = 0, pairs = 0, pairsSeen = 0, pairsAway = 0, pairsUsual = 0, pairsPeople = 0, pairsUsedUp = 0, pairsBoth = 0, pairsUnpictured = 0, pairsNobody = 0, pairsThingAway = 0, pairsNoPicture = 0;
  		int pairsCast = 0, pairsPast = 0; // (from 0265)
  		int pairsTalks = 0, pairsTalksSeen = 0, pairsTalksUncarried = 0; // (from 0387)
-@@ -41516,8 +41782,12 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43571,8 +43837,12 @@ Common::Error SandboxEngine::verbsTest() {
  			const TouchedKept touchedKept{_touched, _touched}; // (from 0267)
  			int room, id, kind, from, with = 0;
  			// (From 0321 not a door's tap gone through, kWorldDoorTaps: digThingsPlayed.)
 +			for (const WorldRcDrive &rc : kWorldRcDrives) if (rc.game == g) { _rc = RcState(); _kept.erase(g * 65536 + rc.keep); _kept.erase(g * 65536 + rc.ended); } // (from 0630 no drive a record before began goes on, kWorldRcDrives)
  			if (!PanelBridge::effectAt(g, k, room, id, kind, from, &with) || with || !installed(g, room) || worldDoorTap(g, room, id) || worldCompletion(g, room, id) || worldOwnTapPlace(g, id, room) || // (from 0336 nor a completion; from 0345 nor an own tap where tapped)
- 				goesValued(room, id, kind, from) || sceneValued(room, id, kind)) continue; // (from 0424; from 0484 sceneValued)
+ 				goesValued(room, id, kind, from) || sceneValued(room, id, kind) || worldCockpitControl(g, room, id)) continue; // (from 0424; from 0484 sceneValued; from 0575 a cockpit's controls, played by their own case)
 +			// (From 0630 the RC car's hand played as 2006 refuses it, 194 set:
 +			// its record's answer; begun, it drives, ftThingsPlayed.)
 +			for (const WorldRcDrive &rc : kWorldRcDrives) if (rc.game == g && room == rc.room && id == rc.hand && kind == kWorldVerbHand) { _kept[g * 65536 + rc.ended] = 1; ++c->rcRefused; }
  			if ((_game != g || _room != room) && !enter(g, room, 0, problem)) { fail("a place not shown", g); continue; }
  			const int o = thingIn(id);
  			// (From 0301 a value kept that its rows of kWorldValueReaders read
-@@ -41952,6 +42222,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44012,6 +44282,7 @@ Common::Error SandboxEngine::verbsTest() {
  		Common::String kinds;
  		for (int kind = 1; kind <= kWorldVerbNote; ++kind) if (c->byKind[kind]) kinds += Common::String::format("%s%d of verb %d", kinds.empty() ? "" : ", ", c->byKind[kind], kind);
  		if (c->refused) kinds += Common::String::format("%s%d taken by its game refused, no picture of their own to carry", kinds.empty() ? "" : ", ", c->refused);
@@ -590,7 +590,7 @@ index 93b7f1b7..990f1f0d 100644
  		// (From 0271, Loom's controls: each of them among those replayed.)
  		if (distaffed && c->all && (!c->taps || !c->looks || !c->drafts || !c->backwards)) fail("its controls' answers not all replayed (a tap, a second tap, drafts both ways)", g);
  		if (distaffed)
-@@ -42111,6 +42382,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -44171,6 +44442,7 @@ Common::Error SandboxEngine::verbsTest() {
  				for (int i = 0; i < othersCount; ++i) putBack(g, others[4 * i], others[4 * i + 1]);
  				for (int i = 0; i < count; ++i) putBack(g, touched[3 * i], touched[3 * i + 1]);
  				putBack(g, room, id); putBack(g, room, known.object);
@@ -598,7 +598,7 @@ index 93b7f1b7..990f1f0d 100644
  				enter(g, room, 0, problem);
  			}
  			if (!tried) fail("a case its reviews found not in its things file, or not reached", g);
-@@ -42941,7 +43213,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -45001,7 +45273,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0343) Full Throttle's opening as a player plays it: see
  	// ftThingsPlayed.
  	const FtThings ftThings = ftThingsPlayed();
@@ -608,15 +608,15 @@ index 93b7f1b7..990f1f0d 100644
  	failed += ftThings.failed;
  	// (From 0388) Full Throttle's road fights by its road file: see
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 41d8119f..ecab3897 100644
+index 6701bb0d..b4fce55a 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
 @@ -36,7 +36,7 @@
  
  namespace Scummverse {
  
--namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldBlink; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock, from 0591 WorldDialScreen, WorldDialCode, WorldDialEngraving; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading; from 0531 WorldStoneLock; from 0600 WorldBlink)
-+namespace WorldCatalog { struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldBlink; struct WorldRcDrive; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0630 WorldRcDrive)
+-namespace WorldCatalog { struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialLock; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock, from 0591 WorldDialScreen, WorldDialCode, WorldDialEngraving; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0530 WorldReading; from 0531 WorldStoneLock; from 0600 WorldBlink)
++namespace WorldCatalog { struct WorldCockpitClock; struct WorldCloseUp; struct WorldValueReader; struct WorldTimedValue; struct WorldValueWay; struct WorldCatch; struct WorldDoorLock; struct WorldTied; struct WorldLaidPuzzle; struct WorldPieces; struct WorldDialScreen; struct WorldDialCode; struct WorldDialEngraving; struct WorldDialLock; struct WorldProbe; struct WorldFistCatch; struct WorldVortex; struct WorldTrial; struct WorldEnding; struct WorldTurnLock; struct WorldReading; struct WorldStoneLock; struct WorldSessionNear; struct WorldBlink; struct WorldRcDrive; } // (common/scummverse_world_catalog.h; from 0288 WorldTimedValue; from 0352 WorldCatch; from 0374 WorldDoorLock; from 0377 WorldTied; from 0405 WorldLaidPuzzle, WorldPieces; from 0416 WorldDialLock; from 0417 WorldProbe; from 0466 WorldFistCatch; from 0470 WorldVortex; from 0471 WorldTrial; from 0482 WorldEnding; from 0630 WorldRcDrive)
  
  // The sandbox: the places of the player's games on the whole screen in true
  // colour. The player walks where they tap and through the games' doors;

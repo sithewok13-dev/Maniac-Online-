@@ -52484,3 +52484,24 @@ Not run: iOS device, CI itself, the llama tests. Nobody has watched the scene on
 - Stacked in stack20 on 0628b: no version change; its AGENTS.md END SCENES
   line (scummverse_{endscene,world}.cpp) after the stack's BANJO line;
   otherwise as written (same 7 files, 363+/5-). Not tested on an iPhone.
+
+### 0630 to 0635 regenerated (stack20)
+
+Landed 0630, 0631, 0633, 0634, 0635 come after patches new in this stack
+(file order), so they are regenerated against the tree up to 0628c. Each
+keeps its own change; context, catalog positions, counts and
+export-version notes differ (conflict and renumbering only). ft 26 as
+landed; its owner row in the stack's four-field table after 0571's (nine
+rows: its count check reads 9, as 0571's form, not its >= 7); its RC line
+after 0575's cockpit-control skip. ft 27; its kept counts as landed (374)
+read 377 with 0604's three, its notes kept. conflicts of kept counts (377
+with 0604's three) and version lines only, resolved by auto20.py. ft 29;
+its pictures' rows after 0563's, its kept count after 0604's two, its
+export block after 0604's answer-choice lines, its sandbox skips after
+0575's cockpit-control ones; kept counts 377. ft 30; its kept count after
+0634's, its owner rows after 0630's (four fields: , 0), its given-from
+rows after 0557's; its unhurried test joined to 0574's cockpit clause; its
+export_worlds.py list and words after 0571's (a row going on). Both
+owner-count checks read 12 (0571's at 8 had been left so by 0630's replay;
+fixed here, noted). The patches bootstrap to the stacked tree. Not tested
+on an iPhone.
