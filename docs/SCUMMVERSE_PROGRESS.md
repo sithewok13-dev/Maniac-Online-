@@ -36592,3 +36592,77 @@ Not tested on an iPhone.
   50, the stock story differential among them) and test_bootstrap. Three
   stacker fixes, all test-side, noted under 0484, 0487 and 0496; kept-class
   rows + 60 to + 73 as each patch's bullet says. Not tested on an iPhone.
+
+## Patch 0680 — The world catalog's helpers static inline (each translation unit's helpers with its own tables), rows indexed by index helpers, not by address; the door tap's index always in range
+
+Written on a3accff (0503) as a fix of the row-address bug class found by
+the audit at a3accff. No export version changes: no exported byte changes.
+
+### The bug
+- The kWorld* tables in common/scummverse_world_catalog.h (and the door
+  maps it includes) are `static const`: each translation unit that
+  includes the catalog has its own copy. Four do: sandbox.cpp, scumm.cpp
+  (with its .inc files), base/main.cpp and ios7_video.mm (with its .inc
+  files).
+- Its 374 helpers, and the 8 in common/scummverse_story.h, were plain
+  `inline`: one definition for the whole program, the linker keeping one
+  unit's copy, made against that unit's tables. A row pointer returned by
+  a helper, subtracted from (or compared with) another unit's table, was
+  garbage. The engine is built without optimization (no -O), so no helper
+  call is inlined: every call goes to the copy kept, and the bug was there
+  every time, not by chance.
+- Real cases (9 sites): the clock begun by an answer (sandbox, from 0488:
+  dropped, or run on the wrong row); the door index `link - map->links` in
+  sentOut, tap, pondTap and the touchedDoors self-test (a wrong door, or a
+  read past the end of the map's links in reachDoor); a verbs-test probe;
+  the export's session var (a wrong var for its late check) and its clock
+  count (diagnostics only).
+
+### The fix
+- Root: every helper of the catalog (374, and the one template) and of the
+  story header (8) is `static inline`: each unit's helpers are made with,
+  and read, its own tables, so a helper's row is always of the calling
+  unit's table. Chosen over one definition of the tables (an extern
+  declaration in the header, the tables in a new .cpp) because it is the
+  smaller change (no table moves, no 11,973-line header split) and costs
+  little: the binary's text grows 27,460 bytes (18,085,047 to 18,112,507,
+  0.15%); a rebuild of the three units that include it took 15 s against
+  19 s before (within noise). No helper has a function-local static and no
+  helper's address is taken, so nothing depended on one shared copy.
+- Index helpers, matching by fields, never by address (each returns the
+  first row equal to the one given, the row the finding helpers return;
+  -1 for none): worldGameIndex (by gameid), worldLinkIndex (a door's index
+  in its map's links; in range whenever not -1), worldValueClockIndex.
+- The 9 sites by index: the sandbox's door (_door) from worldLinkIndex,
+  none (no door, a plain walk for a tap) at -1; reachDoor also gives up a
+  _door out of its map's range; the clock row from worldValueClockIndex,
+  no clock begun at -1; the probe by index; the export's session var the
+  var it was found by; its clock count by index, skipped at -1.
+- The 23 sites of `game - kWorldGames` (22 in the export, 1 in play) use
+  worldGameIndex; the export's road ride (its `play`) is given the end's
+  index n instead of a difference of two rows' addresses.
+- Left as they are, each a row and a table of the same unit (now always
+  so): sandbox 3697, 3708, 7905, 17141, export 15932, play 253.
+
+### Tested
+- New tools/test_catalog_units.cpp with tools/test_catalog_units_b.cpp
+  (and their shared tools/test_catalog_units.h): two units that both
+  include the catalog, each checking that the helpers return rows of its
+  own tables (every clock, session, game and door: 9936 checks a unit) and
+  the index helpers. Built -O0 -fno-inline (ASan/UBSan): against a3accff's
+  header (-DTEST_CATALOG_UNITS_BEFORE_0680, without the new helpers) it
+  FAILS, 3974 of 3974 checks in the second unit; with 0680 it passes, and
+  at -O2 too.
+- test_panel: every door's tap index in range and naming its door (1972
+  doors), none for a door no map has.
+- The site fixes were made by two agents and reviewed, with the rest of
+  the diff, by a third (read only): no behaviour change within one unit (all 12 gameids
+  differ; no link or clock row is a duplicate of another).
+- Checked on the a3accff tree with 0680: build (null backend); the
+  portable unit tests, 29 of 29 (with the new test twice, -O0 -fno-inline
+  and -O2; TSan included); test_startup (37); two full exports of all
+  twelve games, byte for byte the same as each other and as a3accff's
+  (1278 files: no exported byte changed, as predicted, the clock count
+  being diagnostics only); the data suite, 50 of 50 (test_sandbox_engine,
+  the story play and the stock story differential among them);
+  test_bootstrap. Not tested on an iPhone.

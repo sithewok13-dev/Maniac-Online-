@@ -10183,5 +10183,27 @@ int main() {
 		assert(door && hole);
 	}
 	std::puts("PASS: from 0491 Monkey Island's thievery trial to its end (Otis's class 6 and his cake's kept at + 62 and + 63, the mints sold, Otis given them and the repellent, the hole and the sheriff's talks) in the catalog");
+	{
+		using namespace Scummverse::WorldCatalog;
+		// From 0680 every door's tap index (the sandbox's _door: a door's index
+		// in its map's links, by worldLinkIndex, never by address) in range,
+		// the door it names the one tapped; none for a door no map has.
+		int doors = 0;
+		for (int game = 0; game < worldGameCount(); ++game) {
+			const WorldMap *map = worldMap(game);
+			if (!map) continue;
+			for (int i = 0; i < map->linkCount; ++i) {
+				const WorldLink &l = map->links[i];
+				const WorldLink *link = worldLinkFrom(game, l.room, l.object);
+				const int door = worldLinkIndex(map, link);
+				assert(door >= 0 && door < map->linkCount && door <= i && map->links[door].room == l.room && map->links[door].object == l.object);
+				++doors;
+			}
+			const WorldLink none = {-1, -1, -1, -1, 0};
+			assert(worldLinkIndex(map, &none) == -1 && worldLinkIndex(map, nullptr) == -1);
+		}
+		assert(doors > 0 && worldGameIndex(worldGame("maniac")) >= 0 && sameId(kWorldGames[worldGameIndex(worldGame("maniac"))].gameid, "maniac") && worldGameIndex(nullptr) == -1);
+		std::printf("PASS: from 0680 every door's tap index in range (%d doors), by index not address\n", doors);
+	}
 	return 0;
 }

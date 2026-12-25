@@ -31,6 +31,10 @@ engine/common/scummverse_{stage,world}.cpp (-std=c++11, ASan/UBSan); through the
 exported place, every door, everyone out, every game's verb panel, and Maniac -> sandbox
 -> Maniac); test_startup covers a made-up place. VERB PANEL: tools/test_panel.cpp with
 engine/common/scummverse_{panel,world}.cpp (-std=c++11, ASan/UBSan).
+CATALOG ACROSS UNITS (from 0680): tools/test_catalog_units.cpp with tools/test_catalog_units_b.cpp
+(-std=c++11, ASan/UBSan; once -O0 -fno-inline, once -O2). The catalog's helpers are static inline:
+a row from a helper is indexed by the index helpers (worldGameIndex, worldLinkIndex, worldValueClockIndex);
+a row's address is subtracted only from the same unit's own table, never across units.
 CUSTOM CHARACTERS: `python3 tools/test_custom_characters.py` (the generated
 include is what tools/custom_characters.py writes).
 WANDERERS: tools/test_wander.cpp with engine/common/scummverse_wander.cpp (ASan, TSan);
