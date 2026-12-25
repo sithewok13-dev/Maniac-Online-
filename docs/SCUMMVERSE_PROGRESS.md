@@ -47790,3 +47790,151 @@ From its builder's state notes ("Story differential, literal results"): the stac
 
 - Stacked in stack19 on 0624: loom 31 (v56); applied without conflict. Not
   tested on an iPhone.
+
+## Patch 0626: Loom, room 4's view (176's owls, 177's view, room 64) (loom export version 57)
+
+### What the original does
+
+Loom EGA, read with descumm, nothing copied:
+- **176 tapped twice** says a line. Then, while bit 216.5 (3461) is clear, it plays local 202, the owls' scene, a cut-scene:
+  - it sets 3461 and gives 175 class 24;
+  - it takes actors 3 and 4 away;
+  - each hole 171-174 that lacks class 4 gets it and loses class 3.
+- **Room 4's entry** puts the owls in only while 3461 is clear.
+- **177 tapped twice:**
+  - with 3461 set: global 19, then loadRoomWithEgo(825, 64);
+  - without it: the first time (class 4 not yet set) it sets class 4 and says a line, then a second line; later times say only the second line.
+- **Room 64's entry** shows 826 in picture 1 by bit 218.5 (3493).
+- **825** has no name. Tapped, or tapped twice, it does loadRoomWithEgo(168, 4).
+- Bobbin is put at 825's spot, off room 64's right edge (x 357 of 320).
+
+Before this patch, 3461 was not kept, room 64 was never filed, and 177's view never played.
+
+### What changed
+
+Explore only; Story mode untouched.
+
+Catalog:
+- kWorldKeptValues: 3461 {1}, and kWorldClassValue + 311 {1}.
+- kWorldKeptClasses + 311: {2, 177, 4}. This is K2, the faithful default the brief set.
+- kWorldValueArrivals:
+  - room 4 by 3461;
+  - room 64 by 3493, drawn 1 (826).
+- kWorldArrivalClasses: {room 4, 3461, 175, 24}.
+- kWorldValueReaders:
+  - 177 Look by 3461;
+  - 176 Look by 3461;
+  - room 64's 825 Walk by 3493 (worldValueTap: it has no name).
+- kWorldValueAlsos: {2, 4, 177, Look, 0, 3461, + 311}.
+- kWorldAnswerScenes: {2, 64, 1}.
+- Version: loom-v57.
+
+Sandbox: the verbs case "the view from room 4":
+1. 177's answer by 3461 is filed.
+2. Room 4 before the owls shows 175, 176 and 177.
+3. 177 tapped twice: its lines in room 4; + 311 kept.
+4. 176 tapped twice: 3461 kept, 175 untouchable.
+5. 177 tapped twice: room 64, with 825 there.
+6. 825 tapped: back to room 4.
+7. Through a save and a load: 3461 and + 311 kept, 175 untouchable.
+8. Come into fresh with 3461 kept: 175 untouchable.
+
+Tests:
+- test_panel 0626 case.
+- The answer-scenes check's `scenes == 2` is now `>= 2`. It was an exact count on a shared table.
+- test_sandbox_engine.py: levelCases 26 at loom-v57, with loom-4.svw and loom-64.svw.
+
+### Deviations from loom16's design
+
+Both are approved by the coordinator:
+1. **A reader for 176.** Without it, the owls' scene keeps nothing: plain answers carry no kept values.
+2. **Room 64 is an answer's scene (kWorldAnswerScenes), not a story place on the map.** loadRoomWithEgo puts Bobbin off room 64's edge, so the export would not file the trip (the one played out of view). Answer scenes are never on the map and are left by an answer: Monkey Island 2's rooms 19 and 28 work this way. So the map, world_maps.py and the story places are unchanged. 825 is a thing by its tap reader and goes back to room 4 at 162,124.
+
+The design's NOT_DOORS row for 177 is not needed: 177 is no door on the map.
+
+### For the stacker
+
+- Kept values +2 (3461, + 311).
+- Kept class + 311 (in this builder's block +310..+319; no padding rows added).
+- Value arrivals +2, arrival classes +1, readers +3, alsos +1, answer scenes +1.
+- Loom export version 32 (loom-v57), provisional.
+- No ValueBits, session values, CarriedValues or format bumps.
+
+### Tested
+
+- Build rc 0. No build warning is on a line 0620-0626 added; the 119 warnings are in older code.
+- test_panel: 203 PASS.
+- Loom-only export: rc 0, no warnings in its full log. Only room 4's 176/177 and room 64's records changed vs 0625.
+- Verbs: Loom tower and workers 26 of 26.
+- Doors as before.
+
+Mutations, each caught:
+
+| Mutation | Caught by |
+|---|---|
+| 177's reader by another bit | test_panel, verbs |
+| answer scene dropped | test_panel; export warning (not arrived at); the case then skipped, which levelCases 26 counts |
+| 175's arrival class dropped | test_panel, export warning, verbs |
+| 176's reader dropped | test_panel, verbs |
+| 825's reader dropped | test_panel, verbs |
+| kept class dropped | test_panel; the export wrote no things file; many cases fail |
+| room 4's arrival dropped | test_panel, verbs |
+
+Chain check from the final loomd base OK: e0626 cbf0f979, r0626 d78e7d98. The static-inline change compiled here.
+
+### Fixed after the full checks (fix B)
+
+The first full verbs self-test on the stacked tree failed on one record: 177 tapped twice from picture 1. Its record has 2 lines,
+but only 1 was said (45 letters, the second line).
+
+Why this was the checker's bug, not the game's behaviour:
+- The export files each of 177's records (from picture 0 and from picture 1) separately, from the game's state with 177's class 4
+  clear. In the original, class 4 is clear until 177 has been tapped twice once, so each plain record has both lines.
+- The sandbox keeps class 4 as kWorldClassValue + 311 (kWorldKeptClasses), and the reader row {2, 4, 177, Look, 0, 3461, + 311} files the
+  answer with 311 at 1 (1 line). The game says 1 line once class 4 is set.
+- The verbs checker played picture 0 first, which left + 311 at 1, then played picture 1 and compared it with the plain record (311 at
+  0). The sandbox correctly gave the valued answer for the state it was in. The checker compared it with the record of another state.
+
+Fix (sandbox checker only): before a Loom thing's plain record is played, the checker lets go of a kept value that its own reader row
+reads as `also`, when that value is a kept class (kWorldClassValue up to kWorldSessionValue). Only Loom's rows, so no other game's
+line changes. The game's behaviour (2 lines the first time, then 1) is still checked by the level case "the view from room 4".
+
+Caught by: the general verbs check, on the full export and on the Loom-only one. Mutation: the let-go removed, and verbs fails again
+on 177 from picture 1. Engine tree after the fix: e0626 2e4cd47e (root unchanged, d78e7d98).
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1277 files): one with the binary before the fixes, one with the fixed binary. The export
+    code is the same; the fixes are in the sandbox only.
+  - Against 0625's full export only Loom's files changed: loom-things.svo, loom-v57.svx and a new loom-64.svw (room 64, an answer scene).
+  - Full verbs, doors and tour self-tests with the fixed binary: PASS (Loom's tower and workers 26 of 26).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+- Final trees: e0626 2e4cd47e, r0626 d78e7d98. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0625: loom 32 (v57). Loom's + 311 filled;
+  kWorldAnswerScenes: its row after 0540's (scenes 4). Not tested on an
+  iPhone.
