@@ -44071,3 +44071,72 @@ Not tested on an iPhone.
   note kept; dialogEnd: 0507's hand-off reset, then 0612's final;
   loadState's kept values: 0612's game end (1 only) before the stack's
   condition, `ended` added to it.
+
+## Patch 0613 — Day of the Tentacle's backstage (room 54) after the judging is won: its arrivals let go (kWorldArrivalLetGos)
+
+Written on the rebased 0612 (tentacle v70), on 0536. Built by dottbuild
+at the coordinator's request (a follow-up row to 0536's known limit). No
+export change; the tentacle export version stays 70.
+
+The game's scripts were not read for this patch. That room 54's entry
+puts its backstage things away once the judging is won is 0536's finding
+(its "Known limits"). This patch checks the result in the sandbox.
+
+### Before
+After the judging was won (222 at 0), room 54's arrival rows (222 at 54,
+and with bit 26: 0517's and 0518's) no longer applied. The touches they
+had made on an earlier visit stayed in the sandbox (`_touched`), so the
+backstage things stayed as they were with the mummy there.
+
+### Now
+- **kWorldArrivalLetGos:** {5, 54} added (with 0536's {5, 55} and 0610's
+  {5, 31}). 0536's code in arrivalShown then lets go each of room 54's
+  arrival rows that is not so, as the entry runs each time.
+
+**Self-test (tentacleThingsPlayed, 0536's judging case):** after the win,
+saved and loaded, room 54 entered again: each thing room 54's arrival
+rows touch (not carried) must no longer be held as touched, with 222 at
+0. Without the row, the case fails: "room 54 after the judging won not
+as its game has it (its arrivals' touches still held,
+kWorldArrivalLetGos)".
+
+**Tests:**
+- tools/test_panel.cpp: a 0613 block: rooms 54, 55 and 31 in the table,
+  53 not, three rows; room 54's two arrivals both by 222. 0610's count
+  of the table is now "two or more".
+
+### How it was tested
+The full checks ran once, on the final tree (0536 + 0610 to 0613: engine
+tree 2613a36c, root tree 9ea1e358). Each of 0610, 0611 and 0612 was also
+built on its own and checked with test_panel (ASan/UBSan) and a
+tentacle-only debug export with the verbs self-test.
+- Build (make): rc 0.
+- CI's build.yml list, with its flags: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net (ASan/UBSan), test_net (TSan), test_world (with
+  scummverse_world.cpp) and test_talk_runtime: all exit 0.
+- ut/run-all.sh, 21 of 21: portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan. All pass.
+- Two full exports: byte-identical (diff -r empty). Against 0536's export,
+  tentacle-c301.svc is new, tentacle-things.svo and tentacle-talks.svq
+  differ, and the v67 marker became v70. Nothing else changed.
+- Verbs self-test: exit 0. Day of the Tentacle's things: 40 of 40 (0536:
+  37 of 37). Day of the Tentacle: 4271 of 4770 records, as 0536. Two
+  things: 10071 of 10206 (0536: 10072 of 10207): the room 59 record
+  traced in doc-0610.
+- Doors self-test: exit 0, as 0536 (1879 tried, 1867 through). Tour
+  self-test: exit 0.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- git apply --cached chain from live through 0488, 0516, 0517, 0518, 0535,
+  0536 and 0610 to 0613: the trees above.
+- Story differential: not run (no stock 2.9.1 build in this session).
+  Story mode is not touched.
+- Debug run (final trees): test_panel PASS, DOTT 40 of 40.
+- Mutation: room 54's row gone: caught by test_panel and by the self-test
+  (39 of 40: "room 54 after the judging won not as its game has it").
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0612: no version change; merged clean.

@@ -1,0 +1,44 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 3970e6f7..133edcc6 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -7689,7 +7689,11 @@ inline int worldArrivalNeed(const WorldValueArrival &w) {
+ // 222 at 0), as at the start. A row by bit 154 would be filed as without it
+ // (the start's arrival the same), so none.
+ struct WorldArrivalLetGo { short game, room; };
+-static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}, {5, 31}}; // (from 0610 the lobby (room 31; its entry, read with descumm, nothing copied): with the ball taken the guard's 271 untouchable again, as before the finale)
++static const WorldArrivalLetGo kWorldArrivalLetGos[] = {{5, 55}, {5, 31}, {5, 54}}; // (from 0610 the lobby (room 31; its entry, read with descumm, nothing copied): with the ball taken the guard's 271 untouchable again, as before the finale)
++// (From 0613 Day of the Tentacle's backstage, room 54 (as 0536's notes have
++// its entry): with the judging won, 222 at 0, its entry puts its backstage
++// things away, none of its arrivals so: 0517's and 0518's arrival touches
++// let go. Checked by the self-test, not by reading the script here.)
+ inline bool worldArrivalLetGo(int game, int room) {
+ 	for (const WorldArrivalLetGo &l : kWorldArrivalLetGos) if (l.game == game && l.room == room) return true;
+ 	return false;
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index b5bc6485..bc263f57 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17456,6 +17456,22 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 		ok = ok && check(shown(457) && tap(kWorldVerbPush, 457) && keptValue(g, mummyAt) == 0 && _room == 45, "the mummy on skates after the judging not as its game has it (457 there, pushed: a line, bit 196)");
+ 		ok = ok && check(saved() && keptValue(g, won) == 1 && keptValue(g, back) == 1 && !keptValue(g, mummyAt) && carriedCount(55, 577) == 1 && carriedCount(55, 576) == 1 &&
+ 			enter(g, 55, 0, problem) && !shown(579) && !shown(580), "the judging won not kept through a save and a load (the judges gone)");
++		// (From 0613 room 54 after the win, 222 at 0: none of its arrivals so,
++		// what they made touchable or untouchable let go, as its entry puts
++		// its backstage things away each time, kWorldArrivalLetGos. Before,
++		// 0517's and 0518's touches were left there.)
++		int backstage = 0, held = 0;
++		if (ok && enter(g, 54, 0, problem))
++			for (const WorldValueArrival &w : kWorldValueArrivals) {
++				int key[2] = {worldArrivalNeed(w), w.first}, let[3 * 64], letCount = 0, letSelf = 0;
++				if (w.game != g || w.room != 54 || !PanelBridge::answerTouches(g, 54, kWorldArrivalAnswer, kWorldVerbWalk, 0, 0, let, letCount, 64, letSelf, key)) continue;
++				for (int k = 0; k < letCount; ++k) {
++					if (isCarried(g, let[3 * k], let[3 * k + 1])) continue;
++					++backstage;
++					held += _touched.contains(thingKey(g, let[3 * k], let[3 * k + 1]));
++				}
++			}
++		ok = ok && check(_room == 54 && backstage > 0 && !held && !keptValue(g, mummyAt), "room 54 after the judging won not as its game has it (its arrivals' touches still held, kWorldArrivalLetGos)");
+ 		fresh();
+ 		_kept[g * 65536 + mummyAt] = 54; _kept[g * 65536 + begun] = 1;
+ 		ok = ok && check(enter(g, 55, 0, problem) && shown(579) && talkTo() && choose(120) && !_dialog.phase && keptValue(g, asked) == 1 && !keptValue(g, hair) && !keptValue(g, won) && _room == 55 && talkTo(),

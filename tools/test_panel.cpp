@@ -10017,7 +10017,7 @@ int main() {
 		// arrival made touchable, 271, not kept so: a place of 0536's
 		// kWorldArrivalLetGos, with the judging's room.)
 		assert(worldArrivalLetGo(dott, 31) && !worldArrivalLetGo(dott, 30) && !worldArrivalLetGo(dott + 1, 31));
-		assert(sizeof(kWorldArrivalLetGos) / sizeof(kWorldArrivalLetGos[0]) == 2 && worldArrivalLetGo(dott, 55));
+		assert(sizeof(kWorldArrivalLetGos) / sizeof(kWorldArrivalLetGos[0]) >= 2 && worldArrivalLetGo(dott, 55)); // (from 0613 room 54 too: see below)
 		for (const WorldArrivalLetGo &w : kWorldArrivalLetGos) { bool arrived = false; for (const WorldValueArrival &a2 : kWorldValueArrivals) arrived = arrived || (a2.game == w.game && a2.room == w.room); assert(arrived); }
 		const WorldValueOwner *ball = worldValueOwner(dott, taken);
 		assert(ball && ball->object == 423 && ball->owner == 15 && !worldValueOwner(dott, finale) && !worldValueOwner(dott + 1, taken));
@@ -10102,6 +10102,21 @@ int main() {
 		assert(kWorldEndTapValue > kWorldBitsValue + (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldEndTapValue > kWorldSessionValue + 0x100 && kWorldEndTapValue + 0xFF < kWorldAlsoCarried && kWorldEndTapValue + 0xFF < kWorldCarriedValue); // (0x5C00 to 0x5CFF: no other value's)
 	}
 	std::puts("PASS: from 0612 Day of the Tentacle's finale talk with the Purple Tentacle and the end (room 29, 241: bits 209, 210, 211 and 260 kept, global 38 the lab's game end, kWorldTalkFinals by its thing, the end value) in the catalog");
+	// (From 0613) Day of the Tentacle's backstage (room 54) a place of
+	// kWorldArrivalLetGos: its arrivals (by 222 at 54, and with bit 26) let go
+	// once none is so, the judging won (222 at 0); the table's three rows.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldArrivalLetGo(dott, 54) && worldArrivalLetGo(dott, 55) && worldArrivalLetGo(dott, 31) && !worldArrivalLetGo(dott, 53));
+		assert(sizeof(kWorldArrivalLetGos) / sizeof(kWorldArrivalLetGos[0]) == 3);
+		int at54 = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) if (w.game == dott && w.room == 54) { assert(w.var == 222 || w.also == 222); ++at54; }
+		assert(at54 == 2);
+	}
+	std::puts("PASS: from 0613 Day of the Tentacle's backstage (room 54) letting go its arrivals once the judging is won, kWorldArrivalLetGos");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
