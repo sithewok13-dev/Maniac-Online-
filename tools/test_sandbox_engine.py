@@ -5223,7 +5223,7 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
                        r'(?:; (\d+) of (\d+) of the markings read and drawn)?'
                        r'(?:; (\d+) of (\d+) of the markings\' matches opening their ways)?'
-                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?', output)
+                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?(?:; (\d+) of (\d+) of Stonehenge)?(?:; (\d+) of (\d+) of the shaman charging the crystal)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -5283,6 +5283,10 @@ if __name__ == '__main__':
         if zakv >= 45 and (zp.group(33) is None or zp.group(33) != zp.group(34) or (henge and zp.group(33) != '1')):
             raise SystemExit('FAIL: Stonehenge not played as Zak\'s game plays it (the sentry given the bottle by Zak and by Annie, the switch 642 touchable after hers; '
                              'the fence 643 cut with the wire cutters only with the power off, its boxes 2 and 3; into room 134 by 644; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        shaman = zakv >= 46 and all((worlds/f'zak-{r}.svw').exists() for r in (150, 151))  # (from 0643, provisional number)
+        if zakv >= 46 and (zp.group(35) is None or zp.group(35) != zp.group(36) or (shaman and zp.group(35) != '1')):
+            raise SystemExit('FAIL: the shaman not charging the crystal as Zak\'s game has him (the yellow crystal given before the golf club a line only; the club given, '
+                             'global script 70 into room 150 and the club his; the crystal given then, global script 45 charging it; Annie\'s not; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -5296,7 +5300,8 @@ if __name__ == '__main__':
               (f'; {zp.group(27)} of the markings\' matches opening their ways' if zp.group(27) is not None else '') +
               (f'; {zp.group(29)} of its four players switched between' if zp.group(29) is not None else '') +
               (f'; {zp.group(31)} of Annie joining' if zp.group(31) is not None else '') +
-              (f'; {zp.group(33)} of Stonehenge' if zp.group(33) is not None else ''))
+              (f'; {zp.group(33)} of Stonehenge' if zp.group(33) is not None else '') +
+              (f'; {zp.group(35)} of the shaman charging the crystal' if zp.group(35) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

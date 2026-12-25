@@ -6275,7 +6275,7 @@ int main() {
 		assert(indy3 >= 0 && worldExportVersion("indy3") >= 46);
 		const int owned = kWorldThingOwned + 68, found = 0x8000 + 1487;
 		const WorldThingOwner *o = worldThingOwner(indy3, owned);
-		assert(o && o->object == 68 && o->owner == 14 && (int)(sizeof(kWorldThingOwners) / sizeof(kWorldThingOwners[0])) >= 7); // (from 0478 Full Throttle's goggles too; from 0489 its fender, three weapons and the fertilizer; from 0630 a shared table: at least, the RC car's battery after)
+		assert(o && o->object == 68 && o->owner == 14 && (int)(sizeof(kWorldThingOwners) / sizeof(kWorldThingOwners[0])) >= 8 /* (from 0643 Zak's golf club) */); // (from 0478 Full Throttle's goggles too; from 0489 its fender, three weapons and the fertilizer; from 0630 a shared table: at least, the RC car's battery after)
 		assert(!worldThingOwner(indy3, owned + 1) && !worldThingOwner(indy3 == 0 ? 1 : 0, owned) && !worldThingOwner(indy3, kWorldThingPicture + 68));
 		assert(worldKeptValue(indy3, owned) && worldKeptValueAs(indy3, owned, 1) == 1 && !worldKeptStart(indy3, owned) && !worldKeptClass(indy3, owned) && !worldCarriedValue(indy3, owned) && !worldPictureValue(indy3, owned));
 		assert(kWorldThingOwned + 0x3FF < kWorldCarriedValue && kWorldThingOwned > kWorldAlsoCarried + 0xFF && kWorldThingOwned > kWorldSessionValue + 0xFF);
@@ -6646,7 +6646,7 @@ int main() {
 		assert(lates == 1);
 		int annie = 0, others = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != zak || !v.kids || (v.room == 5 && v.object == 169) || v.room == 133) continue; // (from 0641 the mail box's, from 0642 the sentry's: see below)
+			if (v.game != zak || !v.kids || (v.room == 5 && v.object == 169) || v.room == 133 || v.room == 151) continue; // (from 0641 the mail box's, from 0642 the sentry's, from 0643 the shaman's: see below)
 			assert(v.room == 6 && (v.object == 176 || v.object == 179) && !v.need && !v.reads && !v.with && worldValueNeed(v) == kWorldKidsNeed + v.kids);
 			for (int k = 0; k < 16; ++k) if (v.kids & 1 << k) assert(worldSwitchOfActor(zak, k));
 			if (v.kids == 1 << 2) ++annie; else if (v.kids == (1 << 1 | 1 << 3 | 1 << 4)) ++others; else assert(false);
@@ -6754,6 +6754,42 @@ int main() {
 		assert(in133 == 1 && in134 == 0);
 	}
 	std::puts("PASS: from 0642 Zak's Stonehenge in the catalog: the sentry's watchers answering the bottle by who is played, the switch revealed and its verbs, the fence cut reading the switch, its walk boxes, the sentry cast in room 133");
+	// (From 0643) Zak's shaman (room 151, costume 21): his watcher 585
+	// (kWorldGiveWatchers, by the hut's door 579); the golf club (44) given
+	// by anyone, global script 70 played into room 150, the club his
+	// (kWorldThingOwners, owner 0, a value kept); the yellow crystal (81)
+	// given reading the club's owner, Zak's row and the others' (`kids`),
+	// global script 45 into room 150 charging it; 81 carried from room 134
+	// (kWorldGivenFroms); zak-v46.
+	{
+		using namespace WorldCatalog;
+		int zak = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+		assert(zak >= 0 && worldExportVersion("zak") >= 46);
+		assert(worldGiveWatcher(zak, 151, 585) && worldGiveWatcherStand(zak, 151) == 579 && !worldGiveWatcherStand(zak, 150));
+		const int shaman = kWorldPersonThing + 21;
+		int clubs = 0, zakCrystals = 0, othersCrystals = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.room != 151) continue;
+			assert(v.object == shaman && v.kind == kWorldVerbGive && !v.need && !v.marks && !v.later);
+			if (v.with == 44) { assert(!v.reads && !v.kids); ++clubs; }
+			else {
+				assert(v.with == 81 && v.reads == kWorldThingOwned + 44 && worldValueNeed(v) == kWorldKidsNeed + v.kids);
+				if (v.kids == 1 << 1) ++zakCrystals; else if (v.kids == (1 << 2 | 1 << 3 | 1 << 4)) ++othersCrystals; else assert(false);
+			}
+		}
+		assert(clubs == 1 && zakCrystals == 1 && othersCrystals == 1);
+		const WorldThingOwner *club = worldThingOwner(zak, kWorldThingOwned + 44);
+		assert(club && club->object == 44 && club->owner == 0 && worldKeptValue(zak, kWorldThingOwned + 44));
+		const WorldComesBack *dance = worldComesBack(zak, 70), *charge = worldComesBack(zak, 45);
+		assert(dance && dance->var == kWorldThingOwned + 44 && dance->value == 1 && dance->to == 150 && dance->keeps && !dance->plays && !dance->via);
+		assert(charge && charge->var == kWorldThingCharged + 81 && charge->value == 1 && charge->to == 150 && charge->keeps && !charge->plays && !charge->via);
+		int given = 0;
+		for (const WorldGivenFrom &f : kWorldGivenFroms) given += f.game == zak && f.room == 134 && f.thing == 81;
+		assert(given == 1 && worldKeptValue(zak, kWorldThingCharged + 81));
+	}
+	std::puts("PASS: from 0643 Zak's shaman in the catalog: the golf club given, global script 70 into the village and the club his; the yellow crystal given reading it by who is played, global script 45 charging it");
 	// (From 0454) The Last Crusade's zeppelin's bowl (room 38, 582): its talk,
 	// room 38's local 202 (a local script: 200 on, its game's globals fewer),
 	// begun by Henry's coins (843, of room 76) used on it (kWorldTalkUses),
@@ -11476,7 +11512,7 @@ int main() {
 		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 3); // (from 0512 three: the figurine with a bead; from 0486 the furnace's too)
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 68;
-		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 5 /* (from 0499 the stones: see its case; from 0642 Zak's 46) */ && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
+		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 6 /* (from 0499 the stones: see its case; from 0642 Zak's 46; from 0643 the yellow crystal) */ && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
 	}
 	std::puts("PASS: from 0400 where Fate of Atlantis's Lost Dialogue lies (Costa's talk, picked by chance, 217 to 219 kept) and Barnett College's urn on the dusty chest giving it, in the catalog");
 	// (From 0448) Fate of Atlantis's Sophia on the Azores: there always in

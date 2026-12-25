@@ -45471,3 +45471,126 @@ Not tested on an iPhone.
   in stack18 over 0550-0613: its picture value after 0593's nexus doors;
   test_panel's picture check after 0593's; its given-froms export after
   0556's talk gifts.
+
+## Patch 0643 — Zak McKracken: the shaman (the golf club, his dance into the village, the yellow crystal charged) (zak export version 46)
+
+Written on 8591b97 + 0495 + 0640 + 0641 + 0642, as the design's Z4 (wip/dec22/zmm6/design.md,
+its "Verification" fixes taking precedence over its text).
+
+Every number was read with descumm from the user's copy: room 151's watcher 585 (LFL 38; rooms
+150 and 151 share it) and global scripts 45 and 70. Nothing was copied; the extracted scripts
+were kept in an ignored directory outside any repository and are deleted at the end.
+
+### What the original does
+- **The watcher 585** (event 0xFD, started by the hut's entry) answers a Give to the shaman
+  (actor 10, costume 21):
+  - **The golf club (44):** global script 70.
+  - **The yellow crystal (81):** if 44 belongs to no one (it has been given), global script 45.
+    Otherwise a line.
+  - Other things (33, 56, 55, 45, 79 and class 128) give lines or their own branches. They are
+    not in this patch.
+- **Global script 70:** a cut-scene. If 44 is carried, it is given up (owner 0) and bit 1559 is
+  set. It ends with the player in the village (room 150); the export's log shows it settling
+  there after 259 frames.
+- **Global script 45:** a cut-scene. Only when the player is Zak (VAR_EGO 1) does it charge the
+  crystal (variable 49 up); it ends in room 150. For anyone else it is lines, nothing charged.
+
+### What was wrong
+- No Give to the shaman was recorded with a value kept. The club's and the crystal's answers
+  leave the hut for room 150, which an oldest game's rooms 0x80 and up never counted as an
+  arrival ("a room not exported").
+- The comes-back loop for an oldest game required the player still in the room shown, so it
+  stopped watching global 70 and 45 as soon as they moved the player to room 150.
+- 81 lies in no exported place, so it could never be carried for the pair loop.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldKeptValues** += {11, kWorldThingOwned + 44, {1,0,0,0}}.
+- **kWorldThingOwners** += {11, 44, 0}: the club is the shaman's once given.
+- **kWorldValueReaders, +3 rows:** 151 Person+21 Give 44, reading nothing; Give 81 reading
+  kWorldThingOwned + 44, one row for Zak (`kids` 1 << 1) and one for Annie, Melissa and Leslie
+  (1 << 2 | 1 << 3 | 1 << 4).
+- **kWorldComesBacks, +2 rows:** {11, 70, kWorldThingOwned + 44, 1, 150, 0, 1, 0} and
+  {11, 45, kWorldThingCharged + 81, 1, 150, 0, 1, 0}.
+- **kWorldGivenFroms** += {11, 134, 81}: 81 is carried as from room 134 (LFL 44), as 0642's 46.
+- **worldExportVersion:** Zak from 45 to 46 (offset 20 to 21), marked provisional.
+- 0642's kWorldGiveWatchers row {11, 151, 585, 579} already starts 585 for these Gives.
+
+**engines/scumm/scummverse_world_export.inc:**
+- The oldest-game comes-back loop also matches a row's global script once the player is in its
+  `to`, not only in the room shown.
+- **`cameTo`:** the `to` of the comes-back row a run just played. whyNot no longer rejects an
+  oldest game's room 0x80 or above when it is that room. It is reset after the reader loop.
+
+**engines/scummverse/sandbox.cpp:** the verbs self-test case "shaman", counted in the summary
+line ("; %d of %d of the shaman charging the crystal"). As Zak, carrying 44 and 81:
+- 81 given first: one line, still in 151, not charged, still carried.
+- 44 given: in room 150, 44 gone and the shaman's.
+- Back in 151, 81 given: in room 150, charged, still carried.
+- Saved, values forgotten and loaded: the charge and the owner kept.
+- Then as Annie, with the club the shaman's: 81 given says her two lines, not charged, still
+  carried.
+
+**Root:**
+- tools/test_panel.cpp: a 0643 block (the watcher and its stand, the three rows and their
+  `kids`, the owner row, both comes-backs, the given-from row, the kept values, v46).
+- Two older asserts relaxed: kWorldThingOwners' size `== 2` to `>= 2`, and the kids-row loop
+  also skips room 151.
+- tools/test_sandbox_engine.py: groups 35/36 "the shaman charging the crystal", checked from
+  zakv >= 46 (must be 1 of 1 when rooms 150 and 151 are exported).
+
+### Checks
+- Build rc 0. test_panel (ASan/UBSan): rc 0, 197 PASS.
+- **Zak-only export** (w-z4b) against 0642's (w-z3c):
+  - Answer keys equal: 9172 and 9172, none added or lost.
+  - Answers with a value kept: 386 to 396. The 10 new rows are all room 151's, the shaman
+    with 44 and 81. 44 goes to room 150 and leaves the owner value 1. 81 goes to room 150 and
+    leaves its charge at 1, as Zak with 44 given. The others' rows charge nothing. None lost.
+- **The verbs self-test** on it:
+  - "1 of 1 of the shaman charging the crystal"; "1 of 1 of Stonehenge" and "1 of 1 of Annie
+    joining" still.
+  - Zak pairs "1537 of 1946 (409 not tried)", as 0642.
+  - Exit 17, the known Atlantis fist line, as before.
+- **Mutations** (each applied alone, built, Zak exported again, the verbs self-test run, then
+  reverted; the tree was checked equal to its snapshot after each batch). All ten are caught:
+  - Q1, the club's row dropped: "the club given: not played into room 150 ...".
+  - Q2, the crystal not reading the club: "... given after the club: not charged ...".
+  - Q3, the others' row dropped: "Annie's crystal given once the club is his: not her own two
+    lines". The first run of Q3 passed, because the case only checked that Annie's Give charged
+    nothing, and her fallback answer charges nothing too. The case now counts her lines, and
+    the re-run catches it.
+  - Q4 and Q5, global 70 or 45 not in kWorldComesBacks: the club step, or the after-club step.
+  - Q6, the club's owner row dropped: Zak's record is refused when read ("not taken as its own
+    record takes it"). On the Zak-only export the verbs self-test then has 2 failed instead of
+    1 (the 1 is Atlantis's fist case, with no Atlantis export there), and the case reads 0 of
+    0. The suite's `sandbox()` fails any run that exits nonzero, so the suite would fail.
+  - Q7, 81's given-from row dropped: the after-club step.
+  - Q8, `cameTo` always 0, and Q9, the comes-back loop only in the room shown: the club step.
+  - Q10, the club's kept value dropped: the club step.
+- **Two full exports** (every game folder here, the same binary, run side by side), full-z4a
+  and full-z4b: identical (1273 files each, `diff -rq` empty, 2424 s and 2384 s). Against
+  0642's full export only zak-things.svo and the mark (zak-v45.svx to zak-v46.svx) differ.
+- **The full suite**, `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds
+  <full-z4a>`, in a separate tree whose engine and root equal this patch's: rc 0, 212 PASS
+  lines, 0 FAIL, 12 "sandbox selftest PASS".
+  - From it: "1 of 1 of the shaman charging the crystal", "1 of 1 of Stonehenge", "1 of 1 of
+    Annie joining", and Zak's two things "1537 of 1946 ... (409 not tried)".
+  - Its PASS line for Zak ends "...; 1 of the shaman charging the crystal".
+  - Doors: "1873 tried, 1861 through (1762 of 1770 at the door back)", the same as 0642.
+- **Chain:** 0642's index with 0643-engine.patch applied by `git apply --cached` gives tree
+  1d1aee16, this patch's index's own and the working tree's (CHAIN_OK). 0643-root.patch applied
+  to the 0642 root commit gives the 0643 root commit's tree (ROOT_OK).
+
+### Not done / not tested
+- The shaman's other things (33, 56, 55, 45, 79, class 128) and the dance's own picture are not
+  in this patch.
+- Story mode: tools/test_story_differential.py was not run (no build/stock-2.9.1 here).
+- test_talk_runtime and the TSan unit builds were not run; this patch does not touch them.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0642: zak 21; kWorldThingOwners: Zak's golf club
+  after the stack's (0630's battery; test_panel >= 8); kWorldGivenFroms: the
+  yellow crystal after 0499's stones, before 0642's 46 (== 6); export.inc:
+  0490's riderShown and 0643's cameTo both. replayed in stack18 over
+  0550-0613: its thing owner after 0630's, before 0610's kWorldValueOwners.
