@@ -50529,3 +50529,269 @@ fixes: the next room's session check reads "not this session" (rooms 28
 and 29 both have one), its "+ 2 and + 3 held" check reads + 2 0551's, its
 + 222 to + 236 range check a padding-row check. The patches bootstrap to
 the stacked tree. Not tested on an iPhone.
+
+## Patch 0557 — Fate of Atlantis's Algiers shop by the path: the keeper's bargain, 863 named and bought, 868 given, his catch at the door; his servant's talk, 286 and 865 given him; room 78's ways into the market (atlantis export version 60, provisional)
+
+Explore mode only; Story mode is unchanged (no Story-mode code is touched:
+the catalog, the export's talk pass and the sandbox engine only). Fate of
+Atlantis's export goes to version 60 ("atlantis-v60", catalog `? 35`),
+provisional: the stacker renumbers. Incremental on 0556. Item 10b of
+wip/dec22/atl15/design.md. Room 64's entry, objects 856 and 863, locals
+201, 202 and 205-211, room 29's entry and local 210, room 78's entry and
+locals 203 and 207, and global 95 were re-read with descumm. Nothing was
+copied: numbers only.
+
+### What the original does
+
+- **Room 64's entry** (the shop). With Bit 210 set (a path chosen), by Var
+  238: on the team's path (3, kept 0) 863 is put in state 0 with class 32
+  cleared (touchable) unless 863, 309 or 310 is owned, and actor 12
+  (costume 63, the keeper) stands in; Var 163 = 213. On the wits' (2, kept 1)
+  and the fists' (1, kept 2) Var 375 is drawn 1..3 while 0, 863 and 858 are
+  untouchable, actor 6 (costume 64, the servant) is put in (local 205, or
+  209 while Bit 274 is set); Var 163 = 206; on the fists' 865 goes to actor
+  6 first. With Bit 210 clear the keeper is there and 863 is left as the
+  room has it. Always local 210, which chains 201 while Bit 284 is set on
+  the team's path.
+- **The keeper's talk** (local 201): a main menu (choices 120-127) gated by
+  Bits 276, 277, 324, 278 with 282, 287 with 863 owned (126/127), 280 with
+  210 clear, and 123. Its 1426 menu's choice 120 needs 934 owned: Bits 323,
+  279, the end scene, then the 868 menu: 120 picks up 868 (room 65), sets
+  283 and loads room 29, whose local 210 brings the one played back with
+  284 set and 283 cleared; 121 sets 322. The 284 branch sets 287 and
+  offers the purchase (863 owned, Bit 278). The naming flow clears 863's
+  class 6 and sets Var 374 from its own local at @337F.
+- **863** (verb 11): Bit 282, 863 picked up. **The door 856** with 863 owned
+  and 278 clear: local 208, the catch menu: 120 gives 863 back (state 0,
+  [32,135]); 121 pays (Bit 278); otherwise to room 29.
+- **Local 206** (Give to actor 6; global 2 starts Var 163's script with the
+  thing, the giver and the actor): 286 owned by 6; with 272 clear Bit 343
+  and a menu: with 270 clear choice 121 (Bit 270, chains 202 [57]) and
+  122; with 270 set choice 120 (Bit 272, then local 207) and 122; with 272
+  set at once local 207. 865: a menu of 120-123 where the choice matching
+  375 (120/121/122 for 1/2/3) gives points and 865 to actor 6 (local 211).
+- **Local 207** (the errand): Bits 273, 274, 858's classes, points, the
+  servant to room 29, Bit 671. **Local 209**: 376 + 1, 274 cleared, the
+  servant back.
+- **Local 202** (the servant's talk) reads Bits 269-273, 276, 338, 339,
+  341, 343, Vars 375 and 376, and 865's owner.
+- **Room 78** (the alleys): local 207 (both doors' event, class 136) picks
+  the door by the one played's x (< 160: 1064), walks there, and sets Bit
+  320 only if actor 11's x is 128..167; then to room 29 (302 or 328). Actor
+  11 patrols there (local 203: x 200, 154, 95) while 865 is his. Room 29's
+  entry reads 320, clears it and puts actor 11 in.
+
+### What changes
+
+- **Catalog.**
+  - `kWorldTalks` +5 (room 64):
+    - PersonThing + 63 (the keeper, costume 63) reads Bit 278, gives 863,
+      also C863, kWorldAtlantisClass863, C934, Bits 322, 284, 287: 128
+      openings.
+    - PersonThing + 64 (the servant, 64) reads 238 (least 1), also 375,
+      Bits 270, 272, 273, 338: 128 openings.
+    - 286, Give, reads 238 (least 1), also Bits 272, 270: 8.
+    - 865, Give, reads 238 (least 1), also 375: 8.
+    - 856, Walk (the door's catch), reads C863, also Bit 278: 4.
+  - `kWorldKeptValues` +31: Bits 268, 270, 272-274, 276-284, 287, 288,
+    321-324, 338, 339, 341-346, 663, 671 (`{1}`); Var 375 (`{1, 2, 3}`).
+  - `kWorldKeptDraws` +1: `{4, 375, 1, 3, 64, 0, 0, 0}`.
+  - `kWorldCarriedValues` +2 through named provisional constants:
+    `kWorldAtlantisCarried286` = +25 (room 27), `kWorldAtlantisCarried868`
+    = +26 (room 65). +27 unused.
+  - `kWorldTalkBegins` +6 (each of the five with Bit 210 at 1; the
+    servant's with 238 at 1 for the export's start only).
+  - `kWorldTalksElsewhere` +4: the keeper's played on through room 29
+    (the 868 way and back); the servant's and the two gives from 238's 1.
+  - `kWorldCastGones` +2 (63 gone while 238 is set; 64 gone from 64) and
+    `kWorldCastBacks` +1 `{4, 64, 64, 238, 0}` (the servant back while 238
+    is set).
+  - `kWorldValueArrivals` +1: Bit 210 at 1 with 238 at 0 (`also` at 0):
+    863 touchable in its picture 0.
+  - New table **`kWorldTalkGives {game, room; int thing; short costume; int
+    var}`**, rows `{4, 64, 286, 64, 163}`, `{4, 64, 865, 64, 163}`,
+    `worldTalkGive()`: a thing given to one of the cast whose give script
+    answers with menus: its talk (kWorldTalks' row of that thing, Give).
+  - New table **`kWorldDoorTalks {game, room; int door, var; short value;
+    int unless}`**, row `{4, 64, 856, C863, 1, Bit 278}`,
+    `worldDoorTalk()`: a door whose script begins a talk instead of leaving.
+  - New table **`kWorldDoorFollows {game, room; int door, var; short value;
+    int unless, sets; short actor, x, y}`**, rows `{4, 78, 1064, 238, 1,
+    Bit 318, Bit 320, 11, 147, 120}` and the same for 1070.
+  - New table **`kWorldTalkGivenRooms {game; int thing}`**, row `{4, 868}`,
+    `worldTalkGivenRoom()`: a thing a talk's script picks up from a room of
+    its own and names as it gives it, filed as of its carried room.
+  - All new helpers are `static inline`; none compares row addresses.
+  - Version `? 35`, header "atlantis-v60 (provisional)".
+- **Export.**
+  - Talks: a kWorldTalkGives row's talk arrives with the costume's actor
+    there, the thing owned by the one played, and runs the script its
+    variable names with the thing, the giver and the actor.
+  - The things a talk gives: one of kWorldTalkGivenRooms is of its carried
+    room (868, room 65).
+  - kWorldDoorFollows checked: each door walked twice with its `var` so,
+    the actor held each frame at x (expected: they come along, room 29's
+    entry putting them in) and held away (expected: they stay); a
+    mismatch fails the export.
+- **Sandbox.**
+  - A Give to one of the cast with a kWorldTalkGives row of that thing,
+    room and costume begins that talk.
+  - Leaving by a door with a kWorldDoorTalks row while its value is so and
+    `unless` clear begins the door's talk instead (`doorTalkBegin`).
+  - `doorValues()` sets kWorldDoorFollows' `sets` on leaving by the door
+    while `var` is at `value` and `unless` is clear.
+  - New verbs self-test `atlantisShopPlayed()` (16 cases, below).
+
+### Deviations
+
+- **Var 374 is not modelled** (coordinator ruling (c)). Global 95, the
+  market trader's talk, reads five values at that talk: Bit 295 at @01C6,
+  C863 at @0A40, 863's class 6 at @0A4C, 372 at @161B and 373 at @1622 (and
+  @1A95), and compares them against 374 (@1602: 374 / 4 against 372, 374
+  mod 4 against 373). A derived match value needs 5 states with the class,
+  so the openings would be 2 * 4 * 4 * 2 * 5 = 320, or 256 with it in
+  place of Bit 295, against Talks::kMostOpenings 128 (and the file's u8
+  count caps at 255). Choice 123's text itself has 16 variants by 374
+  (@0A58-@11F6). So the trade happens only at his wish 0/0, however 863
+  was named; the self-test's case 10b shows it (1/2: nothing traded). A
+  wildcard opening (option (b)) is a later patch.
+- The keeper's talk drops Bit 282 (863 seen) from its values: the main
+  menu's pay choice (278 with 282) is not offered there; paying is still
+  possible at the door's catch. It drops 276, 277, 280, 321, 323, 324 too
+  (they gate questions only).
+- The servant's talk does not read Bits 269, 271, 276, 339, 341, 343, Var
+  376 nor 865 carried (they change lines and hints only): its hint lines
+  by 375 (which need 376 at 1..3) are not offered.
+- The servant does not leave on his errand (local 207's walk to room 29) or
+  come back by local 209; 376 is not counted. Points are not modelled.
+- Room 78: the original sets Bit 320 only while actor 11's patrol has him
+  at x 128..167; the new engine sets it on every leaving by 1064 or 1070 on
+  the wits' path (238 kept 1) until Bit 318, as he follows. The door taken
+  is the one walked to, not the one by the one played's x.
+- New export and sandbox mechanisms not in the design: kWorldTalkGives,
+  kWorldDoorTalks, kWorldDoorFollows and kWorldTalkGivenRooms (none needs a
+  new pseudo-value base). The servant is in by CastGones plus CastBacks
+  (a CastWhile only adds).
+- Allocations not used: kept classes +238..+248, ValueBits +52/+53,
+  sessions +5/+6, carried +27.
+
+### Tests
+
+- Build (`make -C build/null`): rc 0 (final sources).
+- `bin/run-all.sh` (AGENTS.md's portable tests, sanitizers): 21 passed, 0
+  failed: portrait, mobile_layout, seats, conversation, camera, tour,
+  tour-tsan, stage, panel, world, wander, wander-tsan, net, net-tsan,
+  restore, duel, duel-tsan, fists, fists-tsan, talks, talks-tsan.
+- CI's list (`ci-unit.sh`): bootstrap, startup, portrait, mobile_layout,
+  seats, conversation, text, net (ASan/UBSan), net (TSan), world,
+  talk_runtime: all PASS (rc 0).
+- `tools/test_panel.cpp` (pq.sh): 202 PASS, rc 0, the new 0557 case among
+  them (the five talks' rows and ways of beginning, 128/128/8/8/4, each
+  begun with Bit 210; Var 374 not kept; TalksElsewhere; kWorldTalkGives,
+  kWorldDoorTalks, kWorldDoorFollows, kWorldTalkGivenRooms; the cast by the
+  path; 375's draw and values; the arrival with `also` 238 at 0; 34 bits
+  kept; carried rows +25/+26, +27 unused; version 60). Widened: KeptDraws 3
+  → 4, CastGones rooms (63 and 64 in room 64), TalkBegins 33 → 39 and room
+  64's objects, the arrival `also` at 0 for room 64 (by fields), room 64
+  kept out of the Sternhart counts, Atlantis arrivals, kWorldCastBacks 2 →
+  3, and the Azores' Sophia's cast row found by its fields instead of as
+  the last row.
+- Atlantis-only export: rc 0, no warnings; versus 0556's (a-t10) only
+  atlantis-talks.svq, atlantis-things.svo and the version file differ.
+  Each of the 11 earlier Atlantis talks compared dumps the same as 0556's
+  (the office's arrival talk not compared by this dump); the
+  5 new ones: the keeper 128 openings / 2134 menus, the servant 128 / 96,
+  286's 8 / 9, 865's 8 / 3, the door's 4 / 2. The door-follow check ran
+  both doors both ways (an export mismatch otherwise, see M5).
+- Verbs self-test "Fate of Atlantis's shop" (Atlantis-only export and full
+  export): 16 of 16, 1 named, 1 bought, 3 given, 2 caught, 2 followed, 7
+  kept through saves and loads, 1 wish untraded, 0 failed: (1) team's path:
+  863 touchable, the keeper there, the servant not; no path chosen: 863
+  untouchable; (2) 863 named (choices 127, 120 with 287 set): class kept,
+  save/load; (3) bought on the way back (284; choice 124): 863 carried, 278
+  kept, save/load; (4) 868 for 934 (121, 120, 120, 120, 121, 120): 868
+  carried as of room 65, 287 kept, save/load; (5a, 5b) the door with 863
+  carried: his catch, not gone through; 120: 863 back, then gone through
+  without it; 121: paid (278), then gone through with it; (6) wits' path:
+  the servant there, the keeper not, 863 untouchable, 375 drawn 1..3, his
+  talk begun, the keeper's not; (7) 286 given on the fists' path: his menu,
+  286 gone, 121 then 124: 272 kept, save/load; (8a, 8b) 865 given with 375
+  at 2: choice 121 takes it (save/load), 120 does not; (9a-9d) room 78's
+  1064 and 1070 on the wits' path: into room 29 with Bit 320 (save/load);
+  not with 318 set, nor on the team's path; (10a) the market trader's trade
+  at his wish 0/0 with 863 named: 309 for 863; **(10b) at 1/2: nothing
+  traded (Var 374 unmodelled, the deviation)**.
+- 0556's market: 13 of 13, 0 failed. 0550's Monte Carlo: 4 of 4, 0 failed
+  (both runs). Verbs self-test on the full export: 0 failed; doors and tour
+  PASS. (On the Atlantis-only export the verbs check's overall count shows
+  the 2 mansion failures that an Atlantis-only export always gives, as in
+  0556.)
+- Mutations (each applied alone, test_panel, built, self-tested; M4, M4b and
+  M5 also Atlantis-exported):
+  - M1 the door talk's `unless` inverted (sandbox): cases 5a and 5b fail.
+  - M2 kWorldDoorFollows' value 1 → 2: test_panel fails; cases 9a and 9b
+    fail.
+  - M3 the give's costume check inverted (sandbox): cases 7, 8a and 8b
+    fail.
+  - M4b the export's give set-up skipped (the thing not owned by the one
+    played): cases 7 and 8a fail (export rc 0).
+  - M5 the export's follower held at its spot on both runs: the export
+    fails (both doors' mismatch).
+  - M6 kWorldAtlantisClass863 dropped from the keeper's values (in place of
+    Bit 282): **caught by test_panel only** (the self-test ran on the
+    unmutated export).
+  - M4 (only the export's addObjectToInventory removed, ownership kept) was
+    **not caught**: the export's bytes are identical, as both things are in
+    the inventory already there; M4b is the version that matters.
+- Full exports (all 12 game folders, final binary): two, byte-identical
+  (833 scenes, 387 characters, 12 verb panels); versus 0556's full export
+  (f-0556e) only atlantis-talks.svq, atlantis-things.svo and the version
+  file differ; the Atlantis files equal the Atlantis-only export's.
+- `tools/test_sandbox_engine.py game-data/mm-dos --worlds <final full
+  export>`: exit 0, 228 PASS lines, the new shop line among them.
+- Story differential (`test_story_differential.py --stock
+  (the builder's scratch) --worlds <final full export>`, slot 2): PASS,
+  all 12 games identical to stock 2.9.1 frame by frame, each also gone on
+  from its save identical.
+  Literal result line (`--stock (the builder's scratch) --worlds (the builder's scratch)`, the full export of 0557):
+
+  ```
+  PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:
+  ```
+
+- Chain check: 0557-engine.patch applied with `git apply --cached` on
+  0556's index gives the working tree's write-tree exactly (no new files).
+- No catalog row address compares or pointer differences in the added
+  lines; the three new helpers are `static inline`.
+- Not run: test_story_engine, test_playthrough_*, test_world_visit,
+  test_world_setup (no Story-mode code changed).
+
+### Counts for the stacker
+
+Catalog rows: kWorldTalks +5, kWorldKeptValues +31, kWorldKeptDraws +1,
+kWorldCarriedValues +2 (+25 kWorldAtlantisCarried286, +26
+kWorldAtlantisCarried868), kWorldTalkBegins +6, kWorldTalksElsewhere +4,
+kWorldCastGones +2, kWorldCastBacks +1, kWorldValueArrivals +1; new tables
+kWorldTalkGives (2 rows), kWorldDoorTalks (1), kWorldDoorFollows (2),
+kWorldTalkGivenRooms (1). Kept classes 0. ValueBits 0. Sessions 0. New
+pseudo-values 0. Atlantis version 60 (`? 35`), provisional. Engine diff: 4 files,
+504 lines added, 11 removed; root: tools/test_panel.cpp and
+tools/test_sandbox_engine.py, 132 added, 10 removed.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0556: atlantis 31 (v56; v60 as written): its version
+  floors in test_panel and the sandbox test read 56. Carried + 25 and + 26
+  (286, 868) after the stack's + 24, as written. Its kWorldKeptDraws row
+  given 0541's two fields (`apart`, `cls`: 0). Its builder's kWorldCastBacks
+  is the stack's kWorldCastGoneBacks (kWorldCastBacks is 0509's there): its
+  row and its test's uses take that name. Its WorldTalkGive and
+  WorldDoorTalk follow the stack's 0491 to 0508 talk helpers. Counts by the
+  stack's numbers: kept draws 6, talk begins 43. its test summary's `shop`
+  (AtlantisShop) clashed with 0507's `shop` (ShopPaid) in the same function
+  (a compile error, found by building): 0557's named algiersShop (its three
+  lines). 0564: its export loop read the builders' kWorldCastBacks, which is
+  the stack's kWorldCastGoneBacks (0509's kWorldCastBacks is another table):
+  named kWorldCastGoneBacks (two lines). Both amended into their commits,
+  every later one replayed (one 3-way merge, 0562's lines beside 0557's).
+  Not tested on an iPhone.
