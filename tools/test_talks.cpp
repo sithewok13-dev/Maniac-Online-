@@ -1333,7 +1333,7 @@ int main() {
 		for (const WorldTalkIcons &i : kWorldTalkIcons) assert(worldTalkIcons(i.game) == &i && i.slots > 0 && i.blankFirst <= i.blankLast && i.choice > 0);
 		int people = 0, things = 0, cone = 0, doug = 0, freaks = 0, gives = 0;
 		for (const WorldTalk &t : kWorldTalks) {
-			if (t.game != snm) continue;
+			if (t.game != snm || t.room == 57) continue; // (from 0521 room 57's, by its bits and giving the gourd: tools/test_panel.cpp's case)
 			people += t.object == kWorldPersonThing + t.costume;
 			things += t.object < kWorldPersonThing;
 			cone += t.room == 17 && t.object == 174 && t.costume == 81;

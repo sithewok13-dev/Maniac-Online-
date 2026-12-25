@@ -3008,7 +3008,7 @@ int main() {
 		for (int k = 11; k <= 14; ++k) assert(worldKeptValue(snm, kWorldClassValue + k) && !worldKeptClass(snm + 1, kWorldClassValue + k) && worldKeptClass(snm, kWorldClassValue + k)->game == snm);
 		int boxRows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders)
-			if (v.game == snm && v.room != 35 && v.room != 56 && v.room != 28 && v.room != 26 && v.room != 30 && v.room != 53 && v.room != 40 && v.room != 54 && v.room != 55) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's; from 0496 nor room 28's ball of twine's; from 0505 nor room 26's dunk booth's; from 0506 nor rooms 30's and 53's, the ice pick's and the cork's; from 0519 nor room 40's, the mini-vortex booth's; from 0520 nor rooms 54's and 55's, the hot tub's and its totems')
+			if (v.game == snm && v.room != 35 && v.room != 56 && v.room != 28 && v.room != 26 && v.room != 30 && v.room != 53 && v.room != 40 && v.room != 54 && v.room != 55 && v.room != 57) { ++boxRows; assert(v.kind == kWorldVerbUse && v.with && !v.need && (v.reads == kWorldClassValue + 11 || v.reads == kWorldClassValue + 12)); } // (from 0402 not the World of Fish's, below; from 0449 nor room 56's freezer's; from 0496 nor room 28's ball of twine's; from 0505 nor room 26's dunk booth's; from 0506 nor rooms 30's and 53's, the ice pick's and the cork's; from 0519 nor room 40's, the mini-vortex booth's; from 0520 nor rooms 54's and 55's, the hot tub's and its totems'; from 0521 nor room 57's, the gourd's person's)
 		assert(boxRows == 4 && worldExportVersion("samnmax") >= 36);
 	}
 	std::puts("PASS: from 0324 Sam & Max's box playing one carried thing on another, and its travel map's temporary save, in the catalog");
@@ -3028,6 +3028,7 @@ int main() {
 		bool found[3] = {false, false, false};
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.game != snm) { for (const auto &r : rows) assert(!(t.room == r[0] && t.costume == r[1] && t.object == kWorldPersonThing + r[1])); continue; }
+			if (t.room == 57) continue; // (from 0521 room 57's, by its bits: its own case below)
 			++talks; giving += t.gives != 0;
 			assert(t.kind == kWorldVerbTalk && !t.reads);
 			for (int k = 0; k < 3; ++k)
@@ -3418,7 +3419,7 @@ int main() {
 		assert(k && k == &kWorldSessions[1] && k->room == 40 && k->script == 204 && !k->verbs && !k->clock && !k->late && worldSessionIn(snm, 40) == session && !worldSessionIn(snm, 39));
 		const WorldSessionHold *h = worldSessionHold(snm, session);
 		assert(h && h->start == 378 && h->over > 0 && !worldSessionClock(snm, session) && !worldSessionHold(snm, kWorldSessionValue + 0) && !worldSessionHold(snm - 1, session));
-		assert(sizeof(kWorldSessionHolds) / sizeof(kWorldSessionHolds[0]) == 1 && sizeof(kWorldLeftSets) / sizeof(kWorldLeftSets[0]) == 1);
+		assert(sizeof(kWorldSessionHolds) / sizeof(kWorldSessionHolds[0]) == 1 && sizeof(kWorldLeftSets) / sizeof(kWorldLeftSets[0]) >= 1); // (from 0521 at least: room 57's after it)
 		const WorldKeptClass *a = worldKeptClass(snm, charged), *b = worldKeptClass(snm, unlooked);
 		assert(a == &kWorldKeptClasses[206] && a->object == 272 && a->cls == 29 && worldKeptClassValue(*a, true) == 1 && worldKeptClassValue(*a, false) == 0);
 		assert(b == &kWorldKeptClasses[207] && b->object == 272 && b->cls == 12 && worldKeptClassValue(*b, true) == 1);
@@ -3462,6 +3463,7 @@ int main() {
 			if (v.room == 54) {
 				assert(v.object == 515 && v.kind == kWorldVerbUse);
 				if (v.with == 272) { ++globe; assert(v.reads == kWorldClassValue + 206); }
+				else if (v.with == 548) assert(v.reads == 0x8000 + 171); // (from 0521 the gourd's)
 				else { ++pillow; assert(v.with == 428 && v.reads == 0x8000 + 172); }
 				continue;
 			}
@@ -3469,9 +3471,50 @@ int main() {
 			++totems[v.object - 522];
 		}
 		assert(globe == 1 && pillow == 1 && totems[0] == 1 && totems[1] == 1 && totems[2] == 1 && totems[3] == 1);
-		assert(worldExportVersion("samnmax") == kWorldExportVersion + 24);
+		assert(worldExportVersion("samnmax") >= kWorldExportVersion + 24); // (from 0521 on: its own case asks its version)
 	}
 	std::puts("PASS: from 0520 Sam & Max's hot tub given the charged snow globe and the pillow, its totems by their bits, in the catalog (export version 49)");
+	// (From 0521) Sam & Max's gourd: room 57's person (costume 296) of its
+	// cast; given John Muir's portrait (408) read by bit 135, its only row of
+	// room 57; the gourd given to the hot tub (room 54, 515) by bit 171; its talk by bit 137 and also 135 and 136, giving the gourd
+	// (548); 137 set by its exit while 135 is 1 (kWorldLeftSets' second
+	// row); 135 to 137 kept at 1; the version, 50.
+	{
+		using namespace WorldCatalog;
+		int snm = -1;
+		for (int g = 0; g < worldGameCount(); ++g) if (sameId(kWorldGames[g].gameid, "samnmax")) snm = g;
+		assert(snm >= 0);
+		bool cast = false;
+		for (const WorldCastGuest &c : kWorldCast) cast = cast || (c.game == snm && c.room == 57 && c.guest.costume == 296);
+		assert(cast);
+		for (int b = 135; b <= 137; ++b) assert(worldKeptValue(snm, 0x8000 + b) && worldKeptValueAs(snm, 0x8000 + b, 1) == 1 && worldKeptValueAs(snm, 0x8000 + b, 2) < 0 && !worldKeptValue(snm - 1, 0x8000 + b));
+		int rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != snm || v.room != 57) continue;
+			++rows;
+			assert(v.object == kWorldPersonThing + 296 && v.kind == kWorldVerbGive && v.with == 408 && v.reads == 0x8000 + 135 && !v.need && !v.later && !v.kids && !v.marks && !worldValueAlso(v));
+		}
+		assert(rows == 1);
+		int gourdOn = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) gourdOn += v.game == snm && v.room == 54 && v.object == 515 && v.kind == kWorldVerbUse && v.with == 548 && v.reads == 0x8000 + 171 && !v.need;
+		assert(gourdOn == 1);
+		int talks = 0;
+		for (const WorldTalk &t : kWorldTalks) {
+			if (t.game != snm || t.room != 57) continue;
+			++talks;
+			assert(t.object == kWorldPersonThing + 296 && t.kind == kWorldVerbTalk && t.costume == 296 && t.reads == 0x8000 + 137 && t.gives == 548 && t.also[0] == 0x8000 + 135 && t.also[1] == 0x8000 + 136 && !t.also[2]);
+		}
+		assert(talks == 1);
+		int sets = 0;
+		for (const WorldLeftSet &l : kWorldLeftSets) {
+			if (l.game != snm || l.room != 57) continue;
+			++sets;
+			assert(l.var == 0x8000 + 137 && l.to == 1 && l.whileVar == 0x8000 + 135 && l.whileValue == 1);
+		}
+		assert(sets == 1 && sizeof(kWorldLeftSets) / sizeof(kWorldLeftSets[0]) == 2);
+		assert(worldExportVersion("samnmax") == kWorldExportVersion + 25);
+	}
+	std::puts("PASS: from 0521 Sam & Max's gourd: room 57's person given John Muir's portrait, its exit, its talk giving the gourd, in the catalog (export version 50)");
 	// (From 0310) The Dig's start's three, which Boston's boot script gives
 	// him: the Pen Ultimate (40, room 1), the arming key (43, room 2, its
 	// cockpit, a place) and the flashlight (139, room 17); rows of a game

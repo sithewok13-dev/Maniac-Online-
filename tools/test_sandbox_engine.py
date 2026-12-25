@@ -3772,6 +3772,14 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s hot tub as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if tubCases:
             print(f'PASS: {stub.group(1)} of Sam & Max\'s hot tub played as a player plays it (the globe and the pillow given, the totems), {stub.group(3)} lines said, {stub.group(4)} kept')
+        # (From 0521, where its export is 0521's (samnmax-v50): the gourd.)
+        sgourd = re.search(r"selftest Sam & Max's gourd: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        gourdCases = 1 if exported_since(worlds, 'samnmax', 50) and all((worlds/f'samnmax-{room}.svw').exists() for room in (44, 57)) else 0
+        if (gourdCases and not sgourd) or (sgourd and (sgourd.group(5) != '0' or sgourd.group(1) != sgourd.group(2) or int(sgourd.group(2)) < gourdCases or
+                (gourdCases and (int(sgourd.group(3)) < 1 or int(sgourd.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s gourd as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if gourdCases:
+            print(f'PASS: {sgourd.group(1)} of Sam & Max\'s gourd played as a player plays it (the portrait given, out and back, the gourd taken), {sgourd.group(3)} lines said, {sgourd.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in

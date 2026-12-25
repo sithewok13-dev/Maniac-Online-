@@ -39153,3 +39153,138 @@ Not tested on an iPhone.
   value-reader loop's carried/place Look rows are Sam & Max's only (_game.id
   == GID_SAMNMAX), so Full Throttle's 0501 Look rows (rooms 45, 46) are not
   replayed into ft-things.svo.
+
+## Patch 0521 — Sam & Max's gourd: room 57's person of the cast, John Muir's portrait given, bit 137 set leaving, the talk giving the gourd, the gourd given to the hot tub (samnmax export version 50)
+
+Written on 0520 (samnmax export version 49), on the live tree at 0483
+(8591b97) with 0496, 0504 to 0506, 0519 and 0520. Plan: S/snm10/design.md,
+D5. Checked against the original's scripts, read with descumm; nothing
+was copied.
+
+- What was wrong, traced.
+  - Room 57's entry puts actor 4 in costume 296 and makes local 202 its
+    verb script (array 184).
+  - Local 202:
+    - verb 6 (Talk) starts global 114;
+    - verb 3 with John Muir's portrait (408, from room 44) starts local
+      201: a cut-scene, the portrait taken (global 56, its owner 0), and
+      bit 135 set;
+    - anything else: global 63.
+  - Room 57's exit: while bit 135 is set, bit 137 is set.
+  - Global 114 offers choice 1042 only with bits 135 and 137 set and 136
+    clear. Chosen: 136 set, and once the talk is over, the gourd (548) is
+    given (global 54).
+  - The hot tub (room 54, 515) with the gourd: bit 171, totem 524 and
+    pole 518, the gourd used up (0520's trace).
+  - Costume 296 was not of the cast, so room 57's talk was not exported
+    (0401). None of the three bits was kept, and no row set 137 on leaving.
+    The gourd could never be had.
+- Catalog.
+  - common/scummverse_world_cast.inc: a cast row {6, 57, 0, costume 296},
+    with a newly written name ("Vegetable likeness keeper"), personality
+    and three lines, and talk color 2 (its actor's). tools/world_cast.py
+    gets the same entry in EXTRA. The generator's research input
+    (build/foreign/cast/samnmax.json) is not in this tree, so the .inc row
+    was written by hand where the generator puts it (room 57's first
+    slot).
+  - kWorldKeptValues: bits 135, 136, 137, each {1}. No kept-class slot
+    and no new pseudo-value is used.
+  - kWorldValueReaders:
+    - {6, 57, kWorldPersonThing + 296, Give, 408} read by bit 135;
+    - {6, 54, 515, Use, 548} read by bit 171.
+    Both read their own bit, which no script reads there, so that the bit
+    is filed.
+  - kWorldTalks {6, 57, kWorldPersonThing + 296, Talk, costume 296, reads
+    137, gives 548, also 135 and 136}.
+  - kWorldLeftSets' second row {6, 57, bit 137, to 1, while bit 135 is 1}
+    (0519's table).
+  - samnmax 24 -> 25 (export version 50), with its version note.
+- Export and new engine: no code change; the rows above use 0519's and
+  0520's mechanisms.
+  - New verbs self-test case "Sam & Max's gourd" in samnmaxTalksPlayed:
+    1. The portrait carried into room 57; nothing kept.
+    2. The person talked to through the game's own controls: no 1042;
+       left by 999.
+    3. The portrait held from the box and given by a tap: its lines in
+       turn as recorded. Bit 135 is 1, the portrait is taken, and 137 and
+       136 are not set.
+    4. Talked to again: still no 1042.
+    5. Out by the car (541, to the travel map, room 10): 137 is 1. Back:
+       room 57 shown, as the map brings them (the map's own spots are its
+       export's).
+    6. Talked to: 1042 offered and chosen, its lines in turn; then 999.
+       The gourd is carried and 136 is 1.
+    7. Talked to again: no 1042.
+    8. Into room 54: the gourd on the hot tub, its lines. Bit 171 is 1,
+       the gourd is used up, totem 524 (room 55) is drawn, and room 54 is
+       not left.
+    9. A save and a load.
+    Its lines are counted as its own, not in the conversations' or hot
+    tub's counts, although it uses their helpers.
+  - New summary line "Sam & Max's gourd", checked by
+    tools/test_sandbox_engine.py from samnmax export 50.
+  - In 0519's mini-vortex case, a lambda's default argument is removed
+    (it warned -Wc++14-extensions under the project's C++11).
+- Tests (tools/test_panel.cpp, tools/test_talks.cpp,
+  tools/test_sandbox_engine.py).
+  - New test_panel case for the rows above.
+  - 0519's case allows more than one kWorldLeftSets row, and 0520's
+    allows the gourd's hot tub row; both version checks are now "at
+    least".
+  - 0401's S&M talk checks in test_panel and test_talks leave out room
+    57's talk, which reads bits and gives.
+  - The box-rows count leaves out room 57.
+- Results.
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed with the final 0521
+    tree. On the first try test_talks failed, before its 0401 check left
+    out room 57's talk.
+  - Sam & Max-only export against 0520's: samnmax-things.svo and
+    samnmax-talks.svq differ, a new samnmax-c296.svc (the person's
+    costume), and the marker (samnmax-v49.svx -> samnmax-v50.svx). The
+    export logs "548 the talk of room 57 gives carried". The left-set
+    check passed ("32905 turned to 1 by its exit while 32903 is 1"). 76
+    answers of two by a value kept (72 before).
+  - Verbs self-test: "Sam & Max's gourd: 1 of 1 ..., 11 lines said in
+    turn, 1 kept through saves and loads; 0 failed". 0519's and 0520's
+    cases: still 1 of 1, the same counts.
+  - Against 0520's verbs self-test, these lines changed:
+    - Sam & Max two things: 644 of 652 -> 646 of 654 (470 a usual
+      answer, 168 given to someone, 46 using up, 29 of several lines, 76
+      lines by someone else);
+    - held speakers: 61 -> 64.
+    These are the portrait given to the new person of the cast and the
+    gourd now carried. Every other line is the same; exit 17 as before.
+  - Doors and tour self-tests: the same as 0520's, exit 0.
+  - Mutations, each caught:
+    - by test_panel: the cast row's costume 296 -> 297; the left set's
+      whileVar 135 -> 136; the talk's reads 137 -> 136; the give row's
+      reads 135 -> 134; bit 137's kept value dropped; the gourd's hot tub
+      row read by 170; the version 25 -> 24;
+    - by the export's warning: the left set's `to` 1 -> 0
+      "(kWorldLeftSets".
+  - Rebuilt (rc 0) after 0519's bits row moved from + 16 to + 26, and
+    test_panel passed. The Sam & Max-only export is byte for byte the same,
+    with the same export warnings, and the verbs self-test is the same line
+    for line. ut/run-all.sh: 21 passed, 0 failed. The doors and tour
+    self-tests are the same.
+  - Two full exports of all 12 games with the final 0521 binary: byte for
+    byte the same as each other (1274 files). Against the live baseline
+    export (S/worlds-1, 8591b97), only Sam & Max files differ:
+    samnmax-things.svo, samnmax-talks.svq, the new samnmax-c296.svc, and the
+    marker (samnmax-v43.svx -> samnmax-v50.svx). Every Sam & Max file of the
+    full export is the same as the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0520's trees and give the
+    tested trees exactly.
+- Not modelled.
+  - The talk's other bits (133, 134, 138, 164): its other choices are
+    played by the talk export as recorded, but those bits are not kept.
+  - The dinosaur tooth (571) is still not carried by the export, so bit
+    170 and totem 523 cannot be given, and the ritual cannot be reached.
+  - A question for the user: the person's name, "Vegetable likeness
+    keeper", is newly written and generic. The research file that would
+    name them is not in this tree.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0520: applied as written (each game's version line
+  on the stack's).
