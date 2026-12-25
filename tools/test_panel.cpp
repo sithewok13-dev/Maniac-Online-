@@ -9124,12 +9124,44 @@ int main() {
 		const WorldValueArrival *lobby = worldValueArrival(dott, 47);
 		assert(lobby && lobby->var == begun && lobby->first == 1 && lobby[1].game == dott && lobby[1].room == 47 && lobby[1].var == mummyAt && lobby[1].first == 47 && lobby[1].last == 47);
 		const WorldValueArrival *desk = worldValueArrival(dott, 52), *show = worldValueArrival(dott, 54);
-		assert(desk && desk->var == begun && show && show->var == mummyAt && show->first == 54 && show->last == 54);
+		assert(desk && desk->var == begun && show && show->var == 0x8000 + 26 && show[1].var == mummyAt && show[1].first == 54 && show[1].last == 54); // (from 0518 after the row of the host gone, bit 26)
 		int gone = 0;
 		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == dott && c.var == begun && ((c.costume == 263 && c.room == 52) || (c.costume == 275 && c.room == 47));
 		assert(gone == 2);
 	}
 	std::puts("PASS: from 0517 Day of the Tentacle's mummy to the human show (the skates and the name tag on the mummy by bits 25 and 24, rooms 47 and 54 shown and back by global scripts 67 and 70; the registrar's tag by bits 16 and 80; rooms 47, 52 and 54 by bit 103 and 222) in the catalog");
+	// (From 0518) Day of the Tentacle's human show's preparation backstage
+	// (room 54) in the catalog: 100, 147 and 185 used with 561, and 147 and
+	// 185 with 563, read by 222; the fork (199) with 563 read by 224; 305
+	// given to or used with the host (562) read by 222, played on
+	// (kWorldPlaysOn); 563 played touchable; 147, 185 and 305 carried late (kWorldLateCarried); room 54's arrival by bit 26 too; 224 (1 and 2) and bits 26, 27
+	// and 84 kept, none at the start, read by no other row; export version 65.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 65);
+		const int prep = 224, hostGone = 0x8000 + 26, wigged = 0x8000 + 27, laughed = 0x8000 + 84;
+		for (int var : {prep, hostGone, wigged, laughed}) assert(worldKeptValue(dott, var) && !worldKeptStart(dott, var));
+		struct Want { int object; short kind, with; int reads; };
+		const Want want[] = {{561, kWorldVerbUse, 100, 222}, {563, kWorldVerbUse, 199, prep}, {561, kWorldVerbUse, 147, 222}, {563, kWorldVerbUse, 147, 222},
+			{561, kWorldVerbUse, 185, 222}, {563, kWorldVerbUse, 185, 222}, {562, kWorldVerbGive, 305, 222}, {562, kWorldVerbUse, 305, 222}};
+		int found = 0, here = 0;
+		for (const Want &w : want)
+			for (const WorldValueReader &v : kWorldValueReaders)
+				found += v.game == dott && v.room == 54 && v.object == w.object && v.kind == w.kind && v.with == w.with && !v.need && v.reads == w.reads && !worldValueAlso(v);
+		for (const WorldValueReader &v : kWorldValueReaders) here += v.game == dott && (v.room == 54 || v.reads == prep || v.reads == hostGone || v.reads == wigged || v.reads == laughed);
+		assert(found == 8 && here == 8);
+		assert(worldValueRevealed(dott, 54, 563) && !worldValueRevealed(dott, 54, 561) && !worldValueRevealed(dott, 54, 562));
+		assert(worldPlaysOn(dott, 54, 562, 305) && !worldPlaysOn(dott, 54, 561, 100));
+		int lateTaken = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) lateTaken += l.game == dott && (l.thing == 147 || l.thing == 185 || l.thing == 305);
+		assert(lateTaken == 3);
+		const WorldValueArrival *gone = worldValueArrival(dott, 54);
+		assert(gone && gone->var == hostGone && gone->first == 1 && gone->also == 222 && gone->alsoValue == 54 && gone[1].game == dott && gone[1].room == 54 && gone[1].var == 222 && !gone[1].also && !worldArrivalNeed(gone[1]));
+	}
+	std::puts("PASS: from 0518 Day of the Tentacle's human show's preparation backstage (room 54's 561 and 563 used with 100, 147, 185 and the fork, the host given 305, played on, by 222 and 224) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

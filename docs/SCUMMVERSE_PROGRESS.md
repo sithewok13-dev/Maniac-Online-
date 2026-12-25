@@ -38715,3 +38715,134 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0516: applied as written (each game's version line
   on the stack's).
+
+## Patch 0518 — Day of the Tentacle's human show prepared backstage (room 54): the mummy's steps by 224 and bits 27 and 84, the host given 305 and gone by bit 26 (tentacle export version 65)
+
+Written on 0517 (tentacle v64), which sits on live 8591b97 (0483) plus
+0488 and 0516. Built by dottd from dott16's design, section D4.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted.
+
+### What the original does
+- Room 54's entry (local script 209), with 222 at 54 (the mummy
+  backstage, from 0517):
+  - makes 561 and the contestants (569 to 571) touchable;
+  - with bit 26 clear, puts the host (actor of costume 275) in and makes
+    562 touchable;
+  - with bit 26 set, puts the host out and makes 562 untouchable.
+  Without 222 at 54, it puts the room's things away.
+- **100 used with 561:** local 201, a cut-scene. It sets 224 to 1, uses
+  up 100, and draws 563 and makes it touchable.
+- **The fork (199) used with 563:** 199's verb 13 hands the sentence to
+  563's verb 30. With 224 at 1, local 202 sets 224 to 2, makes 563
+  untouchable and shows 568.
+- **147 used with 561 or 563:** local 205. It sets bit 27, uses up 147
+  and draws 564.
+- **185 used with 561 or 563:** local 204. It sets bit 84, uses up 185
+  and draws 572.
+- **305 given to the host (562), or used with him:** local 207, a long
+  cut-scene of people walking on and off (global 71). At its end it sets
+  bit 26, uses up 305 and makes 562 untouchable.
+- 147 (room 21), 185 (room 26) and 305 (room 34) can each be taken only
+  after another answer in their own room makes them touchable.
+
+### Before
+- Room 54's things answered with plain lines. 147, 185 and 305 were
+  never carried in the export's runs, so their rows could not be played.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders** (room 54):
+  - 561 Use with 100, read by 222;
+  - 563 Use with 199, read by 224;
+  - 561 and 563 Use with 147, read by 222;
+  - 561 and 563 Use with 185, read by 222;
+  - 562 Give and Use with 305, read by 222.
+- **kWorldKeptValues:** 224 (1 and 2), bits 26, 27 and 84. None at the
+  start.
+- **kWorldPlaysOn:** {54, 562, 305}. Local 207's long cut-scene is played
+  on, not skipped.
+- **kWorldValueRevealeds:** 54:563.
+- **kWorldLateCarried:** 147, 185 and 305.
+- **kWorldValueArrivals:** room 54 by bit 26 with `also` 222 at 54
+  (the host gone), before 0517's row of 222 alone. This is the same
+  pattern as 0423's room 39.
+- tentacle export version 64 to 65.
+
+**Self-test (engines/scummverse/sandbox.cpp, tentacleThingsPlayed):** one
+case more, the 35th.
+- Setup: 222 at 54 and bits 103, 24 and 25 set; 100, 199, 147, 185 and
+  305 carried from their rooms.
+- Checks:
+  - 561 and the host shown, 563 not;
+  - 100 on 561: 224 at 1, 563 shown;
+  - the fork on 563: 224 at 2, 563 gone;
+  - 147 on 561: bit 27;
+  - 185 on 561: bit 84;
+  - 305 given to the host: bit 26, the host gone, still in room 54;
+  - after a save and a load: all kept, and room 54 entered again shows
+    561 but not the host or 563.
+
+**Tests:**
+- tools/test_panel.cpp: a 0518 check of the 8 readers (and no other
+  readers of 224, 26, 27 or 84), the revealed row, PlaysOn, the late
+  carried, the arrival rows and the version. 0517's arrival assert is
+  rewritten to look past the new row.
+- tools/test_sandbox_engine.py: 35 Day of the Tentacle cases from v65.
+
+### Design changes (found by tracing; please confirm)
+1. **147, 185 and 305 are carried late (kWorldLateCarried).** Without
+   that, the export warns that they are never carried and files none of
+   their rows. The design did not list it.
+2. **The host gone needs its own arrival row** (bit 26 with `also` 222
+   at 54). Without it, the case's save-and-load check failed: on entering
+   again, room 54 is played by the bare 222 row, which knows nothing of
+   the host gone. A second row of 222 at 54 with `also` bit 26 at 0/1
+   filed the room's things' answers twice ("an answer twice"), so the
+   row is keyed by bit 26 instead.
+
+### How it was tested
+- Build (make -j2): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0517's export, only tentacle-things.svo changed, and the
+    v64 marker became v65.
+  - No warnings for rooms 21, 26, 34 or 54.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 35 of 35 (0517: 34 of 34).
+  - Day of the Tentacle: 4241 of 4732 records (0517: 4241 of 4708).
+  - Two things: 9855 of 9984 records, 129 not tried (0517: 9319 of 9445,
+    126). 147, 185 and 305 are carried by 0517's branch for late-carried
+    things.
+  - Given through: 158 own answers of Give (0517: 156), 3 of 3 played.
+  - No other line changed.
+- Doors self-test: exit 0, the same as 0517 (1877 tried, 1865 through,
+  0 failed).
+- Tour self-test: exit 0, the same as 0517.
+- **tools/test_sandbox_engine.py, the full run on this export:** exit 0,
+  212 PASS, including 35 Day of the Tentacle cases. 0488's run stopped at
+  its switch step for want of an absolute configure; this tree is
+  configured with the absolute path and passes it.
+- This patch was first checked against 0517 before 0517's carry branch;
+  then the not-tried count was 1075. The final tree was rebuilt and
+  rechecked (make, ut, verbs, doors, tour, test_sandbox_engine.py) on the
+  same exports. The branch is in the self-test only, which the export
+  does not run.
+- Mutations, each on the D4 tree with a debug tentacle export and the
+  verbs self-test:
+  - 224 not kept: caught by test_panel. The self-test drops the case
+    (34 of 34), which test_sandbox_engine.py's count of 35 would catch.
+  - 563's row read by 222: caught by test_panel (8 readers expected).
+    The case drops as above.
+  - The PlaysOn row gone: caught by test_panel only. The export gave no
+    warning and the self-test still played the case (35 of 35). Most likely the
+    skipped cut-scene still leaves bit 26 set and the host gone, which is
+    all the case checks. Not traced.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0517: applied as written (each game's version line
+  on the stack's).
