@@ -10024,6 +10024,42 @@ int main() {
 		for (const WorldValueOwner &o : kWorldValueOwners) assert(o.game >= 0 && o.game < games && worldKeptValue(o.game, o.var) && o.object > 0);
 	}
 	std::puts("PASS: from 0610 Day of the Tentacle's lobby's guard in the finale (room 31: kWorldLobbyBits by bits 186, 357 and 185; its doors read by it, its entry live, its arrivals, the 15 s clocks of local script 203, the guard's cast, the ball's owner by bit 357, the lobby left plain without them) in the catalog");
+	// (From 0611 Day of the Tentacle's finale doors and stairs, refused while
+	// Bernard is small: seven readers by bit 185 alone (31's 263 Open and
+	// Close and 260 Walk, 41's 415 and 32's 273 Open and Close),
+	// no `with`, no `also`; none on room 30's 247 (out of reach in each run); the lobby's own (262, 261, 264) still by
+	// kWorldLobbyBits, not by 185; the stairs not read by 186; export
+	// version 69 (provisional).)
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 69);
+		const int small = 0x8000 + 185;
+		struct Want { int room, object, kind; bool seen; } want[] = {
+			{31, 263, kWorldVerbOpen, false}, {31, 263, kWorldVerbClose, false}, {31, 260, kWorldVerbWalk, false},
+			{41, 415, kWorldVerbOpen, false},
+			{41, 415, kWorldVerbClose, false}, {32, 273, kWorldVerbOpen, false}, {32, 273, kWorldVerbClose, false}};
+		int reads = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != dott) continue;
+			const bool door = (v.room == 31 && (v.object == 263 || v.object == 260)) || (v.room == 30 && v.object == 247) || (v.room == 41 && v.object == 415) || (v.room == 32 && v.object == 273);
+			if (!door) continue;
+			if (v.object == 260) assert(v.reads != 0x8000 + 186);
+			if (v.reads != small) continue;
+			assert(!v.with && !v.need && !worldValueAlso(v) && !v.bare && !v.powered && !v.later && !v.kids && !v.marks);
+			bool found = false;
+			for (Want &w : want) if (w.room == v.room && w.object == v.object && w.kind == v.kind) { assert(!w.seen); w.seen = found = true; }
+			assert(found);
+			++reads;
+		}
+		assert(reads == 7);
+		for (const Want &w : want) assert(w.seen);
+		for (const WorldValueReader &v : kWorldValueReaders)
+			if (v.game == dott && v.room == 31 && (v.object == 262 || v.object == 261 || v.object == 264)) assert(v.reads == kWorldLobbyBits);
+	}
+	std::puts("PASS: from 0611 Day of the Tentacle's finale doors and stairs refused while Bernard is small (seven readers by bit 185: rooms 31, 41 and 32) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;

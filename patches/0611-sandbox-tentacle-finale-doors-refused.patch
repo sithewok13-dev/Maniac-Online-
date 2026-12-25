@@ -1,0 +1,102 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index cefba445..783f4184 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -1117,9 +1117,12 @@ static const int kWorldExportVersion = 25;
+ // the 15 s grow-back by local script 203; the guard gone with the ball
+ // taken, bit 357; the export's runs with room 31's entry live): "tentacle-v68"
+ // (provisional: the stacker renumbers).
++// From 0611 Day of the Tentacle's (the finale's doors and stairs refused
++// while Bernard is small, bit 185: 31's 263 and 260, 41's 415 and 32's
++// 273): "tentacle-v69" (provisional: the stacker renumbers).
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+-	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 43 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610) */
++	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 44 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536, 43 from 0610, 44 from 0611) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 42 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593)
+@@ -5573,6 +5576,12 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{5, 31, 262, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 262, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
+ 	{5, 31, 262, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 261, kWorldVerbWalk, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
+ 	{5, 31, 264, kWorldVerbOpen, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0}, {5, 31, 264, kWorldVerbClose, 0, 0, 0, 0, kWorldLobbyBits, 0, 0, 0},
++	// (from 0611 the finale's doors and stairs refused while Bernard is small;
++	// not room 30's 247: each of its export's runs answers out of reach)
++	{5, 31, 263, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0}, {5, 31, 263, kWorldVerbClose, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
++	{5, 31, 260, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0}, {5, 41, 415, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
++	{5, 41, 415, kWorldVerbClose, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0}, {5, 32, 273, kWorldVerbOpen, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
++	{5, 32, 273, kWorldVerbClose, 0, 0, 0, 0, 0x8000 + 185, 0, 0, 0},
+ 	// (From 0516 the past's room 23 (its things 158 to 163, its local
+ 	// scripts 203, 204 and 205 and global script 27, read with descumm,
+ 	// nothing copied). 160 starts untouchable; 158 used with bit 49 clear
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 0fb6ba7f..3357c6d7 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -17045,6 +17045,66 @@ SandboxEngine::TentacleThings SandboxEngine::tentacleThingsPlayed() {
+ 				"the lobby's guard gone not kept through a save and a load");
+ 			if (ok) { ++c.played; ++c.kept; }
+ 		}
++		// (From 0611, where its export has them, "tentacle-v67" (provisional):
++		// the finale's doors and stairs refused while Bernard is small, a case
++		// more (each door's own Open and Close, read with descumm, nothing
++		// copied). Bit 186 set; in rooms 31, 41 and 32 each door (263, 415,
++		// 273) opened small: a line, still shut; opened big: open;
++		// shut small: a line, still open; shut big: shut. The lobby's stairs
++		// (260) walked small: a line, still there; big: room 34. Small kept
++		// through a save and a load, the stairs refused again. Each place's
++		// own grow-back clock is held for the case: 0488's case counts it.
++		// Not room 30's 247: each of its export's runs answers out of reach.)
++		const bool smallDoors = ok && installed(g, 42) && PanelBridge::valueAnswered(g, 31, 263, kWorldVerbOpen, 0, 0, 0, worldValueKey(1, 0)) &&
++			PanelBridge::valueAnswered(g, 31, 260, kWorldVerbWalk, 0, 0, 0, worldValueKey(1, 0));
++		if (smallDoors) {
++			what = "Day of the Tentacle's finale: doors and stairs refused while small (rooms 31, 41 and 32)";
++			++c.cases;
++			fresh();
++			auto settleDoors = [&]() { for (int t = 0; t < 20000 && (StageBridge::moving(_player) || _action || !_saying.empty() || _going.room || _holding.kind); ++t) step(1); };
++			auto hold = [&]() { _clockArmed = false; _clockTicks = 0; _clockAfter = -1; _clockAfterRow = -1; };
++			auto smallNow = [&](bool on) { if (on) _kept[g * 65536 + small] = 1; else _kept.erase(g * 65536 + small); hold(); };
++			auto quiet = [&]() { _speech.clear(); _notice.clear(); _saying.clear(); _speechClock = _noticeClock = 0; };
++			auto doorTap = [&](int kind, int id) { quiet(); const bool done = tap(kind, id); settleDoors(); return done; };
++			auto walkDoor = [&](int room, int object) {
++				const WorldMap *map = worldMap(g);
++				int l = -1;
++				for (int n = 0; map && n < map->linkCount && l < 0; ++n) if (map->links[n].room == room && map->links[n].object == object) l = n;
++				quiet();
++				const bool went = l >= 0 && _game == g && _room == room && travel(l);
++				settleDoors();
++				return went;
++			};
++			// One door: opened and shut, small and big, as its game has it.
++			auto door = [&](int room, int id) {
++				if (!enter(g, room, 0, problem)) return false;
++				hold();
++				const int shut = pictureHere(id);
++				smallNow(true);
++				doorTap(kWorldVerbOpen, id);
++				const bool openRefused = pictureHere(id) == shut && _room == room && keptValue(g, small) == 1;
++				smallNow(false);
++				doorTap(kWorldVerbOpen, id);
++				const int open = pictureHere(id);
++				smallNow(true);
++				doorTap(kWorldVerbClose, id);
++				const bool closeRefused = open != shut && pictureHere(id) == open && _room == room;
++				smallNow(false);
++				doorTap(kWorldVerbClose, id);
++				return openRefused && closeRefused && pictureHere(id) == shut;
++			};
++			_kept[g * 65536 + finaleOn] = 1;
++			smallNow(false);
++			ok = check(door(31, 263), "the lobby's 263 opened or shut small not as its game has it (a line while bit 185 is set)");
++			ok = ok && check(door(41, 415), "room 41's 415 opened or shut small not as its game has it (a line while bit 185 is set)");
++			ok = ok && check(door(32, 273), "room 32's 273 opened or shut small not as its game has it (a line while bit 185 is set)");
++			ok = ok && check(enter(g, 31, 0, problem) && (smallNow(true), !walkDoor(31, 260)) && _room == 31 && keptValue(g, small) == 1,
++				"the lobby's stairs (260) climbed small (a line while bit 185 is set)");
++			ok = ok && check(saved() && keptValue(g, small) == 1 && enter(g, 31, 0, problem) && (hold(), !walkDoor(31, 260)) && _room == 31,
++				"small Bernard not kept through a save and a load (the lobby's stairs climbed)");
++			ok = ok && check((smallNow(false), walkDoor(31, 260)) && _room == 34, "the lobby's stairs (260) not climbed big to room 34");
++			if (ok) { ++c.played; ++c.kept; }
++		}
+ 	}
+ 	// (From 0477, where its export has them, "tentacle-v60": Laverne's
+ 	// disguise and the lobby's guards as a player plays them, a case more.

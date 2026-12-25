@@ -43722,3 +43722,143 @@ Not tested on an iPhone.
   its own after the stack's samnmax person; test_panel's arrival checks take
   its lobby. Its worldValueClockIndex is the one 0680 keeps (0680 adds none
   again).
+
+## Patch 0611 — Day of the Tentacle's finale: doors and stairs refused while Bernard is small (rooms 31, 41 and 32; tentacle export version 69)
+
+Written on the rebased 0610 (tentacle v68), on 0536. Built by dottbuild from dott17's design,
+section D8b.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted at the end of the run.
+
+### What the original does
+Each door's own script reads bit 185 (Bernard small) with the door's
+state:
+- 31:263 Open with the door shut and bit 185 set: a line. Close with it
+  open and bit 185 set: a line. Otherwise the door script (globals 98/99)
+  opens or shuts it.
+- 41:415 Open with it shut and bit 185 set: a line. Close with bit 185
+  set: a line.
+- 32:273 Open with it shut and bit 185 set: a line. Its Close goes
+  through its verb 13 hook; with bit 185 set: a line.
+- 31:260 (the stairs to room 34) walked with bit 185 set: a line.
+  Otherwise on to room 34.
+- Walking through an open door has no bit 185 test.
+
+### Before
+No rows read bit 185 on these doors, so small Bernard opened them and
+climbed the stairs. After 0610 he is small often.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueReaders** by bit 185 alone (no `with`, no `also`):
+  - 31:263 Open and Close;
+  - 31:260 Walk;
+  - 41:415 Open and Close;
+  - 32:273 Open and Close.
+  31:262, 261 and 264 stay 0610's, read by kWorldLobbyBits.
+- tentacle export version 68 to 69 (provisional).
+
+**Self-test (tentacleThingsPlayed):** case `small doors`, the 39th, from a
+fresh start with bit 186 set.
+- In rooms 31, 41 and 32, for each door (263, 415, 273):
+  - opened small: still shut;
+  - opened big: open;
+  - shut small: still open;
+  - shut big: shut.
+- The lobby's stairs (260): walked small, still in 31; after a save and a
+  load, still small and refused again; walked big, room 34.
+- Each place's own grow-back clock (0488) is held for the case, because
+  0488's case already counts it.
+
+**Tests:**
+- tools/test_panel.cpp, a 0611 block, checks:
+  - exactly the seven readers by bit 185 on these doors;
+  - none on 30:247, and none on 260 by bit 186;
+  - 262, 261 and 264 still read by kWorldLobbyBits only;
+  - version 69 or more.
+- tools/test_sandbox_engine.py: 39 Day of the Tentacle cases from v69.
+
+### Design changes (found by tracing; please confirm)
+1. **No rows on 30:247.** Every export run of it answers the game's
+   out-of-reach line, the same at bit 185 0 and 1, from pictures 0, 1 and
+   3. Its scene's picture is 0, while the game's shut state is 1. Rows on
+   it would only file that line, and plain Open on 247 would then say the
+   line instead of opening. So seven readers, not nine. Left for D10.
+2. The design's "missing row" on 41:423 Pick up already exists from 0480
+   (kWorldValueAlsos with 185). Nothing added.
+
+### Rebased onto 0535 and 0536
+- Only the version line and history (tentacle 44 from 0611), its version
+  comment (v69), test_panel's version assert and the test script's case
+  line (39 from v69) conflicted; the rows themselves applied as they were.
+
+### How it was tested (this version, on 0536)
+The full checks ran once, on the final tree (0536 + 0610 to 0613: engine
+tree 2613a36c, root tree 9ea1e358). Each of 0610, 0611 and 0612 was also
+built on its own and checked with test_panel (ASan/UBSan) and a
+tentacle-only debug export with the verbs self-test.
+- Build (make): rc 0.
+- CI's build.yml list, with its flags: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net (ASan/UBSan), test_net (TSan), test_world (with
+  scummverse_world.cpp) and test_talk_runtime: all exit 0.
+- ut/run-all.sh, 21 of 21: portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan. All pass.
+- Two full exports: byte-identical (diff -r empty). Against 0536's export,
+  tentacle-c301.svc is new, tentacle-things.svo and tentacle-talks.svq
+  differ, and the v67 marker became v70. Nothing else changed.
+- Verbs self-test: exit 0. Day of the Tentacle's things: 40 of 40 (0536:
+  37 of 37). Day of the Tentacle: 4271 of 4770 records, as 0536. Two
+  things: 10071 of 10206 (0536: 10072 of 10207): the room 59 record
+  traced in doc-0610.
+- Doors self-test: exit 0, as 0536 (1879 tried, 1867 through). Tour
+  self-test: exit 0.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- git apply --cached chain from live through 0488, 0516, 0517, 0518, 0535,
+  0536 and 0610 to 0613: the trees above.
+- Story differential: not run (no stock 2.9.1 build in this session).
+  Story mode is not touched.
+- Debug run of 0611 (engine 36635c02, root cdcce3ce): test_panel PASS,
+  DOTT 39 of 39.
+- Mutation on the final tree: 415's Close row gone: caught by test_panel
+  (seven readers) and the self-test ("room 41's 415 opened or shut small
+  not as its game has it").
+
+### How it was tested (first delivery, on the 0518 chain)
+- Build (make -j4): rc 0.
+- ut/run-all.sh: 21/21 PASS, run alone. A first run alongside 0612's
+  shared one work folder and failed talks for that reason; rerun in its
+  own folder, 21/21.
+- tools/test_panel.cpp with ASan/UBSan: PASS, including the 0611 block.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0610's export, only tentacle-things.svo changed, and the v66
+    marker became v67.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 37 of 37 (0610: 36 of 36).
+  - Day of the Tentacle: 4241 of 4732 records, and two things 9854 of
+    9983: the same as 0610.
+  - No other line changed.
+- Doors self-test: exit 0, the same as 0610 (1877 tried, 1865 through).
+- Tour self-test: exit 0.
+- tools/test_sandbox_engine.py, the full run on this export: exit 0, 212
+  PASS, including 37 Day of the Tentacle cases.
+- Mutations:
+  - 260's row read by bit 186: caught by test_panel.
+  - 415's Close row gone: caught by test_panel (seven readers expected)
+    and the self-test ("room 41's 415 opened or shut small not as its game
+    has it").
+- git apply --cached chain from live through 0611: engine tree 75932ec3,
+  root tree cdb5af17, the trees these patches were made from.
+- A first full run of this patch built the 0610 tree by mistake (a
+  script's path); it was discarded and the checks above rerun on this
+  tree.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0610: tentacle 44 (v69 as written); merged clean but
+  for the version line.
