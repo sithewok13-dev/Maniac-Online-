@@ -51384,3 +51384,15 @@ Not tested on an iPhone.
   alsos 8. Its held-row total (137 + 27 + 12 + 7 + 37 + 14 as written) reads
   the stack's: 150 kept classes, 27 ValueBits, 1 carried (counted from the
   stacked catalog). Not tested on an iPhone.
+
+### 0570 regenerated (stack20)
+
+Landed 0570 come after patches new in this stack (file order), so they are
+regenerated against the tree up to 0565. Each keeps its own change;
+context, catalog positions, counts and export-version notes differ
+(conflict and renumbering only). indy3 35 as written (v60): no
+renumbering. replay.py appended its version note a third time ("35 from
+0570" thrice); 0571's resolution puts back its builder's text (twice, as
+written). It fills kept + 133, so 0565's held-row total is one off at
+0570's own commit; set right in 0571's (148 + 27 + 1). The patches
+bootstrap to the stacked tree. Not tested on an iPhone.
