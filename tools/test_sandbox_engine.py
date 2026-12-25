@@ -802,20 +802,22 @@ def check_stones(worlds):
     return len(rows) + 1
 
 
-def talk_steps(path, room, obj, kind, taken=False, ways=None):
+def talk_steps(path, room, obj, kind, taken=False, ways=None, moneys=None):
     """(From 0373) A talks file's ("SVQ2" to "SVQ4", see
     common/scummverse_talks.h; from 0462 "SVQ5" and "SVQ6" too) talk of that place, thing and verb kind: the
     value it reads and its steps (openings' and choices'), each its leaves
     (variable, value) and the things it gives (room, object); None, none.
     (From 0375 with `taken`, each step the things it takes too, third.)
     (From 0468 with `ways` a list: its ways of beginning's money, (from, to),
-    then each choice's text (bytes), appended to it.)"""
+    then each choice's text (bytes), appended to it. From 0507 with `moneys` a
+    list: each step's money, appended to it, as its steps are.)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
     if data[:3] != b'SVQ' or data[3:4] not in (b'2', b'3', b'4', b'5', b'6'):  # (from 0462 0421's and 0462's too)
         return None
     version, p = int(data[3:4]), 10
+    moneyed = []
 
     def text(p):
         return p + 1 + data[p]
@@ -828,6 +830,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
             p = text(p + 5)  # (speaker, costume, colour; its text)
         count, p = data[p], p + 1
         leaves = [struct.unpack_from('<Hi', data, p + 6 * k) for k in range(count)]
+        money = struct.unpack_from('<i', data, p + 6 * count)[0]
         p += 6 * count + 4  # (and its money)
         count, p, given = data[p], p + 1, []
         for _ in range(count):
@@ -841,6 +844,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
             p += 1 + 3 * data[p]  # (touches)
         if version >= 5:
             p += 1 + 6 * data[p]  # (from 0462 0421's things of other places)
+        moneyed.append(money)
         return p, ((leaves, given, took) if taken else (leaves, given))
     talks, p = data[p], p + 1
     for _ in range(talks):
@@ -851,6 +855,7 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
         menus, openings = struct.unpack_from('<HB', data, p)
         p += 3
         steps, found = [], []
+        moneyed.clear()
         for _ in range(openings):
             found.append(struct.unpack_from('<ii', data, p + 2 + 2 * also))
             p, st = step(p + 2 + 2 * also + 8)
@@ -864,8 +869,43 @@ def talk_steps(path, room, obj, kind, taken=False, ways=None):
         if (troom, tobj, tkind) == (room, obj, kind):
             if ways is not None:
                 ways.extend(found)
+            if moneys is not None:
+                moneys.extend(moneyed)
             return reads, steps
     return None
+
+
+def check_shop_paid(worlds):
+    # (From 0507) Monkey Island's shop's door (room 30, 401: Walk), wherever
+    # its export is 0507's (monkey-v46): its talk filed, read by the sword
+    # carried (kWorldCarriedValue + 14) and the shovel too (+ 15); a step
+    # paying 100 that leaves bit 98 set, one paying 75 that leaves 99; and
+    # Captain Smirk's (room 43, 592: Open), read by bit 106, a step paying
+    # 30 that leaves bit 107 set, as room 30's local scripts 204 and 211 and
+    # global script 57 have them, read with descumm. Before, neither was.
+    talks = worlds/'monkey-talks.svq'
+    if not exported_since(worlds, 'monkey', 46) or not talks.exists() or not (worlds/'monkey-30.svw').exists():
+        return 0
+    ways, moneys = [], []
+    found = talk_steps(talks, 30, 401, 1, ways=ways, moneys=moneys)
+    if not found:
+        raise SystemExit('FAIL: Monkey Island\'s shop\'s door\'s talk (room 30) not filed (export monkey again: tools/export_worlds.py)')
+    reads, steps = found
+    swords = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 98) == 1]
+    shovels = [m for (leaves, _), m in zip(steps, moneys) if dict(leaves).get(0x8000 + 99) == 1]
+    if reads != 0x6800 + 14 or not swords or set(swords) != {-100} or not shovels or set(shovels) != {-75}:
+        raise SystemExit(f'FAIL: Monkey Island\'s shop\'s door\'s talk not as room 30\'s local scripts 204 and 211 play it (reads {reads}, sword paid {sorted(set(swords))}, '
+                         f'shovel paid {sorted(set(shovels))}) (export monkey again: tools/export_worlds.py)')
+    count = len(steps)
+    if (worlds/'monkey-43.svw').exists():
+        moneys = []
+        found = talk_steps(talks, 43, 592, 4, moneys=moneys)
+        fees = [m for (leaves, _), m in zip(found[1], moneys) if dict(leaves).get(0x8000 + 107) == 1] if found else []
+        if not found or found[0] != 0x8000 + 106 or not fees or set(fees) != {-30}:
+            raise SystemExit(f'FAIL: Monkey Island\'s Captain Smirk\'s talk not as global 57 plays it (filed {bool(found)}, fee paid {sorted(set(fees))}) '
+                             '(export monkey again: tools/export_worlds.py)')
+        count += len(found[1])
+    return count
 
 
 def check_officer(worlds):
@@ -2281,6 +2321,9 @@ if __name__ == '__main__':
             print(f'PASS: Fate of Atlantis\'s lump of coal on room 7\'s book and the fallen book answered by bit 218: {lost2} answers (from 0485)')
         if fists:
             print(f'PASS: Fate of Atlantis\'s fist fights as their scripts set them: {fists} fights, Indy\'s numbers, global 72\'s own foe (from 0466)')
+        shop = check_shop_paid(worlds)
+        if shop:
+            print(f'PASS: Monkey Island\'s shop\'s door\'s and Captain Smirk\'s talks as their scripts play them: {shop} steps, the sword paid 100, the shovel 75, his fee 30 (from 0507)')
         officer = check_officer(worlds)
         if officer:
             print(f'PASS: the Last Crusade\'s officer\'s talk as global 108 plays it: {officer} steps, his fights\' openings, pass 337 handed over (from 0373)')
@@ -2680,6 +2723,16 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Monkey Island\'s thievery trial not as its game plays it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {th.group(1)} of Monkey Island\'s thievery trial played as a player plays it (the mints, Otis, the cake, the hole, the sheriff; '
               f'{th.group(3)} things given, {th.group(4)} choices), {th.group(5)} kept')
+        # (From 0507) Monkey Island's shop's sale paid at its door, where its
+        # export is 0507's (monkey-v46): the sword not paid for, taken back;
+        # paid with 100, out; the shovel with 74 and 75; both; through a save
+        # and a load. Before, the sword and the shovel walked out unpaid.
+        sp = re.search(r"selftest Monkey Island's shop paid: (\d+) of (\d+) played as a player plays them .*?; (\d+) paid, (\d+) choices\), (\d+) kept through saves and loads; (\d+) failed", output)
+        shop46 = 5 if exported_since(worlds, 'monkey', 46) and (worlds/'monkey-30.svw').exists() and (worlds/'monkey-34.svw').exists() else 0
+        if not sp or sp.group(6) != '0' or sp.group(1) != sp.group(2) or int(sp.group(2)) < shop46 or (shop46 and (int(sp.group(3)) < 2 or int(sp.group(5)) < 1)):
+            raise SystemExit('FAIL: Monkey Island\'s shop\'s sale not paid as its game has it (export Monkey Island again: tools/export_worlds.py)\n' + output[-2000:])
+        print(f'PASS: {sp.group(1)} of Monkey Island\'s shop\'s sale played as a player pays it (its door, the sword and the shovel; '
+              f'{sp.group(3)} paid, {sp.group(4)} choices), {sp.group(5)} kept')
         # (From 0301) Monkey Island 2's things shown by a value its game keeps,
         # as a player plays them, where its export is 0301's (monkey2-v38):
         # the skull of room 92 (Pick up on 864 gives 864 its class, then

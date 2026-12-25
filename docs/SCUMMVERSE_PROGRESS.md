@@ -37086,3 +37086,168 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0505: kept-class totals 203 -> 206 on stack16's
   count asserts too; otherwise as written.
+
+## Patch 0507 — Monkey Island's shop's sale paid at its door (the sword and the shovel, the storekeeper's sale begun as the one played walks out with them unpaid) and Captain Smirk's fee paid before his training (monkey export version 46)
+
+Written on the live tree at 8591b97 with 0491 applied (monkey at v45).
+Item A1 of the Monkey Island plan (S/mi12s/design.md). Checked against
+the VGA floppy edition and its scripts, read with descumm; nothing copied.
+
+### What was wrong
+- **The shop's door (room 30, 401).** Its Walk (event A, open) runs local
+  script 204. That script counts the sword (402) and the shovel (410)
+  carried but not paid for (bits 98 and 99). If there are none, the one
+  played goes out to the high street (room 34). Otherwise the storekeeper
+  walks in and his sale (local 211) begins. In the new engine the door was
+  only a door, so the sword and the shovel could be walked out unpaid.
+- **The storekeeper's sale (408, local 211).** It offers each unpaid thing
+  that is carried: the sword for 100 pieces of eight, the shovel for 75.
+  Its first choice pays only when there is enough money. Its last choice
+  turns the sale down, and the thing is taken back to its place. After
+  each purchase the menu comes back, and the mints (1) are offered as
+  before. 0491 filed this talk with nothing carried, so neither sale was
+  ever filed.
+- **Captain Smirk (room 43, 592: Open; global script 57).** Once asked
+  (bit 106), his fee menu offers the fee with more than 30 pieces of eight.
+  It costs 30 and sets bit 107. Then his sword menu trains with the sword
+  carried. The new engine's duel trained him for the pieces of eight
+  carried (0298), with no fee paid.
+
+### What changed
+- Catalog (common/scummverse_world_catalog.h):
+  - kWorldCarriedValues + 14 {0, {30}, {402}} and + 15 {0, {30}, {410}}
+    (16 rows, was 14). kWorldKeptValues: bits 98, 99, 106 and 107.
+  - kWorldTalks: the storekeeper's row also reads + 14, + 15, bits 98 and
+    99. New rows: the shop's door {0, 30, 401, Walk, read by + 14; also
+    + 15, 98, 99, 420} and Smirk's {0, 43, 592, Open, read by bit 106}.
+  - kWorldTalkMoneyCounts: both of the shop's talks {75, 76, 100, 101,
+    175, 176} and Smirk's {31}. kWorldTalkMoneyCuts is now 6 (was 3), and
+    Monkey Island 2's row is padded with zeros. Each sale is offered again
+    after another purchase, and the mints for 1 can be bought first, so
+    each price and one more is a count.
+  - kWorldTalkBegins: the door's talk begins only with 401 shown open
+    (kWorldThingPicture + 401 at 1; new kWorldPictureValues row {0, 30,
+    401}). Smirk's talk begins only with bit 107 clear. kWorldTalkBegins
+    has 22 rows (was 20).
+  - kWorldTalksElsewhere {0, 43, 592, Open, 0, {76}}: his close-up.
+  - kWorldTapTalks {0, 30, 401, Walk} (3 rows, was 2).
+  - New table kWorldTalkHandOffs {game, room, object, kind, var} with one
+    row {0, 43, 592, Open, bit 107}. A talk whose step sets `var` ends
+    there. The export plays no further than the next menu, and the new
+    engine goes on by its own rules (here duelTrain, the training).
+  - "monkey-v46".
+- Export (engines/scumm/scummverse_world_export.inc):
+  - A talk of kWorldTalkHandOffs ends at the first menu after its value
+    is set. If no step sets it, the export warns.
+  - A door's Walk of kWorldTapTalks may play only as walking through: no
+    menu, nothing left, paid, given or taken, and the one played in
+    another place. Lines heard there belong to that place's entry (room
+    34's global 47). Such a run is not filed as a way of beginning, so the
+    door stays a door. If no run plays this way, the export warns.
+  - Money bands of kWorldTalkMoneyCounts that play the same graph as the
+    band below them are filed as one way. The storekeeper's talk had 193
+    ways, more than a file holds (128); it now has 75, and the door's 48.
+- Talks library (common/scummverse_talks.cpp, scummverse_talks_engine.h):
+  TalksBridge::opens(game, index, values, count, money) says whether a
+  talk has a way of beginning at these values without beginning it.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h):
+  - A tap on a door of kWorldTapTalks whose talk opens now walks to it,
+    and the talk begins there instead of going through. tapTalkNow
+    checks a door's Walk with TalksBridge::opens.
+  - A step that sets a hand-off's value is remembered. When its talk
+    ends, the duel's training (duelTrain) is played for that thing.
+    duelTrain: an untrained player now needs the sword carried and, where
+    the trainer has a hand-off, its value set. Otherwise the pieces of
+    eight are still needed, as before.
+
+### Results
+In Explore mode, walking out of the shop with the sword or the shovel
+unpaid brings the storekeeper in, and his sale begins at the door:
+- Turn it down and the thing is taken back.
+- Pay 100 or 75 pieces of eight and bit 98 or 99 is kept; after that the
+  door goes out to the high street.
+- Smirk asks his fee once asked. Paying 30 starts his training, if the
+  sword is carried.
+
+**Stack 0507 only together with 0508.** With 0491 and 0507 alone, a
+player's purse never goes above 2 pieces of eight: 0491's map pirate
+pays 2, and the circus's 478 (0508) cannot be had yet. Yet 0507 makes the
+sword cost 100 (turning the sale down takes it back), the shovel 75, and
+Smirk's training need his 30 fee paid. So with 0507 but not 0508, the
+sword and the training cannot be had in Explore: a dead end. The
+self-tests miss this because they set the purse directly. With 0508
+stacked too, the circus pays 478 and the sale and the fee can be paid.
+
+In the export only Monkey Island's files change: monkey-talks.svq (the
+storekeeper's talk by what is carried, the door's talk, Smirk's) and
+monkey-v46.svx, which replaces v45. Story mode is untouched.
+
+### Tests
+Built on live 8591b97 + 0491, configured with the absolute path. Every
+heavy job went through the gate with make -j2.
+- Unit tests (S/ut/run-all.sh, REPO = this tree): 21 of 21. test_panel's
+  new "from 0507" case checks every row above. Counts this tree changes
+  (the stacker fixes them): kWorldTalkBegins 22 (asserted), kWorldTapTalks
+  3, kWorldTalkMoneyCounts 4 (and kWorldTalkMoneyCuts 6),
+  kWorldCarriedValues 16, kWorldPictureValues 8, kWorldTalksElsewhere 10.
+  New table: kWorldTalkHandOffs (1). No kept-class slots used.
+  - After the pre-stack review, this patch's own new count asserts are
+    lower bounds: kWorldTapTalks >= 3, kWorldTalkHandOffs >= 1,
+    kWorldTalkMoneyCuts >= 6 (its first six counts checked),
+    kWorldTalkMoneyCounts >= 4, kWorldCarriedValues >= 16. They no
+    longer break when indybuild's 0570 takes kWorldTalkMoneyCuts to 8.
+    0570's new trailing "shares" field still needs a 0 on 0507's four
+    WorldTalkMoneyCount rows, and their counts padded to 8.
+  - For the stacker: kWorldTalkBegins == 22 is still exact, as this
+    assert has always been. kWorldCarriedValue + 14 and + 15 (the sword
+    and the shovel, kWorldCarriedValues[14] and [15]) are positions. If
+    another patch puts a row before them (snmd's 0539 hand is provisional
+    + 12), renumber them, including the python check on 0x6800 + 14.
+  - The review fixes are test-only. They were re-run: unit tests 21 of 21 on this tree; the 8 catalog mutations are all still caught (exit 134, the same test_panel lines), and the control passes.
+- Monkey-only export: exit 0, monkey-v46. Against 0491's (S/mi1r/w1), only
+  monkey-talks.svq differs, and v45.svx is now v46.svx.
+- Verbs self-test on that export, laid over the baseline full export:
+  exit 0, PASS. New line: "Monkey Island's shop paid: 5 of 5 ... 2 paid,
+  15 choices, 1 kept through saves and loads; 0 failed". Sword fighting is
+  5 of 5, with the trainer's case now paying the fee in Smirk's talk. The
+  only other lines that changed against 0491's run are the turn counts of
+  Full Throttle's ride and Atlantis's fist fight, which follow the number
+  of random draws made before them.
+- Doors self-test: exit 0, PASS. Tour self-test: exit 0, PASS (796 stops,
+  0 not shown, 0 failed). Both logs' selftest lines are the same as 0491's.
+- Two full exports of all 12 games: exit 0 and byte-identical (1273 files).
+  Against 0491's (S/mi1r/f1), only monkey-talks.svq differs, and
+  monkey-v45.svx is now monkey-v46.svx.
+- check_shop_paid (tools/test_sandbox_engine.py) on that full export:
+  passes (2483 steps). Its self-test line regex matches this run's verbs
+  log (5 of 5, 2 paid, 1 kept).
+- Catalog mutations, each caught by test_panel (abort): the sword's carried
+  row's thing; the hand-off's value (107 to 106); the door's tap verb (Walk
+  to Open); the door's last money count (176 to 177); the door's begin
+  value (open 1 to 0); bit 99 dropped from the door's values; bit 107's
+  kept row removed; the version. The real catalog passes.
+- Engine mutations, each caught by the verbs self-test (exit 17), then the
+  source restored and rebuilt:
+  - the door tap's talk branch removed: shop paid 0 of 5;
+  - the hand-off's training after the talk removed: sword fighting fails
+    in the trainer's case.
+
+### Not done
+- The storekeeper's errand and credit choices, his safe and the note of
+  credit (A3).
+- Smirk's first meeting (bit 106 clear) is filed as his talk plays it,
+  close-up included. His duel itself is 0298's.
+
+### Not run
+The data suite, test_bootstrap, test_startup, the stock story differential
+and the full tools/test_sandbox_engine.py were not run here; the stacker
+runs them. Only its new pieces were tried, as above.
+
+Tested: unit tests, a monkey-only export, verbs, doors and tour self-tests,
+two byte-identical full exports differing from 0491's only in monkey's
+files, and catalog and engine mutations. Not tested on an iPhone.
+
+- Stacked in stack17 on 0506: kept values/picture values tails merged;
+  test_panel picture-values allowlist takes the union (0507's shop door with
+  stack16's FT/Dig clauses); talk_steps signature takes 0507's moneys= on
+  stack16's body.
