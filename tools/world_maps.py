@@ -89,6 +89,10 @@ STORY_PLACES |= {('loom', 45): (44, {655: 43})}
 # From 0493 Loom's room 26, reached from room 46 by its 683 tapped twice (a
 # value kept's answer: NOT_DOORS), its own way out (449) back to room 46.
 STORY_PLACES |= {('loom', 26): (46, {449: 46})}
+# From 0522 Loom's room 49, reached from room 46 by its 682 tapped twice
+# (global script 110: a value kept's answer, NOT_DOORS), its own way out
+# (704) back to room 46 (at 682).
+STORY_PLACES |= {('loom', 49): (46, {704: 46})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -135,6 +139,9 @@ NOT_DOORS |= {('loom', 44, 653)}
 # kWorldValueReaders and kWorldComesBacks), so that its seal (Closing or
 # Healing) is refused until then, as its game has it. No doors.
 NOT_DOORS |= {('loom', 46, 683), ('loom', 46, 684)}
+# From 0522 its 682 likewise: tapped twice, global script 110 gives it
+# class 3 and takes Bobbin to room 49 (a story place above). No door.
+NOT_DOORS |= {('loom', 46, 682)}
 # From 0333 the Last Crusade's library slabs (rooms 179 to 183, the reading
 # rooms' instances of room 18, 253 to 261; read with descumm, nothing
 # copied): each used with the metal post (272) while the diary (68) is
@@ -323,6 +330,12 @@ NOT_DOORS |= {('dig', 88, 579)}
 # kWorldValueWays'. engine/common/scummverse_world_maps.inc was edited by
 # hand to match (build/foreign is gone).
 HAND_ROOMS |= {('loom', 65)}
+# From 0522 Loom's room 49 (read with descumm, nothing copied), which the
+# analysis left out (no door of it leads in: room 46's 682 tapped twice is
+# global script 110, which puts Bobbin there): a scene, with its own way out
+# (704, back to room 46 at 682) as a story place's (STORY_PLACES above).
+# engine/common/scummverse_world_maps.inc was edited by hand to match.
+HAND_ROOMS |= {('loom', 49)}
 HAND_DOORS |= {('loom', 28, 465): (65, 827), ('loom', 65, 827): (28, 465)}
 VALUED_WAYS |= {('loom', 28, 465, 30)}
 # From 0415 The Curse of Monkey Island's porthole in LeChuck's hold (room

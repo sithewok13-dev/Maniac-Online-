@@ -4596,6 +4596,10 @@ if __name__ == '__main__':
         # room 26, and back), then sealed; 682 and 685 sealed; 684 tapped
         # twice to the Forge (global script 97) and back, sealed last: bit
         # 220.5 and the seventh note; through saves and loads.
+        # From 0522, where its export is 0522's (loom-v48), room 49 through
+        # 682: Closing on 682 refused until it is gone through (tapped twice,
+        # global script 110, to room 49), 707's scene there (global script
+        # 99, bit 220.2), back by 704 and sealed; through a save and a load.
         lm = re.search(r"selftest Loom's tower and workers: (\d+) of (\d+) played as a player plays them .*?, (\d+) kept through saves and loads; (\d+) failed", output)
         levelCases = 2 if exported_since(worlds, 'loom', 34) and all((worlds/f'loom-{room}.svw').exists() for room in (16, 17, 22)) else 0
         if levelCases and exported_since(worlds, 'loom', 35) and all((worlds/f'loom-{room}.svw').exists() for room in (23, 24)):
@@ -4624,6 +4628,8 @@ if __name__ == '__main__':
             levelCases = 16
         if levelCases == 16 and exported_since(worlds, 'loom', 47) and all((worlds/f'loom-{room}.svw').exists() for room in (26, 34, 46)):
             levelCases = 17
+        if levelCases == 17 and exported_since(worlds, 'loom', 48) and all((worlds/f'loom-{room}.svw').exists() for room in (46, 49)):
+            levelCases = 18
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')

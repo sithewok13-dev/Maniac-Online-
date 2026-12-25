@@ -39288,3 +39288,119 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0520: applied as written (each game's version line
   on the stack's).
+
+## Patch 0522 — Loom's room 49 through 682 (682 tapped twice, global script 110, to room 49 and back by its 704; 707's scene, global script 99, bit 220.2 kept; Closing refused on 682 until it is gone through) in the new engine (loom export version 48)
+
+Written on the live tree through 0483 (8591b97) with 0493 (loomr's
+0493-engine.patch and 0493-root.patch) applied; incremental on 0493.
+
+From 0493's room 46, against the original's scripts (read with descumm,
+nothing copied).
+- What the original does.
+  - Room 46's 682 tapped twice is global script 110: 682's class 3 set
+    (gone through), room 49 loaded, Bobbin by 704.
+  - Closing or Healing on 682 is local script 202: without 682's class 3
+    only a line, with it the hole sealed (as 0493 plays it).
+  - Room 49's entry sets bit 215.11 and draws its things; while bit 220.2
+    (3522) is clear a figure (actor 3) is there by 707.
+  - 704 tapped goes back to room 46 at 682. 705 and 706 have a line each
+    (local script 201).
+  - 707 tapped twice, or any draft on it, is global script 99: a scene
+    through room 20 and back to room 49, the figure gone, 707 given class
+    24 (untouchable), bit 220.2 set.
+- What was wrong (0493).
+  - Room 49 was no place of the new engine, so 0493 gave 682's class 3 on
+    every arrival in room 46 (kWorldArrivalClasses) to let it be sealed at
+    once. 682 was no way to anywhere, and room 49 and 707's scene were
+    never played.
+- Now, in the catalog (common/scummverse_world_catalog.h):
+  - kWorldKeptClasses + 126: {2, 682, 3}, kept 0 or 1 (kWorldKeptValues).
+    Rows + 70 to + 125 are rows of no game ({-1, 0, 0}): slots other
+    patches fill when stacked. The table has 127 rows.
+  - kWorldArrivalClasses: 0493's row for 682 removed; a row for room 49:
+    with bit 220.2 at 1, 707 class 24.
+  - kWorldValueReaders: 682 tapped twice (kWorldVerbLook) by + 126;
+    room 49's 707 tapped twice and each of the 27 draft kinds on it by bit
+    220.2 (macro SCUMMVERSE_LOOM_707, as 0443's corpse rows).
+  - kWorldValueBits' seventeenth row (682's Closing and Healing): + 126
+    first (682's class 3), then 683's to 685's class 24, at the values
+    with + 126 set (odd values 1 to 15).
+  - kWorldNotesLearned: the seventh note by 682 at 15 (was 7).
+  - kWorldKeptValues: bit 220.2. kWorldComesBacks: global script 99 back
+    to room 49 by it at 1. kWorldValueArrivals: room 49 by it at 1.
+  - kWorldStoryPlaces: room 49 from room 46. kWorldEntryValues: room 49's
+    entry sets bit 215.11.
+  - The version is "loom-v48".
+- The map (common/scummverse_world_maps.inc, edited by hand to match
+  tools/world_maps.py): room 49 a scene (42 rooms), its 704 back to room
+  46 at 682 (87 links). tools/world_maps.py: STORY_PLACES ('loom', 49)
+  from 46 with its door 704, HAND_ROOMS ('loom', 49), NOT_DOORS ('loom',
+  46, 682).
+- The export (engines/scumm/scummverse_world_export.inc) is unchanged.
+- Tests.
+  - tools/test_panel.cpp: 0493's case for 682's class 3 kept and read;
+    a new case for 0522's rows; rows of no game ({-1, 0, 0}) skipped by
+    the kept-class checks wherever they are; class counts 127.
+  - The verbs self-test (engines/scummverse/sandbox.cpp,
+    loomLevelsPlayed): 0493's case goes through room 49 first; a new case
+    "room 49 through 682". tools/test_sandbox_engine.py: 18 level cases
+    for loom-v48.
+- Results.
+  - Loom's things file: room 49 has 57 answers with a value kept (707
+    tapped twice and the 27 drafts on it at bit 220.2 clear, each from
+    both sides, and room 49's arrival with it set), from none; 682's tap
+    twice and its Closing and Healing filed by its class 3 (28 answers with
+    a value kept, from 20; the 4 plain records of
+    Closing and Healing on it filed with other flags, as without its class
+    3). 1688 answers with a value kept,
+    from 1623; 3997 plain records as before. A scene file for room 49
+    (loom-49.svw) is new.
+  - Two full exports of every game byte for byte the same (1274 files).
+    Against 0493's full export only loom-49.svw (new), loom-things.svo and
+    the version marker (loom-v47 to loom-v48) differ; the export's warnings
+    the same lines but the version's.
+- Tests run (this folder's tree, configured with an absolute path, make
+  -j2):
+  - Build rc 0. Unit tests (S/ut/run-all.sh) 21 of 21 (and 21 of 21 on
+    0493 first).
+  - Loom's export alone, then the verbs self-test: loomLevelsPlayed 18 of
+    18. The new case: Closing on 682 refused before it is gone through;
+    682 tapped twice to room 49, 707 shown, 704 a door; 707's scene filed
+    by 220.2 clear only; 707 tapped twice plays global script 99 and comes
+    back, 220.2 kept, 707 untouchable; through a save and a load; 704 back
+    to room 46; Closing then seals 682. 0493's case goes through 682 to
+    room 49 and back before sealing it.
+  - On the full export: verbs, doors and tour exit 0. Against 0493's logs
+    only Loom's lines (its records, its touches 295 of 295, from 299,
+    loomLevelsPlayed 18 of 18), the doors (1876 tried: 704) and the tour
+    (797 stops: room 49) differ, and lines that differ from run to run (the
+    sword fights', the ride's and the fist fight's counts).
+  - Mutations (each on its own, test_panel built and run): 0493's arrival
+    class put back, global script 99 on to room 20, 220.2 not kept, 682's
+    tap twice by another value, the kept class at + 126 wrong, 707 by
+    another bit, a padding row not empty, 707's class 24 on arrival not
+    24: each fails test_panel. The last end to end: rebuilt, Loom exported,
+    the verbs self-test fails at "707's scene not filed by bit 220.2 clear
+    only" (17 of 18). Rebuilt back, the binary differs in 38 bytes:
+    the build's date and time strings and its build ID, checked.
+- For the stacker.
+  - Rows + 70 to + 125 of kWorldKeptClasses are padding here; in the
+    stack they are other patches' slots. test_panel no longer asserts
+    them empty (it skips any {-1, 0, 0} row), but its class counts
+    ("classes == 127", and 129 from 0523) must be the stack's total.
+  - The test_panel line of Loom's arrival classes (the golds loop:
+    room != 41, 46, 49) is also edited by atla's 0510 (game 4 room 7):
+    merge both exceptions.
+- Not run: the data suite's other tools (tools/test_sandbox_engine.py was
+  run on 0524's full export). Not tested on an iPhone.
+
+- Stacked in stack17 on 0521: kept class +126 placed into the rows of no
+  game (0522's own +70..+125 fillers dropped); its +70..+125 loop asserts
+  "not Loom's"; the no-game-row check stays range-free; Loom golds loop
+  keeps room 49 with stack16's room 46 and Atlantis room 7 exceptions;
+  arrival classes: 0493's room-46 682 row removed as 0522 does, Atlantis
+  0510's row kept; maps: Loom 42 rooms/87 links on stack16's Indy3/Atlantis
+  counts. Final version (loomd, 03:50Z): its review fixes in (the figure in
+  room 49 unnamed, "the figure there (actor 3)"; the stale + 64/+ 65
+  comment; sceneSeen; the + 70..+ 125 loop dropped, the no-game-row check
+  range-free).
