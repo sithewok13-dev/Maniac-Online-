@@ -35,6 +35,9 @@ CATALOG ACROSS UNITS (from 0680): tools/test_catalog_units.cpp with tools/test_c
 (-std=c++11, ASan/UBSan; once -O0 -fno-inline, once -O2). The catalog's helpers are static inline:
 a row from a helper is indexed by the index helpers (worldGameIndex, worldLinkIndex, worldValueClockIndex);
 a row's address is subtracted only from the same unit's own table, never across units.
+In CI's build.yml (from 0681), with `python3 tools/regen_0680.py --check engine` (no plain inline
+helper left). A stack whose patches come before 0680: `python3 tools/regen_0680.py engine` makes
+0680's header half, then 0680's site fixes apply with `git apply -3`; read the address-math lines it lists.
 CUSTOM CHARACTERS: `python3 tools/test_custom_characters.py` (the generated
 include is what tools/custom_characters.py writes).
 WANDERERS: tools/test_wander.cpp with engine/common/scummverse_wander.cpp (ASan, TSan);

@@ -36692,3 +36692,36 @@ the audit at a3accff. No export version changes: no exported byte changes.
   scummverseExportWorld, scummverseExportRide (its `play`),
   scummverseActorObjects, scummverseTimedSpot, scummverseExportOwnAnswers.
 - engines/scumm/scummverse_world_play.inc: scummverseTravelPad.
+
+## Patch 0681 — The two-unit catalog test a CI step; tools/regen_0680.py, 0680's header half made again on any tree, and its address-math report
+
+A root-only follow-up of 0680: no engine patch (so patches/ and the IPA
+stamp stay at 0680).
+
+- CI's build.yml (null backend) builds tools/test_catalog_units.cpp with
+  tools/test_catalog_units_b.cpp twice (-O0 -fno-inline, then -O2; ASan and
+  UBSan), runs both, then `python3 tools/regen_0680.py --check engine`,
+  which fails when a plain `inline` helper is left in the catalog, door-map
+  or story headers.
+- tools/regen_0680.py ENGINE_DIR, for a stack whose patches come before
+  0680:
+  - makes every plain `inline` definition in those headers
+    `static inline`;
+  - adds worldValueClockIndex, worldGameIndex and worldLinkIndex where they
+    are missing, after worldValueClockAfter and worldGame;
+  - lists, as file:line, every place in the units that include the
+    catalog that subtracts a table's address or compares a row's address.
+    Lines 0680 left as they are (same unit) are marked known.
+  0680's site fixes then apply with `git apply -3`.
+- Tested:
+  - On a3accff's headers the script's output is byte for byte 0680's
+    (catalog: 375 made static inline, the 3 helpers added; story: 8).
+  - `--check` gives 0 on the 0680 tree, 1 on a3accff's, and 2 with no
+    headers.
+  - Its report on the 0680 tree lists 13 lines, each among the audit's
+    harmless ones.
+  - The new CI step's commands were run locally as written (both builds
+    PASS, the check 0).
+  - The workflow parses as YAML.
+  - Not run in CI yet. test_bootstrap was not rerun: no patch and no
+    bootstrap file changed. Not tested on an iPhone.
