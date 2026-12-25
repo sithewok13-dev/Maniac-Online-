@@ -3449,6 +3449,20 @@ if __name__ == '__main__':
             raise SystemExit('FAIL: Sam & Max\'s mood ring as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
         if ringCases:
             print(f'PASS: {sring.group(1)} of Sam & Max\'s mood ring played as a player plays it (the ring given by the ball of twine, given to Shuv-Oohl, back in the hall by the door drawn), {sring.group(3)} lines said, {sring.group(4)} kept')
+        # (From 0505, where its export is 0505's (samnmax-v46): the dunk booth
+        # as a player plays it: room 25 come into the first time (Max in the
+        # booth), the booth's door used (room 26): the golf mange carried, the
+        # hatch touchable; the hatch used: the snow globe touchable; through a
+        # save and a load; the globe looked at: carried; the door again: only
+        # its lines. Before, Max was never in the booth, the hatch never
+        # touchable and the globe never carried.)
+        sbooth = re.search(r"selftest Sam & Max's dunk booth: (\d+) of (\d+) played as a player plays it .*?, (\d+) lines said in turn, (\d+) kept through saves and loads; (\d+) failed", output)
+        boothCases = 1 if gatorCases and exported_since(worlds, 'samnmax', 46) and all((worlds/f'samnmax-{room}.svw').exists() for room in (24, 25, 26)) else 0
+        if (boothCases and not sbooth) or (sbooth and (sbooth.group(5) != '0' or sbooth.group(1) != sbooth.group(2) or int(sbooth.group(2)) < boothCases or
+                (boothCases and (int(sbooth.group(3)) < 1 or int(sbooth.group(4)) < 1)))):
+            raise SystemExit('FAIL: Sam & Max\'s dunk booth as a player plays it (export Sam & Max again: tools/export_worlds.py)\n' + output[-2000:])
+        if boothCases:
+            print(f'PASS: {sbooth.group(1)} of Sam & Max\'s dunk booth played as a player plays it (Max in the booth, the mange, the hatch, the snow globe carried), {sbooth.group(3)} lines said, {sbooth.group(4)} kept')
         # (From 0310) The Dig's things as a player plays them, where its
         # export is 0310's (dig-v34): its start's three (the Pen Ultimate, the
         # arming key, the flashlight, which Boston's boot script gives him in
@@ -5035,6 +5049,12 @@ if __name__ == '__main__':
         # own inventory pictures (one kept through a save and a load). (From
         # 0270 a line of someone not here, Max where he is not, told over the
         # place in their colour, not said by the one played.)
+        # (From 0505, stacked) the records of things away left untried: each
+        # tallied with its reason, all of them the snow globe's, none of others.
+        away = re.search(r"selftest Sam & Max: (\d+) records of things away not tried, their lines, pictures and icons not wanted: (\d+) of the snow globe's \(room 26, 272, untouchable until the hatch is open\), (\d+) of others", output)
+        if not away or int(away.group(3)) or int(away.group(2)) != int(away.group(1)):
+            raise SystemExit('FAIL: sandbox Sam & Max: records of things away left untried not all the snow globe\'s (from 0505)\n' + output[-4000:])
+        print(f'PASS: Sam & Max: {away.group(1)} records of things away not tried, tallied: {away.group(2)} of the snow globe\'s, none of others (from 0505, stacked)')
         own = re.search(r"selftest Sam & Max: (\d+) of (\d+) records of (\d+) things as its own sentences answer \((\d+) away; (\d+) lines, (\d+) pictures changed, "
                         r"(\d+) taken, (\d+) given, (\d+) of them with no picture to carry\), (\d+) taken with its pointer from the box", output)
         whole = re.search(r"selftest Sam & Max whole: (\d+) taken gone as things, the place as its game leaves it, their box pictures their own; (\d+) of (\d+) answers from or to a picture past the second \((\d+) in a picture their places have not\), (\d+) of (\d+) of several lines said in turn, "

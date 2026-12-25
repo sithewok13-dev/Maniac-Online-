@@ -36777,3 +36777,187 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0503: version line and maps line merged (samnmax 20;
   S&M links 93->92 on stack16's ft/dig counts).
+
+## Patch 0505 — Sam & Max's dunk booth: room 25's first entry puts Max in the booth (bit 67), the booth's door gives the golf mange and shows the hatch, the hatch shows the snow globe, the globe carried (samnmax export version 46)
+
+Written on 0504 (samnmax export version 45), on the live tree at 0483
+(8591b97) with 0496. Plan: S/snm10/design.md, D1. The user decided on the
+simple way: Max stays carried while he is "in the booth". Checked against the
+original's scripts, read with descumm; nothing was copied.
+
+- What was wrong, traced.
+  - Room 25's entry, while bit 66 is clear, starts local script 217, a long
+    cut-scene (lines and walks). It then starts global script 80, which
+    shows rooms 83 and 26 and comes back into 25. There it sets bits 66 and
+    67, takes Max (global 56, setOwner(35, 3)) and puts him in the dunk
+    booth.
+  - Room 26: the booth's door (273), event 3 while bit 67 is set, clears 67
+    and starts local 201, a cut-scene with an override. It ends with:
+    - the hatch (270) drawn at 1 and its class 32 taken (it becomes
+      touchable);
+    - the golf mange (269) given;
+    - Max given back.
+    Without bit 67 the door answers with lines only.
+  - The hatch starts with classes 15 and 32 (untouchable). Its event 3, while
+    it is not in picture 2:
+    - draws it at 2;
+    - takes the snow globe's (272) class 32;
+    - gives its own class 32 back.
+  - The globe (classes 2 and 32 at start), event 4 (look) while not
+    carried, starts its event 5, which starts local 205: global 45 (the
+    Mystery Vortex put on the travel map), global 24 (a temporary save
+    through close-up room 79), the globe given.
+  - In the new engine bit 67 was never set, so the door gave only its lines.
+    The hatch was never touchable, and the globe never ran (it is away at
+    start) and was never carried.
+- Catalog (common/scummverse_world_catalog.h).
+  - kWorldEntryValues, room 25:
+    - bit 67 to 1 unless bit 66 is set, listed first;
+    - bit 66 to 1.
+  - kWorldKeptValues: bit 66, bit 67 and kWorldClassValue + 202, each {1}.
+  - kWorldKeptClasses: {6, 270, -32} at + 202 (the hatch's class 32 taken;
+    its negative, so it is 1 while touchable). Slots + 60 to + 201 are
+    rows of no game, {-1, 0, 0}, kept for the other patches of this round
+    as the shared ledger has them (comir's 0497 did the same for + 60 to +
+    72). If 0497 lands first, its row at + 73 replaces a padding row.
+  - kWorldValueReaders, room 26:
+    - 273 used alone, read by bit 67;
+    - 270 used alone, read by + 202.
+    Sam & Max's "use" reader rows are played with the hand's sentence, verb
+    3 / event 3, as 0449's freezer's are.
+  - kWorldValueRevealeds: {6, 26, 272}.
+  - samnmax 20 -> 21 (export version 46), with its version note.
+- Export (engines/scumm/scummverse_world_export.inc).
+  - The S&M reader loop: a row whose `reads` is the thing's own -32 kept
+    class is played from the picture that an earlier valued answer in that
+    place leaves the thing in. 273's answer leaves 270 at picture 1, and
+    the new engine asks for 270's answer from 1. Before, it was played from
+    0 only.
+  - Sam & Max's one-thing runs: a thing that is away at start and listed in
+    kWorldValueRevealeds is run as the others are, touchable, from its
+    pictures 0 and 1. The replay order loop skips it the same way. 272 now
+    has its own records; its look takes it, so it is carryable in the
+    answers of two.
+  - The talks export's check of kWorldEntryValues: when the plain arrival
+    does not leave the value set, the place is come into again and played on
+    (frames, walks, lines passed, cut-scenes skipped where they can be) until
+    it is back in the place with the value set, for at most 2400 frames.
+    Before, the arrival's 60 cycles stopped in local 217 on a walk, and the
+    check failed ("a place's entry not setting its value", which fails
+    export_worlds.py). The "unless" half of the check is unchanged. Every
+    other game's rows pass on the first arrival as before, so they are
+    unaffected.
+- New engine (engines/scummverse/sandbox.cpp, sandbox.h).
+  - No engine code change was needed. The rows go through the existing
+    paths: entryValues on arrival, value readers with valuesAfter, touches,
+    and plain records.
+  - New verbs self-test case "Sam & Max's dunk booth" in
+    samnmaxTalksPlayed. Its steps:
+    1. Room 25 is come into from room 24 by its door; bits 66 and 67 are
+       kept.
+    2. Room 26: neither the hatch nor the globe is touchable, and nothing
+       is carried.
+    3. The booth's door is used through the use pointer. Its lines are said
+       in turn as recorded for bit 67. Then the mange is carried, bit 67 is
+       clear, + 202 is 1 and the hatch is touchable.
+    4. The hatch is used. It is in picture 2, the globe is touchable, the
+       hatch is not, and + 202 is 0.
+    5. A save and a load.
+    6. The globe is looked at and carried by its picture.
+    7. The door again gives only its plain lines and gives nothing.
+    8. A save and a load.
+  - New summary line "selftest Sam & Max's dunk booth: N of M played ...".
+- Root.
+  - tools/test_panel.cpp:
+    - The kept-class count asserts go from 60 to 203 (five of them).
+    - The kept-class loop skips rows of no game at + 60 to + 201 (as 0497).
+    - 0324's box rows leave out room 26.
+    - The unless-rows count goes from 1 to 2.
+    - 0504's version check is now "at least".
+    - New 0505 case: the entry rows in order; the kept values; + 202 is
+      {270, -32}; + 60 to + 201 are rows of no game; room 26's two readers;
+      272 revealed (and not 270 or 269); version 46.
+  - tools/test_sandbox_engine.py: the new line is checked, gated on
+    samnmax-v46 and rooms 24, 25 and 26.
+- Tested (all through S/fix/heavy.sh, make -j2).
+  - Build rc 0. ut/run-all.sh: 21 passed, 0 failed. test_panel prints the
+    0505 PASS line.
+  - Sam & Max-only export compared with 0504's: only samnmax-things.svo and
+    the marker (v45 -> v46) differ. Export rc 0, with no "not as its scripts
+    have it" warnings.
+  - Export counts:
+    - one-thing runs: 1664 runs and 1588 answers -> 1672 and 1596 (272's
+      runs);
+    - valued answers: 30 -> 34;
+    - two things: 16142 runs and 755 answers -> 16746 and 763; 33 things
+      can be carried, was 32 (the globe).
+  - Export log: "270 made touchable by 273's answer", "272 made touchable by
+    270's answer (only that)", "thing 269 given: icon 1027".
+  - Records the plain one-thing files hold for every other thing are
+    unchanged (all of them were dumped and compared, 0504 against 0505).
+  - Verbs self-test:
+    - Dunk booth: 1 of 1 played, 8 lines said in turn, 1 kept, 0 failed.
+    - Sam & Max one thing: 1574 of 1584 records (10 away) -> 1572 of 1590
+      (18 away). +8 are 272's records, counted away: the globe is
+      untouchable until the hatch is open. -2 are 273's plain Use records,
+      now played as its reader's records.
+    - Sam & Max two things: 650 of 656 -> 655 of 663 (7 away). These are
+      answers with the globe held.
+    - "Sam & Max whole": several-lines records 152 of 152 -> 152 of 156,
+      and lines by someone else 315 of 315 -> 315 of 327. The added
+      records are the globe's, which are not tried while it is away. None
+      failed.
+    - Mystery Vortex 1 of 1. Every other line is the same as 0504's. Exit 17
+      with both binaries, from the same two lines that were already failing
+      (Fate of Atlantis's fist fight and the verbs summary).
+  - Doors and tour self-tests: the same as 0504's, 0 failed.
+  - Mutations, each caught by test_panel:
+    - the arrival row's room 25 -> 24 (the 0505 case);
+    - the door's reader bit 67 -> 68 (the reader-reads-a-kept-value check);
+    - 270's kept class dropped to a row of no game (the padding check);
+    - the version 21 -> 20;
+    - the globe's revealed row moved to 271 (the 0505 case).
+  - Two full exports of all games with the 0505 binary: byte for byte the
+    same as each other. Against 0504's full export, only
+    samnmax-things.svo differs, plus the marker (samnmax-v45.svx ->
+    samnmax-v46.svx). The full export's samnmax-things.svo is the same as
+    the Sam & Max-only export's.
+  - The patches apply (git apply --cached) on 0504's trees and give the
+    tested trees exactly.
+- Not modelled (the user's choice: the simple way).
+  - Max stays carried while he is in the booth (global 80's setOwner(35, 3)
+    is not followed). Room 25's and 26's entries do not put actor 3 in the
+    booth.
+  - Room 26's entry cut-scene while bit 67 is set (local 206) is not
+    played: the reader export writes bit 67 after the arrival, so the entry
+    does not see it.
+  - Global 45's travel-map button (the Mystery Vortex) is not modelled
+    here.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0504: kept class +202 placed after stack16's +73,
+  +74..+201 padded with rows of no game;
+  kWorldKeptValues/Revealeds/EntryValues tails merged; test_panel's
+  no-game-row check made range-free (any slot), 0505's +60..+201 loop
+  asserts "not Sam & Max's" instead of "no game"; kept-class totals 74->203.
+  Review fix (CONFIRMED snma minor): the new entry-values replay runs for
+  Sam & Max only (_game.id == GID_SAMNMAX), so every other game's rows are
+  checked as before.- 0505: kept class +202 placed after stack16's +73,
+  +74..+201 padded with rows of no game;
+  kWorldKeptValues/Revealeds/EntryValues tails merged; test_panel's
+  no-game-row check made range-free (any slot), 0505's +60..+201 loop
+  asserts "not Sam & Max's" instead of "no game"; kept-class totals 74->203.
+  Review fix (CONFIRMED snma minor): the new entry-values replay runs for
+  Sam & Max only (_game.id == GID_SAMNMAX), so every other game's rows are
+  checked as before. Stacker fix, found by the sandbox suite on the stack:
+  the verbs self-test's Sam & Max 'whole' totals (several lines, lines by
+  someone else, past the second, icons) count only the records it tries, not
+  those of a thing away (the snow globe's, untouchable until the hatch is
+  open), as its record count already leaves them out (152 of 156 and 315 of
+  327 -> all). snma's own run hid it: its base's verbs check was failing
+  already (Atlantis's fist fight, fixed in stack16). Strengthened
+  (coordinator): the away records that want something, left out, are tallied
+  with their reason in a self-test line of their own (snow globe's vs
+  others'), others fail the self-test, and test_sandbox_engine.py reads it:
+  every one the snow globe's (room 26, 272), none of others.
