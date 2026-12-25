@@ -97,6 +97,9 @@ STORY_PLACES |= {('loom', 49): (46, {704: 46})}
 # on its 272 (global script 104: a value kept's answer), with no way out
 # (741 starts a script, not a door).
 STORY_PLACES |= {('loom', 51): (9, {})}
+# From 0623 Loom's room 66, reached from room 51 by its 741 (global script
+# 102: no value, kWorldComesBacks' `to`), with no way out.
+STORY_PLACES |= {('loom', 66): (51, {})}
 # From 0298 people's objects whose verbs play their talk where they stand,
 # not doors: the analysis's link out of them is the place their game's
 # script plays the talk in, and the one played is back where they were after
@@ -365,6 +368,11 @@ HAND_ROOMS |= {('loom', 49)}
 # there): a scene with no door (STORY_PLACES above).
 # engine/common/scummverse_world_maps.inc was edited by hand to match.
 HAND_ROOMS |= {('loom', 51)}
+# From 0623 Loom's room 66 (read with descumm, nothing copied), which the
+# analysis left out (global script 102 puts Bobbin there): a scene with no
+# door (STORY_PLACES above).
+# engine/common/scummverse_world_maps.inc was edited by hand to match.
+HAND_ROOMS |= {('loom', 66)}
 HAND_DOORS |= {('loom', 28, 465): (65, 827), ('loom', 65, 827): (28, 465)}
 VALUED_WAYS |= {('loom', 28, 465, 30)}
 # From 0415 The Curse of Monkey Island's porthole in LeChuck's hold (room

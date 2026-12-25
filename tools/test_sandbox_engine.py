@@ -5309,6 +5309,8 @@ if __name__ == '__main__':
             levelCases = 22
         if levelCases == 22 and exported_since(worlds, 'loom', 53) and (worlds/'loom-51.svw').exists():  # (from 0622 the eighth note, room 51)
             levelCases = 23
+        if levelCases == 23 and exported_since(worlds, 'loom', 54) and (worlds/'loom-66.svw').exists():  # (from 0623 room 51, on to room 66)
+            levelCases = 24
         if not lm or lm.group(4) != '0' or lm.group(1) != lm.group(2) or int(lm.group(2)) < levelCases or (levelCases and int(lm.group(3)) < levelCases):
             raise SystemExit('FAIL: Loom\'s tower\'s doors by its level or its workers (export Loom again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {lm.group(1)} of Loom\'s tower\'s doors by its level and its workers played as a player plays them, {lm.group(3)} kept')

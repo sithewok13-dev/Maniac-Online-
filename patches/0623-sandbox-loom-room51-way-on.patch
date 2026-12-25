@@ -1,0 +1,178 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index bd33444e..4a5473a1 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -703,7 +703,10 @@ static const int kWorldExportVersion = 25;
+ // tapped, global script 105, bit 220.11 kept, 274 untouchable; 275's drafts
+ // by its class 3; a draft's run hears only that draft): "loom-v52"; from
+ // 0622 again (Unmaking on the sanctuary's 272: global script 104 on to
+-// room 51, a place now, bit 221.1 kept, the eighth note): "loom-v53".
++// room 51, a place now, bit 221.1 kept, the eighth note): "loom-v53"; from
++// 0623 again (room 51 arrived at, 743 and global script 105, 742's
++// drafts, 741 and global script 102 on to room 66, a place now):
++// "loom-v54".
+ // From 0359 Monkey Island 2's again (the antique dealer's talk by the Mad
+ // Monkey's figurehead carried, his map piece given; the dog used on room
+ // 62's maps by bit 43, its piece; those two pieces given to Wally):
+@@ -1173,7 +1176,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
+ 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
+-		same(gameid, "loom") ? 28 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622)
++		same(gameid, "loom") ? 29 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623)
+ }
+ // "<gameid>-v<version>.try" (u8 count after "SVT1") counts exports of a game
+ // that started; after this many without a finished marker it is skipped.
+@@ -2870,6 +2873,7 @@ struct WorldArrivalVar { short game, room; int var, value; short always; };
+ static const WorldArrivalVar kWorldArrivalVars[] = {{0, 19, 243, 2, 0}, {7, 65, 0x8000 + 56, 1, 0}, {7, 65, 0x8000 + 58, 1, 0},
+ 	{8, 31, 0x8000 + 58, 1, 0}, // (from 0361)
+ 	{2, 38, 0x8000 + 3482, 1, 1}, // (from 0429 Loom's straw room, its halls' first walk-in seen: see above)
++	{2, 51, 0x8000 + 3537, 1, 1}, // (from 0623 Loom's room 51 with bit 221.1 on every arrival: only global script 104, which sets it, brings anyone there)
+ 	// (From 0523 Loom's room 47, its first walk-in seen: Var[211] at 1 on
+ 	// every arrival, as no one in room 47 in control is without it (its
+ 	// entry's local script 205 plays that walk-in while 211 is 0, and it
+@@ -5496,6 +5500,13 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// whatever is kept, which sets bit 221.1 and goes on to room 51 (a comes-
+ 	// back of a value: played in a reader's run, as room 50's 721).)
+ 	{2, 9, 272, 46, 0, 0, 0, 0, 0x8000 + 3537, 0, 0, 0}, // (Unmaking: kWorldVerbDraft + 14)
++	// (From 0623 room 51's 741, which has no name (742 and 743 have the
++	// pointer's), tapped: global script 102 on to room 66 whatever is kept;
++	// a thing by this row (worldValueTap).)
++	{2, 51, 741, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 3537, 0, 0, 0},
++	// (And its 743 tapped: global script 105, which sets bit 220.11, played
++	// there while it is clear, as room 9's 274.)
++	{2, 51, 743, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 3531, 0, 0, 0},
+ 	// (From 0621 275's drafts, local script 221, by its class 3 (kept, + 310):
+ 	// its line the first time, then the usual one; its tap a plain answer.)
+ 	SCUMMVERSE_LOOM_275(32), SCUMMVERSE_LOOM_275(33), SCUMMVERSE_LOOM_275(34), SCUMMVERSE_LOOM_275(35), SCUMMVERSE_LOOM_275(36), SCUMMVERSE_LOOM_275(37), SCUMMVERSE_LOOM_275(38), SCUMMVERSE_LOOM_275(39), SCUMMVERSE_LOOM_275(40), SCUMMVERSE_LOOM_275(41), SCUMMVERSE_LOOM_275(42), SCUMMVERSE_LOOM_275(43), SCUMMVERSE_LOOM_275(44), SCUMMVERSE_LOOM_275(45), SCUMMVERSE_LOOM_275(46), SCUMMVERSE_LOOM_275(47), SCUMMVERSE_LOOM_275(48), SCUMMVERSE_LOOM_275(49), SCUMMVERSE_LOOM_275(50), SCUMMVERSE_LOOM_275(52), SCUMMVERSE_LOOM_275(53), SCUMMVERSE_LOOM_275(54), SCUMMVERSE_LOOM_275(55), SCUMMVERSE_LOOM_275(57), SCUMMVERSE_LOOM_275(60), SCUMMVERSE_LOOM_275(61), SCUMMVERSE_LOOM_275(62),
+@@ -7648,6 +7659,12 @@ static const WorldValueArrival kWorldValueArrivals[] = {{0, 28, 195, 3, 3, 0, 0,
+ 	{2, 9, 0x8000 + 3503, 1, 1, 0, 0, 0, 0x8000 + 3531, 1, 0}, {2, 9, 0x8000 + 3503, 1, 1, 0, 0, 0, 0x8000 + 3531, 0, 0}, {2, 9, 0x8000 + 3502, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0621)
+ 	{2, 9, 0x8000 + 3501, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 9, 0x8000 + 3451, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0620)
+ 	{2, 9, kWorldClassValue + 20, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0334 Loom's egg in the sanctuary: see kWorldValueReaders)
++	// (From 0623 Loom's room 51 (its entry, read with descumm, nothing
++	// copied: actor 4 at 40,130, with bit 221.1 actor 3 at 160,69, while 743
++	// has no class 24 actor 5 at 80,130) by bit 220.11: global script 105
++	// played already, in room 9 or here, 743 untouchable
++	// (kWorldArrivalClasses), actor 5 not there.)
++	{2, 51, 0x8000 + 3531, 1, 1, 0, 0, 0, 0, 0, 0},
+ 	{3, 61, 118, 2, 2, 0, 0, 1, 0, 0, 0}, // (from 0338 the Last Crusade's catacombs' room 61 once its water is down)
+ 	{2, 13, kWorldClassValue + 23, 1, 1, 0, 0, 0, 0, 0, 0}, {2, 12, kWorldClassValue + 24, 1, 1, 0, 0, 0, 0, 0, 0}, // (from 0339 Loom's waterspout calm, its boat on the beach)
+ 	{2, 18, 113, 369, 369, 0, 0, 0, 0, 0, 0}, // (from 0353 its upper hall, first: see kWorldEntriesFrom)
+@@ -8030,7 +8047,10 @@ static const WorldArrivalClass kWorldArrivalClasses[] = {{2, 28, 202, 1, 471, 24
+ 	// bit 220.11 set, the arrival's `also` (a row matches it too): global
+ 	// script 105, 274's tap, gives 274 class 24 back as it sets it, after the
+ 	// row before, and room 9's entry does not set it again.)
+-	{2, 9, 0x8000 + 3503, 1, 274, -24}, {2, 9, 0x8000 + 3531, 1, 274, 24}};
++	{2, 9, 0x8000 + 3503, 1, 274, -24}, {2, 9, 0x8000 + 3531, 1, 274, 24},
++	// (From 0623 room 51's 743 untouchable by bit 220.11, as global script
++	// 105 leaves it, room 9's or room 51's: its entry reads 743's class.)
++	{2, 51, 0x8000 + 3531, 1, 743, 24}};
+ // From 0319 the variables of its game that the script setting a value kept
+ // from `from` to `value` sets with it (`also` to `alsoValue`), which no
+ // answer reads alone (kWorldValueClasses' kind, for variables): the export's
+@@ -8524,6 +8544,7 @@ static const WorldComesBack kWorldComesBacks[] = {{5, 21, 216, 4, 0, 0, 0, 0}, {
+ 	{2, 93, 0x8000 + 3510, 1, 0, 0, 0, 0}, // (from 0481 Cob's scene: global script 93, room 43's 650's tap, through rooms 87 and 44 and back to the cathedral, 43)
+ 	{2, 95, 0x8000 + 3491, 1, 45, 0, 0, 0}, // (from 0481 the Bishop's ritual: global script 95, room 44's 653 tapped twice, through rooms 42 and 44, on to room 45)
+ 	{2, 104, 0x8000 + 3537, 1, 51, 0, 0, 0}, // (from 0622 Unmaking on the sanctuary's 272: global script 104, through rooms 14, 51, 59 and 61, on to room 51, bit 221.1 set, the eighth note)
++	{2, 102, 0, 0, 66, 0, 0, 0}, // (from 0623 room 51's 741 tapped: global script 102, Bobbin dressed (costume 124), on to room 66 at 124,112, no value)
+ 	{2, 101, 0x8000 + 3500, 1, 0, 0, 0, 0}, // (from 0620 the sanctuary at the end: global script 101, 268's walk-up or 272 tapped twice, through room 59 and back to room 9, bit 218.12 set)
+ 	{2, 89, 0x8000 + 3523, 1, 7, 0, 0, 0}, // (from 0524 room 50's 721 tapped the first time: global script 89, bit 220.3 set, through room 11, on to room 7 at 251)
+ 	{2, 100, kWorldClassValue + 127, 1, 0, 0, 0, 0}, // (from 0523 room 47's 697 tapped twice the first time: global script 100, the vision, through room 61 and back to room 47, its class 3 set)
+@@ -8767,7 +8788,7 @@ struct WorldStoryPlace { short game, room, from; };
+ // From 0522 Loom's room 49, from room 46: its 682 tapped twice (global
+ // script 110) takes Bobbin there (kWorldValueReaders), no door of its map
+ // leading in; its own way out, 704, back to room 46 at 682.
+-static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {2, 12, 13}, {2, 45, 44}, {2, 26, 46}, {2, 49, 46}, {2, 51, 9}}; // (from 0622 Loom's room 51, from the sanctuary, room 9, by global script 104)
++static const WorldStoryPlace kWorldStoryPlaces[] = {{0, 83, 42}, {2, 12, 13}, {2, 45, 44}, {2, 26, 46}, {2, 49, 46}, {2, 51, 9}, {2, 66, 51}}; // (from 0622 Loom's room 51, from the sanctuary, room 9, by global script 104)
+ // From 0333 places only an answer takes the one played to, no door of its
+ // map leading in (from 0338 out, only one its own script answers: the pit's
+ // hole, tools/world_maps.py's ANSWER_DOORS): kept by tools/world_maps.py (its
+@@ -12160,6 +12181,7 @@ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0, 0},
+ 	{2, 26, 0x8000 + 3451, 1, 0}, {2, 45, 0x8000 + 3451, 1, 0}, {2, 46, 0x8000 + 3451, 1, 0}, {2, 47, 0x8000 + 3451, 1, 0}, // (from 0356)
+ 	{2, 49, 0x8000 + 3451, 1, 0}, // (from 0522 room 49 likewise: its entry sets bit 215.11)
+ 	{2, 50, 0x8000 + 3451, 1, 0}, // (from 0524 room 50 likewise)
++	{2, 66, 0x8000 + 3451, 1, 0}, // (from 0623 room 66 likewise)
+ 	{1, 6, 0x8000 + 560, 1, 0}, // (from 0383 Rapp Scallion's shack, room 6, been to: its entry sets 560, which his talk reads, kWorldScriptTalks)
+ 	{3, 39, 116, 1, kWorldClassValue + 42}, // (from 0427)
+ 	// (From 0515 The Dig's lockup, room 82 (read with descumm, nothing
+diff --git a/common/scummverse_world_maps.inc b/common/scummverse_world_maps.inc
+index c01ea06b..f010282c 100644
+--- a/common/scummverse_world_maps.inc
++++ b/common/scummverse_world_maps.inc
+@@ -119,7 +119,7 @@ static const WorldRoom kWorldMap_loomRooms[] = {
+ 	{2, 0, 2}, {3, 0, 3}, {4, 0, 4}, {5, 0, 5}, {6, 0, 6}, {7, 0, 7}, {8, 0, 8}, {9, 0, 9}, {10, 0, 10}, {12, 0, 12},
+ 	{13, 0, 13}, {15, 0, 15}, {16, 0, 16}, {17, 0, 17}, {18, 0, 18}, {20, 0, 20}, {22, 0, 22}, {23, 0, 23}, {24, 0, 24}, {25, 0, 25}, {26, 0, 26},
+ 	{28, 0, 28}, {30, 0, 30}, {31, 0, 31}, {32, 0, 32}, {33, 0, 33}, {34, 0, 34}, {35, 0, 35}, {36, 0, 36}, {37, 0, 37}, {38, 0, 38},
+-	{41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {49, 0, 49}, {50, 0, 50}, {51, 0, 51}, {62, 0, 62}, {63, 0, 63}, {65, 0, 65},
++	{41, 0, 41}, {43, 0, 43}, {44, 0, 44}, {45, 0, 45}, {46, 0, 46}, {47, 0, 47}, {49, 0, 49}, {50, 0, 50}, {51, 0, 51}, {62, 0, 62}, {63, 0, 63}, {65, 0, 65}, {66, 0, 66},
+ };
+ static const WorldLink kWorldMap_loomLinks[] = {
+ 	{2, 153, 3, 160, 0}, {3, 160, 2, 153, 0}, {3, 161, 5, 200, 0}, {3, 162, 4, 167, 0}, {3, 163, 10, 284, 0}, {3, 164, 10, 284, 0},
+@@ -564,7 +564,7 @@ static const WorldArea kWorldMap_zakAreas[] = {
+ static const WorldMap kWorldMaps[] = {
+ 	{kWorldMap_monkeyRooms, 82, kWorldMap_monkeyLinks, 229, kWorldMap_monkeyAreas, 10},
+ 	{kWorldMap_monkey2Rooms, 71, kWorldMap_monkey2Links, 175, kWorldMap_monkey2Areas, 7},
+-	{kWorldMap_loomRooms, 43, kWorldMap_loomLinks, 86, kWorldMap_loomAreas, 2},
++	{kWorldMap_loomRooms, 44, kWorldMap_loomLinks, 86, kWorldMap_loomAreas, 2},
+ 	{kWorldMap_indy3Rooms, 123, kWorldMap_indy3Links, 295, kWorldMap_indy3Areas, 5},
+ 	{kWorldMap_atlantisRooms, 107, kWorldMap_atlantisLinks, 333, kWorldMap_atlantisAreas, 3},
+ 	{kWorldMap_tentacleRooms, 51, kWorldMap_tentacleLinks, 117, nullptr, 0},
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 651c30c7..640eb0ae 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -30206,6 +30206,45 @@ SandboxEngine::LoomIsland SandboxEngine::loomLevelsPlayed() {
+ 		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast}) _kept.erase(g * 65536 + v);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0623 room 51, come into by bit 221.1 (global script 104): 741,
++	// 742 and 743 touchable; 743 tapped: global script 105 played
++	// there, bit 220.11 kept, 743 untouchable; Healing on 742: global script
++	// 103, a scene, nothing kept changed; through a save and a load; 741
++	// tapped: global script 102 on to room 66, Bobbin near 124,112. Come into
++	// with 220.11 kept (105 played in room 9 first): 743 untouchable.)
++	if (installed(g, 51) && installed(g, 66) && worldComesBack(g, 102) && worldComesBack(g, 102)->to == 66) {
++		what = "room 51: 743 and global script 105, Healing on 742, 741 on to room 66 (rooms 51 and 66)";
++		++c.cases;
++		const int healingDraft = 11;
++		auto said = [&]() { return _speech.empty() ? _notice : _speech; };
++		auto at = [&](double x, double y) { double px = 0, py = 0; if (_player >= 0) StageBridge::position(_player, px, py); return _player >= 0 && fabs(px - x) < 24 && fabs(py - y) < 24; };
++		auto ending = [&](bool gone) {
++			fresh();
++			_kept[g * 65536 + kWorldNotesKnown] = 8 - worldNotesFirst(g);
++			for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, kWorldDraftHeard + healingDraft}) _kept[g * 65536 + v] = 1; // (as global script 104 leaves them)
++			if (gone) _kept[g * 65536 + figureGone] = 1;
++		};
++		ending(false);
++		bool ok = check(enter(g, 51, 0, problem) && shown(743) && shown(742) && shown(741), "room 51 come into by bit 221.1 not showing 741, 742 and 743 touchable");
++		// (Its people, actors 4 and 3, are the cast's, which has no room 51:
++		// not shown, not checked.)
++		ok = ok && check(chosen(743) && _game == g && _room == 51 && keptValue(g, figureGone) == 1 && !shown(743), "743 tapped not playing global script 105 in room 51, bit 220.11 kept, 743 untouchable");
++		const Common::HashMap<int, int> keptWere = _kept;
++		// (Its answer, actor 3's line, as filed: with bit 221.1 on every arrival,
++		// kWorldArrivalVars.)
++		int after = 0, flags = 0, others[3 * 8], count = 0, lines = 0;
++		ok = ok && check(PanelBridge::thingAnswer(g, 51, 742, kWorldVerbDraft + healingDraft, 0, 0, after, flags, others, count, 8, lines) && lines > 0, "Healing on 742 not answered (global script 103)");
++		ok = ok && check(chosen(742) && spun(healingDraft) && _game == g && _room == 51 && !said().empty(), "Healing on 742 not playing global script 103 in room 51, its line");
++		bool same = _kept.size() == keptWere.size();
++		for (Common::HashMap<int, int>::const_iterator i = keptWere.begin(); same && i != keptWere.end(); ++i) same = _kept.contains(i->_key) && _kept[i->_key] == i->_value;
++		ok = ok && check(same, "Healing on 742 changing what is kept (global script 103 changes nothing)");
++		ok = ok && check(saved() && _game == g && _room == 51 && keptValue(g, figureGone) == 1 && !shown(743) && shown(741), "room 51 and bit 220.11 not kept through a save and a load");
++		ok = ok && check(chosen(741) && _game == g && _room == 66 && at(124, 112), "741 tapped not playing global script 102 on to room 66, Bobbin near 124,112");
++		ending(true);
++		ok = ok && check(enter(g, 51, 0, problem) && !shown(743) && shown(741), "room 51 come into with bit 220.11 (global script 105 played in room 9) showing 743 touchable");
++		for (int v : {pastCastle, sanctuaryFirst, sanctuaryLast, endgame, figureGone}) _kept.erase(g * 65536 + v);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept; _playerKey = wasKey;
+@@ -42892,7 +42931,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0362) Loom's tower's doors by its level and its workers, from 0366
+ 	// room 23's shepherds too, as a player plays them (loomLevelsPlayed).
+ 	const LoomIsland levels = loomLevelsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51), %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Loom's tower and workers: %d of %d played as a player plays them (room 22's doors by its level, come into directly, from room 17 and from room 16; Invisibility on room 16's workers, again, backwards; room 23's shepherds walked past each way, Terror on them, the meadow's way; room 20's glassmakers, Bobbin dressed as one, Invisibility backwards on them; Fleece's cottage by its walk boxes and six bits, the lamb, the way to room 24; the meadow's flock dyed, the dragon's lair; the lair's gold turned to straw, the dragon's fire, its way out; the dragon asleep kept, the straw burnt as she snores; the dark path, Night Vision, the woods; the Forge's Rusty, Bobbin in his look, the gate by it; the halls' way back by his look, Rusty killed and healed; room 41's sword twisted or dulled, Bobbin caged in room 43; the cage opened, Cob's scene, room 44's ritual, on to room 46; room 46's holes gone through and sealed, the seventh note; room 49 through 682, 707's scene; room 47's vision, 703's lines, its way on; the way home; the sanctuary at the end, Silence heard; its stages, Shaping and Unmaking heard, 274 tapped, 275's lines; the eighth note, Unmaking on 272, on to room 51; room 51's 743, Healing on 742, 741 on to room 66), %d kept through saves and loads; %d failed",
+ 		levels.played, levels.cases, levels.kept, levels.failed);
+ 	failed += levels.failed;
+ 	// (From 0283) Each answer of one thing that takes the one played to
