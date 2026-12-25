@@ -243,7 +243,9 @@ HAND_DOORS |= {('ft', 45, 232): (46, 239), ('ft', 46, 239): (45, 232), ('ft', 46
 # Room 52, the road's cut-scene room, is no place then: no door leads there.
 # engine/common/scummverse_world_maps.inc was edited by hand to match
 # (build/foreign is gone).
-HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 95, 467): (51, 278), ('ft', 53, 281): (51, 278), ('ft', 90, 452): (51, 278)}
+HAND_DOORS |= {('ft', 51, 271): (95, 467), ('ft', 53, 281): (51, 278), ('ft', 90, 452): (51, 278)}
+# (From 0637 the minefield's 467 is RETARGETS, below: the analysis has it
+# into room 54, and HAND_DOORS only adds a door the analysis lacks.)
 # From 0634 Corley Motors' safe (room 62, 339; its look and hand, room 63's
 # entry and verb script, local 2003, read with descumm, nothing copied):
 # 339 shows the safe's screen, room 63, as a close-up of the new engine's
@@ -528,6 +530,14 @@ NOT_DOORS |= {('samnmax', 37, 349)}
 RETARGETS = {('monkey', 34, 441): (32, 433, 0), ('monkey', 34, 442): (35, 459, 0), ('monkey', 34, 443): (31, 413, 0),
              ('monkey', 34, 446): (30, 401, 1)}
 RETARGETS[('ft', 64, 350)] = (66, 363, 0)  # (from 0635 room 64's 350: see above)
+# From 0637 Full Throttle's map as the committed one has it (0526's and 0501's
+# rooms; read with descumm, nothing copied): the minefield's 467 (room 95)
+# into room 51 at the bike, 278 (global scripts 148 and 144: see 0526
+# above), and the lookout's plaque (room 46, 245) no door: its verbs say
+# lines and hand on to 238's, which says lines too; none loads a room (the
+# catalog's kWorldValueReaders read it).
+RETARGETS[('ft', 95, 467)] = (51, 278, 0)
+NOT_DOORS |= {('ft', 46, 245)}
 NOT_DOORS |= {('monkey', 34, 445)}
 # From 0483 The Curse of Monkey Island's banjo player in the clearing (room
 # 22, 590; read with descumm, nothing copied): his verb 11 with the pistol
@@ -848,6 +858,11 @@ def load(game):
 # Areas the game reaches only through its story (voyages, cutscenes, rides):
 # the scene menu offers one entrance per such area, named here (newly written
 # descriptions, not game text). Every entrance must be named.
+# From 0637 KEPT_AREAS: entrances kept although a door now reaches them, so
+# their rooms keep their names in the place menu (the new engine's
+# placeName): Full Throttle's cave ramp (room 49, which 48's 250 and 50's
+# 264 reach) and minefield (room 95, which 51's 271 reaches, from 0526).
+KEPT_AREAS = {('ft', 49), ('ft', 95)}
 AREA_NAMES = {
     ('maniac', 52): 'Gate approach',
     ('zak', 20): 'Egypt: the Sphinx and pyramids', ('zak', 39): 'Mexico: the temple', ('zak', 136): 'Peru: inside the giant carving',
@@ -906,6 +921,11 @@ def areas(game, rooms, links, named):
     while True:
         left = [r for r, _kind in rooms if r not in seen]
         if not left:
+            for g, room in sorted(KEPT_AREAS):
+                if g == game and room not in {r for r, _name in entrances}:
+                    if room not in {r for r, _kind in rooms} or (g, room) not in AREA_NAMES:
+                        raise SystemExit(f'kept area {game} room {room}: not a room of its map, or not in AREA_NAMES')
+                    entrances.append((room, AREA_NAMES[(g, room)]))
             return entrances
         best = max(left, key=lambda r: (len(reach([r]) & set(left)), -r))
         if (game, best) not in AREA_NAMES:

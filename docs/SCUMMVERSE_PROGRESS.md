@@ -52740,3 +52740,72 @@ Not tested on an iPhone.
   after 0600's blink block, its deadlineStep after 0574's cockpitStep, its
   vent exception after 0593's in the door-lock test. Not tested on an
   iPhone.
+
+# 0637: tools/world_maps.py regenerates Full Throttle's committed map (root only)
+
+Patch 0637 is in ftbuild's range and changes the root only:
+tools/world_maps.py. It builds on 0636 (root 06be639a) and gives root
+1861c00c. The engine (5b8ff2e8), the committed
+engine/common/scummverse_world_maps.inc and every export are unchanged.
+0526 is not touched. Story mode is not affected: the script does not ship
+and is not run by the game.
+
+## Why
+
+Run with the persisted private map analysis, the script generated
+Full Throttle's map with three differences from the committed .inc, which
+is what ships. All three were already there at 0639:
+- 95:467 (the minefield's way back): generated into room 54, committed into
+  room 51 at 278. 0526 gave it as a HAND_DOORS row, and HAND_DOORS only adds
+  a door the analysis lacks. The analysis has 467, so its room 54 stayed.
+- An extra generated link 46:245 -> 45:232. 245 is the lookout's plaque.
+  Its verbs say lines and hand on to 238's verb, which says lines too.
+  None loads a room (read with descumm, nothing copied), so it is no door.
+  The committed .inc is right.
+- Story areas 49 ("Cave ramp") and 95 ("Minefield"): committed, not
+  generated. Doors now reach both rooms (49 from 48's 250 and 50's 264; 95
+  from 51's 271, 0526), so the generator no longer picks them as entrances.
+  But an area also names its room in the place menu (the sandbox's
+  placeName: a room with no landmark takes its area's name). Without them,
+  rooms 49 and 95 would lose their names. The committed .inc is right.
+
+## What changed (tools/world_maps.py)
+
+- `('ft', 95, 467)` is taken out of 0526's HAND_DOORS row, with a note.
+  `RETARGETS[('ft', 95, 467)] = (51, 278, 0)` is added after 0635's 64:350.
+- `NOT_DOORS |= {('ft', 46, 245)}`.
+- New `KEPT_AREAS = {('ft', 49), ('ft', 95)}`: entrances kept even when a
+  door reaches them. `areas()` appends each kept room that is not already
+  an entrance, once every room is reached. It stops with an error if a kept
+  room is not on its game's map or has no AREA_NAMES entry.
+- The new lines avoid 0573's two lines (205 and 311), and 0573's import fix
+  is not included: that is indybuild's patch.
+
+## Tests
+
+- The patch applies onto 0636's root and reproduces the file.
+- tools/world_maps.py was run with 0573's import fix applied by hand in a
+  private copy, on the persisted private analysis, before and after: rc 0
+  both.
+  - Full Throttle, generated against the committed 0636 .inc: rooms 50 and
+    50 in the same order, links 94 and 94 the same set, areas 10 and 10 the
+    same set. Before this patch: links 95 against 94 and areas 8 against 10.
+  - The links and areas come out in a different order from the committed
+    one, and are wrapped differently (41 diff lines in FT's section). The
+    engine looks both up by room, so the order has no effect.
+  - Every other game's generated rooms, links and areas are the same as
+    before this patch, in the same order.
+- The CI list and run-all were not rerun: no test runs tools/world_maps.py,
+  and nothing they build changed. test_bootstrap NOT RUN (no engine git
+  here).
+
+## Not done
+
+- The other games' inherent differences between the generated and the
+  committed .inc (row wrapping, some story areas, loom and comi order) are
+  unchanged.
+- The NameError at line 205 stays until 0573 is stacked.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0636: As written. Not tested on an iPhone.
