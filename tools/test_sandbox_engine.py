@@ -5651,6 +5651,36 @@ if __name__ == '__main__':
                     raise SystemExit('FAIL: the jar\'s, the sponge\'s or the tray\'s contents not kept as their scripts keep them in the new engine\n' +
                                      '\n'.join(re.findall(r"selftest jar contents:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
                 print('PASS: the jar\'s, the sponge\'s and the darkroom tray\'s contents as their scripts keep them (filled, soaked up, the tray\'s 25 pairs each swapped, heated), kept in the new engine')
+            # (From 0533) The man-eating plant (export version 56): its Use
+            # and its Give with the jar and the sponge, every pair of what they
+            # hold and how grown it is (174: 0, 1, 2, 255), as room 27's 304
+            # has it (the pool's water grows it 2 or 1, past 2 at 2;
+            # developer kills it, 255; what they hold emptied either way);
+            # the Pepsi drunk (193 at 1); and the self-test's line.
+            if mansion >= 56 and there(6, 7, 27, 28):
+                answers = valued_answers(worlds/'maniac-things.svo', takes=True)
+                by = lambda room, obj, kind, with_: {(frm, value): (leaves, goes, lines) for r, o, k, frm, w, value, goes, leaves, taken, need, lines in answers if (r, o, k, w) == (room, obj, kind, with_)}
+                problems = []
+                for obj, kind in ((304, USE), (0x8000 + 19, GIVE)):
+                    for with_, var, step in ((132, 166, 2), (123, 168, 1)):
+                        got = by(27, obj, kind, with_)
+                        for grown in (0, 1, 2, 255):
+                            for held in range(5):
+                                after = 255 if held == 3 else min(2, (grown + step) % 65536) if held == 2 and grown != 255 else 2 if held == 2 else grown
+                                want = ({var: 0} if held in (2, 3) else {}) | ({174: after} if after != grown else {})
+                                rows = [got.get((frm, held | grown << 8)) for frm in (0, 1)]
+                                if not any(rows) or any(r and r[0] != want for r in rows):
+                                    problems.append(f'plant {obj} {kind} with {with_}: 174 {grown}, {var} {held}: {rows}, want {want}')
+                    pepsi = by(27, obj, kind, 93)
+                    if sorted(v for f, v in pepsi) != sorted([0, 1, 2, 255] * len({f for f, v in pepsi})) or any(r[0].get(193) != 1 for r in pepsi.values()):
+                        problems.append(f'the Pepsi {obj} {kind}: {sorted(pepsi.items())}')
+                if problems:
+                    raise SystemExit('FAIL: the man-eating plant not recorded as room 27\'s 304 and its script 54 have it:\n' + '\n'.join(problems))
+                plant = re.search(r"selftest plant: (\d+) \((\d+) of 6 steps", output)
+                if not plant or plant.groups() != ('1', '6'):
+                    raise SystemExit('FAIL: the man-eating plant not grown, given the Pepsi or climbed in the new engine as its scripts keep it\n' +
+                                     '\n'.join(re.findall(r"selftest plant:.*|sandbox verbs: maniac:.*", output)) + '\n' + output[-2000:])
+                print('PASS: the man-eating plant grown by what the jar and the sponge hold (every pair), given the Pepsi, climbed and back down as its scripts keep it')
             # (From 0500) Room 12 as his scripts 51 and 161 keep it: Bernard near
             # him says his own line and is walked out by 456 to room 13, nothing
             # given; the way down to the darkroom (458) barred till he is fed

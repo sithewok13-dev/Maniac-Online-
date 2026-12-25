@@ -41933,3 +41933,102 @@ Not tested on an iPhone.
   next to the other keptFrom calls, then 0488's clock block; the revision is
   written after _later and read after it; all three size formulas count its
   2 bytes.
+
+## Patch 0533 — Maniac Mansion: the man-eating plant grows, drinks the Pepsi and can be climbed only then (kept values 174, 193; maniac export 55 → 56)
+
+Step P3 of the things-file format design (S/fmt1/design.md). On top of 0532.
+
+### What was wrong
+- The plant (room 27, object 304, actor 19) answered every Use and Give as at the game's start.
+  Its own Use and script 54 (read with descumm) keep how grown it is in 174 and whether it has had
+  the Pepsi in 193; only grown (174 at 2) and given the Pepsi (193 at 1) does script 54 open its
+  box 4, the climb (232, to room 28).
+- The climb was always open in the sandbox.
+
+### What changed
+**common/scummverse_world_catalog.h**
+- maniac export version 56.
+- kWorldKeptValues: `{10, 174, {1, 2, 255, 0}}` (255: killed), `{10, 193, {1, 0, 0, 0}}`.
+- kWorldValueReaders (6 maniac rows): 304 Use with the jar (132, reads 166) and the sponge (123,
+  reads 168), and with the Pepsi (93, reads 174); the same three as Give to the plant (actor 19:
+  the jar's and the sponge's Give hand on to that Use, script `doSentence`).
+- kWorldValueAlsos (4 rows): those jar and sponge rows read 174 as their second value.
+  What the script does, and what the export records: the pool's water (2) adds 2 (jar) or 1
+  (sponge), developer (3) sets 255; either empties the jar or sponge; past 2 it is set back to 2
+  (so 255 plus 1 or 2 is 2 again: the script "revives" a killed plant — faithful, noted); at 255
+  the kid's line. The Pepsi: used up, 193 at 1, whatever 174 is.
+
+**engines/scummverse/sandbox.cpp**
+- `kManiacValueDoors` `{27, 232, 174, 2, 193, 1}`: doorAllowed refuses the climb unless 174 is 2
+  and 193 is 1; meetDoorNeed (the doors check, "as the game would") sets them.
+- **Values put back per door (from the pre-stack review).** meetDoorNeed's writes for 232 no
+  longer leak into the doors after it: the doors self-test puts the kManiacValueDoors values back
+  as they were before its loop at each mansion door, and touchedDoors restores `_kept` with
+  `_pictures` and `_touched` at each door (it did only in its shut branch).
+- Self-test (6e) "plant", 6 steps: climb barred; tap water, nothing; pool water, grown, still
+  barred; the Pepsi given, drunk, up and back down; the sponge with developer kills it (its line,
+  barred); the pool's water grows it again; kept through a save.
+
+**tools/test_panel.cpp** — a 0533 case (kept values, the 6 rows, 4 alsos, version); the 0532
+case's count of maniac alsos leaves out 174's.
+
+**tools/test_sandbox_engine.py** — a 0533 block: every pair of what the jar and the sponge hold
+(0..4) and 174 (0, 1, 2, 255) for Use and Give, the Pepsi rows, the self-test line 1 of 6.
+
+### Deviations from the design, and why
+- **No row for room 28's way down (252).** Its Walk script reads 174 (not grown: the kid's line,
+  stuck) and then 193 (0: death). Room 28 can only be reached with 174 at 2 and 193 at 1, and
+  nothing changes them there, so both branches are unreachable in play. The Maniac export also
+  does not record where a Walk answer goes, so a row would have stopped the way down. Left out.
+- The plant actor's removal when killed (script 54 at 255) is not modelled: the sandbox still
+  shows the plant.
+
+### Counts for the stacker
+- Export versions: maniac 55 → 56.
+- kWorldKeptValues +2 (maniac 174, 193). kWorldValueReaders +6 maniac. kWorldValueAlsos +4.
+- ValueBits: none. No kept classes. No new pseudo-values. New sandbox table kManiacValueDoors (1 row).
+
+### Tested
+Common to 0532, 0533 and 0534 (one build tree, staged base → +0532 → +0533 → +0534, all on
+8591b97 + 0492 + 0500 + 0502):
+- `git apply --cached` chain: the three engine patches apply in order on the base index, the
+  three root patches on the base root commit.
+- Unit tests (S/ut/run-all.sh): 21/21 at each stage with its own tools (test_panel PASS lines
+  195 / 196 / 197). After the last fix (the old-state self-test's revision bytes, sandbox
+  self-test code only) the final stage was rebuilt: 21/21, test_panel 197.
+- Quick exports (Maniac + Zak) of each rebuilt stage are byte-identical to the earlier ones;
+  0 "things file limits" warnings.
+- Full exports (all 12 games, 1273 files), exit 0, 0 limits warnings each: base, a, b, c and a
+  second c. **Fc and Fc2 are byte-identical.** Stage to stage, only maniac-things.svo and the
+  maniac version file differ (base 54 → 55 → 56 → 57). Fbase differs from the shared
+  baseline worlds-1 only in the mansion's files (0492/0500/0502).
+- File checks (py/chk053x.py, numbers only): chk0532 OK on Fa, chk0533 OK on Fb, chk0534 OK on
+  Fc and Fc2.
+- Self-tests verbs, doors and tour of each stage on its own full export: all exit 0 with their
+  PASS line. Differences from stage to stage are this game's new lines (jar contents 8/8, plant
+  6/6, film 7/7, two more of the mansion's touch records), the doors count of "the game does not
+  open" 15 → 14 (the plant's climb, opened by its need from 0533), and counts that change from
+  run to run in other games (Atlantis's fist fight frames, Full Throttle's ride, Monkey Island's
+  fights, the Curse's two-thing records: they change between runs of the same stage too).
+- Story differential (tools/test_story_differential.py) of the final stage against stock
+  2.9.1, every game installed: all identical, the first 3001 frames and 2001 frames on from the
+  save (1 PASS, exit 0). Run only on the final stage: the tool relinks a probe binary from the
+  build tree's objects, which are the final stage's.
+- tools/test_sandbox_engine.py on Fc with the final build: 218 PASS, 0 FAIL, exit 0 (the jar's,
+  the plant's and the film's checks among them).
+- Mutations: catalog c01–c15 each caught by test_panel (c01–c05 0532's rows, c06–c09 0533's,
+  c10–c15 0534's and 0532's sponge row). Export e1 (no second value set) caught by chk0533 and
+  e2 (no row variables) by chk0532; c04 (the microwave's count at 3) is caught by test_panel but
+  not by the file checks. Sandbox: s1 (no rescue) fails the film self-test (5 of 7); s2 (the
+  plant's door never barred) fails plant (0 of 6); s4 (the revision gate removed) fails jar
+  contents (7 of 8). s3 (meetDoorNeed not setting the plant's values, run with s1) is not a
+  self-test failure: it shows only as one door fewer gone through and one more stopped short in
+  the doors self-test's counts. B restored: its sources equal the delivered tree; the rebuilt
+  binary is not byte-equal to the tested one (link layout), so the tests above ran on the
+  tested binary.
+- Not run: the full data suite (test_all_data.py) and test_bootstrap.
+- 0533's own: the plant self-test 6/6; the doors self-test with the values put back per door.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0532: maniac 31; its other lines merged clean.

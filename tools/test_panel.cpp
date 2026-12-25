@@ -11383,11 +11383,36 @@ int main() {
 			assert(found == 1);
 		}
 		int alsos = 0, rowVars = 0;
-		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac;
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac && a.also != 174; // (from 0533 the plant's its own)
 		for (const WorldRowVar &r : kWorldRowVars) if (r.game == maniac) { assert(r.room == 7 && r.object == 85 && r.kind == kWorldVerbTurnOn && r.var == 85 && r.value == 4); ++rowVars; }
 		assert(alsos == 3 && rowVars == 1);
 	}
 	std::puts("PASS: from 0532 the glass jar's, the sponge's and the darkroom tray's contents kept, filled, soaked up, swapped and heated, in the catalog");
+	// (From 0533) The man-eating plant: 174 (1, 2, 255) and 193 (1) kept; its
+	// Use and its Give with the jar and the sponge by what they hold and by
+	// 174 (kWorldValueAlsos), with the Pepsi by 174; the version.
+	{
+		using namespace WorldCatalog;
+		const int maniac = 10;
+		assert(worldExportVersion("maniac") >= 56);
+		assert(worldKeptValueAs(maniac, 174, 1) == 1 && worldKeptValueAs(maniac, 174, 2) == 2 && worldKeptValueAs(maniac, 174, 255) == 255 && worldKeptValueAs(maniac, 174, 3) == -1);
+		assert(worldKeptValueAs(maniac, 193, 1) == 1 && worldKeptValueAs(maniac, 193, 2) == -1);
+		static const int rows[][6] = {{27, 304, kWorldVerbUse, 132, 166, 174}, {27, 304, kWorldVerbUse, 123, 168, 174}, {27, 304, kWorldVerbUse, 93, 174, 0},
+			{27, kWorldPersonThing + 19, kWorldVerbGive, 132, 166, 174}, {27, kWorldPersonThing + 19, kWorldVerbGive, 123, 168, 174}, {27, kWorldPersonThing + 19, kWorldVerbGive, 93, 174, 0}};
+		for (const int (&w)[6] : rows) {
+			int found = 0;
+			for (const WorldValueReader &v : kWorldValueReaders)
+				if (v.game == maniac && v.room == w[0] && v.object == w[1] && v.kind == w[2] && v.with == w[3]) {
+					assert(!v.need && !v.bare && !v.powered && v.reads == w[4] && worldValueAlso(v) == w[5] && !v.marks && !v.kids && !v.later);
+					++found;
+				}
+			assert(found == 1);
+		}
+		int alsos = 0;
+		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == maniac && a.also == 174;
+		assert(alsos == 4);
+	}
+	std::puts("PASS: from 0533 the man-eating plant grown by what the jar and the sponge hold and given the Pepsi, in the catalog");
 	// (From 0473) Monkey Island's poodles and high street: the meat's class
 	// 6 kept as kWorldClassValue + 56 (the last of kWorldKeptClasses), set by
 	// the petal either way and read by the poodles' Give and Use (with bit
