@@ -4436,6 +4436,37 @@ int main() {
 		assert(ways == 1);
 	}
 	std::puts("PASS: from 0513 The Dig's Eye's door and its guardian in the catalog");
+	// (From 0514) The Dig's ending (kWorldEndTaps): room 78's 535 tapped
+	// (its verb 3) starts global 237, which reads room 73's 501's picture
+	// (kWorldPictureValues), 0 ending at 1, else at 2, kept in its own value
+	// (kWorldEndTapValue + the game, a range no other value's, as 0482's
+	// ending keeps its own: worldTrialValue, not kWorldKeptValues); Brink and
+	// Maggie (the cast's 15 and 18, gone once dead: kWorldCastGones) in room
+	// 78 by it (kWorldCastWhiles).
+	{
+		using namespace WorldCatalog;
+		const int dig = 8;
+		assert(sameId(kWorldGames[dig].gameid, "dig") && worldExportVersion("dig") >= 63);
+		assert(sizeof(kWorldEndTaps) / sizeof(kWorldEndTaps[0]) == 1);
+		const WorldEndTap *e = worldEndTap(dig, 78);
+		assert(e && e->thing == 535 && e->kind == kWorldVerbAct && e->verb == 3 && e->script == 237 && e->readsRoom == 73 && e->reads == kWorldThingPicture + 501 && e->atZero == 1 && e->otherwise == 2 && e->ends == kWorldEndTapValue + dig);
+		const WorldPictureValue *body = worldPictureValue(dig, e->reads);
+		assert(body && body->room == e->readsRoom && body->object == 501);
+		assert(worldTrialValue(dig, e->ends) && !worldKeptValue(dig, e->ends) && worldEndTapOf(dig, e->ends) == e && !worldEndTapOf(dig, e->ends + 1) && !worldEndTapOf(0, e->ends) && !worldTrialValue(dig, e->ends + 1));
+		assert(kWorldEndTapValue == 0x5C00 && kWorldBitsValue + 0x100 <= kWorldEndTapValue && kWorldEndTapValue + 0x100 <= kWorldAlsoCarried && kWorldDraftHeard < kWorldBitsValue);
+		for (const WorldKeptValue &k : kWorldKeptValues) assert(k.var < kWorldEndTapValue || k.var >= kWorldEndTapValue + 0x100);
+		int cast = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles)
+			if (w.var == e->ends) { assert(w.game == dig && w.room == e->room && !w.unless && (w.costume == 15 || w.costume == 18)); ++cast; }
+		assert(cast == 2);
+		int gone = 0;
+		for (const WorldCastGone &c : kWorldCastGones) gone += c.game == dig && ((c.costume == 15 && c.var == kWorldClassValue + 60) || (c.costume == 18 && c.var == kWorldClassValue + 70)) && !c.room;
+		assert(gone == 2);
+		const WorldGuardian *eye = worldGuardian(dig);
+		assert(eye && eye->far == e->room);
+		assert(!worldEndTap(dig, 77) && !worldEndTap(0, 78) && !worldEnding(dig, 78));
+	}
+	std::puts("PASS: from 0514 The Dig's ending in the catalog: room 78's 535 by the body's picture, its two ends kept, Brink and Maggie there by it");
 	// (From 0479) Monkey Island 2's great tree (kWorldClimbs): room 60, a
 	// place of the map, its holes 668 to 673 above the ground (667), the
 	// planks 685 to 689, the oar (691) giving way to the broken oar (690),

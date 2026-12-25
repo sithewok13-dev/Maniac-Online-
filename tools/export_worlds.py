@@ -275,6 +275,13 @@ def main():
         if guardians:
             print('\n'.join(guardians) + '\nFAIL: a guardian not as its scripts play him (common/scummverse_world_catalog.h, kWorldGuardians)')
             return 1
+        # (From 0514 an ending a tap begins not as its scripts play it: its
+        # thing's verb not starting its script, its script not reading its
+        # value, kWorldEndTaps.)
+        endings = [line.strip() for line in log.splitlines() if line.startswith('WARNING') and 'world things' in line and '(kWorldEndTaps)' in line]
+        if endings:
+            print('\n'.join(endings) + '\nFAIL: an ending not as its scripts play it (common/scummverse_world_catalog.h, kWorldEndTaps)')
+            return 1
         # (From 0483 a thing's untouchable runs not as its place's script plays
         # them: the script not running there, a run or a while between not a
         # sum of its turns, its frame's ticks, kWorldTouchRuns.)

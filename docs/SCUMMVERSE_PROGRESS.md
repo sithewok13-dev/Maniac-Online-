@@ -38172,3 +38172,96 @@ Not tested on an iPhone.
   stay 206; kWorldKeptValues/DoorLocks tails merged; sandbox travel keeps
   0508's circus-tent Walk answer and 0513's guardian-door answer. Review
   minor (numbers only): a catalog comment's opcode name rewritten in words.
+
+## Patch 0514 — The Dig: the ending, room 78's portal, its end by Maggie's revival (dig export version 63)
+
+Stacked on 0513.
+
+Every number was read with descumm from the user's copy.
+Nothing was copied.
+
+### What was wrong
+- **The ending could not be played.** Room 78's 535 (the portal), tapped
+  (its verb 3), starts global script 237. That script runs a cut-scene
+  in room 78 that puts in the Creator, Brink and Maggie. Then it reads
+  room 73's 501 (Maggie's body) by its state, `getState(501) == 0`,
+  which means she was revived with the life crystals. It plays one film
+  or the other by that. After that come films in rooms 52 and 110 (not
+  exported) and the credits. Nothing in the game records which end it
+  was. The export left 535's answer out, because the answer goes into
+  rooms that are not exported, so the tap did nothing.
+- **Brink and Maggie stayed gone.** 0498's kWorldCastGones rows keep the
+  dead off the stage everywhere, but the ending brings them back.
+
+### What changed
+- `common/scummverse_world_catalog.h`:
+  - The Dig's export version is 38 ("dig-v63").
+  - **New pseudo-value base `kWorldEndTapValue` = 0x5C00** (0x5C00 to
+    0x5CFF, the end of a game's ending is + the game). A grep of the
+    catalog, export, sandbox and tools found no other use of 0x5C00 to
+    0x5CFF (only a random seed 0x5C0BE in the export, which is not a
+    value).
+  - **New `kWorldEndTaps`** (one row): room 78, thing 535, kind
+    kWorldVerbAct (its verb 3), script 237, reads kWorldThingPicture +
+    501 (room 73, 0498's picture value), at 0 the end is 1, otherwise
+    2, kept in kWorldEndTapValue + 8. `worldEndTap`.
+  - The end is kept as a trial value (`worldTrialValue` answers yes for
+    it, through `worldEndTapOf`), as 0482's Indy3 ending is. It is not a
+    kWorldKeptValues row: the export reads every kept value as a game
+    variable, and 0x5C08 is none.
+  - `kWorldCastWhiles`: Brink (the cast's costume 15) and Maggie (18) in
+    room 78 while the end is set.
+- `engines/scummverse/sandbox.cpp`, `sandbox.h`:
+  - `endTapVerb` (in `act`): the tap on 535 keeps the end by 501's
+    picture. It shows the place again with Brink and Maggie, and leaves
+    the one played where they stood. The end is told in this engine's
+    own words. None of 237's lines, films or credits are played, as with
+    0482's ending.
+  - `castGone` yields to `castWhileHere`: one of the cast who is here by
+    a kWorldCastWhiles row whose value is set now is not gone. Existing
+    rows are not affected: each existing pair of a gone row and a while
+    row of the same person is either in another room or excluded by the
+    while row's `unless`.
+  - On a load, an end value other than 1 or 2 is let go, as other
+    trial values not as named are.
+  - The verbs self-test's Dig case goes on after 0513's door (count
+    `ending`).
+- `engines/scumm/scummverse_world_export.inc`: a check against
+  kWorldEndTaps. Room 78 is entered and 535's verb 3 is run (its first
+  slice only): 237 must be running. 237's bytes must read 501's state
+  exactly once, against 0, and read no other thing's state. The end
+  value must be a trial value. A mismatch warns "(kWorldEndTaps)". The
+  cast-while check skips a row whose value is an end (no game variable).
+- `tools/export_worlds.py`: fails on that warning.
+- `tools/test_panel.cpp`: a 0514 catalog test (the row, the value range
+  against the other bases, the cast rows).
+- `tools/test_sandbox_engine.py`: `check_dig_ending` from dig-v63.
+
+### Deviations from the design
+- There is no kWorldValueReaders row for 535. Its answer goes into rooms
+  that are not exported, so the export could not record it. The tap is
+  the engine's own (`endTapVerb`), like 0482's `endingVerb`, and the
+  export checks the script's branch byte by byte. Running 237 cannot be
+  used to check it, because skipping its cut-scenes jumps over the
+  branch.
+
+### Tested
+- tools/test_panel.cpp: 196 PASS. Build rc 0. ut/run-all.sh: 21 passed.
+- Dig-only export: 0 lines not as named, "dig ending as named" (237
+  started, 501's state read once against 0, no other); against 0513's
+  only the version file's name differs.
+- Verbs self-test: exit 17, as before; the Dig case 0 failed, guardian
+  1, ending 1. Doors and tour self-tests: rc 0.
+- tools/test_dig_bridges.py: PASS, the same pixels.
+- Two full exports: byte-identical; against 0513's only the Dig version
+  file (and two more "Local script 2005/2006 is not in room 78" lines).
+- Catalog mutations, each caught: 501 to 502, the end not a trial
+  value, the cast rows gone, the version.
+- Not run: an engine mutation caught by a self-test (planned:
+  `castWhileHere` always false; `endTapVerb`'s test of 0 reversed).
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0513: kWorldEndTaps after stack16's 0494 ending
+  speakers; sandbox endTapVerb after 0494's ending functions. Review minor:
+  catalog comment's state call rewritten as numbers.

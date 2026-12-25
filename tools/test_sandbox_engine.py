@@ -384,6 +384,14 @@ def check_dig_guardian(output):
     return int(found.group(2))
 
 
+def check_dig_ending(output):
+    """(From 0514) The Dig's ending, room 78's 535 tapped, its end by the body's picture, Brink and Maggie there by it, by the verbs self-test's summary."""
+    found = re.search(r"selftest The Dig's things: .*?(\d+) of them on to the Eye's guardian sent away inside his while and its door gone through, (\d+) of them on to the ending by the body's picture", output)
+    if not found or found.group(1) != '1' or found.group(2) != '1':
+        raise SystemExit('FAIL: The Dig\'s ending (room 78\'s 535, global script 237) not as its scripts play it (kWorldEndTaps, kWorldCastWhiles)\n' + output[-2000:])
+    return int(found.group(2))
+
+
 def exported_since(worlds, game, version):
     """(From 0293) A game's export of that version or a later one (its
     marker): one exported afresh has only its own."""
@@ -3923,6 +3931,10 @@ if __name__ == '__main__':
         # switch inside his while, and its door, kWorldGuardians.)
         if armCase and exported_since(worlds, 'dig', 62):
             check_dig_guardian(output)
+        # (From 0514, dig-v63: the ending, room 78's 535 by the body's
+        # picture, kWorldEndTaps.)
+        if armCase and exported_since(worlds, 'dig', 63):
+            check_dig_ending(output)
         # (From 0417, dig-v53: the power room (room 27), a place up the
         # nexus's ramp, and its program's screen (room 107) exported; played
         # as its game plays it: the program put on by its buttons, run to the
