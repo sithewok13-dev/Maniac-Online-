@@ -45092,3 +45092,158 @@ Not tested on an iPhone.
   case, passing on the stack. replayed in stack18 over 0550-0613: its
   players' values in loadState before 0612's game end and the stack's
   condition.
+
+## Patch 0641 — Zak McKracken: Annie joins (the mail box, the Society's door and its walk box, global script 62 played into room 6) (zak export version 44)
+
+Written on 8591b97 + 0495 + 0640, as the design's Z2 (wip/dec22/zmm6/design.md, its
+"Verification" fixes taking precedence over its text).
+
+Every number was read with descumm from the user's copy: room 5's entry and its things' code (162,
+168, 169), room 6's (172), global script 62, and the class bytes of the things concerned (OBCD
+byte 6). Nothing was copied; the extracted scripts were kept in an ignored directory and deleted.
+
+### What the original does
+- Room 5's mail box (169) can be used only while it is open (picture 1).
+  - **Zak** using it with a thing of class 32 (33, 55, 56, among others; class 8 refused first)
+    locks 169, sets Var[199], shuts it, and starts global script 62.
+  - **Anyone else** gets a line.
+- Global script 62 waits a while, then plays a cut-scene:
+  - Annie unlocks and opens the Society's door (162).
+  - She and Zak go into room 6.
+  - She gives Zak the shard (33) and the thing mailed.
+  - The switch is added (0640's verb 45, by global 19).
+- 162 is locked at the start. While it is locked, Open says a line. Once it is unlocked, Open sets
+  162 and room 6's 172 to picture 1 and makes room 5's box 14 walkable; Close shuts it (box 14 at
+  flags 128). Room 5's entry shuts box 14 unless 162 is open. 168, past box 14, leads into
+  room 6.
+
+### What was wrong
+- The door map's 5/168 to 6/172 was a free door, so room 6 was open from the start.
+- 162's lock was not kept.
+- The mail box's Use with 55 or 56 was never recorded, because neither is carried where the
+  export plays room 5.
+- 33's Use was recorded only as the start of 62: a line and 33 used up, with no Annie and no room
+  change.
+
+### What changed
+**common/scummverse_world_catalog.h:**
+- **kWorldValueReaders, +8 rows:**
+  - 169 Use with 55, 56 or 33, each reading kWorldThingCharged + 169: one row for Zak
+    (`kids` 1 << 1) and one for Annie, Melissa and Leslie (1 << 2 | 1 << 3 | 1 << 4). That is 6
+    rows.
+  - 169 Open and 162 Open, each reading its own lock. That is 2 rows.
+- **kWorldThingStates:** 2 rows to 3 ({11, 162}).
+- **kWorldKeptValues:** +1 (Charged + 162, kept 1 = unlocked).
+- **kWorldKeptStarts:** +1 ({11, Charged + 162, 1}). The game starts it locked, so kept 0 is the
+  start, as kWorldKeptStarts has it.
+- **kWorldDoorBoxes:** 3 rows to 4 ({11, 5, 14, 162}): box 14 is walkable only while 162 is in
+  picture 1.
+- **kWorldPresetBoxes:** +1 ({11, 5, 14, 0}).
+  **This differs from the design on purpose.** The design asks for box 14 exported at flags 128
+  (as at the start). The stage drops boxes with flags 0x80 from its source, so kWorldDoorBoxes
+  could never turn it on. The box is exported walkable, and the door box shuts it while 162 is
+  shut.
+- **kWorldComesBacks:** +1 ({11, 62, Charged + 169, 1, 6, 0, keeps 1, 0}). Global 62 is played on
+  until it settles in room 6, with what it leaves of room 6's things (172 opened).
+- **worldExportVersion:** Zak from 43 to 44 (offset 18 to 19), marked provisional.
+
+**engines/scumm/scummverse_world_export.inc:**
+- **Thing states read through their kept start.** A thing state (kWorldThingStates) is read and
+  written XOR its kWorldKeptStart, in all three copies of keptRead and keptWrite. Rows without a
+  kept start (all rows before this patch) are unchanged.
+- **Comes-back rows matched by their running script.** In an oldest game still in the room it
+  played in, a running global script of a comes-back row with a `to` elsewhere is played on.
+  Global 62 begins its cut-scene only after a wait, so the room changes late.
+- **The camera variable in the play-on loop.** The loop sets VAR_CAMERA_POS_X as an oldest
+  game's main loop does. Global 62 pans to Annie and waits for the camera; without this the export
+  waited forever.
+- **Things carried for an oldest game's row.** A thing used with an oldest game's row that only
+  its own Pick up row of kWorldValueReaders takes (55 in room 129, 56 in room 130) is carried from
+  that row's room while the row is played.
+
+**engines/scummverse/sandbox.cpp:**
+- **The going condition.** An answer's `goes` is applied, as for the later games, in an oldest
+  game whose switch lists its players (Zak's). The mansion is unchanged.
+- **Zak's generic pairs check.** It counts a pair answered by a `kids` row as not tried, since
+  that answer is its own case's. Before, the two 169 pairs failed as unmatched plain records.
+- **A new verbs self-test case, "Annie joining":**
+  - In room 5, 162 is locked: a line, box 14 shut, no way through 168.
+  - 169 opened and used with the kazoo (16): no join.
+  - 169 used with the blue crystal (55): global 62 is played until room 6, with 55 and 33
+    carried, Annie on the stage, 162 unlocked, 169 locked, and the switch offered.
+  - Back through 172 to room 5: box 14 walkable. 162 closed (box shut), then opened (box
+    walkable). Through 168 into room 6.
+  - Kept through a save and a load.
+
+**tools/test_panel.cpp:**
+- A 0641 block checks the eight reader rows, 162's state, kept value and kept start, the door box
+  and preset box, the comes-back row (`to` 6, `keeps`), that 55 and 56 have no kWorldLateCarried
+  rows, and version 44.
+- 0640's and 0495's exact-count asserts on shared tables (kWorldDoorBoxes, Zak's
+  kWorldPresetBoxes, room 6's `kids` rows) now use `>=` or skip room 5's rows.
+- The comes-back check accepts an oldest game whose switch lists its players.
+
+**tools/test_sandbox_engine.py:** "N of N of Annie joining" is required from zak-v44 on (1 when
+rooms 5 and 6 are exported).
+
+### Not modelled
+- The kazoo (16) used with 169: the original hands it to Annie (owner 2). The sandbox says the
+  answer's line and keeps it, as it did before this patch. The case does not ask for it.
+- 32's Use in room 6 by Annie (global 131) and by the others (global 53).
+- 58, 79 and 81 mailed (also class 32). They are not carried by then in the chain.
+- Globals 147 and 148 (Annie coming out after half an hour, before the join).
+
+### Effects on other self-tests (explained, not failures)
+- **Doors:** "305 of 306 at the door back" became 304. 307 of 307 doors are still gone through,
+  and the exit is 0. The doors test logs no door by number, so which door it is was not
+  confirmed. The likely one is 172 into room 5: its door back, 168, stands in box 14, which is
+  shut while 162 is locked, so the player is placed as near as the walk boxes allow.
+- **Tour:** "1 gone through from as near as the walk boxes allow" (was 0). This is link 124, room
+  5's 168 into room 6, past the locked door (debuglevel 1 log line). The exit is 0.
+- **Verbs**, Zak's generic pairs: 1538 to 1537 of 1940 answered, with 402 to 403 not tried (the
+  169 pair answered by its `kids` row). No new failure lines. The exit is 17, the same as 0640's.
+
+### Tests (this container, Linux, null backend)
+- Build rc 0.
+- test_panel: 195 PASS, rc 0.
+- Verbs self-test on a Zak export: "1 of 1 of Annie joining" and "1 of 1 four players". Doors and
+  tour: exit 0 (above).
+- Mutations, each re-exported where it touches the export, all caught:
+  - N1, 169's Use with 55 Zak row dropped: "global script 62 not played to its end in room 6".
+  - N2, the door box dropped: "the locked door (162) opened, or its box 14 walkable".
+  - N4, 162's Open not reading its lock: "the unlocked door (162) not opened, or its box 14 shut".
+  - N5, the comes-back row dropped: "global script 62 not played ...".
+  - N6, the sandbox's going not for Zak: "global script 62 not played ...".
+  - N7, thing states not by their kept start: "the door not unlocked, the mail box not locked, or
+    no switch once Annie has joined".
+  - N8, the preset box dropped: "room 5's box 14 shut after Annie has opened the door".
+  - N9, the camera variable not set: "global script 62 not played ...".
+  - N10, `kids` pairs not skipped: one Zak generic pair failure.
+  - N11, the thing not carried by its Pick up row: "global script 62 not played ...".
+- Two full exports (every game folder here, the same binary), full-z2a and full-z2b: identical
+  (1273 files each, `diff -rq` empty, 2959 s and 2907 s). Against 0640's full export only
+  zak-5.svw, zak-things.svo and the mark (zak-v43.svx to zak-v44.svx) differ.
+- The full `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <full-z2a>`, in a
+  separate tree whose engine equals this patch's index, rc 0: 212 PASS lines, 0 FAIL, 12
+  "sandbox selftest PASS". From it: "1 of 1 of Annie joining", "1 of 1 of its four players
+  switched between"; doors "1873 tried, 1861 through (1763 of 1770 at the door back) ... 0
+  failed" (0640: the same); Zak's two things "1537 of 1940 ... (403 not tried)".
+- Chain: 0640's index with 0641-engine.patch applied by `git apply --cached` gives tree
+  4bb9cc88, this patch's index's own (CHAIN_OK). 0641-root.patch applied to the 0640 root
+  commit gives the 0641 root commit's tree (ROOT_OK).
+- Story mode: tools/test_story_differential.py was not run (no build/stock-2.9.1 here).
+
+### For the stacker
+- Patch number 0641 is provisional.
+- kWorldValueReaders +8; kWorldThingStates +1; kWorldKeptValues +1; kWorldKeptStarts +1;
+  kWorldDoorBoxes +1; kWorldPresetBoxes +1; kWorldComesBacks +1.
+- zak export offset 19 (v44), provisional.
+- No new value ranges, classes, ValueBits or session values.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0640: zak 19; kWorldDoorBoxes: the Society's {11, 5,
+  14, 162} after Zak's three, before 0531's two (the test_panel loop keeps
+  0531's game != 4 filter, takes room 5, boxes == 4); the cut-scenes table:
+  0641's row after 0424's (0516/0517's rows before). replayed in stack18
+  over 0550-0613: merged clean but for the version line.

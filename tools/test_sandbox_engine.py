@@ -5223,7 +5223,7 @@ if __name__ == '__main__':
                        r'(?:; (\d+) of (\d+) of the crystals\' map drawn once seen; (\d+) of (\d+) of the yellow crystal travelled by \((\d+) refused\))?'
                        r'(?:; (\d+) of (\d+) of the markings read and drawn)?'
                        r'(?:; (\d+) of (\d+) of the markings\' matches opening their ways)?'
-                       r'(?:; (\d+) of (\d+) of its four players switched between)?', output)
+                       r'(?:; (\d+) of (\d+) of its four players switched between)?(?:; (\d+) of (\d+) of Annie joining)?', output)
         zakv = max([int(m.stem.split('-v', 1)[1]) for m in worlds.glob('zak-v*.svx') if m.stem.split('-v', 1)[1].isdigit()] or [0])
         zak33 = zakv >= 33  # (from 0393 any later export too: 0290's answers stay)
         shop = zakv >= 34 and all((worlds/f'zak-{r}.svw').exists() for r in (1, 5, 7))
@@ -5275,6 +5275,10 @@ if __name__ == '__main__':
         if zakv >= 43 and (zp.group(29) is None or zp.group(29) != zp.group(30) or (players and zp.group(29) != '1')):
             raise SystemExit('FAIL: Zak\'s four players (global scripts 2, 19 and 59) not switched between as its game switches them (offered once Annie has joined, not in room 19; '
                              'each where they were left and with their own box; Give between them; room 6 answering Annie apart; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
+        joins = zakv >= 44 and all((worlds/f'zak-{r}.svw').exists() for r in (5, 6))  # (from 0641, provisional number)
+        if zakv >= 44 and (zp.group(31) is None or zp.group(31) != zp.group(32) or (joins and zp.group(31) != '1')):
+            raise SystemExit('FAIL: Annie not joining as Zak\'s game has her join (room 5\'s door 162 locked till then, its box 14; the mail box 169 used with the blue crystal, '
+                             'global script 62 played to its end in room 6; export Zak again: tools/export_worlds.py)\n' + output[-2000:])
         print(f'PASS: {zp.group(1)} of Zak\'s answers of two giving a thing they leave a picture of its own where it lay, so when entered again and read back; '
               f'{zp.group(3)} living room answered past its first cut-scene; {zp.group(4)} of Lou\'s Loans played as a player buys (six things with the CashCard only, '
               f'the tool kit opened, the bobby pin sign cut); {zp.group(6)} of Zak\'s Give as its sentence gives (the bus driver, Annie)' +
@@ -5286,7 +5290,8 @@ if __name__ == '__main__':
               (f'; {zp.group(20)} of the crystals\' map drawn (1, 2 once seen); {zp.group(22)} of the yellow crystal travelled by, {zp.group(24)} refused' if zp.group(20) is not None else '') +
               (f'; {zp.group(25)} of the markings read and drawn (33 patterns exported)' if zp.group(25) is not None else '') +
               (f'; {zp.group(27)} of the markings\' matches opening their ways' if zp.group(27) is not None else '') +
-              (f'; {zp.group(29)} of its four players switched between' if zp.group(29) is not None else ''))
+              (f'; {zp.group(29)} of its four players switched between' if zp.group(29) is not None else '') +
+              (f'; {zp.group(31)} of Annie joining' if zp.group(31) is not None else ''))
         # (From 0281) A thing its game starts untouchable that an answer makes
         # touchable (one thing, or a thing carried used on one): the answer
         # played as a player plays it, then each answer of the thing from the

@@ -5153,8 +5153,8 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const int zak = 11;
 		int boxes = 0, stands = 0, starts = 0, readers = 0, bins = 0;
-		for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game != 4) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400))); } // (from 0495 the Sphinx's legs' too) (from 0531 Fate of Atlantis's two: see its case)
-		assert(boxes == 3 && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
+		for (const WorldDoorBox &d : kWorldDoorBoxes) if (d.game != 4) { ++boxes; assert(d.game == zak && ((d.room == 11 && d.box == 1 && d.door == 246) || ((d.room == 139 || d.room == 140) && d.box == 2 && d.door == 400) || (d.room == 5 && d.box == 14 && d.door == 162) /* (from 0641 the Society's) */)); } // (from 0495 the Sphinx's legs' too) (from 0531 Fate of Atlantis's two: see its case)
+		assert(boxes == 4 /* (from 0641 4) */ && worldDoorBoxes(zak, 11) && !worldDoorBoxes(zak, 12) && !worldDoorBoxes(10, 11));
 		for (const WorldValueStand &w : kWorldValueStands) { ++stands; assert(w.game == zak && w.room == 11 && w.var == 0x8000 + 1575 && w.value == 1 && w.actor == 9 && w.at == 262); }
 		assert(stands == 1 && worldValueStand(zak, 11, 0x8000 + 1575, 1) && !worldValueStand(zak, 11, 0x8000 + 1575, 0) && !worldValueStand(zak, 11, 248, 1));
 		for (const WorldStartThing &st : kWorldStartThings) if (st.game == zak) { ++starts; assert(st.room == 11 && st.object == 51 && st.entry == 0x8000 + 1475 + 1 && !st.before0308); }
@@ -5318,7 +5318,7 @@ int main() {
 		const int zak = 11;
 		int covers = 0, boxes = 0, mars = 0, doorways = 0, shard = 0;
 		for (const WorldPresetState &p : kWorldPresetStates) if (p.game == zak) { assert((p.room == 139 || p.room == 140) && p.object == 402 && p.state == 0); ++covers; }
-		for (const WorldPresetBox &p : kWorldPresetBoxes) if (p.game == zak) { assert((p.room == 139 || p.room == 140) && p.box == 2 && p.flags == 0); ++boxes; }
+		for (const WorldPresetBox &p : kWorldPresetBoxes) if (p.game == zak && p.room != 5) { assert((p.room == 139 || p.room == 140) && p.box == 2 && p.flags == 0); ++boxes; } // (from 0641 room 5's its own: see below)
 		assert(covers == 2 && boxes == 2 && worldStagedRoom(zak, 139) && worldStagedRoom(zak, 140) && !worldStagedRoom(zak, 22) && !worldStagedRoom(zak, 193));
 		for (const WorldMarkedOpen &o : kWorldMarkedOpens) {
 			if (o.room != 193) continue;
@@ -6645,7 +6645,7 @@ int main() {
 		assert(lates == 1);
 		int annie = 0, others = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) {
-			if (v.game != zak || !v.kids) continue;
+			if (v.game != zak || !v.kids || (v.room == 5 && v.object == 169)) continue; // (from 0641 the mail box's: see below)
 			assert(v.room == 6 && (v.object == 176 || v.object == 179) && !v.need && !v.reads && !v.with && worldValueNeed(v) == kWorldKidsNeed + v.kids);
 			for (int k = 0; k < 16; ++k) if (v.kids & 1 << k) assert(worldSwitchOfActor(zak, k));
 			if (v.kids == 1 << 2) ++annie; else if (v.kids == (1 << 1 | 1 << 3 | 1 << 4)) ++others; else assert(false);
@@ -6670,6 +6670,44 @@ int main() {
 			if (worldSwitchChooser(kWorldSwitches[i].game, kWorldSwitches[i].verb)) assert(i < 8);
 	}
 	std::puts("PASS: from 0640 Zak's four players switched between by one verb listing them, while Annie has joined, in its places, the verb added later to its panel, room 6 answering Annie apart, in the catalog");
+	// (From 0641) Annie joins: room 5's mail box (169) used with a thing of
+	// class 32 (55, 56, 33) by Zak (kids 1 << 1) and by the others (Annie,
+	// Melissa, Leslie), each reading 169's lock; 169's Open and the door 162's
+	// Open reading their locks (kWorldThingStates, kWorldKeptValues; 162 kept
+	// as it differs from its start, kWorldKeptStarts); 162's box 14 exported
+	// on and switched by it; global script 62 played on into room 6 with what
+	// it leaves there (kWorldComesBacks `to` and `keeps`); zak-v44.
+	{
+		using namespace WorldCatalog;
+		int zak = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "zak")) zak = g;
+		assert(zak >= 0 && worldExportVersion("zak") >= 44);
+		int zakUses = 0, othersUses = 0, opens = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != zak || v.room != 5 || (v.object != 169 && v.object != 162)) continue;
+			if (v.kind == kWorldVerbUse) {
+				assert(v.object == 169 && (v.with == 55 || v.with == 56 || v.with == 33) && v.reads == kWorldThingCharged + 169 && !v.need && worldValueNeed(v) == kWorldKidsNeed + v.kids);
+				if (v.kids == 1 << 1) ++zakUses; else if (v.kids == (1 << 2 | 1 << 3 | 1 << 4)) ++othersUses; else assert(false);
+			} else {
+				assert(v.kind == kWorldVerbOpen && !v.with && !v.kids && v.reads == kWorldThingCharged + v.object);
+				++opens;
+			}
+		}
+		assert(zakUses == 3 && othersUses == 3 && opens == 2);
+		const WorldThingState *door = worldThingState(zak, kWorldThingCharged + 162);
+		assert(door && door->object == 162 && worldKeptValue(zak, kWorldThingCharged + 162) && worldKeptStart(zak, kWorldThingCharged + 162) == 1 && worldKeptStart(zak, kWorldThingCharged + 169) == 0);
+		int doorBox = 0, presetBox = 0;
+		for (const WorldDoorBox &d : kWorldDoorBoxes) doorBox += d.game == zak && d.room == 5 && d.box == 14 && d.door == 162;
+		for (const WorldPresetBox &p : kWorldPresetBoxes) presetBox += p.game == zak && p.room == 5 && p.box == 14 && p.flags == 0;
+		assert(doorBox == 1 && presetBox == 1 && worldDoorBoxes(zak, 5) && !worldDoorBoxes(zak, 6));
+		const WorldComesBack *join = worldComesBack(zak, 62);
+		assert(join && join->var == kWorldThingCharged + 169 && join->value == 1 && join->to == 6 && join->keeps && !join->plays && !join->via);
+		int lateCrystal = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) lateCrystal += l.game == zak && (l.thing == 55 || l.thing == 56); // (carried by their own Pick up's rows instead)
+		assert(lateCrystal == 0);
+	}
+	std::puts("PASS: from 0641 Annie joining Zak in the catalog: the mail box used with a shard or the blue crystal by who is played, the Society's door locked till then and its walk box, global script 62 played on into room 6");
 	// (From 0454) The Last Crusade's zeppelin's bowl (room 38, 582): its talk,
 	// room 38's local 202 (a local script: 200 on, its game's globals fewer),
 	// begun by Henry's coins (843, of room 76) used on it (kWorldTalkUses),
@@ -8293,7 +8331,7 @@ int main() {
 			// what it leaves then, 0 too.)
 			// (From 0343 or leaving none, `var` and `value` 0; from 0344 then a
 			// script and nothing else, an answer of one thing's.)
-			assert(c.game >= 0 && c.game < games && !worldHome(c.game));
+			assert(c.game >= 0 && c.game < games && (!worldHome(c.game) || worldSwitchChooses(c.game))); // (from 0641 an oldest game's whose switch lists its players: Zak's)
 			assert(c.var ? worldKeptValue(c.game, c.var) && worldKeptValueAs(c.game, c.var, c.value) == c.value && (c.value || c.to) : c.script > 0 && !c.value && !c.via); // (from 0365 a `to` too)
 			assert(c.script > 0 ? worldComesBack(c.game, c.script) == &c && !c.via : c.via > 0 && worldComesBackVia(c.game, c.via) == &c);
 		}
