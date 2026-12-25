@@ -53165,3 +53165,174 @@ Not tested on an iPhone.
   past-the-second for an unshown picture; its tallies take the stack's
   per-record counts (wantedOthers, wantedIcons); its away debug line after
   the stack's ++ownAway. No version change. Not tested on an iPhone.
+
+## Patch 0651 — Sam & Max's head piece (rooms 57 and 45): the display gives the head once; the head piece picked up goes on into room 42 with its catches counted; the swap goes on into room 42 (samnmax export version 54, provisional)
+
+Written on 0650. Base below that: 0540 (samnmax v53), with 0537 and 0539
+merged in by hand. Plan item D11 of wip/dec22/snm11/design.md. Read with
+descumm from the user's copy; nothing was copied, numbers only. The
+private dump will be deleted at the end.
+
+### What the original does
+- **Room 57's display (542)** has events 4 and 5 only. Event 5 is the use
+  pointer; the things file files it as kind 8, Use, alone.
+  - While the head (547) has class 6 (the game starts it so), event 5
+    clears 547's class 6 and starts global script 54 with 547: the head
+    is given.
+  - Otherwise nothing happens and nothing is said.
+- **Room 45's head piece (429)** starts in picture 1. It has events 3, 4
+  and 5.
+  - Event 5 in picture 1 starts local script 207: the alarm, the
+    attendant, and a line chosen by 267 + 268 (0, 1, or 2 and more). Then
+    267 goes up by one and loadRoom(42).
+  - Event 5 in picture 0: one line.
+  - Event 3 with 547 in picture 1 starts local script 211: the swap (429
+    to picture 0), the alarm, the attendant, global 54 with 431 (the
+    piece given), 547's owner set to 0 and global 56 with 547 (used up),
+    then loadRoom(42). Script 211 does not touch 267.
+
+### Before
+- The display gave the head every time it was used.
+- The head piece picked up in picture 1 was filed as one line that went
+  nowhere.
+- The swap was filed with its going to 42, but the new engine plays the
+  going of an answer of two only for a reader row that plays on, or for a
+  kWorldGoesOn row of two. So the one played stayed in room 45. The
+  design called the swap "works"; the new self-test found otherwise.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldKeptClasses + 340:** {6, 547, -6}, 1 once taken. Rows + 216 to
+  + 339 are padding rows of no game, {-1, 0, 0}.
+- **kWorldKeptValues:** + 340 {1}; 267 {1, 2}.
+- **kWorldKeptCounts:** {6, 267}. It is a count: the export files what
+  an answer adds, and the new engine adds it, clamped at the most listed
+  (2). The original's lines choose only between 0, 1 and 2 or more.
+- **kWorldValueReaders:**
+  - {6, 57, 542, Use, alone, read by + 340}: at 0 the head given and
+    + 340 at 1; at 1 nothing.
+  - {6, 45, 429, Use, alone, read by 267}: its line by the catches, 267
+    one more, room 42.
+- **kWorldGoesOn:**
+  - {6, 45, 429, 0}: picked up in picture 1, played on into room 42.
+  - {6, 45, 429, 547}: the swap, played on into room 42.
+- samnmax version line: 29, "29 from 0651" (v54, provisional). The
+  version note follows 0540's.
+
+**Export (engines/scumm/scummverse_world_export.inc), S&M held-thing
+path (useHeld and its reader loop).** Three generic fixes; each affects
+only the rows that need it:
+1. A thing used alone with a value kept, whose script has its game's Use
+   verb (kWorldVerbs: S&M's 5), is played by that verb, as its pointer
+   plays it and as its record of one thing is filed. Before, it was
+   played by the held-thing verb, 3. The display has no event 3, so it
+   got the game's usual line and never gave the head. The head piece got
+   event 3's refusal. Of S&M's other Use-alone reader rows (rooms 26:270
+   and 273, 35:324, 40:378, 56:529, 59:564), none has event 5. They are
+   played as before, and their records are unchanged.
+2. A Use-alone row that reads a count is played from its pictures 0 and
+   1 both. The head piece's picture 0 is left only by the swap, an
+   answer of two that is not valued. Without this, the new engine found
+   no valued record there and fell back to the plain rules.
+3. A count's leaves (kWorldKeptCounts) are filed as what the answer adds
+   (now minus before), as every other export path files them. Before,
+   useHeld filed the absolute value, which the new engine then added to
+   the kept count. This is in two places: the run itself, and the run
+   that settles in another place. No other game on this path has a count.
+
+**Engine (engines/scummverse/sandbox.cpp, sandbox.h):** no rule change,
+only the self-test case "Sam & Max's head piece" and its counters
+(headCases, headPlayed, headSaid, headKept, headFailed) and summary line.
+The case:
+- Room 57: the display used through the use pointer. Its valued record
+  at + 340 = 0 is said line by line as recorded; the head is carried;
+  + 340 is 1; room 57 is not left.
+- Used again: its record at + 340 = 1; the head is not given again.
+- A save and a load: the head and + 340 are kept.
+- Room 45, twice: the head piece in picture 1 used alone. Its record at
+  267 = 0, then 1, is said in turn; then room 42, with 267 at 1, then 2.
+  The head is still carried.
+- The head held and used on the head piece: its lines in turn; room 42;
+  431 carried; the head used up; 267 still 2.
+- Back in room 45: the head piece in picture 0 used alone. Its line (the
+  record at 267 = 2); room 45 not left; 267 still 2.
+- A save and a load: 431, + 340, 267 and the head piece's picture are
+  kept.
+
+**Root:**
+- tools/test_panel.cpp: the case "from 0651 Sam & Max's head piece"
+  checks the kept class at + 340, the kept values and the count, both
+  reader rows, both goes-on rows, and the version >= + 29.
+- Shared-table asserts made range-free and ">=":
+  - the kept-class filler assert is now `k >= 60`, any game -1;
+  - five kept-class count asserts are `>= 341` (they were 216 after
+    0540);
+  - 0521's room-57 reader loop skips 542;
+  - 0539's room-45 reader loop skips 429;
+  - 0539's and 0540's version checks are ">=".
+- tools/test_sandbox_engine.py: a gate on the case's summary from export
+  v54 (rooms 42, 45, 57).
+
+### Tests (this tree: 0540m + 0650 + 0651, null backend)
+- Build rc 0. Unit tests: my run-all of the AGENTS.md contracts, with
+  ASan/UBSan and TSan as listed, 22 of 22. test_panel passes, including
+  the 0651 case.
+- Two Sam & Max-only exports are byte-identical. Against 0540m's export
+  (the same S&M-only set), only samnmax-things.svo and v53.svx -> v54.svx
+  change; maniac's files are unchanged.
+- Verbs self-test on it:
+  - "Sam & Max's head piece: 1 of 1 played as a player plays it, 17
+    lines said in turn, 1 kept through saves and loads; 0 failed".
+  - "Sam & Max whole" 152 of 152 several-line and 315 of 315 by someone
+    else, as at 0650.
+  - Own records 1557 of 1573: at 0650 they were 1560 of 1576. The three
+    plain records that now have reader rows (542 from 0; 429 from 0 and
+    1) are left to the case, as valuedRow does for every reader.
+  - The summary's failures are the same 3 as at the base, and the exit
+    status is 17 as before. The S&M-only export has no Atlantis data and
+    no Maniac two-things.
+- Doors self-test: exit 0 (165 tried, 164 through, as at the base).
+  Tour: exit 0, 83 stops.
+- Mutations, each caught:
+  - test_panel: the kept class on 548; 429's reader reading 268; the
+    swap's goes-on row with 546; 267's values {1}.
+  - Self-test, the states before each fix (each run logged): without
+    export fix 1, "the display used: the head not carried"; without the
+    reader on 267 and fix 2, "the head piece picked up: not in room 42 …
+    the catches not counted"; without fix 3, the catches stayed at 1 on
+    the second pick-up; without the goes-on row of two, "the swap: not
+    in room 42".
+- git apply --cached chain check: 0650 then 0651 on 0540m gives this
+  tree (engine and root).
+- The full tools/test_sandbox_engine.py and full all-game exports: run on
+  the final export (see the final report).
+
+### For the stacker
+- kWorldKeptClasses: + 340 is D11's. Rows + 216 to + 339 are padding
+  (D9/D10 will use + 341 and up).
+- kWorldKeptValues +2 rows, kWorldKeptCounts +1, kWorldValueReaders +2,
+  kWorldGoesOn +2.
+- samnmax version +1 (29; v54 provisional).
+- sandbox.h: one counters line after 0540's patrol counters.
+- No new pseudo-values, ValueBits or session values.
+- Count asserts in test_panel are ">=" (shared tables).
+
+### Story differential (run once on the top of 0650 to 0655, covering each)
+On 2026-12-25 ~13:15 UTC (by the container clock; the coordinator's 14:17Z
+is when the report reached them):
+- tree 0540m + 0650 to 0655; build/stock-2.9.1 made with --make-stock;
+- `python3 tools/test_story_differential.py game-data/mm-dos <every game
+  folder> --make-stock --worlds <the full export of that tree, fexp-0655b>`:
+  rc 0, with the line:
+  `PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:`
+
+The same check also passed on the 0657 top (see doc-0657), and in
+STATE.md.
+
+Not tested on an iPhone.
+
+- Stacked in stack20 on 0650: samnmax +1 as written; its kept class + 340
+  placed at its index (a padding row of 0603's held range; the table stays
+  377); its kept value after 0591's, its kept count after 0635's; its test
+  count lines (>= 341) left as the stack's exact 377 ones. Not tested on an
+  iPhone.

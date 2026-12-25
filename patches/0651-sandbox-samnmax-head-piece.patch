@@ -1,0 +1,261 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index e9c98e30..6ee47058 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -961,6 +961,11 @@ static const int kWorldExportVersion = 25;
+ // tap, as its verb script, local 200, toggles them, kWorldPatrolPanels;
+ // jack 0 pulled, 466's class 32, kWorldClassValue + 215, halts the patrol:
+ // back in room 43, its alarm, global script 92, bits 77 and 206): "samnmax-v53".
++// From 0651 Sam & Max's again (Bumpusville's head piece, rooms 57 and 45:
++// the display, 542, gives the head, 547, once, its class 6 kept,
++// kWorldClassValue + 340; the head piece, 429, picked up in its picture 1
++// played on into room 42, kWorldGoesOn, its catches counted, 267,
++// kWorldKeptCounts): "samnmax-v54" (provisional: the stacker renumbers).
+ // From 0406 Monkey Island 2's again (the librarian's talk, room 30's 296:
+ // the library card issued, a book checked out by a card written down,
+ // kWorldTalks): "monkey2-v52"; from 0407 again (the card catalog played,
+@@ -1268,7 +1273,7 @@ inline int worldExportVersion(const char *gameid) {
+ 		same(gameid, "comi") ? 26 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602, 25 from 0603, 25 from 0603, 26 from 0604)
+ 		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
+-		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
++		same(gameid, "samnmax") ? 29 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540, 29 from 0651)
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+ 		same(gameid, "loom") ? 35 : 0); // (from 0312; 4 from 0334, 5 from 0339, 6 from 0348, 7 from 0353, 8 from 0356, 9 from 0362, 10 from 0366, 11 from 0378, 12 from 0379, 13 from 0412, 14 from 0413, 15 from 0414, 16 from 0428, 17 from 0429, 18 from 0443, 19 from 0444, 20 from 0464, 21 from 0481, 22 from 0493, 23 from 0522, 24 from 0523, 25 from 0524, 26 from 0620, 27 from 0621, 28 from 0622, 29 from 0623, 30 from 0624, 31 from 0625, 32 from 0626, 33 from 0627, 34 from 0628a, 35 from 0628b)
+ }
+@@ -4189,7 +4194,14 @@ static const WorldKeptClass kWorldKeptClasses[] = {{1, 864, 19}, {1, 130, 6}, {1
+ 	// (setClass(375, [160]), kWorldGrabWindows), + 327 to + 329, 1 once so.
+ 	// 236 run out takes both again (setClass(372, [28]), setClass(375,
+ 	// [32])): kWorldDeadlines.)
+-	{7, 372, 28}, {7, 375, 32}, {7, 376, 32}, {7, 377, 32}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
++	{7, 372, 28}, {7, 375, 32}, {7, 376, 32}, {7, 377, 32}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, 
++	// (From 0651 Sam & Max's head (547, room 57; read with descumm, nothing
++	// copied), which its game starts with class 6: the display (542) picked
++	// up (its verb 5) while 547 has it takes it and gives the head (global
++	// script 54); after, nothing. Kept as its negative, 1 once taken:
++	// kWorldClassValue + 340. See kWorldValueReaders.)
++	{6, 547, -6},
++	{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0},
+ 	// (From 0603 The Curse's room 15 (read with descumm, nothing copied):
+ 	// 413, given class 32 by global script 142's reveal (its menu's 501
+ 	// with 412 carried): + 370, 1 once given; 410, which its game starts
+@@ -4904,7 +4916,8 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{3, 0x8000 + 1492, {1, 0, 0, 0}}, {3, 0x8000 + 1507, {1, 0, 0, 0}}, {3, kWorldClassValue + 133, {1, 0, 0, 0}},
+ 	{3, kWorldClassValue + 129, {1, 0, 0, 0}}, // (from 0574 the biplane boarded once, 537)
+ 	{8, kWorldClassValue + 280, {1, 0, 0, 0}}, {8, 0x7000 + 909, {1, 0, 0, 0}}, {8, 0x7000 + 910, {1, 0, 0, 0}}, // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
+-	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}}; // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
++	{8, 0x8000 + 55, {1, 0, 0, 0}}, {8, 0x8000 + 78, {1, 0, 0, 0}}, {8, 0x8000 + 80, {1, 0, 0, 0}}, // (from 0591 The Dig's map spire's codes: 344's while, 360's, any but 364's: see kWorldDialScreens) // (from 0590 The Dig's lockup's crystal's class 20, and the lab's machine's crystal holders, room 74, as Brink's taking the crystals leaves them: see kWorldMoneys and kWorldEntryCarrieds) (from 0515 The Dig's lockup entered, Brink's crystals there, Brink sent to the crystal cave and its scene over: see kWorldEntryValues, kWorldValueAlsos) (from 0513 the Eye's door's class 7, its guardian there, its door first gone through, the guardian first met, the guardian gone: see kWorldGuardians) (from 0498 Maggie dead, the sixth light, her body's picture: see kWorldKeptClasses) // (from 0487 the lab's machine's three parts: see kWorldPictureValues)
++	{6, kWorldClassValue + 340, {1, 0, 0, 0}}, {6, 267, {1, 2, 0, 0}}}; // (from 0651 Sam & Max's head taken from the display; the head piece's catches, room 45's local script 207, by kWorldKeptCounts)
+ 
+ inline bool worldKeptValue(int game, int var) {
+ 	for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == game && k.var == var) return true;
+@@ -5341,9 +5354,13 @@ struct WorldKeptCount { short game; int var; };
+ // alone (played with 340 at it and 341 at 0), adds one to 340 whatever 341
+ // holds, as its script does. (Not only added to, as the rows above; held
+ // within 0 and 3 as a count is, worldKeptValueAs.)
++// From 0651 Sam & Max's catches at Bumpusville's head piece (267: room 45's
++// local script 207 adds one each time it is picked up there in its picture
++// 1, its line by it and the dog's alarm's count, 268, as room 42's lines are).
+ static const WorldKeptCount kWorldKeptCounts[] = {{0, 195}, {5, 213}, {3, 132}, {3, 182}, {1, 532}, {9, 340}, {9, 341}, // (from 0604 The Curse's two after 0484's)
+ 	{7, 465}, // (from 0634 Full Throttle's times caught at Corley Motors' switches, global script 206)
+-	{7, 463}}; // (from 0635 its times thrown out of room 65 without bit 58, global script 201)
++	{7, 463}, // (from 0635 its times thrown out of room 65 without bit 58, global script 201)
++	{6, 267}}; // (from 0651 Sam & Max's catches at Bumpusville's head piece, room 45's local script 207)
+ inline bool worldKeptCount(int game, int var) {
+ 	for (const WorldKeptCount &k : kWorldKeptCounts) if (k.game == game && k.var == var) return true;
+ 	return false;
+@@ -6616,6 +6633,16 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	// global script 32; set, a line). The bowling ball (room 45, 430) by the
+ 	// retriever's hand, magnet and cup (kWorldBitsValue + 46).)
+ 	{6, 24, 242, kWorldVerbUse, 152, 0, 0, 0, kWorldClassValue + 214, 0, 0, 0}, {6, 45, 430, kWorldVerbUse, 242, 0, 0, 0, kWorldBitsValue + 46, 0, 0, 0},
++	// (From 0651 Sam & Max's display (room 57, 542; read with descumm,
++	// nothing copied): picked up (its verb 5, filed as its Use alone) while the
++	// head (547) has class 6, the class taken and the head given (global
++	// script 54); else nothing. Read by kWorldClassValue + 340.)
++	{6, 57, 542, kWorldVerbUse, 0, 0, 0, 0, kWorldClassValue + 340, 0, 0, 0},
++	// (From 0651 its head piece (room 45, 429) picked up in its picture 1 (its
++	// verb 5, filed as its Use alone): room 45's local script 207, its line by
++	// the catches (267) and the alarm's count (268), 267 one more, room 42.
++	// Read by 267, a count (kWorldKeptCounts): its one more filed with it.)
++	{6, 45, 429, kWorldVerbUse, 0, 0, 0, 0, 267, 0, 0, 0},
+ 	// (From 0327 The Dig's (its things' scripts in rooms 4, 5 and 6, read with
+ 	// descumm, nothing copied): the pig's hatch (room 4, 58) opened by its tap
+ 	// while shut (its class 7; open, its tap shows its inside, kWorldInsides);
+@@ -14472,6 +14499,8 @@ struct WorldGoesOn { short game, room; int object, with; };
+ static const WorldGoesOn kWorldGoesOn[] = {{8, 15, 121, 137}, {8, 15, 121, 0},
+ 	{8, 23, 174, 0}, // (from 0357 the nexus's way up into the canyon)
+ 	{1, 19, 191, 0}, {1, 19, 192, 0}, {1, 19, 193, 0}, {1, 19, 195, 0}, {1, 19, 196, 0},
++	{6, 45, 429, 0}, // (from 0651 Sam & Max's head piece (room 45) picked up in its picture 1 (its verb 5, filed as its Use alone): its local script 207, a cut-scene of the alarm, the guard's line by the catches, 267, then room 42)
++	{6, 45, 429, 547}, // (from 0651 its head piece with the head (547) used on it: its local script 211, the swap, the piece (431) given, the head used up, then room 42)
+ 	{6, 59, 570, 35}, // (from 0537 Sam & Max's string (room 59) with Max on it, its local script 208, into room 58, whose entry's local 201 (by bit 124) gives the tooth: its row of kWorldValueReaders, played on so, what that entry gives given)
+ 	{6, 37, 349, 0}, // (from 0504 Sam & Max's vortex's mirror (room 37), its pick up (verb 3), into room 38 by 355 through its cut-scene, local script 218: no door now; its things export's own, played on so)
+ 	{6, 32, 315, 35}, // (from 0401 Sam & Max's loose end (room 32) Max is used on, over room 33 and the twine museum to the ball of twine, 27: its export's own, played on so)
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index f48b8510..dd019502 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -6940,6 +6940,16 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			_scummverseStepBudget = 4000000;
+ 			const Common::Array<bool> was = untouchables(); // (see touches)
+ 			const int on = t.actor ? t.actor : t.id;
++			// (From 0651 one used alone with a value kept whose script has its
++			// game's Use (kWorldVerbs): by that verb, as its pointer plays it and
++			// its record of one thing is filed. Sam & Max's display in Bumpusville
++			// (room 57, 542) and its head piece (room 45, 429), their verb 5.
++			// Before, played by the held thing's verb, 3: the display's game's
++			// usual line, the head never given; the head piece's refusal. Every
++			// other row's thing has no verb 5, played as before.)
++			int useAlone = 0;
++			for (const WorldVerb &w : kWorldVerbs) if (!first && !t.actor && !t.box && !presetLook && preset && !useAlone && w.game == gameIndex && w.kind == kWorldVerbUse) useAlone = w.verb;
++			if (useAlone && !getVerbEntrypoint(on, useAlone)) useAlone = 0;
+ 			if (t.box) {
+ 				// (From 0324 as its box's script plays it: the one tapped's own
+ 				// verb, the one held its first argument; else its usual answer.)
+@@ -6952,6 +6962,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				else if (getVerbEntrypoint(t.id, boxUse->verb)) { args[0] = first; runObjectScript(t.id, boxUse->verb, false, true, args); }
+ 				else { args[0] = boxUse->verb; args[1] = t.id; args[2] = first; runScript(boxUse->generic, false, false, args); }
+ 			} else if (presetLook) doSentence(presetLook, on, 0); // (from 0520 a place's thing looked at, kWorldValueReaders)
++			else if (useAlone) doSentence(useAlone, on, 0);
+ 			else if (heldThing->heldFirst) doSentence(heldThing->verb, first, on); else doSentence(heldThing->verb, on, first);
+ 			e.room = t.room; e.id = t.id; e.kind = t.actor ? kWorldVerbGive : kWorldVerbUse; e.from = t.from; e.with = first;
+ 			round = false;
+@@ -7007,7 +7018,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				for (const WorldKeptValue &k : kWorldKeptValues) {
+ 					if (k.game != gameIndex) continue;
+ 					const int now = keptRead(k.var);
+-					if (now != keptBefore[kv++]) { presetLeaves.push_back(k.var); presetLeaves.push_back(now); }
++					// (From 0651 a count's (kWorldKeptCounts) what it adds, as the other
++					// runs file it: Sam & Max's head piece's catches, 267.)
++					if (now != keptBefore[kv]) { presetLeaves.push_back(k.var); presetLeaves.push_back(worldKeptCount(gameIndex, k.var) ? now - keptBefore[kv] : now); }
++					++kv;
+ 				}
+ 			}
+ 			const bool gone = spent || _currentRoom != place || a->_room != place;
+@@ -7108,7 +7122,10 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 					for (const WorldKeptValue &k : kWorldKeptValues) {
+ 						if (k.game != gameIndex) continue;
+ 						const int now = keptRead(k.var);
+-						if (now != keptBefore[kv++]) { presetLeaves.push_back(k.var); presetLeaves.push_back(now); }
++						// (From 0651 a count's (kWorldKeptCounts) what it adds, as the other
++						// runs file it: Sam & Max's head piece's catches, 267.)
++						if (now != keptBefore[kv]) { presetLeaves.push_back(k.var); presetLeaves.push_back(worldKeptCount(gameIndex, k.var) ? now - keptBefore[kv] : now); }
++						++kv;
+ 					}
+ 				}
+ 				// (From 0537 one of kWorldGoesOn of two (its `with`): what the
+@@ -7314,6 +7331,12 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 				for (uint k = 0; placeLook && k + 2 < a.answer.others.size(); k += 3)
+ 					if (a.answer.others[k] == v.room && a.answer.others[k + 1] == v.object && a.answer.others[k + 2] != kGiven && !(a.answer.others[k + 2] & kScummverseTouchOnly) &&
+ 						Common::find(froms.begin(), froms.end(), a.answer.others[k + 2] & 0xFF) == froms.end()) froms.push_back(a.answer.others[k + 2] & 0xFF);
++			// (From 0651 one used alone that reads a count (kWorldKeptCounts):
++			// from its pictures 0 and 1 both, as a two things' answer may leave it
++			// in the other (no valued answer does): Sam & Max's head piece (room
++			// 45, 429), its picture 0 by the head swapped for it, there one line.)
++			for (int p = 0; !box && !v.with && v.kind == kWorldVerbUse && worldKeptCount(gameIndex, v.reads) && p < 2; ++p)
++				if (Common::find(froms.begin(), froms.end(), p) == froms.end()) froms.push_back(p);
+ 			// (From 0537 one that reads its own thing's picture (kWorldPictureValues)
+ 			// played from that picture at each value, as the new engine asks for
+ 			// it then: Sam & Max's loose end used on Rex's mouth (room 59, 569).
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index ee87dc8d..8dc24844 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -25002,6 +25002,75 @@ SandboxEngine::SamnmaxTalks SandboxEngine::samnmaxTalksPlayed() {
+ 		c.said = ballSaidBefore; c.choices = ballChoicesBefore;
+ 		if (ok) { ++c.ballPlayed; ++c.ballKept; }
+ 	}
++	// (From 0651 Sam & Max's head piece as a player plays it (rooms 57 and 45;
++	// read with descumm, nothing copied): in room 57 the display (542) used
++	// through the use pointer: the head (547) carried, its class 6 kept as
++	// taken (kWorldClassValue + 340); again: nothing given, the head carried
++	// once; through a save and a load; in room 45 the head piece (429) in its
++	// picture 1 used alone: its lines in turn as recorded, room 42 where its
++	// cut-scene leaves the one played, a catch counted (267 at 1); again: 267
++	// at 2; the head held and used on the head piece: its lines, the piece
++	// (431) carried, the head used up, room 42; back in room 45 the head
++	// piece in its picture 0 used alone: its line, room 45 not left; through
++	// a save and a load. Before, the display gave the head every time and
++	// the head piece picked up in its picture 1 was a line that went nowhere.)
++	auto headFailed = [&](bool ok, const char *how) {
++		if (!ok) { ++c.headFailed; warning("SCUMMVERSE sandbox Sam & Max's head piece: %s: %s", what, how); }
++		return ok;
++	};
++	auto headSaid = [&](int room, int id, int kind, int from, int with, int key) {
++		int after, flags, others[4 * 64], count, lines = 0;
++		const int valuedKey[2] = {0, key}, *valued = key >= 0 ? valuedKey : nullptr; // (-1: its plain record)
++		if (!PanelBridge::thingAnswer(g, room, id, kind, from, with, after, flags, others, count, 64, lines, valued)) return -1;
++		bool ok = true;
++		for (int l = 0; ok && l < lines; ++l) {
++			int speaker, costume, color;
++			char text[256];
++			if (l) { if (_speechClock > 0) _speechClock = 1; if (_noticeClock > 0) _noticeClock = 1; step(1); }
++			const Common::String said = !_speech.empty() ? _speech : _notice;
++			ok = PanelBridge::answerLine(g, room, id, kind, from, with, l, speaker, costume, color, text, sizeof(text), valued) && said == text;
++			c.headSaid += ok;
++		}
++		return ok ? lines : -1;
++	};
++	const int headDisplay = 542, headThing = 547, headPiece = 429, headGot = 431, headTaken = kWorldClassValue + 340, headCatches = 267;
++	int headAfter, headFlags, headOthers[4 * 64], headCount, headLines = 0, headPlace = 0, hx = 0, hy = 0, hf = 0;
++	const int headFirst[2] = {0, worldValueKey(0, 0)};
++	if (installed(g, 57) && installed(g, 45) && installed(g, 42) && worldKeptClass(g, headTaken) && worldKeptClass(g, headTaken)->object == headThing && worldKeptCount(g, headCatches) &&
++		PanelBridge::thingAnswer(g, 57, headDisplay, kWorldVerbUse, pictureIn(g, 57, headDisplay), 0, headAfter, headFlags, headOthers, headCount, 64, headLines, headFirst) &&
++		PanelBridge::answerGoes(g, 45, headPiece, kWorldVerbUse, 1, 0, headPlace, hx, hy, hf) && headPlace == 42) {
++		what = "the head (547) taken from Bumpusville's display (room 57, 542), the head piece (room 45, 429) picked up and swapped for it";
++		++c.headCases;
++		fresh();
++		const int displayFrom = pictureIn(g, 57, headDisplay);
++		bool ok = headFailed(shownAsPlayed(57) && !keptValue(g, headTaken) && !carriedAny(headThing), "room 57 not shown, or the head taken or carried before");
++		ok = ok && headFailed(tapOn(-1, headDisplay, kWorldVerbUse) && headSaid(57, headDisplay, kWorldVerbUse, displayFrom, 0, worldValueKey(0, 0)) >= 0, "the display used: not its lines as recorded with the head's class 6 not taken");
++		if (ok) settle();
++		ok = ok && headFailed(carriedAny(headThing) == 1, "the display used: the head not carried");
++		ok = ok && headFailed(keptValue(g, headTaken) == 1, "the display used: + 340 not kept");
++		ok = ok && headFailed(_room == 57, "the display used: room 57 left");
++		ok = ok && headFailed(tapOn(-1, headDisplay, kWorldVerbUse) && headSaid(57, headDisplay, kWorldVerbUse, displayFrom, 0, worldValueKey(1, 0)) >= 0, "the display used again: not its record at + 340 1");
++		if (ok) settle();
++		ok = ok && headFailed(carriedAny(headThing) == 1 && keptValue(g, headTaken) == 1, "the display used again: the head given again, or + 340 lost");
++		ok = ok && headFailed(saved() && carriedAny(headThing) == 1 && keptValue(g, headTaken) == 1, "the head or + 340 not kept through a save and a load");
++		for (int n = 1; ok && n <= 2; ++n) {
++			ok = headFailed(shownAsPlayed(45) && pictureIn(g, 45, headPiece) == 1 && tapOn(-1, headPiece, kWorldVerbUse) && headSaid(45, headPiece, kWorldVerbUse, 1, 0, worldValueKey(n - 1, 0)) > 0,
++				"the head piece in its picture 1 used alone: not its lines said in turn as recorded");
++			if (ok) settle();
++			ok = ok && headFailed(_game == g && _room == 42 && keptValue(g, headCatches) == n && carriedAny(headThing) == 1, "the head piece picked up: not in room 42 where its cut-scene leaves them, the catches not counted, or the head lost");
++		}
++		ok = ok && headFailed(shownAsPlayed(45) && tapOn(carriedItem(headThing), headPiece, kWorldVerbUse) && headSaid(45, headPiece, kWorldVerbUse, 1, headThing, -1) > 0,
++			"the head held and used on the head piece: not its lines said in turn as recorded");
++		if (ok) settle();
++		ok = ok && headFailed(_room == 42 && carriedAny(headGot) == 1 && !carriedAny(headThing) && keptValue(g, headCatches) == 2, "the swap: not in room 42, the piece not carried, the head not used up, or the catches changed");
++		ok = ok && headFailed(shownAsPlayed(45) && pictureIn(g, 45, headPiece) == 0 && tapOn(-1, headPiece, kWorldVerbUse) && headSaid(45, headPiece, kWorldVerbUse, 0, 0, worldValueKey(2, 0)) > 0,
++			"back in room 45: the head piece not in its picture 0, or used alone not its line as recorded");
++		if (ok) settle();
++		ok = ok && headFailed(_room == 45 && keptValue(g, headCatches) == 2, "the head piece in its picture 0 used alone: room 45 left, or a catch counted");
++		ok = ok && headFailed(saved() && carriedAny(headGot) == 1 && !carriedAny(headThing) && keptValue(g, headTaken) == 1 && keptValue(g, headCatches) == 2 && pictureIn(g, 45, headPiece) == 0,
++			"the piece, + 340, the catches or the head piece's picture not kept through a save and a load");
++		if (ok) { ++c.headPlayed; ++c.headKept; }
++	}
+ 	// (From 0521 Sam & Max's gourd as a player plays it (room 57, its person
+ 	// of costume 296: its verb script local 202, its talk global script 114;
+ 	// read with descumm, nothing copied): John Muir's portrait (408) carried
+@@ -47793,6 +47862,10 @@ Common::Error SandboxEngine::verbsTest() {
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's bowling ball: %d of %d played as a player plays it (the retriever refused on the ball and the hand in its jar refused; Snuckey's clerk's talk, the jar offered once his training is told, the hand freed; the hand and the magnet on the retriever; the ball got, the magnet back; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.ballPlayed, snmTalks.ballCases, snmTalks.ballSaid, snmTalks.ballKept, snmTalks.ballFailed);
+ 	failed += snmTalks.ballFailed;
++	// (From 0651) Sam & Max's head piece: see samnmaxTalksPlayed.
++	warning("SCUMMVERSE sandbox selftest Sam & Max's head piece: %d of %d played as a player plays it (the display giving the head once, + 340 kept; the head piece picked up in its picture 1 into room 42, its catches counted; the head on it, the piece carried; in its picture 0 a line; through saves and loads), %d lines said in turn, %d kept through saves and loads; %d failed",
++		snmTalks.headPlayed, snmTalks.headCases, snmTalks.headSaid, snmTalks.headKept, snmTalks.headFailed);
++	failed += snmTalks.headFailed;
+ 	// (From 0521) Sam & Max's gourd: see samnmaxTalksPlayed.
+ 	warning("SCUMMVERSE sandbox selftest Sam & Max's gourd: %d of %d played as a player plays it (John Muir's portrait given to room 57's person, bit 135; out and back, 137; the gourd offered then only, taken, 136; given to the hot tub, 171; through a save and a load), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		snmTalks.gourdPlayed, snmTalks.gourdCases, snmTalks.gourdSaid, snmTalks.gourdKept, snmTalks.gourdFailed);
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index f9e68de6..a5a59046 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -1497,6 +1497,7 @@ private:
+ 		int miniCases = 0, miniPlayed = 0, miniSaid = 0, miniKept = 0, miniFailed = 0; // (from 0519: the mini-vortex booth)
+ 		int ballCases = 0, ballPlayed = 0, ballSaid = 0, ballKept = 0, ballFailed = 0; // (from 0539: the hand freed, the bowling ball)
+ 		int patrolCases = 0, patrolPlayed = 0, patrolSaid = 0, patrolKept = 0, patrolFailed = 0; // (from 0540: the patrol's panel)
++		int headCases = 0, headPlayed = 0, headSaid = 0, headKept = 0, headFailed = 0; // (from 0651: the head piece)
+ 		int tubCases = 0, tubPlayed = 0, tubSaid = 0, tubKept = 0, tubFailed = 0; // (from 0520: the hot tub's gifts)
+ 		int gourdCases = 0, gourdPlayed = 0, gourdSaid = 0, gourdKept = 0, gourdFailed = 0; // (from 0521: the gourd)
+ 		int toothCases = 0, toothPlayed = 0, toothSaid = 0, toothKept = 0, toothFailed = 0; }; // (from 0537: the dinosaur's tooth)
