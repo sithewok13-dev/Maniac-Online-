@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 7ca1f1c5..34381c48 100644
+index baf84919..53967b18 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -400,6 +400,9 @@ static const int kWorldExportVersion = 25;
@@ -12,16 +12,16 @@ index 7ca1f1c5..34381c48 100644
  // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
  // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
  // four things carried, and Mad Marty's bra by the ticket carried, talks
-@@ -1116,7 +1119,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1151,7 +1154,7 @@ inline int worldExportVersion(const char *gameid) {
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
  		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
 -		same(gameid, "dig") ? 42 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593)
 +		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
-@@ -4024,6 +4027,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+@@ -4156,6 +4159,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{8, 0x8000 + 184, {1, 0, 0, 0}}, {8, 0x8000 + 105, {1, 0, 0, 0}}, // (from 0453 the bat creatures' window opened, the crystals taken from the stash: see kWorldWindows)
  	{8, 0x8000 + 72, {1, 0, 0, 0}}, {8, 0x8000 + 73, {1, 0, 0, 0}}, {8, 0x8000 + 75, {1, 0, 0, 0}}, {8, 0x8000 + 76, {1, 0, 0, 0}}, // (from 0463 the nest's: see kWorldTopics)
  	{8, 0x8000 + 117, {1, 0, 0, 0}}, {8, 0x8000 + 128, {1, 0, 0, 0}}, {8, 0x8000 + 120, {1, 0, 0, 0}}, // (from 0463 the lab's, the cave's slot, the machine: see kWorldTopics)
@@ -29,12 +29,12 @@ index 7ca1f1c5..34381c48 100644
  	{6, kWorldClassValue + 38, {1, 0, 0, 0}}, {6, kWorldClassValue + 39, {1, 0, 0, 0}}, // (from 0402 the World of Fish's bolt loosened, Sam on its big fish: kWorldKeptClasses)
  	{5, kWorldClassValue + 18, {1, 0, 0, 0}}, // (from 0328)
  	{5, kWorldSessionValue + 0, {1, 0, 0, 0}}, // (from 0331)
-@@ -6676,7 +6680,13 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
- 	{4, 73, 1006, kWorldVerbPickUp, 0, 0x8000 + 650, 244}, // (from 0531 the Sunstone taken back from its pedestal: bit 650 and the sun's dial cleared, kWorldStoneLocks)
- 	{4, 67, 924, kWorldVerbPickUp, 0, 0x7000 + 929, kWorldClassValue + 221},
- 	{4, 67, 924, kWorldVerbUse, 1013, kWorldClassValue + 82, 0x7000 + 929}, // (from 0542 the desert dig's hatch: see kWorldValueReaders)
--	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}}; // (from 0556 the knife trick by the path too: see kWorldValueReaders)
-+	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}, // (from 0556 the knife trick by the path too: see kWorldValueReaders)
+@@ -6982,7 +6986,13 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{4, 28, 294, kWorldVerbPickUp, 0, kWorldClassValue + 229, kWorldAtlantisSeance},
+ 	{4, 29, 308, kWorldVerbPush, 0, kWorldAtlantisSession29, 238}, // (from 0556 the knife trick by the path too: see kWorldValueReaders)
+ 	{4, 67, 929, kWorldVerbOpen, 0, kWorldClassValue + 221, kWorldClassValue + 257}, // (from 0565 929 opened by 931 placed too, + 257: see kWorldValueReaders)
+-	{4, 178, 992, kWorldVerbPickUp, 0, kWorldBitsValue + 55, 244}}; // (from 0563 the Sunstone taken back from room 72's pedestal, by the dial too: cleared)
++	{4, 178, 992, kWorldVerbPickUp, 0, kWorldBitsValue + 55, 244}, // (from 0563 the Sunstone taken back from room 72's pedestal, by the dial too: cleared)
 +	// (From 0594 the eye part on the crystal cave's slot (room 105, 791) by
 +	// bit 109 too: clear with Brink alive, local script 2000 (his scene, the
 +	// crystals given by 2001, 109 set); set, or Brink dead, the machine's
@@ -44,7 +44,7 @@ index 7ca1f1c5..34381c48 100644
  #undef SCUMMVERSE_LOOM_CORPSE_TOO
  // From 0396 a value kept while which its game's script stands one of its
  // cast at a thing (`at`, at its walk-to point), so that what its things'
-@@ -13460,6 +13470,27 @@ inline const WorldGuardian *worldGuardianDoor(int game, int room, int door) {
+@@ -14028,6 +14038,27 @@ inline const WorldGuardian *worldGuardianDoor(int game, int room, int door) {
  	for (const WorldGuardian &w : kWorldGuardians) if (w.game == game && w.hub == room && w.door == door) return &w;
  	return nullptr;
  }
@@ -73,10 +73,10 @@ index 7ca1f1c5..34381c48 100644
  // (each controls room's entry, read with descumm, nothing copied): lit
  // while that bridge (`light`, kWorldLightBridges) is open. Before, drawn as
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 423a8d4a..00619e29 100644
+index f2b4e9ce..1e60e91d 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -15895,6 +15895,125 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -16725,6 +16725,125 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		if (off) warning("SCUMMVERSE world things: %s guardian: %d not as its rules play it (kWorldGuardians)", kWorldGames[gameIndex].gameid, off);
  		else debug(1, "SCUMMVERSE world things: %s guardian as named", kWorldGames[gameIndex].gameid);
  	}
@@ -203,7 +203,7 @@ index 423a8d4a..00619e29 100644
  	// its entry's scripts stopped, `verb` on `thing` run (its first slice,
  	// nothing after): `script` running; `script`'s bytes reading `reads`'
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index ac297c95..b3e1b7f5 100644
+index 82427ad8..c2d7b700 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
 @@ -467,6 +467,7 @@ bool SandboxEngine::enter(int game, int room, int arrival, Common::String &probl
@@ -214,7 +214,7 @@ index ac297c95..b3e1b7f5 100644
  	// (A ride's inside only on the way, by rideInside; a close-up only as its
  	// thing shows it, by closeUpShow.)
  	if (worldRideScene(game, room) && !_enteringInside) { problem = "the inside of a ride"; return false; }
-@@ -3790,6 +3791,41 @@ void SandboxEngine::guardianOff(int screen, int sw) {
+@@ -3828,6 +3829,41 @@ void SandboxEngine::guardianOff(int screen, int sw) {
  	_dirty = true;
  }
  
@@ -256,7 +256,7 @@ index ac297c95..b3e1b7f5 100644
  // (From 0513 the guardian's while's clock: over as 233 clears bit 174.)
  void SandboxEngine::guardianStep(int ticks) {
  	if (_guardian.left > 0 && (_guardian.left -= ticks) <= 0) _guardian = GuardianWhile();
-@@ -11212,6 +11248,7 @@ void SandboxEngine::step(int ticks) {
+@@ -11642,6 +11678,7 @@ void SandboxEngine::step(int ticks) {
  	gatherStep(); // (from 0418)
  	windowStep(ticks); // (from 0453)
  	guardianStep(ticks); // (from 0513)
@@ -264,15 +264,15 @@ index ac297c95..b3e1b7f5 100644
  	boxStep(); // (from 0348)
  	walkPastStep(); // (from 0366)
  	endingStep(); // (from 0482)
-@@ -13659,6 +13696,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
- 	_gather = Gather(); // (from 0418: gathered as loaded, not as just taken)
+@@ -14090,6 +14127,7 @@ bool SandboxEngine::loadState(int &game, int &room, double &x, double &y, bool *
  	_window = Window(); // (from 0453: the bat creatures' while not kept through a load)
  	_guardian = GuardianWhile(); // (from 0513: nor the guardian's)
+ 	_cockpitSaying = false; // (from 0574: a cockpit's wait's lines, if they were under way, said again)
 +	_rounds = RoundsWhile(); _rounds.held = true; // (from 0594: nor a machine's rounds)
  	Common::ScopedPtr<Common::InSaveFile> in(g_system->getSavefileManager()->openForLoading(kStateFile));
  	const uint32 tag = in ? in->readUint32BE() : 0;
  	if (tag != MKTAG('S', 'V', 'S', '1') && tag != MKTAG('S', 'V', 'S', '2') && tag != MKTAG('S', 'V', 'S', '3') && tag != MKTAG('S', 'V', 'S', '4') && tag != MKTAG('S', 'V', 'S', '5') && tag != MKTAG('S', 'V', 'S', '6') &&
-@@ -24730,6 +24768,11 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+@@ -25527,6 +25565,11 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
  						good = good && step(shownAsPlayed(105) && talkTo(15) >= 0 && askOf(15, 172) && keptValue(g, 0x8000 + 128) == 1, "172 asked of Brink in the crystal cave (room 105) with bit 117 kept not keeping bit 128");
  						good = good && step(shownAsPlayed(105) && there(slot), "the crystal cave's slot (room 105, 791) not touchable there once 172 is asked");
  						good = good && step(useOn(eye, slot) && !has(eye) && has(crystals) && pictureIn(g, 105, slot) == 1, "the eye part used on the slot not giving the life crystals (661) and leaving the slot in its picture 1");
@@ -284,7 +284,7 @@ index ac297c95..b3e1b7f5 100644
  						good = good && step(tapIt(slot) && keptValue(g, kWorldClassValue + 60) == 1 && has(eye) && pictureIn(g, 105, slot) == 0,
  							"the slot tapped not as 2002 leaves it: Brink dead (his class 12 kept, + 60), the eye part given back, the slot in its picture 0");
  						good = good && step(saved() && keptValue(g, kWorldClassValue + 60) == 1 && has(eye) && has(crystals), "Brink's death not kept through a save and a load");
-@@ -24752,11 +24795,44 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+@@ -25549,11 +25592,44 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
  							good = good && step(closeUpBack() && (_closeUp = CloseUp(), true) && _room == 73, "back in the lab from the close-up");
  							good = good && step(shownAsPlayed(105) && useOn(eye, slot) && !has(eye) && pictureIn(g, 105, slot) == 1 && there(792), "the eye part used on the slot again with Brink dead not showing the cave's machine's crystals (792)");
  							good = good && step(tapIt(792) && keptValue(g, count) == 2 && has(crystals) && !there(792), "the cave's machine's crystals (792) tapped not counting two");
@@ -330,7 +330,7 @@ index ac297c95..b3e1b7f5 100644
  								"the lab entered again with the eye part and bit 117 kept playing global 232 again (the count, the crystals or 498 and 502 let go)");
  							good = good && step(shownAsPlayed(73) && tapIt(911) && _closeUp.screen == 74 && useHere(eye, 908) && _closeUp.screen == 74 && pictureIn(g, 73, 497) == 1, "the eye part held over the panel's 908 not used on it there (497 in its picture 1)");
  						} else {
-@@ -24784,7 +24860,7 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+@@ -25581,7 +25657,7 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
  						const int beforeRevival = keptValue(g, count);
  						good = good && step(has(crystals) && useOn(crystals, 501) && _game == g && _room == 75 && pictureIn(g, 73, 501) == 0,
  							"the life crystals used on her body not playing global script 229's revival (the body in its picture 0, the cathedral, room 75)");
@@ -339,7 +339,7 @@ index ac297c95..b3e1b7f5 100644
  						good = good && step(saved() && pictureIn(g, 73, 501) == 0 && keptValue(g, kWorldClassValue + 70) == 1 && shownAsPlayed(73) && !there(501), "the revival not kept through a save and a load");
  						// (The museum's glowing crystals tapped with one counted: global 20
  						// sets the count, 18 adds one: 2, not one more than 2. Made
-@@ -41756,8 +41832,8 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43545,8 +43621,8 @@ Common::Error SandboxEngine::verbsTest() {
  	// the arming key used on the tool chest, the wreck's device taken; from
  	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
  	const DigThings digThings = digThingsPlayed();
@@ -351,10 +351,10 @@ index ac297c95..b3e1b7f5 100644
  	// (From 0343) Full Throttle's opening as a player plays it: see
  	// ftThingsPlayed.
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index e731d9bd..f9201bd1 100644
+index 51b0aceb..7f09bbd6 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -400,6 +400,12 @@ private:
+@@ -405,6 +405,12 @@ private:
  	void guardianStep(int ticks);
  	struct GuardianWhile { int game = -1, left = 0; };
  	GuardianWhile _guardian;
@@ -367,7 +367,7 @@ index e731d9bd..f9201bd1 100644
  	// (From 0479 kWorldClimbs: a tree's oar given way, its climb.)
  	bool climbUsed(const Pair &p);
  	bool climbTapped(int id, int kind);
-@@ -1340,7 +1346,7 @@ private:
+@@ -1369,7 +1375,7 @@ private:
  	// them: its start's three carried, held from its grid; the arming key used
  	// on the tool chest; the wreck's device taken; from 0317 the Pen
  	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)

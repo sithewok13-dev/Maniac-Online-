@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index dfcf10a6..7ca1f1c5 100644
+index 43a53fa0..baf84919 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -396,6 +396,10 @@ static const int kWorldExportVersion = 25;
@@ -13,16 +13,16 @@ index dfcf10a6..7ca1f1c5 100644
  // From 0330 Monkey Island 2's again (the voodoo lady's talk, room 21, begun
  // as the one played walks in, kWorldArrivalSpots; its doll made from Largo's
  // four things carried, and Mad Marty's bra by the ticket carried, talks
-@@ -1112,7 +1116,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1147,7 +1151,7 @@ inline int worldExportVersion(const char *gameid) {
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
  		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
 -		same(gameid, "dig") ? 41 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591)
 +		same(gameid, "dig") ? 42 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
- 		same(gameid, "atlantis") ? 30 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0556, 30 from 0562)
-@@ -7760,7 +7764,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
+ 		same(gameid, "atlantis") ? 35 : // (from 0307; from 0311; 11 from 0397, 12 from 0398, 13 from 0399, 14 from 0400, 15 from 0448, 16 from 0465, 17 from 0466, 18 from 0485, 19 from 0486, 20 from 0499, 21 from 0510, 22 from 0511, 23 from 0512, 24 from 0530, 25 from 0531, 26 from 0541, 27 from 0542, 28 from 0550, 29 from 0551, 30 from 0556, 31 from 0557, 32 from 0562, 33 from 0563, 34 from 0564, 35 from 0565)
+@@ -8082,7 +8086,8 @@ static const WorldPictureValue kWorldPictureValues[] = {{5, 53, 545}, {1, 39, 38
  	{7, 144, 648}, // (from 0478 Full Throttle's room 131's 573 moved aside (picture 1) by the pillow's hand, which takes the pillow then: see kWorldValueReaders)
  	{6, 59, 569}, // (from 0537 Sam & Max's Rex's mouth, room 59's 569, open (picture 3) or not as its clock is stopped: kWorldMachines, kWorldValueReaders)
  	{4, 67, 929}, // (from 0542 the desert dig's hatch: 1 and 3 opened, 3 and 4 with 1011 in, 2 and 4 by 931 placed; see kWorldValueReaders)
@@ -32,7 +32,7 @@ index dfcf10a6..7ca1f1c5 100644
  inline const WorldPictureValue *worldPictureValue(int game, int var) {
  	for (const WorldPictureValue &p : kWorldPictureValues) if (p.game == game && var == kWorldThingPicture + p.object) return &p;
  	return nullptr;
-@@ -11259,18 +11264,24 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
+@@ -11801,18 +11806,24 @@ static const WorldDoorLock kWorldDoorLocks[] = {{3, 129, 311, 0x8000 + 1439, 359
  	// (the guardian there) a line; else, the first time setting bit 186, its
  	// lines, then on to room 78 by 534. Two rows: a door is locked while any
  	// row of it locks it. See kWorldGuardians.)
@@ -60,7 +60,7 @@ index dfcf10a6..7ca1f1c5 100644
  	}
  	return nullptr;
  }
-@@ -12644,6 +12655,20 @@ inline bool worldPiecesTurn(const WorldLaidPuzzle &p, WorldPieces &s) {
+@@ -13212,6 +13223,20 @@ inline bool worldPiecesTurn(const WorldLaidPuzzle &p, WorldPieces &s) {
  // drawn there: 172 draws it, from topic 172's 99; the new engine draws it as
  // its engravings are first shown). Before, 364 showed nothing, only 337 was
  // ever drawn or shown, and bits 78 and 80 were never set.
@@ -81,7 +81,7 @@ index dfcf10a6..7ca1f1c5 100644
  static const int kWorldDialValue = 0x7B00, kWorldDialsMost = 4; // (from 0416; not kWorldPieceValue's 0x7A00)
  static const int kWorldDialRows = 8, kWorldDialCodeValue = kWorldDialValue + 16 * kWorldDialRows; // (from 0591: a screen's row, 16 each, at most 8; then the codes, 4 each, up to kWorldProbeValue's 0x7C00)
  static const int kWorldDialCodesMost = 5; // (from 0591: a screen's codes)
-@@ -12661,13 +12686,21 @@ struct WorldDialScreen { short game, room; int panel; short screen; int buttons[
+@@ -13229,13 +13254,21 @@ struct WorldDialScreen { short game, room; int panel; short screen; int buttons[
  	WorldDialEffect effects[kWorldDialCodesMost]; int check, power, door, opened; }; // (from 0416 WorldDialLock; from 0591 its codes and their effects)
  static const WorldDialScreen kWorldDialScreens[] = {{8, 23, 178, 96, {706, 707, 708, 709}, 6, {282, 283, 284, 285}, {449, 450, 451, 452}, 15, {337}, {}, 280, 0x8000 + 39, 175, 0x8000 + 47},
  	{8, 48, 364, 40, {325, 326, 327, 328}, 6, {278, 279, 280, 281}, {461, 462, 463, 464}, 15, {337, 344, 349, 360, 364},
@@ -104,7 +104,7 @@ index dfcf10a6..7ca1f1c5 100644
  // (Its screen's; from 0591 not its engravings', worldDialEngraving.)
  inline const WorldDialScreen *worldDialScreen(int game, int screen) {
  	for (const WorldDialScreen &l : kWorldDialScreens) if (l.game == game && l.screen == screen) return &l;
-@@ -13314,6 +13347,7 @@ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
+@@ -13882,6 +13915,7 @@ static const WorldInside kWorldInsides[] = {{8, 4, 58, 17},
  	{8, 32, 256, 36}, // (from 0405 the pool's loose bones, their screen: see kWorldLaidPuzzles)
  	{8, 23, 178, 96}, // (from 0416 the nexus door's lock, its dials' screen: see kWorldDialScreens)
  	{8, 48, 364, 40}, // (from 0591 the map spire's control, its dials' screen: see kWorldDialScreens)
@@ -113,10 +113,10 @@ index dfcf10a6..7ca1f1c5 100644
  	{8, 73, 911, 74}, // (from 0487 the lab's panel, its close-up: see kWorldEntryCarrieds)
  	{5, 28, 205, 35}, {5, 28, 207, 35}, // (from 0424 Day of the Tentacle's VCR's close-up, not taken there: see kWorldInsideVerbs)
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 2d379428..423a8d4a 100644
+index 6a3a3846..f2b4e9ce 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -15009,6 +15009,59 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -15839,6 +15839,59 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  			for (int k = 0; k < kWorldDialsMost; ++k) code[k] = readVar(lc->code[k]);
  			dialKnown(known);
  		};
@@ -176,7 +176,7 @@ index 2d379428..423a8d4a 100644
  		// (Its check's acceptance, 276, of draws: refused or not as named;
  		// another code, the first other of kWorldDialCodes.)
  		const WorldDialCode *other = nullptr;
-@@ -18462,6 +18515,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -19302,6 +19355,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  		for (const WorldDoorLock &l : kWorldDoorLocks) {
  			if (l.game != gameIndex || old) continue;
  			if (worldGuardianDoor(l.game, l.room, l.door)) continue; // (from 0513 a guardian's door: checked with it, kWorldGuardians)
@@ -185,10 +185,10 @@ index 2d379428..423a8d4a 100644
  				for (const ScummverseValuedAnswer &a : valuedOut)
  					if (a.room == l.room && a.id == l.door && a.kind == kind && a.with == with && a.value == value) {
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index a8b5f2f2..ac297c95 100644
+index 56ef571b..82427ad8 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -4271,7 +4271,7 @@ bool SandboxEngine::dialsTap(int screenX, int screenY) {
+@@ -4309,7 +4309,7 @@ bool SandboxEngine::dialsTap(int screenX, int screenY) {
  	if (_holding.kind) { letGo(); _dirty = true; return true; }
  	int dials[kWorldDialsMost], code[kWorldDialsMost], codes[kWorldDialCodesMost][4];
  	dialsRead(l, dials, code);
@@ -197,7 +197,7 @@ index a8b5f2f2..ac297c95 100644
  	dialsKeep(l, dials);
  	for (int c = 0; c < kWorldDialCodesMost; ++c) {
  		const WorldDialCode *dc = l.codes[c] ? worldDialCode(l.game, l.codes[c]) : nullptr;
-@@ -4280,12 +4280,13 @@ bool SandboxEngine::dialsTap(int screenX, int screenY) {
+@@ -4318,12 +4318,13 @@ bool SandboxEngine::dialsTap(int screenX, int screenY) {
  	}
  	const int matched = worldDialMatches(l, dials, codes);
  	const int game = l.game;
@@ -213,7 +213,7 @@ index a8b5f2f2..ac297c95 100644
  	}
  	if (l.door ? did == 2 : matched != 0) {
  		_dialActors.clear(); _dialsScreen = -1;
-@@ -24529,6 +24530,107 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
+@@ -25326,6 +25327,107 @@ SandboxEngine::DigThings SandboxEngine::digThingsPlayed() {
  						good = good && check(shownAsPlayed(44) && brink() >= 0, "Brink not in the nest (room 44) again after the spire's case");
  						what = wasWhat;
  					}
@@ -321,7 +321,7 @@ index a8b5f2f2..ac297c95 100644
  					// (From 0487 the eye part, the lab, the crystal cave's slot and the
  					// lab's machine: the lab (room 73) entered from room 70 (493) without
  					// the eye part, bit 117 not kept; the eye part (room 22, 171)
-@@ -41654,8 +41756,8 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43443,8 +43545,8 @@ Common::Error SandboxEngine::verbsTest() {
  	// the arming key used on the tool chest, the wreck's device taken; from
  	// 0317 the Pen Ultimate's screen and Miles called: see digThingsPlayed.
  	const DigThings digThings = digThingsPlayed();
@@ -332,7 +332,7 @@ index a8b5f2f2..ac297c95 100644
  	failed += digThings.failed;
  	// (From 0343) Full Throttle's opening as a player plays it: see
  	// ftThingsPlayed.
-@@ -45089,7 +45191,12 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
+@@ -46903,7 +47005,12 @@ Common::Error SandboxEngine::selfTest(const Common::String &mode) {
  				// first, as the switch in his while leaves it; and every row of a
  				// door unlocked.)
  				if (const WorldGuardian *gd = worldGuardianDoor(g, link.room, link.object)) { _kept.erase(g * 65536 + gd->guard); _kept[g * 65536 + gd->gone] = 1; _kept[g * 65536 + gd->doorClass] = 1; }
@@ -347,10 +347,10 @@ index a8b5f2f2..ac297c95 100644
  				// go first (`armed` at 1), as a pass leaves it; else the catch, not
  				// the door's place: the Last Crusade's Henry's cell.)
 diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
-index 7e693d17..e731d9bd 100644
+index 1a7ae55f..51b0aceb 100644
 --- a/engines/scummverse/sandbox.h
 +++ b/engines/scummverse/sandbox.h
-@@ -1340,7 +1340,7 @@ private:
+@@ -1369,7 +1369,7 @@ private:
  	// them: its start's three carried, held from its grid; the arming key used
  	// on the tool chest; the wreck's device taken; from 0317 the Pen
  	// Ultimate's screen and Miles called from it. Counted as Sam & Max's.)

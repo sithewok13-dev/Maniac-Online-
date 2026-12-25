@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 0ff61719..0705ec50 100644
+index 66e9da99..075f478c 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -504,6 +504,12 @@ static const int kWorldExportVersion = 25;
@@ -15,16 +15,16 @@ index 0ff61719..0705ec50 100644
  // From 0347 Monkey Island 2's again (the four pieces of the map to Big
  // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
  // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
-@@ -1126,7 +1132,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1161,7 +1167,7 @@ inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
 -		same(gameid, "comi") ? 22 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600)
 +		same(gameid, "comi") ? 23 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
-@@ -4224,6 +4230,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4361,6 +4367,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{9, kWorldClassValue + 73, {1, 0, 0, 0}}, // (from 0497 the banjo duel won, the dapper pirate's class 6 taken: see kWorldValueReaders)
  	{9, 0x8000 + 36, {1, 0, 0, 0}}, {9, 0x8000 + 629, {1, 0, 0, 0}}, {9, 0x8000 + 657, {1, 0, 0, 0}}, {9, 0x8000 + 37, {1, 0, 0, 0}}, {9, 0x8000 + 630, {1, 0, 0, 0}}, // (from 0600 room 16's chain: see kWorldValueReaders; 630 the cook's stirring, kWorldBlinks)
  	{9, kWorldClassValue + 290, {1, 0, 0, 0}}, {9, kWorldClassValue + 291, {1, 0, 0, 0}}, {9, kWorldClassValue + 292, {1, 0, 0, 0}}, // (from 0600 the salty pirate's class 6 taken, 448 touchable, the pot's class 21 taken: kWorldKeptClasses)
@@ -32,7 +32,7 @@ index 0ff61719..0705ec50 100644
  	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
  	// his fight), and pass 337 once handed over by his talk (bit 1527, the
  	// value his talk reads): see kWorldScriptTalks and kWorldCatches.)
-@@ -4686,7 +4693,32 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
+@@ -4881,7 +4888,32 @@ static const WorldValueBits kWorldValueBits[] = {{2, {0x8000 + 3515, 0x8000 + 34
  	// without 21 (taken by local 2006, which sets bit 657), a cut-scene;
  	// without 36, local 2008. Read as bit 0 36, bit 1 446's class 21 taken
  	// (kWorldClassValue + 292): kWorldBitsValue + 62, at 0, 1 and 3.)
@@ -65,8 +65,8 @@ index 0ff61719..0705ec50 100644
 +	{9, {kWorldClassValue + 50, kWorldClassValue + 73, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0, 0, 0}}};
  inline const WorldValueBits *worldValueBits(int game, int var) {
  	const int n = var - kWorldBitsValue;
- 	return n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr;
-@@ -6752,7 +6784,12 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	return game >= 0 && n >= 0 && n < (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) && kWorldValueBits[n].game == game ? &kWorldValueBits[n] : nullptr; // (from 0565 game >= 0, as worldKeptClass)
+@@ -7044,7 +7076,12 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
  	// crystals given by 2001, 109 set); set, or Brink dead, the machine's
  	// local script 2006 alone, its crystals (792) shown: kWorldMachineRounds. Read
  	// with descumm, nothing copied.)
@@ -80,7 +80,7 @@ index 0ff61719..0705ec50 100644
  #undef SCUMMVERSE_LOOM_CORPSE_TOO
  // From 0396 a value kept while which its game's script stands one of its
  // cast at a thing (`at`, at its walk-to point), so that what its things'
-@@ -11297,13 +11334,40 @@ inline bool worldScrollStart(int game) {
+@@ -11809,13 +11846,40 @@ inline bool worldScrollStart(int game) {
  	for (const WorldScrollStart &w : kWorldScrollStarts) if (w.game == game) return true;
  	return false;
  }
@@ -119,10 +119,10 @@ index 0ff61719..0705ec50 100644
 +// it). The Curse's 9 (each door's script's verb 9, read with descumm).
 +struct WorldDoorWalk { short game, verb; };
 +static const WorldDoorWalk kWorldDoorWalks[] = {{9, 9}};
- // From 0374 a door its game keeps locked while a value kept is 0 (`var`),
- // that its key (`key`, carried) used with it turns (kWorldValueReaders'
- // rows of Use with it, reading it): not gone through while it is 0, its
-@@ -11815,6 +11879,48 @@ static const WorldLeftValue kWorldLeftValues[] = {{3, 61, 118, 1, 2, 757, 51}};
+ // From 0557 a value kept that leaving a place by a door sets (`sets` at 1)
+ // while another is so (`var` at `value`, left so) and `unless` (0: none) is
+ // clear, as that door's script sets it when one of the cast who follows
+@@ -12348,6 +12412,48 @@ static const WorldLeftValue kWorldLeftValues[] = {{3, 61, 118, 1, 2, 757, 51}};
  // pot, see kWorldBlinks) cleared, its cook's loop (global 149) stopped.
  struct WorldLeftSet { short game, room; int var; short to; int whileVar; short whileValue; };
  static const WorldLeftSet kWorldLeftSets[] = {{6, 40, kWorldClassValue + 206, 0, kWorldClassValue + 205, 0}, {6, 57, 0x8000 + 137, 1, 0x8000 + 135, 1}, {9, 16, 0x8000 + 629, 0, 0, 0}};
@@ -172,7 +172,7 @@ index 0ff61719..0705ec50 100644
  // script does on arriving with it so (`var` at `value`: `sets` to `to`,
  // `var` back to 0), as kWorldDoorValues' door does on leaving; checked by
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 3f54ec31..2dcfada6 100644
+index 83f7b03a..7bcc1b2f 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
 @@ -118,6 +118,64 @@ static Common::Array<ScummverseValuedAnswer> &scummverseValuedAnswers() {
@@ -246,9 +246,9 @@ index 3f54ec31..2dcfada6 100644
  			warning("SCUMMVERSE_WORLD_PANEL %s", game->gameid);
 +			for (uint n = 0; n < ARRAYSIZE(kWorldCounts); ++n) scummverseCountsSeen()[n] = ScummverseCountSeen(); // (from 0601: kWorldCounts)
  			// Then, from that start, the things where the game puts them.
+ 			scummverseCheckScripted(gameIndex); // (from 0571)
  			if (scummverseExportThings(gameIndex, rooms, things, problem))
- 				warning("SCUMMVERSE_WORLD_THINGS %s", game->gameid);
-@@ -2280,6 +2339,25 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
+@@ -2289,6 +2348,25 @@ int ScummEngine::scummverseExportWorld(const Common::Path &dir) {
  				if (scummverseExportTalks(gameIndex, talks, problem)) warning("SCUMMVERSE_WORLD_TALKS %s", game->gameid);
  				else { warning("SCUMMVERSE world export: %s talks skipped (%s)", game->gameid, problem.c_str()); empty(talks); }
  			}
@@ -274,7 +274,7 @@ index 3f54ec31..2dcfada6 100644
  			// (From 0503 its banjo challenge, kWorldEchoes, from the same start,
  			// after its talks: "<game>-echo.svd".)
  			const Common::Path echo = dir.appendComponent(Common::String::format("%s-echo.svd", game->gameid));
-@@ -10819,6 +10897,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -11420,6 +11498,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  				else { classesSo[cn] |= 2; mismatch("a class its value comes with (kWorldValueClasses)", c.object, c.cls); }
  			}
  		}
@@ -282,7 +282,7 @@ index 3f54ec31..2dcfada6 100644
  		if (endsVar && !worldKeptValue(gameIndex, endsVar) && readVar(endsVar) && s.leaves.size() < 2 * (uint)Talks::kMostLeaves) { s.leaves.push_back(endsVar); s.leaves.push_back(readVar(endsVar)); }
  		// (From 0373 those that say who opens its fight, `opens`, likewise.)
  		for (int k = 0; scriptedNow && k < 2; ++k)
-@@ -12328,6 +12407,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -13025,6 +13104,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		Common::Array<int> firstMenu;
  		int base = 0;
  		for (const Graph &g : graphs) { firstMenu.push_back(base); base += g.menus.size(); }
@@ -290,7 +290,7 @@ index 3f54ec31..2dcfada6 100644
  		if (base > Talks::kMostMenus) { mismatch("a talk with more menus than a file holds", t.object, base); continue; }
  		for (uint gi = 0; gi < graphs.size(); ++gi)
  			for (uint m = 0; m < graphs[gi].menus.size(); ++m) {
-@@ -12382,6 +12462,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -13079,6 +13159,8 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  	// ---- The doors' and the entries' values (kWorldDoorValues,
  	// kWorldEntryValues). ----
  	const int walkVerb = verbOf(kWorldVerbWalk);
@@ -299,7 +299,7 @@ index 3f54ec31..2dcfada6 100644
  	int doors = 0, entries = 0;
  	for (const WorldDoorValue &d : kWorldDoorValues) {
  		if (d.game != gameIndex) continue;
-@@ -12389,13 +12471,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -13086,13 +13168,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			const int value = at ? 0 : d.value;
  			fresh(seed + d.room);
  			keptWrite(d.sets, 0);
@@ -315,7 +315,7 @@ index 3f54ec31..2dcfada6 100644
  			for (int f = 0; f < kSegmentFrames && _currentRoom == d.room && _scummverseStepBudget && !shouldQuit(); ++f) { frame(); VAR(VAR_HAVE_MSG) = 0; scummverseSkipCutscene(); }
  			_scummverseStepBudget = -1;
  			const bool left = _currentRoom != d.room;
-@@ -18753,6 +18835,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -19593,6 +19675,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  						debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d played with %d at %d goes within it, to %d,%d facing %d", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, v.reads, x, at.x, at.y, facing);
  					}
  					quiet();
@@ -323,7 +323,7 @@ index 3f54ec31..2dcfada6 100644
  					if (e.lines.empty() && e.line.empty() && e.after == from && !e.taken && !e.secondGone && e.others.empty() && leaves.empty()) { ++valuedSilent; continue; }
  					debug(2, "SCUMMVERSE world things: %s room %d: %d's verb %d with %d from %d played with %d at %d (and %d at %d): %d others, %d values left changed", kWorldGames[gameIndex].gameid, v.room, v.object, v.kind, v.with, from, v.reads, x, worldValueAlso(v), y, (int)e.others.size() / 3, (int)leaves.size() / 2);
  					// (From 0423 its low byte, as the new engine looks it up (valueReader)
-@@ -19707,6 +19790,61 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+@@ -20547,6 +20630,61 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
  				warning("SCUMMVERSE world things: %s room %d: %d not turned to %d by its exit while %d is %d, or turned otherwise (kWorldLeftSets: %d, %d, without the exit %d)", kWorldGames[gameIndex].gameid, l.room, l.var, l.to, l.whileVar, l.whileValue, got[0], got[1], got[l.whileVar ? 2 : 1]);
  			else debug(1, "SCUMMVERSE world things: %s room %d: %d turned to %d by its exit while %d is %d, else kept (kWorldLeftSets)", kWorldGames[gameIndex].gameid, l.room, l.var, l.to, l.whileVar, l.whileValue);
  		}
@@ -386,10 +386,10 @@ index 3f54ec31..2dcfada6 100644
  		// named, else warned: tools/export_worlds.py fails. From 0304 after the
  		// answers with a value kept, which put them back too: see above.)
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index be6c1b8e..d00f8cc3 100644
+index 57e20b5b..4b3308f8 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -8159,6 +8159,13 @@ void SandboxEngine::dialogDoes() {
+@@ -8287,6 +8287,13 @@ void SandboxEngine::dialogDoes() {
  	// what a value only added to holds and the money summed wide, held within
  	// 0 to the most an int holds: a damaged file's or state's would overflow.)
  	auto held = [](long long v) { return (int)(v < 0 ? 0 : v > 0x7FFFFFFFLL ? 0x7FFFFFFFLL : v); };
@@ -403,7 +403,7 @@ index be6c1b8e..d00f8cc3 100644
  	for (int k = 0; k < TalksBridge::stepLeaves(); ++k) {
  		int var, value;
  		if (!TalksBridge::stepLeave(k, var, value)) continue;
-@@ -8194,6 +8201,19 @@ void SandboxEngine::dialogDoes() {
+@@ -8322,6 +8329,19 @@ void SandboxEngine::dialogDoes() {
  				castThingsOff();
  			}
  	}
@@ -423,7 +423,7 @@ index be6c1b8e..d00f8cc3 100644
  	// (From 0400 values its game sets one of by chance, kWorldTalkChances:
  	// where the step leaves any of them set, one of them picked here, each as
  	// likely, the others cleared, whichever the export's run left. Fate of
-@@ -10111,7 +10131,9 @@ void SandboxEngine::moneyShown(int game) {
+@@ -10498,7 +10518,9 @@ void SandboxEngine::moneyShown(int game) {
  
  // Leaving a place by a door (kWorldDoorValues): what its door's script
  // leaves of a value kept as the one played goes through (Monkey Island 2's
@@ -434,7 +434,7 @@ index be6c1b8e..d00f8cc3 100644
  void SandboxEngine::doorValues(int game, int room, int door) {
  	for (const WorldDoorValue &d : kWorldDoorValues)
  		if (d.game == game && d.room == room && d.door == door && keptValue(game, d.var) == d.value) {
-@@ -23069,6 +23091,118 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+@@ -23866,6 +23888,118 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
  			if (ok) { ++c.played; ++c.kept; }
  		}
  	}
@@ -553,7 +553,7 @@ index be6c1b8e..d00f8cc3 100644
  	fresh();
  	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
  	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
-@@ -42051,7 +42185,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43840,7 +43974,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0344) The Curse of Monkey Island's things as a player plays them:
  	// see comiThingsPlayed.
  	const ComiThings comiThings = comiThingsPlayed();

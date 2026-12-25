@@ -1,5 +1,5 @@
 diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
-index 0705ec50..8076767b 100644
+index 075f478c..60948b51 100644
 --- a/common/scummverse_world_catalog.h
 +++ b/common/scummverse_world_catalog.h
 @@ -504,6 +504,10 @@ static const int kWorldExportVersion = 25;
@@ -13,16 +13,16 @@ index 0705ec50..8076767b 100644
  // From 0601 The Curse of Monkey Island's again (the crew count, global
  // script 180: the barber's toss won, the banjo duel won, 398 on the salty
  // pirate: the last two by the other two, kWorldValueBits + 63 and + 78,
-@@ -1132,7 +1136,7 @@ inline int worldExportVersion(const char *gameid) {
+@@ -1167,7 +1171,7 @@ inline int worldExportVersion(const char *gameid) {
  	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
  	return kWorldExportVersion + (same(gameid, "maniac") ? 32 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; maniac 30 from 0532, 31 from 0533, 32 from 0534; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
  		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
 -		same(gameid, "comi") ? 23 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601)
 +		same(gameid, "comi") ? 24 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538, 22 from 0600, 23 from 0601, 24 from 0602)
  		same(gameid, "dig") ? 43 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515, 40 from 0590, 41 from 0591, 42 from 0593, 43 from 0594)
- 		same(gameid, "indy3") ? 35 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570)
+ 		same(gameid, "indy3") ? 38 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494, 35 from 0570, 35 from 0570, 36 from 0571, 37 from 0574, 38 from 0575)
  		same(gameid, "samnmax") ? 28 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537, 27 from 0539, 28 from 0540)
-@@ -4221,6 +4225,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+@@ -4358,6 +4362,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
  	{9, 0x8000 + 31, {1, 0, 0, 0}}, {9, 0x8000 + 311, {1, 0, 0, 0}}, {9, 0x8000 + 200, {1, 0, 0, 0}}, {9, 0x8000 + 206, {1, 0, 0, 0}}, {9, 0x8000 + 262, {1, 0, 0, 0}}, // (from 0430 Plunder Island's talks' bits: kWorldTalks)
  	{9, 0x8000 + 366, {1, 0, 0, 0}}, {9, 0x8000 + 374, {1, 0, 0, 0}}, // (from 0445 Murray met in the swamp, his talk to its end: kWorldTalks)
  	{9, 0x8000 + 285, {1, 0, 0, 0}}, // (from 0431 the cabana boy's: kWorldTalks)
@@ -30,7 +30,7 @@ index 0705ec50..8076767b 100644
  	{9, 0x8000 + 159, {1, 0, 0, 0}}, // (from 0370 the cannon's four hit: kWorldTalkBoxesTable)
  	{9, kWorldClassValue + 32, {1, 0, 0, 0}}, {9, 0x8000 + 168, {1, 0, 0, 0}}, // (from 0370 its rope cut with the cutlass, kWorldKeptClasses, and so marked)
  	{9, kWorldClassValue + 48, {1, 0, 0, 0}}, {9, kWorldClassValue + 49, {1, 0, 0, 0}}, {9, kWorldClassValue + 50, {1, 0, 0, 0}}, // (from 0446 the caber toss: kWorldKeptClasses)
-@@ -9908,12 +9913,14 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+@@ -10305,12 +10310,14 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
  	// which the self-test found as "not shown". And the Voodoo Lady's first
  	// talk (room 30): the hand on the alligator's tongue (711) starts 2004,
  	// a cut-scene taking the one played into her place, which with bit 27
@@ -50,9 +50,9 @@ index 0705ec50..8076767b 100644
  	{3, 140, kWorldScriptTalk + 6, kWorldVerbWalk, 0, 0x8000 + 1527, 0, {}}, // (from 0373 the officer's, over his room itself, by pass 337 handed over)
  	{3, 31, kWorldScriptTalk + 7, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0375 Henry's captor's, over room 31, reading nothing)
  	{3, 185, kWorldScriptTalk + 9, kWorldVerbWalk, 0, 0, 0, {}}, // (from 0411 the road guard's, over room 185 itself, reading nothing)
-@@ -10410,6 +10417,27 @@ inline bool worldTalkVoyage(int game, int room, int object, int place) {
- 	for (const WorldTalkVoyage &v : kWorldTalkVoyages) if (v.game == game && v.room == room && v.object == object && v.place == place) return true;
- 	return false;
+@@ -10882,6 +10889,27 @@ static inline int worldTalkRunTimes(int game, int room, int object) {
+ 	for (const WorldTalkRuns &r : kWorldTalkRuns) if (r.game == game && r.room == room && r.object == object) return r.times;
+ 	return 1;
  }
 +// From 0602 a talk's way of beginning (kWorldTalks' row, played with its
 +// `reads` at `value`) whose menus are more than a file holds whole: filed
@@ -79,10 +79,10 @@ index 0705ec50..8076767b 100644
  	for (const WorldTalkElsewhere &w : kWorldTalksElsewhere) if (w.game == game && w.room == room && w.object == object && w.kind == kind) return &w;
  	return nullptr;
 diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
-index 2dcfada6..0c857760 100644
+index 7bcc1b2f..bbd6d1dd 100644
 --- a/engines/scumm/scummverse_world_export.inc
 +++ b/engines/scumm/scummverse_world_export.inc
-@@ -10013,6 +10013,16 @@ void ScummEngine::scummverseTimedSpot(int script) {
+@@ -10614,6 +10614,16 @@ void ScummEngine::scummverseTimedSpot(int script) {
  // (kWorldTalkSwitches): played on as that one, their verb on its thing, the
  // talk it begins this talk's menus, then the first played again by its
  // game's own switch; their lines by their cast's costume.
@@ -99,7 +99,7 @@ index 2dcfada6..0c857760 100644
  bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file, Common::String &problem) {
  	namespace Talks = ::Scummverse::Talks;
  	namespace TalksBridge = ::Scummverse::TalksBridge;
-@@ -11712,7 +11722,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12382,7 +12392,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		quiet();
  	};
  	// ---- A talk's graph from a way of beginning: its opening, its menus. ----
@@ -108,7 +108,7 @@ index 2dcfada6..0c857760 100644
  	struct Back { int menu; Common::Array<int> set, ids, path; int way = 0; }; // (from 0320: a menu come back to with own values set, its game's choices then, the path there)
  	struct Forgot { int menu; Common::Array<int> path; Has has; int way = 0; }; // (from 0369: a menu come to again told apart without a phase's forgotten values, the path there, what the game has there)
  	struct Graph { Step opening; Common::Array<Menu> menus; Common::Array<Back> backs; Common::Array<Forgot> forgots; bool failed = false; };
-@@ -11757,6 +11767,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12427,6 +12437,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		if (!(a.opening == b.opening) || a.menus.size() != b.menus.size()) return false;
  		for (uint m = 0; m < a.menus.size(); ++m) {
  			if (a.menus[m].shown.ids != b.menus[m].shown.ids || a.menus[m].steps.size() != b.menus[m].steps.size() || a.menus[m].off != b.menus[m].off) return false;
@@ -116,7 +116,7 @@ index 2dcfada6..0c857760 100644
  			for (uint k = 0; k < a.menus[m].shown.texts.size(); ++k) if (a.menus[m].shown.texts[k] != b.menus[m].shown.texts[k]) return false;
  			for (uint k = 0; k < a.menus[m].steps.size(); ++k) if (!(a.menus[m].steps[k] == b.menus[m].steps[k])) return false;
  		}
-@@ -11787,7 +11798,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12457,7 +12468,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		// (From 0369 its saved state kept where a run will go on from it: a
  		// new menu's, one come back to, one past forgotten values.)
  		auto keepSnap = [&](Run &r, const Common::Array<int> &path) { if (r.snapped) { snaps[pathKey(path, path.size())] = r.snap; r.snapped = false; } };
@@ -127,7 +127,7 @@ index 2dcfada6..0c857760 100644
  			if (r.ended) return (int)Talks::kEnd;
  			// (From 0320 one come back to with own values set, its choices then
  			// fewer: that menu, checked once the graph is whole.)
-@@ -11806,6 +11819,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12476,6 +12489,7 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  					if (texts && !sameHasAs(g.menus[m].has, r.has, false)) { Forgot f; f.menu = m; f.path = path; f.has = r.has; f.way = wayAt; g.forgots.push_back(f); keepSnap(r, path); }
  					if (texts) return (int)m;
  				}
@@ -135,7 +135,7 @@ index 2dcfada6..0c857760 100644
  			if ((int)g.menus.size() >= Talks::kMostMenus || (int)r.shown.ids.size() > Talks::kMostChoices || r.shown.ids.empty()) {
  				mismatch(r.shown.ids.empty() ? "a menu with no choice" : "a talk with more menus or choices than a file holds", t.object, (int)g.menus.size());
  				g.failed = true;
-@@ -11822,12 +11836,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12492,12 +12506,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			g.menus.push_back(m);
  			return (int)g.menus.size() - 1;
  		};
@@ -151,7 +151,7 @@ index 2dcfada6..0c857760 100644
  		// (From 0355 a place of walk boxes: a step that leaves another actor
  		// held than the dog's, or what lies where otherwise than its start has
  		// it but the dog's car lifted, not played on: set aside.)
-@@ -11852,9 +11868,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12523,9 +12539,14 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  				if (r.failed || r.steps.size() != further.size() + 1) { g.failed = true; break; }
  				Step s = r.steps.back();
  				const bool off = !modelled(r) || r.aside; // (from 0468 `aside`)
@@ -167,7 +167,7 @@ index 2dcfada6..0c857760 100644
  			}
  			wayAt = g.menus[m].way;
  			snaps.erase(pathKey(g.menus[m].path, g.menus[m].path.size())); // (from 0369 its choices played: its state let go)
-@@ -11889,6 +11910,16 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12560,6 +12581,16 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  				}
  				Step played = r.failed || r.steps.size() != further.size() + 1 ? Step() : r.steps.back();
  				played.next = s.next;
@@ -184,7 +184,7 @@ index 2dcfada6..0c857760 100644
  				const bool ended = r.ended || (s.next >= 0 && leftOf(s.next, set).empty());
  				if (r.failed || r.steps.size() != further.size() + 1 || !(played == s) || ended != (s.next < 0 || leftOf(s.next, set).empty()) || (!ended && r.shown.ids != leftOf(s.next, set))) {
  					mismatch("a talk's choice past its own values set not as its scripts play it (kWorldTalkOnces)", t.object, g.menus[b.menu].shown.ids[k]);
-@@ -11911,8 +11942,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12582,8 +12613,9 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  				const Step &s = g.menus[f.menu].steps[k];
  				Step played = r.failed || r.steps.size() != further.size() + 1 ? Step() : r.steps.back();
  				played.next = s.next;
@@ -195,7 +195,7 @@ index 2dcfada6..0c857760 100644
  				if (!same) {
  					mismatch("a talk's choice past a phase's forgotten values not as its scripts play it (kWorldTalkPhases)", t.object, g.menus[f.menu].shown.ids[k]);
  					g.failed = true;
-@@ -11923,6 +11955,29 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12594,6 +12626,29 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  			snaps.erase(pathKey(f.path, f.path.size()));
  		}
  		if (readForgotten && !g.failed) { mismatch("a phase's forgotten value read by its scripts (kWorldTalkPhases)", t.object, readForgotten); g.failed = true; }
@@ -225,7 +225,7 @@ index 2dcfada6..0c857760 100644
  		snaps.clear();
  	};
  	// (Its own graph, `onto` clear: what changes by itself found anew for
-@@ -12217,6 +12272,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12913,6 +12968,13 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		menus += found.size();
  		++filed;
  	};
@@ -239,7 +239,7 @@ index 2dcfada6..0c857760 100644
  	for (uint tn = 0; tn < ARRAYSIZE(kWorldTalks) && !shouldQuit(); ++tn) {
  		const WorldTalk &t = kWorldTalks[tn]; // (in the catalog's order whatever the runs' order: the file the same)
  		if (t.game != gameIndex) continue;
-@@ -12264,6 +12326,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
+@@ -12960,6 +13022,10 @@ bool ScummEngine::scummverseExportTalks(int gameIndex, const Common::Path &file,
  		reads.push_back(valuesOf(t.reads));
  		int alsoCount = 0;
  		for (int k = 0; k < kWorldTalkAlso && t.also[k]; ++k) { reads.push_back(valuesOf(t.also[k])); ++alsoCount; }
@@ -251,10 +251,10 @@ index 2dcfada6..0c857760 100644
  		for (const Common::Array<int> &v : reads) combinations *= v.size();
  		const int talk = TalksBridge::fileTalk(t.room, t.object, t.kind, t.costume, t.reads, t.also, alsoCount);
 diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
-index d00f8cc3..2cccbb9f 100644
+index 4b3308f8..cc67d956 100644
 --- a/engines/scummverse/sandbox.cpp
 +++ b/engines/scummverse/sandbox.cpp
-@@ -22612,7 +22612,9 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+@@ -23409,7 +23409,9 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
  	// alligator's tongue (711) takes the one played into her place (local
  	// script 2004) and begins it (2013); left by its last choices, through
  	// a save and a load, begun and left again. Before, the tongue was a door
@@ -265,7 +265,7 @@ index d00f8cc3..2cccbb9f 100644
  	const int lady = 30, tongue = 711;
  	if (dialogLoad(g) && installed(g, lady) && enter(g, lady, 0, problem) && dialogOf(tongue, kWorldVerbHand, -1) >= 0) {
  		what = "the Voodoo Lady's talk (room 30, 711)";
-@@ -22621,9 +22623,73 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+@@ -23418,9 +23420,73 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
  		bool ok = check(enter(g, lady, 0, problem) && there(tongue), "her place not shown with the alligator's tongue");
  		ok = ok && check(coinOn(kWorldVerbHand, tongue) && _dialog.phase == kDialogChoosing, "the tongue's hand: her talk not begun");
  		ok = ok && check(leaveTalk() && _game == g && _room == lady, "her talk not left by its last choices, or the one played not in her place then");
@@ -339,7 +339,7 @@ index d00f8cc3..2cccbb9f 100644
  	// (From 0446 the caber toss (read with descumm, nothing copied): in the
  	// jungle (room 23) the breadknife (454) held from the chest and tapped on
  	// the sawhorse (629, its local script 2004): the keg rolled off it (628's
-@@ -42185,7 +42251,7 @@ Common::Error SandboxEngine::verbsTest() {
+@@ -43974,7 +44040,7 @@ Common::Error SandboxEngine::verbsTest() {
  	// (From 0344) The Curse of Monkey Island's things as a player plays them:
  	// see comiThingsPlayed.
  	const ComiThings comiThings = comiThingsPlayed();

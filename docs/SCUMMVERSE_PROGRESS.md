@@ -52151,3 +52151,28 @@ Not tested on an iPhone.
 
 - Stacked in stack20 on 0574: applied clean, indy3 38. Not tested on an
   iPhone.
+
+### 0590 to 0603 regenerated (stack20)
+
+Landed 0590, 0591, 0593, 0594, 0600, 0601, 0602, 0603 come after patches new
+in this stack (file order), so they are regenerated against the tree up to
+0575. Each keeps its own change; context, catalog positions, counts and
+export-version notes differ (conflict and renumbering only). dig 40 as
+landed, no renumbering. Kept + 280 at its index as landed (281 rows: + 258
+to + 279 rows of no game after the stack's + 257); count asserts 281 with
+notes; the held total 169 + 27 + 1. dig 41 as landed; its kept-values row
+after 0590's; sandbox.h forward declarations merged (replay.py's merge
+fixed for a struct only ours declares first: WorldCockpitClock, 0574's).
+dig 43 (its 43 as landed; 0590, 0591 and 0593 now before it as list20
+orders them, which had them before it in stack19 too: no renumbering).
+Conflicts only of adjacent additions (its value-reader row after 0563's,
+its reset line after 0574's). kept + 290 to + 292 at their indices (293
+rows, + 281 to + 289 rows of no game), ValueBits + 62 (63 rows, + 56 to +
+61 rows of no game); counts 293 with notes; the held total 178 + 33 + 1.
+Its own commit fails test_panel's left-sets count (2 with its third row),
+as it did in stack19: 0623 sets it to 3, as landed. its door values after
+0557's door-follows block, as landed (adjacent additions). its talk depths
+after 0551/0660's talk runs; its test case after 0574's and 0575's
+(adjacent additions). applied clean (kept + 370 to + 373, 374 rows; its
+count checks stale until 0621, as in stack19). The patches bootstrap to
+the stacked tree. Not tested on an iPhone.
