@@ -1452,15 +1452,16 @@ int main() {
 		using namespace Scummverse::WorldCatalog;
 		const WorldTalkChoices *ft = worldTalkChoices(7);
 		assert(ft && ft->choice == 255 && ft->first == 120 && ft->last == 128 && !worldTalkIcons(7) && kWorldGames[7].version == 7 && sameId(kWorldGames[7].gameid, "ft"));
-		int mo = 0, rows = 0, cab = 0;
+		int mo = 0, rows = 0, cab = 0, guard = 0;
 		for (const WorldTalk &w : kWorldTalks) {
 			if (w.game != 7) continue;
 			++rows;
 			mo += w.room == 17 && w.object == 106 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0];
 			cab += w.room == 28 && w.object == kWorldArrivalAnswer && w.kind == kWorldVerbWalk && w.reads == 392 && !w.gives; // (from 0355)
+			guard += w.room == 54 && w.object == 292 && w.kind == kWorldVerbTalk && !w.costume && !w.reads && !w.gives && !w.also[0]; // (from 0527 room 54's guard, as Mo: no own values)
 			assert(w.room != 23);
 		}
-		assert(rows == 2 && mo == 1 && cab == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
+		assert(rows >= 3 && mo == 1 && cab == 1 && guard == 1 && worldTalks(7) && !worldArrivalTalk(7, 17) && worldKeptValue(7, 0x8000 + 44) && !worldTalkOnce(7, 0x8000 + 44));
 		assert(worldExportVersion("ft") >= 36 && worldTalks(8) == (worldExportVersion("dig") >= 59) && worldTalks(9) == (worldExportVersion("comi") >= 34)); // (from 0369 The Curse's small pirate's; from 0463 The Dig's topics)
 	}
 	std::puts("PASS: from 0350 Full Throttle's talks in the catalog (its menus of verbs into 255, Mo's talk, bit 44 kept, nothing of Todd's)");

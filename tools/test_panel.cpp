@@ -5290,7 +5290,7 @@ int main() {
 			hand += plain && v.room == 7 && v.object == 80 && v.kind == kWorldVerbHand && !v.with && !v.need;
 			used += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbUse && v.with == 59 && !v.need;
 			ridden += plain && v.room == 6 && v.object == 60 && v.kind == kWorldVerbHand && !v.with && worldValueAlsoCarried(v) == 59;
-			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144 && v.room != 46 && v.room != 51 && v.room != 95 && v.room != 53 && v.room != 90; // (from 0489 the cave and the fender's room too; from 0501 room 46's plaque; from 0526 room 51's bike and road out, the ways back)
+			others += !(v.room == 7 && v.object == 80) && !(v.room == 6 && v.object == 60) && !(v.room == 91 && v.object == 456) && !(v.room == 25 && v.object == 167) && !(v.room == 28 && v.object < 30) && v.room != 76 && v.room != 130 && v.room != 131 && v.room != 49 && v.room != 45 && v.room != 50 && v.room != 144 && v.room != 46 && v.room != 51 && v.room != 95 && v.room != 53 && v.room != 90 && v.room != 54; // (from 0489 the cave and the fender's room too; from 0501 room 46's plaque; from 0526 room 51's bike and road out, the ways back; from 0527 room 54's pen)
 			// // (from 0355 the parts pile and the torch, from 0365 the cars and the gas tower: below) (from 0478 room 130's wheels and trailer, room 131's pillow, the cave ramp and the gorge's path: see below)
 			assert(!worldLinkFrom(ft, v.room, v.object) || worldDoorVerb(ft, v.room, v.object) == v.kind); // (from 0478 a door's own verb's row, kWorldDoorVerbs: the cave ramp's hand, the gorge's path's walk)
 		}
@@ -9828,6 +9828,13 @@ int main() {
 		const WorldRowScene *scene = worldRowScene(1, 39, 458);
 		assert(scene && scene->unless == 0x8000 + 33 && scene->begins == 205 && scene->waits == 207 && worldRowSceneIn(1, 39) == scene);
 		assert(!worldRowScene(1, 39, 0x8000 + 33) && !worldRowScene(1, 39, 0) && !worldRowScene(1, 38, 458) && !worldRowSceneIn(0, 39) && !worldRowSceneIn(1, 48));
+		// (From 0527 Full Throttle's pen's, room 54: played until bit 241 is set,
+		// by 2013, for rows with 241 their `also` at 1 only; no arrival's.)
+		const WorldRowScene *pen = worldRowSceneAlso(7, 54, 0x8000 + 241, 1);
+		assert(pen && pen->begins == 2013 && pen->waits == 2013 && pen->until == 1 && !pen->unless && !scene->until);
+		assert(!worldRowSceneAlso(7, 54, 0x8000 + 241, 0) && !worldRowSceneAlso(7, 54, 0x8000 + 118, 1) && !worldRowScene(7, 54, 0x8000 + 241) && !worldRowSceneIn(7, 54) && !worldRowSceneAlso(1, 39, 458, 1));
+		// (From 0527 its idle lines: the guard's 2019, no record's.)
+		assert(worldIdleLines(7, 54, 2019) && !worldIdleLines(7, 54, 2013) && !worldIdleLines(7, 55, 2019) && !worldIdleLines(1, 54, 2019));
 		int bar = 0, sale = 0;
 		for (const WorldTalk &t : kWorldTalks) {
 			if (t.game == 1 && t.room == 39 && t.object == kWorldArrivalAnswer && t.kind == kWorldVerbWalk && t.reads == 0x8000 + 33 && t.also[0] == 0x8000 + 34 && !t.gives) ++bar;
@@ -10273,6 +10280,42 @@ int main() {
 		assert(worldExportVersion("ft") >= kWorldExportVersion + 24); // (a later version after)
 	}
 	std::puts("PASS: from 0526 Full Throttle's room 51: its bike parked (+ 90) and got on (bit 54), the road out (271) to the minefield or the hideout (bit 65), and the ways back (467 by 302 and 303, 281, 452, 358 given) to the bike, in the catalog, at version 49");
+	// (From 0527) Full Throttle's room 54: 294's look, 286's hand (with bit
+	// 241 its `also`) and 288's hand (with 119) by bit 118; 241, 242, 119,
+	// 120 to 129 and 206 kept, none at the start; 241 cleared by the room's
+	// entry, its entry's scripts run again; the guard's talk (292) a row of
+	// kWorldTalks with its eleven questions asked once; the bunny and 288
+	// carried late; kept classes still 91; version 50.
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int ft = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "ft")) ft = g;
+		assert(ft >= 0);
+		const int sent = 0x8000 + 118, away = 0x8000 + 241;
+		int look = 0, bunny = 0, pick = 0, rows = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != ft || v.room != 54) continue;
+			++rows;
+			look += v.object == 294 && v.kind == kWorldVerbLook && !v.with && v.reads == sent && !worldValueAlso(v) && !v.need;
+			bunny += v.object == 286 && v.kind == kWorldVerbHand && !v.with && v.reads == sent && worldValueAlso(v) == away && !v.need;
+			pick += v.object == 288 && v.kind == kWorldVerbHand && !v.with && v.reads == sent && worldValueAlso(v) == 0x8000 + 119 && !v.need;
+		}
+		assert(rows >= 3 && look == 1 && bunny == 1 && pick == 1); // (a shared table: later rows of room 54 too)
+		for (int var : {away, 0x8000 + 242, 0x8000 + 119, 0x8000 + 206}) assert(worldKeptValue(ft, var) && worldKeptValueAs(ft, var, 1) == 1 && !worldKeptStart(ft, var));
+		int onces = 0;
+		for (const WorldTalkOnce &o : kWorldTalkOnces) onces += o.game == ft && ((o.var >= 0x8000 + 120 && o.var <= 0x8000 + 129) || o.var == 0x8000 + 206);
+		assert(!onces); // (its questions no own values: each talk his first, as Mo's; see kWorldTalks)
+		for (int bit = 120; bit <= 129; ++bit) assert(worldKeptValue(ft, 0x8000 + bit));
+		int talks = 0, entries = 0, live = 0, late = 0;
+		for (const WorldTalk &t : kWorldTalks) if (t.game == ft && t.room == 54) { ++talks; assert(t.object == 292 && t.kind == kWorldVerbTalk && !t.costume && !t.reads && !t.gives); }
+		for (const WorldEntryValue &e : kWorldEntryValues) if (e.game == ft && e.room == 54 && e.var == away) { ++entries; assert(!e.value && !e.unless); }
+		for (const WorldLiveEntry &l : kWorldLiveEntries) live += l.game == ft && l.room == 54;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == ft && (l.thing == 471 || l.thing == 288);
+		assert(talks == 1 && entries == 1 && live == 1 && late == 2);
+		assert((int)(sizeof(kWorldKeptClasses) / sizeof(kWorldKeptClasses[0])) >= 91 && worldExportVersion("ft") >= kWorldExportVersion + 25); // (later rows and versions after)
+	}
+	std::puts("PASS: from 0527 Full Throttle's room 54: the guard looking away (bit 241), the bunny and 288 by bit 118, the guard's talk, in the catalog, at version 50");
 	// (From 0397) Fate of Atlantis's Tikal past the lamp: its talks' choices
 	// (165, verbs 120 to 128) and a Talk to one of its cast its place's talk
 	// script (kWorldTalkPeople: 176, by 164); its rows, each one of its cast

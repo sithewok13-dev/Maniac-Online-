@@ -39817,3 +39817,174 @@ Not tested on an iPhone.
   counts; test_panel's kept-class totals stay exact (stack's) and its
   no-game-row check stays the stack's range-free one; its Full Throttle + 60
   assert stays the stack's (+ 60 is The Dig's Brink, as stacked).
+
+## Patch 0527 — Full Throttle's room 54, the bunnies' pen and its guard (ft export version 50)
+
+Built by ftd (script p0527.py), handed over and finished by ftbuild. Base: 0526
+(out/0526-*.patch). Story mode is untouched: only the catalog, the export
+(engines/scumm/scummverse_world_export.inc, Explore's export only) and the
+scummverse sandbox (Explore) change.
+
+### What the original does (read with descumm, nothing copied; numbers only)
+
+- Room 54's entry (local script 2009): with bit 118 (the guard sent off, room
+  55's local 2002) the guard (actor 6) is put away and 292 made untouchable.
+  Otherwise he is put at his post, bit 241 is cleared and local 2019 starts:
+  his idle lines, one at a time, sequential up to var425 = 25 and then at
+  random (getRandomNumber(25)).
+- 294 by the look (local 2013), the guard there: a cut-scene, then bit 241
+  set (he looks away) and a wait of four seconds. Then local 2014 turns him
+  back: 241 cleared, 242 set the first time. 2014 ends by starting 2016, which
+  starts 2019 again.
+- 286 by the hand (event 9): with 241 set, or the guard not in room 54, local
+  2005: a bunny (471) picked up, 286 made untouchable and shut (state 0); if
+  2013 is still running it is stopped and 2014 starts. Otherwise local 2015
+  (a line).
+- 288 by the hand (local 2004): with 118, 288 is picked up. Otherwise a walk
+  to 286 and his lines, and bit 119 set the first time (the second time says
+  others).
+- The guard's talk (292, local 2020): its questions are verbs 120 to 128, and
+  "asked" bits 121 to 129 and 206. Some menus show only up to three questions,
+  so a question appears as another goes (124 of the first menu; 125 and 126
+  of the second). The first menu's second question (121) appears only after
+  the first has been asked (bit 121).
+
+### What changed
+
+Catalog (engine/common/scummverse_world_catalog.h), from ftd's p0527.py:
+- kWorldValueReaders (3 rows): 54:294 look, 54:286 hand and 54:288 hand, each
+  by bit 118. kWorldValueAlsos: 286 also 241, 288 also 119.
+- kWorldKeptValues: bits 241, 242, 119, 120 to 129 and 206 (1 only).
+- kWorldLiveEntries: room 54 (its 2009 runs again as a value is played).
+- kWorldEntryValues: room 54 come into clears 241.
+- kWorldLateCarried: 471 and 288.
+- Export version: ft 25 ("ft-v50", as stacked).
+
+Changes by ftbuild (the handoff's model did not pass as given):
+- The guard's talk is modeled like Mo's (room 17): one row, {7, 54, 292,
+  kWorldVerbTalk, 0, 0, 0, {}}, no own values, and no kWorldTalkOnces. As
+  ftd wrote it (onces 120 to 129 and 206), the export failed (exit 1): the
+  once model sets a choice aside when its bit is set, but it can't play a
+  question that appears as another goes, or one shown only after a bit is
+  set. Like Mo's talk, each talk is the guard's first, and its menus are told
+  apart as shown. The kept rows for 120 to 129 and 206 stay, so a save keeps
+  them.
+- kWorldRowScenes gets a field `until` and a second row {7, 54, bit 241, 0,
+  2013, 2013, 1}, with worldRowSceneAlso. A reader row whose `also` is 241 at
+  1 is played in 2013's scene: the export starts 2013, plays its frames on
+  (its cut-scene skipped as a player skips it) until 241 reads 1, then plays
+  the row. Because room 54's entry runs again (kWorldLiveEntries) and clears
+  241, the row's values are written again after it. worldRowScene and
+  worldRowSceneIn ignore `until` rows, so Monkey Island 2's row and the
+  arrival scenes are as before. Before this, 286 by the hand at (118 = 0,
+  241 = 1) was recorded with 241 already cleared and 2013 not running: no
+  bunny.
+- New kWorldIdleLines {7, 54, 2019}, with ScummEngine::idleTalking: the
+  export keeps no line heard in a record while the guard's idle script 2019
+  runs. Before this, 294's look and the hand on 286 and 288 recorded his
+  random idle lines up to kMostLines (16), so the new engine's lines weren't
+  its records' (6 records failed).
+- Sandbox self-test, two generic fixes found by these rows:
+  - Before each record, a reader's `also` is now erased as well as its
+    `reads`, as its game starts it. Before, 288 from picture 1 played with bit
+    119 left by its record from picture 0.
+  - The two-things self-test's carried things now also come from each kept
+    value a named game's reader reads (and its `also`'s), and from a reader
+    that takes its own thing (flag 1) when it is in kWorldLateCarried. That
+    makes 288 carried for its 7 pair records ("use 288 with ...").
+- Opening case 16 ("room 54's bunnies, the guard looking away, 288"),
+  corrected:
+  - After 286 by the hand while the guard looks away, 241 is no longer
+    asserted cleared. The export and the sandbox skip 2014's cut-scene as a
+    player skips it, so 241 stays set until the room is come into again.
+    Bit 242 is still asserted.
+  - "Come into again" now goes by a way of its game (284 to room 51, back by
+    276). kWorldEntryValues apply only so (from the review of 0302), never
+    on a plain enter().
+
+Tools:
+- test_panel: the 0527 block (rows >= 3, `!onces` for the guard's bits,
+  120..129 kept, entry values filtered to room 54/241, `>= 91` and `>= + 25`),
+  plus checks of the pen's scene row and the idle lines row.
+- test_talks: the guard's row counted like Mo's (`guard == 1`, rows >= 3).
+- test_sandbox_engine.py: ftCases 16 at v50 (ftd's).
+
+### Tests (run here)
+
+- Build (build/null) rc 0. The warning messages (file and text, line numbers
+  dropped) are a subset of 0525's full build: none are new.
+- Unit suites (21, incl. test_panel and test_talks, ASan/TSan as listed): 21
+  passed, 0 failed.
+- FT-only export (mansion + FT) exit 0, 137 files. Talks: ft 3 talks, 1669
+  menus, 6446 choices.
+- verbs self-test on it: FT opening 16 of 16, 29 lines said in turn, 16 kept
+  through saves and loads, 0 failed. Exit 17 overall, as at 0525 and 0526 on
+  an FT-only folder. The overall "failed" tally is 3, the same as 0526's.
+  Self-test lines against 0526 (only FT's changed):
+  - FT records 1257 of 1309 (52 away; was 1249 of 1301), things 165 (was
+    163).
+  - Two things: 49 of 49 (was 42 of 42).
+  - Revealed: 6 things (was 4).
+  - Pairs with no entry for changing them: 2 of 166 (was 2 of 164).
+  - The ride is still 6 of 6; its won/lost tallies vary with the random
+    draws.
+- doors and tour: exit 0, PASS.
+- git apply --cached chain: 0525's trees + 0526 + 0527 give exactly the
+  packaged trees (engine d8b73c08, root 92be4d4c).
+- Mutations (bin/mut.sh): every one caught.
+  - test_panel (catalog): A1 to A4 (0525's rows), B1 to B7 (0526's), and
+    0527's:
+    - C1 the entry clears 240;
+    - C2 288 by 117;
+    - C3 the guard's idle lines 2018 for 2019;
+    - C4 the live entry of room 55;
+    - C5 286's also 242 for 241;
+    - C6 the pen's scene not played until 241 is set;
+    - C7 the pen's scene begun by 2014 for 2013.
+    Each fails an assert. B7 (a row of FT's put in the padding at + 62) is
+    still caught after the stack-safety change, by a kept-class value
+    assert, not by a filler-emptiness check.
+  - Sandbox build 1 (A2 + the walk's gift not carried + C1): the FT opening
+    13 of 16. Case 14 fails at 254, case 15 at the hideout's 452, case 16 at
+    "come into again". The export also exits 1 on C1 ("a place's entry not
+    setting its value ... not as its scripts have it").
+  - Sandbox build 2 (the pen's scene row dropped, and the idle lines row
+    2018): the opening 15 of 16 (case 16 at the bunny, while the guard looks
+    away), and FT records 1251 of 1309 (6 of room 54's records not as their
+    record).
+  - The sources and the build were restored after each (0 mutated lines
+    left).
+
+### Known, not fixed here
+
+- The two-things self-test's skip `++c.away; continue;` when the first thing
+  isn't carryable (sandbox.cpp, the line with `!carryable.contains(first)`)
+  has no tally of its own. Its sub-counts read 0 while `not tried` counted 7.
+  It predates this patch. With 288 carried now it counts 0.
+
+### Counts for the stacker
+
+- Patch 0527, ft export version + 25 (v50), as stacked.
+- No kept classes, ValueBits, session values or CarriedValues, and no new
+  pseudo-values.
+- New catalog tables/fields: kWorldIdleLines (1 row); WorldRowScene.until
+  (Monkey Island 2's row gets 0).
+- FT opening cases: 16 (test_sandbox_engine.py's ftCases 16 at v50).
+
+### Full checks
+
+- Two full exports (all 12 games) with the 0527 binary: both exit 0, 1273
+  files, byte-identical. Against 0526's full export only FT files differ:
+  ft-talks.svq, ft-things.svo, and ft-v49.svx replaced by ft-v50.svx.
+- The binary for these exports and the stage was built before one comment in
+  the catalog was reworded (the kept rows for 120 to 129 no longer point at
+  kWorldTalkOnces). The packaged tree has the reworded comment. No code
+  changed, and the 0630 builds on top were made from the reworded tree.
+- The full tools/test_sandbox_engine.py and the data suite ran once, on the
+  final export of this round (0630's, which contains 0527): see doc-0630.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0526: ftbuild's final; version ft 25; given-only and
+  entry-values tails (its row of room 54 first, before 0457's, as it has
+  it); no shared slots.

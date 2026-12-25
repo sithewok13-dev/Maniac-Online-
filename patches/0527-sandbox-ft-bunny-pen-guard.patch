@@ -1,0 +1,331 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index 5a4e544a..09b358a7 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -983,6 +983,14 @@ static const int kWorldExportVersion = 25;
+ // scripts 148 and 144 to room 51 at the bike, parked again, bit 54 clear;
+ // 467 by bits 302 and 303, its first way back after 302 through global 150,
+ // bits 303 and 118): "ft-v49".
++// From 0527 Full Throttle's again (room 54, the bunnies' pen: the guard
++// looked away by 294's look, local script 2013, bit 241, kept and cleared
++// as room 54 is come into again, its entry's local 2009; a bunny (471)
++// taken by 286's hand in that while or with the guard sent off, bit 118,
++// local 2005, else a line; 288 picked up by the hand only with 118, local
++// 2004 (bit 119 its first line); the guard's talk, 292, local 2020, its
++// questions asked once, bits 120 to 129 and 206; the entry's scripts run
++// again as a value is played, kWorldLiveEntries): "ft-v50".
+ // From 0480 Day of the Tentacle's again (the finale's bowling ball: room 41's
+ // 423 picked up by bit 186, its `also` 185: bit 357; used with the lab's 240
+ // by bit 186, global script 35 played on: bit 204, Bernard shrunk, bit
+@@ -1013,7 +1021,7 @@ static const int kWorldExportVersion = 25;
+ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 40 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518) */
+-		same(gameid, "ft") ? 24 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
++		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+ 		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+@@ -3032,7 +3040,8 @@ static const WorldLateCarried kWorldLateCarried[] = {{1, 132}, {1, 135},
+ 	{4, 68}, // (from 0400 Fate of Atlantis's urn, taken only by its row of kWorldValueReaders, its case open)
+ 	{0, 893}, {0, 884}, {0, 889}, // (from 0491 Monkey Island's cake, given only by Otis given the gopher repellent once he has had the mints, its idol, taken only by the hole walked into with the file, and the repellent, given only by the foyer's first visit (0474's): kWorldValueReaders, kWorldTalks)
+ 	{6, 286}, // (from 0496 Sam & Max's mood ring, given only by the ball retriever with the magnet on it used on the ball of twine, room 28's 285: kWorldValueReaders)
+-	{1, 690}, {1, 692}}; // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
++	{1, 690}, {1, 692}, // (from 0479 Monkey Island 2's broken oar, given only as the oar gives way in the great tree (kWorldClimbs), and the reinforced oar the woodsmith (room 15, local script 201) makes of it)
++	{7, 471}, {7, 288}}; // (from 0527 Full Throttle's bunny and 288, taken in room 54 only by bits 241 and 118: see kWorldValueReaders)
+ // From 0457 a thing its place lists that only an answer of two of its own
+ // carries (another thing used with it where it lies), played carried in
+ // its rows of kWorldCarriedNeed only, as the export carries one its place
+@@ -3880,6 +3889,10 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{7, kWorldClassValue + 90, {1, 0, 0, 0}}, {7, 0x8000 + 54, {1, 0, 0, 0}}, // (from 0526 room 51's bike parked (+ 90) and got on, bit 54: local script 2003, global scripts 145 and 144)
+ 	{7, 0x8000 + 65, {1, 0, 0, 0}}, // (from 0526 the road's end, the hideout once the minefield is crossed: global script 147 reads it, 149 sets it)
+ 	{7, 0x8000 + 302, {1, 0, 0, 0}}, {7, 0x8000 + 303, {1, 0, 0, 0}}, {7, 0x8000 + 118, {1, 0, 0, 0}}, // (from 0526 the minefield's way back: 467 by 302 and 303, global script 150 sets 303 and 118)
++	{7, 0x8000 + 241, {1, 0, 0, 0}}, {7, 0x8000 + 242, {1, 0, 0, 0}}, {7, 0x8000 + 119, {1, 0, 0, 0}}, // (from 0527 room 54's guard looking away and back, 288's first line: local scripts 2013, 2014 and 2004)
++	{7, 0x8000 + 120, {1, 0, 0, 0}}, {7, 0x8000 + 121, {1, 0, 0, 0}}, {7, 0x8000 + 122, {1, 0, 0, 0}}, {7, 0x8000 + 123, {1, 0, 0, 0}}, // (from 0527 the guard's questions asked, local script 2020: kept through saves; no talk onces, see kWorldTalks)
++	{7, 0x8000 + 124, {1, 0, 0, 0}}, {7, 0x8000 + 125, {1, 0, 0, 0}}, {7, 0x8000 + 126, {1, 0, 0, 0}}, {7, 0x8000 + 127, {1, 0, 0, 0}},
++	{7, 0x8000 + 128, {1, 0, 0, 0}}, {7, 0x8000 + 129, {1, 0, 0, 0}}, {7, 0x8000 + 206, {1, 0, 0, 0}},
+ 	{7, 0x7000 + 648, {2, 0, 0, 0}}, {7, kWorldThingOwned + 648, {1, 0, 0, 0}}, // (from 0489 the fender got (room 144, 648 at 2) and given up, put on the bike)
+ 	{7, 0x8000 + 307, {1, 0, 0, 0}}, {7, kWorldThingOwned + 99, {1, 0, 0, 0}}, {7, kWorldThingOwned + 100, {1, 0, 0, 0}}, // (from 0489 the gorge jumped, global script 125:
+ 	{7, kWorldThingOwned + 101, {1, 0, 0, 0}}, {7, kWorldThingOwned + 553, {1, 0, 0, 0}}, // bit 307, three weapons and the fertilizer given up)
+@@ -5522,6 +5535,19 @@ static const WorldValueReader kWorldValueReaders[] = {
+ 	{7, 51, 278, kWorldVerbHand, 0, 0, 0, 0, kWorldClassValue + 90, 0, 0, 0}, {7, 51, 271, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 54, 0, 0, 0},
+ 	{7, 95, 467, kWorldVerbWalk, 0, 0, 0, 0, 0x8000 + 302, 0, 0, 0}, {7, 53, 281, kWorldVerbWalk, 0, 0, 0, 0, 0, 0, 0, 0},
+ 	{7, 90, 452, kWorldVerbWalk, 0, 0, 0, 0, 0, 0, 0, 0},
++	// (From 0527 room 54, the bunnies' pen (read with descumm, nothing
++	// copied), each by bit 118 (the guard sent off, room 55's local script
++	// 2002), its entry's scripts run again (its 2009 puts the guard away
++	// then, kWorldLiveEntries): 294 by the look, while the guard is there,
++	// local 2013 (he looks away: bit 241, which 2014 clears four seconds on;
++	// kept, cleared as the room is come into again, kWorldEntryValues);
++	// 286 by the hand with 241 as its `also`: while 241 is set or the guard
++	// is away local 2005 (a bunny, 471, carried; 286 shut; 2014 then, bit
++	// 242), else 2015 (a line); 288 by the hand with 119 as its `also`: with
++	// 118 local 2004 (288 picked up), else a walk to 286 and a line, 119 set
++	// the first time.)
++	{7, 54, 294, kWorldVerbLook, 0, 0, 0, 0, 0x8000 + 118, 0, 0, 0}, {7, 54, 286, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 118, 0, 0, 0},
++	{7, 54, 288, kWorldVerbHand, 0, 0, 0, 0, 0x8000 + 118, 0, 0, 0},
+ 	// (From 0501 room 46's plaque (245) by the look, global script 126 (read
+ 	// with descumm, nothing copied): out to the gorge (room 45, by 232); bit
+ 	// 193 set; with it set already, or with the ramp there, the nitro and
+@@ -6062,6 +6088,7 @@ static const WorldValueAlso kWorldValueAlsos[] = {{5, 16, kWorldPersonThing + 83
+ 	{7, 76, 400, kWorldVerbTalk, 0, 0x8000 + 72, 0x8000 + 73}, // (from 0365 the siphon by the forks and the torch brought)
+ 	{7, 25, 167, kWorldVerbHand, 0, 0x8000 + 71, 0x8000 + 72}, // (from 0365 the torch by the gas and the forks brought: the third part, the bike fixed, global 87)
+ 	{7, 49, 254, kWorldVerbWalk, 0, 439, kWorldClassValue + 61}, // (from 0490 room 49's 254 ridden by the ramp on the bike and the cave ramp: see kWorldValueReaders)
++	{7, 54, 286, kWorldVerbHand, 0, 0x8000 + 118, 0x8000 + 241}, {7, 54, 288, kWorldVerbHand, 0, 0x8000 + 118, 0x8000 + 119}, // (from 0527 room 54's bunny by the guard looking away, 288 by its first line: see kWorldValueReaders)
+ 	{7, 51, 271, kWorldVerbWalk, 0, 0x8000 + 54, 0x8000 + 65}, {7, 95, 467, kWorldVerbWalk, 0, 0x8000 + 302, 0x8000 + 303}, // (from 0526 room 51's road out by the bike got on and bit 65; the minefield's way back by 302 and 303: see kWorldValueReaders)
+ 	{7, 49, 255, kWorldVerbWalk, 0, 439, 0x8000 + 239}, {7, 49, 261, kWorldVerbWalk, 0, 439, 0x8000 + 239}, // (from 0525 room 49's ways into the cave by the ramp on the bike and the cave's lever: see kWorldValueReaders)
+ 	{7, 46, 245, kWorldVerbLook, 0, kWorldBitsValue + 15, 0x8000 + 193}, // (from 0501 the plaque, the gorge's look and walk, by the three and bit 193: see kWorldValueReaders)
+@@ -7012,14 +7039,28 @@ static const int kWorldArrivalAnswer = 0xFFFE;
+ // The place's arrival talk (kWorldTalks) is over, too, only once `waits`
+ // runs: its steps that end there have what its game does after the talk
+ // (his grog served), not only the talk's own.
+-struct WorldRowScene { short game, room; int var, unless; short begins, waits; };
+-static const WorldRowScene kWorldRowScenes[] = {{1, 39, 458, 0x8000 + 33, 205, 207}};
++// From 0527 `until` 1: the scene's frames played on until `var` reads 1, as
++// its scene sets it (not only until `waits` runs), for the rows of
++// kWorldValueReaders whose `also` it is, at 1 only (worldRowSceneAlso). Full
++// Throttle's pen (room 54; read with descumm, nothing copied): 294's look
++// starts local script 2013, the guard turning away (its cut-scene), then bit
++// 241 set and a wait of four seconds before 2014 turns him back (241 clear,
++// 242 the first time); 286's hand within it starts 2005 (a bunny, 471), which
++// stops 2013 and starts 2014. Before, its rows by 241 at 1 were played with
++// 241 cleared again by the place's entry (2009) and 2013 not running: no
++// bunny, the guard never turning back.
++struct WorldRowScene { short game, room; int var, unless; short begins, waits, until; };
++static const WorldRowScene kWorldRowScenes[] = {{1, 39, 458, 0x8000 + 33, 205, 207, 0}, {7, 54, 0x8000 + 241, 0, 2013, 2013, 1}};
+ inline const WorldRowScene *worldRowScene(int game, int room, int var) {
+-	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var) return &w;
++	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && var && w.var == var && !w.until) return &w;
++	return nullptr;
++}
++inline const WorldRowScene *worldRowSceneAlso(int game, int room, int also, int value) {
++	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && also && w.var == also && w.until && value == 1) return &w;
+ 	return nullptr;
+ }
+ inline const WorldRowScene *worldRowSceneIn(int game, int room) {
+-	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room) return &w;
++	for (const WorldRowScene &w : kWorldRowScenes) if (w.game == game && w.room == room && !w.until) return &w; // (from 0527 not one `until` its value is set)
+ 	return nullptr;
+ }
+ inline const WorldValueArrival *worldValueArrival(int game, int room) {
+@@ -7281,7 +7322,7 @@ struct WorldLiveEntry { short game, room; };
+ // turned by local 207, which its entry starts while bit 221.7 is set: see
+ // kWorldArrivalVars) before its lines. Before, it waited on a stroke no
+ // script turned, and the spin said and changed nothing.
+-static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}}; // (from 0339 Loom's waterspout: see kWorldValueReaders)
++static const WorldLiveEntry kWorldLiveEntries[] = {{5, 13}, {2, 13}, {2, 28}, {5, 29}, {2, 41}, {7, 54}}; // (from 0527 Full Throttle's room 54: its local script 2009 puts the guard away by bit 118) // (from 0339 Loom's waterspout: see kWorldValueReaders)
+ // From 0348 a walk box of a place that plays a thing's answer as the one
+ // played walks into it, while a value kept is so (its game's local script
+ // watching their walk box): the answer of `object` by `kind` there, as a tap
+@@ -9021,6 +9062,16 @@ static const WorldTalk kWorldTalks[] = {{1, 48, 540, kWorldVerbPickUp, 0, 0, 540
+ 	// is her first. Todd's three things of room 23 (156, 163, 164) answer no Talk
+ 	// (only Look and the hand or the boot): no talk of his.)
+ 	{7, 17, 106, kWorldVerbTalk, 0, 0, 0, {}},
++	// (From 0527 Full Throttle's guard of room 54 (292; its Talk, local
++	// script 2020, read with descumm, nothing copied): its menus as Mo's,
++	// verbs 120 to 128 into 255. Its questions asked once (bits 121 to 129
++	// and 206; 120 its opening once all are asked) are no own values
++	// (kWorldTalkOnces), as Mo's are not: a question of its menus shown only
++	// beside fewer than three (124 of its first; 125 and 126 of its second)
++	// comes as another goes, and its first menu's second question (121) is
++	// shown only after its first (bit 121), which a set-aside value cannot
++	// play; each talk is his first, its menus told apart as shown.)
++	{7, 54, 292, kWorldVerbTalk, 0, 0, 0, {}},
+ 	// (From 0352 the Last Crusade's castle guards', kWorldScriptTalks: by the
+ 	// outfit, the passes' class 10.)
+ 	{3, 132, kWorldScriptTalk + 0, kWorldVerbWalk, 0, 180, 0, {kWorldClassValue + 26, kWorldClassValue + 27, 0}},
+@@ -9275,7 +9326,7 @@ struct WorldTalkOnce { short game; int var; };
+ static const WorldTalkOnce kWorldTalkOnces[] = {{1, 0x8000 + 112}, {1, 0x8000 + 113}, {1, 0x8000 + 114}, {1, 0x8000 + 115}, {1, 0x8000 + 116},
+ 	{1, 0x8000 + 117}, {1, 0x8000 + 118}, {1, 0x8000 + 119}, {1, 0x8000 + 120}, {1, 0x8000 + 121},
+ 	{9, 0x8000 + 115}, {9, 0x8000 + 119}, {9, 0x8000 + 186}, {9, 0x8000 + 189}, {9, 0x8000 + 193}, {9, 0x8000 + 197}, // (from 0369)
+-	{1, 0x8000 + 376}, {1, 0x8000 + 380}, {1, 0x8000 + 611}}; // (from 0468 the woman in the big hat's: see kWorldTalks)
++	{1, 0x8000 + 376}, {1, 0x8000 + 380}, {1, 0x8000 + 611}}; // (from 0468 the woman in the big hat's: see kWorldTalks) (from 0527 none of Full Throttle's guard's: see kWorldTalks)
+ inline bool worldTalkOnce(int game, int var) {
+ 	for (const WorldTalkOnce &o : kWorldTalkOnces) if (o.game == game && o.var == var) return true;
+ 	return false;
+@@ -9423,6 +9474,21 @@ inline bool worldTalkNever(int game, int room, int object, int var, int value) {
+ 	for (const WorldTalkNever &n : kWorldTalkNevers) if (n.game == game && n.room == room && n.object == object && n.var == var && n.value == value) return true;
+ 	return false;
+ }
++// From 0527 a place's idle lines: what a local script (`script`), begun
++// again by its answers' scripts, says at random while it runs, not part of
++// an answer: the export keeps no line heard while it runs in its records.
++// Full Throttle's pen (room 54; read with descumm, nothing copied): the
++// guard's 2019, begun by the entry (2009) and again by 2016 once 2014 has
++// turned him back, draws one of his lines at random each time (var425 then
++// getRandomNumber). Before, 294 looked at, 286 and 288 by the hand kept them
++// up to kMostLines, each export's draws their own, and the new engine's
++// lines were not its record's.
++struct WorldIdleLines { short game, room, script; };
++static const WorldIdleLines kWorldIdleLines[] = {{7, 54, 2019}};
++inline bool worldIdleLines(int game, int room, int script) {
++	for (const WorldIdleLines &i : kWorldIdleLines) if (i.game == game && i.room == room && i.script == script) return true;
++	return false;
++}
+ struct WorldTalkIdle { short game, room, script; };
+ static const WorldTalkIdle kWorldTalkIdles[] = {{5, 13, 206}};
+ inline bool worldTalkIdle(int game, int room, int script) {
+@@ -10776,6 +10842,7 @@ static const WorldEntryValue kWorldEntryValues[] = {{1, 14, 166, 0, 0},
+ 	// to 67,120. Once the tomb is opened, 174 has him gone whatever 167 holds,
+ 	// so the row clears it each time; the export checks it as it arrives.)
+ 	{4, 77, 0x8000 + 167, 0, 0},
++	{7, 54, 0x8000 + 241, 0, 0}, // (from 0527 Full Throttle's room 54 come into: its local script 2009 clears bit 241, the guard looking away)
+ 	{5, 58, 0x8000 + 21, 0, 0}, // (from 0457 the future's dryer stopped: room 58's entry's local script 202 clears bit 21, which it reads)
+ 	// (From 0505 Sam & Max's Gator Golf (room 25; its entry and global script
+ 	// 80, read with descumm, nothing copied): its first entry (bit 66 clear)
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index b5ee1cbe..678210ed 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -1741,6 +1741,7 @@ protected:
+ 	void scummverseRestore(const ScummverseKept &kept);
+ 	void scummverseFreshSlot(int slot);
+ 	void scummverseSkipCutscene();
++	bool idleTalking(int gameIndex); // (from 0527: kWorldIdleLines)
+ 	bool scummverseGraftGuest(int costume, Common::Array<ScummverseGuestFrame> &frames, Common::String &problem);
+ 	void scummverseCapturePose(int costume, int facing, int kind, int most, uint32 limbs, Common::Array<ScummverseGuestFrame> &out);
+ 	void scummverseSideViews(int costume, Common::Array<ScummverseGuestFrame> &frames);
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 22f4a5e8..0a549d30 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -325,6 +325,13 @@ void ScummEngine::scummverseFreshSlot(int slot) {
+ // The cutscene (or override) on top skipped, as a player skips it: only
+ // where the script that set it still runs (its slot's own, see
+ // scummverseFreshSlot); one left by a script stopped since is dropped.
++// (From 0527 a place's idle lines' script running, kWorldIdleLines.)
++bool ScummEngine::idleTalking(int gameIndex) {
++	for (uint s = 0; s < NUM_SCRIPT_SLOT; ++s)
++		if (vm.slot[s].status != ssDead && vm.slot[s].where == WIO_LOCAL && worldIdleLines(gameIndex, _currentRoom, vm.slot[s].number)) return true;
++	return false;
++}
++
+ void ScummEngine::scummverseSkipCutscene() {
+ 	const int idx = vm.cutSceneStackPointer;
+ 	if (idx >= kMaxCutsceneNum || !vm.cutScenePtr[idx]) return;
+@@ -4565,7 +4572,7 @@ bool ScummEngine::scummverseExportThings(int gameIndex, const Common::Array<int>
+ 			VAR(VAR_HAVE_MSG) = 0;
+ 			Line l;
+ 			l.text = lineOf();
+-			if (l.text.empty() || round) return;
++			if (l.text.empty() || round || idleTalking(gameIndex)) return; // (from 0527 not a place's idle line: kWorldIdleLines)
+ 			const int actor = getTalkingActor();
+ 			if (actor == ego) l.speaker = 0;
+ 			else if (actor <= 0 || actor >= _numActors || actor > 254) { l.speaker = 255; l.color = _string[0].color; }
+@@ -12417,7 +12424,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 		VAR(VAR_HAVE_MSG) = 0;
+ 		ScummverseAnswer::Line l;
+ 		l.text = lineOf();
+-		if (l.text.empty() || round) return;
++		if (l.text.empty() || round || idleTalking(gameIndex)) return; // (from 0527 not a place's idle line: kWorldIdleLines)
+ 		const int actor = getTalkingActor();
+ 		if (actor == ego) l.speaker = 0;
+ 		else if (actor <= 0 || actor >= _numActors || actor > 254) { l.speaker = 255; l.color = _string[0].color; }
+@@ -16416,10 +16423,13 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					// (From 0437 in its place's own scene, kWorldRowScenes: its frames
+ 					// played on, its overrides skipped as a player skips them, until
+ 					// its waiting script runs; the row's values written again.)
+-					if (const WorldRowScene *scene = worldRowScene(gameIndex, v.room, v.reads)) {
++					// (From 0527 one `until` its value is set, by the row's `also` at 1.)
++					const WorldRowScene *scene = worldRowScene(gameIndex, v.room, v.reads);
++					if (!scene) scene = worldRowSceneAlso(gameIndex, v.room, worldValueAlso(v), y);
++					if (scene) {
+ 						if (!keptRead(scene->unless)) {
+ 							if (!isScriptRunning(scene->waits) && !isScriptRunning(scene->begins)) runScript(scene->begins, false, false, nullptr);
+-							for (int f = 0; f < 1200 && _currentRoom == v.room && !isScriptRunning(scene->waits) && !shouldQuit(); ++f) {
++							for (int f = 0; f < 1200 && _currentRoom == v.room && (scene->until ? keptRead(scene->var) != 1 : !isScriptRunning(scene->waits)) && !shouldQuit(); ++f) {
+ 								for (uint sl = 0; sl < NUM_SCRIPT_SLOT; ++sl) if (vm.slot[sl].status == ssPaused) { vm.slot[sl].delay = 0; vm.slot[sl].status = ssRunning; }
+ 								scummverseSkipCutscene();
+ 								oneFrame();
+@@ -16541,6 +16551,7 @@ void ScummEngine::scummverseExportOwnAnswers(int gameIndex, const Common::Array<
+ 					}
+ 					// (From 0319 its entry's scripts running again, kWorldLiveEntries.)
+ 					if (worldLiveEntry(gameIndex, v.room)) runEntryScript();
++					if (scene && scene->until && worldLiveEntry(gameIndex, v.room)) { keptWrite(v.reads, x); keptWrite(worldValueAlso(v), y); } // (from 0527 its scene's value written again: the entry clears it, as its scene had not begun)
+ 					// (From 0338 what its script reads that another place's leaves,
+ 					// kWorldRowVars: the Last Crusade's slab last broken open.)
+ 					for (const WorldRowVar &r : kWorldRowVars)
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index da8f43ec..f23d5abc 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -19307,6 +19307,38 @@ SandboxEngine::FtThings SandboxEngine::ftThingsPlayed() {
+ 		ok = ok && check(enter(g, 95, 0, problem) && travel(doorOf(95, 467)) && parkedThere() && keptValue(g, 0x8000 + 303) == 1, "467 again with 302 and 303: not straight back to room 51");
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0527 room 54, the bunnies' pen: a bunny (286) by the hand while
++	// the guard watches: none carried; 288 by the hand without bit 118: not
++	// carried, bit 119; 294 by the look: the guard looks away (bit 241); 286
++	// by the hand then: a bunny (471) carried, 286 shut, 241 clear, 242;
++	// through a save and a load; 294 looked at again and the room come into
++	// again: 241 clear; with the guard sent off (118) 288 and a bunny taken
++	// by the hand.)
++	const int away = 0x8000 + 241, sent = 0x8000 + 118;
++	if (installed(g, 54) && PanelBridge::valueAnswered(g, 54, 286, kWorldVerbHand, 0, 0, 0, worldValueKey(0, 1)) && PanelBridge::valueAnswered(g, 54, 294, kWorldVerbLook, 0, 0, 0, worldValueKey(0, 0))) {
++		what = "room 54's bunnies, the guard looking away, 288 (room 54)";
++		++c.cases;
++		fresh();
++		auto count = [&](int id) { int n = 0; for (const Carried &k : _carried) n += k.game == g && k.id == id; return n; };
++		bool ok = check(enter(g, 54, 0, problem) && there(286) && there(288) && there(294), "room 54's 286, 288 or 294 not touchable");
++		ok = ok && check(coinOn(kWorldVerbHand, 286) && at(54) && !count(471) && there(286), "286 by the hand while the guard watches: a bunny carried (local script 2015 a line)");
++		ok = ok && check(coinOn(kWorldVerbHand, 288) && at(54) && !count(288) && keptValue(g, 0x8000 + 119) == 1, "288 by the hand without bit 118: carried, or bit 119 not kept (local script 2004)");
++		ok = ok && check(coinOn(kWorldVerbLook, 294) && at(54) && keptValue(g, away) == 1, "294 by the look: the guard not looking away (bit 241, local script 2013)");
++		// (2005 then 2014, its cut-scene skipped as a player skips it, as the
++		// export plays it: 241 left set, the guard looking away still, until
++		// the place is come into again; unskipped, 2014 clears it. kWorldRowScenes.)
++		ok = ok && check(coinOn(kWorldVerbHand, 286) && at(54) && count(471) == 1 && !there(286) && keptValue(g, 0x8000 + 242) == 1,
++			"286 by the hand while the guard looks away: no bunny (471) carried, 286 not shut, or 242 not kept (local scripts 2013, 2005 and 2014)");
++		ok = ok && check(saved() && count(471) == 1 && keptValue(g, 0x8000 + 242) == 1 && enter(g, 54, 0, problem) && !there(286), "the bunny taken not kept through a save and a load");
++		fresh();
++		ok = ok && check(enter(g, 54, 0, problem) && coinOn(kWorldVerbLook, 294) && keptValue(g, away) == 1 && doorOf(54, 284) >= 0 && travel(doorOf(54, 284)) && at(51) && doorOf(51, 276) >= 0 && travel(doorOf(51, 276)) && at(54) && !keptValue(g, away),
++			"room 54 come into again (by 284 to room 51 and back by 276: a way of its game, kWorldEntryValues) with the guard looking away: bit 241 not cleared (its entry's local script 2009)");
++		fresh();
++		_kept[g * 65536 + sent] = 1;
++		ok = ok && check(enter(g, 54, 0, problem) && coinOn(kWorldVerbHand, 288) && count(288) == 1 && coinOn(kWorldVerbHand, 286) && count(471) == 1,
++			"288 and 286 by the hand with the guard sent off (bit 118): not both carried (local scripts 2004 and 2005)");
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	fresh();
+ 	for (const Carried &k : carriedKept) carry(k.game, k.room, k.id, k.name, k.picture, false);
+ 	_pictures = picturesKept; _touched = touchedKept; _kept = keptKept;
+@@ -35639,10 +35671,20 @@ Common::Error SandboxEngine::verbsTest() {
+ 		auto lateCarried = [&](int id) { for (const WorldLateCarried &l : kWorldLateCarried) if (l.game == g && l.thing == id) return true; return false; };
+ 		for (const WorldValueReader &v : kWorldValueReaders) {
+ 			if (!named || v.game != g) continue;
+-			const int valued[2] = {v.need, 0};
++			// (From 0527 by each value kept it reads too, and its `also`'s: Full
++			// Throttle's box of bunnies (288), given by its hand once the guard
++			// is sent off, 118 at 1.)
++			Common::Array<int> keys(1, 0), xs(1, 0), ys(1, 0);
++			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == g && v.reads && k.var == v.reads) for (short x : k.values) if (x) xs.push_back(x);
++			for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == g && worldValueAlso(v) && k.var == worldValueAlso(v)) for (short y : k.values) if (y) ys.push_back(y);
++			for (int x : xs) for (int y : ys) if (x || y) keys.push_back(worldValueAlso(v) ? worldValueKey(x, y) : x);
++			for (uint key = 0; key < keys.size(); ++key)
+ 			for (int from = 0; from < 2; ++from) {
++				const int valued[2] = {key ? worldValueNeed(v) : v.need, keys[key]};
+ 				int after, flags, others[4 * 64], count, lines;
+ 				if (!PanelBridge::thingAnswer(g, v.room, v.object, v.kind, from, v.with, after, flags, others, count, 64, lines, valued)) continue;
++				// (From 0527 the thing itself, taken by it: 288.)
++				if ((flags & 1) && !v.with && lateCarried(v.object) && !carryable.contains(v.object)) { carryable[v.object] = v.room; carriedOnes.push_back(v.object); }
+ 				for (int i = 0; i < count; ++i)
+ 					if (others[4 * i + 3] && (worldNamedAs(g, others[4 * i + 1]) || lateCarried(others[4 * i + 1])) && !carryable.contains(others[4 * i + 1])) { carryable[others[4 * i + 1]] = others[4 * i]; carriedOnes.push_back(others[4 * i + 1]); }
+ 			}
+@@ -37599,6 +37641,9 @@ Common::Error SandboxEngine::verbsTest() {
+ 			for (const WorldValueReader &v : kWorldValueReaders)
+ 				if (v.game == g && v.room == room && v.object == id && v.kind == kind && !v.with && v.reads) {
+ 					_kept.erase(g * 65536 + v.reads);
++					// (From 0527 its `also` likewise, kWorldValueAlsos: Full Throttle's
++					// 288 by the hand, bit 119, which its record from picture 0 sets.)
++					if (worldValueAlso(v)) _kept.erase(g * 65536 + worldValueAlso(v));
+ 					// (From 0444 one of several bits at once, kWorldValueBits: each
+ 					// of them. Loom's straw room's pile by its door and the gold,
+ 					// which the records before left.)
+@@ -38980,7 +39025,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0343) Full Throttle's opening as a player plays it: see
+ 	// ftThingsPlayed.
+ 	const FtThings ftThings = ftThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254; from 0526 room 51's bike got on, the road out to the minefield or the hideout, the ways back to the bike parked), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest Full Throttle's opening: %d of %d played as a player plays them (the bartender taken by the hand through its coin, his scene's lines said, the keys carried by their name, him untouchable then; the bike taken by the hand without them, here still; the keys held from the skull and tapped on the bike, ridden out to Mo's garage, the keys used up; the hand on the bike with them, the same ride; from 0350 Mo talked to by the teeth, the bike asked about, bit 44 kept, her menu of parts, her talk again from its first menu; from 0355 the crane cab by the dog's car (from 0360 by room 91's crane, not on foot; from 0365 the dog put in car 11 by the meat from Todd's fridge), its magnet over it, on, lowered and raised, bit 101 kept; the parts pile's forks and the torch brought to Mo; from 0365 the gas tower's siphon, the gas brought, the bike fixed by the third part; from 0450 by the forks brought third; from 0478 room 130's trailer let loose by the pillow on its wheels, the cave ramp to the gorge and the gorge jumped; from 0525 the cave's lever pulled, the cave refused, put back by 254; from 0526 room 51's bike got on, the road out to the minefield or the hideout, the ways back to the bike parked; from 0527 room 54's bunny taken while the guard looks away, 288 once he is sent off), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		ftThings.played, ftThings.cases, ftThings.said, ftThings.kept, ftThings.failed);
+ 	failed += ftThings.failed;
+ 	// (From 0388) Full Throttle's road fights by its road file: see
