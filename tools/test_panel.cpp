@@ -6278,7 +6278,7 @@ int main() {
 				n += v.game == atlantis && v.room == room && v.object == object && v.kind == kind && v.with == with && v.need == need && v.reads == reads && !v.bare && !v.later && !v.kids && !v.marks;
 			return n;
 		};
-		assert(row(76, 1050, kWorldVerbOpen, 0, kWorldCarriedNeed, lampLit) == 1 && row(76, 1050, kWorldVerbClose, 0, kWorldCarriedNeed, lampLit) == 1 && carried == 2);
+		assert(row(76, 1050, kWorldVerbOpen, 0, kWorldCarriedNeed, lampLit) == 1 && row(76, 1050, kWorldVerbClose, 0, kWorldCarriedNeed, lampLit) == 1 && carried == 3); // (from 0512 the Thera dig's 1013 used with a bead too)
 		assert(row(77, 1056, kWorldVerbUse, 1050, 0, lampLit) == 1 && row(77, 1056, kWorldVerbPickUp, 0, 0, spiralLoose) == 1 && row(77, 1056, kWorldVerbPull, 0, 0, spiralLoose) == 1);
 		assert(row(77, 1053, kWorldVerbUse, 1056, 0, spiralLoose) == 1 && row(76, 1050, kWorldVerbOpen, 0, 0, lampLit) == 0);
 		bool late = false;
@@ -6325,7 +6325,7 @@ int main() {
 		assert(lamp == 1 && later == 2 /* (from 0342 Largo's too) */ && sternhart && sternhart->actor == 11 && sternhart->color == 11 && !worldCastActor(atlantis, 2) && !worldCastActor(1, 62));
 		int rows = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) rows += v.game == atlantis;
-		assert(rows == 25 /* (from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
+		assert(rows == 31 /* (from 0512 the Thera dig off the fists path, six; from 0397 the nose's Pull by 174; from 0399 the jar by 238; from 0400 Barnett College's case, urn and chest, six; from 0465 the shiny bead and Iceland's ice, four; from 0485 room 7's books, two; from 0486 room 3's furnace; from 0499 the Thera dig's 1010, 1004 and 1005, three) */ && worldExportVersion("atlantis") >= 35);
 	}
 	std::puts("PASS: a later game's value reader needing one of its cast there, Fate of Atlantis's kerosene lamp picked up in front of Sternhart in the catalog");
 	// (From 0308) Each start's thing given kept apart: a bit a
@@ -8408,9 +8408,10 @@ int main() {
 		assert(vacuum && vacuum->var == 0x8000 + 14 && vacuum->value == 1 && !vacuum->to && !vacuum->via && !vacuum->keeps);
 		// (No other game's row of two carried, which its export files from 0 now;
 		// from 0437 but Monkey Island 2's near-grog on the grog mug, room 39;
-		// from 0473 Monkey Island's meat and yellow petal, each on the other.)
+		// from 0473 Monkey Island's meat and yellow petal, each on the other;
+		// from 0512 Fate of Atlantis's figurine with a bead, room 73.)
 		for (const WorldValueReader &v : kWorldValueReaders) assert(!(v.need == kWorldCarriedNeed && v.with) || (v.game == dott && v.room == 58 && v.object == 613) || (v.game == 1 && v.room == 39 && v.object == 391 && v.with == 282) ||
-			(v.game == 0 && ((v.room == 41 && v.object == 331 && v.with == 670) || (v.room == 201 && v.object == 670 && v.with == 331))));
+			(v.game == 0 && ((v.room == 41 && v.object == 331 && v.with == 670) || (v.room == 201 && v.object == 670 && v.with == 331))) || (v.game == 4 && v.room == 73 && v.object == 1013 && v.with == 933));
 	}
 	std::puts("PASS: from 0391 Day of the Tentacle's sweater by 220 and bit 190, two things carried, and the vacuum's invention, in the catalog");
 	// (From 0408) Day of the Tentacle's ending in the catalog: the plug's
@@ -9887,7 +9888,7 @@ int main() {
 		}
 		for (const WorldValueReader &v : kWorldValueReaders) others += v.game == atlantis && v.room == 6; // (from 0485 room 7's, from 0486 room 3's: see their cases)
 		assert(caseRows == 5 && chest == 1 && !others);
-		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 2); // (from 0486 the furnace's too)
+		assert(worldValueRevealed(atlantis, 5, 83) && worldHandsOn(atlantis, 5, 83, 68) && !worldHandsOn(atlantis, 5, 68, 83) && sizeof(kWorldHandsOns) / sizeof(kWorldHandsOns[0]) == 3); // (from 0512 three: the figurine with a bead; from 0486 the furnace's too)
 		int late = 0;
 		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 68;
 		assert(late == 1 && sizeof(kWorldGivenFroms) / sizeof(kWorldGivenFroms[0]) == 4 /* (from 0499 the stones: see its case) */ && kWorldGivenFroms[0].game == atlantis && kWorldGivenFroms[0].room == 68 && kWorldGivenFroms[0].thing == 937);
@@ -10093,11 +10094,11 @@ int main() {
 		for (const WorldValueReader &v : kWorldValueReaders) {
 			if (v.game != atlantis || v.room != 73) continue;
 			++dig;
-			push += (v.object == 1010 || v.object == 1004) && v.kind == kWorldVerbPush && !v.with && !v.need && v.reads == 238 && worldValueAlso(v) == running && !v.bare && !v.later;
+			push += (v.object == 1010 || v.object == 1004) && v.kind == kWorldVerbPush && !v.with && !v.need && v.reads == 238 && worldValueAlso(v) == (v.object == 1010 ? kWorldBitsValue + 21 : running) /* (from 0512 1010 by its fuel and bit 352 too) */ && !v.bare && !v.later;
 			pick += v.object == 1005 && v.kind == kWorldVerbPickUp && !v.with && !v.need && !v.reads && !worldValueAlso(v);
 		}
 		for (const WorldValueAlso &a : kWorldValueAlsos) alsos += a.game == atlantis;
-		assert(push == 2 && pick == 1 && dig == 4 && alsos == 2 && worldValueRevealed(atlantis, 73, 1005) && !worldValueRevealed(atlantis, 73, 1004));
+		assert(push == 2 && pick == 1 && dig == 9 /* (from 0512 nine: see its case) */ && alsos == 3 /* (from 0512 the tank's too) */ && worldValueRevealed(atlantis, 73, 1005) && !worldValueRevealed(atlantis, 73, 1004));
 		const WorldValueArrival *w = worldValueArrival(atlantis, 52);
 		assert(w && w->var == 238 && w->first == 2 && w->last == 2 && !w->need && !w->also && worldKeptStart(atlantis, 238) == 3 && (1 ^ worldKeptStart(atlantis, 238)) == w->first);
 		int arrivals = 0;
@@ -10155,6 +10156,52 @@ int main() {
 		assert(places == 1 && !worldLitPlace(atlantis, 72) && !worldLitPlace(atlantis + 1, 73));
 	}
 	std::puts("PASS: from 0511 Fate of Atlantis's Thera dig dimmed while its generator is stopped (room 73, kWorldLitPlaces), in the catalog");
+	// (From 0512) Fate of Atlantis's Thera dig off the fists path: + 80 to
+	// + 82 (1002's and 999's class 18, 1013's class 12) at kWorldKeptClasses'
+	// own slots after + 73 to + 79 held, each started without it; bit 352
+	// kept; 1010's Push by kWorldValueBits' + 21 row (+ 72 bit 0, the
+	// old `also`; + 80; bit 352) at 1, 2, 3, 4 and 6; the readers of rooms 67
+	// and 73 (the jar on 916, on the tank by + 80 too; 1007 by + 72; 1002's
+	// Open and its Use with 1011 by bit 352; 1013 with a bead, carried, by +
+	// 82); 916 and 1007 played touchable; the beads' Use handed on (not the
+	// jar's, played its own way); 1013
+	// carried late (kWorldLateCarried), its row's thing; version 48.
+	{
+		using namespace WorldCatalog;
+		const int atlantis = 4, running = kWorldClassValue + 72, fuelled = kWorldClassValue + 80, jarFull = kWorldClassValue + 81, powered = kWorldClassValue + 82, taken = 0x8000 + 352;
+		assert(worldExportVersion("atlantis") >= 48);
+		const int objects[3] = {1002, 999, 1013}, classesOf[3] = {18, 18, 12};
+		for (int k = 0; k < 3; ++k) {
+			const WorldKeptClass *c = worldKeptClass(atlantis, kWorldClassValue + 80 + k);
+			assert(c == &kWorldKeptClasses[80 + k] && c->object == objects[k] && c->cls == classesOf[k] && worldKeptClassHas(*c, 1) && !worldKeptClassHas(*c, 0));
+			assert(worldKeptValue(atlantis, kWorldClassValue + 80 + k) && worldKeptValueAs(atlantis, kWorldClassValue + 80 + k, 1) == 1 && worldKeptValueAs(atlantis, kWorldClassValue + 80 + k, 2) == -1);
+		}
+		for (int k = 73; k < 80; ++k) assert(kWorldKeptClasses[k].game != atlantis && !worldKeptClass(atlantis, kWorldClassValue + k));
+		assert(worldKeptValue(atlantis, taken) && worldKeptValueAs(atlantis, taken, 1) == 1);
+		const WorldValueBits *generator = worldValueBits(atlantis, kWorldBitsValue + 21);
+		assert(generator && generator == &kWorldValueBits[21] && (int)(sizeof(kWorldValueBits) / sizeof(kWorldValueBits[0])) >= 22);
+		assert(generator->vars[0] == running && generator->vars[1] == fuelled && generator->vars[2] == taken && !generator->vars[3]);
+		const short values[8] = {1, 2, 3, 4, 6, 0, 0, 0};
+		for (int k = 0; k < 8; ++k) assert(generator->values[k] == values[k]);
+		int found = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.game != atlantis || (v.room != 73 && v.room != 67)) continue;
+			const int also = worldValueAlso(v);
+			if (v.room == 67) { assert(v.object == 916 && v.kind == kWorldVerbUse && v.with == 999 && !v.need && v.reads == jarFull && !also); ++found; }
+			else if (v.object == 1009) { assert(v.kind == kWorldVerbUse && v.with == 999 && !v.need && v.reads == jarFull && also == fuelled); ++found; }
+			else if (v.object == 1007) { assert(v.kind == kWorldVerbPickUp && !v.with && !v.need && v.reads == running && !also); ++found; }
+			else if (v.object == 1002) { assert(((v.kind == kWorldVerbOpen && !v.with) || (v.kind == kWorldVerbUse && v.with == 1011)) && !v.need && v.reads == taken && !also); ++found; }
+			else if (v.object == 1013) { assert(v.kind == kWorldVerbUse && v.with == 933 && v.need == kWorldCarriedNeed && v.reads == powered && !also); ++found; }
+			else if (v.object == 1010) assert(also == kWorldBitsValue + 21 && v.reads == 238);
+		}
+		assert(found == 6);
+		assert(worldValueRevealed(atlantis, 67, 916) && worldValueRevealed(atlantis, 73, 1007) && !worldValueRevealed(atlantis, 73, 1013) && !worldValueRevealed(atlantis, 73, 1002));
+		assert(!worldHandsOn(atlantis, 67, 916, 999) && !worldHandsOn(atlantis, 73, 1009, 999) && !worldHandsOn(atlantis, 73, 999, 1009) && worldHandsOn(atlantis, 73, 1013, 933) && !worldHandsOn(atlantis, 73, 933, 1013));
+		int late = 0;
+		for (const WorldLateCarried &l : kWorldLateCarried) late += l.game == atlantis && l.thing == 1013;
+		assert(late == 1);
+	}
+	std::puts("PASS: from 0512 Fate of Atlantis's Thera dig off the fists path (the jar's fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead: + 80 to + 82, bit 352) in the catalog");
 	// (From 0467) The Green Tentacle fed (kWorldValueReaders, kWorldKeptValues):
 	// his ten rows in his room (20), Give, the food and the drink read by 98,
 	// the wax fruit by nothing; 98 kept from 1 to 7, 99 at 1. Version 53 on.

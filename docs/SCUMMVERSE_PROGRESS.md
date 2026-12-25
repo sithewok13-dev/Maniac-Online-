@@ -37856,3 +37856,197 @@ Not tested on an iPhone.
 
 - Stacked in stack17 on 0510: applied as written (each game's version line
   on the stack's).
+
+## Patch 0512 — Fate of Atlantis's Thera dig off the fists path: the jar's fuel, the generator, 1007 and 1011, 1013 powered (atlantis export version 48)
+
+Explore mode only; story mode is unchanged. Fate of Atlantis's export goes
+to version 48 ("atlantis-v48", catalog `? 23`). Incremental on 0511. Item 3
+of S/atl13/design.md. Rooms 73 and 67 and global script 137 were re-read
+with descumm; nothing copied, numbers only.
+
+### What the original does
+
+(Byte n < 128 in setClass removes class n, 128 + n gives it; classOfIs [n]
+is true while the thing lacks n, [128 + n] while it has it.)
+
+- **The jar (999).** Picked up at the dig (0399's reader). Its Use always
+  hands itself on to the other thing (its verb 8: the other's Use with it).
+- **916 (room 67) used with the jar.** Gives 999 class 18 (full) and takes
+  its class 6, then local 217. Unconditional. 916 starts untouchable; 922
+  used with 1014 makes it touchable (0399-era answer).
+- **The tank (1009) used with the jar.** Only with 999 full (class 18) and
+  1002 not yet fuelled (lacking 18): local 205. 205 opens the tank first if
+  it is shut (its class 6), takes 999's class 18 (empty) and gives 1002
+  class 18 (fuelled). Otherwise lines.
+- **1010's Push.** On the fists path (238 at 1), or with 1002 fuelled: if
+  running (class 12) stop it (202); else if bit 352 is clear start it (220,
+  then 204); else a cut-scene and a line. Otherwise (off the fists path,
+  unfuelled) a cut-scene and a line.
+- **1007.** Drawn and made touchable by 1002's Open while bit 352 is clear
+  (1002 Close makes it untouchable again). Its Pick up, only with the
+  generator stopped (1002 lacking 12): 1011 picked up and owned, 1007
+  untouchable, bit 352 = 1; running, a line.
+- **1002 used with 1011** (local 206): opens 1002 if shut, bit 352 = 0,
+  1011 back to the room, 1007 drawn and touchable.
+- **1004's Push** with the dig lit and 994 at state 0 (unchanged from 0499's
+  reading): fists 1005; wits 1013 at state 1 and touchable unless Indy owns
+  it; team 994 at state 1.
+- **1013.** Pick up: untouchable, picked up, 994 drawn. Used with a bead
+  (933): global 137: unless 1013 has class 12, one bead taken
+  (startObject(933,250,[-1])) and class 12 given; else nothing.
+- Start classes: 1002 {2, 15}; 999 {2, 6, 7, 15}; 1013 {2, 16, 32}; 1007
+  {2, 15, 32}; 1009 {2, 6, 15}; 916 {2, 32}. So 1002, 999 and 1013 start
+  without the classes kept here (each kept value starts 0, as the export
+  requires).
+
+### What changes (catalog, plus the sandbox self-test)
+
+- `kWorldKeptClasses`: + 73 to + 79 held as `{-1, 0, 0}` (as 0499's + 60 to
+  + 71), then + 80 `{4, 1002, 18}` (fuelled), + 81 `{4, 999, 18}` (the jar
+  full), + 82 `{4, 1013, 12}` (powered). Count 73 -> 83.
+- `kWorldKeptValues`: + 80, + 81, + 82 and bit 352 (0x8000 + 352), each {1}.
+- `kWorldValueBits` row 16 (kWorldBitsValue + 16, new pseudo-value):
+  `{4, {kWorldClassValue + 72, kWorldClassValue + 80, 0x8000 + 352}, {1, 2,
+  3, 4, 6}}` — bit 0 running (the old `also`, so 0499's records keep their
+  keys), bit 1 fuelled, bit 2 bit 352. 5 and 7 are unreachable (1007 is
+  taken only while stopped, and with bit 352 set the generator never
+  starts).
+- `kWorldValueAlsos`: 1010's Push now `also` kWorldBitsValue + 16 (was + 72);
+  new `{4, 73, 1009, kWorldVerbUse, 999, kWorldClassValue + 81,
+  kWorldClassValue + 80}`.
+- `kWorldValueReaders` (+6): 67/916 Use with 999 (reads + 81); 73/1009 Use
+  with 999 (+ 81, also + 80); 73/1007 Pick up (+ 72); 73/1002 Open (bit
+  352); 73/1002 Use with 1011 (bit 352); 73/1013 Use with 933,
+  `kWorldCarriedNeed` (+ 82). 1004's row is unchanged: it already reads 238
+  and + 72, so its wits and team branches were filed by 0499 and become
+  reachable now that the generator can run off the fists path.
+- `kWorldValueRevealeds` (+2): 67/916, 73/1007.
+- `kWorldHandsOns` (+1): 73/1013/933. The beads' Use (room 68's 933, verb
+  8) hands itself on to the other thing. Played the beads' way, the
+  sentence script (global 2) makes its reach check on the first thing. The
+  export leaves the beads owned by 14 (none), so the check fails and the
+  script says its default line; the export's first 1013 rows recorded only
+  that line. This is likely the same thing 0400's urn row met ("why was not
+  traced"). Played 1013's way, 1013 is owned by Indy and global 137 runs.
+  The jar's Use hands itself on too, but is played its own way: the export
+  carries the jar owned by Indy, so the check passes. Rows for 67/916/999
+  and 73/1009/999 were tried and then dropped: without them the Atlantis
+  export is byte-identical.
+- `kWorldLateCarried` (+1): `{4, 1013}`. 1013 is shown only by a valued
+  answer (1004 pushed lit on the wits path), so the export did not count it
+  among the things that can be carried, and its `kWorldCarriedNeed` row was
+  skipped ("never carried"). The first export run showed this: no 1013 rows
+  and check_dig_wits failed. As 0307's spiral (1056), it is now carried late.
+- Version `? 23`, header "atlantis-v48".
+- `kWorldGivenFroms`: none needed (1011 and 1013 are things of room 73).
+- **Sandbox self-test** `atlantisDigWitsPlayed` (verbs), 4 cases. (1) On
+  the wits path: 1010 pushed unfuelled does nothing; the jar and 1014 are
+  taken; 916 is shown at room 67 and the jar used on it (full); the jar is
+  emptied into the tank (fuelled); 1010 starts the generator and the dig is
+  lit. (2) 1004 shows 1013, which is picked up and used with a bead: powered,
+  one bead less; again, no change; all of it kept through a save and a load.
+  (3) 1010 stops the generator; 1002 is opened and 1007 picked up (1011
+  carried, bit 352 set); 1010 does not start; 1002 used with 1011 puts it
+  back. (4) On the team's path, fuelled and started: 1004 leaves 994 at
+  picture 1, and 1013 is not shown.
+- **Tools.** test_panel: the 0512 case, the counts below, and the 0499 case
+  updated. test_sandbox_engine.py: `check_dig_wits` on the things file (the
+  rows of rooms 67 and 73 by their values); `check_stones` by the bits
+  row's leave formula from v48; the dig-wits verbs line (4 cases from v48);
+  `valued_answers(others=)`.
+
+### Tests
+
+All runs went through S/fix/heavy.sh with make -j2, on 0511's tree.
+
+How the patch got here (each problem found by the runs):
+- test_panel first aborted in 0307's Tikal case: Atlantis's
+  `kWorldCarriedNeed` readers went 2 -> 3. Then it aborted in 0391's list of
+  "two carried" rows, which now names 73/1013/933.
+- First Atlantis export: no 1013 rows, because 1013 was "never carried".
+  Fixed with `kWorldLateCarried`.
+- Second export: the 1013 rows recorded only a default line. A debug export
+  (not part of the patch) showed the sentence never reached 1013's script:
+  the beads were owned by 14. Fixed with the hands-on row.
+- The self-test, first runs: (a) it took the bead it spent as the one
+  needed for its second use, so the test now has two beads; (b) it read the
+  scene file's object state (1 for every object) as a picture, so it now
+  reads the sandbox's own picture.
+
+Results of the patch as delivered:
+- Build rc 0. ut/run-all.sh 21/21 PASS. test_panel 198 PASS.
+- Atlantis-only export rc 0. Python, on it and on the full export:
+  check_statues 4, check_stones 51 (27 before: 1010's rows now by the bits
+  row), check_fists 15, check_lit73 1, check_dig_wits 20. All PASS.
+- Two full exports byte-identical (diff -rq: 0 lines). Against 0511's: only
+  atlantis-things.svo and the v47 -> v48 marker differ. Against 0499's
+  (atlr exp/s4-f1): 4 entries, all Atlantis's (atlantis-7.svw,
+  atlantis-things.svo, the marker). No other game's file changed.
+  - These full exports were made before the two jar hands-on rows were
+    dropped. The final catalog's Atlantis export is byte-identical to
+    theirs, and the rows are Atlantis's alone.
+- Self-tests on the full export, against 0511's binary's:
+  - doors and tour: PASS, their lines identical.
+  - verbs: PASS. One new line: "4 of 4 ..., 1 fuelled, 1 powered, 1
+    parts, 1 kept through saves and loads; 0 failed". The dig-wits regex
+    was checked against it by hand.
+  - Atlantis's two-things line: 2748 -> 2757 records, 20 -> 24 not tried;
+    1013 can now be carried.
+  - Atlantis's fist fight (64 -> 50 turns), Full Throttle's ride and
+    Monkey Island's sword fighting changed in their counts only, all still
+    "0 failed". The random stream moved, as in 0510.
+  - On the final catalog, verbs output is identical to the run above.
+- Mutations of the catalog, each caught by test_panel (abort):
+  - remove the 1009 reader;
+  - remove kept class + 82;
+  - make 1013's row read nothing;
+  - version left at 22;
+  - 1010's `also` back to + 72;
+  - bits values without 4 and 6;
+  - remove the late-carried row;
+  - remove the beads' hands-on row.
+  - On the final catalog, each of the other new rows on its own, each
+    caught: the readers for 1007's Pick up, 1002's Open, 1002 used with
+    1011, and 916 used with the jar; the tank's `also`; each Revealed row
+    (916, 1007); each kept value (+ 80, + 81, + 82, bit 352); + 80's
+    class 18 -> 12; + 81's object 999 -> 998.
+- Export-level checks:
+  - The beads' hands-on row removed (rebuilt, Atlantis export):
+    check_dig_wits FAIL, 1013's rows leave nothing.
+  - The tank's hands-on row removed (x1): NOT caught. The export was
+    byte-identical and verbs passed. That is why both jar rows were dropped
+    (see above).
+- No new engine mechanism in 0512: the export and stage are unchanged.
+- Not run:
+  - The story differential: the job ran it but it stopped at once ("not a
+    built ScummVM build"). It needs a configured stock 2.9.1 build tree,
+    and S/atla/stock holds only the copied binary. Explore-only catalog
+    rows and a sandbox self-test do not reach story play.
+  - test_all_data.py.
+
+### Counts the stacker must fix
+
+- kWorldKeptClasses 73 -> 83 (test_panel's five `== 73` asserts and the
+  filler skip, now 60..71 and 73..79).
+- Atlantis's kWorldValueReaders rows 25 -> 31; room 73's 4 -> 9 (0499 case).
+- Atlantis's kWorldValueAlsos 2 -> 3.
+- kWorldValueBits 16 -> 17 rows (new pseudo-value kWorldBitsValue + 16).
+- kWorldHandsOns 2 -> 3 (test_panel's 0400 case: `== 2` -> `== 3`).
+- kWorldLateCarried +1 ({4, 1013}).
+- Atlantis's `kWorldCarriedNeed` readers 2 -> 3 (test_panel's 0307 Tikal
+  case, `carried == 2` -> `== 3`).
+- kWorldValueRevealeds +2; kWorldKeptValues +4.
+- Kept-class slots used: + 80, + 81, + 82 (of my + 80 to + 89); + 73 to + 79
+  are fillers.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0511: review blocker fixed: Atlantis's ValueBits row
+  renumbered +16 -> +21 (stack16's +16..+19 are Loom 0493's; +20 a row of no
+  game held for loomd 0523); 1010's Push also, test_panel (index 21, size >=
+  22) and comments renamed. Kept classes +80..+82 placed into the +74..+201
+  rows of no game (0512's own +73..+79 fillers dropped: +73 is Curse
+  0497's); 0512's +73..+79 loop asserts "not Atlantis's". valued_answers
+  takes both 0502's marks= and 0512's others=. kWorldValueRevealeds: 0512's
+  two rows; 0478's FT 258 row stays out (stack16's 0489 replaced it with
+  kept class +61).

@@ -793,7 +793,13 @@ def check_stones(worlds):
     mound = {(a[5] & 0xFF, a[5] >> 8) for a in rows if a[1] == 1004}
     stone = [a for a in rows if a[1] == 1005]
     want = {(p, r) for p in (0, 1, 2) for r in (0, 1)}
-    if set(gen) != want or gen[(2, 0)] != 1 or gen[(2, 1)] != 0 or any(gen[(p, r)] is not None for p in (0, 1) for r in (0, 1)) or \
+    # (From 0512, atlantis-v48, 1010 by kWorldValueBits' + 21 row:
+    # bit 0 running (the old `also`), bit 1 fuelled, bit 2 bit 352 (1007
+    # taken), at 0, 1, 2, 3, 4 and 6: on the fists path started unless 1007
+    # is taken, stopped if running; off it so only while fuelled.)
+    bits = exported_since(worlds, 'atlantis', 48)
+    leave = {(p, r): (0 if r & 1 else None if r & 4 else 1) if p == 2 or r & 2 else None for p in (0, 1, 2) for r in ((0, 1, 2, 3, 4, 6) if bits else (0, 1))}
+    if set(gen) != set(leave) or any(gen[k] != leave[k] for k in leave) or \
             mound != want or not stone or any(a[8] for a in stone):
         raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig not answered by its path and generator as room 73\'s scripts have them: {rows} '
                          '(export atlantis again: tools/export_worlds.py)')
@@ -817,6 +823,58 @@ def check_lit73(worlds):
         raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig\'s scene not drawn lit: colour 20 {tuple(data[12 + 60:12 + 63])} '
                          '(export atlantis again: tools/export_worlds.py)')
     return 1
+
+
+def check_dig_wits(worlds):
+    # (From 0512) Fate of Atlantis's Thera dig off the fists path, wherever
+    # its export is 0512's (atlantis-v48): the clay jar used on 916 (room 67)
+    # leaves it full (kWorldClassValue + 81 at 1) at either; on the tank
+    # (1009) full with the generator not fuelled (+ 80 at 0) it leaves the
+    # jar empty and the generator fuelled, else neither; 1007 picked up with
+    # the generator stopped gives 1011 and sets bit 352, running gives
+    # nothing; 1002 opened shows 1007 (touchable) only with bit 352 clear,
+    # used with 1011 clears it; 1013 used with a bead, unpowered (+ 82 at 0),
+    # leaves it powered and a bead less (229), powered nothing; 1004 pushed
+    # lit on the wits path (238 kept 1) shows 1013 (picture 1, touchable), on
+    # the team's (kept 0) leaves 994 at picture 1.
+    path = worlds/'atlantis-things.svo'
+    if not exported_since(worlds, 'atlantis', 48) or not path.exists():
+        return 0
+    fuelled, full, powered, taken, beads = 0x5000 + 80, 0x5000 + 81, 0x5000 + 82, 0x8000 + 352, 229
+    rows = [a for a in valued_answers(path, takes=True, others=True) if a[0] in (67, 73)]
+    def of(room, obj, kind, with_=0):
+        return {(a[5] & 0xFF, a[5] >> 8): a for a in rows if (a[0], a[1], a[2], a[4]) == (room, obj, kind, with_) and a[3] == 0}
+    wrong = []
+    jar = of(67, 916, 8, 999)
+    if set(jar) != {(0, 0), (1, 0)} or any(a[7].get(full) not in (1, None) for a in jar.values()) or jar[(0, 0)][7].get(full) != 1:
+        wrong.append(('916', {k: a[7] for k, a in jar.items()}))
+    tank = of(73, 1009, 8, 999)
+    if set(tank) != {(f, g) for f in (0, 1) for g in (0, 1)} or tank[(1, 0)][7].get(fuelled) != 1 or tank[(1, 0)][7].get(full) != 0 or \
+            any(tank[k][7].get(fuelled) is not None for k in ((0, 0), (0, 1), (1, 1))):
+        wrong.append(('1009', {k: a[7] for k, a in tank.items()}))
+    part = of(73, 1007, 3)
+    gives = lambda a: [o[1] for o in a[11] if o[3] == 1]
+    if set(part) != {(0, 0), (1, 0)} or gives(part[(0, 0)]) != [1011] or part[(0, 0)][7].get(taken) != 1 or gives(part[(1, 0)]) or part[(1, 0)][7].get(taken) is not None:
+        wrong.append(('1007', {k: (a[7], gives(a)) for k, a in part.items()}))
+    opened = of(73, 1002, 4)
+    shows = lambda a: [(o[1], o[2], o[3]) for o in a[11] if o[1] == 1007]
+    if set(opened) != {(0, 0), (1, 0)} or not any(o[1] == 1 and o[2] & 2 for o in shows(opened[(0, 0)])) or any(o[1] == 1 for o in shows(opened[(1, 0)])):
+        wrong.append(('1002 open', {k: shows(a) for k, a in opened.items()}))
+    back = of(73, 1002, 8, 1011)
+    if (1, 0) not in back or back[(1, 0)][7].get(taken) != 0:
+        wrong.append(('1002 1011', {k: a[7] for k, a in back.items()}))
+    bead = {(a[5] & 0xFF): a for a in rows if (a[0], a[1], a[2], a[4]) == (73, 1013, 8, 933)}
+    if set(bead) != {0, 1} or bead[0][7].get(powered) != 1 or beads not in bead[0][7] or powered in bead[1][7] or beads in bead[1][7]:
+        wrong.append(('1013', {k: a[7] for k, a in bead.items()}))
+    mound = of(73, 1004, 6)
+    shown = lambda a, o: [(x[2], x[3]) for x in a[11] if x[1] == o]
+    wits, team = mound.get((1, 1)), mound.get((0, 1))
+    if not wits or not any(p == 1 and b & 2 for p, b in shown(wits, 1013)) or not team or not any(p == 1 for p, _ in shown(team, 994)):
+        wrong.append(('1004', wits and shown(wits, 1013), team and shown(team, 994)))
+    if wrong:
+        raise SystemExit(f'FAIL: Fate of Atlantis\'s Thera dig off the fists path not answered as rooms 67 and 73\'s scripts have it: {wrong} '
+                         '(export atlantis again: tools/export_worlds.py)')
+    return len(jar) + len(tank) + len(part) + len(opened) + len(back) + len(bead) + len(mound)
 
 
 def answer_effects(path):
@@ -1131,7 +1189,7 @@ def check_bar_stool(worlds):
     return len(stool) + len(held) + len(picked) + len(used)
 
 
-def valued_answers(path, takes=False, marks=None):
+def valued_answers(path, takes=False, marks=None, others=False):
     """(From 0374) A things file's answers played with a value kept ("SVOB"
     and "SVOC", see common/scummverse_panel.h, read past all before them as
     Panel::parseThings reads them): a list of (room, object, verb kind, the
@@ -1142,7 +1200,9 @@ def valued_answers(path, takes=False, marks=None):
     an other's byte 128 alone; from 0386 then its `need` and how many lines
     it says. From 0502 "SVOD" too, SVOC wide: an answer's marks and sets by
     the marks a u16 each, the value read a u32 key, its marks from bit 16;
-    see PanelBridge::valueKey; `marks`, a list: its count of marks appended.)"""
+    see PanelBridge::valueKey; `marks`, a list: its count of marks appended.
+    From 0512 `others`: each with every other it files last, a
+    list of (place, object, picture, byte).)"""
     data = path.read_bytes() if path.exists() else b''
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
@@ -1152,6 +1212,7 @@ def valued_answers(path, takes=False, marks=None):
     twelfth = data[:4] in (b'SVOC', b'SVOD')
     at = [4]
     taken = []
+    seen = []
 
     def take(fmt):
         v = struct.unpack_from(fmt, data, at[0])
@@ -1168,8 +1229,10 @@ def valued_answers(path, takes=False, marks=None):
         take('<BB')  # (its picture after, flags)
         goes = 0
         taken.clear()
+        seen.clear()
         for _ in range(take('<B')):
             room, _obj, _picture = take('<HHB')
+            seen.append((room, _obj, _picture, data[at[0]]))
             if data[at[0]] == 128:
                 take('<B')
                 taken.append(_obj)
@@ -1244,7 +1307,7 @@ def valued_answers(path, takes=False, marks=None):
             if twelfth and not step:
                 take('<HH')
                 text()
-        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken), need, lines) if takes else ()))
+        found.append((room, obj, kind, frm, with_, value, goes, leaves) + ((list(taken), need, lines) if takes else ()) + ((list(seen),) if others else ()))
     if at[0] != len(data):
         raise SystemExit(f'FAIL: {path.name}: {len(data) - at[0]} bytes left over past its answers with a value kept')
     return found
@@ -2409,6 +2472,9 @@ if __name__ == '__main__':
         lit73 = check_lit73(worlds)
         if lit73:
             print('PASS: Fate of Atlantis\'s Thera dig\'s scene drawn lit, dimmed by the new engine while its generator is stopped (from 0511)')
+        wits = check_dig_wits(worlds)
+        if wits:
+            print(f'PASS: Fate of Atlantis\'s Thera dig off the fists path: the jar\'s fuel, the generator fuelled, 1007 and 1011, 1013 powered by a bead, 1004 on the wits and team paths: {wits} answers (from 0512)')
         statues = check_statues(worlds)
         if statues:
             print(f'PASS: Fate of Atlantis\'s room 7\'s cat figurines drawn as its entry draws them, the trap\'s never, 119 gone once the wax cat is taken: {statues} things (from 0510)')
@@ -4306,6 +4372,15 @@ if __name__ == '__main__':
         liCases = 4 if exported_since(worlds, 'atlantis', 47) and (worlds/'atlantis-73.svw').exists() else 0
         if liCases and (not li or li.group(6) != '0' or li.group(1) != li.group(2) or int(li.group(2)) < liCases or int(li.group(3)) < 1 or int(li.group(4)) < 1 or int(li.group(5)) < 1):
             raise SystemExit('FAIL: Fate of Atlantis\'s lights (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        # (From 0512) Fate of Atlantis's Thera dig off the fists path, where its
+        # export is 0512's (atlantis-v48).
+        dw = re.search(r"selftest Fate of Atlantis's dig off the fists path: (\d+) of (\d+) played as a player plays them .*?, (\d+) fuelled, (\d+) powered, (\d+) parts, (\d+) kept through saves and loads; (\d+) failed", output)
+        dwCases = 4 if exported_since(worlds, 'atlantis', 48) and (worlds/'atlantis-67.svw').exists() else 0
+        if dwCases and (not dw or dw.group(7) != '0' or dw.group(1) != dw.group(2) or int(dw.group(2)) < dwCases or any(int(dw.group(k)) < 1 for k in (3, 4, 5, 6))):
+            raise SystemExit('FAIL: Fate of Atlantis\'s dig off the fists path (export Fate of Atlantis again: tools/export_worlds.py)\n' + output[-2000:])
+        if dw:
+            print(f'PASS: {dw.group(1)} of Fate of Atlantis\'s dig off the fists path played as a player plays them (the jar\'s fuel, the generator, 1013 powered, 1007 and 1011, 994 on the team\'s path), '
+                  f'{dw.group(3)} fuelled, {dw.group(4)} powered, {dw.group(5)} parts, {dw.group(6)} kept')
         if li:
             print(f'PASS: {li.group(1)} of Fate of Atlantis\'s lights played as a player plays them (the Thera dig dimmed by its generator stopped, lit running), '
                   f'{li.group(3)} dimmed, {li.group(4)} lit, {li.group(5)} kept')
