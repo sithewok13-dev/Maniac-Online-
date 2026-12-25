@@ -47287,3 +47287,82 @@ Not tested on an iPhone.
 - Stacked in stack19 on 0613: tentacle 46 (v71). test_panel: the zoo's
   arrival clause; the cat's cast-gone row after 0556's; aloneUses 12. Not
   tested on an iPhone.
+
+## Patch 0620 — Loom: the sanctuary at the end, room 9 at bit 215.11, global script 101, Silence heard (loom export version 51)
+
+What the original does (Loom EGA, read with descumm, nothing copied): with bit 215.11 (room 7's 252, 0524's way) room 9's entry gives 267
+class 24 (no way out; room 9 is left only by global script 104), clears 268's class 24 and gives 270 and 271 class 24; then by its stage
+(218.13 local 218, 218.14 local 219, 218.15 local 220 or 283 cleared) and 218.12 (local 217). 268's walk-up (local 214) and 272 tapped twice
+(local 209) start global 101 while 218.12 is clear: a cut-scene through room 59 and back, Silence heard (global 25 with 12), locals 217
+(218.12; 275, 269 touchable, 267 not) and 218 (218.13; 273, 283 touchable, 274 not). At 218.13 Shaping backwards on 273 is local 222 (a
+refusal), Silence backwards local 223 (the next stage; it calls global 34 with 12). At the first visit global 47 (the Elders' scene)
+gives 268, the walk-up, class 24 for good; only the 215.11 entry (local 217) clears it.
+
+What changed (Explore only; Story mode untouched):
+- Catalog: bits 218.12 and 218.13 and Silence heard kept; room 9 arrived at by 218.13 and by 215.11 (before 0334's egg); 218.13 with 215.11
+  and 218.12 (kWorldValuesWith, two values kept); 101 back to the place; 273's Silence backwards a draft used; 272's tap twice and 268's tap
+  read 218.12 with 215.11 (kWorldValueReaders, kWorldValueAlsos); new kWorldArrivalShuts: 267 shut by the 218.13 and 215.11 arrivals;
+  kWorldArrivalClasses: 268 class 24 on every arrival of room 9 (row of `var` 0; the 215.11 entry clears it itself). Without that row
+  268's reader filed an answer of the first visit's scene at 215.11 clear, and 268, a thing over the way out, took the taps meant for
+  267 (the doors self-test stopped 62 short of 267). Found while building 0622; fixed here so this patch passes on its own.
+- Export: kWorldValuesWith checked in a reader's run also for a row whose `also` is kept; kWorldArrivalShuts' door filed with its arrival.
+- Sandbox: verbs case "the sanctuary at the end" (with: room 9 without 215.11 does not show 268 touchable).
+- Tests: test_panel 0620 case (with the 268 row) and five relaxed/redirected asserts (0464's var-0 rule allows room 9's 268; room 28's
+  golds filtered to room 28); test_sandbox_engine.py levelCases 21 at loom-v51.
+
+Deviations from loom16's design (both accepted by the coordinator, Dec 24 23:30Z): readers for 272/268 (the design expected arrival filing, but neither thing changes at the 215.11
+arrival, so the export never played them there); the shut-door table (the design's own fallback). 269 and 283 have no name: their
+line (local 216) is not filed.
+
+For the stacker: kept values +3 (Loom), arrivals +2 (room 9, before 0334's), ValuesWith +2, comes-backs +1 (valued), draft uses +1
+(46), readers +2, alsos +2, arrival classes +1 (var 0), new table kWorldArrivalShuts (2 rows). No kept classes, ValueBits, session values or CarriedValues.
+Loom export version 26 (loom-v51), provisional.
+
+Tested so far: build; test_panel; Loom-only export (no warnings); verbs self-test's Loom tower case 21 of 21 (21 kept); catalog
+mutations (arrival rows swapped, 101 to room 59, ValuesWith 218.12 dropped, draft use dropped, heard row dropped, shut row dropped,
+272's reader dropped) each caught by test_panel. The full exports, self-tests, unit tests, sandbox suite and differential are under Final checks below.
+
+Mutations:
+- 268's kWorldArrivalClasses rows:
+  - p1 and p2 ran on an earlier draft with two rows: 268 set at every arrival, and cleared by 3451. With the setting row dropped
+    (p1), test_panel aborts, verbs fails (20 of 21) and doors stops at 267. With the clearing row dropped (p2), test_panel aborts,
+    but verbs and doors do not catch it.
+  - The final patch has only the setting row {2, 9, 0, 0, 268, 24}: the 215.11 entry clears 268's class itself, so p2's row is not
+    in 0620. Dropping the one row (p1x) is caught by test_panel, verbs (20 of 21) and doors (267).
+- NOT RUN: the end-to-end mutations planned before the pause (m3, m5 and m6 by verbs; m4 and m8 by the export). Only test_panel
+  caught m1-m7.
+
+### Final checks
+
+- Full checks of this patch:
+  - Two full exports of every game, identical (1274 files).
+  - Against the base (loomd 0524)'s full export only Loom's files changed: loom-things.svo and loom-v51.svx (for v50).
+  - Full verbs, doors and tour self-tests PASS (Loom's tower and workers 21 of 21).
+  - Unit tests on its snapshot: every tools/test_*.cpp with ASan/UBSan, test_tour, test_wander, test_net, test_duel, test_fists and
+    test_talks with TSan, plus test_custom_characters, test_talk_runtime and test_package_ipa: 25 passed, 0 failed. Skipped: the 6
+    that need llama.h, which is not here (test_group_talk, test_local_ai, test_scene_talk, test_talk, test_talk_provider,
+    test_travel_context).
+  - The fin binary and snapshot were built before the 0680 static-inline change and the loomd rebase. Their behaviour is the same: those changes were comments, a rename and `static`. The tree as frozen compiled and passed in the later patches' checks.
+- Final trees: e0620 ec34623c, r0620 f7e13abc. Earlier ids quoted above are superseded.
+- The stacked tree (0620-0627 with the fixes: e0627 4a184ed1, r0627 4c5a6417):
+  - CI's build.yml list, with CI's flags, all rc 0: test_bootstrap, test_startup, test_portrait, test_mobile_layout, test_seats,
+    test_conversation, test_text, test_net (ASan/UBSan and TSan), test_world, test_talk_runtime. Run on the stacked tree before the
+    fixes (e0627 9d59048a). The fixes touch only engines/scummverse/sandbox.cpp and tools/test_talks.cpp, which none of these build.
+  - `python3 tools/test_sandbox_engine.py game-data/mm-dos --worlds <the full 0627 export>`: PASS (212 PASS lines, 0 FAIL, "PASS: sandbox engine").
+  - `python3 tools/test_story_differential.py game-data/mm-dos --worlds <the full 0627 export>`, against stock 2.9.1 made with
+    --make-stock: PASS. All 12 games are identical frame by frame for 3001 frames, then 2001 frames on from their saves.
+  - Without a worlds cache (none here at build/worlds), our build exports the worlds at launch and the differential differs from
+    frame 0. That is the known launch-time-export case, not these patches: the differential is valid only with --worlds, and 0685
+    makes the tool refuse to run without it.
+- Chain check: every patch 0620-0627 applies with git apply --cached from the final loomd base (e6a3c9776, r971bc3a0) and gives
+  exactly the recorded trees.
+
+
+Not tested on an iPhone.
+
+### Story differential (literal)
+
+From its builder's state notes ("Story differential, literal results"): the stacked tree 0620-0627, `--worlds F-0627-1`, log sd-all.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+- Stacked in stack19 on 0614: loom 26 (v51); kWorldArrivalClasses' Loom
+  filter as 0620 writes it. Not tested on an iPhone.
