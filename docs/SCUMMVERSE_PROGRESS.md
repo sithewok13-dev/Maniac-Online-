@@ -48300,3 +48300,21 @@ From its builder's state notes ("Story differential, literal results"): `--world
   0628b" after 0628a's "34 from 0628a"). No catalog rows. The sandbox's
   end-scene check and test_endscene's SVE2 cases as written; test_panel's
   Loom version floor 60. Not tested on an iPhone.
+
+### 0630 to 0633 regenerated (stack19)
+
+Landed 0630 to 0633 come after patches new in this stack (file order), so
+they are regenerated against the tree up to 0628b. Each keeps its own
+change; context, catalog positions and export-version notes differ. ft 26
+to 28 as landed. 0631's minefield at + 320 to + 322 and 0633's door at +
+323, each a row of no game before; module.mk: mines after the end scenes;
+the sandbox's _minesSeeds after _blinkDraws. 0638's rows compared by their
+fields on the stack's 374 lines. ft 26 to 28 as landed. 0631's minefield
+at + 320 to + 322 and 0633's door at + 323, each a row of no game before;
+module.mk: mines after the end scenes; the sandbox's _minesSeeds after
+_blinkDraws. 0638's rows compared by their fields on the stack's 374
+lines. ft 26 to 28 as landed. 0631's minefield at + 320 to + 322 and
+0633's door at + 323, each a row of no game before; module.mk: mines after
+the end scenes; the sandbox's _minesSeeds after _blinkDraws. 0638's rows
+compared by their fields on the stack's 374 lines. The patches bootstrap
+to the stacked tree. Not tested on an iPhone.
