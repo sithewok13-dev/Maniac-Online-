@@ -60,6 +60,16 @@ EXTRA = {
          'lines': ['Every vegetable here is a famous face. Look closely.', 'A good likeness takes a whole growing season.',
                    'Bring me a proper portrait and we can talk gourds.']},
     ],
+    # (From 0610 Day of the Tentacle's lobby guard in the finale, costume 301,
+    # room 31 (its entry dresses actor 10 so; read with descumm, nothing
+    # copied): shown only while he guards (engine catalog kWorldCastWhiles).)
+    'tentacle': [
+        {'costume': 301, 'name': 'Purple Tentacle (lobby guard)', 'rooms': [31], 'confidence': 'high', 'talkColor': 5,
+         'personality': 'Purple Tentacle on guard in the lobby of the mansion, keeping anyone from the way to the hall; '
+                        'smug, bossy, and quick to make a trespasser a lot smaller',
+         'lines': ['Not one step further, you.', 'The hall is closed to anyone taller than a mouse.',
+                   'Keep walking that way and you will shrink.']},
+    ],
 }
 REPLACED = {('monkey', 'Cannibals of Monkey Island')}
 # The original engine's own games (no research: their people as that engine

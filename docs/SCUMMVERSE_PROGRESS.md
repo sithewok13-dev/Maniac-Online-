@@ -43466,3 +43466,259 @@ Not tested on an iPhone.
 - Stacked in stack18 on 0591: dig 42 (v67 as written); kWorldPictureValues:
   its nexus doors after 0590's crystal holders, last; test_panel's picture
   check takes them; the sandbox suite's insides add dig-98 and dig-99.
+
+## Patch 0610 — Day of the Tentacle's finale: the lobby's guard (room 31) shrinks Bernard at 262, 261 and 264 while the ball lies in room 41, the 15 s grow-back, the guard gone with the ball taken (tentacle export version 68)
+
+Written on 0536 (tentacle v67), which sits on live 8591b97 (0483) plus
+0488, 0516, 0517, 0518 and 0535. First delivered on 0518; rebased (see
+"Rebased onto 0535 and 0536"). Built by dottbuild from dott17's design, section D8a.
+
+The numbers were read with descumm from the user's copy. Nothing was
+copied, and the private dump is deleted at the end of the run.
+
+### What the original does
+- Room 31's entry, with bit 186 set (the finale) and the ball (423) still
+  in room 41 (bit 357 clear), puts the guard (costume 301) in, with 271
+  touchable.
+- Walking to 262 or 261, or opening or shutting 264, while the guard is
+  there and Bernard is big: local script 205, a cut-scene. It shrinks
+  Bernard (bit 185), walks him back, and starts local 203 with 15 (his
+  grow-back after 15 s). 262 and 261 are not gone through; 264 is left
+  open (its picture 1).
+- The same while small: walked back, nothing else (local 203 not begun
+  again).
+- Small, Bernard goes through 264 to room 30 and its mouse hole (258) to
+  room 41 (0488), grows back there, and picks the ball up (bit 357).
+- With the ball taken, room 31's entry leaves the guard out: 262 walked
+  big leads to room 41.
+
+### Before
+- The guard was not in room 31 and nothing read bits 186 or 357 there:
+  262 and 261 led on and 264 opened plainly.
+- 0488's answer clocks stored their row as a pointer difference into
+  kWorldValueClocks taken from an inline helper. Each translation unit has
+  its own copy of that table, so the index was garbage outside the
+  catalog's own unit. 0488's lab clock worked only through loadState.
+
+### Now
+**Catalog (common/scummverse_world_catalog.h):**
+- **kWorldValueBits:** kWorldLobbyBits = kWorldBitsValue + 64
+  (provisional), bits 186, 357 and 185, values 1, 3, 5 and 7. Rows +16 to
+  +63 are fillers (game -1), so the index is the allocated one.
+- **kWorldValueReaders** (room 31, read by kWorldLobbyBits): 262 Walk,
+  Open and Close; 261 Walk; 264 Open and Close.
+- **kWorldLiveEntries:** {5, 31}. The export's runs there have the
+  room's entry live.
+- **kWorldValueArrivals:** one row for room 31 by bit 186, `also` 357 at
+  0, `at` 260 (the guard there).
+- **kWorldValueClocks:** three answer rows, 262, 261 and 264, for bit 185
+  by local script 203, 15 s. 0488's place row (three seconds) stays.
+  - New helper worldValueClockLocal(): an answer row naming a room's
+    local script (game 5, script 200 and up).
+  - worldValueClockIndex(): a row's index found by its fields, for the
+    sandbox and the export. It is 0680's helper word for word (static
+    inline): shared with 0680; keep one definition at stack.
+- **kWorldValueOwners** (new): bit 357 is the ball's (423) owner, the one
+  played at 1 and room 41 (owner 15) at 0, as the export writes it.
+- **kWorldArrivalLetGos** (0536's): {5, 31} added. When no arrival
+  applies, the things the arrival's answer touched are not kept so.
+- **kWorldCastWhiles:** {5, 31, 301, 186, unless 357}.
+- tentacle export version 67 to 68 (provisional).
+
+**Cast:** tools/world_cast.py has an EXTRA row for room 31, costume 301
+(the lobby's guard). Its name, personality and three lines are newly
+written. engine/common/scummverse_world_cast.inc is regenerated; the only
+change is that row.
+
+**Export (engines/scumm/scummverse_world_export.inc):**
+- Writing a kept value also sets its thing's owner (kWorldValueOwners),
+  in the bits loop and the plain branch.
+- An answer clock row is looked up for any answer, not only one with a
+  second thing.
+- A local row's script is looked for in local slots.
+- A local row whose value was already set before the run is not
+  required to start again, matching local 203 not begun again small.
+- clocksSo is indexed by worldValueClockIndex.
+
+**Sandbox (engines/scummverse/sandbox.cpp):**
+- valuesAfter starts the answer clock by its row index. A local row is
+  not started again when its value was already set.
+- A local answer clock is let go when the one played leaves its room.
+- loadState does not restore a local answer clock.
+- arrivalShown: room 31 uses 0536's let-go of kWorldArrivalLetGos
+  places (the earlier kWorldArrivalPlains code is gone).
+
+**Self-test (tentacleThingsPlayed):** case `lobby`, the 38th. From a
+fresh start with bit 186 set:
+- room 31: the guard there (271);
+- 262 walked: shrunk, still in 31;
+- 15 s: small at 450 ticks;
+- 262 again small: walked back, still small;
+- grown back at exactly 15 s after the shrink, not a tick before;
+- 264 opened: picture 1, small;
+- through 264 to room 30 and 258 to room 41: still small;
+- grown back there; the ball picked up (bit 357, carried);
+- back by 415: the guard gone (271 untouchable), 262 walked big leads to
+  room 41;
+- after a save and a load: the same.
+
+**Tests:**
+- tools/test_panel.cpp, a 0610 block, checks:
+  - the bits row and its index;
+  - the six readers, and that nothing else reads the row;
+  - the live entry;
+  - the single arrival and its fields;
+  - the place clock, and the three local 15 s rows with their indexes;
+  - the cast while;
+  - the value owner;
+  - room 31 in kWorldArrivalLetGos (two rows or more);
+  - version 68 or more.
+- Earlier test_panel asserts widened for the new rows:
+  - 0380's also-at-0 assert, for room 31;
+  - the arrival `at` assert;
+  - 0488's clock assert, which now allows local rows (5 or more rows).
+- tools/test_sandbox_engine.py: 38 Day of the Tentacle cases from v68.
+
+### Design changes (found by tracing; please confirm)
+1. **One arrival row, not two.** The design's row 1 (bit 357 with `also`
+   186, the guard gone) gives the same scene as the plain export. The
+   export warns "as without it" and doesn't file it. The guard-gone state
+   comes from the let-go instead.
+2. **Room 31 let go (first kWorldArrivalPlains, now 0536's
+   kWorldArrivalLetGos).** Without it, 271 stayed touchable after
+   the ball was taken. The guard arrival's touch is kept for good
+   (`_touched`), and no arrival applies once 357 is set.
+3. **kWorldValueOwners (new).** The export's runs with 357 at 1 need the
+   ball carried, as the room's scripts read its owner. Without it the
+   self-test's guard-gone step fails (mutation F below).
+4. **A fix to 0488's clock row index.** It gave garbage (613539613 seen)
+   outside the catalog's own unit, so a grow-back clock was let go at once:
+   Bernard stayed small. 0680 (PR #2) fixes the index for 0488's line, but
+   still begins only answers with a second thing (`v.with`); 0610's rows
+   are doors with none, so 0610 keeps its change, now indexed with 0680's
+   worldValueClockIndex.
+5. **Design check 3: the answer rows are used.** The design's fallback,
+   answer rows for local 203 with 15, gives the 15 s. The export's own
+   clock check passes for them. That needed local-script support in the
+   export and the sandbox. Whether the place clock alone would also hold
+   local 203 was not tested separately.
+6. The self-test waits one tick after entering room 31 before walking, so
+   the place clock is armed as a player's first step arms it.
+
+### Rebased onto 0535 and 0536
+- Merged by hand: the version comments and history, the bits rows
+  (0536's + 44 row kept; filler rows + 45 to + 63, then the lobby's
+  + 64), the arrivals, the live entries and the test_panel and
+  test_sandbox_engine.py blocks.
+- kWorldArrivalPlains dropped for 0536's kWorldArrivalLetGos, which does
+  the same and more: it lets go each row not so, also when another is.
+  0536's own test_panel count of that table (1) is now checked by 0610's
+  and 0613's blocks.
+- worldValueClockAfterRow replaced by 0680's worldValueClockIndex; new
+  helpers static inline (worldValueClockLocal, worldValueOwner).
+- Tentacle v66 became v68, case 36 case 38.
+
+### The two-things count (9855 of 9984 to 9854 of 9983), traced
+The self-test printed each two-thing record it counted, on 0518's export
+and on 0611's (the same counts as 0610's). The only difference is room
+59: Give on object 617 from pictures 0 and 1 (two records) became one
+Give on person thing 0x8000 + 301. The export makes any actor wearing a
+cast costume a Give target "given through" the object under them, and
+0610 added costume 301 (the lobby guard) to the cast. Room 59 has an
+actor in costume 301 standing under 617. Both old records were played,
+so 9855 - 2 + 1 = 9854, and 9984 - 2 + 1 = 9983. Expected, not a fault.
+
+### How it was tested (this version, on 0536)
+The full checks ran once, on the final tree (0536 + 0610 to 0613: engine
+tree 2613a36c, root tree 9ea1e358). Each of 0610, 0611 and 0612 was also
+built on its own and checked with test_panel (ASan/UBSan) and a
+tentacle-only debug export with the verbs self-test.
+- Build (make): rc 0.
+- CI's build.yml list, with its flags: test_bootstrap, test_startup,
+  test_portrait, test_mobile_layout, test_seats, test_conversation,
+  test_text, test_net (ASan/UBSan), test_net (TSan), test_world (with
+  scummverse_world.cpp) and test_talk_runtime: all exit 0.
+- ut/run-all.sh, 21 of 21: portrait, mobile_layout, seats, conversation,
+  camera, tour, tour-tsan, stage, panel, world, wander, wander-tsan, net,
+  net-tsan, restore, duel, duel-tsan, fists, fists-tsan, talks,
+  talks-tsan. All pass.
+- Two full exports: byte-identical (diff -r empty). Against 0536's export,
+  tentacle-c301.svc is new, tentacle-things.svo and tentacle-talks.svq
+  differ, and the v67 marker became v70. Nothing else changed.
+- Verbs self-test: exit 0. Day of the Tentacle's things: 40 of 40 (0536:
+  37 of 37). Day of the Tentacle: 4271 of 4770 records, as 0536. Two
+  things: 10071 of 10206 (0536: 10072 of 10207): the room 59 record
+  traced in doc-0610.
+- Doors self-test: exit 0, as 0536 (1879 tried, 1867 through). Tour
+  self-test: exit 0.
+- tools/test_sandbox_engine.py on this export: exit 0, 212 PASS.
+- git apply --cached chain from live through 0488, 0516, 0517, 0518, 0535,
+  0536 and 0610 to 0613: the trees above.
+- Story differential: not run (no stock 2.9.1 build in this session).
+  Story mode is not touched.
+- Debug run of 0610 alone (engine f07109ea plus the version history
+  entry, final engine tree cb07993b, root 0dfd6efa): test_panel PASS, DOTT
+  38 of 38.
+- Mutations on the final tree, each with test_panel and a debug export:
+  - room 31 taken out of kWorldArrivalLetGos: caught by test_panel and
+    the self-test ("the lobby's guard still there with the ball taken");
+  - the clock row by pointer difference again: caught by the self-test
+    ("Bernard grown back before the lobby's guard's 15 s").
+
+### How it was tested (first delivery, on 0518)
+- Build (make -j4): rc 0.
+- ut/run-all.sh: 21/21 PASS.
+- tools/test_panel.cpp with ASan/UBSan: PASS, including the 0610 block.
+- Two full exports:
+  - byte-identical (diff -r empty);
+  - against 0518's export: tentacle-things.svo changed, tentacle-c301.svc
+    is new (the guard), and the v65 marker became v66. Nothing else
+    changed.
+- Verbs self-test: exit 0.
+  - Day of the Tentacle's things: 36 of 36 (0518: 35 of 35).
+  - Day of the Tentacle: 4241 of 4732 records, the same as 0518.
+  - Two things: 9854 of 9983 records, 129 not tried (0518: 9855 of 9984,
+    129). One record fewer; not traced.
+  - No other line changed.
+- Doors self-test: exit 0, the same as 0518 (1877 tried, 1865 through,
+  0 failed).
+- Tour self-test: exit 0.
+- tools/test_sandbox_engine.py, the full run on this export: exit 0, 212
+  PASS, including 36 Day of the Tentacle cases.
+- Mutations. Each was run on the 0611 tree (0610 plus D8b, where the
+  lobby case is unchanged) with a debug tentacle export and the verbs
+  self-test:
+  - A. The live entry row gone: caught by test_panel; the export fails
+    its own check ("no run leaves 32953 set with script 203 waiting");
+    the case drops.
+  - B. The bits row without bit 357: caught by test_panel and the
+    self-test ("the guard still there with the ball taken").
+  - C. The arrival's `also` gone: caught by test_panel and the self-test
+    (the same message).
+  - D. The 15 s rows gone: caught by test_panel and the self-test
+    ("grown back before the guard's 15 s").
+  - E. The bits values without 5 (262 small played as 7): caught by
+    test_panel and the self-test ("small Bernard gone past the guard").
+  - F. The export's owner write removed: caught by the self-test ("the
+    guard still there with the ball taken").
+  - G. worldValueClockAfterRow put back to the pointer difference: caught
+    by the self-test ("grown back before the guard's 15 s").
+  - H. The kWorldArrivalPlains row gone: at first caught by the self-test
+    only (the guard-gone step). A test_panel assert was then added, and it
+    catches it.
+- git apply --cached chain from live: 0488, 0516, 0517, 0518 and 0610
+  give engine tree 3456a655 and root tree 092dd002, the trees these
+  patches were made from.
+- Story mode untouched.
+
+Not tested on an iPhone.
+
+- Stacked in stack18 on 0593: tentacle 43 (v68 as written); kWorldValueBits:
+  its lobby row at + 64 as written (the shared index's slot), + 47 to + 63
+  held after 0539's + 46 (rows of no game); kWorldValueOwners new after the
+  stack's kWorldThingOwners; arrival classes and live entries: its rows
+  after the stack's; the answer's clock (kWorldValueClocks' clockRow) before
+  the stack's sets/clears; world_cast.py: its tentacle guard as a game of
+  its own after the stack's samnmax person; test_panel's arrival checks take
+  its lobby. Its worldValueClockIndex is the one 0680 keeps (0680 adds none
+  again).

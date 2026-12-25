@@ -7275,7 +7275,8 @@ int main() {
 		assert(first && first->var == open && first->first == 1 && !first->at && !worldArrivalNeed(*first));
 		const WorldValueArrival *second = first + 1;
 		assert(second < kWorldValueArrivals + sizeof(kWorldValueArrivals) / sizeof(kWorldValueArrivals[0]) && second->game == loom && second->room == 23 && second->var == out && second->first == 1 && second->at == 422 && worldArrivalNeed(*second) == out);
-		for (const WorldValueArrival &w : kWorldValueArrivals) if ((w.game != loom || w.room != 23) && !(w.game == 4 && w.room == 29 && w.var == 238 && w.at == 324) /* (from 0556 the market's, at its 324) */) assert(!w.at && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476) || (w.game == loom && w.room == 34 && w.var == 0x8000 + 3485) || (w.game == loom && w.room == 37 && w.var == 0x8000 + 3482) || (w.game == loom && w.room == 43 && w.var == 0x8000 + 3510) || (w.also && worldArrivalNeed(w) == w.also))); // (from 0414 the dragon asleep's; from 0429 Rusty dead's; from 0424 or its `also`'s: Day of the Tentacle's lab; from 0443 the halls' walk-in had; from 0481 the cathedral freed's, after its caged one)
+		for (const WorldValueArrival &w : kWorldValueArrivals) if ((w.game != loom || w.room != 23) && !(w.game == 4 && w.room == 29 && w.var == 238 && w.at == 324) /* (from 0556 the market's, at its 324) */) assert((!w.at || (sameId(kWorldGames[w.game].gameid, "tentacle") && w.room == 31 && w.var == 0x8000 + 186 && w.at == 260)) && (!worldArrivalNeed(w) || (w.game == loom && w.room == 28 && w.var == 0x8000 + 3476) || (w.game == loom && w.room == 34 && w.var == 0x8000 + 3485) || (w.game == loom && w.room == 37 && w.var == 0x8000 + 3482) || (w.game == loom && w.room == 43 && w.var == 0x8000 + 3510) || (w.also && worldArrivalNeed(w) == w.also) ||
+			(sameId(kWorldGames[w.game].gameid, "tentacle") && w.room == 31 && w.var == 0x8000 + 186 && worldArrivalNeed(w) == w.var))); /* (from 0610 the lobby in the finale) */ // (from 0414 the dragon asleep's; from 0429 Rusty dead's; from 0424 or its `also`'s: Day of the Tentacle's lab; from 0443 the halls' walk-in had; from 0481 the cathedral freed's, after its caged one)
 		int walks = 0;
 		for (const WorldWalkPast &p : kWorldWalkPasts) {
 			assert(p.game == loom && p.room == 23 && p.var == out && p.unless == open && p.unlessValue == 1);
@@ -9725,10 +9726,10 @@ int main() {
 		assert(holes == 2 && walked == 2);
 		int rows = 0;
 		for (const WorldValueClock &c : kWorldValueClocks) {
-			assert(c.game >= 0 && c.game < games && worldKeptValue(c.game, c.var) && c.ticks > 0 && c.script > 0 && (!c.object || c.with));
+			assert(c.game >= 0 && c.game < games && worldKeptValue(c.game, c.var) && c.ticks > 0 && c.script > 0 && (!c.object || c.with || worldValueClockLocal(c))); // (from 0610 a door's answer's, its room's local script, with no second thing)
 			rows += c.game == dott && c.var == small;
 		}
-		assert(rows == 5);
+		assert(rows >= 5); // (from 0610 more: the lobby's guard's)
 		const WorldValueClock *places[] = {worldValueClockIn(dott, 30), worldValueClockIn(dott, 32), worldValueClockIn(dott, 41), worldValueClockIn(dott, 31)};
 		const short scripts[] = {207, 207, 204, 203};
 		const int ticks[] = {600, 600, 600, 180};
@@ -9942,13 +9943,87 @@ int main() {
 		assert(judges && judges->var == 222 && judges->first == 54 && judges->last == 54 && !judges->also);
 		int arrivals = 0;
 		for (const WorldValueArrival &w : kWorldValueArrivals) arrivals += w.game == dott && w.room == 55;
-		assert(arrivals == 1 && worldArrivalLetGo(dott, 55) && sizeof(kWorldArrivalLetGos) / sizeof(kWorldArrivalLetGos[0]) == 1 && !worldArrivalLetGo(dott, 54));
+		assert(arrivals == 1 && worldArrivalLetGo(dott, 55) && !worldArrivalLetGo(dott, 56)); // (from 0610 its table's count by the lobby's check)
 		int pushed = 0;
 		for (const WorldValueReader &v : kWorldValueReaders) pushed += v.game == dott && v.room == 45 && v.object == 457 && v.kind == kWorldVerbPush && v.reads == 0x8000 + 25 && worldValueAlso(v) == 0x8000 + 196;
 		assert(pushed == 1);
 		for (const WorldValueReader &v : kWorldValueReaders) assert(v.game != dott || v.room != 55);
 	}
 	std::puts("PASS: from 0536 Day of the Tentacle's human show's judging (room 55 by room 54's 565, the judges by 222 at 54, their talk by bits 26, 27, 84 and 81 to 83 and 224, global script 82 won: room 45, 577 and 576) in the catalog");
+	// (From 0610) Day of the Tentacle's lobby's guard in the finale (room 31)
+	// in the catalog: kWorldLobbyBits (kWorldBitsValue + 64, provisional)
+	// a row of its by bits 186, 357 and 185 at 1, 3, 5 and 7, and no other
+	// row of its game at that index; 262 Walk, Open and Close, 261 Walk and
+	// 264 Open and Close read by it, no `also`, and nothing else reads it;
+	// room 31's entry live; its arrival by 186 while 357 is clear (its `also`
+	// at 0), at 260, its place's only row, none by 357; the 15 s answer clocks
+	// of local script 203 by 262, 261 and 264, local, alone of their kind;
+	// the place clock's three seconds kept; the guard (costume 301) shown
+	// by 186 unless 357; bit 357 a thing's owner (the ball, 423, from 15) in
+	// the export (kWorldValueOwners); export version 68 (provisional).
+	{
+		using namespace WorldCatalog;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		int dott = -1;
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "tentacle")) dott = g;
+		assert(dott >= 0 && worldExportVersion("tentacle") >= 68);
+		const int finale = 0x8000 + 186, taken = 0x8000 + 357, small = 0x8000 + 185;
+		assert(kWorldLobbyBits == kWorldBitsValue + 64 && kWorldLobbyBits + 1 <= kWorldAlsoCarried);
+		const WorldValueBits *lobby = worldValueBits(dott, kWorldLobbyBits);
+		assert(lobby && lobby->vars[0] == finale && lobby->vars[1] == taken && lobby->vars[2] == small && !lobby->vars[3] && !worldKeptValue(dott, kWorldLobbyBits));
+		const short want[] = {1, 3, 5, 7};
+		for (int k = 0; k < kWorldBitsValues; ++k) assert(lobby->values[k] == (k < 4 ? want[k] : 0));
+		for (int v : {finale, taken, small}) assert(worldKeptValue(dott, v) && !worldKeptStart(dott, v));
+		int reads = 0;
+		for (const WorldValueReader &v : kWorldValueReaders) {
+			if (v.reads != kWorldLobbyBits) continue;
+			assert(v.game == dott && v.room == 31 && !v.with && !v.need && !worldValueAlso(v) && !v.bare && !v.powered && !v.later && !v.kids && !v.marks);
+			assert((v.object == 262 && (v.kind == kWorldVerbWalk || v.kind == kWorldVerbOpen || v.kind == kWorldVerbClose)) || (v.object == 261 && v.kind == kWorldVerbWalk) ||
+				(v.object == 264 && (v.kind == kWorldVerbOpen || v.kind == kWorldVerbClose)));
+			++reads;
+		}
+		assert(reads == 6);
+		assert(worldLiveEntry(dott, 31) && worldLiveEntry(dott, 29) && !worldLiveEntry(dott, 30) && !worldLiveEntry(dott, 41));
+		const WorldValueArrival *there = nullptr;
+		int at31 = 0;
+		for (const WorldValueArrival &w : kWorldValueArrivals) {
+			if (w.game != dott || w.room != 31) continue;
+			++at31;
+			assert(w.var != taken && w.var != kWorldLobbyBits);
+			if (w.var == finale) there = &w;
+		}
+		assert(there && at31 >= 1 && worldValueArrival(dott, 31) == there);
+		assert(there->first == 1 && there->last == 1 && there->also == taken && !there->alsoValue && there->at == 260 && !there->need && !there->wade && !there->drawn && !worldArrivalNeed(*there));
+		const WorldValueClock *place = worldValueClockIn(dott, 31);
+		assert(place && place->script == 203 && place->ticks == 3 * 60 && !worldValueClockLocal(*place));
+		for (int door : {262, 261, 264}) {
+			const WorldValueClock *after = worldValueClockAfter(dott, 31, door, 0);
+			assert(after && after->var == small && after->script == 203 && after->ticks == 15 * 60 && !after->also && worldValueClockLocal(*after));
+		}
+		assert(!worldValueClockAfter(dott, 31, 263, 0) && !worldValueClockAfter(dott, 31, 260, 0) && !worldValueClockLocal(*worldValueClockAfter(dott, 29, 240, 423)));
+		for (const WorldValueClock &c : kWorldValueClocks) assert(!worldValueClockLocal(c) || (c.game == dott && c.room == 31 && c.object && !c.with));
+		// (Its rows by their index, worldValueClockIndex (0680's), as the new engine
+		// keeps them: the same row as by worldValueClockAfter.)
+		for (int door : {262, 261, 264}) {
+			const int row = worldValueClockIndex(worldValueClockAfter(dott, 31, door, 0));
+			assert(row >= 0 && row < (int)(sizeof(kWorldValueClocks) / sizeof(kWorldValueClocks[0])) && kWorldValueClocks[row].object == door && kWorldValueClocks[row].ticks == 15 * 60);
+		}
+		const int labRow = worldValueClockIndex(worldValueClockAfter(dott, 29, 240, 423));
+		assert(labRow >= 0 && kWorldValueClocks[labRow].script == 34 && worldValueClockIndex(worldValueClockAfter(dott, 31, 263, 0)) == -1 && worldValueClockIndex(nullptr) == -1);
+		int guards = 0;
+		for (const WorldCastWhile &w : kWorldCastWhiles) if (w.game == dott && w.room == 31) { assert(w.costume == 301 && w.var == finale && w.unless == taken); ++guards; }
+		assert(guards == 1);
+		// (Room 31 left as without an arrival once none applies: what the guard's
+		// arrival made touchable, 271, not kept so: a place of 0536's
+		// kWorldArrivalLetGos, with the judging's room.)
+		assert(worldArrivalLetGo(dott, 31) && !worldArrivalLetGo(dott, 30) && !worldArrivalLetGo(dott + 1, 31));
+		assert(sizeof(kWorldArrivalLetGos) / sizeof(kWorldArrivalLetGos[0]) == 2 && worldArrivalLetGo(dott, 55));
+		for (const WorldArrivalLetGo &w : kWorldArrivalLetGos) { bool arrived = false; for (const WorldValueArrival &a2 : kWorldValueArrivals) arrived = arrived || (a2.game == w.game && a2.room == w.room); assert(arrived); }
+		const WorldValueOwner *ball = worldValueOwner(dott, taken);
+		assert(ball && ball->object == 423 && ball->owner == 15 && !worldValueOwner(dott, finale) && !worldValueOwner(dott + 1, taken));
+		for (const WorldValueOwner &o : kWorldValueOwners) assert(o.game >= 0 && o.game < games && worldKeptValue(o.game, o.var) && o.object > 0);
+	}
+	std::puts("PASS: from 0610 Day of the Tentacle's lobby's guard in the finale (room 31: kWorldLobbyBits by bits 186, 357 and 185; its doors read by it, its entry live, its arrivals, the 15 s clocks of local script 203, the guard's cast, the ball's owner by bit 357, the lobby left plain without them) in the catalog");
 	// (From 0359) The antique dealer's talk by the figurehead carried (a row
 	// of kWorldCarriedValues) and bit 178 (kept, left by 519 looked at or
 	// picked up), giving his piece; the dog used on room 62's maps by bit 43;
@@ -10005,10 +10080,12 @@ int main() {
 		// the Tentacle's lab's second, by its own need: see 0424's below. From 0452 The Dig's
 		// crystal cave too, by bit 118 while Maggie is not taken. From 0465 Fate of
 		// Atlantis's ice cave too, by its beads while bit 186 is clear. From 0535
-		// Day of the Tentacle's yard too, by bit 16 while 218 is 0.)
+		// Day of the Tentacle's yard too, by bit 16 while 218 is 0. From 0610 Day of the
+		// Tentacle's lobby by bit 186 while bit 357 is clear.)
 		const WorldValueArrival *cave = worldValueArrival(8, 105);
 		assert(cave && cave->also == kWorldClassValue + 53);
-		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || (a.room == 47 && sameId(kWorldGames[a.game].gameid, "loom") && worldArrivalNeed(a) == a.also) || &a == cave || &a == worldValueArrival(4, 26) || (a.room == 49 && sameId(kWorldGames[a.game].gameid, "tentacle") && a.var == 0x8000 + 16 && a.also == 218));
+		for (const WorldValueArrival &a : kWorldValueArrivals) assert(!a.also || a.alsoValue || &a == view || (a.room == 29 && sameId(kWorldGames[a.game].gameid, "tentacle") && worldArrivalNeed(a) == a.also) || (a.room == 47 && sameId(kWorldGames[a.game].gameid, "loom") && worldArrivalNeed(a) == a.also) || &a == cave || &a == worldValueArrival(4, 26) || (a.room == 49 && sameId(kWorldGames[a.game].gameid, "tentacle") && a.var == 0x8000 + 16 && a.also == 218) ||
+			(a.room == 31 && sameId(kWorldGames[a.game].gameid, "tentacle") && a.var == 0x8000 + 186 && a.also == 0x8000 + 357)); // (from 0610 the lobby's guard while the ball lies in room 41)
 		assert(worldVerbAnswerKind(kWorldVerbOwn) == 0 && kWorldVerbOwn > kWorldVerbNote && kWorldVerbOwn < kWorldVerbDraft);
 		int own = 0, ownVerbs = 0, bird = 0;
 		for (const WorldOwnVerb &o : kWorldOwnVerbs) ownVerbs += o.kind == kWorldVerbOwn ? (o.game == 1 && o.verb == 20 ? 1 : 100) : 0;
