@@ -40900,3 +40900,131 @@ Not tested on an iPhone.
   in test_panel's picture-values assert (FT 573/648, Dig 73, Monkey 30/401,
   Sam & Max 59/569); kWorldPictureValues tail; sandbox step calls both
   (clock unless touring, then machineStep); members both.
+
+## Patch 0538 — The Curse of Monkey Island: the banjo challenge's way in (474 used on the dapper pirate, globals 183 and 184; the duelling field the first time, bit 47 kept), checked by the export against its scripts (kWorldEchoWays, comi export version 46)
+
+Written on the live tree at 8591b97 plus 0497 and 0503 (this folder's
+0503-engine.patch and 0503-root.patch), as an increment on 0503. It needs
+no kept-class slot and adds no ValueBits row (kWorldBitsValue + 38 and
++ 39 stay unused). It adds one kWorldKeptValues row (bit 47).
+
+Every number was read with descumm from the user's copy and is checked
+again by the export at run time. Nothing was copied. The three lines this
+patch adds are the app's own words, not the game's.
+
+### What the scripts do (numbers only)
+- In the barbershop (room 21), the item 474 (picked up in room 18) used on
+  the dapper pirate (556): 474's verb 5 hands the sentence on as 556's
+  verb 64. While 556 has class 6 (not yet taken by the duel, 0497's
+  kept negative kWorldClassValue + 73), verb 64 starts global 183.
+- 183 plays their first meeting while bit 406 is clear (another cut-scene
+  otherwise), then jumps to 184 either way.
+- 184 stops 2035, gives 556 class 32, then starts 193 if bit 47 is clear,
+  else 195.
+- 193 sets bits 46 and 50 and loads the duelling field (room 24).
+- In the field with bit 50 set:
+  - the hand (verb 7) on 651 gives it class 21 and starts 212: bit 47
+    set, then 195;
+  - the hand on 646, 647 or 663 starts 192: bit 406 set, bit 46 cleared,
+    556 class 32 cleared, the one played back in room 21 by 556.
+- 195 sets bit 46, loads the clearing (room 22), walks the one played to
+  (700, 402) and jumps to 216, the challenge (0503).
+- Room 24's exit clears bit 50. 556's talk (choice 500) also reaches 184,
+  but only with bit 406 set; that talk is not changed here.
+
+### What this patch adds
+- **Catalog** (common/scummverse_world_catalog.h): WorldEchoWay and
+  kWorldEchoWays, one row, The Curse's:
+  room 21, 556, 474, verb 64, globals 183 / 184 / 193 / 212 / 195 / 192,
+  gone with kWorldClassValue + 73, bits 47 / 50 / 406, field room 24,
+  651 by verb 7, declined by 646 / 647 / 663. worldEchoWay(). A
+  kWorldKeptValues row keeps bit 47 at 1. Comi's export version 20 -> 21
+  ("comi-v46").
+- **The export** (engines/scumm/scummverse_world_export.inc,
+  scummverseExportEcho): after 0503's checks, from the barbershop with 474
+  used on 556 as its sentence plays it:
+  - bit 47 clear: 183 and 193 run, the field is reached with bits 46 and
+    50 and 556 class 32; there 651's hand runs 212 and 195, bit 47 is set
+    and 216 begins;
+  - each of 646, 647 and 663 in the field: 192 runs, back in room 21, bit
+    406 set, 46 and 47 clear, 556 without class 32, no challenge;
+  - bit 47 set: 183 and 195 run and 216 begins, never the field;
+  - 556's class 6 taken: nothing begins in 600 frames.
+
+  Any difference is a "not as its script has it" warning, which fails the
+  export. The echo file itself is unchanged.
+- **The sandbox** (engines/scummverse/sandbox.{h,cpp}): in Explore mode,
+  474 carried and used on 556 in room 21 (pairUp -> echoWayUsed), where
+  the comi export is this version's:
+  - 556's class 6 taken: as before;
+  - bit 47 not kept: the duelling field as two choices (echoField).
+    "Take up the challenge" keeps bit 47 and begins the challenge
+    (echoBegin). "Walk away" leaves the one played in room 21 with
+    nothing kept;
+  - bit 47 kept: the challenge at once.
+
+  The sandbox does not show room 24. Bit 406 is not kept, so a later use
+  plays 183's first-meeting branch again (the sandbox shows no cut-scene,
+  so nothing differs in play). Story mode is unchanged.
+- **Self-test** (comiThingsPlayed): the way-in case. It covers the field
+  walked away from and taken up, bit 47 kept through a save and a load,
+  the challenge at once after, and nothing with 556's class 6 taken.
+- **Tests**: test_panel checks the row, the kept bit, version 46, and
+  that no other game has a row. Its 0503 case now reads ">= v45".
+  test_sandbox_engine.py counts the way-in case for comi-v46 exports.
+
+### Known differences and limits
+- The sandbox shows no room 24: the field is two choices. Walking away
+  keeps nothing. The game keeps bit 406 there, so later its talk with the
+  dapper pirate offers 184 too, and the cut-scene in 183 differs. The
+  sandbox doesn't play that talk route.
+- In Explore, 474 must be carried. Where it comes from (room 18) is as
+  before.
+- Bits 46, 50 and 406 are not kept (46 and 50 belong to the field and
+  the challenge while they run).
+
+### Tested
+All runs went through S/fix/heavy.sh with make -j2, on the 0503 tree plus
+this patch.
+- **Build**: make 0.
+- **Unit tests**: 23 of 23 pass (ASan/UBSan, TSan); test_panel includes
+  the new case.
+- **The comi-only export** with this binary: no mismatch.
+  - The first time: 183 and 193 ran; the field (room 24) was reached in
+    68 frames with bits 46 and 50 set and 556 with class 32. 651's hand
+    then ran 212 and 195 in 36 frames: bit 47 set, 216 begun.
+  - Each of 646, 647 and 663: 192 ran in 55 frames, back in room 21,
+    with bit 406 set and bits 46, 47 and 50 clear. 556 lost class 32. No
+    challenge began.
+  - With bit 47 set: 183 and 195 ran, and 216 began in 87 frames. The
+    field was never reached.
+  - With 556's class 6 taken: nothing ran in 600 frames.
+  - 0503's checks are unchanged (won 53 frames, clocks 61 / 67 / 76 /
+    82). The echo file is still 51 bytes.
+- **Full exports**:
+  - 0538 twice: exit 0, 1274 files each, byte-identical to each other.
+  - Against the 0503 export, only comi-v45.svx becomes comi-v46.svx.
+    Everything else is identical, comi-echo.svd and comi-things.svo
+    included.
+- **Self-tests** on the 0538 export: verbs, doors and tour PASS. The
+  Curse's things play 22 of 22 (21 before), the way-in case among them.
+  check_echo returns 3.
+- **Mutations**, all caught:
+  - comi's export version left at 20: test_panel fails;
+  - bit 47 ignored once kept (the field every time): verbs fails, 21 of
+    22;
+  - "Take up the challenge" not keeping bit 47: verbs fails, 21 of 22;
+  - 556's class 6 taken ignored: verbs fails, 21 of 22, the way-in case
+    failing at "his class 6 taken";
+  - the catalog's verb 64 changed to 63: the comi-only export reports 5
+    way-in mismatches.
+
+  Restored and rebuilt, the binary passes verbs again: 22 of 22.
+- Not run: the full test_sandbox_engine.py data suite.
+
+Not tested on an iPhone.
+
+- Stacked in stack17 on 0537: comid1's final; version comi 21; no conflicts
+  but the version block (kept value bit 47 by its kept-values row; kept
+  class + 73 only read). Stacked in number order (bootstrap applies by
+  name).

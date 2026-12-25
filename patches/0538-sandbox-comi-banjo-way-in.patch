@@ -1,0 +1,352 @@
+diff --git a/common/scummverse_world_catalog.h b/common/scummverse_world_catalog.h
+index fef1f7da..98ad54c0 100644
+--- a/common/scummverse_world_catalog.h
++++ b/common/scummverse_world_catalog.h
+@@ -475,6 +475,10 @@ static const int kWorldExportVersion = 25;
+ // From 0503 The Curse of Monkey Island's again (the banjo challenge, room
+ // 25, kWorldEchoes: "comi-echo.svd"; won, bit 59 and the clearing, room 22,
+ // as global script 191 leaves them): "comi-v45".
++// From 0538 The Curse of Monkey Island's again (the banjo challenge's way
++// in, kWorldEchoWays: the dapper pirate (556) with 474 used on him, the
++// duelling field the first time (bit 47 kept), then the challenge):
++// "comi-v46".
+ // From 0347 Monkey Island 2's again (the four pieces of the map to Big
+ // Whoop carried, kWorldCarriedValues, given to Wally, room 8: bit 341, the
+ // pieces taken, the one played put by room 7's 41; the voodoo lady's talk by 341
+@@ -1047,7 +1051,7 @@ inline int worldExportVersion(const char *gameid) {
+ 	auto same = [](const char *a, const char *b) { while (*a && *a == *b) { ++a; ++b; } return *a == *b; };
+ 	return kWorldExportVersion + (same(gameid, "maniac") ? 29 : same(gameid, "monkey") ? 23 : same(gameid, "monkey2") ? 36 : same(gameid, "tentacle") ? 42 : /* (monkey2 20 from 0359, 21 from 0363, 22 from 0380, 23 from 0381, 24 from 0382, 25 from 0383, 26 from 0384, 27 from 0406, 28 from 0407, 29 from 0419, 30 from 0420, 31 from 0436, 32 from 0437, 33 from 0456, 34 from 0468, 35 from 0479, 36 from 0484; monkey 21 from 0507, 22 from 0508, 23 from 0509; tentacle 23 from 0357, 24 from 0385, 25 from 0391, 26 from 0408, 27 from 0409, 28 from 0421, 29 from 0422, 30 from 0423, 31 from 0424, 32 from 0438, 33 from 0439, 34 from 0457, 35 from 0477, 36 from 0480, 37 from 0488, 38 from 0516, 39 from 0517, 40 from 0518, 41 from 0535, 42 from 0536) */
+ 		same(gameid, "ft") ? 25 : same(gameid, "zak") ? 17 : // (ft 10 from 0343, 11 from 0350, 12 from 0355, 13 from 0360, 14 from 0365, 15 from 0388, 16 from 0389, 17 from 0450, 18 from 0451, 19 from 0478, 20 from 0489, 21 from 0490, 22 from 0501, 23 from 0525, 24 from 0526, 25 from 0527; zak 9 from 0393, 10 from 0394, 11 from 0395, 12 from 0396, 13 from 0447, 14 from 0459, 15 from 0460, 16 from 0475, 17 from 0495)
+-		same(gameid, "comi") ? 20 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503)
++		same(gameid, "comi") ? 21 : // (from 0344; 9 from 0369, 10 from 0370, 11 from 0415, 12 from 0430, 13 from 0431, 14 from 0445, 15 from 0446, 16 from 0458, 17 from 0476, 18 from 0483, 19 from 0497, 20 from 0503, 21 from 0538)
+ 		same(gameid, "dig") ? 39 : // (from 0310; 10 from 0317, 11 from 0321, 12 from 0327, 13 from 0329, 14 from 0335, 15 from 0336, 16 from 0337, 17 from 0345, 18 from 0354, 19 from 0357, 20 from 0361, 21 from 0367, 22 from 0368, 23 from 0371, 24 from 0372, 25 from 0404, 26 from 0405, 27 from 0416, 28 from 0417, 29 from 0418, 30 from 0434, 31 from 0435, 32 from 0452, 33 from 0453, 34 from 0463, 35 from 0487, 36 from 0498, 37 from 0513, 38 from 0514, 39 from 0515)
+ 		same(gameid, "indy3") ? 34 : // (from 0305; 8 from 0333, 9 from 0338, 10 from 0340, 11 from 0349, 12 from 0352, 13 from 0358, 14 from 0364, 15 from 0373, 16 from 0374, 17 from 0375, 18 from 0376, 19 from 0377, 20 from 0386, 21 from 0410, 22 from 0411, 23 from 0425, 24 from 0426, 25 from 0427, 26 from 0440, 27 from 0441, 28 from 0442, 29 from 0454, 30 from 0455, 31 from 0471, 32 from 0472, 33 from 0482, 34 from 0494)
+ 		same(gameid, "samnmax") ? 26 : // (from 0306; 8 from 0314, 9 from 0318, 10 from 0324, 11 from 0326, 12 from 0401, 13 from 0402, 14 from 0403, 15 from 0449, 16 from 0462, 17 from 0469, 18 from 0470, 19 from 0496, 20 from 0504, 21 from 0505, 22 from 0506, 23 from 0519, 24 from 0520, 25 from 0521, 26 from 0537)
+@@ -4013,6 +4017,7 @@ static const WorldKeptValue kWorldKeptValues[] = {{10, 157, {25, 44, 50, 55}}, {
+ 	{9, kWorldClassValue + 48, {1, 0, 0, 0}}, {9, kWorldClassValue + 49, {1, 0, 0, 0}}, {9, kWorldClassValue + 50, {1, 0, 0, 0}}, // (from 0446 the caber toss: kWorldKeptClasses)
+ 	{9, 0x8000 + 521, {1, 0, 0, 0}}, // (from 0458 the caber toss tried: kWorldTalks)
+ 	{9, 0x8000 + 59, {1, 0, 0, 0}}, // (from 0483 the banjo duel on in room 22: see kWorldTouchRuns)
++	{9, 0x8000 + 47, {1, 0, 0, 0}}, // (from 0538 the duelling field's challenge taken up: see kWorldEchoWays)
+ 	{9, kWorldClassValue + 73, {1, 0, 0, 0}}, // (from 0497 the banjo duel won, the dapper pirate's class 6 taken: see kWorldValueReaders)
+ 	// (From 0373 its officer beaten (bit 1496, as global 107 sets it after
+ 	// his fight), and pass 337 once handed over by his talk (bit 1527, the
+@@ -8268,6 +8273,34 @@ inline const WorldEcho *worldEcho(int game) {
+ 	for (const WorldEcho &e : kWorldEchoes) if (e.game == game) return &e;
+ 	return nullptr;
+ }
++// From 0538 the banjo challenge's way in (read with descumm, nothing
++// copied): in the barbershop (room 21) 474 used on the dapper pirate
++// (556): its own verb 5 hands the sentence on as his verb 64 (`verb`),
++// which, while he has class 6 (0497's kept negative, `gone`, not yet
++// taken), starts global script 183 (`first`: their first meeting the
++// first time, as bit 406 is clear), which jumps to 184 (`way`). 184 gives
++// him class 32 and, with bit 47 (`metBit`) clear, starts 193 (`field`):
++// bits 46 and 50 (`fieldBit`) set, the duelling field (room 24,
++// `fieldRoom`); there the hand (`fieldVerb`, 7) on 651 (`fieldThing`) with
++// 50 set takes its class 21 and starts 212 (`met`): bit 47 set, then 195
++// (`walk`: bit 46, the clearing, room 22, the one played walked to 700,
++// 402), which jumps to 216, the challenge (kWorldEchoes); the hand on any
++// of `decline` (646, 647, 663, its pistols' boxes) with 50 set starts 192
++// (`declined`): bit 406 (`declinedBit`) set, 46 cleared, the one played
++// back in the barbershop by him. With 47 set, 184 starts 195 at once.
++// Leaving room 24 clears bit 50 (its exit). Played in Explore by the
++// sandbox (a field of two choices, not the room); bit 47 kept, 406 not.
++struct WorldEchoWay {
++	short game, room; int person; short item, verb, first, way, field, met, walk, declined;
++	int gone, metBit, fieldBit, declinedBit; short fieldRoom; int fieldThing; short fieldVerb; int decline[3];
++};
++static const WorldEchoWay kWorldEchoWays[] = {
++	{9, 21, 556, 474, 64, 183, 184, 193, 212, 195, 192, kWorldClassValue + 73, 0x8000 + 47, 0x8000 + 50, 0x8000 + 406, 24, 651, 7, {646, 647, 663}},
++};
++inline const WorldEchoWay *worldEchoWay(int game) {
++	for (const WorldEchoWay &w : kWorldEchoWays) if (w.game == game) return &w;
++	return nullptr;
++}
+ // (Its values kept apart from its arrays: the wins, the rival beaten, the
+ // bonus.)
+ inline bool worldSwordValue(int game, int var) {
+diff --git a/engines/scumm/scummverse_world_export.inc b/engines/scumm/scummverse_world_export.inc
+index 862e947d..589b87ca 100644
+--- a/engines/scumm/scummverse_world_export.inc
++++ b/engines/scumm/scummverse_world_export.inc
+@@ -8689,6 +8689,106 @@ bool ScummEngine::scummverseExportEcho(int gameIndex, const Common::Path &file,
+ 		if (isScriptRunning(kAfter) || bit(kDeclinedBit) != 1 || bit(kOnBit) != 0 || _currentRoom != w->fromRoom || getClass(w->person, 32))
+ 			mismatch("not now: not back in its room, or its bits", _currentRoom * 100 + bit(kDeclinedBit) * 10 + bit(kOnBit), w->fromRoom);
+ 	}
++	// ---- From 0538 its way in (kWorldEchoWays): the barbershop, its item
++	// used on the dapper pirate as its game's sentence plays it (its verb),
++	// the duelling field the first time, at once after. ----
++	if (const WorldEchoWay *way = worldEchoWay(gameIndex)) {
++		auto frameS = [&]() { checkAndRunSentenceScript(); frame(); };
++		auto toBarber = [&](uint32 at, int met, bool still) {
++			fresh(at, 0);
++			setBit(kOnBit, 0); setBit(way->fieldBit - 0x8000, 0); setBit(way->metBit - 0x8000, met); setBit(way->declinedBit - 0x8000, 0);
++			startScene(way->room, nullptr, 0);
++			quiet();
++			if (_currentRoom != way->room || ego <= 0 || ego >= _numActors) return false;
++			putClass(way->person, 6, still); putClass(way->person, 32, false);
++			int ox = 0, oy = 0;
++			getObjectXYPos(way->person, ox, oy);
++			_actors[ego]->putActor(ox, oy, way->room);
++			_userPut = 1; VAR(VAR_HAVE_MSG) = 0;
++			return true;
++		};
++		struct Saw { bool first = false, field = false, met = false, walk = false, declined = false, fieldRoom = false; };
++		auto inField = [&]() { return _currentRoom == way->fieldRoom && !isScriptRunning(way->field); };
++		// (Played on until: 0 the field or the challenge, 1 the challenge, 2
++		// 192 over, 3 its most frames.)
++		enum { kToField, kToChallenge, kToDeclined, kToMost };
++		auto playUntil = [&](Saw &saw, int most, int until) {
++			auto done = [&]() {
++				switch (until) {
++				case kToField: return inField() || isScriptRunning(w->script);
++				case kToChallenge: return isScriptRunning(w->script);
++				case kToDeclined: return saw.declined && !isScriptRunning(way->declined);
++				default: return false;
++				}
++			};
++			int f = 0;
++			for (; f < most && !done() && !shouldQuit(); ++f) {
++				frameS();
++				saw.first = saw.first || isScriptRunning(way->first); saw.field = saw.field || isScriptRunning(way->field);
++				saw.met = saw.met || isScriptRunning(way->met); saw.walk = saw.walk || isScriptRunning(way->walk);
++				saw.declined = saw.declined || isScriptRunning(way->declined); saw.fieldRoom = saw.fieldRoom || _currentRoom == way->fieldRoom;
++			}
++			return f;
++		};
++		auto told = [&](const char *what, const Saw &saw, int f) {
++			debug(1, "SCUMMVERSE world duel: %s banjo challenge's way in: %s: %d frames; 183 %d, 193 %d, 212 %d, 195 %d, 192 %d, field %d; room %d, bits 46 %d 47 %d 50 %d 406 %d, 216 %d, 556's classes 6 %d 32 %d",
++				gameid, what, f, saw.first, saw.field, saw.met, saw.walk, saw.declined, saw.fieldRoom, _currentRoom, bit(kOnBit), bit(way->metBit - 0x8000), bit(way->fieldBit - 0x8000),
++				bit(way->declinedBit - 0x8000), isScriptRunning(w->script), getClass(way->person, 6), getClass(way->person, 32));
++		};
++		// (The first time: 183, 184, 193: the field with 46 and 50; the hand
++		// on 651 there: 212, 195, 47 set, the challenge begun.)
++		if (!toBarber(seed + 40, 0, true)) mismatch("its way in: not in its room", way->room, 0);
++		else {
++			Saw saw;
++			doSentence(way->verb, way->person, way->item);
++			int f = playUntil(saw, 3000, kToField);
++			told("the first time", saw, f);
++			if (!saw.first || !saw.field || !inField() || isScriptRunning(w->script) || bit(kOnBit) != 1 || bit(way->fieldBit - 0x8000) != 1 || !getClass(way->person, 32))
++				mismatch("its way in, the first time: not the field with its bits", _currentRoom * 100 + bit(kOnBit) * 10 + bit(way->fieldBit - 0x8000), saw.first * 10 + saw.field);
++			else {
++				Saw on;
++				doSentence(way->fieldVerb, way->fieldThing, 0);
++				f = playUntil(on, 3000, kToChallenge);
++				told("the field taken up", on, f);
++				if (!on.met || !on.walk || !isScriptRunning(w->script) || bit(way->metBit - 0x8000) != 1 || bit(kOnBit) != 1)
++					mismatch("its way in, the field taken up: not its challenge begun with its bits", on.met * 10 + on.walk, bit(way->metBit - 0x8000) * 10 + bit(kOnBit));
++			}
++		}
++		// (Its field declined, each of its three: 192, back in the barbershop,
++		// 406 set, 46 cleared, the dapper pirate touchable, no challenge.)
++		for (int d = 0; d < 3 && !shouldQuit(); ++d) {
++			if (!toBarber(seed + 41 + d, 0, true)) { mismatch("its way in: not in its room", way->room, 1); continue; }
++			Saw saw;
++			doSentence(way->verb, way->person, way->item);
++			playUntil(saw, 3000, kToField);
++			if (!inField()) { mismatch("its way in, declined: not the field", _currentRoom, way->decline[d]); continue; }
++			Saw off;
++			doSentence(way->fieldVerb, way->decline[d], 0);
++			const int f = playUntil(off, 3000, kToDeclined);
++			told("the field declined", off, f);
++			if (!off.declined || isScriptRunning(w->script) || _currentRoom != way->room || bit(way->declinedBit - 0x8000) != 1 || bit(kOnBit) != 0 || bit(way->metBit - 0x8000) != 0 || getClass(way->person, 32))
++				mismatch("its way in, declined: not back in its room with its bits", _currentRoom * 100 + bit(way->declinedBit - 0x8000) * 10 + bit(kOnBit), way->decline[d]);
++		}
++		// (After, 47 set: 183, 184, 195 at once, never the field.)
++		if (!toBarber(seed + 44, 1, true)) mismatch("its way in: not in its room", way->room, 2);
++		else {
++			Saw saw;
++			doSentence(way->verb, way->person, way->item);
++			const int f = playUntil(saw, 3000, kToChallenge);
++			told("after", saw, f);
++			if (!saw.first || saw.field || saw.fieldRoom || !saw.walk || !isScriptRunning(w->script))
++				mismatch("its way in, after: not its challenge at once", saw.field * 10 + saw.fieldRoom, saw.walk * 10 + isScriptRunning(w->script));
++		}
++		// (His class 6 taken (0497's duel won): nothing of it.)
++		if (!toBarber(seed + 45, 0, false)) mismatch("its way in: not in its room", way->room, 3);
++		else {
++			Saw saw;
++			doSentence(way->verb, way->person, way->item);
++			const int f = playUntil(saw, 600, kToMost);
++			told("his class 6 taken", saw, f);
++			if (saw.first || saw.field || saw.walk || isScriptRunning(w->script)) mismatch("its way in, his class 6 taken: begun", saw.first * 10 + saw.field, saw.walk);
++		}
++	}
+ 	quiet();
+ 	scummverseRestore(kept);
+ 	quiet();
+diff --git a/engines/scummverse/sandbox.cpp b/engines/scummverse/sandbox.cpp
+index 7f914f0d..a62f2ec8 100644
+--- a/engines/scummverse/sandbox.cpp
++++ b/engines/scummverse/sandbox.cpp
+@@ -2720,6 +2720,7 @@ void SandboxEngine::pairUp(const Pair &p) {
+ 	if (takenUsed(p)) { if (!_testing) saveState(); return; } // (from 0452: Maggie taken, kWorldTakings)
+ 	if (windowUsed(p)) { if (!_testing) saveState(); return; } // (from 0453: the bat creatures' while, kWorldWindows)
+ 	if (trialChose(p)) return; // (from 0472: a choice's trial, kWorldTrialChoices)
++	if (echoWayUsed(p)) return; // (from 0538: the banjo challenge's way in, kWorldEchoWays)
+ 	// (From 0475 the crayons used on markings: their drawing, kWorldMarkings.)
+ 	{
+ 		int sid, sx, sy, sw, sh, swx, swy, sst;
+@@ -9580,9 +9581,10 @@ void SandboxEngine::fistsEnd(bool keep) {
+ // ---- From 0503 The Curse's banjo challenge (kWorldEchoes) ----
+ 
+ // (Its phases: off, its strings up, its two choices after a loss.)
+-enum { kEchoOff, kEchoChoosing, kEchoAfter };
+-// (After a loss, its choices: again, not now.)
+-enum { kEchoAgain = 100, kEchoNotNow = 101 };
++enum { kEchoOff, kEchoChoosing, kEchoAfter, kEchoField }; // (from 0538 kEchoField)
++// (After a loss, its choices: again, not now. From 0538 its field's: the
++// challenge taken up, walked away from.)
++enum { kEchoAgain = 100, kEchoNotNow = 101, kEchoTake = 102, kEchoWalk = 103 };
+ 
+ // A game's echo file, read once (none: no challenge). One that could not be
+ // read is not read again until the worlds are scanned again.
+@@ -9648,6 +9650,22 @@ void SandboxEngine::echoChoose(int index) {
+ 	if (!_echo.phase || index < 0 || index >= (int)_echo.listed.size()) return;
+ 	const int chosen = _echo.listed[index];
+ 	PanelBridge::clearChoices();
++	if (_echo.phase == kEchoField) {
++		// (From 0538 its field: 651's hand, 212: bit 47 kept, the challenge
++		// begun (195, 216); else its pistols' boxes, 192: here still, by the
++		// dapper pirate, nothing kept (406 not yet).)
++		const int g = _echo.game;
++		const WorldEchoWay *way = worldEchoWay(g);
++		echoEnd(true);
++		if (!way) return;
++		if (chosen == kEchoTake) {
++			_kept[g * 65536 + way->metBit] = 1;
++			if (!_testing) announce("You take up the challenge.");
++			echoBegin();
++		} else if (!_testing) announce("You walk away from the duelling field.");
++		if (!_testing) saveState();
++		return;
++	}
+ 	if (_echo.phase == kEchoAfter) {
+ 		const int g = _echo.game;
+ 		echoEnd(true);
+@@ -9670,6 +9688,46 @@ void SandboxEngine::echoChoose(int index) {
+ 	echoList();
+ }
+ 
++// From 0538 its way in, where an export checked it (its game's export
++// this version's, its echo file read).
++bool SandboxEngine::echoWayOpen(int game) {
++	return game >= 0 && game < worldGameCount() && worldEchoWay(game) && echoLoad(game) &&
++		_folder.getChild(Common::String::format("%s-v%d.svx", kWorldGames[game].gameid, worldExportVersion(kWorldGames[game].gameid))).exists();
++}
++
++// Its item used on the dapper pirate in his place while he has class 6
++// (global 183, 184): the field the first time (193), the challenge at
++// once with bit 47 kept (195, 216). False: not it.
++bool SandboxEngine::echoWayUsed(const Pair &p) {
++	if (_game < 0 || _touring.on || p.kind != kWorldVerbUse) return false;
++	const WorldEchoWay *way = worldEchoWay(_game);
++	if (!way || way->room != _room) return false;
++	const int on = p.thing >= 0 ? p.thing : p.withThing, carried = p.thing >= 0 ? p.withItem : p.item;
++	int id = -1, sx, sy, sw, sh, swx, swy, sst;
++	if (on < 0 || carried < 0 || carried >= (int)_carried.size() || _carried[carried].game != _game || _carried[carried].id != way->item ||
++		!StageBridge::object(on, id, sx, sy, sw, sh, swx, swy, sst) || id != way->person) return false;
++	if ((way->gone && keptValue(_game, way->gone) == 1) || !echoWayOpen(_game)) return false;
++	if (_echo.phase) echoEnd(false);
++	if (_holding.kind || _pairing.kind) letGo();
++	if (keptValue(_game, way->metBit) == 1) return echoBegin();
++	echoField();
++	return _echo.phase == kEchoField;
++}
++
++// Its duelling field (room 24 as 193 leaves it): two choices, in the app's
++// own words.
++void SandboxEngine::echoField() {
++	static const char *const field[2] = {"Take up the challenge", "Walk away"};
++	_echo = EchoPlay();
++	_echo.game = _game;
++	_echoEnded = 0;
++	_echo.listed.push_back(kEchoTake); _echo.listed.push_back(kEchoWalk);
++	PanelBridge::setChoices(field, 2);
++	_echo.phase = kEchoField;
++	_dirty = true;
++	if (!_testing) announce("He leads you to the duelling field: the banjo challenge, if you take it up.");
++}
++
+ bool SandboxEngine::echoString(int string) {
+ 	for (uint k = 0; _echo.phase && k < _echo.listed.size(); ++k) if (_echo.listed[k] == string) { echoChoose((int)k); return true; }
+ 	return false;
+@@ -22104,6 +22162,51 @@ SandboxEngine::ComiThings SandboxEngine::comiThingsPlayed() {
+ 		if (_echo.phase) echoEnd(false);
+ 		if (ok) { ++c.played; ++c.kept; }
+ 	}
++	// (From 0538 the banjo challenge's way in (read with descumm, nothing
++	// copied): in the barbershop (room 21) 474 carried and used on the
++	// dapper pirate (556) as a player uses it: the duelling field's two
++	// choices; walked away from, still there, nothing begun, bit 47 not kept;
++	// used again, taken up: bit 47 kept, the challenge begun (its strings
++	// up); let go, used again: the challenge at once, no field; through a
++	// save and a load, 47 kept; his class 6 taken (0497's duel won, + 73
++	// kept): nothing of it. Before, 474 on him said a line, and nothing
++	// began the challenge but the test.)
++	const WorldEchoWay *way = worldEchoWay(g);
++	if (way && echo && installed(g, way->room) && echoWayOpen(g)) {
++		what = "the banjo challenge's way in (474 used on the dapper pirate)";
++		++c.cases;
++		fresh();
++		auto useOnHim = [&]() {
++			int at = -1;
++			for (uint k = 0; k < _carried.size(); ++k) if (_carried[k].game == g && _carried[k].id == way->item) at = (int)k;
++			const int him = stageThing(way->person);
++			if (at < 0 || him < 0) return false;
++			Pair p;
++			p.kind = kWorldVerbUse; p.item = at; p.withThing = him;
++			pairUp(p);
++			return true;
++		};
++		bool ok = check(enter(g, way->room, 0, problem) && carry(g, 18, way->item, Common::String(), 0, false) && stageThing(way->person) >= 0, "not in the barbershop with 474 carried and the dapper pirate there");
++		ok = ok && check(useOnHim() && _echo.phase == kEchoField && _echo.listed.size() == 2 && keptValue(g, way->metBit) == 0, "474 on him: not the duelling field's two choices");
++		ok = ok && check(echoString(kEchoWalk) && !_echo.phase && _room == way->room && keptValue(g, way->metBit) == 0, "walked away: not still in the barbershop, or bit 47 kept");
++		ok = ok && check(useOnHim() && _echo.phase == kEchoField && echoString(kEchoTake) && keptValue(g, way->metBit) == 1 && _echo.phase == kEchoChoosing && EchoBridge::state("round") == 3,
++			"taken up: bit 47 not kept, or the challenge not begun");
++		if (_echo.phase) echoEnd(false);
++		ok = ok && check(useOnHim() && _echo.phase == kEchoChoosing && EchoBridge::state("round") == 3, "after: the challenge not begun at once");
++		if (_echo.phase) echoEnd(false);
++		auto again = [&]() {
++			if (!enter(g, way->room, 0, problem)) return false;
++			for (const Carried &it : _carried) if (it.game == g && it.id == way->item) return true;
++			return carry(g, 18, way->item, Common::String(), 0, false);
++		};
++		ok = ok && check(saved() && keptValue(g, way->metBit) == 1 && again() && useOnHim() && _echo.phase == kEchoChoosing, "after: bit 47 not kept through a save and a load");
++		if (_echo.phase) echoEnd(false);
++		_kept[g * 65536 + way->gone] = 1;
++		ok = ok && check(again() && useOnHim() && !_echo.phase, "his class 6 taken: begun all the same");
++		settled();
++		if (_echo.phase) echoEnd(false);
++		if (ok) { ++c.played; ++c.kept; }
++	}
+ 	// (From 0483 the banjo duel (read with descumm, nothing copied): in the
+ 	// clearing (room 22) with bit 59 (the duel on, as global script 191 leaves
+ 	// it) the banjo player (590) and the way to the field (588) touchable;
+@@ -39879,7 +39982,7 @@ Common::Error SandboxEngine::verbsTest() {
+ 	// (From 0344) The Curse of Monkey Island's things as a player plays them:
+ 	// see comiThingsPlayed.
+ 	const ComiThings comiThings = comiThingsPlayed();
+-	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken; from 0503 the banjo challenge begun by the test, a wrong note and its clock lost, again and not now, every tune echoed into the clearing with bit 59, easy in two rounds), %d lines said in turn, %d kept through saves and loads; %d failed",
++	warning("SCUMMVERSE sandbox selftest The Curse of Monkey Island's things: %d of %d played as a player plays them (the Voodoo Lady's pin taken with its coin's hand through the cut-scene its answer shows, its lines said in turn, carried in its chest; from 0369 the small pirate's talk to its end, Wally, his hook and the cannon shown, the hook taken, the gaff made with the ramrod; from 0370 the cannon's aiming, its four ships hit, one fired at twice, bit 159 kept, no aiming after; outside the hull, the debris touchable by 159, the gaff on it, the cutlass and the arm carried; the rope cut with the cutlass, the cannon into room 12; from 0415 the cutlass and the gaff taken as the ship sinks, the porthole's hand no door, the bag and the ring taken, the ring on the porthole into room 14 and taken; from 0446 the knife on the sawhorse, the ember on the trail of rum, the caber toss won by the rubber tree blown up and lost without; from 0458 the toss tried kept, the jungle after the blow, the toss not offered once won; from 0476 the sword fights against Part III's captains: a pirate beaten and its loot taken, one given up to and the loot back, the rival beaten, arrays 443, 444 and 402 kept; from 0483 the banjo's runs on their clock, the duelling field shown from the clearing, its pistol carried, the banjo player refused inside a run; from 0497 the duel won with the pistol outside a run, into the barbershop, bit 59 cleared, the dapper pirate's class 6 taken; from 0503 the banjo challenge begun by the test, a wrong note and its clock lost, again and not now, every tune echoed into the clearing with bit 59, easy in two rounds; from 0538 its way in, 474 used on the dapper pirate: the duelling field walked away from and taken up, bit 47 kept, the challenge at once after), %d lines said in turn, %d kept through saves and loads; %d failed",
+ 		comiThings.played, comiThings.cases, comiThings.said, comiThings.kept, comiThings.failed);
+ 	failed += comiThings.failed;
+ 	// (From 0307) Fate of Atlantis's Tikal temple as a player plays it: see
+diff --git a/engines/scummverse/sandbox.h b/engines/scummverse/sandbox.h
+index 52870a1b..9543a200 100644
+--- a/engines/scummverse/sandbox.h
++++ b/engines/scummverse/sandbox.h
+@@ -811,6 +811,12 @@ private:
+ 	void echoOver();
+ 	void echoEnd(bool keep);
+ 	bool echoString(int string); // (the self-test's: a string, or kEchoAgain or kEchoNotNow, as a player taps it)
++	// From 0538 its way in (kWorldEchoWays): its item used on the dapper
++	// pirate begins it, the duelling field first (two choices) until bit 47
++	// is kept. echoWayOpen: an export that checked it (its version's).
++	bool echoWayOpen(int game);
++	bool echoWayUsed(const Pair &p);
++	void echoField();
+ 	struct RidePlay { int phase = 0, game = -1, row = -1, from = 0, enemy = -1, fought = 0, won = 0, lost = 0, gates = 0; /* (from 0451 the gates kept as it began, kWorldRoadGates) */ int occurrences[9] = {}; int empty[9] = {}; bool torqueGone = false, goggles = false; unsigned carried = 0; Common::Array<int> listed; Common::String told; };
+ 	RidePlay _ride;
+ 	bool rideBegin(int id, int kind);

@@ -8675,7 +8675,7 @@ int main() {
 		int comi = -1;
 		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
 		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
-		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 20);
+		assert(comi >= 0 && worldExportVersion("comi") >= kWorldExportVersion + 20); // (from 0538 a later one too)
 		assert((int)(sizeof(kWorldEchoes) / sizeof(kWorldEchoes[0])) == 1);
 		const WorldEcho *e = worldEcho(comi);
 		assert(e == &kWorldEchoes[0] && e->room == 25 && e->script == 216 && e->easyBit == 65 && e->wonBit == 0x8000 + 59 && e->won == 191);
@@ -8688,6 +8688,32 @@ int main() {
 		for (int i = 0; i < map->roomCount; ++i) assert(map->rooms[i].room != e->room);
 	}
 	std::puts("PASS: from 0503 The Curse's banjo challenge in the catalog (room 25, global 216, easy bit 65; won by 191 into room 22 with bit 59)");
+	// (From 0538) The Curse's banjo challenge's way in in the catalog: one
+	// row, The Curse's, in the barbershop (room 21, the dapper pirate 556, as
+	// kWorldEchoes' `fromRoom` and `person`), 474 used on him as his verb 64,
+	// global 183 then 184; the field (193: room 24, bit 50; 651's hand, verb
+	// 7: 212, bit 47 then 195) or declined (646, 647, 663: 192, bit 406);
+	// gone with 0497's kept negative (+ 73); bit 47 kept at one value, 0 at
+	// its start; 406 and 50 not kept; no other game's; its export version 46.
+	{
+		using namespace WorldCatalog;
+		int comi = -1;
+		const int games = (int)(sizeof(kWorldGames) / sizeof(kWorldGames[0]));
+		for (int g = 0; g < games; ++g) if (sameId(kWorldGames[g].gameid, "comi")) comi = g;
+		assert(comi >= 0 && worldExportVersion("comi") == kWorldExportVersion + 21);
+		assert((int)(sizeof(kWorldEchoWays) / sizeof(kWorldEchoWays[0])) == 1);
+		const WorldEchoWay *w = worldEchoWay(comi);
+		const WorldEcho *e = worldEcho(comi);
+		assert(w == &kWorldEchoWays[0] && e && w->room == e->fromRoom && w->person == e->person && w->item == 474 && w->verb == 64 && w->first == 183 && w->way == 184);
+		assert(w->field == 193 && w->met == 212 && w->walk == 195 && w->declined == 192 && w->fieldRoom == 24 && w->fieldThing == 651 && w->fieldVerb == 7);
+		assert(w->decline[0] == 646 && w->decline[1] == 647 && w->decline[2] == 663 && w->gone == kWorldClassValue + 73 && worldKeptClass(comi, w->gone) && worldKeptClass(comi, w->gone)->object == w->person);
+		assert(w->metBit == 0x8000 + 47 && w->fieldBit == 0x8000 + 50 && w->declinedBit == 0x8000 + 406);
+		int rows = 0;
+		for (const WorldKeptValue &k : kWorldKeptValues) if (k.game == comi && k.var == w->metBit) { ++rows; assert(k.values[0] == 1 && !k.values[1]); }
+		assert(rows == 1 && worldKeptValue(comi, w->metBit) && !worldKeptStart(comi, w->metBit) && !worldKeptValue(comi, w->declinedBit) && !worldKeptValue(comi, w->fieldBit));
+		for (int g = 0; g < games; ++g) assert(g == comi || !worldEchoWay(g));
+	}
+	std::puts("PASS: from 0538 The Curse's banjo challenge's way in in the catalog (474 on the dapper pirate, 183 and 184; the field by bit 47 kept)");
 	// (From 0346) Day of the Tentacle's stamp, Dr. Fred's talk and the
 	// diamond delivered in the catalog: the ink's and the television's rows,
 	// the cut-scenes coming back (the stamps' to room 43 with what they
