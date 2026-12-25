@@ -2,9 +2,11 @@
 // The end scene file (common/scummverse_endscene.h, from 0628a), without any
 // game: written by the bridge as the export writes it, read back the same;
 // every malformed file refused. Plain C++:
-//   g++ -std=c++11 -Iengine -fsanitize=address,undefined tools/test_endscene.cpp engine/common/scummverse_endscene.cpp
+//   g++ -std=c++11 -Iengine -fsanitize=address,undefined tools/test_endscene.cpp engine/common/scummverse_endscene.cpp engine/common/scummverse_world.cpp
+// (from 0628c the world's too: its character files read by its parseSprite)
 #include "common/scummverse_endscene.h"
 #include "common/scummverse_endscene_engine.h"
+#include "common/scummverse_world.h"
 
 #include <cassert>
 #include <cstdio>
@@ -81,6 +83,37 @@ int main() {
 		assert(B::read(old.data(), (int)old.size()) && B::version() == 1 && B::imageCount() == 0 && B::actorsWithoutImage() == 2 && B::costumesWithoutImage() == 1 && B::roomsWithoutPalette() == 5);
 	}
 	printf("PASS: an SVE1 end scene file (0628a's) read as before, without images\n");
+	// (From 0628c, for its player: its events one by one, and a costume's
+	// images as a character file the world reads, in a room's palette, each
+	// image a frame in their order.)
+	{
+		assert(B::read(b.data(), (int)b.size()));
+		int eroom = 0, cam = 0, actor = 0, costume = 0, x = 0, y = 0, elevation = 0, image = 0, color = 0, object = 0, picture = 0;
+		char text[8];
+		assert(B::eventKind(0) == EndScene::kRoom && B::roomEvent(0, eroom, cam) && eroom == 2 && cam == 392 && !B::cameraEvent(0, cam));
+		assert(B::actorEvent(1, actor, costume, x, y, elevation, image) && actor == 12 && costume == 87 && x == 555 && y == 106 && image == 0);
+		assert(B::objectEvent(2, object, picture) && object == 157 && picture == 1 && B::eventTick(3) == 12);
+		assert(B::cameraEvent(6, cam) && cam == 300 && B::textEvent(7, color, x, y, text, sizeof(text)) && color == 5 && !strcmp(text, "abc"));
+		assert(B::textEvent(7, color, x, y, text, 3) && !strcmp(text, "ab") && B::eventKind(12) == EndScene::kEnd && !B::eventKind(13) && !B::eventKind(-1));
+		assert(B::frameOf(87, 0) == 0 && B::frameOf(87, 1) == 1 && B::frameOf(87, 2) == -1 && B::frameOf(88, 0) == -1);
+		const int n = B::character(87, 0, nullptr, 0);
+		assert(n > 8 + 768 && B::character(88, 0, nullptr, 0) == 0 && B::character(87, 1, nullptr, 0) == 0);
+		std::vector<unsigned char> svc(n);
+		assert(B::character(87, 0, svc.data(), n) == n);
+		World::SourceSprite sprite;
+		std::string error;
+		assert(World::parseSprite(svc.data(), svc.size(), sprite, error));
+		assert(sprite.costume == 87 && sprite.frames.size() == 2 && sprite.palette[1] == 7 && sprite.palette[767] == (unsigned char)(767 * 7));
+		for (int k = 0; k < 2; ++k) {
+			const World::SourceFrame &f = sprite.frames[k];
+			const EndScene::Image &i = s.images[k];
+			assert(f.dir == 0 && f.kind == 1 && f.index == k && f.dx == i.dx && f.dy == i.dy && f.width == i.width && f.height == i.height && f.pixels == i.pixels && f.mask == i.mask);
+		}
+		const int later = B::character(87, 4, nullptr, 0); // (room 23's: no palette given, all black)
+		std::vector<unsigned char> dark(later);
+		assert(later == n && B::character(87, 4, dark.data(), later) == n && World::parseSprite(dark.data(), dark.size(), sprite, error) && !sprite.palette[1]);
+	}
+	printf("PASS: its events one by one and a costume's images as a character file the world reads (its frames in their order, in a room's palette)\n");
 	// Malformed: refused, and nothing read then.
 	assert(!EndScene::parse(nullptr, 0, s) && !B::read(b.data(), 0) && B::eventCount() == 0 && !B::ending(room, verbs));
 	for (size_t cut = 0; cut < b.size(); ++cut) assert(!EndScene::parse(b.data(), cut, s)); // (every shorter file)

@@ -74,7 +74,7 @@ jobs:
       - name: Test end scene file (closing scenes, synthetic)
         if: matrix.backend == 'null'
         run: |
-          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_endscene.cpp engine/common/scummverse_endscene.cpp -o build/test-endscene
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iengine tools/test_endscene.cpp engine/common/scummverse_endscene.cpp engine/common/scummverse_world.cpp -o build/test-endscene
           build/test-endscene
       - name: Test the world catalog across translation units (from 0681)
         if: matrix.backend == 'null'

@@ -52387,3 +52387,100 @@ with each table patch from 0603 on). loom 32 as landed; its answer scene
 after 0574's (five rows: its count 5). loom 33 as landed; its debug line
 after 0564's. The patches bootstrap to the stacked tree. Not tested on an
 iPhone.
+
+## Patch 0628c: Loom, the end's closing scenes played in the sandbox (in place of 0624's note)
+
+The last part of the epilogue (after 0628a and 0628b). The sandbox now plays what the export recorded instead of the note "The end. (The original's closing scenes after these lines are not played here.)". No export code changes: Loom stays at v60, and the export files are the same as 0628b's.
+
+### What the original does
+
+Loom EGA, read with descumm (0628a), nothing copied:
+- Global script 106 has no override: once Transcendence is spun on 833, its lines, the closing scenes and room 2's closing lines play to their end with the user off.
+- Then only F5 answers (verb script 115).
+
+### What changed
+
+Explore only. Story mode untouched: sandbox code only.
+
+Module (common/scummverse_endscene):
+- The bridge reads the events one by one (eventKind, eventTick, roomEvent, cameraEvent, actorEvent, textEvent, objectEvent).
+- character() builds a character file ("SVC1", read by the world's parseSprite) from a costume's images in the scene, in a room's palette: each image is a walk frame facing left, in the images' order.
+- frameOf() gives an image's frame.
+
+Sandbox (engines/scummverse/sandbox.{h,cpp}):
+- Once 106's lines are said (as 0624 waits for them), the closing scenes start as a close-up of their own (index kEndShown, `ending`). This is the same machinery a film uses, so a save meanwhile keeps the place it was played from (room 66, where the one played stood), and a launch after it is back there.
+- As their ticks come:
+  - each room loaded is entered as a close-up's scene, with nobody of the place in view and the camera where the game moves it;
+  - each person is drawn as the game drew them then: their costume's images of the scene become their own character, posed at the recorded image and seated at their feet less their elevation, and hidden where the game drew nothing;
+  - each line is told over the place in its colour while the game shows it;
+  - each thing is shown in its picture.
+- No tap ends it, as the game has no override.
+- At its end the one played is back in room 66, as they stood, and the end is told as "The end.". The 0624 note remains only where no scene file is read (an older cache).
+
+Self-tests:
+- The closing-scenes case also plays the scene end to end, from Transcendence on 833 with eight notes known, and checks:
+  - the rooms come in the row's order (2, 23, 34, 2);
+  - every costume with images is drawn;
+  - people stand where their game has them (sampled every 250 ticks);
+  - every non-empty line is told in turn;
+  - a tap in room 23 does not end it, and a save in room 34 keeps room 66;
+  - at the end, room 66 with "The end.", bit 215.2 kept and 833 untouchable.
+- It plays a second time, is saved in its second room, and is launched again: back in room 66, with the end kept and no scene.
+- 0624's case waits up to 30000 ticks for the end (was 4000).
+- The verbs walk lets go of a closing scene that one thing's answer began, and tells no end, before it tries the next thing. The walk tests answers, not ends.
+
+### Deviations (faithful defaults, noted)
+
+- The lines are told over the place at the top in their colour; the original prints them in its text line under the room.
+- People are drawn at the stage's depth: unmasked pictures (0628b) behind the scene's foreground as the stage draws it.
+- No sound or music: none of the epilogue's is recorded.
+- After the end the player is back in room 66 with the end told. The original stays on its last screen, where only F5 (save/load) answers; the sandbox has no such state to stay in.
+
+### Tested
+
+On the live tree over e0628b/r0628b, with the 0628b gate's full export F-0628b-1 (no export change):
+- test_endscene (ASan/UBSan): PASS, with the new reading-side checks.
+- Build: rc 0, with no new sandbox warnings (75, as before).
+- verbs: PASS against the 0628b gate's log, 0 new failure lines; tower 28 of 28.
+- doors and tour: PASS.
+
+The first runs failed and were fixed before this draft:
+- (a) The mid-scene save/load check called saved(), which does not enter the place read back. It now reads the place and enters it, as a launch does.
+- (b) The verbs walk failed one later check ("a thing not reached with its distaff"), because the scene that Transcendence on 833 began blocked the next things. That is fixed by the walk's reset above.
+
+Mutations (py/m0628c.py; each built alone, verbs run on F-0628b-1 and compared with the 0628b gate's log):
+
+| Mutation | What | Caught by |
+|---|---|---|
+| c1 | never played | the case: rooms not in turn (tower 27 of 28) |
+| c2 | a tap ends it | the case: rooms not in turn (27 of 28) |
+| c3 | people not seated where recorded | the case: people not where their game has them (27 of 28) |
+| c4 | lines not told | the case: lines not each told (27 of 28) |
+| c5 | its rooms not entered | the case: rooms not in turn (27 of 28) |
+| c6 | a save in it keeps its own room, not room 66 | the case (27 of 28) |
+| c7 | the verbs walk's reset gone | the verbs walk: 3 new failure lines (tower 28) |
+| c8 | someone once hidden never shown again | escaped at first (each costume drawn once is all the case asked). The 250-tick sampling now also checks each actor shown while its last step has a picture, else hidden. Re-run: caught (27 of 28). The control passes with the stronger check |
+
+### Final checks
+
+Gate bin/g0628c.sh, 17:14-19:00 UTC, binary f0628c = the live build (md5 3d2e1511), on snap0628c:
+
+| Check | Result |
+|---|---|
+| Two full exports | rc 0, rc 0; 1279 files each; IDENTICAL |
+| Against F-0628b-1 | 0 lines (no export change, as intended) |
+| verbs, doors, tour | PASS, PASS, PASS; tower 28 of 28 |
+| ut | 26 passed, 0 failed; 6 llama tests skipped (not run) |
+| test_sandbox_engine.py --worlds F-0628c-1 | PASS (212 PASS, 0 FAIL) |
+| story differential --worlds F-0628c-1 | PASS, 12 of 12 games identical |
+| the suite with loom-end.svd removed | FAIL as wanted |
+
+### Story differential (literal)
+
+`--worlds F-0628c-1`, log g-0628c-story.log. Verdict line: "PASS: story differential: every game in Story mode as in stock ScummVM 2.9.1, frame by frame (screen, palette, sound, variables, objects, actors, scripts), the same inputs and seed:"
+
+Not run: iOS device, CI itself, the llama tests. Nobody has watched the scene on a screen: the checks are the self-test's (rooms, people's positions and visibility, lines, taps, saves).
+
+- Stacked in stack20 on 0628b: no version change; its AGENTS.md END SCENES
+  line (scummverse_{endscene,world}.cpp) after the stack's BANJO line;
+  otherwise as written (same 7 files, 363+/5-). Not tested on an iPhone.
